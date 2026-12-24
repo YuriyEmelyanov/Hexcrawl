@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {nextRoom,roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
+import {hirelingProfiles,hirelingKit,hirelingWage} from '../scripts/vtt-preview/crow-hirelings.mjs';
+import {readStoredHeroCards} from '../src/vttHeroCards.ts';
+import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
+import {expeditionView,readExpedition} from '../scripts/vtt-preview/expedition.mjs';
+const a={id:crypto.randomUUID(),name:'A',digest:'a'.repeat(64)},b={id:crypto.randomUUID(),name:'B',digest:'b'.repeat(64)};
+const at={q:0,r:0},initial=()=>({state:{mapMode:'crows',position:at,revision:0},heroCards:[],heroAccess:{revision:1,players:[a,b],assignments:{}},cells:new Map([['0,0',{...at,height:1}]]),pois:new Map(),marks:[],routes:[],history:['0,0']});
+const opts=(player=a)=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>player.digest});
+const act=(room,action,master=true,player=a)=>nextRoom(room,{revision:room.state.revision,...action},master,opts(player));
+const hire=(id,profile,other={})=>({kind:'create-hero',id,hirelingProfile:profile,hirelingPlayerId:a.id,...other});
+test('all 39 hireling profiles have valid canonical physical equipment, power and restricted cards',async()=>{
+ assert.equal(hirelingProfiles.length,39);
+ for(const p of hirelingProfiles){
+  const id=crypto.randomUUID(),room=await act(initial(),hire(id,p.id));
+  assert.ok(room,p.id);
+  const c=room.heroCards[0].crow;
+  assert.equal(c.hirelingProfile,p.id);
+  assert.equal(c.stamina,p.stamina);
+  assert.equal(c.maxStamina,p.stamina);
+  assert.equal(c.xp,undefined);assert.equal(c.benefit,undefined);
+  assert.equal(hirelingWage(p.id),Math.max(10,p.power*10));
+  assert.deepEqual(readStoredHeroCards(room.heroCards),room.heroCards);
+  if(room.inventory)assert.ok(readStoredInventory(room.inventory,room.heroCards));
+  assert.equal(room.expedition.stores.some(s=>s.home&&s.owner===id),false);
+  assert.equal(readExpedition(room.expedition,room.heroCards).profiles[0].away,false);
+  const expected=hirelingKit(p.id).reduce((n,x)=>n+x.quantity,0), actual=(room.inventory?.entries??[]).reduce((n,x)=>n+x.quantity,0);
+  assert.equal(actual,expected,p.id);
+ }
+});
+test('assignment, optional name, specialty random, cap, replay and privacy',async()=>{
+ const id=crypto.randomUUID(),command=hire(id,'random',{hirelingMaxPower:2,hirelingName:'Глеб',hirelingFamily:'priest'});
+ assert.equal(await act(initial(),command,false),null);
+ assert.equal(await act(initial(),hire(id,'warrior-pike-power-10',{hirelingMaxPower:2})),null);
+ const room=await act(initial(),command);
+ assert.ok(room);assert.equal(room.heroCards[0].name,'Глеб');assert.equal(room.heroCards[0].crow.hirelingProfile,'priest-power-2');
+ assert.equal(await act(room,command),room);
+ const owner=await roomHeroView(room,opts().heroAccessToken,opts().digestMap,true);
+ const foreign=await roomHeroView(room,opts(b).heroAccessToken,opts(b).digestMap,true);
+ assert.equal(owner.cards[0].id,id);assert.deepEqual(foreign.cards,[]);
+ assert.equal((await act(room,{kind:'crow-progression',id,cardRevision:0,requestId:crypto.randomUUID(),op:'record-rest'},false)),null);
+ const edit=(values)=>({kind:'edit-assigned-hero',id,cardRevision:0,requestId:crypto.randomUUID(),crowChange:{values,positions:{}}});
+ assert.equal(await act(room,edit({'crow.xp':100}),false),null);
+ assert.equal(await act(room,edit({'crow.hirelingProfile':null}),false),null);
+ assert.equal(await act(room,edit({'crow.stamina':4}),false,b),null);
+ const changed=await act(room,edit({'crow.stamina':4}),false,a);
+ assert.equal(changed.heroCards[0].crow.stamina,4);
+ assert.equal(await act(room,{kind:'create-player-hero',id:crypto.randomUUID(),card:{name:'Forgery',description:'',crow:{edition:'PT3',version:1,hirelingProfile:'commoner'}}},false),null);
+ assert.equal(await act(room,{kind:'grant-hero-control',id,playerId:b.id},false),null);
+});
+
+test('archer has a loaded quiver on belt, printed attack range and damage, torchbearer weapon AD',async()=>{
+ const {battleHeroControls}=await import('../src/battleHeroActions.mjs');
+ const {crowItemActivationPlan,resolveCrowItemActivation}=await import('../scripts/vtt-preview/crow-item-activation.mjs');
+ const {parseChatDice,rollChatDice}=await import('../src/vttDice.ts');
+ const {crowPlayReferences}=await import('../scripts/vtt-preview/crow-play-reference.mjs');
+ const id=crypto.randomUUID(),room=await act(initial(),hire(id,'archer-power-7'));
+ const card=room.heroCards[0],stock=room.inventory.entries;
+ const actions=battleHeroControls(card,stock,'en').actions;
+ assert.match(actions.find(a=>a.kind==='crow-item').label,/22 sq/);
+ assert.equal(actions.find(a=>a.kind==='crow-item').block,undefined);
+ const plan=crowItemActivationPlan(card,stock.find(r=>r.id===card.crow.handEntry1),{entryId:card.crow.handEntry1,mode:'ranged'});
+ assert.equal(plan.hirelingRange,22);assert.equal(plan.weapon.tier2+plan.modifier,5);assert.equal(plan.weapon.tier3+plan.modifier,8);
+ const torch=await act(initial(),hire(crypto.randomUUID(),'torchbearer'));
+ const c=torch.heroCards[0];assert.equal(c.crow.ad,2);assert.equal(c.crow.maxAd,2);
+ assert.equal(battleHeroControls(c,torch.inventory.entries,'en').defense[0].current,2);
+ assert.ok(crowPlayReferences(c.crow).some(t=>t.label.en==='Lasting light'));
+ const changed=await act(torch,{kind:'edit-hero',id:c.id,cardRevision:c.revision,requestId:crypto.randomUUID(),crowChange:{values:{'crow.ad':1},positions:{}}});
+ assert.equal(changed.heroCards[0].crow.ad,1);
+});

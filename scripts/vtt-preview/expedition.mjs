@@ -20,6 +20,7 @@ export function withCrowHomes(expedition,cards) {
   let stores=e.stores;
   const used=new Set([...cards.map(card=>card.id),...e.stores.map(s=>s.id),...e.assets.map(a=>a.id)]);
   for(const card of crows) {
+    if(card.crow.hirelingProfile)continue;
     const home=stores.find(store=>store.home===true&&store.owner===card.id);
     // Initial title is materialized in a save; all projections follow the live
     // character name without using it as identity.

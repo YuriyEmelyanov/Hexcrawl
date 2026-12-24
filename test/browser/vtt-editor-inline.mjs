@@ -35,7 +35,7 @@ try {
   const invite = editor.getByRole('link',{name:/Ссылка игроков|Player link/});
   await invite.waitFor();
   const link = await invite.getAttribute('href');
-  assert.ok(await editor.locator('[data-vtt-start] [role=status]').isVisible(), 'opening a new game immediately asks for the starting hex');
+  assert.ok(await editor.locator('[data-vtt-start-confirm]').isEnabled(), 'opening a new game offers current selection immediately');
   assert.equal(await editor.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await editor.locator('[data-vtt-party]').count(), 0);
   assert.equal(await editor.locator('[data-vtt-movement]:enabled').count(), 0);
@@ -75,7 +75,7 @@ try {
   await backupPage.goto(editorUrl);
   await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await uploadEditorMap(backupPage, await unplacedBackup.path());
-  await backupPage.locator('[data-vtt-start] [role=status]').waitFor();
+  await backupPage.locator('[data-vtt-start-confirm]').waitFor();
   assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
   await backupPage.close();
@@ -91,9 +91,9 @@ try {
   assert.ok(unplacedView.cells.some(({q,r}) => q === 4 && r === -2));
   await editor.locator('[data-vtt-view-mode="current"]').click();
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
-  await editor.locator('[data-vtt-start] [role=status]').waitFor();
-  assert.ok(await editor.locator('[data-vtt-start-confirm]').isDisabled(), 'prior editor selection cannot choose the VTT start');
-  await editor.locator('[data-vtt-start-cancel]').click();
+  await editor.locator('[data-vtt-start-confirm]').waitFor();
+  assert.ok(await editor.locator('[data-vtt-start-confirm]').isEnabled(), 'prior editor selection is the candidate');
+  assert.equal(await editor.locator('[data-vtt-start-cancel]').count(),0);
   assert.equal(await invite.getAttribute('href'), link);
   await chooseVttStart(editor);
   await editor.locator('[data-vtt-party="-1,1"]').waitFor({state:'attached'});

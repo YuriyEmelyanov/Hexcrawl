@@ -84,12 +84,56 @@ export function crowItemView(row,ru){
 
 export const crowKnownItemKeys=Object.freeze([...byStarterKey.keys()]);
 const svgNS='http://www.w3.org/2000/svg';
+// Shared, non-rules artwork; only bundled canonical IDs and explicitly mapped
+// legacy/custom glyphs can address files. Item names and saved URLs cannot.
+const legacyRasterIds = new Set([
+  'crow-pt3-item-gc', 'crow-pt3-item-lore-book-historical-lore',
+  'crow-pt3-item-lore-book-monster-lore', 'crow-pt3-item-lore-book-nature-lore',
+  'crow-pt3-item-dog', 'crow-pt3-item-goat', 'crow-pt3-item-musical-instrument-lute',
+  'manual-crate'
+]);
+const manualRasterIds = Object.freeze({
+  'wooden-crate':'manual-crate', 'bowie-knife':'crow-pt3-item-knife',
+  'round-shield':'crow-pt3-item-shield', 'book-cover':'crow-pt3-item-journal',
+  'health-potion':'crow-pt3-item-healing-potion', 'rope-coil':'crow-pt3-item-rope',
+  'lantern':'crow-pt3-item-lantern', 'emerald':'crow-pt3-item-gem',
+  'shiny-purse':'crow-pt3-item-coin-purse'
+});
+const genericRasterIds = Object.freeze({
+  weapon:'crow-pt3-item-sword', armor:'crow-pt3-item-medium-armor',
+  shield:'crow-pt3-item-shield', ammunition:'crow-pt3-item-quiver-of-arrows',
+  supply:'crow-pt3-item-ration', alchemy:'crow-pt3-item-healing-potion',
+  money:'crow-pt3-item-coin-purse', light:'crow-pt3-item-torch',
+  book:'crow-pt3-item-journal', gear:'crow-pt3-item-rope',
+  spellbook:'crow-pt3-item-spellbook-minor-healing', wearable:'crow-pt3-item-life-ring',
+  animal:'crow-pt3-item-dog', magic:'crow-pt3-item-alteration-stone',
+  treasure:'crow-pt3-item-gem', materials:'crow-pt3-item-crafting-material-log',
+  placeholder:'crow-pt3-item-unidentified-item'
+});
+export function isCrowRasterArtId(id){
+  return typeof id==='string' && (legacyRasterIds.has(id) || Boolean(crowPT3BaseItemById(id)));
+}
+export function crowItemArtSource(view){
+  const id=view?.id;
+  const manual=Object.hasOwn(manualRasterIds,view?.icon)?manualRasterIds[view.icon]:undefined;
+  const generic=Object.hasOwn(genericRasterIds,view?.kind)?genericRasterIds[view.kind]:undefined;
+  const selected=isCrowRasterArtId(id)?id:(manual??generic??'manual-crate');
+  return '/crows/items/'+(isCrowRasterArtId(selected)?selected:'manual-crate')+'.webp';
+}
 export function createCrowItemIcon(view){
   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 48 48');
   svg.setAttribute('aria-hidden','true');svg.classList.add('crow-item-icon');svg.dataset.crowItemIcon=view.icon;
   svg.dataset.crowGlyphKind=view.id==='crow-pt3-item-journal'?'book':view.kind;
-  const path=document.createElementNS(svgNS,'path');
-  path.setAttribute('d',crowOsrItemArt(view));path.setAttribute('fill','currentColor');
-  path.setAttribute('fill-rule','evenodd');svg.append(path);
+  const image=document.createElementNS(svgNS,'image');
+  image.setAttribute('width','48');image.setAttribute('height','48');
+  image.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const source=crowItemArtSource(view);
+  image.addEventListener('error',()=>{
+    // Preserve the established readable glyph if an artwork download fails.
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',crowOsrItemArt(view));path.setAttribute('fill','currentColor');
+    path.setAttribute('fill-rule','evenodd');image.replaceWith(path);
+  },{once:true});
+  svg.append(image);image.setAttribute('href',source);
   return svg;
 }

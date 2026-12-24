@@ -262,7 +262,7 @@ try{
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.maxStamina"]','9');
  await guestForm.locator('[data-section=sheet]').click();
  assert.equal(await max.isVisible(),false,'the editable maximum remains in About');
- const projection=guestForm.locator('.crow-play-maximum').first();
+ const projection=guestForm.locator('.crow-vital-stamina .crow-play-maximum');
  assert.equal(await projection.textContent(),'9','Play shows the committed maximum as text');
  assert.equal(await projection.evaluate(el=>el.tagName),'SPAN');
  await changeNumber(health,'5');
@@ -315,7 +315,7 @@ try{
  // The retry must run after the GM's newer change is committed, not just
  // typed in the editor. Race injection controls reply delivery, not IDB order.
  await gm.waitForFunction(()=>new Promise((resolve,reject)=>{
-  const opening=indexedDB.open('hexcrawl-vtt-rooms',1);
+  const opening=indexedDB.open('hexcrawl-vtt-rooms',2);
   opening.onerror=()=>reject(opening.error);
   opening.onsuccess=()=>{
    const db=opening.result;
@@ -424,9 +424,9 @@ try{
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
  await guestForm.locator('[data-section=sheet]').click();
  const effects=guestForm.locator('.crow-trait-effects');
- await effects.getByText('Опекун', {exact:true}).waitFor();
+ await effects.getByRole('button',{name:'Опекун',exact:true}).click();
  await effects.getByText(/ещё 2 раны.*3 при процветании 6\+/).waitFor();
- assert.equal(await effects.locator('a,button').count(),0);
+ await effects.getByRole('button',{name:'Отправить в чат: Опекун'}).waitFor();
  await guestForm.locator('[data-section=about]').click();
  await guestForm.locator('[data-crow-profile-rule=benefit]').getByText(/отдых у него дома.*процветании 6\+/).waitFor();
  await chips.filter({hasText:'Знание магии'}).waitFor();

@@ -7,7 +7,7 @@ export type CrowProgressionInput = {
 export type CrowProgressionPlan = {level:number;threshold:number;hasEnoughXP:boolean;afterRest:boolean;canApply:boolean;
  maxEffort:number;maxStaminaGain:number;expertiseChoices:string[];characteristicChoices:Attribute[]};
 export type CrowProgressionAction = {op:'establish';level:number}|{op:'record-rest';completed:true}|
- {op:'apply';level:number;expertise?:string;characteristic?:Attribute};
+ {op:'apply';level:number;expertise?:string;characteristic?:Attribute}|{op:'buy-trait';traitId:string};
 export function crowLevelThreshold(level:number): number|undefined;
 export function crowEarnedLevel(totalXP:number): number|undefined;
 export function planCrowLevel(input:CrowProgressionInput):CrowProgressionPlan|undefined;

@@ -1,3 +1,11 @@
+import {sameCrowActivationInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
+import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry,type BattleParticipant} from './battleSceneUi.mjs';
+import {battleHeroQuick} from './battleHeroActions.mjs';
+import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
+import './battle-scene.css';
+import './vtt-battle-toast.css';
+import {mountBattleToast} from './vttBattleToast';
 import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes';
 import {EditIcon} from './EditIcon';
 import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
@@ -54,7 +62,7 @@ import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
-import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {VttMapEditLockTimeout, VttStorageBusyError, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
@@ -12479,10 +12487,8 @@ export function App() {
   const [showHexCoordinates, setShowHexCoordinates] = useState(false);
   const [mapToolbarHeight, setMapToolbarHeight] = useState(0);
   const [personalPanelCollapsed, setPersonalPanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
-  const [startControlsRevealed, setStartControlsRevealed] = useState(false);
-  const isSidePanelCollapsed = personalPanelCollapsed && !startControlsRevealed;
+  const isSidePanelCollapsed = personalPanelCollapsed;
   const setIsSidePanelCollapsed = (value: boolean | ((current: boolean) => boolean)) => {
-    setStartControlsRevealed(false);
     setPersonalPanelCollapsed(typeof value === 'function' ? value(isSidePanelCollapsed) : value);
   };
   const [workspaceSide, setWorkspaceSide] = useState(() => readWorkspacePanel('author').side);
@@ -12860,7 +12866,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'storage-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -12869,6 +12875,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
+    battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
@@ -12887,16 +12894,18 @@ export function App() {
     visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
+  const [gmMapInspect,setGmMapInspect]=useState<{room:string;hex?:AxialHex;detail:GameMapDetail}>();
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
+  type PlayerProjection = RoomArtwork & {battleScene?: BattleSceneView; revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
     timedEffects?: PublicVttEffect[]; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttTab, updateVttTab] = useState<VttTab>('hexcrawl');
+  const [vttBattleWorkspace,setVttBattleWorkspace]=useState(false);
   const [referenceNavigation, setReferenceNavigation] = useState<{key:string; state: WorkspaceNavigation}>();
   const vttNavigation = useRef<{key: string; state: WorkspaceNavigation}>();
   const lastVttTab = useRef<VttTab>('hexcrawl');
@@ -12913,6 +12922,7 @@ export function App() {
     }
     lastVttTab.current = tab;
     updateVttTab(tab);
+    if(tab==='battle'||tab==='world'||tab==='hexcrawl')setVttBattleWorkspace(tab==='battle');
   };
   useEffect(() => {
     if (!vttKey) return;
@@ -12926,6 +12936,7 @@ export function App() {
       pendingVttTab.current = undefined;
       lastVttTab.current = next;
       updateVttTab(next);
+      setVttBattleWorkspace(state.battleView());
       requestAnimationFrame(() => {
         if (vttNavigation.current?.state !== state || lastVttTab.current !== next) return;
         const sidebar = gameScroll();
@@ -12955,6 +12966,7 @@ export function App() {
 
   const [editorTab, setEditorTab] = useState<(typeof EDITOR_WORKSPACE_TABS)[number]>(() => regions.length ? 'hexcrawl' : 'generation');
   type EditorMapDetail = 'world'|'realm'|'region'|'hex'|'poi';
+  type GameMapDetail = EditorMapDetail;
   const [editorMapDetail, setEditorMapDetail] = useState<EditorMapDetail>('hex');
   const editorNavigation = useRef<WorkspaceNavigation<(typeof EDITOR_WORKSPACE_TABS)[number]>>();
   const editorNavigationEpoch = useRef(0);
@@ -13001,17 +13013,6 @@ export function App() {
     sidebar.addEventListener('scroll', save, {passive:true});
     return () => sidebar.removeEventListener('scroll', save);
   }, [editorTab,vttPlay,isSidePanelCollapsed]);
-  const [vttStartDeferred, setVttStartDeferred] = useState(false);
-  const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
-  const hideTemporaryStartControls = () => {
-    if (startControlsRevealed) restorePanelAnchor.current = workspacePanel.current?.anchor();
-    setStartControlsRevealed(false);
-  };
-  const clearVttStart = () => {
-    hideTemporaryStartControls();
-    setVttStartDeferred(false);
-    setVttStartChoice(undefined);
-  };
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
@@ -13022,6 +13023,7 @@ export function App() {
   }, [vttKey, activePlayerPath]);
   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
   const vttChatHost = useRef<HTMLDivElement>(null);
+  const battleToast=useRef<ReturnType<typeof mountBattleToast>>();
   const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
@@ -13032,8 +13034,10 @@ export function App() {
     }
     const previous = vttDiceView.current;
     const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
-      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
+      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined,
+      events=>battleToast.current?.show(events));
     return () => {
+      battleToast.current?.clear();
       vttDiceView.current = {key:vttKey,view:unmount()};
     };
   }, [vttAsPlayer, vttKey, vttChatOrigin]);
@@ -13078,7 +13082,7 @@ export function App() {
     routeBackupWritePending.current = true;
     try {
       const response = await fetchVttRoom(new URL('/open?route-backup=1', vttPreview.url),
-        {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(8000)});
+        {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(60000)});
       if (!response.ok) return;
       const entry:unknown = await response.json();
       if (activeVttKey.current === key && isRecord(entry) &&
@@ -13107,8 +13111,9 @@ export function App() {
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
   const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
-  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
+  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit' | 'room-busy' | 'storage-busy'>(false);
   const vttCommand = useRef(false);
+  const battleCommandProblem=useRef<string>();
   const acceptVttView = (key: string, view: LiveRoomView) => {
     if (activeVttKey.current !== key) return;
     setVttView(previous => {
@@ -13128,7 +13133,6 @@ export function App() {
     if (activeVttKey.current !== key) {
       if (protectedRoomReset.current?.key !== key) protectedRoomReset.current = undefined;
       activeVttKey.current = key;
-      clearVttStart();
       vttNavigation.current = undefined;
       pendingVttTab.current = undefined;
       lastVttTab.current = 'hexcrawl';
@@ -13229,8 +13233,8 @@ export function App() {
   const firstVttHex = vttAvailable && positionedHexes.hexes.find(hex => hex.kind !== 'candidate');
   const resetMustBeUndone = Boolean(protectedRoomReset.current?.applied.size &&
     protectedRoomReset.current.key === (activeVttKey.current ?? vttCachedRoom.current?.masterKey));
-  const vttStartHex = vttStartChoice && positionedHexes.hexes.some(hex =>
-    hex.kind !== 'candidate' && hex.key === hexKey(vttStartChoice)) ? vttStartChoice : undefined;
+  const vttStartHex = selectedHex && positionedHexes.hexes.some(hex =>
+    hex.kind !== 'candidate' && hex.key === hexKey(selectedHex)) ? selectedHex : undefined;
 
   const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGPolylineElement | SVGLineElement>(
     '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
@@ -13353,7 +13357,7 @@ export function App() {
     fetchVttRoom(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-      signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
+      signal: signal ?? AbortSignal.timeout(editRevision !== undefined || verifyOnly ? 8000 : 15000),
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
         editRevision, editBase, editId, crossingArtworkVersion: 6,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
@@ -13386,7 +13390,7 @@ export function App() {
   const checkVttRoom = async (url: string, key: string) => {
     const response = await fetchVttRoom(new URL('/open', url), {
       method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
-    }).catch(() => undefined);
+    }).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
     if (response?.status === 204) return 'active';
     if (response?.status === 202) return 'reserved';
     if (response?.status === 404) return 'absent';
@@ -13433,20 +13437,23 @@ export function App() {
     if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     const reference = kind.startsWith('reference-');
-    if (reference && (!staticVtt || vttAsPlayer)) return;
+    const battle = kind.startsWith('battle-');
+    if ((reference || battle) && (!staticVtt || vttAsPlayer)) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
       const stateUrl = new URL('/state', vttPreview.url);
-      const actionUrl = reference ? new URL('?view=reference', stateUrl) : stateUrl;
+      const actionUrl = reference ? new URL('?view=reference', stateUrl) : battle ? new URL(kind==='battle-create'?'?view=battle-scene-upload':'?view=battle-scene',stateUrl) : stateUrl;
       const postAction = (action: object) => fetchVttRoom(actionUrl, {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify(action),
-        signal: AbortSignal.timeout(5000)});
+        signal: AbortSignal.timeout(kind==='battle-create'?60000:5000)});
       const action = {kind, revision: vttView.revision, ...options};
+      let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
-        if (kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && kind!=='crow-combat-action' && kind!=='crow-play-reference' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        replayedTransport=true;
         return postAction(action);
       });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
@@ -13466,6 +13473,23 @@ export function App() {
           }
         }
       }
+      if (!replayedTransport&&['crow-activate-item','crow-combat-action'].includes(kind)&&reply.status===409&&'id' in options&&typeof options.id==='string'&&activeVttKey.current===vttKey) {
+        const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
+          .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&fresh.revision>action.revision&&
+            sameCrowActivationInputs(options.id,vttView.heroCards,vttView.inventory,fresh.heroCards,fresh.inventory)) {
+          acceptVttView(vttKey,fresh);
+          reply=await postAction({...action,revision:fresh.revision});
+        }
+      }
+      if (battle && !reply.ok) {
+        const body=await reply.json().catch(()=>undefined);
+        if(typeof body?.code==='string')battleCommandProblem.current=body.code;
+        const current = await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},
+          signal:AbortSignal.timeout(2500)}).then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(current && activeVttKey.current===vttKey && current.mapVersion===vttView.mapVersion) acceptVttView(vttKey,current);
+        return false;
+      }
       if (reply.status === 409 && kind.startsWith('roster-')) return false;
       if (kind==='edit-hero'&&'crowChange' in options&&[400,403,404,409].includes(reply.status))return false;
 
@@ -13477,6 +13501,7 @@ export function App() {
       return true;
     } catch (error) {
       if (activeVttKey.current !== vttKey) return;
+      if (battle) return false;
       if (reference) throw error;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
@@ -13607,8 +13632,8 @@ export function App() {
         if (activeVttKey.current === vttKey) vttCachedRoom.current = {identity, masterKey:vttKey, mapVersion:confirmedView.mapVersion};
         if (isCurrent()) setVttPlay(true);
       });
-    } catch {
-      if (activeVttKey.current === vttKey) setVttCommandError(true);
+    } catch(error) {
+      if (activeVttKey.current === vttKey) setVttCommandError(error instanceof VttMapEditLockTimeout?'room-busy':error instanceof VttStorageBusyError?'storage-busy':true);
     } finally {
       vttCommand.current = false;
       setVttCommandBusy(false);
@@ -13745,7 +13770,7 @@ export function App() {
           return;
         }
       }
-      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(() => undefined);
+      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
       if (response?.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
@@ -13840,9 +13865,9 @@ export function App() {
       attachVttRoom(openedKey);
       setVttImportIsOlder(false);
       setVttLaunchStatus('idle');
-    } catch {
+    } catch(error) {
       if (discardSupersededLaunch()) return;
-      setVttLaunchStatus('error');
+      setVttLaunchStatus(error instanceof VttMapEditLockTimeout?'room-busy':error instanceof VttStorageBusyError?'storage-busy':'error');
     } finally {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
@@ -13945,7 +13970,7 @@ export function App() {
     const submit = (candidate: {save:HexcrawlSaveData; layer:VttMasterSave}) => fetchVttRoom(endpoint, {
       method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
       body:JSON.stringify({save:candidate.save, snapshot:candidate.layer.snapshot, deferActivation:true}),
-      signal:AbortSignal.timeout(12000)
+      signal:AbortSignal.timeout(120000)
     });
     let response = await submit(source);
     if (source === cached && response.status === 400 && isCurrent()) {
@@ -14075,11 +14100,11 @@ export function App() {
     vttCommand.current = true;
     setVttRestoreMessage(undefined);
     try {
-    const response = await fetchVttRoom(new URL('/open', vttPreview.url), {
+    const response = await fetchVttRoom(new URL('/open?restore=1', vttPreview.url), {
         method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
         body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
           expectedRevision:choice.revision, policy:vttRestorePolicy}}),
-        signal:AbortSignal.timeout(12000)
+        signal:AbortSignal.timeout(120000)
       });
       if (!isCurrent()) return;
       const conflict = response.status === 409;
@@ -14459,7 +14484,6 @@ export function App() {
     setVttView(undefined);
     setVttOffline(undefined);
     setVttRelocation(undefined);
-    clearVttStart();
     setVttImportIsOlder(false);
     setVttBackupChoice(undefined);
     setVttRestorePolicy(undefined);
@@ -16352,7 +16376,7 @@ export function App() {
   const vttMapOutdated = Boolean(vttView && vttView.mapVersion !== vttCachedRoom.current?.mapVersion);
   const vttReady = vttConnected && !vttMapOutdated;
   const vttNeedsStart = vttPlay && vttReady && !vttAsPlayer && vttView?.position === null;
-  const vttStartRequest = vttNeedsStart && !vttStartDeferred && vttTab === 'hexcrawl';
+  const vttStartRequest = vttNeedsStart && !vttSelectionMode;
   const playerProjection = vttReady && vttProjection?.key === vttKey &&
     vttProjection?.view.revision === vttView?.revision ? vttProjection?.view : undefined;
   const projectionRevision = vttView?.revision;
@@ -16381,7 +16405,6 @@ export function App() {
     return () => controller.abort();
   }, [vttAsPlayer, vttPlay, vttReady, vttKey, vttPreview, projectionRevision]);
   const toggleVttPlayerView = () => {
-    clearVttStart();
     setVttPreviewRequested(!vttPreviewRequested);
     setVttProjection(undefined);
     setVttProjectionError(false);
@@ -16392,6 +16415,54 @@ export function App() {
   };
 
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
+  const battleBoardHost=useRef<HTMLDivElement>(null),battlePanelHost=useRef<HTMLDivElement>(null);
+  const battleCompendiumHost=useRef<HTMLDivElement>(null),battleIndexHost=useRef<HTMLDivElement>(null);
+  const battleUi=useRef<ReturnType<typeof mountBattleScene>>();
+  const executeBattle=useRef(sendVttAction);
+  executeBattle.current=sendVttAction;
+  const battleChat=useRef(()=>{setVttTab('chat');setIsSidePanelCollapsed(false);});
+  battleChat.current=()=>{setVttTab('chat');setIsSidePanelCollapsed(false);};
+  const battleQuick=useRef<(participant:BattleParticipant,scene:BattleSceneView)=>ReturnType<typeof battleHeroQuick>>(()=>undefined);
+  battleQuick.current=(participant,scene)=>{
+    if(vttAsPlayer||!vttView||participant.kind!=='hero'||!participant.heroId)return undefined;
+    const card=vttView.heroCards?.find(card=>card.id===participant.heroId);
+    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,
+      send:({kind,...details})=>executeBattle.current(kind,details)});
+  };
+  useLayoutEffect(()=>{
+    if(!staticVtt||!vttPlay||!vttKey||!vttPreview||!battleBoardHost.current||!battlePanelHost.current||!mapViewportRef.current) return;
+    const controller=mountBattleScene(battleBoardHost.current,battlePanelHost.current,{
+      world:mapViewportRef.current,
+      compendium:battleCompendiumHost.current??undefined,
+      indexHost:battleIndexHost.current??undefined,
+      send:async(kind,details)=>{
+        battleCommandProblem.current=undefined;
+        const ok=await executeBattle.current(kind,details);
+        return ok || (battleCommandProblem.current?{code:battleCommandProblem.current}:undefined);
+      },
+      loadImage:async(id,signal)=>{
+        const url=new URL('/state?view=battle-scene-asset',vttPreview.url);
+        url.searchParams.set('asset',id);
+        const response=await fetchVttRoom(url,{headers:{authorization:'Bearer '+vttKey},
+          signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])});
+        if(!response.ok) throw new Error('Battle map unavailable');
+        return response.blob();
+      },
+      tokenUrl:battleTokenUrl,
+      openCompendium:()=>{setVttTab('reference');setIsSidePanelCollapsed(false);},
+      openBattle:()=>{setVttTab('battle');setIsSidePanelCollapsed(false);},
+      openWorld:(hex)=>{if(hex&&vttKey)setGmMapInspect({room:vttKey,hex,detail:'hex'});setVttTab('world');setIsSidePanelCollapsed(false);},
+      heroQuick:(participant,scene)=>battleQuick.current(participant,scene),
+      activate:(participant,action)=>({
+        kind:'battle-opponent-action',
+        details:{participantId:participant.id,actionId:action.id,requestId:crypto.randomUUID()}
+      })
+    });
+    const toast=vttChatHost.current&&mountBattleToast(battleBoardHost.current,vttChatHost.current,()=>battleChat.current());
+    battleToast.current=toast||undefined;
+    battleUi.current=controller;
+    return ()=>{toast?.dispose();battleToast.current=undefined;controller.dispose();battleUi.current=undefined;};
+  },[vttPlay,vttKey,vttPreview]);
   const vttParty = confirmedVtt?.position;
   const rosterToggleHost = useRef<HTMLSpanElement>(null);
   const rosterHost = useRef<HTMLDivElement>(null);
@@ -16618,6 +16689,12 @@ export function App() {
     : vttCommandError === 'invalid-edit' ? (language === 'ru'
       ? 'Сервис отклонил правку карты. Сохраните её в JSON или вернитесь к карте комнаты.'
       : 'The service rejected the map edit. Export it as JSON or return to the room map.')
+    : vttCommandError === 'room-busy' ? (language === 'ru'
+      ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
+      : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.')
+    : vttCommandError === 'storage-busy' ? (language === 'ru'
+      ? 'Хранилище игр занято. Если открыта старая вкладка HexCrawl, обновите или закройте её и повторите вход. Сохранения не удалены.'
+      : 'Game storage is busy. Refresh or close any older HexCrawl tabs, then try again. Saved games have not been deleted.')
     : vttCommandError ? (language === 'ru'
       ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
@@ -16729,7 +16806,7 @@ export function App() {
     id: 'vtt-panel-' + tab,
     ...(vttTabs && {role: 'tabpanel', 'aria-labelledby': 'vtt-tab-' + tab, hidden: vttTab !== tab}),
   });
-  const vttControls = (vttKey || (vttPlay && vttOffline)) && (
+  const vttControls = () => (vttKey || (vttPlay && vttOffline)) && (
     <section className="control-block vtt-game-controls" hidden={!vttPlay || (!showVttPanelTabs && workspaceActiveTab === 'settings')} aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
       {!vttConnected && <p role="status">{confirmedVtt
@@ -16744,6 +16821,61 @@ export function App() {
       {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
+      <div {...vttTabPanel('world')}>
+        {gmInspectionEnabled&&renderGmInspection()}
+        {staticVtt&&vttPlay&&<div ref={battleIndexHost} className="battle-world-index" data-battle-world-index hidden={!gmInspectionEnabled||gmDetail!=='hex'}/>}
+      {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
+        <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
+        <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
+          {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
+      </details>}
+      {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
+        <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>
+      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
+        <button type="button" className="secondary" data-vtt-view-mode="current"
+          aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
+          {language === 'ru' ? 'Сейчас' : 'Now'}
+        </button>
+        <button type="button" className="secondary" data-vtt-view-mode="remembered"
+          aria-pressed={confirmedVtt?.visibilityMode === 'remembered'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'remembered'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'remembered'})}>
+          {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
+        </button>
+      </div>
+      <div className="controls">
+      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
+        disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
+        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
+          : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
+      </button>
+      {!vttAsPlayer && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
+        disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
+          setVttSelectionMode(active => !active);
+          setVttRelocation(undefined);
+          setVttRouteMode(false);
+          clearVttSelection();
+        }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>}
+      </div>
+      {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
+        ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
+        : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
+      {vttSelectionMode && <div className="control-block">
+        <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
+        {!!vttSelection.length && <div className="controls">
+          <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
+          <button data-vtt-visibility-hide disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('hide')}>{language === 'ru' ? 'Скрыть' : 'Hide'}</button>
+          <button disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('auto')}>{language === 'ru' ? 'Авто' : 'Auto'}</button>
+          <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
+        </div>}
+      </div>}
+      {selectedVttPoint && !(gmInspectionEnabled&&gmDetail==='poi'&&gmPoints.some(point=>point.noteId===selectedVttPoint.noteId)) && renderLivePoint(selectedVttPoint)}
+      </details>}
+      </div>
+      <div {...vttTabPanel('battle')}>{staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden/>}</div>
       <div {...vttTabPanel('hexcrawl')}>
       {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
         <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
@@ -16769,37 +16901,8 @@ export function App() {
             {language === 'ru' ? 'Отмена' : 'Cancel'}</button>
         </div>
       </fieldset>}
-      {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
-        <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
-        <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
-          {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
-      </details>}
       {vttReady && !vttAsPlayer && <section className="vtt-panel-section" data-vtt-section="movement">
         <h3>{language === 'ru' ? 'Перемещение' : 'Movement'}</h3>
-      {vttView?.position === null && !vttAsPlayer && <div className="control-block" data-vtt-start>
-        {!vttStartDeferred ? <>
-          <p role="status">{vttStartHex
-            ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
-            : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</p>
-          <div className="controls">
-            <button type="button" data-vtt-start-confirm hidden={!vttStartHex} disabled={!vttReady || !vttStartHex || vttCommandBusy}
-              onClick={async () => {
-                if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
-              }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
-            <button type="button" className="secondary" data-vtt-start-cancel disabled={vttCommandBusy} onClick={() => {
-              hideTemporaryStartControls();
-              setVttStartChoice(undefined);
-              setVttStartDeferred(true);
-            }}>
-              {calendarLabels.defer}
-            </button>
-          </div>
-        </> : <button type="button" data-vtt-start-pick disabled={!vttReady || vttCommandBusy} onClick={() => {
-          setVttSelectionMode(false);
-          clearVttSelection();
-          setVttStartDeferred(false);
-        }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
-      </div>}
       {!vttAsPlayer && vttView?.expedition && <div className="controls"><button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button></div>}
       {vttParty && <><div className="controls"><button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
         onClick={() => {
@@ -16857,100 +16960,6 @@ export function App() {
         partial={vttView?.routeHistoryPartial} knownThrough={vttView?.routeKnownThrough} busy={vttCommandBusy}
         finish={expeditionId => void sendVttAction('finish-route-expedition', {expeditionId})}/>}
       </section>}
-      {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
-        <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>
-      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
-        <button type="button" className="secondary" data-vtt-view-mode="current"
-          aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
-          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
-          {language === 'ru' ? 'Сейчас' : 'Now'}
-        </button>
-        <button type="button" className="secondary" data-vtt-view-mode="remembered"
-          aria-pressed={confirmedVtt?.visibilityMode === 'remembered'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'remembered'}
-          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'remembered'})}>
-          {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
-        </button>
-      </div>
-      <div className="controls">
-      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
-        disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
-        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
-          : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
-      </button>
-      {!vttAsPlayer && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
-        disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
-          if (vttNeedsStart) {
-            setVttStartChoice(undefined);
-            setVttStartDeferred(true);
-          }
-          setVttSelectionMode(active => !active);
-          setVttRelocation(undefined);
-          setVttRouteMode(false);
-          clearVttSelection();
-        }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>}
-      </div>
-      {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
-        ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
-        : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
-      {vttSelectionMode && <div className="control-block">
-        <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
-        {!!vttSelection.length && <div className="controls">
-          <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
-            onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
-          <button data-vtt-visibility-hide disabled={!vttSelection.length || vttCommandBusy}
-            onClick={() => void applyVttSelection('hide')}>{language === 'ru' ? 'Скрыть' : 'Hide'}</button>
-          <button disabled={!vttSelection.length || vttCommandBusy}
-            onClick={() => void applyVttSelection('auto')}>{language === 'ru' ? 'Авто' : 'Auto'}</button>
-          <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
-        </div>}
-      </div>}
-      {selectedVttPoint?.noteId && <section key={selectedVttPoint.noteId} className="place-card" data-vtt-point-fields
-        aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
-        <h3 className="workspace-point-heading">
-          {renderPoiPictogram(pointPictogram(selectedVttPoint.icon, selectedVttPoint.fill))}
-          <span>{selectedVttPoint.label}</span>
-        </h3>
-        {(['name','description'] as const).map(field=>{
-          const text=selectedVttFields[field];
-          if (!text && field==='name') return null;
-          return <div key={field}>
-            {text && <FieldAccess field={field} ru={pointRu} disabled={pointLocked}
-              label={field==='name' ? (pointRu?'Название':'Name') : (pointRu?'Описание':'Description')}
-              players={pointPlayers} ids={selectedVttPoint.personalFields?.[field] ?? []}
-              all={!!selectedVttPoint.openFields?.includes(field)}
-              change={(open,playerId)=>void sendVttAction('set-poi-fields',{
-                noteId:selectedVttPoint.noteId,fields:[field],open,...(playerId && {playerId})
-              })}/>}
-            {field==='name' ? <p>{text}</p> : <VttPlaceDescription description={text}
-              language={language} disabled={pointLocked}
-              save={description=>sendVttAction('edit-poi-description',{noteId:selectedVttPoint.noteId,description})}/>}
-          </div>;
-        })}
-        {selectedVttPoint.referenceCard && vttKey && <div className="place-link">
-          <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
-            const pointKey = selectedVttPoint.visibilityKey;
-            if (!pointKey) return;
-            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id,pointKey});
-            setVttTab('reference');
-          }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M3 13L13 3M4 3H13V12"/>
-            </svg>
-            {selectedVttPoint.referenceCard.title}
-          </button>
-          <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
-            aria-label={pointRu?'Отвязать карточку':'Unlink card'}
-            onClick={()=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId:null})}>×</button>
-        </div>}
-        {staticVtt && !!vttView?.referenceLibrary?.cards.length &&
-          <details data-vtt-place-reference key={selectedVttPoint.referenceCard?.id ?? ''}>
-            <summary>{selectedVttPoint.referenceCard ? (pointRu?'Сменить карточку':'Change card')
-              : (pointRu?'Связать со справочником':'Link reference card')}</summary>
-            <CardSearch cards={vttView.referenceLibrary.cards} ru={pointRu} disabled={pointLocked}
-              choose={cardId=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId})}/>
-          </details>}
-      </section>}
-      </details>}
       </div>
       {vttTabs && <div {...vttTabPanel('chat')}><div ref={vttChatHost} className="vtt-chat-host"/></div>}
       <div {...vttTabPanel('characters')}>
@@ -16959,7 +16968,7 @@ export function App() {
         accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} classicShell={staticVtt && vttView.mapMode === 'classic'} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         actionRecords={vttView.crowItemActivations} tradeRecipients={vttView.inventoryTradeRecipients} openChat={() => setVttTab('chat')}
-        backToMap={() => setVttTab('hexcrawl')}
+        backToMap={() => setVttTab('world')}
         openVillage={village => {
           const point = vttView.pois?.find(point => point.noteId === village.id);
           if (!point?.visibilityKey) return;
@@ -16967,7 +16976,7 @@ export function App() {
           setVttRelocation(undefined);
           setVttSelectionMode(true);
           setVttSelection([point.visibilityKey]);
-          setVttTab('hexcrawl');
+          setVttTab('world');
           requestAnimationFrame(() => {
             const viewport = mapViewportRef.current;
             const hex = mapSvgRef.current?.querySelector(`polygon[data-hex-key="${village.q},${village.r}"]`);
@@ -16982,11 +16991,13 @@ export function App() {
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
+        referenceAction={(id,referenceId)=>sendVttAction('crow-play-reference',{id,referenceId,requestId:crypto.randomUUID()})}
         progressionAction={(id,cardRevision,change)=>sendVttAction('crow-progression',{id,cardRevision,requestId:crypto.randomUUID(),...change})}
         stashAction={action=>sendVttAction('expedition',action)}
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
+        {staticVtt&&vttPlay&&<div className="battle-scene-panel" ref={battleCompendiumHost} hidden/>}
         {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
           classic={vttView.mapMode === 'classic'} navigation={referenceNavigation?.key === vttKey ? referenceNavigation?.state : undefined} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
@@ -16996,9 +17007,9 @@ export function App() {
             if (!origin || origin.key !== vttKey || activeVttKey.current !== vttKey || vttAsPlayer ||
               !vttView.pois?.some(point => point.visibilityKey === origin.pointKey && point.referenceCard?.id === origin.id)) return false;
             setVttSelection([origin.pointKey]);
-            setVttTab('hexcrawl');
+            setVttTab('world');
             requestAnimationFrame(() => {
-              if (activeVttKey.current !== origin.key || lastVttTab.current !== 'hexcrawl') return;
+              if (activeVttKey.current !== origin.key || lastVttTab.current !== 'world') return;
               gameScroll()?.querySelector<HTMLElement>('[data-vtt-place-open-reference]')?.focus({preventScroll:true});
             });
             return true;
@@ -17062,18 +17073,175 @@ export function App() {
           onClick={()=>openNotesEditor(noteContext)}>{privateNoteValue||(language==='ru'?'Добавить заметку':'Add note')}</button>}
     {notesError&&<p role="alert">{language==='ru'?'Не удалось изменить заметку':'The note could not be changed'}</p>}
   </section> : null;
-  const editorMapOutline = <div role="tablist" aria-label={language==='ru'?'Уровень карты':'Map detail'} className="editor-detail-tabs" data-workspace-controls
-    onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
-    {(Object.keys(detailLabels) as EditorMapDetail[]).map(key=><button key={key} type="button" role="tab" id={`editor-detail-tab-${key}`}
-      disabled={!detailAvailable[key]} aria-selected={editorDetailActive===key} tabIndex={editorDetailActive===key?0:-1}
-      aria-label={detailLabels[key]} aria-controls={`editor-detail-${key}`} data-editor-detail={key} onClick={event=>{
-        setEditorMapDetail(key);
-        event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});
-      }}>{key==='poi'?(language==='ru'?'Точка':'Point'):detailLabels[key]}</button>)}
-  </div>;
+  function renderMapDetailTabs<K extends GameMapDetail>(
+    scope:'editor'|'vtt', levels:readonly K[], active:K,
+    available:(key:K)=>boolean,onSelect:(key:K)=>void
+  ) {
+    return <div role="tablist" aria-label={language==='ru'?'Уровень карты':'Map detail'}
+      className="editor-detail-tabs" data-map-levels-mode={scope} data-workspace-controls
+      onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
+      {levels.map(key=>{
+        const text=detailLabels[key as EditorMapDetail];
+        return <button key={key} type="button" role="tab" id={scope+'-detail-tab-'+key}
+          disabled={!available(key)} aria-selected={active===key} tabIndex={active===key?0:-1}
+          aria-label={text} aria-controls={scope+'-detail-'+key}
+          {...(scope==='editor'?{'data-editor-detail':key}:{'data-vtt-map-detail':key})}
+          onClick={event=>{onSelect(key);event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>
+          {key==='poi'?(language==='ru'?'Точка':'Point'):text}
+        </button>;
+      })}
+    </div>;
+  }
+  const editorLevels=Object.keys(detailLabels) as EditorMapDetail[];
+  const editorMapOutline=renderMapDetailTabs('editor',editorLevels,editorDetailActive,key=>detailAvailable[key],setEditorMapDetail);
   const mapDetailPanel = (key:EditorMapDetail, children:React.ReactNode) =>
-    <div id={`editor-detail-${key}`} role="tabpanel" aria-labelledby={`editor-detail-tab-${key}`}
+    <div id={'editor-detail-'+key} role="tabpanel" aria-labelledby={'editor-detail-tab-'+key}
       className="editor-detail-panel" hidden={key!==editorDetailActive}>{children}</div>;
+  const gmInspectionEnabled=Boolean(staticVtt&&vttPlay&&vttReady&&!vttAsPlayer&&vttKey);
+  const gmState=gmMapInspect&&gmMapInspect.room===vttKey?gmMapInspect:undefined;
+  const gmActiveBattle=vttView?.battleScene?.status==='active'?vttView.battleScene:undefined;
+  const gmParty=vttView?.position??undefined;
+  const gmCandidate=gmState?.hex??gmParty??gmActiveBattle?.hex;
+  const gmHex=gmCandidate&&positionedHexes.hexes.some(p=>p.kind!=='candidate'&&p.key===hexKey(gmCandidate))?gmCandidate:undefined;
+  const gmKey=gmHex?hexKey(gmHex):undefined;
+  const gmRegionId=gmKey?metadataMap.get(gmKey)?.regionId:undefined;
+  const gmRegion=regions.find(region=>region.id===gmRegionId);
+  const gmRealm=gmRegion?kingdoms.find(kingdom=>kingdom.regionIds.includes(gmRegion.id)):undefined;
+  const gmTerrain=gmKey?hexTerrainByKey.get(gmKey):undefined;
+  const gmBiome=gmKey?biomeOverrideByHexKey.get(gmKey)??gmRegion?.biomeId:undefined;
+  const gmPoints=gmKey?vttView?.pois?.filter(point=>hexKey(point)===gmKey)??[]:[];
+  const gmPoint=gmPoints[0];
+  const gmAvailable:Record<GameMapDetail,boolean>={world:true,realm:!!gmRealm,region:!!gmRegion&&
+    !(gmTerrain?.terrainOverride==='lake'&&greatLakeFootprintId(gmRegion,hexTerrainByKey)===gmTerrain?.lakeId)&&
+    gmTerrain?.terrainOverride!=='sea',hex:!!gmHex,poi:!!gmHex};
+  const gmRequested=gmState?.detail??(gmHex?'hex':'world');
+  const gmDetail:GameMapDetail=gmAvailable[gmRequested]?gmRequested:gmHex?'hex':'world';
+  const inspectDetail=(detail:GameMapDetail,hex=gmHex)=>{
+    if(vttKey)setGmMapInspect({room:vttKey,hex,detail});
+  };
+  type LiveMapPoint=NonNullable<LiveRoomView['pois']>[number];
+  const renderLivePoint=(point:LiveMapPoint)=>{
+    const fields=point.fields??{};
+    return (point?.noteId && <section key={point.noteId} className="place-card" data-vtt-point-fields
+        aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
+        <h3 className="workspace-point-heading">
+          {renderPoiPictogram(pointPictogram(point.icon, point.fill))}
+          <span>{point.label}</span>
+        </h3>
+        {(['name','description'] as const).map(field=>{
+          const text=fields[field];
+          if (!text && field==='name') return null;
+          return <div key={field}>
+            {text && <FieldAccess field={field} ru={pointRu} disabled={pointLocked}
+              label={field==='name' ? (pointRu?'Название':'Name') : (pointRu?'Описание':'Description')}
+              players={pointPlayers} ids={point.personalFields?.[field] ?? []}
+              all={!!point.openFields?.includes(field)}
+              change={(open,playerId)=>void sendVttAction('set-poi-fields',{
+                noteId:point.noteId,fields:[field],open,...(playerId && {playerId})
+              })}/>}
+            {field==='name' ? <p>{text}</p> : <VttPlaceDescription description={text}
+              language={language} disabled={pointLocked}
+              save={description=>sendVttAction('edit-poi-description',{noteId:point.noteId,description})}/>}
+          </div>;
+        })}
+        {point.referenceCard && vttKey && <div className="place-link">
+          <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
+            const pointKey = point.visibilityKey;
+            if (!pointKey) return;
+            setVttPointReference({key:vttKey,id:point.referenceCard!.id,pointKey});
+            setVttTab('reference');
+          }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 13L13 3M4 3H13V12"/>
+            </svg>
+            {point.referenceCard.title}
+          </button>
+          <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
+            aria-label={pointRu?'Отвязать карточку':'Unlink card'}
+            onClick={()=>void sendVttAction('link-poi-reference',{noteId:point.noteId,cardId:null})}>×</button>
+        </div>}
+        {staticVtt && !!vttView?.referenceLibrary?.cards.length &&
+          <details data-vtt-place-reference key={point.referenceCard?.id ?? ''}>
+            <summary>{point.referenceCard ? (pointRu?'Сменить карточку':'Change card')
+              : (pointRu?'Связать со справочником':'Link reference card')}</summary>
+            <CardSearch cards={vttView.referenceLibrary.cards} ru={pointRu} disabled={pointLocked}
+              choose={cardId=>void sendVttAction('link-poi-reference',{noteId:point.noteId,cardId})}/>
+          </details>}
+      </section>);
+  };
+  function renderGmInspection() {
+    const ru=language==='ru', levels:GameMapDetail[]=[...editorLevels];
+    const map=captureMap();
+    const showNote=(target:GmNoteTarget)=>{
+      const note=readGmNote(map,target);
+      return note?<section className="gm-notes" aria-label={ru?'Заметки мастера':'GM notes'}>
+        <strong>{ru?'Заметки мастера':'GM notes'}</strong><p className="vtt-map-inspector-note">{note}</p>
+      </section>:null;
+    };
+    const gamePanel=(key:EditorMapDetail,children:React.ReactNode)=><div id={'vtt-detail-'+key} role="tabpanel"
+      aria-labelledby={'vtt-detail-tab-'+key} className="editor-detail-panel" hidden={gmDetail!==key}>{children}</div>;
+    const name=(key:string)=>nameTargets.find(target=>target.key===key)?.[language]||toponyms[key]?.[language];
+    const hexLabel=(hex:AxialHex)=>hex.q+'/'+hex.r;
+    const terrainLabel=gmTerrain?.terrainOverride==='lake'?(ru?'Озеро':'Lake')
+      :gmTerrain?.terrainOverride==='sea'?(ru?'Море':'Sea'):gmBiome?getBiomeLabel(gmBiome,language):'';
+    const hexNote=gmHex?('hex:'+gmHex.q+','+gmHex.r) as GmNoteTarget:undefined;
+    const waterTitle=gmTerrain?.lakeId==null?undefined:name('lake:'+gmTerrain.lakeId);
+    const chosenRivers=gmDetail==='hex'&&gmHex?getRiversOnHexEdges(gmHex,rivers):[];
+    const chosenEdges=gmHex?getHexEdgeKeys(gmHex):new Set<string>();
+    const routeNames=gmDetail==='hex'&&gmKey?roads.flatMap(road=>{
+      const kinds=new Set(road.segments.filter(segment=>hexKey(segment.from)===gmKey||hexKey(segment.to)===gmKey)
+        .map(segment=>segment.kind).filter(kind=>kind==='road'||kind==='trail'));
+      return [...kinds].map(kind=>({id:road.id,kind}));
+    }):[];
+    const currentPoint=selectedVttPoint&&gmPoints.find(point=>point.noteId===selectedVttPoint.noteId);
+    const point=currentPoint??gmPoint;
+    const pointLocator=point?.noteId&&Object.entries({...map.vttPoiSourceIds,...map.gmEntityNotePoiIds})
+      .find(([,id])=>id===point.noteId)?.[0];
+    return <section className="info-block info-block--hex vtt-map-inspector" data-vtt-map-inspector
+      aria-label={ru?'Информация о карте':'Map information'}>
+      {renderMapDetailTabs('vtt',levels,gmDetail,key=>gmAvailable[key],detail=>inspectDetail(detail))}
+      {gmHex&&gmParty&&hexKey(gmHex)!==hexKey(gmParty)&&<p className="vtt-map-inspector-context">
+        <span>{ru?'Гекс':'Hex'} {hexLabel(gmHex)} · {ru?'Отряд':'Party'} {hexLabel(gmParty)}</span>
+        <button type="button" className="secondary" onClick={()=>inspectDetail(gmDetail,gmParty)}>{ru?'К отряду':'Party hex'}</button>
+      </p>}
+      {gamePanel('world',gmDetail==='world'&&<><MapWorldInfo inline world={world} language={language} editing={false} onEditField={editWorldField}/>{showNote('world')}</>)}
+      {gamePanel('realm',gmDetail==='realm'&&gmRealm&&<><p>{detailLabels.realm}: <strong>{name('kingdom:'+gmRealm.id)||String(gmRealm.id)}</strong></p>
+        {showNote(('realm:'+gmRealm.id) as GmNoteTarget)}</>)}
+      {gamePanel('region',gmDetail==='region'&&gmRegion&&<>
+        <p><strong>{SIZE_LABELS[language][gmRegion.sizeCategory]}</strong>{gmRegion.splitNumber&&<> №{regionNumber(gmRegion)}</>} {name('region:'+gmRegion.id)}</p>
+        <p>{gmRegion.biomeLandType==='settled'?t.settledRegion:t.wildArea}</p>
+        <p>{getBiomeLabel(gmRegion.biomeId,language)}</p>
+        {showNote(('region:'+gmRegion.id) as GmNoteTarget)}
+      </>)}
+      {gamePanel('hex',gmDetail==='hex'&&gmHex&&<>
+        <p><strong>{t.selectedHex}:</strong> {hexLabel(gmHex)}</p>
+        {terrainLabel&&<p>{terrainLabel}{waterTitle&&<> · <strong>{waterTitle}</strong></>}</p>}
+        {routeNames.map(({id,kind})=><p key={kind+':'+id}>{kind==='road'?'▬':'⋯'} {kind==='road'?t.road:t.trail} {name('road:'+id)||String(id)}</p>)}
+        {chosenRivers.map(river=>{
+          const byEdge=getRiverSectorFullnessByEdge(river);
+          const fullness=[...new Set(river.vertexPath.slice(1).flatMap((v,i)=>{
+            const key=edgeKey(river.vertexPath[i],v);
+            return chosenEdges.has(key)?[byEdge.get(key)??getRiverFallbackFullness(river)]:[];
+          }))].sort((a,b)=>a-b);
+          return <p key={river.id}>→ {t.river} {name('river:'+river.id)}{fullness.length>0&&<> · {t.fullness}: {fullness.join(' / ')}</>}</p>;
+        })}
+        {hexNote&&showNote(hexNote)}
+      </>)}
+      {gamePanel('poi',gmDetail==='poi'&&<>{point?renderLivePoint(point):<p>{ru?'На гексе нет точки интереса.':'No point of interest on this hex.'}</p>}
+        {pointLocator&&showNote({pointLocator})}</>)}
+    </section>;
+  }
+  useLayoutEffect(()=>{
+    const scene=vttAsPlayer?playerProjection?.battleScene:vttView?.battleScene;
+    battleToast.current?.setScene(vttReady&&!vttAsPlayer?scene?.id:undefined);
+    battleUi.current?.update({language,scene,enabled:vttReady&&(!vttAsPlayer||!!playerProjection),
+      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),workspaceOpen:vttBattleWorkspace,master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
+      ...(gmInspectionEnabled&&{inspector:{open:vttBattleWorkspace,hex:gmHex,partyHex:vttView?.position??undefined,
+        index:vttView?.battleSceneIndex??[]}}),
+      heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card)})),
+      catalog:!vttAsPlayer&&vttView?.mapMode==='crows'?crowPT3Opponents:undefined
+    });
+  });
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
     {!vttPlay && <div className="workspace-editor-settings">
@@ -17288,7 +17456,7 @@ export function App() {
                   else if (!vttPlay && (tab === 'settings' || tab === 'hexcrawl' || tab === 'generation' || tab === 'files')) selectEditorTab(tab);
                   setIsSidePanelCollapsed(false);
                 }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[tab]}/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[!vttPlay && tab === 'hexcrawl' ? 'world' : tab]}/></svg>
               </button>)}
             </div>
             {(showVttPanelTabs || (staticVtt && vttKey)) && <button type="button" hidden={!showVttPanelTabs} data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
@@ -17318,7 +17486,6 @@ export function App() {
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
                 setVttRelocation(undefined);
-                clearVttStart();
                 clearVttPlayMarker();
                 setVttPlay(false);
               }}>
@@ -17331,6 +17498,14 @@ export function App() {
                 disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
+            {vttNeedsStart && <div data-vtt-start>
+              <span role="status" className={vttStartHex ? 'visually-hidden' : undefined}>{vttStartHex
+                ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
+                : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</span>
+              <button type="button" data-vtt-start-confirm disabled={!vttStartHex || vttCommandBusy || vttSelectionMode}
+                onClick={() => {if (vttStartHex && !vttSelectionMode) void sendVttAction('place-party', {position:vttStartHex});}}
+                >{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
+            </div>}
             {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
               {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
             <span className="visually-hidden" role="status">{vttCacheStatus === 'restored'
@@ -17345,6 +17520,12 @@ export function App() {
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
               ? 'Комната обновляется. Попробуйте открыть игру ещё раз.'
               : 'The room is updating. Try opening the game again.'}</p>}
+            {vttLaunchStatus === 'room-busy' && <p role="alert">{language === 'ru'
+              ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
+              : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.'}</p>}
+            {vttLaunchStatus === 'storage-busy' && <p role="alert">{language === 'ru'
+              ? 'Хранилище игр занято. Если открыта старая вкладка HexCrawl, обновите или закройте её и повторите вход. Сохранения не удалены.'
+              : 'Game storage is busy. Refresh or close any older HexCrawl tabs, then try again. Saved games have not been deleted.'}</p>}
             {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
               ? 'Не удалось проверить комнату. Попробуйте открыть игру ещё раз.'
               : 'Unable to check the room. Try opening the game again.'}</p>}
@@ -17398,7 +17579,7 @@ export function App() {
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
             {(showVttPanelTabs || (staticVtt && vttKey)) && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
-            {vttControls}
+            {vttControls()}
               {automaticFinePreparing&&<p role="status" data-fine-scene-preparing>{language==='ru'?'Подготовка одномильной карты…':'Preparing one-mile map…'} <button type="button" onClick={cancelAutomaticFinePreparation}>{language==='ru'?'Отмена':'Cancel'}</button></p>}
               {automaticFineError&&<p className="direct-error" role="alert" data-fine-scene-error>{automaticFineError}</p>}
             {!vttPlay && <div className="workspace-editor-heading"><h2 className="workspace-editor-title" data-editor-section-title>{workspaceTabLabel(editorTab,language,true)}</h2>{editorMapOpen&&!fineActive&&infoEditControl}</div>}
@@ -17851,6 +18032,7 @@ export function App() {
 
             </section>
           </div>
+          {staticVtt&&vttPlay&&<div ref={battleBoardHost} hidden/>}
           <div
             ref={mapViewportRef}
             className="map-viewport"
@@ -17863,20 +18045,17 @@ export function App() {
               event.stopPropagation();
               if (vttStartRequest) {
                 const start = pickExistingVttHex(event);
-                if (start) {
-                  setVttStartChoice(start);
-                  setSelectedHex(start);
-                  if (isSidePanelCollapsed) {
-                    restorePanelAnchor.current = workspacePanel.current?.anchor();
-                    setStartControlsRevealed(true);
-                  }
-                }
+                if (start && !vttCommandBusy) setSelectedHex(start);
                 return;
               }
               if (vttAsPlayer) return;
               if (vttRelocation !== undefined) selectVttRelocation(event);
               else if (vttSelectionMode) pickVttFeature(event);
-              else extendVttRoute(event);
+              else if (vttRouteMode) extendVttRoute(event);
+              else if (gmInspectionEnabled && vttKey) {
+                const target=pickExistingVttHex(event);
+                if(target)setGmMapInspect({room:vttKey,hex:target,detail:gmDetail==='world'?'hex':gmDetail});
+              }
             }}
             onKeyDownCapture={event => {
               if (vttPlay && event.target !== event.currentTarget && ['Enter', ' '].includes(event.key)) {
@@ -17917,7 +18096,7 @@ export function App() {
                   setVttRelocation(undefined);
                   setVttSelectionMode(true);
                   setVttSelection([target.key!]);
-                  setVttTab('hexcrawl');
+                  setVttTab('world');
                   requestAnimationFrame(()=>{
                     const section=document.querySelector<HTMLDetailsElement>('[data-vtt-section="visibility"]');
                     if(section) section.open=true;
@@ -18060,6 +18239,10 @@ export function App() {
                     <circle cx={vttRoutePoints[cutoff].x} cy={vttRoutePoints[cutoff].y} r={13} stroke="#ffdc85" strokeWidth={2} fill="none"/>
                   </g>}
                 </g>}
+                {gmInspectionEnabled&&gmKey&&gmKey!==(gmParty?hexKey(gmParty):undefined)&&!vttRouteMode&&!vttSelectionMode&&vttRelocation===undefined&&
+                  positionedHexes.hexes.filter(hex=>hex.key===gmKey).map(hex=><polygon key={hex.key}
+                    data-vtt-inspected-hex={hex.key} points={hexPoints(hex.x,hex.y,HEX_SIZE-2)} fill="none" stroke="#7dd3fc"
+                    strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none"/>)}
                 {displayedPartyHex && <circle data-vtt-party={displayedPartyHex.key}
                   data-vtt-party-moving={playbackHex ? '' : undefined} cx={displayedPartyHex.x} cy={displayedPartyHex.y}
                   r={vttPartyHasPoi ? HEX_SIZE * .65 : 9} fill={vttPartyHasPoi ? 'none' : '#ffdc85'}
@@ -18084,7 +18267,7 @@ export function App() {
               ref={selectedHexOverlayRef} className="selected-hex-overlay" data-editor-only="selection" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}
               style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform}>{(()=>{const h=positionedHexes.hexes.find(h=>h.kind!=='candidate'&&h.key===hexKey(selectedHex))!;
-                return <polygon data-selected-hex={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke="#7dd3fc" strokeWidth={2/mapScaleRef.current} style={{filter:`drop-shadow(0 0 ${1/mapScaleRef.current}px #0c1423)`}}/>;})()}</g>
+                return <polygon data-selected-hex={h.key} data-vtt-start-target={vttNeedsStart ? h.key : undefined} points={hexPoints(h.x,h.y,HEX_SIZE)} fill={vttNeedsStart ? "#f7dc6f" : "none"} fillOpacity={vttNeedsStart ? .18 : undefined} stroke={vttNeedsStart ? "#f7dc6f" : "#7dd3fc"} strokeWidth={(vttNeedsStart ? 4 : 2)/mapScaleRef.current} style={{filter:`drop-shadow(0 0 ${1/mapScaleRef.current}px #0c1423)`}}/>;})()}</g>
             </svg>}
 
             </div>

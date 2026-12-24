@@ -1,3 +1,8 @@
+import {battleTokenUrl,mountBattleScene} from './battleSceneUi.mjs';
+import {battleHeroQuick} from './battleHeroActions.mjs';
+import './battle-scene.css';
+import './vtt-battle-toast.css';
+import {mountBattleToast} from './vttBattleToast.ts';
 import {setGuestLabels, setGuestSharedLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
 import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
@@ -132,8 +137,12 @@ function createPlayerTabs(roomScope, navigationChanged) {
   controls.before(connectionStatus);
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
+  const worldEmpty = document.createElement('p');
+  worldEmpty.dataset.vttWorldEmpty = '';
   const contents = {
-    hexcrawl: [controls.querySelector('#progress'), movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    world: [worldEmpty, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    hexcrawl: [controls.querySelector('#progress'), movement],
+    battle: [],
     chat: [],
     characters: [heroes],
     reference: [],
@@ -187,6 +196,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
   controls.querySelector('#vtt-panel-settings').prepend(languageLabel);
   function relabel() {
     const localized = VTT_TOOLBAR_LABELS[language];
+    worldEmpty.textContent = language === 'ru' ? 'Выберите точку интереса на карте.' : 'Select a point of interest on the map.';
     diceToggle.setAttribute('aria-label',localized.dice);
     diceToggle.title = localized.dice;
     list.setAttribute('aria-label',localized.panel);
@@ -210,7 +220,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
     setGuestSharedLabels(document,language);
     window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
   }
-  let activeTab = 'hexcrawl';
+  let activeTab = 'hexcrawl', battleWorkspace=false, battleModeListener;
   let navigation;
   let playerEpoch = 0;
   let playerId;
@@ -222,12 +232,14 @@ function createPlayerTabs(roomScope, navigationChanged) {
       key = navigation?.select(key) ?? key;
     }
     activeTab = key;
+    if(key==='battle'||key==='world'||key==='hexcrawl')battleWorkspace=key==='battle';
     for (const entry of tabs) {
       const active = entry.key === key;
       entry.tab.setAttribute('aria-selected', String(active));
       entry.tab.tabIndex = active ? 0 : -1;
       entry.panel.hidden = !active;
     }
+    battleModeListener?.(battleWorkspace);
     const scoped = navigation;
     const offset = scoped?.offset(activeTab) ?? 0;
     requestAnimationFrame(() => {
@@ -242,12 +254,15 @@ function createPlayerTabs(roomScope, navigationChanged) {
   if (opensCharacters) setCollapsed(false,false);
   heroes.open = true;
   return {
-    showPoint() { select('hexcrawl'); setCollapsed(false); },
+    showPoint() { select('world'); setCollapsed(false); },
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
     openCharacters() {select('characters'); setCollapsed(false);},
     openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
-    backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
+    backToMap() {select('world'); list.querySelector('[aria-selected=true]')?.focus();},
+    openBattle() {select('battle');setCollapsed(false);},
+    battleWorkspace:()=>battleWorkspace,
+    onBattleMode(listener){battleModeListener=listener;},
     onPlayer(id) {
       if (id && id === playerId) return;
       const epoch = ++playerEpoch;
@@ -266,6 +281,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
         navigation = workspaceNavigation('guest:' + opaqueId + ':' + id, VTT_PLAYER_TABS);
         navigationChanged(navigation);
         if (explicitTab) navigation.select(activeTab);
+        else battleWorkspace=navigation.battleView();
         select(explicitTab ? activeTab : navigation.active(), false);
       });
     }
@@ -296,7 +312,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;
-  let chatIdentity, chatAccess, stopChat, chatScope;
+  let chatIdentity, chatAccess, stopChat, chatScope, battleToast;
   let chatSelection = 0;
   const request = async (path, options) => {
     const url = new URL(path, location.origin);
@@ -347,16 +363,18 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const mountChat = scope => {
     if (chatScope === scope) return;
     stopChat?.();
+    battleToast?.clear();
     chatScope = scope;
     chatIdentity = chatClientIdentity(scope,host);
     stopChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
-      () => guest.connected);
+      () => guest.connected,undefined,events=>battleToast?.show(events));
   };
   const setChatAccess = (access, verifiedPlayer) => {
     if (chatSelection && access === chatAccess && !verifiedPlayer) return;
     const selection = ++chatSelection;
     if (access !== chatAccess) {
       stopChat?.();
+      battleToast?.clear();
       stopChat = chatScope = chatIdentity = undefined;
       chatAccess = access;
     }
@@ -397,6 +415,31 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
         (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
+    mountBattle({world,send,loadImage,heroContext,sendHero}) {
+      const board=document.createElement('div'), panel=document.createElement('div');
+      board.hidden=panel.hidden=true;
+      world.before(board);
+      document.getElementById('vtt-panel-battle').prepend(panel);
+      const controller=mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openBattle:workspace.openBattle,openWorld:workspace.backToMap,
+        heroQuick:(participant,scene)=>{
+          if(participant.kind!=='hero'||!participant.canMove||!participant.heroId)return undefined;
+          const context=heroContext?.();
+          if(!context)return undefined;
+          const card=context.cards.find(card=>card.id===participant.heroId);
+          return battleHeroQuick(card,context.inventory,language,context.classicInventory,{master:false,revision:context.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,send:sendHero});
+        }});
+      const toast=mountBattleToast(board,chatHost,workspace.openChat);
+      battleToast=toast;
+      let current, lastSharedId;
+      workspace.onBattleMode(open=>{if(current)controller.update({...current,workspaceOpen:open});});
+      return {update(input){
+          current=input;
+          const shared=input.enabled&&input.scene?.status==='active'?input.scene.id:undefined;
+          if(shared&&shared!==lastSharedId){lastSharedId=shared;workspace.openBattle();}
+          if(!shared)lastSharedId=undefined;
+          toast.setScene(shared);controller.update({...input,workspaceOpen:workspace.battleWorkspace()});
+        },dispose(){workspace.onBattleMode(undefined);toast.dispose();if(battleToast===toast)battleToast=undefined;controller.dispose();}};
+    },
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
       unavailable: 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.'

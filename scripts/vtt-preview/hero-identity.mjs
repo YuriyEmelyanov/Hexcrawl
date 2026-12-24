@@ -108,6 +108,7 @@ export function createHeroIdentity(host, save, changeSection) {
     });
     return {paint,reset(){++generation;active=false;pending=false;failed=false;composing=false;deferredBlur=false;base=undefined;}};
   });
+  const avatar=mountHeroAvatarPicker(identity,save);
   const parameters = createClassicParameters(play,aboutGrid,save);
   return {update(card,ru,disabled){
     if(model?.card.id!==card?.id)for(const field of fields)field.reset();
@@ -117,6 +118,7 @@ export function createHeroIdentity(host, save, changeSection) {
     identityTitle.textContent=ru?'Имя и описание':'Name and description';
     for(const field of fields)field.paint();
     parameters.update(card,ru,disabled);
+    avatar.update(card,ru,disabled);
   }};
 }
 
@@ -274,5 +276,100 @@ function createClassicParameters(play,about,save) {
     if(key!==modelKey&&(!editing||!values.querySelector('form')&&!setup.querySelector('form'))){
       modelKey=key;paint();
     }else updateBusy();
+  }};
+}
+
+export const heroAvatarIds=Object.freeze(Array.from({length:40},(_,i)=>'hero-'+String(i+1).padStart(2,'0')));
+export const isHeroAvatarId=id=>typeof id==='string'&&heroAvatarIds.includes(id);
+
+// New hero IDs are randomly generated UUIDs. Derive and store the portrait from
+// that independent entropy: no change to the dice stream and retries are stable.
+export function getHeroAvatarId(card){
+  if(isHeroAvatarId(card?.avatarId))return card.avatarId;
+  let hash=2166136261;
+  for(const char of card?.id??'')hash=Math.imul(hash^char.charCodeAt(0),16777619);
+  return heroAvatarIds[(hash>>>0)%heroAvatarIds.length];
+}
+
+export const heroAvatarSource=card=>'/tokens/heroes/'+getHeroAvatarId(card)+'.webp';
+
+export function heroAvatarImage(card){
+  const image=document.createElement('img');image.className='hx-hero-avatar';
+  image.alt='';image.src=heroAvatarSource(card);image.draggable=false;
+  return image;
+}
+
+export function mountHeroAvatarPicker(host,save,defaultPortrait){
+  const root=document.createElement('div');root.className='hx-hero-avatar-editor';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='hx-hero-avatar-trigger';
+  const grid=document.createElement('div');grid.className='hx-hero-avatar-grid';grid.setAttribute('role','group');
+  const status=document.createElement('span');status.setAttribute('role','status');
+  root.append(trigger, grid, status);host.append(root);
+  let card,ru=false,disabled=false,open=false,pending=false,failed=false,explicit,focusId,generation=0;
+  const t=(r,e)=>ru?r:e;
+  const selectedId=()=>explicit??(defaultPortrait&&!isHeroAvatarId(card?.avatarId)?'profile':getHeroAvatarId(card));
+  const sourceFor=id=>id==='profile'?defaultPortrait:heroAvatarSource({avatarId:id});
+  const render=()=>{
+    root.hidden=!card;grid.hidden=!open;trigger.disabled=disabled||pending;
+    trigger.setAttribute('aria-expanded',String(open));
+    trigger.setAttribute('aria-label',t('Сменить портрет','Change portrait'));
+    grid.setAttribute('aria-label',t('Портреты персонажей','Character portraits'));
+    status.textContent=failed?t('Портрет не сохранён. Попробуйте ещё раз.','Portrait not saved. Try again.'):'';
+    if(!card)return;
+    const selected=selectedId();
+    let image=trigger.querySelector('img');
+    if(!image){image=heroAvatarImage({avatarId:selected});trigger.append(image);}
+    const src=sourceFor(selected);if(image.getAttribute('src')!==src)image.src=src;
+    for(const [index,option] of [...grid.children].entries()){
+      option.setAttribute('aria-label',option.dataset.avatar==='profile'?t('Портрет профиля','Profile portrait'):t('Портрет ','Portrait ')+(index+(defaultPortrait?0:1)));
+      option.setAttribute('aria-pressed',String(option.dataset.avatar===selected));
+      option.disabled=disabled||pending;
+      option.tabIndex=option.dataset.avatar===(focusId??selected)?0:-1;
+    }
+  };
+  async function pick(id){
+    if(!card||disabled||pending)return;
+    if(id===selectedId()){close();return;}
+    const ticket=generation;pending=true;failed=false;render();
+    let ok=false;
+    try{ok=await save(card,'avatarId',id)===true;}catch{}
+    if(ticket!==generation)return;
+    pending=false;
+    if(ok){explicit=id;close();}else{
+      failed=true;render();grid.querySelector('[data-avatar="'+id+'"]')?.focus({preventScroll:true});
+    }
+  }
+  function focus(option){
+    if(!option)return;
+    focusId=option.dataset.avatar;render();option.focus({preventScroll:true});
+    const area=grid.getBoundingClientRect(),box=option.getBoundingClientRect();
+    if(box.top<area.top)grid.scrollTop+=box.top-area.top;
+    else if(box.bottom>area.bottom)grid.scrollTop+=box.bottom-area.bottom;
+  }
+  function close(){open=false;focusId=undefined;failed=false;render();trigger.focus({preventScroll:true});}
+  trigger.onclick=()=>{
+    if(open){close();return;}
+    if(!grid.children.length)for(const id of (defaultPortrait?['profile',...heroAvatarIds]:heroAvatarIds)){
+      const option=document.createElement('button');option.type='button';option.dataset.avatar=id;
+      const image=heroAvatarImage({avatarId:id});image.src=sourceFor(id);image.loading='lazy';option.append(image);
+      option.onclick=()=>void pick(id);grid.append(option);
+    }
+    open=true;render();
+    focus(grid.querySelector('[aria-pressed=true]'));
+  };
+  root.onkeydown=event=>{
+    if(event.key==='Escape'&&open&&!pending){event.preventDefault();event.stopPropagation();close();return;}
+    const buttons=[...grid.children],i=buttons.indexOf(event.target);
+    if(i<0||pending||disabled)return;
+    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-cols,ArrowDown:i+cols,Home:0,End:buttons.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();event.stopPropagation();
+    focus(buttons[Math.min(buttons.length-1,Math.max(0,next))]);
+  };
+  return {update(next,isRu,isDisabled){
+    if(next?.id!==card?.id){generation++;open=false;pending=false;failed=false;focusId=undefined;}
+    if(next?.id!==card?.id||next?.avatarId!==card?.avatarId||next?.revision!==card?.revision)explicit=undefined;
+    card=next;ru=isRu;disabled=isDisabled;render();
   }};
 }

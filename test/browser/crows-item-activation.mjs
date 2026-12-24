@@ -76,7 +76,7 @@ try{
  const caps=await top.locator('.crow-play-primary .crow-play-maximum:visible').evaluateAll(elements=>elements.map(element=>{
    const style=getComputedStyle(element);return [style.color,style.opacity,style.fontWeight];
  }));
- assert.equal(caps.length,3,'stamina, speed and defense show their capacity');
+ assert.equal(caps.length,4,'defense, stamina, wound capacity and speed share the muted maximum style');
  assert.ok(caps.every(cap=>JSON.stringify(cap)===JSON.stringify(caps[0])),'one muted capacity style for all three stats');
  assert.doesNotMatch(await protection.getAttribute('title'),/Щит/,'packed shield contributes nothing');
  await wear.click();

@@ -1,3 +1,4 @@
+import {crowPurchaseTrait} from './crow-traits.mjs';
 import {crowExpertises,crowExpertiseParts} from './crow-pt3.mjs';
 // Corrected Crows PT3 Character Booklet pp. 6–7. This is eligibility and choice
 // planning, not a room action: the room must supply observed XP/rest and apply
@@ -64,6 +65,7 @@ export function planCrowCard(crow){
 
 export function crowProgressionChange(crow,action){
  const xp=crow.xp??0;
+ if(action.op==='buy-trait')return crowPurchaseTrait(crow,action.traitId);
  if(action.op==='establish'){
    const level=action.level;
    return crow.level===undefined&&Number.isSafeInteger(level)&&level>=1&&level<=crowEarnedLevel(xp)

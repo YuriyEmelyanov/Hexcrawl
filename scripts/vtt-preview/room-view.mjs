@@ -5,7 +5,7 @@ export function setupRoomView({
   createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
   clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
   isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog,
-  roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
+  roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium, mountBattle
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
   let language = document.documentElement.lang === 'en' ? 'en' : 'ru';
@@ -101,8 +101,22 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage, onBattleHeroes:refreshBattleHeroes});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
+  const battle = master ? undefined : mountBattle?.({
+    world:map.parentElement,
+    send:(kind,details)=>action(kind,details),
+    heroContext:()=>personalAccess()===lastViewAccess?personalAccess.battleContext?.():undefined,
+    sendHero:command=>personalAccess()===lastViewAccess?personalAccess.battleHeroAction?.(command):false,
+    async loadImage(id,signal) {
+      const access=personalAccess();
+      const response=await request('/state?view=battle-scene-asset&asset='+encodeURIComponent(id),{
+        headers:withPersonalAccess(access),signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
+      });
+      if(!response.ok || access!==personalAccess()) throw new Error('Battle map unavailable');
+      return response.blob();
+    }
+  });
   let lastViewAccess;
   const masterCache = masterKey && crypto.subtle
     ? vttRoomCacheKey(masterKey).then(async key => {
@@ -542,11 +556,16 @@ export function setupRoomView({
     return row;
   }
 
+  function refreshBattleHeroes() {
+    if (!master && battle && view && connected) battle.update({enabled:true,master:false,language,scope:lastViewAccess,scene:view.battleScene,heroRevision:personalAccess()===lastViewAccess?personalAccess.battleContext?.()?.revision:undefined});
+  }
+
   function draw(next) {
     const firstView = !view;
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
+    refreshBattleHeroes();
     if (!master) {
       updateCompendium?.(next.referenceReading, next.mapMode);
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';
@@ -873,6 +892,7 @@ export function setupRoomView({
   function hidePlayerView(message) {
     connected = false;
     view = undefined;
+    battle?.update({enabled:false,master:false,language});
     updateCompendium?.();
     exportArchive.disabled = true;
     exportPng.disabled = true;
@@ -918,7 +938,7 @@ export function setupRoomView({
     updateProgress();
     try {
       const access = personalAccess();
-      const response = await request('/state', {method: 'POST',
+      const response = await request(kind.startsWith('battle-')?'/state?view=battle-scene':'/state', {method: 'POST',
         headers: {...withPersonalAccess(access), 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: view?.revision, ...details})});
       if (await isRevoked(response)) return showRevoked();

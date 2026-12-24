@@ -59,6 +59,20 @@ async function run(english) {
   await guest.getByRole('button',{name:tr('Сгенерировать','Generate'),exact:true}).click();
   await guest.locator('[data-section=sheet]').click();
   await sheet(guest).waitFor();
+  const chain=guest.locator('[data-crow-vital-chain]:visible');
+  await chain.waitFor();
+  assert.deepEqual(await chain.locator('[data-crow-vital-icon]').evaluateAll(nodes=>nodes.map(node=>node.dataset.crowVitalIcon)),['armor','stamina','wounds']);
+  assert.equal(await chain.locator('.crow-vital-arrow').count(),2);
+  assert.match(await chain.locator('[data-crow-wounds]').innerText(),/0\s*\/\s*10/);
+  assert.equal(await chain.locator('[data-crow-vital-icon=wounds]').getAttribute('title'),tr('Раны','Wounds'));
+  await capture(guest,tr('vitals-play-ru.png','vitals-play-en.png'));
+  await guest.locator('[data-section=about]').click();
+  assert.ok(await guest.locator('[data-crow-about-group=base] [data-crow-vital-icon=stamina]').isVisible());
+  assert.ok(await guest.locator('.crow-about-vital [data-crow-vital-icon=armor]').isVisible());
+  assert.ok(await guest.locator('.crow-about-vital [data-crow-vital-icon=wounds]').isVisible());
+  await capture(guest,tr('vitals-about-ru.png','vitals-about-en.png'));
+  await guest.locator('[data-section=sheet]').click();
+
   const hero=await guest.locator('#assigned-heroes [aria-pressed=true]').textContent();
   assert.ok(hero);
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).count(),0);
@@ -285,6 +299,7 @@ async function run(english) {
   await gmField('Рана, слот 08','Wound, slot 08').selectOption({value:'1'});
   await guestField(tr('Рана, слот 08','Wound, slot 08')).filter({visible:true}).waitFor();
   await guest.waitForFunction(()=>document.querySelector('[data-crow-field="crow.wound8"]')?.value==='1');
+  await guest.waitForFunction(()=>/1\s*\/\s*10/.test(document.querySelector('[data-crow-wounds]')?.textContent??''));
   await sheet(guest).locator('[data-crow-slot="8"]').getByText('Верёвка походная',{exact:true}).waitFor().catch(async error=>{
     console.log('GM backpack',await stock.locator('[data-crow-slot]').allTextContents());
     console.log('Guest backpack',await sheet(guest).locator('[data-crow-slot]').allTextContents());

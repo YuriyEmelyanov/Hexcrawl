@@ -27,21 +27,15 @@ export async function chooseVttStart(page) {
   const block = startBlock(page);
   await startedOrError(page).waitFor({state:'attached'});
   if (await launchError(page).count()) throw new Error(await launchError(page).first().innerText());
-  if (!await block.isVisible()) {
-    await page.locator('[role=tab][data-vtt-tab=hexcrawl]').click();
+  const confirm = page.locator('[data-vtt-start-confirm]');
+  await confirm.waitFor();
+  let key = await page.locator('[data-vtt-start-target]').first().getAttribute('data-vtt-start-target',{timeout:1000}).catch(()=>null);
+  if (!key) {
+    const target = page.locator('polygon.hex[data-hex-key]:not(.candidate)').first();
+    key = await target.getAttribute('data-hex-key');
+    await target.click();
   }
-  const choose = page.locator('[data-vtt-start-pick]:visible');
-  const status = block.getByRole('status').filter({visible:true});
-  await status.or(choose).first().waitFor();
-  if (await choose.count()) await choose.click();
-  await status.waitFor();
-  const selection = page.locator('[data-selected-hex]').first();
-  const selected = await selection.count() ? await selection.getAttribute('data-selected-hex') : null;
-  const targets = page.locator('polygon.hex[data-hex-key]:not(.candidate)');
-  const target = selected ? targets.and(page.locator(`[data-hex-key="${selected}"]`)).first() : targets.first();
-  const key = await target.getAttribute('data-hex-key');
-  await target.click();
-  await page.locator('[data-vtt-start-confirm]').click();
+  await confirm.click();
   await party(page).and(page.locator(`[data-vtt-party="${key}"]`)).waitFor({state:'attached'});
 }
 

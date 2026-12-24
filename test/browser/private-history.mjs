@@ -117,18 +117,31 @@ try {
     visualViewport.dispatchEvent(new Event('resize'));
     visualViewport.dispatchEvent(new Event('scroll'));
   });
+  // The keyboard simulation queues visual viewport and ResizeObserver layout
+  // work. Sample a *settled* physical hit target across consecutive frames;
+  // the previous single sample could be 56px above/below the eventual button.
   const send = await guest.waitForFunction(() => {
     const view = visualViewport;
+    let point;
     for (const el of document.querySelectorAll('.vtt-chat [data-message] :is(input,button)')) {
       const r = el.getBoundingClientRect();
       const x = r.x + r.width / 2, y = r.y + r.height / 2;
-      if (r.top < view.offsetTop || r.bottom > view.offsetTop + view.height ||
-          !el.contains(document.elementFromPoint(x,y))) return false;
-      if (el.tagName === 'BUTTON') return {x,y};
+      if (el.disabled || r.top < view.offsetTop || r.bottom > view.offsetTop + view.height ||
+          !el.contains(document.elementFromPoint(x,y))) {
+        delete window.__privateHistoryTapSample;return false;
+      }
+      if (el.tagName === 'BUTTON') point = {x,y};
     }
-    return false;
+    if(!point){delete window.__privateHistoryTapSample;return false;}
+    const prior=window.__privateHistoryTapSample;
+    const frames=prior?.x===point.x&&prior?.y===point.y?prior.frames+1:1;
+    window.__privateHistoryTapSample={...point,frames};
+    if(frames<5)return false;
+    delete window.__privateHistoryTapSample;return point;
   });
   const {x,y} = await send.jsonValue();
+  // Never scroll the locator into view or retry a missed send.
+  assert.ok(await chat.locator('[data-message] button').evaluate((el,{x,y})=>!el.disabled&&el.contains(document.elementFromPoint(x,y)),{x,y}));
   await guest.touchscreen.tap(x,y);
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
   await guest.evaluate(() => {

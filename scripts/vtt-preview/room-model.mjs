@@ -1,3 +1,8 @@
+import {hirelingProfile,hirelingProfiles,hirelingKit,hirelingGuardSpec} from './crow-hirelings.mjs';
+import {announceCrowReference} from './crow-play-reference-room.mjs';
+import {activateCrowCombat} from './crow-basic-combat-room.mjs';
+import {activateBattleOpponentAction} from './battle-opponent-actions.mjs';
+import {getHeroAvatarId} from './hero-identity.mjs';
 import {applyClassicInventory, classicHolders, classicInventoryProjection, classicItemAnnouncement, classicSlotView, isClassicInventoryAction} from './classic-inventory.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
@@ -7,6 +12,7 @@ import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
+import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace,reconcileBattlePetRoster} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -17,7 +23,7 @@ import {applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowE
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
 import {crowProgressionChange} from './crow-advancement.mjs';
-import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey} from './crow-packing.mjs';
+import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey,crowAvailablePlaces,setCrowPlace} from './crow-packing.mjs';
 import {crowsPetCatalog,defaultPassengerSlots} from '../../src/crowsTransport.ts';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {transferCrowStashCargo,transferCrowPetCargo,moveCrowPetWithCargo} from './crow-stash-cargo.mjs';
@@ -542,7 +548,10 @@ export function roomView(room, master, linkOrigin, playerId) {
   const visibilityMode = room.visibilityMode ?? 'current';
   const calendarDisplay = master ? undefined : projectVttCalendar(room.calendar);
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
+  const battleScene=projectBattleScene(room,master,playerId);
   const view = {...viewOf(cells, state, master), visibilityMode,
+    ...(battleScene && {battleScene}),
+    ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
     ...(calendarDisplay && {calendarDisplay}),
     ...(timedEffects?.length && {timedEffects})};
@@ -566,7 +575,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       expedition,heroCards:active, ...(['classic','crows'].includes(state.mapMode)&&{
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
       }), ...(state.mapMode === 'crows' && {
-        crowItemActivations:lastCrowItemActivations(room.rollHistory,active),
+        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
         inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores),
         heroVillages:crowVillages(room).map(point => {
@@ -672,6 +681,8 @@ export async function confirmedMasterBackup(room, digestMap) {
     recovery: {
       version: 1,
       mapDigest: room.mapDigest,
+      ...(room.battleScene && {battleScene:room.battleScene}),
+      ...(room.battleSceneArchive && {battleSceneArchive:room.battleSceneArchive}),
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
       visibilityOverrides: room.visibilityOverrides ?? {},
       fieldPermissions: room.fieldPermissions ?? {},
@@ -719,6 +730,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
       confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
   try {
     if (!validAuthorNoteLayers(save.map)) return;
+    readBattleWorkspace(confirmed.recovery.battleScene,confirmed.recovery.battleSceneArchive,confirmed.position);
     if (confirmed.recovery.referenceLibrary !== undefined) readReferenceLibrary(confirmed.recovery.referenceLibrary);
     const route = confirmed.recovery.routeHistory;
     if (route !== undefined && (typeof route?.partial !== 'boolean' ||
@@ -773,7 +785,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   // The opening path allocates new room and invitation keys before storing this room.
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
-    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
+    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster, battleScene:recovery.battleScene, battleSceneArchive:recovery.battleSceneArchive,
     ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
@@ -994,6 +1006,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
+    ...(policy==='keep-newer'&&(room.battleScene||room.battleSceneArchive)
+      ? {battleScene:room.battleScene,battleSceneArchive:room.battleSceneArchive}
+      : {battleScene:recovery.battleScene,battleSceneArchive:recovery.battleSceneArchive}),
     expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
     ...recoveredRouteHistory(recovery),
     rollHistory:policy === 'keep-newer' ? room.rollHistory ?? recovery.rollHistory : recovery.rollHistory,
@@ -1211,7 +1226,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   const player=master?undefined:await findHeroPlayer(room.heroAccess,token,digestMap);
   if(!master&&(!player||!controlsHero(room.heroAccess,id,player.id)))return null;
   const card=room.heroCards?.find(row=>row.id===id&&row.crow&&!row.archived);
-  if(!card)return null;
+  if(!card||card.crow.hirelingProfile)return null;
   const crow={...card.crow};
   if(crow.villageId){
     if(!master){
@@ -1252,7 +1267,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   if(physical.some(row=>!used.has(row.id)&&(crow.wornItems?.[row.id]??0)+
       (loaded.get(row.id)??0)<row.quantity))return null;
   return remapCrowPortable({schema:'hexcrawl-crows-hero',version:1,edition:'PT3',
-    hero:{name:card.name,description:card.description,crow},items,pets,cargo,...(companions.length&&{companions})});
+    hero:{name:card.name,description:card.description,crow,avatarId:getHeroAvatarId(card)},items,pets,cargo,...(companions.length&&{companions})});
 }
 
 export function importedCrowHeroId(room,requestId){
@@ -1267,7 +1282,7 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
   if(!master&&!player)return null;
   const actor=master?'master':player.id;
   const portable=readCrowPortable(action.bundle);
-  if(!portable)return null;
+  if(!portable||portable.hero?.crow?.hirelingProfile)return null;
   const change=portableCopyKind+':'+await digestMap(portable);
   const receipt=room.inventory?.receipts.find(row=>row.id===action.requestId);
   const old=room.heroCards??[];
@@ -1316,6 +1331,8 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now}) {
+  if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now,rejected});
+  if(isBattleSceneWrite(action.kind)) return changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected});
   if(isCrowLifecycle(action.kind)){
     if(!sharedHeroControl)return null;
     if(!master){
@@ -1325,11 +1342,13 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     const result=changeCrowLifecycle(room,action);
     if(result.reason)rejected?.(result.reason);
-    return result.room??null;
+    return result.room&&result.room!==room?reconcileBattlePetRoster(result.room):result.room??null;
   }
   const inactive=inactiveHeroHolders(room);
   if(inactive.size&&(inactive.has(action.id)||inactive.has(action.holder)||inactive.has(action.heroId)||inactive.has(action.hero)||
       room.roster?.pets?.some(pet=>pet.id===action.petId&&inactive.has(pet.heroId))))return null;
+  if(action.kind==='crow-combat-action')return sharedHeroControl?activateCrowCombat(room,action,master,{digestMap,heroAccessToken,now}):null;
+  if(action.kind==='crow-play-reference')return sharedHeroControl?announceCrowReference(room,action,master,{digestMap,heroAccessToken,now}):null;
   if(action.kind==='crow-activate-item')return sharedHeroControl?activateCrowItem(room,action,master,{digestMap,heroAccessToken}):null;
   if(action.kind===portableCopyKind) return importCrowHero(room,action,master,{digestMap,heroAccessToken,sharedHeroControl});
   if(action.kind==='crow-progression'){
@@ -1338,7 +1357,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if(!master&&(!player||!controlsHero(room.heroAccess,action.id,player.id)))return null;
     const actor=master?'master':player.id;
     const card=activeHeroCards(room).find(entry=>entry.id===action.id);
-    if(!card?.crow)return null;
+    if(!card?.crow||card.crow.hirelingProfile)return null;
     const receipt=card.crowEdit?.accepted.find(row=>row.id===action.requestId);
     if(receipt)return receipt.actor===actor?room:null;
     if(action.cardRevision!==card.revision)return null;
@@ -1372,17 +1391,75 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (!cards) return null;
     return cards === room.heroCards ? room : {...room,heroCards:cards,state:nextPlaybackRevision(room.state)};
   }
+  if(action.card?.crow?.hirelingProfile!==undefined&&action.card.crow.hirelingProfile!==room.heroCards?.find(row=>row.id===action.id)?.crow?.hirelingProfile)return null;
   if (action.card?.crow !== undefined) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
     const crow = readCrow(action.card.crow);
     const owner = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if (!crow || (!master && !owner)) return null;
     const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
-    if(crowProgressionFields.some(field=>crow[field]!==previous?.[field]))return null;
+    if(crowProgressionFields.some(field=>JSON.stringify(crow[field])!==JSON.stringify(previous?.[field])))return null;
     if(previous?.restedXP!==undefined&&Number(crow.xp??0)<previous.restedXP)return null;
     const carried=crowCarriedInventory(room.inventory,room.roster);
     if (!canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,owner?.id)||
         !crowPlaceInvariant(crow,previous,action.id,carried)) return null;
+  }
+  if(action.hirelingProfile!==undefined){
+    if(!master||!sharedHeroControl||room.state.mapMode!=='crows'||action.kind!=='create-hero'||action.card||action.generateCrow||!portableId(action.id))return null;
+    const playerId=action.hirelingPlayerId,cap=action.hirelingMaxPower??10;
+    if((playerId!==undefined&&(typeof playerId!=='string'||!room.heroAccess?.players.some(p=>p.id===playerId)))||!Number.isInteger(cap)||cap<0||cap>10||
+       (action.hirelingName!==undefined&&(typeof action.hirelingName!=='string'||action.hirelingName.trim().length>80))||
+       (action.hirelingFamily!==undefined&&typeof action.hirelingFamily!=='string'))return null;
+    const eligible=hirelingProfiles.filter(p=>p.power<=cap&&(!action.hirelingFamily||p.family===action.hirelingFamily)&&
+      (action.hirelingProfile==='random'||p.id===action.hirelingProfile));
+    if(!eligible.length)return null;
+    const old=room.heroCards??[],known=old.find(c=>c.id===action.id);
+    if(known)return eligible.some(p=>p.id===known.crow?.hirelingProfile)&&(playerId===undefined||controlsHero(room.heroAccess,known.id,playerId))&&
+      (!action.hirelingName?.trim()||known.name===action.hirelingName.trim())?room:null;
+    const profile=eligible[Math.floor(Math.random()*eligible.length)];
+    const names=action.ru!==false?['Рен','Ива','Лис','Мира','Тала','Гарт','Нор','Орин','Кира','Вир','Ада','Род']:
+      ['Ren','Iva','Lis','Mira','Tala','Gart','Nor','Orin','Kira','Vir','Ada','Rod'];
+    const free=names.filter(name=>!old.some(c=>c.name===name));
+    const pool=free.length?free:names;
+    const generated=pool[Math.floor(Math.random()*pool.length)];
+    let name=action.hirelingName?.trim()||generated;if(!action.hirelingName?.trim())for(let n=2;old.some(c=>c.name===name);n++)name=generated+' · '+n;
+    let crow={version:1,edition:'PT3',hirelingProfile:profile.id,
+      ...profile.stats,stamina:profile.stamina,maxStamina:profile.stamina,speed:profile.speed.walk,effort:2,maxEffort:2};
+    const guard=hirelingGuardSpec(profile.id);if(guard){crow.ad=guard.max;crow.maxAd=guard.max;}
+    const specialty={alchemist:'Alchemy',blacksmith:'Blacksmithing',enchanter:'Enchanting'}[profile.id];if(specialty)crow.skills=specialty;
+    const villageId=defaultCrowVillage(room);if(villageId)crow.villageId=villageId;
+    const added=applyHeroCardAction(old,{kind:'create-hero',id:action.id,card:{name,description:'',crow}});
+    if(!added||added===old)return null;
+    let inventory=room.inventory;
+    for(const {item,quantity} of hirelingKit(profile.id)){
+      if(!item?.stack||!item?.slots)return null;
+      for(let left=quantity;left>0;left-=item.stack){
+        const rowId=crypto.randomUUID();
+        inventory=applyInventoryAction(inventory,{kind:'inventory-add',requestId:rowId,
+          revision:room.state.revision,holder:action.id,name:item.en,quantity:Math.min(left,item.stack),itemId:item.id},
+          'master',added,holder=>holder===action.id,room.state.revision,room.referenceLibrary,true);
+        if(!inventory)return null;
+      }
+    }
+    const stock=inventory?.entries.filter(row=>row.holder===action.id)??[];
+    // Start holding the primary stat-block weapon when there is one. Gear
+    // remains ordinary physical inventory (giving it away removes the action).
+    const main=profile.actions.find(a=>!['unarmed-strike','fire-bomb'].includes(a.id)&&stock.some(row=>['crow-pt3-item-'+a.id,'crow-pt3-item-spellbook-'+a.id].includes(row.gear?.itemId)));
+    const weapon=stock.find(row=>['crow-pt3-item-'+main?.id,'crow-pt3-item-spellbook-'+main?.id].includes(row.gear?.itemId));
+    if(weapon&&crowAvailablePlaces(crow,stock,weapon).includes('hand:1'))crow=setCrowPlace(crow,weapon.id,'hand:1');
+    const shield=stock.find(row=>row.gear?.itemId==='crow-pt3-item-shield');
+    if(shield&&crowAvailablePlaces(crow,stock,shield).includes('hand:2'))crow=setCrowPlace(crow,shield.id,'hand:2');
+    const ammo=stock.find(row=>row.gear?.itemId==='crow-pt3-item-quiver-of-arrows');
+    if(ammo&&crowAvailablePlaces(crow,stock,ammo).includes('belt:1'))crow=setCrowPlace(crow,ammo.id,'belt:1');
+    const packed=fitCrowStock(crow,stock);if(!packed)return null;
+    crow=autoEquipCrowArmor(packed,stock,room.referenceLibrary);
+    const cards=added.map(card=>card.id===action.id?{...card,crow}:card);
+    let expedition=withNewCrowAtBase(room.expedition,cards,action.id);
+    if(playerId===undefined)return {...room,inventory,expedition,heroCards:cards,state:nextPlaybackRevision(room.state)};
+    expedition={...expedition,profiles:expedition.profiles.map(p=>p.id===action.id?{...p,away:false}:p)};
+    const access=changeHeroAccess(room.heroAccess,cards,{kind:'assign-hero',id:action.id,playerId});
+    if(!access)return null;
+    return saveHeroAccess({...room,inventory,expedition},access,cards);
   }
   if (action.generateCrow === true) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
@@ -1488,7 +1565,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       const stores=[{id:'shared'},...(room.expedition?.stores??[]).filter(store=>
         !store.owner||cards.some(card=>card.id===store.owner))];
       const changed=moveCrowPetWithCargo(room,action,master?'master':player.id,typedPet,cards,stores);
-      return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
+      return !changed||changed===room?changed:reconcileBattlePetRoster({...changed,state:nextPlaybackRevision(room.state)});
     }
     if(action.op==='move'&&room.inventory?.entries.some(row=>row.id===action.asset)) {
       const view=expeditionView(room,controlled);
@@ -1544,7 +1621,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       !store.owner||cards.some(card=>card.id===store.owner))];
     const transfer=action.kind==='roster-transfer-pet-cargo'?transferCrowPetCargo:transferCrowStashCargo;
     const changed=transfer(room,action,master?'master':player.id,cards,stores);
-    return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
+    return !changed||changed===room?changed:reconcileBattlePetRoster({...changed,state:nextPlaybackRevision(room.state)});
   }
   if (isRosterAction(action)) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
@@ -1587,14 +1664,14 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     const heroCards=reconcileCrowCargo(room.heroCards??[],room.inventory,room.roster,roster,room.referenceLibrary,returnPlace);
     if(!heroCards){rejected?.('crow-cargo-no-space');return null;}
-    return {...room,roster,...(heroCards!==room.heroCards&&{heroCards}),state:nextPlaybackRevision(room.state)};
+    return reconcileBattlePetRoster({...room,roster,...(heroCards!==room.heroCards&&{heroCards}),state:nextPlaybackRevision(room.state)});
   }
   if(action.kind==='classic-use-item'){
     if(!sharedHeroControl||room.state.mapMode!=='classic')return null;
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if(!master&&!player)return null;
     const cards=activeHeroCards(room).filter(card=>master||controlsHero(room.heroAccess,card.id,player.id));
-    const inventory=classicItemAnnouncement(room.inventory,action,master?'master':player.id,cards,room.state.revision,now);
+    const inventory=classicItemAnnouncement(room.inventory,action,master?'master':player.id,cards,room.state.revision,now,heroId=>battleHeroActionVisibility(room,action,master,heroId));
     return !inventory?null:inventory===room.inventory?room:{...room,inventory,state:nextPlaybackRevision(room.state)};
   }
   if(isClassicInventoryAction(action)){
@@ -1683,6 +1760,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (!canControl) return null;
     if (action.kind === 'grant-hero-control') {
+      if(room.heroCards?.find(c=>c.id===action.id)?.crow?.hirelingProfile)return null;
       return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, action.playerId));
     }
     if (action.card?.crow?.villageId !== undefined) return null;
@@ -2005,7 +2083,8 @@ export function restoreRoom(snapshot, poiPaths) {
   const personalPointFields = retainPersonalFields(pois, snapshot.personalPointFields, heroAccess);
   const placeDescriptionEdits = retainPlaceDescriptionEdits(pois, snapshot.placeDescriptionEdits);
   const placeReferences = retainPlaceReferences(pois, snapshot.placeReferences);
-  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(Object.keys(personalPointFields).length && {personalPointFields}),
+  const battleWorkspace=readBattleWorkspace(snapshot.battleScene,snapshot.battleSceneArchive,state.position);
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...battleWorkspace, ...(Object.keys(personalPointFields).length && {personalPointFields}),
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
     ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
@@ -2018,7 +2097,8 @@ export function restoreRoom(snapshot, poiPaths) {
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
     pois};
-  return snapshot.mapMemory ? {...room, mapMemory: snapshot.mapMemory} : remember(room, state.position, shownTargets(room));
+  const reconciled=reconcileBattlePetRoster(room);
+  return snapshot.mapMemory ? {...reconciled, mapMemory: snapshot.mapMemory} : remember(reconciled, state.position, shownTargets(reconciled));
 }
 
 function readCrossingArtworkVersion(value) {

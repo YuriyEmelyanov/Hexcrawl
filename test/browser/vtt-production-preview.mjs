@@ -424,7 +424,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
         {headers:{authorization:'Bearer ' + masterPath.slice('/master#'.length)}})).json();
       await page.locator('[data-vtt-map-edit]').waitFor({state:'attached'});
       await openEditorTab(page,'hexcrawl');
-      await page.locator('[data-vtt-start] [role=status]').waitFor();
+      await page.locator('[data-vtt-start-confirm]').waitFor();
       const starting = await readMaster();
       assert.equal(starting.position,null);
       assert.equal(starting.calendar.mode,'date-time');
@@ -465,7 +465,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(await controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).count(),0);
       if (mode === 'off') await post('set-calendar', () =>
         visibility.getByRole('checkbox', {name:/^(Дата|Date)$/}).click());
-      await page.locator('[data-vtt-start] [role=status]').waitFor();
+      await page.locator('[data-vtt-start-confirm]').waitFor();
       await page.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').first().click();
       assert.equal(await page.locator('[data-vtt-calendar-draft]').count(),0);
       const started = await post('place-party', () => page.locator('[data-vtt-start-confirm]').click());
@@ -2296,6 +2296,7 @@ try {
     const original = (await readMaster()).heroCards;
     assert.equal(original[0].description,'Следопыт\nМост выше по реке');
     assert.equal(original.length,2);
+    for (const card of original) assert.match(card.avatarId,/^hero-(?:0[1-9]|[1-3][0-9]|40)$/);
 
     const files = mobileMaster.locator('[data-vtt-section="files"]');
     await files.locator('summary').click();
@@ -2305,7 +2306,7 @@ try {
     await files.getByRole('button',{name:/^(Выгрузить карточки|Export hero cards)$/}).click();
     const bytes = await readFile(await (await download).path());
     const packageData = JSON.parse(bytes);
-    assert.deepEqual(packageData,{schema:'hexcrawl-hero-cards',version:1,cards:original.map(({name,description}) => ({name,description}))});
+    assert.deepEqual(packageData,{schema:'hexcrawl-hero-cards',version:1,cards:original.map(({name,description,avatarId}) => ({name,description,avatarId}))});
     await mkdir(evidenceDir,{recursive:true});
     await mobileMaster.screenshot({path:join(evidenceDir,'hero-cards-mobile.jpg'),quality:82,fullPage:true});
     const importInput = files.locator('input[type=file]');
@@ -2342,7 +2343,7 @@ try {
         response.request().method() === 'POST' && response.request().postDataJSON()?.kind === 'import-heroes');
       await targetFiles.locator('input[type=file]').setInputFiles({name:'hexcrawl-heroes.json',mimeType:'application/json',buffer:bytes});
       const {view} = await (await applied).json();
-      assert.deepEqual(view.heroCards.map(({name,description}) => ({name,description})), packageData.cards);
+      assert.deepEqual(view.heroCards.map(({name,description,avatarId}) => ({name,description,avatarId})), packageData.cards);
       assert.ok(view.heroCards.every(card => !original.some(source => source.id === card.id)));
       assert.deepEqual((await readMaster()).heroCards,original);
       await targetFiles.getByRole('checkbox',{name:'Мира'}).check();

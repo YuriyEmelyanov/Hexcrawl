@@ -22,13 +22,13 @@ export function readCrowPortable(value) {
     if(!object(value)||new TextEncoder().encode(JSON.stringify(value)).length>heroCardFileBytes)return null;
     if(value.schema==='hexcrawl-hero-cards'){
       if(!keys(value,['schema','version','cards'])||value.version!==1||!rows(value.cards,1)||value.cards.length!==1||
-          !keys(value.cards[0],['name','description']))return null;
+          !keys(value.cards[0],['name','description','avatarId']))return null;
       const clean=readHeroCardFields(value.cards[0]);
       return clean&&{schema,version:1,edition:'PT3',hero:{...clean,crow:{version:1,edition:'PT3'}},items:[],pets:[],cargo:[]};
     }
     const {hero,items,pets,cargo,companions=[]}=value;
     if(!keys(value,['schema','version','edition','hero','items','pets','cargo','companions'])||value.schema!==schema||
-       value.version!==1||value.edition!=='PT3'||!keys(hero,['name','description','crow'])||
+       value.version!==1||value.edition!=='PT3'||!keys(hero,['name','description','avatarId','crow'])||
        !object(hero.crow)||Object.hasOwn(hero.crow,'villageId')||!rows(items,128)||!rows(pets,32)||
        !rows(cargo,128)||!rows(companions,32))return null;
     const h=readHeroCardFields(hero), crow=readCrow(hero.crow);

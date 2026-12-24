@@ -53,16 +53,38 @@ try {
     await svg.waitFor();
     assert.equal(await svg.getAttribute('viewBox'),'0 0 48 48');
     assert.equal(await svg.getAttribute('aria-hidden'),'true');
-    const ink=await svg.evaluate(node=>{
-      const path=node.firstElementChild, bounds=node.getBoundingClientRect();
-      return {color:getComputedStyle(path).fill,stroke:getComputedStyle(path).stroke,
-        background:getComputedStyle(node).backgroundColor,
-        width:bounds.width,height:bounds.height,d:path.getAttribute('d'), rule:path.getAttribute('fill-rule'),parts:node.children.length};
+    // Read layout/style from the live node synchronously. A remote room update
+    // can replace the inventory DOM while HTMLImageElement.decode() is pending.
+    // getComputedStyle on that detached SVG then returns empty strings even
+    // though its replacement is rendered correctly. Decode the actual href
+    // separately, and check the currently mounted glyph again afterwards.
+    const glyphSnapshot=()=>svg.evaluate(node=>{
+      const image=node.firstElementChild,bounds=node.getBoundingClientRect();
+      const href=image?.getAttribute('href');
+      if(!node.isConnected||!href||image.tagName.toLowerCase()!=='image')throw new Error('live raster icon missing');
+      const style=getComputedStyle(node);
+      return {color:style.color,background:style.backgroundColor,width:bounds.width,height:bounds.height,href,parts:node.children.length};
     });
-    assert.equal(ink.rule,'evenodd');
-    assert.equal(ink.stroke,'none');
+    const before=await glyphSnapshot();
+    const decoded=await guest.evaluate(async href=>{
+      const image=new Image();image.src=href;await image.decode();
+      const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+      const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+      return {alpha:ctx.getImageData(0,0,1,1).data[3],naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight};
+    },before.href);
+    const current=await glyphSnapshot();
+    assert.equal(current.href,before.href,'live glyph retains artwork after decoding');
+    assert.equal(current.color,before.color,'live glyph retains category color after decoding');
+    assert.equal(before.background,'rgba(0, 0, 0, 0)','initial live glyph background is transparent');
+    assert.equal(before.parts,1);
+    assert.ok(before.width>=minimum&&before.height>=minimum,JSON.stringify(before));
+    const ink={...current,...decoded};
     assert.equal(ink.background,'rgba(0, 0, 0, 0)','the glyph carries no opaque rectangle');
     assert.equal(ink.parts,1);
+    assert.equal(ink.naturalWidth,256);
+    assert.equal(ink.naturalHeight,256);
+    assert.equal(ink.alpha,0);
+    assert.match(ink.href,/^\/crows\/items\/[a-z0-9-]+\.webp$/);
     assert.ok(ink.width>=minimum&&ink.height>=minimum,JSON.stringify(ink));
     return ink;
   }
@@ -74,11 +96,12 @@ try {
     const first=await glyph(choice,kind,28);
     const name=await choice.textContent();
     await choice.click();
-    await editor.getByText('Из справочника: '+name,{exact:true}).waitFor();
-    await glyph(editor.locator('.crow-item-suggestions'),kind,28);
+    const detail=editor.locator('[data-compendium-item-id="'+id+'"]');
+    await detail.getByRole('heading',{name,exact:true}).waitFor();
+    await glyph(detail,kind,28);
     await editor.getByRole('button',{name:'Добавить вещь'}).click();
     const placed=await glyph(card(place),kind,42);
-    assert.equal(placed.d,first.d,'catalogue and backpack use the same path');
+    assert.equal(placed.href,first.href,'catalogue and backpack use the same artwork');
     assert.equal(placed.color,first.color);
     return placed;
   }
@@ -87,8 +110,7 @@ try {
   const ropeMark=await addItem('pack:3','Rope','crow-pt3-item-rope','gear');
   assert.equal(minor.color,group.color);
   assert.notEqual(minor.color,ropeMark.color);
-  assert.notEqual(minor.d,group.d);
-  assert.ok(minor.d.slice(0,60)===group.d.slice(0,60),'same book body');
+  assert.notEqual(minor.href,group.href,'each spell has its own illustration');
   await shot(pack.locator('.crow-position-grid').first(),'mobile-backpack.png');
   const ropeId=await card('pack:3').getAttribute('data-inventory-entry');
   await guestForm.locator('[data-section=pets]').click();
@@ -105,7 +127,7 @@ try {
   await cargoEditor.getByRole('combobox').selectOption(ropeId);
   await cargoEditor.getByRole('button',{name:'Загрузить',exact:true}).click();
   const cargo=animals.locator('.crow-pet-cargo-load');
-  assert.equal((await glyph(cargo.locator('.crow-position-card'),'gear',42)).d,ropeMark.d);
+  assert.equal((await glyph(cargo.locator('.crow-position-card'),'gear',42)).href,ropeMark.href);
   await shot(cargo,'mobile-pet-cargo.png');
   await cargo.locator('[data-crow-cargo-entry]').click();
   await animals.getByRole('button',{name:/Снять с питомца/}).click();
@@ -115,10 +137,10 @@ try {
   await pack.getByRole('button',{name:'Переложить вещь',exact:true}).or(pack.getByRole('button',{name:'Переложить',exact:true})).click();
   await pack.getByRole('button',{name:'Дом '+hero,exact:true}).click();
   await guestForm.locator('[data-section=home]').click();
-  assert.equal((await glyph(returned,'gear',42)).d,ropeMark.d);
+  assert.equal((await glyph(returned,'gear',42)).href,ropeMark.href);
   await shot(returned,'mobile-home.png');
   assert.equal(await other.getByRole('button',{name:hero,exact:true}).count(),0);
-  console.log('Crows OSR: filled monochrome icons, distinct spells, shared mobile catalogue/backpack/cargo/Home artwork.');
+  console.log('Crows OSR: transparent ink-print rasters, distinct spells, shared mobile catalogue/backpack/cargo/Home artwork.');
 }finally{
   await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
 }

@@ -194,7 +194,7 @@ try {
   const armor=item(pack,/Тяжёлая броня|Heavy Armor/);
   await armor.waitFor();
   assert.equal(await armor.count(),1);
-  assert.equal(await armor.locator('svg path').count(),1);
+  assert.equal(await armor.locator('svg image').getAttribute('href'),'/crows/items/crow-pt3-item-heavy-armor.webp');
   await pack.getByRole('button',{name:/^(Надеть|Wear)$/}).click();
   await pack.getByRole('button',{name:/^(Снять|Take off)$/}).waitFor();
   console.log('Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery.');

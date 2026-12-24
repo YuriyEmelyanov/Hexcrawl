@@ -84,6 +84,19 @@ function cargoWeight(id, base, cargo, inventory) {
   return total;
 }
 
+// Battle seating and overland seating describe the same physical capacity,
+// not two separate riders. No roster membership is mutated by battle mounting.
+export function battlePetMountCapacity(pet,roster,inventory) {
+  if(!pet||pet.vehicleId||pet.stashId||pet.stamina===0)return 0;
+  const descriptor=crowsPetCatalog[pet.type];
+  if(!descriptor||descriptor.size==='Medium'||roster.members?.some(m=>m.petId===pet.id&&m.heroId!==pet.heroId))return 0;
+  const available=BigInt(descriptor.slots)-cargoWeight(pet.id,0,roster.cargo,inventory);
+  return available>0n?Number(available/BigInt(mountedHeroSlots)):0;
+}
+export function battlePetMountFits(pet,roster,inventory) {
+  return battlePetMountCapacity(pet,roster,inventory)>0;
+}
+
 function visibleCargoSlots(weight) {
   if (weight === undefined) return undefined;
   return weight > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(weight);

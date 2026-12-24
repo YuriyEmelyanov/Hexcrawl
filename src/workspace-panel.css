@@ -149,13 +149,13 @@
 }
 
 @media (min-width:901px) {
-  [data-workspace-panel]:not(.is-panel-collapsed) :is(.side-panel-toggle,.vtt-panel-header) {
+  [data-workspace-panel] :is(.side-panel-toggle,.vtt-panel-header) {
     cursor:grab; touch-action:none; user-select:none;
   }
-  [data-workspace-panel]:not(.is-panel-collapsed) .side-panel-toggle__desktop {
+  [data-workspace-panel] .side-panel-toggle__desktop {
     display:flex; align-items:center; gap:4px;
   }
-  [data-workspace-panel]:not(.is-panel-collapsed) .side-panel-toggle__desktop::before {
+  [data-workspace-panel] .side-panel-toggle__desktop::before {
     content:""; width:10px; height:15px; opacity:.78;
     background:radial-gradient(circle,currentColor 1.15px,transparent 1.45px) 0 0/5px 5px;
   }
@@ -174,6 +174,11 @@
     box-shadow:inset 0 0 0 2px var(--ink-accent);
   }
   [data-dock-target="right"]::after { left:auto; right:0; }
+  [data-dock-target].is-panel-collapsed::after {
+    top:var(--panel-dock-top,0px); bottom:auto;
+    width:var(--panel-dock-width,3.25rem); height:var(--panel-dock-height,4.75rem);
+    border-radius:.5rem;
+  }
 }
 
 /* Keep the party opposite the clock and weather on short phones.
@@ -237,6 +242,12 @@
   .map-card [data-workspace-shell].vtt-panel-header > .side-panel-toggle {
     inline-size:44px;
     block-size:44px;
+  }
+}
+
+@media (max-width:415px) {
+  [data-vtt-panel-root] > [data-workspace-shell].vtt-panel-header :is([role=tab],[data-vtt-dice-toggle],.side-panel-toggle) {
+    inline-size:calc((100vw - 15px) / 9);
   }
 }
 
@@ -466,4 +477,26 @@
   .info-block--hex .editor-detail-tabs:not([hidden]) { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
   .editor-detail-tabs [role=tab] { grid-column:span 2; }
   .editor-detail-tabs [role=tab]:nth-child(n+4) { grid-column:span 3; }
+}
+
+/* The starting hex belongs to the map, not to an open side panel. */
+[data-author-workspace] [data-vtt-start] {
+  display:flex; flex-direction:column; align-items:flex-end; gap:.3rem;
+  pointer-events:auto; max-inline-size:100%;
+}
+[data-author-workspace] [data-vtt-start] > span:not(.visually-hidden) {
+  padding:.25rem .4rem; border-radius:.3rem; background:var(--ink-surface);
+}
+[data-author-workspace] [data-vtt-start-confirm] {
+  min-block-size:44px; padding:.45rem .8rem; font-weight:700;
+}
+[data-author-workspace] [data-vtt-start-confirm]:enabled {
+  background:var(--ink-accent); border-color:var(--ink-accent); color:var(--ink-on-accent);
+}
+[data-author-workspace] [data-vtt-start-confirm]:enabled:hover { background:var(--ink-accent-strong); }
+/* On desktop map widgets are positioned independently of the action stack.
+   Reserve the new action row so the start button never covers the calendar. */
+@media (min-width:901px) {
+  [data-author-workspace]:has([data-vtt-start]) .workspace-map-overlay > .vtt-map-widgets { top:7.3rem; }
+  [data-author-workspace]:has([data-vtt-start] > span:not(.visually-hidden)) .workspace-map-overlay > .vtt-map-widgets { top:10.3rem; }
 }

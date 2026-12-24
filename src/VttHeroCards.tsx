@@ -1,7 +1,8 @@
+import {hirelingProfiles,hirelingWage} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {mountClassicInventory,type ClassicExpeditionAction,type ClassicInventoryAction,type ClassicInventoryHolder} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
 import {createCompendiumItems} from './vttCompendium';
 import {createPortal} from 'react-dom';
-import {createHeroIdentity,revealHeroTab} from '../scripts/vtt-preview/hero-identity.mjs';
+import {createHeroIdentity,revealHeroTab,heroAvatarSource,mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
@@ -31,6 +32,7 @@ type ManagementProps = {
 
 type InventoryProps = {
   journey?:import('./expedition').Journey;
+  referenceAction?:(id:string,referenceId:string)=>Promise<boolean|undefined>;
   progressionAction?:(id:string,cardRevision:number,change:import('./crowsAdvancement').CrowProgressionAction)=>Promise<boolean|undefined>;
   stashAction?:(action:import('./expedition').StashAction|ClassicExpeditionAction)=>Promise<boolean|undefined>;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
@@ -50,7 +52,7 @@ function lifecycleNotice(code:string,ru:boolean){
   } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
 }
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, classicInventory, inventoryAction, stashAction, progressionAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
+  sharedControl, inventory, classicInventory, inventoryAction, stashAction, progressionAction, referenceAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean; classicShell?:boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
@@ -213,6 +215,17 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     if (draft.revision === undefined) paperDraft.current = saved;
     else parkedDrafts.current.set(draft.id,{draft:saved,baseline:baseline.current});
   };
+  const crowAvatarHost=useRef<HTMLSpanElement>(null);
+  const crowAvatar=useRef<ReturnType<typeof mountHeroAvatarPicker>>();
+  useLayoutEffect(()=>{
+    const host=crowAvatarHost.current;
+    if(!host)return;
+    crowAvatar.current=mountHeroAvatarPicker(host,(card,_key,value)=>classicSave.current('edit-hero',{
+      id:card.id,cardRevision:card.revision,requestId:crypto.randomUUID(),crowChange:{values:{avatarId:value},positions:{}}
+    }));
+    return ()=>{crowAvatar.current=undefined;host.replaceChildren();};
+  },[nameTarget,newHero]);
+  useLayoutEffect(()=>crowAvatar.current?.update(newHero?undefined:cards.find(card=>card.id===draftId),ru,disabled));
   useEffect(() => {
     if (!crows || !draftId || !crowHost.current) {setNameTarget(undefined);return;}
     const section=crowHost.current.dataset.folioSection;
@@ -228,11 +241,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   }, [crows, draftId, crow, ru,draft?.description]);
   useEffect(() => {
     crowSheet.current?.setDisabled(disabled,!newHero);
+    crowSheet.current?.setReferenceAction(referenceAction&&draftId&&!newHero?referenceId=>referenceAction(draftId,referenceId):undefined);
     if(crowSheet.current&&draftId&&!newHero)crowSheet.current.setProgression(progressionAction?change=>{
       const active=cards.find(card=>card.id===draftId);
       return active?progressionAction(draftId,active.revision,change):Promise.resolve(undefined);
     }:undefined);
-  }, [disabled, crows, draftId, crow, ru,newHero,progressionAction,cards]);
+  }, [disabled, crows, draftId, crow, ru,newHero,progressionAction,referenceAction,cards]);
   useEffect(() => {
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);
@@ -371,6 +385,35 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useLayoutEffect(()=>creationMenu.current?bindCrowCreateMenuLayout(creationMenu.current):undefined,[heroShell]);
   const createToggle=useRef<HTMLButtonElement>(null);
   const [rosterMenu,setRosterMenu]=useState<'closed'|'add'|'archive'>('closed');
+  const [hirelingOpen,setHirelingOpen]=useState(false);
+  const [hirelingCap,setHirelingCap]=useState(10);
+  const [hirelingChoice,setHirelingChoice]=useState('random');
+  const [hirelingName,setHirelingName]=useState('');
+  const [hirelingPlayer,setHirelingPlayer]=useState('');
+  const [hirelingBusy,setHirelingBusy]=useState(false);
+  const [hirelingError,setHirelingError]=useState(false);
+  const hirelingRequest=useRef<string>();
+  const eligibleHirelings=hirelingProfiles.filter(p=>p.power<=hirelingCap);
+  const familyHirelings=eligibleHirelings.filter((p,i,all)=>all.findIndex(row=>row.family===p.family)===i);
+  const openHireling=()=>{
+    setRosterMenu('closed');setHirelingOpen(true);setHirelingChoice('random');setHirelingName('');
+    setHirelingPlayer(players[0]?.id??'');setHirelingError(false);hirelingRequest.current=undefined;
+  };
+  const submitHireling=async()=>{
+    if(disabled||hirelingBusy)return;
+    const id=hirelingRequest.current??=crypto.randomUUID();
+    setHirelingBusy(true);setHirelingError(false);
+    try{
+      const family=hirelingChoice.startsWith('family:')?hirelingChoice.slice(7):undefined;
+      const result=await action('create-hero',{id,ru,hirelingProfile:family?'random':hirelingChoice,
+        hirelingFamily:family,hirelingName:hirelingName.trim()||undefined,
+        hirelingMaxPower:hirelingCap,hirelingPlayerId:hirelingPlayer||undefined});
+      if(result){hirelingRequest.current=undefined;setHirelingOpen(false);setGeneratedId(id);}
+      else setHirelingError(true);
+    }catch{setHirelingError(true);}finally{setHirelingBusy(false);}
+  };
+  const changeHireling=()=>{hirelingRequest.current=undefined;setHirelingError(false);};
+
   const [deleteConfirm,setDeleteConfirm]=useState(false);
   const [archiveNotice,setArchiveNotice]=useState('');
   const closeMenu=()=>{setRosterMenu('closed');createToggle.current?.focus();};
@@ -408,7 +451,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         return <span key={card.id} className={active?'crow-active-hero':undefined}>
           <button type="button" className="secondary" disabled={disabled} data-crow-hero-tab={heroShell?card.id:undefined}
             aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
-            onClick={()=>openHero(card)}>{card.name}</button>
+            onClick={()=>openHero(card)}>{heroShell&&<img className="hx-hero-avatar" src={heroAvatarSource(card)} alt="" draggable={false}/>}{card.name}</button>
         </span>;
       })}
       </div>
@@ -424,6 +467,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
             {crows&&<button type="button" disabled={disabled||generating} onClick={event=>{setRosterMenu('closed');void generate(event.currentTarget,event.detail===0);}}>
               {generationFailed?(ru?'Повторить генерацию':'Retry generation'):(ru?'Сгенерировать':'Generate')}
             </button>}
+            {crows&&<button type="button" disabled={disabled} onClick={openHireling}>{ru?'Нанять спутника':'Hire a companion'}</button>}
             {((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} onClick={()=>{closeMenu();portableFile.current?.click();}}>{ru?'Загрузить':'Load'}</button>}
             <button type="button" disabled={disabled} onClick={admitPaper}>{crows?(ru?'Добавить вручную':'Add manually'):(ru?'Новый персонаж':'New character')}</button>
             {lifecycle&&<button type="button" disabled={disabled} onClick={()=>{setArchiveNotice('');setRosterMenu('archive');}}>
@@ -437,8 +481,31 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
           </>}
         </div>}
       </div>}
+      {crows&&hirelingOpen&&<section className="crow-about-group" data-hireling-form>
+        <strong>{ru?'Наёмник':'Hireling'}</strong>
+        <label>{ru?'Предельная мощь (казармы)':'Maximum Power (barracks)'}
+          <select value={hirelingCap} onChange={e=>{changeHireling();setHirelingCap(Number(e.target.value));setHirelingChoice('random');}} disabled={hirelingBusy}>
+            {[2,4,6,8,10].map((n,i)=><option value={n} key={n}>{ru?'Уровень ':'Level '}{i+1} · Power ≤ {n}</option>)}
+          </select>
+        </label>
+        <label>{ru?'Специальность':'Specialty'}
+          <select value={hirelingChoice} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingChoice(e.target.value)}}>
+            <option value="random">{ru?'Любая (случайно)':'Any (random)'}</option>
+            <optgroup label={ru?'По специальности':'By specialty'}>{familyHirelings.map(p=><option key={p.family} value={'family:'+p.family}>{p.name[language].replace(/\s*\([^)]*\)$/,'')}</option>)}</optgroup>
+            <optgroup label={ru?'Конкретный профиль':'Specific profile'}>{eligibleHirelings.map(p=><option value={p.id} key={p.id}>{p.name[language]} · Power {p.power} · {hirelingWage(p.id)} gc/{ru?'день':'day'}</option>)}</optgroup>
+          </select>
+        </label>
+        <label>{ru?'Имя (необязательно)':'Name (optional)'}<input value={hirelingName} maxLength={80}
+          disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingName(e.target.value);}} placeholder={ru?'Случайное':'Random'}/></label>
+        <label>{ru?'Игрок':'Player'}<select value={hirelingPlayer} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingPlayer(e.target.value);}}>
+          <option value="">{ru?'Пока мастер':'GM for now'}</option>{players.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select></label>
+        <div className="controls"><button type="button" disabled={hirelingBusy||disabled} onClick={()=>void submitHireling()}>{ru?'Нанять':'Hire'}</button>
+          <button type="button" className="secondary" disabled={hirelingBusy} onClick={()=>setHirelingOpen(false)}>{ru?'Отмена':'Cancel'}</button></div>
+        {hirelingError&&<small role="alert">{ru?'Не удалось нанять. Повторите.':'Could not hire. Retry.'}</small>}
+      </section>}
       {heroShell&&draft?.revision!==undefined&&((crows&&portable)||classicShell||lifecycle)&&<div className="crow-roster-actions">
-        {((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
+        {!draft.crow?.hirelingProfile&&((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
           title={ru?'Выгрузить персонажа':'Export character'} onClick={async()=>{
             if(classicShell){
               const card=cards.find(row=>row.id===draft.id);if(!card)return;
@@ -565,6 +632,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     </form>}
     {!heroShell && sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
     {crows && assignmentPanel}
+    {crows&&!newHero&&nameTarget&&createPortal(<span ref={crowAvatarHost} className="hx-crow-avatar-identity"/>,nameTarget)}
     {!crows && <div ref={inventoryHost} className={classicShell?'classic-play-inventory':undefined}/>}
     {classicShell?document.getElementById('vtt-settings-player-assignment')&&createPortal(assignmentPanel,document.getElementById('vtt-settings-player-assignment')!):!crows&&assignmentPanel}
   </details>;

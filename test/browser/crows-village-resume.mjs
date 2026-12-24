@@ -102,7 +102,7 @@ try {
   assert.ok(villageId);
   await checkMaster(initial,villageId);
 
-  await tab(gm,'hexcrawl');
+  await tab(gm,'world');
   await gm.locator('[data-vtt-visibility-select]:enabled').waitFor();
   const selection=gm.locator('[data-vtt-visibility-select]');
   if(await selection.getAttribute('aria-pressed')!=='true')await selection.click();

@@ -1008,14 +1008,14 @@ button[aria-pressed=true] {
   outline:2px dashed currentColor;
   outline-offset:-4px;
 }
-:is(.jr-dialog,.vtt-player-archive,#vtt-panel-hexcrawl) :is(input,select,textarea,summary,button):focus-visible {
+:is(.jr-dialog,.vtt-player-archive,#vtt-panel-hexcrawl,#vtt-panel-world) :is(input,select,textarea,summary,button):focus-visible {
   outline:2px dashed currentColor;
   outline-offset:-3px;
 }
 :is(.vtt-panel-section,.jr-dialog) :is(h3,summary,label):not(#vtt-panel-characters *) {
   overflow-wrap:anywhere;
 }
-:is(#vtt-panel-hexcrawl,.jr-dialog) :is(select,input,textarea) {
+:is(#vtt-panel-hexcrawl,#vtt-panel-world,.jr-dialog) :is(select,input,textarea) {
   min-width:0;
   max-width:100%;
   box-sizing:border-box;
@@ -1034,3 +1034,15 @@ button[aria-pressed=true] {
 .classic-position-with-control:has(.classic-slot-quick) .crow-position-card{padding-inline-end:5.8rem}
 .classic-position-with-control > :is(.classic-slot-quick,.classic-remove-slot){position:absolute;inset:auto .15rem 50% auto;transform:translateY(50%);margin:0}
 .classic-slot-quick button,.classic-remove-slot{margin:0;min-height:44px;font-size:.8rem}
+
+/* The same portrait crop is used on the sheet, roster, and square combat token. */
+.hx-hero-avatar{display:inline-block;width:2rem;height:2rem;object-fit:cover;vertical-align:middle;border-radius:.2rem;background:#ddd1af}
+.crow-hero-tabs button>.hx-hero-avatar{margin-inline-end:.42rem}
+.hx-hero-avatar-editor{position:relative;min-width:0;margin-block:.25rem}
+.hx-crow-avatar-identity{display:block;grid-column:1/-1;min-width:0}
+.hx-hero-avatar-editor [hidden],.hx-hero-avatar-editor[hidden]{display:none!important}
+.hx-hero-avatar-editor>button.hx-hero-avatar-trigger,.hx-hero-avatar-grid>button{display:inline-grid;place-items:center;min-height:44px;min-width:44px;padding:2px}
+.hx-hero-avatar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:.25rem;max-width:28rem;max-height:min(18rem,40vh);overflow:auto;padding:.35rem 3px;box-sizing:border-box;overscroll-behavior:contain}
+.hx-hero-avatar-grid .hx-hero-avatar,.hx-hero-avatar-trigger .hx-hero-avatar{width:2.4rem;height:2.4rem}
+.hx-hero-avatar-grid>button[aria-pressed=true]{border:2px solid currentColor}
+.hx-hero-avatar-grid>button:focus-visible,.hx-hero-avatar-trigger:focus-visible{outline:2px solid currentColor;outline-offset:1px}

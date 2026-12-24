@@ -601,3 +601,71 @@
 .classic-parameter-editor [inputmode=decimal]{width:8ch}
 .classic-parameter-editor [role=status]:empty{display:none}
 .classic-hero-parameters .classic-hero-field>span{overflow-wrap:anywhere}
+
+/* The same three resource symbols are used on the folio and battle field. */
+.crow-vital-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;line-height:1;color:inherit}
+.crow-vital-icon svg{display:block;width:19px;height:19px;background:transparent;overflow:visible}
+.crow-vital-icon[data-crow-vital-icon=armor]{color:#a7bac7}
+.crow-vital-icon[data-crow-vital-icon=stamina]{color:#dcc891}
+.crow-vital-icon[data-crow-vital-icon=wounds]{color:#d88b85}
+.crow-vital-arrow{color:var(--ink-muted);flex:none;font-size:.8rem;line-height:1}
+.crow-vital-chain:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.22rem .32rem;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.crow-vital-chain .crow-protection,.crow-vital-chain .crow-vital-stamina,.crow-vital-chain .crow-wound-summary{flex:0 0 auto;min-width:0}
+.crow-vital-chain .crow-wound-summary{display:inline-flex;align-items:baseline;gap:.15rem;white-space:nowrap;min-height:28px}
+.crow-vital-chain .crow-vital-stamina .crow-compact-field[data-crow-inline-row=stamina]{display:flex;align-items:center;gap:.12rem}
+.crow-vital-chain .crow-vital-stamina .crow-compact-caption{font-size:0;display:inline-flex;align-items:center}
+.crow-vital-chain .crow-vital-stamina .crow-compact-caption .crow-vital-icon{font-size:1rem}
+.crow-vital-chain .crow-vital-stamina .crow-resource-values{flex-wrap:nowrap;align-items:center}
+.crow-vital-chain .crow-wound-summary .crow-play-maximum{min-width:auto}
+.crow-about-vital:not([hidden]){display:flex;align-items:center;gap:.35rem;font-size:.87rem;font-variant-numeric:tabular-nums}
+.crow-about-vital strong{margin-inline-start:auto}
+.crow-about-grid .crow-compact-caption .crow-vital-icon{margin-inline-end:.25rem}
+
+.crow-vital-chain .crow-vital-stamina .crow-vital-label-text{display:none!important}
+
+/* Purchase UI: compact accounting in one line; the tree is a separate, temporary choice surface. */
+.crow-progression-header{flex-wrap:nowrap;gap:.12rem .45rem;max-width:100%;overflow-x:auto;white-space:nowrap;align-items:center}
+.crow-progression-header>div,.crow-progression-header>span,.crow-progression-header>button{flex:none}
+.crow-progression-header .crow-compact-field{flex-wrap:nowrap}
+.crow-xp-metric{font-size:.82rem;white-space:nowrap}
+.crow-progression-header button.crow-xp-metric{margin:0;padding:.12rem .22rem;color:inherit}
+.crow-play-header>.crow-progression{flex:1 0 100%;min-width:0}
+.crow-trait-dialog{box-sizing:border-box;max-width:min(36rem,calc(100vw - 1rem));width:100%;max-height:calc(100dvh - 1rem);overflow:auto;padding:.65rem;background:var(--ink-surface,#242424);color:var(--ink-text,#e6decb);border:1px solid currentColor;border-radius:.5rem}
+.crow-trait-dialog::backdrop{background:#0009}
+.crow-trait-dialog-heading,.crow-trait-owned-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.crow-trait-dialog-heading h3,.crow-trait-dialog p,.crow-trait-dialog h4{margin:.25rem 0}
+.crow-trait-tree-select{max-width:100%;width:100%;margin:.35rem 0}
+.crow-trait-grid{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2.6% 3.333%;aspect-ratio:360/440;width:min(100%,29rem);margin:.5rem auto}
+.crow-trait-grid>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;stroke:currentColor;stroke-width:3;opacity:.5}
+.crow-trait-node{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15rem;text-align:center;min-width:0;padding:.2rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15;z-index:1;background:var(--ink-surface,#242424);color:inherit;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:.25rem;font-size:clamp(.65rem,2.6vw,.9rem)}
+.crow-trait-node[data-trait-status=owned]{background:color-mix(in srgb,var(--ink-surface,#242424) 80%,#398661);border-color:#72ad8c}
+.crow-trait-node[data-trait-status=available]{border:2px solid currentColor}
+.crow-trait-node[aria-pressed=true]{outline:2px solid var(--ink-highlight,#c5ab78);outline-offset:1px}
+.crow-trait-node-meta{font-size:.75em}
+.crow-trait-detail{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);padding-top:.35rem}
+.crow-trait-key,.crow-trait-eligibility,.crow-trait-balances,.crow-trait-links{font-size:.82rem}
+.crow-trait-owned{margin:.4rem 0;display:grid;gap:.25rem}
+.crow-trait-owned[hidden]{display:none}
+.crow-trait-owned-tree{border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.25rem}
+.crow-trait-owned-row{margin:.3rem .1rem .3rem .6rem}
+.crow-trait-owned-row p{margin:.1rem 0}
+@media(max-width:600px){
+ .crow-progression-header{gap:.15rem .25rem;font-size:.8rem}
+ .crow-progression-header [data-crow-level]{font-size:.78rem;padding:.1rem .2rem;margin:0}
+ .crow-progression-header .crow-compact-caption,.crow-progression-header .crow-edit-value,.crow-xp-metric{font-size:.78rem}
+}
+.crow-condition-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;line-height:1;color:inherit}
+.crow-condition-icon svg{display:block;background:transparent}
+.crow-active-conditions:not([hidden]){display:flex;flex-wrap:wrap;gap:.3rem}
+.crow-active-conditions>span{display:inline-flex;align-items:center;gap:.2rem}
+
+/* Only known features in play, with one inline description instead of a tree. */
+.crow-trait-effects:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;width:100%;min-width:0}
+.crow-play-reference-group{display:flex;flex-wrap:wrap;align-items:baseline;gap:.22rem .45rem;min-width:0}
+.crow-play-reference-heading{font-size:.84rem;flex:none}
+.crow-play-reference-chips{display:flex;flex:1 1 10rem;flex-wrap:wrap;gap:.2rem;min-width:0}
+.crow-play-reference-chips button{font-size:.875rem;margin:0;padding:.24rem .4rem;min-width:0;min-height:32px;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.crow-play-reference-chips button[aria-expanded=true]{border-color:currentColor;text-decoration:underline}
+.crow-play-reference-detail{flex:1 0 100%;box-sizing:border-box;min-width:0;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:.35rem;padding:.4rem;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.crow-play-reference-detail p{flex:1 0 100%;overflow-wrap:anywhere}
+.crow-play-reference-send{font-size:.875rem;margin:0;padding:.22rem .55rem;min-height:32px}

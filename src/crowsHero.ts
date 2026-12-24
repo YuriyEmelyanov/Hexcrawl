@@ -1,14 +1,16 @@
+import {hirelingProfile,hirelingGuardSpec} from '../scripts/vtt-preview/crow-hirelings.mjs';
+import {readCrowTraitPurchases} from '../scripts/vtt-preview/crow-traits.mjs';
 import {crowPT3BackgroundForDice} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
 import {crowNpcBenefits} from './crowsPT3.ts';
 import {crowFeatures,crowRelationships,generatedProfileMask,crowStarterRuleId,readCrowRuleIds} from './crowsProfileLocale.ts';
 
 type WornItems = Record<string, number>;
 export type CrowRules = Record<string,string[]>;
-export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; rules?:CrowRules; wornItems?:WornItems; armorEntry?:string; armorAutoDecided?:1; villageId?:string;
-  [key:string]:string | number | number[] | WornItems | CrowRules | undefined};
+export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; rules?:CrowRules; wornItems?:WornItems; armorEntry?:string; armorAutoDecided?:1; villageId?:string; spentXP?:number; purchasedTraits?:string[]; hirelingProfile?:string;
+  [key:string]:string | number | number[] | string[] | WornItems | CrowRules | undefined};
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
-export const crowProgressionFields = ['level','restedXP'];
+export const crowProgressionFields = ['level','restedXP','spentXP','purchasedTraits'];
 const fields = ['stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
 const conditions = ['Blessed','Grabbed','Prone','Vulnerable','Unconscious','Weakened'];
 export const crowSlotEntry = /^slotEntry(10|[1-9])$/;
@@ -30,6 +32,7 @@ export function readCrow(value:unknown): Crow | null {
   }
   for (const [k,v] of Object.entries(x)) {
     if (['edition','version','rolls','generatedText','rules'].includes(k)) continue;
+    if(k==='hirelingProfile'){if(typeof v!=='string'||!hirelingProfile(v))return null;out.hirelingProfile=v;continue;}
     if (k === 'wornItems') {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
       const entries = Object.entries(v);
@@ -57,6 +60,10 @@ export function readCrow(value:unknown): Crow | null {
       out[k] = v;
       continue;
     }
+    if(k==='purchasedTraits'){
+      if(!Array.isArray(v)||v.length>276||!v.every(id=>typeof id==='string'))return null;
+      out.purchasedTraits=[...v];continue;
+    }
     if(k==='xp'||crowProgressionFields.includes(k)){
       if(typeof v!=='number'||!Number.isSafeInteger(v)||v<(k==='level'?1:0))return null;
       out[k]=v;continue;
@@ -79,6 +86,10 @@ export function readCrow(value:unknown): Crow | null {
   for (const [current,limit] of [['stamina','maxStamina'],['effort','maxEffort'],['ad','maxAd']]) {
     if (Number(out[current]) > Number(out[limit])) return null;
   }
+  if(out.hirelingProfile){const guard=hirelingGuardSpec(out.hirelingProfile);
+    if(guard?(out.maxAd!==guard.max||typeof out.ad!=='number'||out.ad>guard.max):(out.maxAd!==undefined||out.ad!==undefined))return null;}
+  if(out.hirelingProfile&&['rolls','generatedText','xp','level','restedXP','spentXP','purchasedTraits','npc','relationship','benefit','background','trait','feature'].some(k=>out[k]!==undefined))return null;
+  if(!readCrowTraitPurchases(out))return null;
   return out;
 }
 

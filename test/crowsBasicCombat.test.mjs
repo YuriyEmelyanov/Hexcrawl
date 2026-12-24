@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crowBasicActions,resolveCrowBasicAction} from '../scripts/vtt-preview/crow-basic-combat.mjs';
+const card={id:'a',crow:{edition:'PT3',strength:1,agility:2,speed:5}};
+const actions=crowBasicActions(card,[],'ru');
+const grabbed={...card,crow:{...card.crow,Grabbed:1}};
+const escape=id=>crowBasicActions(grabbed,[],'ru').find(a=>a.id===id);
+const act=id=>actions.find(a=>a.id===id);
+const roll=(a,b)=>f=>({groups:[{faces:[a,b]}],total:a+b+Number(f.slice(4)||0)});
+test('baseline combat is independent of held gear and resolves correct tiers',()=>{
+ assert.equal(act('escape'),undefined);
+ assert.ok(act('unarmed')&&act('grab')&&act('knockback')&&act('ready')&&act('taunt'));
+ assert.equal(resolveCrowBasicAction(act('unarmed'),card,roll(5,6)).effect.en,'Damage: 3');
+ assert.equal(resolveCrowBasicAction(act('unarmed'),card,roll(9,10)).effect.en,'Damage: 4');
+ assert.equal(resolveCrowBasicAction(act('unarmed'),card,roll(1,2)).doom,true);
+ assert.equal(resolveCrowBasicAction(act('knockback'),card,roll(7,8)).effect.en,'Push 1');
+ assert.equal(resolveCrowBasicAction(escape('escape-double-bane'),grabbed,roll(8,9)).tier,2);
+ assert.equal(resolveCrowBasicAction(escape('escape-double-bane'),grabbed,roll(9,10)).tier,3);
+ assert.deepEqual(resolveCrowBasicAction(act('taunt'),card,()=>assert.fail('no roll')).rolls,[]);
+ assert.equal(actions.some(a=>a.group==='reaction'),false);
+});
+test('purchased action and unarmed bonus use canonical trait source; acting conditions modify rolls',()=>{
+ const hero={...card,crow:{...card.crow,purchasedTraits:['trait-unarmed-2','trait-archery-2','trait-archery-4'],Blessed:1}};
+ const unarmed=crowBasicActions(hero,[],'ru').find(a=>a.id==='unarmed');
+ assert.match(unarmed.name.en,/Pack a Punch/);
+ assert.equal(resolveCrowBasicAction(unarmed,hero,roll(5,5)).effect.en,'Damage: 6');
+ assert.equal(crowBasicActions({...hero,crow:{...hero.crow,Unconscious:1}},[],'ru').length,0);
+ const bow={id:'bow',holder:'a',quantity:1,gear:{itemId:'crow-pt3-item-shortbow'}};
+ const archer={...hero,crow:{...hero.crow,handEntry1:'bow'}};
+ const aim=crowBasicActions(archer,[bow],'ru').find(a=>a.id==='trait-archery-4');
+ assert.ok(aim);assert.match(aim.name.en,/Aim \(Aim\)/);
+ assert.deepEqual(resolveCrowBasicAction(aim,archer,()=>assert.fail('manual declaration does not roll')).rolls,[]);
+ const prone={...card,crow:{...card.crow,Prone:1,Weakened:1}};
+ const action=crowBasicActions(prone,[],'ru').find(a=>a.id==='unarmed');
+ assert.equal(resolveCrowBasicAction(action,prone,roll(7,8)).tier,2,'double bane lowers tier without subtracting from roll');
+});

@@ -1,15 +1,16 @@
+import {getHeroAvatarId,isHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
 import {keepCrowProfileSource,readCrowRuleIds,crowRuleFields} from './crowsProfileLocale.ts';
 import {crowProgressionFields,readCrow, type Crow} from './crowsHero.ts';
 export type ClassicField = {id:string; name:string} & (
   {kind:'text'; value:string} | {kind:'number'; value:number} | {kind:'maximum'; current:number; maximum:number}
 );
-export type HeroCardFields = {name: string; description: string; classicFields?:ClassicField[]};
+export type HeroCardFields = {name: string; description: string; avatarId?:string; classicFields?:ClassicField[]};
 export const classicFieldLimit = 32;
 export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; archived?:true; crowEdit?:CrowEditLedger};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
-  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle;
+  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; hirelingProfile?:string; hirelingPlayerId?:string; hirelingFamily?:string; hirelingName?:string; hirelingMaxPower?:number; cardRevision?: number; bundle?: HeroCardBundle;
   requestId?:string; crowChange?:CrowSheetChange};
 type HeroCardBundle = {schema: 'hexcrawl-hero-cards'; version: 1; cards: HeroCardFields[]};
 
@@ -29,8 +30,8 @@ export function readHeroCardFields(value: unknown): HeroCardFields | null {
   const name = fields.name.trim();
   if (!name || name.length > heroCardNameLength || fields.description.length > heroCardDescriptionLength) return null;
   const classicFields = fields.classicFields === undefined ? undefined : readClassicFields(fields.classicFields);
-  if (classicFields === null) return null;
-  return {name, description:fields.description, ...(classicFields && {classicFields})};
+  if (classicFields === null || (fields.avatarId !== undefined && !isHeroAvatarId(fields.avatarId))) return null;
+  return {name, description:fields.description, ...(fields.avatarId && {avatarId:fields.avatarId}), ...(classicFields && {classicFields})};
 }
 
 function readClassicFields(value:unknown): ClassicField[] | null {
@@ -55,8 +56,8 @@ function readClassicFields(value:unknown): ClassicField[] | null {
   return result;
 }
 
-export function heroCardBundle(cards: HeroCardFields[]): HeroCardBundle {
-  return {schema: 'hexcrawl-hero-cards', version: 1, cards: cards.map(({name, description, classicFields}) => ({name, description, ...(classicFields?.length && {classicFields})}))};
+export function heroCardBundle(cards: (HeroCardFields & {id?:string})[]): HeroCardBundle {
+  return {schema: 'hexcrawl-hero-cards', version: 1, cards: cards.map(({name, description, classicFields, avatarId, id}) => ({name, description, ...((id || avatarId) && {avatarId:getHeroAvatarId({id,avatarId})}), ...(classicFields?.length && {classicFields})}))};
 }
 
 export function readHeroCardBundle(value: unknown): HeroCardBundle | null {
@@ -127,7 +128,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
   let fields:HeroCardFields = {name:previous.name,description:previous.description};
   const next = {...(previous.crow ?? {version:1,edition:'PT3'})} as Record<string,unknown>;
   for (const [field,value] of Object.entries(values)) {
-    if (field === 'name' || field === 'description') {
+    if (field === 'name' || field === 'description' || field === 'avatarId') {
       if (typeof value !== 'string') return null;
       fields = {...fields,[field]:value};
       continue;
@@ -143,7 +144,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       continue;
     }
     const key = crowKey.exec(field)?.[1];
-    if (!key || ['version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
+    if (!key || (previous.crow?.hirelingProfile&&key==='maxAd') || ['hirelingProfile','version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
     if(!authorizedProgression&&crowProgressionFields.includes(key))return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
@@ -186,7 +187,8 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
 
 export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): HeroCard[] | null {
   if (typeof action.id !== 'string') return null;
-  const exactFields = (a: HeroCardFields, b: HeroCardFields) => a.name === b.name && a.description === b.description &&
+  const exactFields = (a: HeroCard, b: HeroCardFields & {id?:string}) => a.name === b.name && a.description === b.description &&
+    getHeroAvatarId(a) === getHeroAvatarId({...b,id:b.id??a.id}) &&
     JSON.stringify(a.classicFields ?? []) === JSON.stringify(b.classicFields ?? []);
   if (action.kind === 'edit-hero') {
     const fields = readHeroCardFields(action.card);
@@ -196,9 +198,10 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     const classicFields = fields.classicFields ?? previous.classicFields;
     if (fields.classicFields?.some(field =>
         previous.classicFields?.some(prior => prior.id === field.id && prior.kind !== field.kind))) return null;
-    const nextFields = {...fields, ...(classicFields && {classicFields})};
+    const avatarId = fields.avatarId ?? previous.avatarId;
+    const nextFields = {...fields, ...(avatarId && {avatarId}), ...(classicFields && {classicFields})};
     const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
-    if (crow === null || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if (crow === null || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
     if(crow && crow!==previous.crow && previous.crow?.armorAutoDecided===1)crow.armorAutoDecided=1;
     if(crow && crow.armorEntry!==previous.crow?.armorEntry)crow.armorAutoDecided=1;
     if(crow && crow !== previous.crow && previous.crow)
@@ -222,6 +225,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     next = bundle.cards.map((fields, index) => ({...fields, id:action.id + ':' + index, revision:0}));
   }
 
+  next = next.map(card=>({...card,avatarId:getHeroAvatarId(card)}));
   const known = cards.filter(card => card.id === action.id || card.id.startsWith(action.id + ':'));
   if (known.length) return known.length === next.length && next.every((card, index) =>
     known[index].id === card.id && exactFields(known[index], card) &&

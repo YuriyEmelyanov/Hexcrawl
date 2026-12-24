@@ -232,17 +232,27 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const buffer=bufferFor(room);
     const key='classic-item:'+id;
     if(buffer.receipts.has(key))return;
-    const event=append(buffer,{kind:'message',role:announcement.role,eventId:id,text:announcement.text},at);
+    const event=append(buffer,{kind:'message',role:announcement.role,eventId:id,text:announcement.text,...(announcement.visibility==='gm'&&{visibility:'gm'})},at);
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
-  function itemActivation(room, {id, at, activation, rolls}) {
+  function itemActivation(room, {id, at, visibility, activation, rolls}) {
     const current=now();
     if(!activation || at>current || current-at>=chatRetentionMs)return;
     const buffer=bufferFor(room);
     const key='crow-item:'+id;
     if(buffer.receipts.has(key))return;
-    const event=append(buffer,{kind:'crow-item',role:activation.role,eventId:id,activation,itemRolls:rolls},at);
+    const event=append(buffer,{kind:'crow-item',role:activation.role,eventId:id,activation,itemRolls:rolls,...(visibility==='gm'&&{visibility})},at);
+    buffer.receipts.set(key,{at:current,sequence:event.sequence});
+  }
+
+  function battleOpponentAction(room, {id, at, visibility, opponentAction, rolls}) {
+    const current=now();
+    if(!opponentAction||!["public","gm"].includes(visibility)||!Number.isSafeInteger(at)||at>current||current-at>=chatRetentionMs)return;
+    const buffer=bufferFor(room);
+    const key='battle-opponent:'+id;
+    if(buffer.receipts.has(key))return;
+    const event=append(buffer,{kind:'battle-opponent',role:opponentAction.role??'master',eventId:id,visibility,opponentAction,itemRolls:rolls},at);
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
@@ -291,5 +301,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, battleOpponentAction, version, snapshot, restore, clear, dispose};
 }

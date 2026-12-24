@@ -49,6 +49,11 @@ export function clearVttRoomHandoff(key: string, revision: number): void {
   }
 }
 
+export class VttStorageBusyError extends Error {
+  constructor() {super('Game storage is blocked or timed out');this.name='VttStorageBusyError';}
+}
+const storageWaitMs = 8000;
+const storageTransactionMs = 30000;
 function openMapCache(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 2);
@@ -56,9 +61,17 @@ function openMapCache(): Promise<IDBDatabase> {
       if (event.oldVersion === 0) request.result.createObjectStore(mapStore);
       request.result.createObjectStore(roomStore);
     };
-    request.onblocked = () => reject(new Error('VTT storage upgrade blocked'));
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+    let abandoned = false;
+    const fail = (error: unknown) => {clearTimeout(timer); abandoned = true; reject(error);};
+    const timer = setTimeout(()=>fail(new VttStorageBusyError()),storageWaitMs);
+    request.onblocked = () => fail(new VttStorageBusyError());
+    request.onerror = () => fail(request.error);
+    request.onsuccess = () => {
+      clearTimeout(timer);
+      if (abandoned) {request.result.close();return;}
+      request.result.onversionchange=()=>request.result.close();
+      resolve(request.result);
+    };
   });
 }
 
@@ -68,8 +81,12 @@ async function cacheTransaction<T>(name: string, mode: IDBTransactionMode, opera
     return await new Promise<T>((resolve, reject) => {
       const transaction = database.transaction(name, mode);
       const request = operation(transaction.objectStore(name));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error ?? new Error('VTT map cache transaction aborted'));
+      const timer=setTimeout(()=>{
+        try{transaction.abort();}catch{/* Already finished. */}
+        reject(new VttStorageBusyError());
+      },storageTransactionMs);
+      transaction.oncomplete = () => {clearTimeout(timer);resolve(request.result);};
+      transaction.onabort = () => {clearTimeout(timer);reject(transaction.error ?? new Error('VTT map cache transaction aborted'));};
     });
   } finally {
     database.close();
@@ -161,11 +178,25 @@ export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit 
   return cacheTransaction(mapStore, 'readonly', store => store.get(editKey(origin, key)));
 }
 
+export class VttMapEditLockTimeout extends Error {
+  constructor() {super('Another tab still holds the room edit lock');this.name='VttMapEditLockTimeout';}
+}
 export async function withVttMapEditLock<T>(origin: string, key: string, work: () => Promise<T>): Promise<T> {
-  // Reloading a copied editor tab must not settle an edit its opener is
-  // still sending. A closed tab releases the lock, so recovery can proceed.
+  // Never steal the other tab's lock, and never leave the entry button
+  // disabled forever while waiting for it. Abort only the *wait* for a lock;
+  // once granted, let the original edit/recovery finish atomically.
   if (!navigator.locks) return work();
-  return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`, work);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  let granted=false;
+  try {
+    return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`,{signal:controller.signal},async()=>{
+      granted=true;clearTimeout(timer);return work();
+    });
+  } catch(error) {
+    if(!granted&&controller.signal.aborted)throw new VttMapEditLockTimeout();
+    throw error;
+  } finally {clearTimeout(timer);}
 }
 
 export async function stageVttMapEdit(origin: string, key: string, edit: VttMapEdit): Promise<boolean> {

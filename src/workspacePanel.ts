@@ -30,7 +30,7 @@ export function workspacePanelToggle(side: Side, collapsed: boolean, language: k
   const label = collapsed ? labels.expand : labels.collapse;
   return {
     label,
-    title: collapsed ? label : label + ' · ' + labels.drag,
+    title: label + ' · ' + labels.drag,
     desktopArrow: collapsed === (side === 'left') ? '›' : '‹',
     mobileArrow: collapsed ? '⌃' : '⌄',
   };
@@ -138,17 +138,27 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     drag = undefined;
     delete root.dataset.dockTarget;
     root.style.removeProperty('--panel-dx');
+    for (const name of ['--panel-dock-width','--panel-dock-height','--panel-dock-top']) root.style.removeProperty(name);
     if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
   };
   root.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag || resizing) return;
     ignoreClick = false;
-    if (mobile.matches || (visualCollapse ?? preferences.collapsed) || !(event.target instanceof Element)) return;
+    if (mobile.matches || !(event.target instanceof Element)) return;
+    const collapsed = visualCollapse ?? preferences.collapsed;
     const target = event.target.closest<HTMLElement>('.side-panel-toggle') ??
       (event.target.matches('.vtt-panel-header,.side-panel,.map-toolbar') ? event.target as HTMLElement : null);
     const panel = root.querySelector<HTMLElement>('.side-panel');
     if (!target || !panel) return;
-    const rect = panel.getBoundingClientRect();
+    if (collapsed && !target.matches('.side-panel-toggle,.vtt-panel-header')) return;
+    // A collapsed dock is its visible rail/handle, not the invisible full panel.
+    const moving = collapsed ? target.closest<HTMLElement>('.vtt-panel-header') ?? target : panel;
+    const rect = moving.getBoundingClientRect();
+    if (collapsed) {
+      root.style.setProperty('--panel-dock-width',rect.width+'px');
+      root.style.setProperty('--panel-dock-height',rect.height+'px');
+      root.style.setProperty('--panel-dock-top',(rect.top-root.getBoundingClientRect().top)+'px');
+    }
     // Leave the native scrollbar alone.
     if (target === panel && event.clientX >= rect.left + panel.clientWidth) return;
     drag = {target,id:event.pointerId,x:event.clientX,origin:rect.left,width:rect.width,active:false};

@@ -1,0 +1,20 @@
+/* One lightweight live-chat preview below the field toolbar, never in the
+   lower participant/action rail or outside a displayed battlefield. */
+.battle-chat-notice {
+ position:absolute;z-index:7;inset-block-start:calc(var(--battle-tools-height,3.25rem) + .25rem);
+ inset-inline:0;display:flex;justify-content:center;pointer-events:none;padding-inline:.5rem;
+}
+.battle-chat-notice:empty {display:none}
+.battle-chat-notice > [data-battle-chat-toast] {
+ display:flex;align-items:center;text-align:left;gap:.45rem;min-height:44px;
+ max-width:min(100%,25rem);min-width:0;padding:.3rem .3rem .3rem .55rem;
+ border:1px solid var(--ink-border);border-inline-start:3px solid var(--battle-chat-color,var(--ink-accent));border-radius:8px;
+ background:var(--ink-surface-overlay);color:var(--ink-text);box-shadow:0 2px 6px var(--ink-shadow);
+ font:inherit;font-size:.85rem;line-height:1.28;pointer-events:none;
+}
+.battle-chat-notice-text {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+.battle-chat-notice-open {pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:.24rem;min-width:44px;min-height:44px;padding:.2rem .35rem;white-space:nowrap;flex:0 0 auto;color:var(--ink-accent);font-weight:bold;touch-action:manipulation}
+.battle-chat-notice-open > svg {width:1rem;height:1rem;flex:none;background:none;stroke-linecap:round;stroke-linejoin:round}
+.battle-chat-notice-open > span:empty {display:none}
+[data-workspace-panel]:not(.is-panel-collapsed):has(#vtt-panel-chat:not([hidden])) .battle-chat-notice {display:none}
+@media (max-height:360px) {.battle-chat-notice-text {-webkit-line-clamp:1}}

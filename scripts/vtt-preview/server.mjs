@@ -1,9 +1,14 @@
+import {maxBattleBackupDocumentBytes} from './battle-image.mjs';
 // Development fixture only. Explicitly bound to loopback, outside the Pages build.
 import {createServer} from 'node:http';
 import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
+import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes} from "./battle-scene.mjs";
+import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+import {isCrowRasterArtId} from './crow-item-catalogue.mjs';
+import {findHeroPlayer} from "./hero-access.mjs";
 import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
@@ -57,6 +62,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/crow-equipment.mjs', 'text/javascript; charset=utf-8', './crow-equipment.mjs'],
     ['/crow-trade-ui.mjs', 'text/javascript; charset=utf-8', './crow-trade-ui.mjs'],
     ['/crow-item-activation.mjs', 'text/javascript; charset=utf-8', './crow-item-activation.mjs'],
+    ['/crow-activation-retry.mjs', 'text/javascript; charset=utf-8', './crow-activation-retry.mjs'],
     ['/crow-weapon-recipes.mjs', 'text/javascript; charset=utf-8', './crow-weapon-recipes.mjs'],
     ['/crow-item-icons.mjs', 'text/javascript; charset=utf-8', './crow-item-icons.mjs'],
     ['/crow-osr-item-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-item-art.mjs'],
@@ -70,6 +76,15 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/crow-advancement.mjs', 'text/javascript; charset=utf-8', './crow-advancement.mjs'],
     ['/crow-pet-catalog.mjs', 'text/javascript; charset=utf-8', '../../src/crowsTransport.ts'],
     ['/crow-sheet.mjs', 'text/javascript; charset=utf-8', './crow-sheet.mjs'],
+    ['/crow-trait-ui.mjs', 'text/javascript; charset=utf-8', './crow-trait-ui.mjs'],
+    ['/crow-traits.mjs', 'text/javascript; charset=utf-8', './crow-traits.mjs'],
+    ['/crow-trait-catalog.json', 'application/json; charset=utf-8', './crow-trait-catalog.json'],
+    ['/crow-play-reference.mjs', 'text/javascript; charset=utf-8', './crow-play-reference.mjs'],
+    ['/crow-hirelings.mjs', 'text/javascript; charset=utf-8', './crow-hirelings.mjs'],
+    ['/crow-opponents-humans.mjs', 'text/javascript; charset=utf-8', './crow-opponents-humans.mjs'],
+    ['/crow-play-reference-ui.mjs', 'text/javascript; charset=utf-8', './crow-play-reference-ui.mjs'],
+    ['/crow-test-modifiers.mjs', 'text/javascript; charset=utf-8', './crow-test-modifiers.mjs'],
+    ['/crow-vitals.mjs', 'text/javascript; charset=utf-8', './crow-vitals.mjs'],
     ['/item-position.mjs', 'text/javascript; charset=utf-8', './item-position.mjs'],
     ['/crow-packing.mjs', 'text/javascript; charset=utf-8', './crow-packing.mjs'],
     ['/crow-sheet-edit.mjs', 'text/javascript; charset=utf-8', './crow-sheet-edit.mjs'],
@@ -90,6 +105,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/vtt-weather.mjs', 'text/javascript; charset=utf-8', '../../src/vttWeather.ts'],
     ['/style.css', 'text/css; charset=utf-8', './style.css'],
     ['/vtt-app.css', 'text/css; charset=utf-8', '../../src/styles.css'],
+    ['/vtt-dice-tray.css', 'text/css; charset=utf-8', '../../src/vtt-dice-tray.css'],
+    ['/workspace-panel.css', 'text/css; charset=utf-8', '../../src/workspace-panel.css'],
     ['/base-hex-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/baseHexArtwork.ts'],
     ['/vtt-map-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/vttMapArtwork.ts'],
     ['/terrain-blend.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainBlend.ts'],
@@ -226,7 +243,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const sourceKey = recovering ? masterKeyFrom(req.headers) : undefined;
       let input, candidate;
       try {
-        input = await readJson(req, 16 * 1024 * 1024);
+        const portableBackup=Boolean(sourceKey||url.searchParams.get('restore')==='1'&&
+          roomAccess(rooms, req.headers, false)?.role==='master');
+        input = await readJson(req, portableBackup ? maxBattleBackupDocumentBytes : 16 * 1024 * 1024);
         if (recovering) {
           if (!sourceKey || input.deferActivation !== true) return json(res, 400, {code:'invalid-backup'});
           candidate = await recoverMasterBackup(sourceKey, input, digestMap, poiPaths);
@@ -336,10 +355,15 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       if (path.startsWith('/play/')) return send(res, 404, 'text/html; charset=utf-8', page);
       const asset = assets.get(path);
       if (asset) return send(res, 200, asset.type, asset.body);
-      if (engravingPaths.has(path) || poiPaths.has(path)) {
+      const heroPortrait = /^\/tokens\/heroes\/hero-(?:0[1-9]|[1-3][0-9]|40)\.webp$/.test(path);
+      const opponentPortrait=path.match(/^\/crows\/opponents\/([a-z0-9-]+)\.webp$/)?.[1];
+      const validOpponent=opponentPortrait&&getCrowOpponent(opponentPortrait);
+      const itemArt=path.match(/^\/crows\/items\/([a-z0-9-]+)\.webp$/)?.[1];
+      const validItemArt=isCrowRasterArtId(itemArt);
+      if (engravingPaths.has(path) || poiPaths.has(path) || heroPortrait || validOpponent || validItemArt) {
         try {
           const body = await readFile(new URL('../../public' + path, import.meta.url));
-          return send(res, 200, poiPaths.has(path) ? 'image/svg+xml' : 'image/png', body);
+          return send(res, 200, (heroPortrait || validOpponent || validItemArt) ? 'image/webp' : poiPaths.has(path) ? 'image/svg+xml' : 'image/png', body);
         } catch {
           return json(res, 404, {error: 'Artwork unavailable'});
         }
@@ -349,11 +373,21 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (path !== '/state') return json(res, 404, {error: 'Room unavailable'});
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
-    const checkingHeroes = role === 'player' && url.searchParams.get('view') === 'heroes';
-    const heroAccessToken = checkingHeroes ? req.headers['x-vtt-hero-access'] : undefined;
+    const mode=url.searchParams.get('view');
+    const checkingHeroes=role==='player' && mode==='heroes';
+    const checkingBattle=mode==='battle-scene';
+    const uploadingBattle=mode==='battle-scene-upload';
+    if (mode==='battle-scene-asset') {
+      const asset=req.method==='GET' && battleSceneAsset(room,role==='master',url.searchParams.get('asset'));
+      if (!asset) return json(res,404,{error:'Room asset unavailable'});
+      res.writeHead(200,{'content-type':asset.mime,'content-length':asset.bytes.length,'cache-control':'private, no-store','x-content-type-options':'nosniff'});
+      return res.end(asset.bytes);
+    }
+    if (uploadingBattle && (role!=='master' || req.method!=='POST')) return denyRoom(req,res);
+    const heroAccessToken=role==='player'&&typeof req.headers['x-vtt-hero-access']==='string' ? req.headers['x-vtt-hero-access'] : undefined;
     if (req.method === 'GET') {
       if (checkingHeroes) return json(res, 200, await roomHeroView(room, heroAccessToken, digestMap));
-      const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
+      const replay = role === 'player' && !checkingBattle && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
       if (replay) {
         const {routeId, frames} = replay;
         const latest = () => {
@@ -377,29 +411,35 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         body.on('error', () => res.destroy());
         return body.pipe(res);
       }
-      return json(res, 200, roomView(room, role === 'master' && url.searchParams.get('view') !== 'player', linkOrigin));
+      const player=role==='player' ? await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap) : undefined;
+      return json(res,200,roomView(room,role==='master'&&mode!=='player',linkOrigin,player?.id));
     }
     if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});
     let action;
     try {
-      action = await readJson(req, maxRoomActionBytes);
+      action = await readJson(req, uploadingBattle ? maxBattleUploadBytes : maxRoomActionBytes);
       if (!action || typeof action !== 'object') return json(res, 400, {error: 'Invalid action'});
     } catch {
       return json(res, 400, {error: 'Invalid action'});
     }
+    if (uploadingBattle ? action.kind!=='battle-create'
+      : isBattleSceneWrite(action.kind) ? !checkingBattle || action.kind==='battle-create' || (role!=='master' && !isGuestBattleSceneWrite(action.kind))
+      : checkingBattle) return json(res,404,{error:'Room unavailable'});
     return mutate(async () => {
       // The link may have been revoked while this request was waiting to write.
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== room.masterKey) return denyRoom(req, res);
-      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath, digestMap, heroAccessToken});
-      if (!next) return json(res, 409, {error: 'Action not applied'});
+      let rejectedCode;
+      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath,digestMap,heroAccessToken:checkingHeroes||checkingBattle ? heroAccessToken : undefined,rejected:code=>{rejectedCode=code;}});
+      if (!next) return json(res, 409, {error: 'Action not applied',...(rejectedCode&&{code:rejectedCode})});
       try {
         await saveRoom(next);
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
       const view = checkingHeroes ? await roomHeroView(next, heroAccessToken, digestMap)
-        : roomView(next, current.role === 'master', linkOrigin);
+        : roomView(next,current.role==='master',linkOrigin,
+          current.role==='player'?(await findHeroPlayer(next.heroAccess,heroAccessToken,digestMap))?.id:undefined);
       return json(res, 200, {ok:true, view});
     });
   }

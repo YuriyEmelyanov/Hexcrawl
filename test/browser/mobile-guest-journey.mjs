@@ -73,7 +73,7 @@ try {
     await master.locator(`${form} button`).click();
     await guest.locator('.vtt-chat li').filter({hasText:text}).first().waitFor({state:'attached'});
   }
-  await touch(guest,tab(guest,'hexcrawl'),'map before opening place');
+  await touch(guest,tab(guest,'world'),'map before opening place');
   await touch(guest,guest.locator('[data-poi="0,1"][role=button]'),'open place');
   await guest.locator('#point-title').getByText(lang==='ru'?'Монастырь':'Monastery',{exact:true}).or(guest.locator('#point-title').filter({hasText:lang==='ru'?'Монастырь':'Monastery'})).waitFor();
   assert.equal(await guest.locator('[data-vtt-confirm]').count(),0);

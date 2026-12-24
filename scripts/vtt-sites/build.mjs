@@ -33,6 +33,7 @@ for (const [from, to] of [
   ['scripts/vtt-preview/crow-equipment.mjs', 'crow-equipment.mjs'],
   ['scripts/vtt-preview/crow-trade-ui.mjs', 'crow-trade-ui.mjs'],
   ['scripts/vtt-preview/crow-item-activation.mjs', 'crow-item-activation.mjs'],
+  ['scripts/vtt-preview/crow-activation-retry.mjs', 'crow-activation-retry.mjs'],
   ['scripts/vtt-preview/crow-weapon-recipes.mjs', 'crow-weapon-recipes.mjs'],
   ['scripts/vtt-preview/crow-item-icons.mjs', 'crow-item-icons.mjs'],
   ['scripts/vtt-preview/crow-osr-item-art.mjs', 'crow-osr-item-art.mjs'],

@@ -1,9 +1,15 @@
+import {crowTrait} from './crow-traits.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 
 export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>`${roll.formula}: ${roll.groups.flatMap(group=>group.faces).join(', ')} = ${roll.total}`) {
     const label=(ru,en)=>language==='ru'?ru:en;
     const knife=Boolean(action.mode);
     const weaponName=crowPT3BaseItemById(action.item);
+    const weapon=knife?crowWeaponRecipe(action.item==='Knife'?{catalogue:'Knife'}:{itemId:action.item}):undefined;
+    const traits=(action.rangeTraits??[]).map(crowTrait).filter(Boolean);
+    const range=(action.hirelingRange??weapon?.[action.mode])+2*traits.length;
+    const reach=Number.isSafeInteger(range)?label('Дальность','Range')+': '+range+' '+label('кл.','sq.')+(traits.length?' ('+traits.map(t=>t.label[language==='ru'?'ru':'en']).join(', ')+')':''):'';
     const used=knife?(action.item==='Knife'?(action.mode==='ranged'?label('метает нож','throws a knife'):label('атакует ножом','attacks with a knife')):
       label(action.mode==='ranged'?'атакует на расстоянии: ':'атакует вблизи: ',action.mode==='ranged'?'makes a ranged attack: ':'makes a melee attack: ')+
       (label(weaponName?.ru??action.item,weaponName?.en??action.item))):
@@ -18,7 +24,7 @@ export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>
       label('Магическая отдача. Эффект определяет ведущий','Magical backlash. GM resolves the effect');
     const fortune=action.critical?(knife?label('Крит: ещё одно действие','Crit: one extra action'):label('Крит','Crit')):
       action.doom?label('Рок','Doom'):'';
-    return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,
+    return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,reach,
       action.ammoRemaining!==undefined?label('Осталось боеприпасов','Ammo remaining')+': '+action.ammoRemaining:'',
       action.dismember?label('Увечье: ведущий сверяется с таблицей','Dismember: GM consults the table')+' '+action.dismember:'',
       action.remainingUsageDice===0?label('Книга исчерпана','Book depleted'):'',...rolls.map(formatRoll)].filter(Boolean).join(' · ');

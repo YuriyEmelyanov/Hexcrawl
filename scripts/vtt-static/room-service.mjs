@@ -1,3 +1,5 @@
+import {maxBattleBackupDocumentBytes} from '../vtt-preview/battle-image.mjs';
+import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes,reconcileBattlePetRoster} from "../vtt-preview/battle-scene.mjs";
 import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
@@ -202,7 +204,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const paths = await getPoiPaths();
     let input, candidate;
     try {
-      input = await readJson(request, maxDocumentBytes);
+      const portableBackup=Boolean(key&&(recovering||
+        url.searchParams.get('restore')==='1'&&active(await store.header(key))));
+      input = await readJson(request, portableBackup ? maxBattleBackupDocumentBytes : maxDocumentBytes);
       if (!input || typeof input !== 'object') throw new TypeError('Invalid map');
       if (recovering) {
         if (!key || input.deferActivation !== true) return answer(400, {code:'invalid-backup'});
@@ -221,7 +225,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     } catch {
       return answer(400, recovering ? {code:'invalid-backup'} : {error:'Invalid map'});
     }
+    request.signal.throwIfAborted();
     if (recovering && active(await store.header(key))) return answer(200, {roomExists:true});
+    request.signal.throwIfAborted();
     if (!recovering && (input.resume === true || input.resolveEdit !== undefined || Object.hasOwn(input, 'restoreBackup'))) {
       return resumeRoom(key, input, candidate);
     }
@@ -234,6 +240,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const row = await store.master(key);
       if (active(row)) return answer(204);
       if (!row || row.activationExpiresAt <= Date.now()) return missing();
+      request.signal.throwIfAborted();
       if (await store.update(row, {...row.snapshot, activationExpiresAt: undefined})) return answer(204);
     }
     return changed();
@@ -272,8 +279,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const version = chat.version(roomKey);
       // Rehydrate recent committed item actions when the relay moved or restarted.
       const cutoff=chat.now()-chatRetentionMs;
-      for(const entry of (room.rollHistory??[]).filter(row=>row.activation&&row.at>cutoff).sort((a,b)=>a.at-b.at))
-        chat.itemActivation(roomKey,entry);
+      for(const entry of (room.rollHistory??[]).filter(row=>(row.activation||row.opponentAction)&&row.at>cutoff).sort((a,b)=>a.at-b.at)) {
+        if(entry.opponentAction)chat.battleOpponentAction(roomKey,entry);
+        else chat.itemActivation(roomKey,entry);
+      }
       for(const row of (room.inventory?.receipts??[]).filter(row=>row.announcement?.at>cutoff).sort((a,b)=>a.announcement.at-b.announcement.at))
         chat.classicItemAction(roomKey,row);
       const profile = chat.profile(roomKey, role, client);
@@ -431,6 +440,11 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return;
     }
     if (!ownsChat(roomKey)) return;
+    if (update.kind === 'battle-opponent') {
+      chat.battleOpponentAction(roomKey, update.entry);
+      shareChatSnapshot(roomKey);
+      return;
+    }
     if (update.kind === 'reference-publication') {
       void deliverReferencePublication(roomKey, update).catch(() => {});
       return;
@@ -468,6 +482,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
           shareChatSnapshot(roomKey);
         } catch { /* The committed plain message is replayed on next chat read. */ }
       }
+    }
+    if (action.kind === 'battle-opponent-action'||action.kind==='crow-combat-action'||action.kind==='crow-play-reference') {
+      const row=next.rollHistory?.at(-1);
+      if(row?.opponentAction)try {
+        const {id,at,visibility,opponentAction,rolls}=row;
+        const update={kind:'battle-opponent',entry:{id,at,visibility,opponentAction,rolls}};
+        if(local)receiveChatUpdate(roomKey,update);
+        else shareChatUpdate?.(roomKey,update);
+      } catch { /* Replay from committed history on next chat read. */ }
     }
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
@@ -637,6 +660,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return page ? answer(200, page) : missing();
     }
     const checkingHeroes = !key && mode === 'heroes';
+    const checkingBattle = mode === 'battle-scene';
+    const uploadingBattle = mode === 'battle-scene-upload';
+    if (mode === 'battle-scene-asset') {
+      if (request.method !== 'GET') return missing();
+      const room=await stored(await lookup());
+      const asset=room&&battleSceneAsset(room,Boolean(key),url.searchParams.get('asset'));
+      return asset?new Response(asset.bytes,{headers:{'content-type':asset.mime,'cache-control':'private, no-store','x-content-type-options':'nosniff'}}):missing();
+    }
+    if (uploadingBattle && (!key || request.method !== 'POST' || !await stored(await lookup()))) return missing();
     const heroAccessToken = !key ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = async room => {
       if (checkingHeroes) return roomHeroView(room, heroAccessToken, digestMap, true);
@@ -652,12 +684,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     let action;
     if (request.method === 'POST') {
       try {
-        action = await readJson(request, maxRoomActionBytes);
+        action = await readJson(request, uploadingBattle ? maxBattleUploadBytes : maxRoomActionBytes);
         if (!action || typeof action !== 'object') throw new TypeError('Invalid action');
       } catch {
         return answer(400, {error:'Invalid action'});
       }
     }
+    if (action && (uploadingBattle ? action.kind!=='battle-create'
+      : isBattleSceneWrite(action.kind) ? !checkingBattle || action.kind==='battle-create' || (!key && !isGuestBattleSceneWrite(action.kind))
+      : checkingBattle)) return missing();
     if(action?.kind==='export-crow-hero'){
       if(!checkingHeroes||!heroAccessToken||Object.keys(action).some(k=>!['kind','id'].includes(k)))return missing();
       const room=await stored(await lookup());
@@ -671,7 +706,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const room = await stored(row);
       if (!room) return missing(!key && await isInviteRevoked(playerPath));
       if (!action) {
-        const after = !key && !checkingHeroes && request.headers.get('x-vtt-travel-after');
+        const after = !key && !checkingHeroes && !checkingBattle && request.headers.get('x-vtt-travel-after');
         if (after === String(room.state.revision)) return answer(304);
         const replay = guestTravelReplay(room, after);
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
@@ -680,8 +715,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
       let rejectedCode;
-      const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
+      const next = lifecycle?.room&&lifecycle.room!==room?reconcileBattlePetRoster(lifecycle.room):lifecycle?.room??await nextRoom(room, action, Boolean(key), {
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
         rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
@@ -714,7 +749,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         if (url.pathname === '/open') return await openRoom(request, url, key);
         if (url.pathname === '/activate') return await activateRoom(request, key);
         return missing();
-      } catch {
+      } catch (error) {
+        if (error?.code === 'storage-busy') return new Response(null, {
+          status:503, headers:{...headers,'x-vtt-storage-busy':'1'}
+        });
         return answer(503, {error:'Room storage unavailable'});
       }
     }

@@ -32,6 +32,13 @@ try {
     const handler = async request => {
       const view = new URL(request.url).searchParams.get('view');
       if (view === 'player') return new Response(null, {status:304});
+      if(view==='battle-scene-asset'){
+        const asset=new URL(request.url).searchParams.get('asset');
+        if(asset!=='00000000-0000-4000-8000-000000000081')return new Response(null,{status:404});
+        const bytes=Uint8Array.from({length:6*1024*1024},(_,i)=>i%251);
+        return new Response(bytes,{headers:{'content-type':'image/png'}});
+      }
+      if(view==='battle-scene')return Response.json({hero:request.headers.get('x-vtt-hero-access'),body:await request.json()});
       if (view === 'heroes') return Response.json({method:request.method, url:new URL(request.url).pathname,
         bearer:request.headers.get('authorization'), invitation:request.headers.get('x-preview-room'),
         hero:request.headers.get('x-vtt-hero-access'), request:await request.json()});
@@ -71,6 +78,18 @@ try {
   assert.deepEqual(action.request, {name:'Дозорный', note:'🎲'.repeat(8500)});
   assert.equal(disallowed, 405);
   assert.equal(notModified, 304);
+  const mapTransfer=await player.evaluate(async()=>{
+    const request=window.hexcrawlPeerRequest;
+    const asset=await request('/state?view=battle-scene-asset&asset=00000000-0000-4000-8000-000000000081');
+    const data=new Uint8Array(await asset.arrayBuffer());
+    const mark=await request('/state?view=battle-scene',{method:'POST',
+      headers:{'x-vtt-hero-access':'a'.repeat(64)},body:JSON.stringify({kind:'battle-mark-add',mark:{kind:'text',x:10,y:11,text:'Here'}})});
+    const invalid=await request('/state?view=battle-scene-asset&asset=invalid');
+    const forbidden=await request('/state?view=battle-scene-upload',{method:'POST',body:'{}'});
+    return {image:asset.headers.get('content-type'),exact:data.length===6*1024*1024&&data.every((v,i)=>v===i%251),
+      mark:await mark.json(),invalid:invalid.status,forbidden:forbidden.status};
+  });
+  assert.deepEqual(mapTransfer,{image:'image/png',exact:true,mark:{hero:'a'.repeat(64),body:{kind:'battle-mark-add',mark:{kind:'text',x:10,y:11,text:'Here'}}},invalid:405,forbidden:405});
   assert.ok(published.some(event => event.pubkey === publicKey));
   assert.ok(published.some(event => event.pubkey !== publicKey));
   assert.ok(published.every(event => !JSON.stringify(event).includes(invite) && !event.content.includes('a=fingerprint:')));

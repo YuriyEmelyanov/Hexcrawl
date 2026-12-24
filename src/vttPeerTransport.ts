@@ -22,7 +22,7 @@ type Signal = {kind: 'offer' | 'answer'; attempt: string; sdp: string};
 type InviteSecret = {topic: string; key: CryptoKey};
 type RequestPacket = {view: string; method: string; body: string | null; travelAfter: string | null; heroAccess: string | null;
   chatAfter: string | null; chatClient: string | null; historyKind: string | null; historyField: string | null; historyQuery: string | null; historyUntil: string | null;
-  historyLanguage: string | null};
+  historyLanguage: string | null; asset: string | null};
 type GuestHandler = (request: Request) => Promise<Response>;
 
 const digest = (label: string, value: string) => crypto.subtle.digest('SHA-256', encoder.encode(`${label}\n${value}`));
@@ -240,12 +240,16 @@ class Packets {
 
 function guestRequest(invite: string, value: Partial<RequestPacket> | null, signal: AbortSignal): Request | null {
   const historyView = value?.view === 'movement-history' || value?.view === 'roll-history' || value?.view === 'game-history';
+  const battleAsset=value?.view==='battle-scene-asset';
+  const battle=value?.view==='battle-scene';
   if (!value || (value.method !== 'GET' && value.method !== 'POST') ||
-    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat' && !historyView) ||
-    (historyView && value.method !== 'GET') ||
+    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat' && !historyView && !battleAsset && !battle) ||
+    ((historyView || battleAsset) && value.method !== 'GET') ||
+    (battleAsset && (typeof value.asset !== 'string' || !/^[a-f0-9-]{36}$/i.test(value.asset))) ||
     (value.method === 'POST' && (typeof value.body !== 'string' || encoder.encode(value.body).length > requestSize))) return null;
   const url = new URL('/state', window.location.origin);
   if (value.view) url.searchParams.set('view', value.view);
+  if (battleAsset && value.asset) url.searchParams.set('asset',value.asset);
   const headers = new Headers({'x-preview-room': '/play/' + invite});
   if (value.method === 'POST') headers.set('content-type', 'application/json');
   if (typeof value.travelAfter === 'string' && /^\d{1,16}$/.test(value.travelAfter)) headers.set('x-vtt-travel-after', value.travelAfter);
@@ -563,7 +567,7 @@ export class VttP2pGuest {
       chatAfter:url.searchParams.get('after'), chatClient:request.headers.get('x-vtt-chat-client'),
       historyKind:url.searchParams.get('kind'),historyField:url.searchParams.get('field'),historyQuery:url.searchParams.get('query'),
       historyUntil:url.searchParams.get('until'),
-      historyLanguage:url.searchParams.get('lang')};
+      historyLanguage:url.searchParams.get('lang'),asset:url.searchParams.get('asset')};
     const channel = this.channel?.ready ? this.channel : await this.open();
     if (this.revoked) return availableResponse(404, true);
     return channel.request(request, fields);

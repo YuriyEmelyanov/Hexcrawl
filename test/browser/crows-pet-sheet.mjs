@@ -46,10 +46,26 @@ try {
   const pane=guestForm.locator('.crow-pet-pane');
   assert.equal(await pack.isVisible(),false);
   await pane.getByRole('button',{name:'＋ Питомец'}).click();
-  await pane.getByRole('combobox',{name:'Вид питомца'}).selectOption('donkey');
-  await pane.getByRole('textbox',{name:'Имя питомца'}).fill(pet);
+  const petType=pane.getByRole('combobox',{name:'Вид питомца'});
+  const petName=pane.getByRole('textbox',{name:'Имя питомца'});
+  await petType.selectOption('elephant');
+  await petName.fill(pet);
+  // A second player can advance the room revision while this draft is open.
+  // Wait for the first player's pet panel to actually receive a new projection.
+  await guest.evaluate(()=>{window.petStatusBefore=document.querySelector('.crow-pet-status');});
+  const otherCreate=other.locator('.crow-create-menu');
+  await otherCreate.locator('.crow-create-toggle').filter({hasText:'Добавить'}).click();
+  await otherCreate.getByRole('button',{name:'Добавить вручную',exact:true}).click();
+  await other.locator('#assigned-hero-name').fill('Другой герой');
+  await other.locator('#save-assigned-hero').click();
+  await other.locator('#assigned-heroes').getByRole('button',{name:'Другой герой',exact:true}).waitFor();
+  await guest.waitForFunction(()=>window.petStatusBefore&&!window.petStatusBefore.isConnected);
+  assert.equal(await petType.inputValue(),'elephant','remote room update must not reset selected pet type');
+  assert.equal(await petName.inputValue(),pet,'remote room update must not erase the pet name');
+  assert.ok(await petName.evaluate(input=>document.activeElement===input),'remote room update preserves typing focus');
+  await petType.selectOption('donkey');
   await pane.getByRole('button',{name:'Добавить',exact:true}).click();
-  const animal=pane.locator('[data-crow-pet]').filter({hasText:pet});
+  const animal=pane.locator('[data-crow-pet]').filter({has:guest.getByRole('heading',{name:new RegExp('^'+pet+'(?: · |$)')})});
   await animal.getByRole('button',{name:'Текущая выносливость · 5'}).click();
   const stamina=animal.getByRole('spinbutton',{name:'Текущая выносливость'});
   await stamina.fill('3');
@@ -71,7 +87,7 @@ try {
   await animal.getByRole('combobox').locator('option:checked').filter({hasText:new RegExp('^'+hero+'$')}).waitFor({state:'attached'});
   await guestForm.locator('[data-section=sheet]').click();
   await animals.locator('[data-crow-cargo-pet]').filter({hasText:pet}).waitFor();
-  console.log('Pets pane: guest addition, inline stamina, Home assignment, persisted reload, return to hero, foreign guest isolation.');
+  console.log('Pets pane: concurrent room update preserves open draft, guest addition, inline stamina, Home assignment, persisted reload, return to hero, foreign guest isolation.');
 } finally {
   await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));

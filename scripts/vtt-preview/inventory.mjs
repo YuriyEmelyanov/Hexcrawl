@@ -119,10 +119,11 @@ export function readStoredInventory(value, heroCards, classic=false) {
     receiptIds.add(receipt.id);
     const line=receipt.announcement;
     if(line!==undefined&&(!classic||!line||typeof line.text!=='string'||!line.text||line.text.length>300||
-      !Number.isSafeInteger(line.at)||line.at<0||line.role!==(receipt.actor==='master'?'master':'player')))
+      !Number.isSafeInteger(line.at)||line.at<0||line.role!==(receipt.actor==='master'?'master':'player')||
+      (line.visibility!==undefined&&(line.visibility!=='gm'||line.role!=='master'))))
       throw Error('Invalid Classic item announcement');
     return {id:receipt.id, actor:receipt.actor, source:receipt.source, change:receipt.change,
-      ...(line&&{announcement:{text:line.text,at:line.at,role:line.role}})};
+      ...(line&&{announcement:{text:line.text,at:line.at,role:line.role,...(line.visibility==='gm'&&{visibility:line.visibility})}})};
   });
   const slots=classic?readClassicSlotMetadata(value.slots,holders,entries):undefined;
   return {version:1, entries, receipts,...(slots&&{slots})};
