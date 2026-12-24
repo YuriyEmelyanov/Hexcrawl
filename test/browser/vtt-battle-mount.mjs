@@ -181,10 +181,28 @@ try {
  const pBefore=await pos(gm,elephantBattleId);
  await elephantToken.dragTo(field(gm),{sourcePosition:{x:Math.round(m.width*.5),y:Math.round(m.height*.15)},targetPosition:await key(gm,.5,.5)});
  await gm.waitForFunction(([id,pos])=>JSON.stringify([document.querySelector('[data-battle-token="'+id+'"]').style.left,document.querySelector('[data-battle-token="'+id+'"]').style.top])!==JSON.stringify(pos),[elephantBattleId,pBefore]);
- await other.locator('[data-battle-participant="'+passengerBattleId+'"] .battle-scene-portrait').tap();
- if(!await other.locator('[data-battle-dismount]').isVisible())await other.locator('[data-battle-participant="'+passengerBattleId+'"] .battle-scene-portrait').tap();
- await other.locator('[data-battle-dismount]').tap();
- await token(gm,passengerBattleId).locator('xpath=self::*[not(@data-battle-mounted)]').waitFor();
+ // The preceding move is committed by GM, whose view can arrive before the
+ // passenger receives the new scene revision. A stale dismount is correctly
+ // rejected by the room service. Wait for the actual four-rider projection
+ // and the new location in the other player's view; do not extend timeouts
+ // or blindly retry a mutation that might have targeted the wrong actor.
+ const after=await pos(gm,elephantBattleId);
+ await other.waitForFunction(([id,xy])=>{
+  const n=document.querySelector('[data-battle-token="'+id+'"]');
+  return n&&n.style.left===xy[0]&&n.style.top===xy[1]&&
+    document.querySelectorAll('.battle-scene-stage [data-battle-mounted]').length===4;
+ },[elephantBattleId,after]);
+ const passengerQuick=other.locator('[data-battle-selected="'+passengerBattleId+'"]');
+ const dismount=passengerQuick.locator('[data-battle-dismount]');
+ if(!await dismount.isVisible())await other.locator('[data-battle-participant="'+passengerBattleId+'"] .battle-scene-portrait').tap();
+ await dismount.waitFor();
+ await dismount.tap();
+ try{
+  await token(gm,passengerBattleId).locator('xpath=self::*[not(@data-battle-mounted)]').waitFor();
+ }catch(error){
+  console.error('Dismount status:',await other.locator('[data-battle-status]').allTextContents());
+  throw error;
+ }
  assert.equal(await token(gm,heroID).getAttribute('data-battle-mounted'),'');
  assert.equal(await field(gm).locator('[data-battle-mounted]').count(),3);
  console.log('Mounted combat: desktop and touch drag, four occupied elephant seats, separate portraits, passenger dismount, owner controls, command chat and persistent stamina passed.');

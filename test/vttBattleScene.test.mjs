@@ -506,7 +506,9 @@ test('battle-only multi-seat capacity: elephant 4 riders, horse 1, passenger can
  assert.equal(await write(incapacitated,{kind:'battle-move',id:mount.id,position:{col:8,row:8}},false,ownerToken),null);
  assert.ok(await write(incapacitated,{kind:'battle-move',id:mount.id,position:{col:8,row:8}}),'GM can forcibly relocate the animal');
  assert.equal(await write(room,{kind:'battle-move',id:riders[1].id,position:{col:8,row:8}},false,wrongToken),null,'passenger cannot steer');
+ const oldRevision=room.battleScene.revision;
  room=await write(room,{kind:'battle-move',id:riders[0].id,position:{col:8,row:8}},false,ownerToken);
+ assert.equal(await write(room,{kind:'battle-dismount',id:riders[1].id,revision:oldRevision},false,wrongToken),null,'pre-move passenger projection must not write stale state');
  assert.equal(room.battleScene.participants.filter(p=>p.mountedOn===mount.id).length,4);
  assert.ok(room.battleScene.participants.filter(p=>p.mountedOn===mount.id).every(p=>p.position.col===8&&p.position.row===8));
  assert.equal(readBattleScene(JSON.parse(JSON.stringify(room.battleScene))).participants.filter(p=>p.mountedOn===mount.id).length,4);
