@@ -1,0 +1,281 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-25-061441-crowdfunding-60",
+  "task_id": "HX-RSR-001",
+  "started_at": "2026-12-25T06:14:41Z",
+  "recorded_at": "2026-12-25T06:29:34Z",
+  "initial_sha": "8d5b4f5ada79ae682a046ed27ccf5ab2574165b8",
+  "final_prewrite_sha": "6e423ba41d2e6e554c23e51055986a2cb1e54fc1",
+  "stage": "coverage_60_percent",
+  "previous_reviewed_unique": 426382,
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/summary.json",
+  "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/summary.json",
+  "project_throughput": {
+    "reviewed_unique": 428171,
+    "new_reviewed_unique": 1789,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-25T06:29:34Z",
+    "known_unique": 768527,
+    "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "known_coverage_percent": 55.71320200851759,
+    "target_percent": 60,
+    "target_remaining": 32946
+  },
+  "increment_by_platform": {
+    "Kickstarter": 1789
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 289,
+    "Gamefound": 511,
+    "Crowdfundr": 7,
+    "Game On Tabletop": 40,
+    "CrowdRepublic": 513,
+    "Ulule": 18432,
+    "Planeta.ru": 2023,
+    "Boomstarter": 100,
+    "Kickstarter": 406256
+  },
+  "scope_denominator": {
+    "verified_minimum": 768527,
+    "minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "denominator_kind": "unknown",
+    "denominator_total": null,
+    "exact_progress_pct": null,
+    "conservative_upper_limit_on_current_pct": 55.48041903537546,
+    "source_audit": "No comparable all-outcome census or verified upper limit across all nine platforms and the full launch period. Published stats commonly omit outcomes or years. Archived native union gives a verified minimum only.",
+    "verified_lower_pct": null,
+    "comparison_source_audit": {
+      "recorded_at": "2026-12-23T05:22:42Z",
+      "additional": {
+        "figshare": {
+          "operation": {
+            "tool": "Public browser",
+            "action": "Open the linked companion dataset",
+            "locator": "https://doi.org/10.6084/m9.figshare.15028509"
+          },
+          "observed_error": "403 Forbidden",
+          "error_code": 403,
+          "cause_status": "unknown",
+          "published_paper": "https://doi.org/10.1371/journal.pone.0263891",
+          "publisher_method": "The paper reports 50,000 Kickstarter inputs selected from a 2018 Kaggle pool and subsequent enrichment. Released text, identity and overlap could not be verified.",
+          "disposition": "No dataset rows counted."
+        },
+        "planeta": {
+          "source": "https://github.com/Liza-Kadetova/Crowdfunding_project",
+          "archived_comparison": "agent-work/research/crowdfunding/2026-12-20-131332-planeta-archive.json",
+          "rows": 2031,
+          "disposition": "Previously used successful charity-only archive. No new counted projects."
+        },
+        "gamefound": {
+          "source": "https://help.gamefound.com/article/425-gamefound-public-api",
+          "disposition": "Public endpoints list current/upcoming projects or a single named published project. No bulk ended or all-outcome census."
+        },
+        "official_kickstarter_2009_2023": {
+          "source": "https://www.icpsr.umich.edu/web/NADAC/studies/38050",
+          "published_projects": 610015,
+          "disposition": "Older scope includes 2009, ends in 2023, and title, public campaign URL and summary are in the restricted file. Period mismatch precludes full-scope upper bound."
+        },
+        "oltree": {
+          "catalog_ref": "agent-work/research/games-index.json",
+          "candidate_ref": "agent-work/research/candidates/2026-12-04-193335-oltree-screen-v2.json",
+          "proposal_ref": "agent-work/research/proposals/2026-12-04-193335-oltree-support-v1.md",
+          "disposition": "Existing independent verified L1 candidate. Its original 2013 crowdfunding campaign has not been established, so no additional launch counted."
+        },
+        "late_primary_boundaries": {
+          "usurp_the_king": "Publisher core rules specify a court-influence card game with seven victory conditions; the official campaign adds court-intrigue options.",
+          "merville_battery": "Creator campaign fixes the D-Day battery assault; official Valiant Defense FAQ identifies its solitaire difficulty system.",
+          "happy_go_lukky": "Archived offers fund live-play podcast production. Two closely related launch routes and no primary-source regional hex procedure established. Both remain held.",
+          "universe_building": "Original pitch documents scripted simulations. No indexed primary documentation verified a tabletop regional grid or map procedure. Held for author or campaign documentation."
+        }
+      },
+      "Ulule": {
+        "source": "https://www.ulule.com/stats/",
+        "method_gap": "Published statistics include funded projects for the two platforms, with no total of in-scope Ulule launches across all outcomes."
+      },
+      "Kickstarter": {
+        "source": "https://www.crowdcrux.com/kickstarter-statistics-2026/",
+        "method_gap": "October 2026 discoverable launched-project snapshot predates scope end and omits unavailable campaigns. Published Kickstarter help statistics did not expose a scope-matched census."
+      }
+    }
+  },
+  "strict_cells": {
+    "closed": 65,
+    "total": 153,
+    "new_closed": 0,
+    "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "percent": 42.48366013071895
+  },
+  "reddit_frozen_coverage": {
+    "closed": 726,
+    "total": 816,
+    "communities": 34,
+    "closed_communities": 28,
+    "excluded": [
+      "DnDBehindTheScreen",
+      "dndnext",
+      "onednd"
+    ],
+    "method": "Последний пересчёт после исключений и зачёта малозначимых остатков. Финальный срез на момент остановки при неполном охвате.",
+    "new_closed": 0
+  },
+  "batch_refs": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-early-manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-later-manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/profile-offers-manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/prepared-offers-manifest.json"
+  ],
+  "scope_coverage_status": "in_progress",
+  "target_result_status": "waiting_for_coverage",
+  "prior_candidate_ref": "agent-work/research/crowdfunding/final-2026-12-23-v5/ranking.json",
+  "verified_findings": [],
+  "archive_probe": {
+    "verified_206_capture_requests": 240,
+    "new_decisions": 0,
+    "ledger_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/warc-probe-0000-0240.ndjson",
+    "status_counts": {
+      "insufficient_affirmative_campaign_type": 71,
+      "unconfirmed_canonical_route": 7,
+      "insufficient_creator_story": 89,
+      "possible_game_or_mixed_scope": 73
+    },
+    "deduplicated_eligible": 648,
+    "next_index": 240,
+    "queue_sha256": "a5a6a2746382507ca8284116da64f7799fbd4563d6b9d843f235fe6890928737",
+    "disposition": "Paused this source for low measured decision yield; retain genuine undecided statuses."
+  },
+  "next": {
+    "primary": "Replay the next large unresolved creator-text batch. Start with remaining Kickstarter 2010–2018 prepared queue positions [1157,1415), then contrast usable descriptions and throughput from the Ulule original backlog before selecting a larger batch. Recover queue from the archived corpus and locator. Keep rows withheld for missing identity separate. Do not retry the WARC subset that yielded zero unless new source/decision logic changes the expected yield.",
+    "kickstarter": [
+      {
+        "queue": "r8-early-independent-rank-14.json",
+        "next_index": 1157,
+        "total": 1415,
+        "remaining_ranked_inputs": 258,
+        "portfolio_input_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/next-early-ready-inputs.json",
+        "previous_queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/next-joint-kickstarter-queue.json"
+      },
+      {
+        "prior_early_source_cursor": [
+          2010,
+          5977685,
+          "https://github.com/LeGriffon/Kickstarters_Data_Analysis/blob/c8f180c89312b2a89335b30b3a6075d9f6117880/Dataset/MasterKickstarter.csv#L52221",
+          52221,
+          "MasterKickstarter.csv",
+          "Wood archive"
+        ],
+        "coverage_candidate_count": 46355,
+        "ranking_only": true
+      }
+    ],
+    "ulule": {
+      "platform": "Ulule",
+      "file": "r8-ulule-ranked-17.json",
+      "next_index": 370,
+      "total": 685,
+      "remaining_ranked_inputs": 315,
+      "scope_note": "Candidate rows from 28,807 readable originals; filter is prioritization only."
+    },
+    "guard": {
+      "prior": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+      "earlier_overlays": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/run-native-decisions-by-platform.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-23-031605-crowdfunding-wood-continuation/run-native-decisions-by-platform.json"
+      ],
+      "current_ledgers": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-early-decisions.ndjson",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-later-decisions.ndjson",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/profile-offers-decisions.ndjson",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/prepared-offers-decisions.ndjson"
+      ]
+    },
+    "exact_target": {
+      "numerator": 428171,
+      "denominator": 768527,
+      "compare": "5 × reviewed_unique >= 3 × known_unique",
+      "minimum_if_no_denominator_change": 461117,
+      "remaining": 32946
+    }
+  },
+  "automation_status_checks": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "title": "Исследователь HexCrawl",
+        "schedule_status": "active",
+        "is_enabled": true
+      },
+      {
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "title": "Команда HexCrawl",
+        "schedule_status": "paused",
+        "is_enabled": false
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "title": "Исследователь HexCrawl",
+        "is_enabled": true,
+        "schedule_status": "active",
+        "next_run_time": "2026-12-25T09:30:00+03:00",
+        "thread_mode": "existing_chat",
+        "conversation_id": "6b27ca9a-0e3c-83eb-b812-76376357bcc8"
+      },
+      {
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "title": "Команда HexCrawl",
+        "is_enabled": false,
+        "schedule_status": "paused",
+        "next_run_time": "2026-12-25T10:00:00+03:00",
+        "thread_mode": "existing_chat",
+        "conversation_id": "6b20bbac-aeb8-83eb-bb1c-92b243516dd1"
+      }
+    ]
+  },
+  "diagnostics": {
+    "last_successful_step": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/prepared-offers-manifest.json",
+    "failed_operation": [
+      {
+        "tool": "HTTP client",
+        "action": "Download repository-listed PKU Dataverse project files and sample",
+        "locator": "https://opendata.pku.edu.cn/api/access/datafile/{1935,1936}",
+        "observed_error": "HTTP 500",
+        "cause_status": "unknown"
+      },
+      {
+        "tool": "HTTP client",
+        "action": "Fetch Figshare 15028509 metadata",
+        "locator": "https://api.figshare.com/v2/articles/15028509",
+        "observed_error": "HTTP 403",
+        "cause_status": "unknown"
+      }
+    ],
+    "stop_reason": "Four verified batches saved. Large corpus remains and hourly researcher continues from this checkpoint.",
+    "needs_owner_action": false
+  }
+}
