@@ -42,6 +42,9 @@ export function installViewportRasterCache({ viewport, svg, canvas, scale, rotat
       const styles = document.createElementNS('http://www.w3.org/2000/svg', 'style');
       styles.textContent = Array.from(document.styleSheets).flatMap(sheet => { try { return Array.from(sheet.cssRules, rule => rule.cssText); } catch { return []; } }).join('\n');
       clone.append(styles); clone.style.opacity = '1';
+      // The motion buffer is only map artwork. Leave the live cloud field on
+      // the viewport; the PNG-export background must not be baked into it.
+      clone.style.background = 'transparent';
       const pw = Math.ceil(w * density), ph = Math.ceil(h * density);
       clone.setAttribute('viewBox', `${region.x} ${region.y} ${w} ${h}`); clone.setAttribute('width', String(pw)); clone.setAttribute('height', String(ph));
       // Bound expensive intermediate surfaces, with ample offscreen context for edges.

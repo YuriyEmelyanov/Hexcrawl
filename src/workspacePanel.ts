@@ -76,7 +76,8 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     catch { /* The current session can still use the controls. */ }
   };
   const editorLayout=()=>root.hasAttribute('data-editor-mode');
-  const compactAllowed=()=>Boolean(onCompact&&editorLayout()&&mobile.matches);
+  const compactAllowed=()=>Boolean(onCompact&&editorLayout()&&mobile.matches&&!root.style.getPropertyValue('--editor-visual-height')
+    &&parseFloat(getComputedStyle(root).getPropertyValue('--workspace-panel-min'))<=12);
   const measure = () => {
     const vertical = mobile.matches;
     const space = vertical ? root.clientHeight : root.clientWidth;

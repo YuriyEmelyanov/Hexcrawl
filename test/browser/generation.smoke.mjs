@@ -105,6 +105,7 @@ try {
   }
   const stable = data => { const {savedAt,...document}=data; return document; };
   async function addRegion() {
+    await openEditorTab(page,'generation');
     const before = await page.locator('details.export-menu').count() ? await snapshot() : null;
     const candidates = page.locator('polygon.hex.candidate');
     const attempts = await candidates.count();

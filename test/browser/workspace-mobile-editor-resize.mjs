@@ -108,6 +108,9 @@ try {
       await page.locator('.side-panel-toggle[aria-expanded=true]').waitFor();
       await mapAt(page,restored.height);
       await page.reload();
+      // Fresh standalone reload has no saved map. Reopen the same fixture
+      // before comparing the same World/Generation sizing context.
+      await uploadEditorMap(page,{name:'map.json',mimeType:'application/json',buffer:fixture});
       await openEditorTab(page,mapTab);
       await mapAt(page,restored.height);
       assert.equal(await page.evaluate(()=>window.scrollY),0);

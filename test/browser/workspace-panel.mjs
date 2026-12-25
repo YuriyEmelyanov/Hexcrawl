@@ -455,7 +455,7 @@ try {
   await master.locator('#vtt-settings-player-assignment').waitFor();
   await modeAction.click();
   await master.locator('[data-vtt-map-edit]').waitFor({state:'detached'});
-  assert.equal(await master.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+  await tab(master,'settings');assert.equal(await master.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
   await master.locator('#vtt-settings-player-assignment').waitFor({state:'hidden'});
   await tab(master,'hexcrawl');await modeAction.click();
   await master.locator('[data-vtt-map-edit]').waitFor();

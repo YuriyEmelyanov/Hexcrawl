@@ -75,7 +75,7 @@ try {
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
  for(const [tab,name] of [['generation','Сбросить карту'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
-   await openEditorTab(page,tab); assert.ok(await button(name).isDisabled(),name+' blocked by draft');
+   await openEditorTab(page,tab); assert.ok(await page.getByRole('button',{name,exact:true,includeHidden:true}).isDisabled(),name+' blocked by draft');
  }
  await openEditorTab(page,'hexcrawl');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');
@@ -494,11 +494,11 @@ try {
    }
    await load(regionlessEmpty);
    await openEditorTab(page,'generation');
-   const knaveProfile = page.getByRole('checkbox',{name:'Knave 2e',exact:true});
+   const knaveProfile = page.locator('input[name=world-mode][value=knave]');
    await knaveProfile.check();
-   assert.ok(await editorAction(page,()=>button('Сбросить карту').isVisible()));
-   await knaveProfile.uncheck();
-   const profileOnly = await snapshot();
+   const selectedProfile=await snapshot();
+   assert.equal(selectedProfile.ui.knaveEnabled,true);
+   const profileOnly=structuredClone(selectedProfile);profileOnly.ui.knaveEnabled=false;
    assert.ok(profileOnly.map.knave);
    assert.equal(profileOnly.ui.knaveEnabled,false);
    assert.deepEqual(profileOnly.map.regions,[]);

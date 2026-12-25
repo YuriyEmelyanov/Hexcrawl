@@ -11525,7 +11525,13 @@ export function App() {
   }, [kingdomJob, detailedRenderReady]);
 
   const hasRegions = regions.length > 0;
-  const worldStarted = hasRegions || hexTerrainByKey.size > 0 || kingdoms.length > 0 || physicalGrid !== undefined;
+  // Fresh mode presets are not a world. An imported regionless document can,
+  // however, contain genuine authored data and must remain editable/resettable.
+  const defaultCornathWorld=fillCornathWorld();
+  const authoredWorld=!!world&&(!crowsEnabled||world.name!==defaultCornathWorld.name||world.description!==defaultCornathWorld.description);
+  const worldStarted = hasRegions || hexTerrainByKey.size > 0 || kingdoms.length > 0 || physicalGrid !== undefined
+    || obstacles.length>0 || Object.keys(gmEntityNotes??{}).length>0 || Object.keys(gmNotesByHexKey).length>0
+    || Boolean(knave&&!knaveEnabled) || authoredWorld;
   const hasResettableMap = hasRegions || hexTerrainByKey.size > 0 || physicalGrid !== undefined || Object.keys(gmEntityNotes??{}).length>0
     || obstacles.length > 0 || kingdoms.length > 0 || knave !== undefined || world !== undefined;
 
@@ -17619,22 +17625,41 @@ export function App() {
                 if(!summary||!menu)return;
                 if(!details.open){if(menu.matches(':popover-open'))menu.hidePopover();return;}
                 if(typeof menu.showPopover==='function'){
-                  menu.setAttribute('popover','manual');
+                  menu.setAttribute('popover','auto');
+                  if(!menu.dataset.closeSync){
+                    menu.dataset.closeSync='1';
+                    menu.addEventListener('toggle',e=>{
+                      e.stopPropagation();
+                      if(!menu.matches(':popover-open')&&details.open)details.open=false;
+                    });
+                  }
                   if(!menu.matches(':popover-open'))menu.showPopover();
                 }
-                const r=summary.getBoundingClientRect(),width=Math.min(218,window.innerWidth-16);
+                const r=summary.getBoundingClientRect();
+                const workspace=details.closest('[data-author-workspace]');
+                const panel=details.closest('.side-panel')?.getBoundingClientRect();
+                const rail=workspace?.querySelector('.vtt-panel-header')?.getBoundingClientRect();
+                const desktop=window.innerWidth>900;
+                const visibleHeight=Math.min(window.innerHeight,window.visualViewport?.height??window.innerHeight);
+                // A fixed popover may overlap the map but must not cover the
+                // navigation rail or its own summary. Prefer the panel bounds.
+                const leftBound=desktop&&panel?panel.left+8:8;
+                const rightBound=desktop&&panel?panel.right-8:window.innerWidth-8;
+                const width=Math.min(218,rightBound-leftBound);
                 menu.style.width=width+'px';
-                const left=Math.max(8,Math.min(r.left,window.innerWidth-width-8));
-                const below=window.innerHeight-r.bottom-8,above=r.top-8;
+                const left=Math.max(leftBound,Math.min(r.left,rightBound-width));
+                const below=visibleHeight-r.bottom-8;
+                const normalAbove=r.top-8;
+                const above=!desktop&&panel&&rail?Math.max(0,rail.top-8):normalAbove;
                 const flip=below<menu.scrollHeight+8&&above>below;
                 menu.style.left=left+'px';menu.style.right='auto';
-                menu.style.maxHeight=Math.max(48,(flip?above:below)-5)+'px';
-                menu.style.top=flip?Math.max(8,r.top-Math.min(menu.scrollHeight,above-5)-5)+'px':r.bottom+5+'px';
+                menu.style.maxHeight=Math.max(32,(flip?above:below)-5)+'px';
+                menu.style.top=flip?Math.max(8,(normalAbove===above?r.top:(rail?.top??r.top))-Math.min(menu.scrollHeight,above-5)-5)+'px':r.bottom+5+'px';
                 requestAnimationFrame(()=>{
                   if(!details.open)return;
                   const box=menu.getBoundingClientRect();
                   const dx=Math.max(8,Math.min(box.left,window.innerWidth-box.width-8))-box.left;
-                  const dy=Math.max(8,Math.min(box.top,window.innerHeight-box.height-8))-box.top;
+                  const dy=Math.max(8,Math.min(box.top,visibleHeight-box.height-8))-box.top;
                   if(dx)menu.style.left=(parseFloat(menu.style.left)+dx)+'px';
                   if(dy)menu.style.top=(parseFloat(menu.style.top)+dy)+'px';
                 });

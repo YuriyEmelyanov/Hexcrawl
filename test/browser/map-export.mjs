@@ -55,7 +55,7 @@ try {
   const files = page.locator('[data-vtt-section="files"]');
   if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
   const master = await download(files.getByRole('button',{name:'JSON игры мастера',exact:true}));
-  await page.locator('[data-vtt-map-edit]').click();
+  await page.locator('[data-vtt-map-edit]').click();await openEditorTab(page,'generation');
   await menu.locator('summary').click();
   const plain = await download(menu.locator('[data-export="map"]'));
   const full = await download(game);
@@ -67,7 +67,7 @@ try {
   assert.deepEqual({...full,savedAt:master.savedAt},master,'identical master backup except for save time');
   assert.ok(!JSON.stringify(plain).includes(full.vttMaster.masterKey));
   const map = await open(plain,'en');
-  await map.locator('[data-selected-hex]').waitFor({state:'attached'});
+  await map.locator('[data-selected-hex]').waitFor({state:'attached'});await openEditorTab(map,'generation');
   assert.equal(await map.locator('[data-export="game"]').textContent(),'Map + game (JSON)');
   assert.ok(await map.locator('[data-export="game"]').isDisabled());
   const restored = await open(full);
@@ -124,15 +124,15 @@ try {
     const newGame = editor.getByRole('button',{name:/^(Новая игра|New game)$/});
     for (const reload of [false,true]) {
       if (reload) {
-        await editor.reload();
+        await editor.reload();await openEditorTab(editor,'hexcrawl');
         await newGame.waitFor();
       }
-      if (await exports.evaluate(menu=>menu.open)) await exports.locator('summary').click();
-      await play.click();
+      if (await exports.count()&&await exports.evaluate(menu=>menu.open)) await exports.locator('summary').click();
+      await openEditorTab(editor,'hexcrawl');await play.click();
       await editor.locator('[data-vtt-party],[data-vtt-start]').first().waitFor({state:'attached'});
       assert.equal(await editor.locator('[data-vtt-start]').count(),0,'resume must skip start selection');
       await editor.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
-      await editor.locator('[data-vtt-map-edit]').click();
+      await editor.locator('[data-vtt-map-edit]').click();await openEditorTab(editor,'generation');
       await exports.locator('summary').click();
       const resumed=await download(exports.locator('[data-export="game"]'));
       assert.equal(resumed.vttMaster.masterKey,backup.vttMaster.masterKey);
@@ -144,10 +144,10 @@ try {
     }
 
     // An explicit new game must start on the detached native map.
-    await exports.locator('summary').click();
-    await newGame.click();
+    if(await exports.count()&&await exports.evaluate(menu=>menu.open))await exports.locator('summary').click();
+    await openEditorTab(editor,'hexcrawl');await newGame.click();
     await chooseVttStart(editor);
-    await editor.locator('[data-vtt-map-edit]').click();
+    await editor.locator('[data-vtt-map-edit]').click();await openEditorTab(editor,'generation');
     await exports.locator('summary').click();
     const fresh=await download(exports.locator('[data-export="game"]'));
     assert.notEqual(fresh.vttMaster.masterKey,backup.vttMaster.masterKey);
