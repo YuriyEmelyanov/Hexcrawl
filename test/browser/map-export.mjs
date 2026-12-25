@@ -124,7 +124,7 @@ try {
     const newGame = editor.getByRole('button',{name:/^(Новая игра|New game)$/});
     for (const reload of [false,true]) {
       if (reload) {
-        await editor.reload();await openEditorTab(editor,'hexcrawl');
+        await editor.reload();await editor.locator('[data-vtt-tab=hexcrawl]').waitFor({state:'attached'});await openEditorTab(editor,'hexcrawl');
         await newGame.waitFor();
       }
       if (await exports.count()&&await exports.evaluate(menu=>menu.open)) await exports.locator('summary').click();

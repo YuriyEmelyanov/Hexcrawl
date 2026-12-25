@@ -35,7 +35,7 @@ async function measure(page,stage,editor) {
    return {name:button.getAttribute('aria-label')||button.innerText,eye:button.hasAttribute('data-vtt-visibility-dock-toggle'),x:r.x,y:r.y,w:r.width,h:r.height,
     hit:button.contains(center),within:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight};
   });
-  const commands=measure('.workspace-map-commands button'), modes=measure('.vtt-preview-entry__actions > button');
+  const commands=measure('.workspace-map-commands button,button.direct-mode'), modes=measure('.vtt-preview-entry__actions > button');
   const hits=[...commands,...modes];
   const map=document.querySelector('.map-viewport').getBoundingClientRect();
   const status=[...el.querySelectorAll('[role=status]')].find(node=>/^(Карта игры восстановлена\.|Game map restored\.)$/.test(node.textContent));

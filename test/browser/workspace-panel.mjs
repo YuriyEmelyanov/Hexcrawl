@@ -58,7 +58,8 @@ async function verifyToolbar(page, language) {
     const button = list.getByRole('tab',{name,exact:true});
     assert.equal(await button.getAttribute('title'),name);
     assert.equal(await button.getAttribute('id'),await tabs.nth(index).getAttribute('id'));
-    assert.equal(await button.locator('svg').getAttribute('aria-hidden'),'true');
+    const icon=button.locator('svg,img');assert.equal(await icon.count(),1);
+    if(await icon.evaluate(el=>el.tagName.toLowerCase()==='img'))assert.equal(await icon.getAttribute('alt'),'');else assert.equal(await icon.getAttribute('aria-hidden'),'true');
   }
   await list.getByRole('tab',{name:names[0],exact:true}).click();
   const vertical = await list.getAttribute('aria-orientation') === 'vertical';

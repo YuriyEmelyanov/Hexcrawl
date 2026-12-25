@@ -75,7 +75,7 @@ try {
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
  for(const [tab,name] of [['generation','Сбросить карту'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
-   await openEditorTab(page,tab); const blocked=page.getByRole('button',{name,exact:true,includeHidden:true});assert.ok(await blocked.count()===0||await blocked.isDisabled(),name+' blocked by draft');
+   await openEditorTab(page,tab); const blocked=page.getByRole('button',{name,exact:true,includeHidden:true}).and(page.locator('button'));assert.ok(await blocked.count()===0||await blocked.isDisabled(),name+' blocked by draft');
  }
  await openEditorTab(page,'hexcrawl');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');
@@ -547,11 +547,11 @@ try {
  // A no-op has no effect on redo; selection/export do not make undo steps.
  await button('Повторить').click();await biome('semi_desert');await button('Отменить').click();await biome('open_hills');assert.equal(await button('Повторить').isDisabled(),false);
  await page.locator('input[type=file]').setInputFiles([]);assert.equal(await button('Повторить').isDisabled(),false);
- await biome('semi_desert');assert.equal(await button('Повторить').isDisabled(),true);
+ await biome('semi_desert');assert.ok(await button('Повторить').count()===0||await button('Повторить').isDisabled());
  // Slow file read: another file, reset, a map click, and undo are blocked at handlers.
  before=await snapshot();await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'first.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
- assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await editorAction(page,()=>button('Сбросить карту').isDisabled()),true);
+ assert.ok(await button('Отменить').count()===0||await button('Отменить').isDisabled());assert.ok(await editorAction(page,async()=>await button('Сбросить карту').count()===0||await button('Сбросить карту').isDisabled()));
  await page.locator('input[type=file]').setInputFiles({name:'second.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');

@@ -155,6 +155,12 @@ try{
    assert.equal(await p.locator('input[name=world-mode]:visible').count(),1);
    assert.equal(await mode(p,'crows').isChecked(),true);assert.equal(await mode(p,'crows').isDisabled(),true);
    assert.equal(await seed(p).count(),0);assert.equal(await p.locator('.world-seed-control__value').textContent(),'42');
+   const firstWorld=await p.locator('polygon.hex:not(.candidate)[data-hex-key]').evaluateAll(nodes=>nodes.map(n=>n.dataset.hexKey).sort());
+   await p.getByRole('button',{name:'Отменить',exact:true}).click();
+   await p.locator('polygon.start-candidate').waitFor();
+   await p.getByRole('button',{name:'Повторить',exact:true}).click();
+   await p.locator('polygon.hex.region,polygon.hex.center').first().waitFor();
+   assert.deepEqual(await p.locator('polygon.hex:not(.candidate)[data-hex-key]').evaluateAll(nodes=>nodes.map(n=>n.dataset.hexKey).sort()),firstWorld,'redo restores the first region after undo returns to startup');
    await p.locator('.gen-params select').nth(0).selectOption('locality');
    await p.locator('.gen-params select').nth(1).selectOption('wild');
    await p.locator('.gen-biome-picker summary').click();await p.locator('[data-biome-option]').nth(1).click();

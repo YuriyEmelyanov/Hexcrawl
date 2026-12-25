@@ -47,7 +47,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
 
  // The actual lazy production module must expose the source-validated record
  // for the accepted tuple without any route replacement or map/history writes.
- await load(data);await select(a);const production=await snapshot(),productionHistory={undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()};await closeMenu();
+ await load(data);await select(a);const production=await snapshot(),productionHistory={undo:await button('Отменить').isDisabled(),redo:(await button('Повторить').count()===0||await button('Повторить').isDisabled())};await closeMenu();
  assert.equal(production.version,10);await ready(a);
  const actual=mythMaterialRecords.find(record=>record.entryId===a.entryId);assert.ok(actual);
  const actualOmens=material(a).getByRole('region',{name:'Знамения',exact:true}),actualRoles=material(a).getByRole('region',{name:'Роли',exact:true});
@@ -61,7 +61,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.equal(await actualRoles.locator('details p').first().textContent(),actual.locales.ru.roles[0].text);
  const metrics=[];for(const width of [1500,390,320])metrics.push({state:'production-ready',...await capture('myth-production-ready',width)});
  await page.setViewportSize({width:1500,height:1100});await toggle(a).click();await immutable(production,'reading production material must preserve the complete accepted document');
- assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()},productionHistory,'reading preserves existing history availability');
+ assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:(await button('Повторить').count()===0||await button('Повторить').isDisabled())},productionHistory,'reading preserves existing history availability');
 
  await toggleWorkspaceLanguage(page);await collapsed(a);await ready(a);
  const englishOmens=material(a).getByRole('region',{name:'Omens',exact:true}),englishRoles=material(a).getByRole('region',{name:'Roles',exact:true});

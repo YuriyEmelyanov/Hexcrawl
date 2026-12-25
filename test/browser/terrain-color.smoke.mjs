@@ -147,14 +147,14 @@ try {
   const choices = page.locator('.gen-biome-picker');
   assert.equal(await choices.locator('[aria-pressed=true]').getAttribute('data-biome-option'), 'auto');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
-    assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.ru);
+    assert.equal(await choices.locator('[data-biome-option="' + id + '"] span').textContent(), biome.ru);
   }
   await page.screenshot({path:fileURLToPath(evidence('before.png'))});
   await openEditorTab(page,'generation');await page.locator('.gen-params select').first().selectOption('locality');
   await openEditorTab(page,'generation');await page.locator('.gen-coast-field select').selectOption('mainland');
   await choices.locator('summary').click();await choices.locator('[data-biome-option=dunes]').click();
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
-  await page.locator('image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
+  await page.locator('.map-stage image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
   const dunes = JSON.parse(await download('JSON'));
   assert.equal(dunes.map.regions[0].biomeId, 'dunes');
   assert.equal(dunes.generation.masterSeed, 42);
@@ -214,7 +214,7 @@ try {
   await page.setViewportSize({width:1440, height:1000});
   await setWorkspaceLanguage(page,'en');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
-    assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.en);
+    assert.equal(await choices.locator('[data-biome-option="' + id + '"] span').textContent(), biome.en);
   }
   await checkNarrow('en');
   await page.setViewportSize({width:1440, height:1000});

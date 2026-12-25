@@ -16840,7 +16840,14 @@ export function App() {
   const editorStartup = !vttPlay && !worldStarted;
   // Diagnostics can save an empty checkpoint for reproducible RNG and recovery investigations. The ordinary startup remains import-only.
   const diagnosticCheckpoint = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('generationDebug') === '1';
-  const canUndoWorldReset = editorStartup && undoHistory.some(tx=>tx.before.map.regions.length || tx.before.map.hexTerrainByKey.size);
+  const hasAuthoredWorld = (snapshot:DocumentSnapshot) => {
+    const m=snapshot.map;
+    return Boolean(m.regions.length||m.hexTerrainByKey.size||m.kingdoms?.length||m.physicalGrid||m.obstacles?.length
+      ||Object.keys(m.gmEntityNotes??{}).length||Object.keys(m.gmNotesByHexKey??{}).length
+      ||(m.knave&&!snapshot.knaveEnabled)||(m.world&&(!snapshot.crowsEnabled||m.world.name!==defaultCornathWorld.name||m.world.description!==defaultCornathWorld.description)));
+  };
+  const canUndoWorldReset = editorStartup && undoHistory.some(tx=>hasAuthoredWorld(tx.before));
+  const canRedoWorldCreate = editorStartup && redoHistory.some(tx=>hasAuthoredWorld(tx.after));
   const effectiveEditorTab = editorStartup && editorTab!=='settings'?'generation':editorTab;
   const editorMapOpen = !vttPlay && effectiveEditorTab === 'hexcrawl';
   const editorGenerationOpen = !vttPlay && effectiveEditorTab === 'generation';
@@ -17527,7 +17534,7 @@ export function App() {
   const startupLoadButton = <button type="button" className="secondary startup-load-map osr-icon-button" data-command-label={language==='ru'?'Импорт':'Load'} aria-label={t.importJson} title={t.importJson} disabled={mutationBlocked(false)} onClick={handleImportJsonClick}>
                 <InkCommandIcon kind="download"/>
               </button>;
-  const workspaceMapCommands = (!vttPlay && (!editorStartup||canUndoWorldReset) && <div className="workspace-map-commands" role="group" aria-label={language==='ru'?'Команды карты':'Map commands'}>
+  const workspaceMapCommands = (!vttPlay && (!editorStartup||canUndoWorldReset||canRedoWorldCreate) && <div className="workspace-map-commands" role="group" aria-label={language==='ru'?'Команды карты':'Map commands'}>
             <div className="control-block controls controls--history">
               {undoHistory.length>0&&<button type="button" className="secondary osr-icon-button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !undoHistory.length} onClick={undoMap} data-command-label={language==='ru'?'Назад':'Undo'} aria-label={language==='ru'?'Отменить':'Undo'} title={language==='ru'?'Отменить':'Undo'}><InkCommandIcon kind="undo"/></button>}
               {redoHistory.length>0&&<button type="button" className="secondary osr-icon-button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !redoHistory.length} onClick={redoMap} data-command-label={language==='ru'?'Вперёд':'Redo'} aria-label={language==='ru'?'Повторить':'Redo'} title={language==='ru'?'Повторить':'Redo'}><InkCommandIcon kind="redo"/></button>}
@@ -17542,6 +17549,17 @@ export function App() {
               </div>
             ) : null}
           </div>);
+  // Recovery information remains available even when the editor starts with
+  // no map or a tab other than World. No game-entry buttons are added there.
+  const workspaceRecoveryStatus = <>
+            <span className="visually-hidden" role="status">{vttCacheStatus === 'restored'
+              ? language === 'ru' ? 'Карта игры восстановлена.' : 'Game map restored.'
+              : ''}</span>
+            {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
+              ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
+            {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
+              ? 'Не удалось сохранить карту игры в браузере.' : 'Unable to save the game map in this browser.'}</p>}
+  </>;
   const workspaceGameEntry = ((!editorStartup && (vttAvailable || vttPreview && !vttPlay && editMode && !fineActive && !automaticFinePreparing)) && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
@@ -17573,13 +17591,7 @@ export function App() {
             </div>}
             {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
               {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
-            <span className="visually-hidden" role="status">{vttCacheStatus === 'restored'
-              ? language === 'ru' ? 'Карта игры восстановлена.' : 'Game map restored.'
-              : ''}</span>
-            {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
-              ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
-            {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
-              ? 'Не удалось сохранить карту игры в браузере.' : 'Unable to save the game map in this browser.'}</p>}
+            {workspaceRecoveryStatus}
             {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
               ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
@@ -17761,6 +17773,7 @@ export function App() {
               </>}
           </div>}
           {vttPlay&&workspaceGameEntry}
+          {!vttPlay&&!editorMapOpen&&vttCacheStatus!=='idle'&&<div className="vtt-preview-entry workspace-recovery-notice">{workspaceRecoveryStatus}</div>}
           </div>
           {vttPlay && <div className="vtt-map-widgets">
             {!vttAsPlayer && vttReady && vttView?.expedition && (vttParty || vttView.mapMode === 'crows') &&

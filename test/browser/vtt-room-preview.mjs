@@ -4,6 +4,7 @@ import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vt
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
+import {newKnaveLayer} from '../../src/knaveClassic.ts';
 import {mkdtemp, readFile, rename, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -144,7 +145,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     save.map.poiDiscovery = mode === 'mythic' ? {'poi:1:0,1': 'passage'} : {
       'poi:1:0,1': 'interaction', 'poi:1:0,0': 'passage', 'poi:2:1,1': 'exploration'
     };
-    if(addOn){save.ui.crowsEnabled=mode==='crows';save.ui.knaveEnabled=mode==='knave';}
+    if(addOn){save.ui.crowsEnabled=mode==='crows';save.ui.knaveEnabled=mode==='knave';if(mode==='knave')save.map.knave=newKnaveLayer();}
     await uploadEditorMap(editor, {name: 'classic-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
     if (addOn) {

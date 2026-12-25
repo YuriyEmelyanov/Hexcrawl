@@ -497,12 +497,13 @@ try {
   const limitBefore = await snapshot();
   const undo = page.getByRole('button', { name: 'Отменить', exact: true });
   const redo = page.getByRole('button', { name: 'Повторить', exact: true });
-  const historyBefore = [await undo.isDisabled(), await redo.isDisabled()];
+  const inactive=async control=>await control.count()===0||await control.isDisabled();
+  const historyBefore = [await inactive(undo), await inactive(redo)];
   await onCoast('2,3').click();
   assert.match(await page.getByRole('alert').innerText(), /Не удалось достроить море/);
   const limitAfter = await snapshot();
   assert.deepEqual(stable(limitAfter), stable(limitBefore));
-  assert.deepEqual([await undo.isDisabled(), await redo.isDisabled()], historyBefore);
+  assert.deepEqual([await inactive(undo), await inactive(redo)], historyBefore);
   await importCoast(limitAfter);
   assert.deepEqual(stable(await snapshot()), stable(limitBefore));
   // Detailed logs and the existing profiler can be enabled independently.

@@ -141,7 +141,7 @@ try{
     await openEditorTab(a.page,'files');const menu=a.page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
     await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
     await menu.locator('summary').click();
-    assert.equal(await a.button('Отменить').isDisabled(),true);
+    assert.ok(await a.button('Отменить').count()===0||await a.button('Отменить').isDisabled());
     await a.page.evaluate(()=>{window.__holdKingdom=false;window.__kingdomTick();});
    }
    await a.page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:180000});
