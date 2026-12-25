@@ -466,7 +466,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     const restored = await restoredContext.newPage();
     restored.setDefaultTimeout(12000);
     await restored.goto(origin);
-    await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await restored.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(restored, {name:'crows-game.json',
       mimeType:'application/json',buffer:game});
     await tab(restored,'characters');
@@ -601,7 +601,7 @@ try {
       fixture.map.gmNotesByHexKey = {'2,0':placeText,'3,0':hexText};
       fixture.map.vttPoiSourceIds = {'poi:1:2,0':'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
       await master.goto(origin);
-      await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       await uploadEditorMap(master, {name:'mill.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});

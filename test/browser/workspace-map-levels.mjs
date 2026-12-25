@@ -34,7 +34,7 @@ async function load(page,data,selection=true){
  await openEditorTab(page,'hexcrawl');
 }
 async function pointCoordinatesOnlyInHex(page,key,lang,checkMove=false) {
- const detail=pane(page,'poi'), direct=page.locator('.workspace-editor-heading .direct-mode');
+ const detail=pane(page,'poi'), direct=page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode');
  if(await direct.getAttribute('aria-pressed')==='true')await direct.click();
  const [q,r]=key.split(',');
  const coordinates=`${q}/${r}`;
@@ -60,7 +60,7 @@ async function pointCoordinatesOnlyInHex(page,key,lang,checkMove=false) {
 }
 async function pointLifecycle(page,lang,input,game='classic') {
  const detail=pane(page,'poi');
- const direct=page.locator('.workspace-editor-heading .direct-mode');
+ const direct=page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode');
  await openEditorDetail(page,'poi');
  const add=detail.getByRole('button',{name:addName});
  assert.equal(await direct.getAttribute('aria-pressed'),'false','no need to activate Edit before adding a point');

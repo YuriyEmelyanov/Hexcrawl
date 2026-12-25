@@ -23,7 +23,7 @@ try {
       const labels=locale==='ru'
         ?{note:'Заметки мастера',add:'Добавить заметку',undo:'Отменить',redo:'Повторить',edit:'Редактировать'}
         :{note:'GM notes',add:'Add note',undo:'Undo',redo:'Redo',edit:'Edit'};
-      const heading=page.locator('.workspace-editor-heading .direct-mode');
+      const heading=page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode');
       const note=page.locator('section.gm-notes');
       const text=page.getByRole('textbox',{name:labels.note,exact:true});
       const add=page.getByRole('button',{name:labels.add,exact:true});
@@ -52,13 +52,16 @@ try {
 
       await page.goto(server.resolvedUrls.local[0]);
       await setWorkspaceLanguage(page,locale);
+      assert.equal(await page.locator('[data-vtt-tab=hexcrawl]').count(),0,'World is intentionally unavailable until there is a map');
+      await page.locator('polygon.start-candidate').click();
+      await page.locator('polygon.hex:not(.candidate)[data-hex-key]').first().waitFor();
       await openEditorDetail(page,'world');
-      await write('World before the first region');
+      await write('World note on generated geography');
       await page.locator('.controls--region-management button').first().click();
-      await openEditorDetail(page,'world');
-      assert.equal(await note.getByRole('button').innerText(),labels.add,'reset clears a standalone World note');
+      assert.equal(await page.locator('[data-vtt-tab=hexcrawl]').count(),0,'reset returns to import-only startup');
       await page.getByRole('button',{name:labels.undo,exact:true}).click();
-      assert.equal(await note.getByRole('button').innerText(),'World before the first region');
+      await openEditorDetail(page,'world');
+      assert.equal(await note.getByRole('button').innerText(),'World note on generated geography');
       await uploadEditorMap(page,{name:'notes-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
       await page.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
       await openEditorTab(page,'hexcrawl');

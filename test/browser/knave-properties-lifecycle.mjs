@@ -16,9 +16,9 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  const checkbox=page.getByRole('checkbox',{name:'Knave 2e',exact:true});
  const empty=await snapshot();await checkbox.check();const chosen=await snapshot();
  assert.deepEqual(chosen.generation,empty.generation);assert.ok(chosen.map.knave);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
+ await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();assert.equal(await checkbox.count(),0);
  assert.deepEqual((await snapshot()).map.knave,chosen.map.knave);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
+ await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('classic')+']').check();assert.equal(await checkbox.isChecked(),true);
  // The shared fixture is v7. Upgrade its complete required v9/v10 envelope,
  // including empty sea identities, before asking the real importer to load it.
  const data=regionFixture();data.version=10;data.generation=createGenerationState(42);data.map.seas=[];data.map.nextSeaId=1;data.map.editorNames={};data.map.knave=newKnaveLayer();
@@ -29,9 +29,9 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  assert.equal(await checkbox.isChecked(),true);assert.equal(await checkbox.isDisabled(),false);
  assert.equal(await page.locator('.knave-profile-help').count(),0);
  const beforeProfile=await snapshot();await checkbox.uncheck();const plainProfile=await snapshot();assert.deepEqual(plainProfile.map,beforeProfile.map,'profile choice retains saved point content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);await checkbox.check();
- const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
  const afterMode=await snapshot();assert.deepEqual(afterMode.map,beforeMode.map,'mode switch preserves accepted content and map');assert.deepEqual(afterMode.generation,beforeMode.generation);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('classic')+']').check();assert.deepEqual(await snapshot(),beforeMode);
  await openEditorDetail(page,'poi');
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
  const difficulty=info.locator('[data-knave-hex]').getByRole('combobox',{name:'Проходимость',exact:true});
@@ -107,7 +107,7 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await dialog.getByRole('button',{name:'Отбросить',exact:true}).click();await page.waitForTimeout(30);
  assert.deepEqual((await snapshot()).map,accepted.map);assert.equal(await panel.getByRole('combobox',{name:'Обнаружение',exact:true}).count(),0);
  await page.locator('input[type=file]').setInputFiles({name:'knave-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(accepted))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);assert.deepEqual(await snapshot(),accepted);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');assert.deepEqual(await snapshot(),accepted);
  await fs.writeFile(new URL('metrics.json',out),JSON.stringify(metrics,null,2));
  console.log('KNAVE2-CLASSIC1 + ROLLUI2 browser properties: profile choice/lock, secret without clue, accepted-only export, save/discard/Escape, UndoRedo, shared discovery, 1500/390/320, roundtrip passed');
 }

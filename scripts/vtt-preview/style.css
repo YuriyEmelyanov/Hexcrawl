@@ -25,3 +25,11 @@
 #assigned-hero-form .controls button + button { margin-left:0; }
 #hero-player-name, #assigned-hero-controllers { margin:.25rem 0; overflow-wrap:anywhere; }
 #assigned-hero-share-player { width:100%; min-width:0; }
+.vtt-room-card .map-viewport:not(.battle-scene-board){background:#30363a url('/workspace/fog.webp') repeat;background-size:1100px 1100px}
+.vtt-room-card #map{background:transparent}
+.vtt-room-card .map-viewport:not(.battle-scene-board){
+ background-color:#101315;
+ background-image:linear-gradient(rgba(16,19,21,.78),rgba(16,19,21,.78)),url('/workspace/fog.webp');
+ background-size:100% 100%,var(--cloud-size,640px) var(--cloud-size,640px);
+ background-position:0 0,calc(var(--cloud-x,0px) + var(--cloud-drift,0px)) var(--cloud-y,0px)
+}

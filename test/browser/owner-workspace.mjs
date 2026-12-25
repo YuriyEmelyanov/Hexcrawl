@@ -21,14 +21,13 @@ try{
    if(!target.hit)console.error('hit miss',await locator.evaluate(node=>[node,document.querySelector('#map-names-catalog'),document.querySelector('.side-panel'),document.querySelector('.map-names')].filter(Boolean).map(el=>[el.className,el.getBoundingClientRect().toJSON(),getComputedStyle(el).overflow,el.scrollTop]),target));
    assert.ok(target.hit&&target.usable,`${width} ${label}: ${JSON.stringify(target)}`);
   };
-  assert.deepEqual(await dock.locator('[data-vtt-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.vttTab)),['generation','hexcrawl','files','settings']);
+  assert.deepEqual(await dock.locator('[data-vtt-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.vttTab)),['generation','settings']);
   assert.equal(await mainTab('generation').getAttribute('aria-selected'),'true');
-  await hit(commands.locator('button').first(),'initial undo');
-  assert.equal(await page.locator('.world-seed-control input').isVisible(),false);
+  assert.equal(await page.locator('.workspace-map-commands:visible').count(),0);
+  assert.equal(await page.locator('.world-seed-control input').isVisible(),true);
   assert.equal(await page.locator('.hex-coordinate-toggle').isVisible(),false);
   assert.equal(await page.locator('a[href*="youtube"],a[href*="t.me"]').filter({visible:true}).count(),0);
-  await openEditorTab(page,'settings');
-  const seed=page.getByRole('textbox',{name:lang==='ru'?'Seed мира':'World seed',exact:true});await seed.fill('42');await seed.press('Tab');
+  const seed=page.getByRole('textbox',{name:lang==='ru'?'Сид мира':'World seed',exact:true});await seed.fill('42');await seed.press('Tab');await openEditorTab(page,'settings');
   assert.equal(await page.locator('button[data-workspace-language]').count(),2);
   assert.equal(await page.locator('.rotate-map-button').isVisible(),true);
   assert.equal(await page.locator('.hex-coordinate-toggle').isVisible(),true);
@@ -39,7 +38,7 @@ try{
   await hit(commands.locator('.controls--region-management button').last(),'delete last region');
   if(await page.locator('[data-vtt-enter-game]').count())await hit(page.locator('[data-vtt-enter-game]'),'Play does not overlap Delete');
   await openEditorTab(page,'files');
-  const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.locator('.controls--transfer > button').click()]);
+  const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.locator(':is(.startup-load-map,.controls--transfer > button)').click()]);
   await picker.setFiles({name:'six-regions.json',mimeType:'application/json',buffer:fixture});
   await mainTab('hexcrawl').waitFor();
   await page.locator('[data-selected-hex="-1,-5"]').waitFor({state:'attached'});
@@ -84,7 +83,7 @@ try{
   assert.equal(await search.getAttribute('aria-expanded'),'false');
   assert.equal(await detail('poi').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('[data-selected-hex="-1,-5"]').count(),1);
-  await page.locator('.workspace-editor-heading .direct-mode').click();
+  await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
   const poiName=page.locator('#editor-detail-poi button[data-name-key]').first();
   await poiName.click();
   const draft=page.getByRole('textbox',{name:lang==='ru'?'Название':'Name',exact:true});
@@ -100,7 +99,7 @@ try{
   await detail('world').click();
   await page.locator('.road-map-target').first().press('Enter');
   assert.equal(await detail('hex').getAttribute('aria-selected'),'true','actual map keyboard selection reveals its road controls');
-  await page.locator('.workspace-editor-heading .direct-mode').click();
+  await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
   if(width===1363||width===320){
    const other=lang==='ru'?'en':'ru';
    await setWorkspaceLanguage(page,other);
@@ -127,7 +126,7 @@ try{
  data.map.world={name:'Crow country',description:'World details shown without another disclosure.'};
  const load=async file=>{
   await openEditorTab(crows,'files');
-  const [dialog]=await Promise.all([crows.waitForEvent('filechooser'),crows.locator('.controls--transfer > button').click()]);
+  const [dialog]=await Promise.all([crows.waitForEvent('filechooser'),crows.locator(':is(.startup-load-map,.controls--transfer > button)').click()]);
   await dialog.setFiles({name:'crows-map.json',mimeType:'application/json',buffer:file});
   await crows.locator('polygon.hex[data-hex-key="-1,-5"]').waitFor();
   await openEditorTab(crows,'hexcrawl');
@@ -138,13 +137,13 @@ try{
  assert.equal(await crows.locator('#editor-detail-world details[data-world-info]').count(),0);
  await crows.locator('[data-editor-detail=hex]').click();
  assert.ok(await crows.locator('[data-crows-environment]').isVisible());
- await crows.locator('.workspace-editor-heading .direct-mode').click();
+ await crows.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
  const checkbox=crows.locator('[data-crows-environment] input[type=checkbox]:enabled:not(:checked)').first();
  const trait=await checkbox.locator('..').innerText();await checkbox.check();
  if(await crows.locator('[data-crows-environment] input[type=checkbox]:disabled:checked').count()) {
    assert.equal(await crows.locator('[data-crows-environment] input[type=checkbox]:disabled:checked').first().isDisabled(),true);
  }
- await crows.locator('.workspace-editor-heading .direct-mode').click();
+ await crows.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
  assert.match(await crows.locator('[data-crows-environment]').innerText(),new RegExp(trait.trim()));
  await openEditorTab(crows,'files');
  await crows.locator('details.export-menu summary').click();

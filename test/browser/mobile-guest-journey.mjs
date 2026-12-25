@@ -41,8 +41,8 @@ try {
   const [master,guest,other]=await Promise.all([page({width:1363,height:936}),page({width,height},true),page({width:1200,height:900})]);
   for(const p of [master,guest,other])p.setDefaultTimeout(20000);
   await master.goto(server.resolvedUrls.local[0]);
-  const files=tab(master,'files');
-  const transfer=master.locator('.controls--transfer > button:not([disabled])').first();
+  const files=tab(master,'generation');
+  const transfer=master.locator(':is(.startup-load-map,.controls--transfer > button):not([disabled])').first();
   await files.or(transfer).filter({visible:true}).first().waitFor();
   if(await files.isVisible())await files.click();
   await transfer.waitFor();

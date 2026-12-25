@@ -24,7 +24,7 @@ try{
  save.ui={...save.ui,generationMode:'classic',isMapRotated:false,selectedHex:null,mapScale:2};
  const load=async()=>{await page.locator('input[type=file]').setInputFiles({name:'forest.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});await page.waitForTimeout(150);};
  await load();
- const signatures=()=>page.locator('image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
+ const signatures=()=>page.locator('.map-stage image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
   nodes.map(n=>[n.parentElement.querySelector('[data-hex-key]').dataset.hexKey,n.dataset.engraving])
  ));
  const initial=await signatures();
@@ -41,7 +41,7 @@ try{
  assert.equal(await page.locator('polygon[data-hex-key="-1,0"]').evaluate(node => getComputedStyle(node).fill), 'rgb(93, 145, 156)');
  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  assert.deepEqual(await signatures(),before);
- assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
+ assert.ok(await page.locator('.map-stage image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
  assert.ok(await page.locator('.top-hex-grid').evaluate(n=>n===n.parentElement.lastElementChild));
  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();

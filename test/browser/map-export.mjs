@@ -19,8 +19,8 @@ try {
     page.setDefaultTimeout(30000);
     page.on('pageerror', console.error);
     await page.goto(server.resolvedUrls.local[0] + '?lang=' + locale);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-    await page.locator('.controls--transfer input[type=file]').setInputFiles({
+    await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
+    await page.locator('input[type=file]').setInputFiles({
       name:'map.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(data))
     });
     return page;

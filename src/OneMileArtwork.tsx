@@ -7,7 +7,7 @@ import type {Detail1State,DetailPoiFootprint} from './detailModel';
 import {fineCellKey,type OneMileCell,type FineCandidate} from './oneMile';
 import {Engraving} from './rendering/EngravedTerrain';
 import {engravingFor, type TerrainKind} from './rendering/engravingAssets';
-import {terrainTextures} from './rendering/terrainBlend';
+import {foggedTerrain,CANDIDATE_COLOR} from './rendering/terrainBlend';
 import type {SmallLakeView} from './smallLakeShore';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 type Paint=ReadonlyMap<string,readonly WorldPoint[]>;
@@ -33,9 +33,10 @@ export function OneMileArtwork(p:Props){
    if (!id || !engravingFor(id)) throw new Error(`Unknown projected map terrain at ${key}: ${id}`);
    return [key,id as TerrainKind];
  })),[p.cells,edits]);
- const textures=useMemo(()=>terrainTextures(p.cells.map(({cell})=>({
+ const fog=useMemo(()=>foggedTerrain([...p.cells.map(({cell})=>({
    ...cell,color:engravingFor(terrain.get(fineCellKey(cell))!)!.color,
- }))),[p.cells,terrain]);
+ })),...p.candidates.map(({cell})=>({...cell,color:CANDIDATE_COLOR}))]),[p.cells,p.candidates,terrain]);
+ const textures=fog.textures;
  const lakes=p.smallLakes??[];
  const shorelines=[...lakes,...(p.smallLakeDraft?[p.smallLakeDraft]:[])];
  const lakeCores=new Set(shorelines.flatMap(({lake})=>lake.cells.map(fineCellKey)));
@@ -68,11 +69,15 @@ export function OneMileArtwork(p:Props){
    return {fp,outline:large?detailFootprintBoundary(grid,fp.cells):[],markers};
  });
  return <g data-fine-world transform={p.rotation}>
+  <g data-fog-fringe="" pointerEvents="none" aria-hidden="true">{fog.fringe.map(cell=>{
+   const c=center(cell),k=fineCellKey(cell),texture=textures.get(k);
+   return texture?<image key={k} href={texture} x={c.x-factor/2} y={c.y-radius} width={factor} height={radius*2} preserveAspectRatio="none"/>:null;
+  })}</g>
   <g data-fine-cells>{p.cells.map(({cell})=>{
    const key=fineCellKey(cell),id=terrain.get(key)!,c=center(cell),points=polygon(cell),clip=`${clipPrefix}-${key}`;
    const texture=textures.get(key),art=engravingFor(id)!;
    return <g key={key} data-fine-key={key} data-fine-terrain={id} role={p.interactive===false?undefined:"button"} tabIndex={p.interactive===false?-1:0} aria-label={key} aria-disabled={p.busy} onMouseEnter={()=>p.onHover(cell)} onMouseLeave={()=>p.onHover(null)} onFocus={()=>p.onHover(cell)} onBlur={()=>p.onHover(null)} onClick={e=>{e.stopPropagation();if(e.detail>1)return;if(!p.busy)p.onPick(cell,false,p.revision,e);}} onKeyDown={e=>activate(e,cell,false)}>
-    <polygon points={points} fill={art.color} data-legend-terrain={id}/>
+    <polygon points={points} fill={art.color} fillOpacity={texture?0:1} pointerEvents="all" data-legend-terrain={id}/>
     {texture&&<><defs><clipPath id={clip}><polygon points={points}/></clipPath></defs>
       <image className="terrain-blend" href={texture} clipPath={`url(#${clip})`}
         x={c.x-factor/2} y={c.y-radius} width={factor} height={radius*2} preserveAspectRatio="none" pointerEvents="none"/></>}
@@ -138,6 +143,6 @@ export function OneMileArtwork(p:Props){
     })}
    </g>;
   })}</g>
-  <g data-editor-only="fine-candidates">{p.candidates.map(row=><g key={`${row.cell.q},${row.cell.r}`} data-fine-candidate={`${row.cell.q},${row.cell.r}`} role={p.interactive===false?undefined:"button"} tabIndex={p.interactive===false?-1:0} aria-label={`+ ${row.cell.q}/${row.cell.r}`} aria-disabled={p.busy} onClick={e=>{e.stopPropagation();if(e.detail>1)return;if(!p.busy)p.onPick(row.cell,true,p.revision,e);}} onKeyDown={e=>activate(e,row.cell,true)}><polygon points={polygon(row.cell)} fill="rgba(125,211,252,.12)" stroke="#71869d" strokeWidth={.8/6} vectorEffect="non-scaling-stroke" strokeDasharray="2 2"/></g>)}</g>
+  <g data-editor-only="fine-candidates">{p.candidates.map(row=><g key={`${row.cell.q},${row.cell.r}`} data-fine-candidate={`${row.cell.q},${row.cell.r}`} role={p.interactive===false?undefined:"button"} tabIndex={p.interactive===false?-1:0} aria-label={`+ ${row.cell.q}/${row.cell.r}`} aria-disabled={p.busy} onClick={e=>{e.stopPropagation();if(e.detail>1)return;if(!p.busy)p.onPick(row.cell,true,p.revision,e);}} onKeyDown={e=>activate(e,row.cell,true)}><polygon points={polygon(row.cell)} fill={CANDIDATE_COLOR} fillOpacity={textures.has(fineCellKey(row.cell))?0:1} pointerEvents="all" stroke="#929084" strokeWidth={.8/6} vectorEffect="non-scaling-stroke" strokeDasharray="2 2"/>{textures.get(fineCellKey(row.cell))&&<image href={textures.get(fineCellKey(row.cell))} x={center(row.cell).x-factor/2} y={center(row.cell).y-radius} width={factor} height={radius*2} preserveAspectRatio="none" style={{clipPath:`polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)`}} pointerEvents="none"/>}</g>)}</g>
  </g>;
 }

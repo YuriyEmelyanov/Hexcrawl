@@ -631,7 +631,7 @@ try {
   fixture.ui.selectedHex = {q:0, r:1};
   fixture.map.gmNotesByHexKey['0,1'] = 'Заметка только мастера';
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(master, {name:'map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -871,7 +871,7 @@ try {
     pages.push(differentMaster);
     await differentMaster.clock.install({time: new Date(await guest.evaluate(() => Date.now()))});
     await differentMaster.goto(origin);
-    await differentMaster.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await differentMaster.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(differentMaster, {name:'different-map.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(fixture))});
     await differentMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});

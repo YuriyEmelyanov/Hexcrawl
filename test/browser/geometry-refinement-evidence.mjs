@@ -16,7 +16,7 @@ export async function assertScaleOnly(page,locale) {
 export async function checkGeometryRefinement({page,step,snap,button,lang,shot,manifest,out,fixture}){
  await lang('en');await page.setViewportSize({width:1500,height:1000});
  await page.locator('input[type=file]').setInputFiles({name:'geo2-legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  await step.selectOption('6');const before=await snap();
  const history=()=>Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled()));
  const beforeHistory=await history();
@@ -90,7 +90,7 @@ export async function checkGeometryRefinement({page,step,snap,button,lang,shot,m
   await page.waitForFunction(()=>typeof window.__releaseFineImport==='function');
   assert.equal(await step.isEnabled(),false,'existing import busy guard blocks scale changes');
   await shot(`geo2-source-busy-${locale}-${width}.jpg`);await page.evaluate(()=>window.__releaseFineImport());
-  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+  await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   assert.deepEqual((await snap()).map,importData.map);await assertScaleOnly(page,locale);
  }
  manifest.cases.push({id:'G209-AUTO-source-edit-error-busy-RU-EN',status:'pass',viewports:[1500,390,320],locales:['ru','en'],failure:'injected preparation failure',ordinarySuccess:'disable resolved rapid without additional geometry preview'});

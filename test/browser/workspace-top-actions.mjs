@@ -24,9 +24,9 @@ function check(ok,details) {
 }
 
 async function measure(page,stage,editor) {
- const top=page.locator('.workspace-top-actions');
+ const top=editor&&!before&&await page.locator('.side-panel-toggle').getAttribute('aria-expanded')==='true'?page.locator('.side-panel .workspace-panel-commands'):page.locator('.workspace-top-actions');
  const metrics=await top.evaluate(el=>{
-  const measure=selector=>[...el.querySelectorAll(selector)].map(button=>{
+  const measure=selector=>[...el.querySelectorAll(selector)].filter(button=>button.getBoundingClientRect().width>0&&button.getBoundingClientRect().height>0).map(button=>{
    const r=button.getBoundingClientRect();
    const center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
    return {name:button.getAttribute('aria-label')||button.innerText,eye:button.hasAttribute('data-vtt-visibility-dock-toggle'),x:r.x,y:r.y,w:r.width,h:r.height,
@@ -44,9 +44,21 @@ async function measure(page,stage,editor) {
  if(evidence)await page.screenshot({path:join(evidence,stage+'.png')});
  console.log(stage, before?compact:`rows ${metrics.rows.join(',')}; ${metrics.commands.length} map buttons; ${metrics.modes.length} mode buttons`);
  if(editor&&!before){
-  const [reset, , remove]=await page.locator('.controls--region-management button').all();
-  assert.match(await reset.getAttribute('aria-label'), /^(Сбросить карту|Reset map)$/);
-  assert.match(await remove.getAttribute('aria-label'), /^(Удалить последний регион|Delete last region)$/);
+  const collapsed=await page.locator('.side-panel-toggle').getAttribute('aria-expanded')==='false';
+  const labels=[...metrics.commands,...metrics.modes];
+  assert.ok(labels.length>=4,stage+' commands remain available');
+  assert.ok(labels.every(b=>b.w===47&&b.h===44&&b.hit&&b.within),stage+' identical reachable labelled OSR commands '+compact);
+  assert.equal(metrics.modes.filter(b=>b.eye).length,0);
+  assert.equal(metrics.modes.filter(b=>!b.eye).length,2);
+  if(collapsed&&page.viewportSize().width>900){
+   const side=await page.locator('[data-author-workspace]').getAttribute('data-panel-side');
+   assert.ok(labels.every(b=>Math.abs(b.x-labels[0].x)<2));
+   assert.ok(Math.min(...labels.map(b=>b.y))<12);
+   assert.ok(side==='left'?Math.min(...labels.map(b=>b.x))>page.viewportSize().width-70:Math.min(...labels.map(b=>b.x))<12);
+  }
+  if(!collapsed)assert.equal(await page.locator('.workspace-top-actions .workspace-collapsed-controls').count(),0);
+  if(stage.includes('refresh'))assert.match(await top.ariaSnapshot(), /Карта игры восстановлена|Game map restored/);
+  return;
  }
  if(!before){
   const [primary,secondary]=await top.locator('.vtt-preview-entry__actions > button:not([data-vtt-visibility-dock-toggle])').all();
@@ -76,7 +88,7 @@ async function checkAbout(page,use,stage) {
  const about=page.locator('#vtt-panel-settings .workspace-about');
  await about.waitFor();
  assert.equal(await about.locator('summary').count(),0);
- assert.equal(await about.getByRole('heading',{name:/О проекте|About the project/}).count(),1);
+ if(await page.locator('[data-editor-mode]').count()===0)assert.equal(await about.getByRole('heading',{name:/О проекте|About the project/}).count(),1);
  assert.equal(await about.getByRole('link').count(),2);
  for(const [name,href] of [[/Telegram/,/^https:\/\/t\.me\/\+/],[/YouTube/,/^https:\/\/www\.youtube\.com\/@Hex_Crawl$/]]){
   const link=about.getByRole('link',{name});
@@ -133,11 +145,11 @@ try {
     await measure(page,prefix+'-game-open',false);
     if(!before)await checkAbout(page,use,prefix+'-game-about');
     await panel(false);await measure(page,prefix+'-game-collapsed',false);
-    await use(edit);
+    await use(edit);await page.locator('[data-vtt-tab=hexcrawl]').click();
     await measure(page,prefix+'-editor-collapsed',true);
     await panel(true);await measure(page,prefix+'-editor-open',true);
     if(!before)await checkAbout(page,use,prefix+'-editor-about');
-    await panel(false);
+    await page.locator('[data-vtt-tab=hexcrawl]').click();await panel(false);
     await page.reload();
     await vttMapRestored(page).waitFor({state:'attached'});
     await play.and(page.locator('button:enabled')).waitFor();

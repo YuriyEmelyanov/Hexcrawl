@@ -39,7 +39,7 @@ try {
      return read.call(this,file);
    };
  });
- await page.goto('http://127.0.0.1:4181/');
+ await page.goto('http://127.0.0.1:4181/?generationDebug=1');
  await setWorkspaceLanguage(page,'ru');
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
  const button=name=>page.getByRole('button',{name,exact:true});
@@ -49,7 +49,7 @@ try {
    await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);
    const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;
  }
- async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('.controls--transfer > button').waitFor({state:'attached'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
+ async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');}
  const select=async key=>page.locator(`polygon.hex[data-hex-key="${key}"]`).dispatchEvent('click');
  async function ensureEdit(){const edit=button('Редактировать');if(await edit.count())await edit.click();}
  async function biome(kind){await openEditorDetail(page,'hex');await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
@@ -156,7 +156,7 @@ try {
  for (const width of [1500,390]) {
   await page.setViewportSize({width,height:1100});await openEditorDetail(page,'world');await info.scrollIntoViewIfNeeded();
   const layout=await info.evaluate(el=>{
-   const button=document.querySelector('.workspace-editor-heading .direct-mode'), first=el.querySelector('[data-world-info]');
+   const button=document.querySelector(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode'), first=el.querySelector('[data-world-info]');
    const b=button.getBoundingClientRect(), p=first.getBoundingClientRect();
    return {label:button.getAttribute('aria-label'),title:button.title,text:button.textContent.trim(),
     width:b.width,height:b.height,firstTop:p.top,buttonTop:b.top,
@@ -201,10 +201,10 @@ try {
    await style?.evaluate(element=>element.remove());
   }
  }
- await openEditorDetail(page,'region');await ensureEdit();assert.equal(await page.locator('.workspace-editor-heading .direct-mode').count(),1);
+ await openEditorDetail(page,'region');await ensureEdit();assert.equal(await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').count(),1);
  assert.equal(await info.locator('.direct-value').count()>0,true);
  // Inline text follows the owner's compact row layout; standalone mode control stays44px.
- assert.equal(await page.locator('.workspace-editor-heading .direct-mode').evaluate(e=>e.getBoundingClientRect().height>=44),true);
+ assert.equal(await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').evaluate(e=>e.getBoundingClientRect().height>=44),true);
  // HX023-DE-R2: a valid one-character name must retain its effective hit area.
  const beforeShortName=await snapshot(),shortName=info.locator('[data-name-key^="region:"]').first();
  await shortName.click();await input().fill('Я');await input().press('Enter');
@@ -307,7 +307,7 @@ try {
  // Region edit is the region value, not a scope radio or a separate panel.
  await openEditorDetail(page,'region');await info.getByRole('button',{name:'Местность региона',exact:true}).click();
  const options=await info.getByRole('combobox',{name:'Местность региона',exact:true}).locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
- assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await page.locator('.workspace-editor-heading .direct-mode').click();
+ assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
  const saved=await snapshot();await load(saved);assert.deepEqual(await snapshot(),saved);
  // Actual UI evidence: read/edit/active at desktop and390px, RU/EN.
  await openEditorDetail(page,'region');await info.scrollIntoViewIfNeeded();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-view.png',out))});
@@ -377,7 +377,7 @@ try {
  assert.equal(await page.evaluate(()=>{const field=document.querySelector('#gm-notes-text');return !field||field.disabled;}),true,'busy import closes or disables previous field');
  await page.locator('.gm-notes').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/desktop-busy.png',root))});
  await page.evaluate(()=>{window.__releaseRead();delete window.__releaseRead;});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.deepEqual(await snapshot(),savedNotes);
  await load(fixture);
  // HIST-05 / HX024-R1: extend editor lifecycle with the natural reviewer reproduction.
@@ -554,7 +554,7 @@ try {
  assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await editorAction(page,()=>button('Сбросить карту').isDisabled()),true);
  await page.locator('input[type=file]').setInputFiles({name:'second.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
- await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.deepEqual((await snapshot()).map.regions,fixture.map.regions);
  // Generation checkpoints retain their meaning after a manual edit.
  await load(fixture);
@@ -566,7 +566,7 @@ try {
  await button('Отменить').click();assert.deepEqual(await snapshot(),before);
  const rerollLastRegion=()=>transaction(async()=>{
    await editorAction(page,()=>button('Перегенерировать регион').click());
-   await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+   await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  });
  const rerolled=await rerollLastRegion();
  assert.notDeepEqual(rerolled.map.regions.at(-1),before.map.regions.at(-1));
@@ -621,13 +621,13 @@ try {
  assert.deepEqual(await snapshot(),initial);
  for(let i=0;i<100;i++){await button('Повторить').click();assert.deepEqual(await snapshot(),afters[i],`redo ${i}`);}
  // Whole Mythic generation, manual edit, delete-last, undo/redo and regenerate.
- await editorAction(page,()=>button('Сбросить карту').click());await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await editorAction(page,()=>button('Сбросить карту').click());await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:120000});
  const kingdom=await snapshot();assert.equal(kingdom.map.kingdoms.length,1);const center=kingdom.map.regions[0].centerHex;
  await select(`${center.q},${center.r}`);await biome('open_hills');
  await transaction(()=>editorAction(page,()=>button('Удалить последний регион').click()));await button('Отменить').click();
- await transaction(async()=>{await editorAction(page,()=>button('Перегенерировать регион').click());await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')&&!document.querySelector('.controls--transfer > button').disabled,null,{timeout:120000});});
+ await transaction(async()=>{await editorAction(page,()=>button('Перегенерировать регион').click());await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')&&document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false',null,{timeout:120000});});
  // E3 draft lifecycle: reuse existing production runner; no second corpus.
  const draftInput=JSON.parse(await fs.readFile(new URL('../fixtures/road-entry-zigzags.json',import.meta.url)));
  const draftSegment=draftInput.map.roads[0].segments[0];draftInput.map.roads=[];draftInput.map.crossings=[];

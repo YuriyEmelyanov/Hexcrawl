@@ -40,12 +40,14 @@ export async function chooseVttStart(page) {
 }
 
 export async function clickVttEntry(page, trigger, {expectFailure=false, acknowledgedAlert}={}) {
+  const world=page.locator('[data-editor-mode] [data-vtt-tab=hexcrawl]');
+  if(await world.count()&&await world.getAttribute('aria-selected')!=='true')await world.click();
   const allErrors = launchError(page);
   if (acknowledgedAlert) await allErrors.filter({hasText:acknowledgedAlert}).first().waitFor();
   // A prior rejected import can leave its notice visible while Play returns
   // to the unchanged live room. Ignore only the test's already verified text.
   const errors = acknowledgedAlert ? allErrors.filter({hasNotText:acknowledgedAlert}) : allErrors;
-  const creating = /Новая игра|New game/.test(await trigger.textContent());
+  const creating = /Новая игра|New game/.test(await trigger.getAttribute('aria-label')||await trigger.textContent());
   await trigger.click();
   if (expectFailure) {
     await errors.first().waitFor();

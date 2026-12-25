@@ -22,8 +22,8 @@ try {
       const game=page.locator('[data-vtt-map-edit]');
       const url=new URL(server.resolvedUrls.local[0]);url.searchParams.set('lang',locale);
       await page.goto(url.href);
-      await tab(page,'files');
-      const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('.controls--transfer > button:not([disabled])').click()]);
+      await tab(page,'generation');
+      const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator(':is(.startup-load-map,.controls--transfer > button):not([disabled])').click()]);
       await chooser.setFiles({name:'classic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
       await page.locator('[data-selected-hex="3,-1"]').waitFor({state:'attached'});
       await page.locator('.vtt-preview-entry__actions > button').first().click();

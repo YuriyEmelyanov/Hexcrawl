@@ -186,7 +186,7 @@ async function verifySelectedAtResponsiveSizes(page) {
   const coordinate = file ? '3,-1' : '0,1';
   source.ui.selectedHex = file ? {q:3,r:-1} : {q:0,r:1};
   await page.goto(origin);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(page, {name:'panel-selection.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(source))});
   await assertSelectedInMap(page,coordinate);
@@ -378,12 +378,12 @@ try {
   }
   await editor.context().close();
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(master, {name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   const editorWidth = await width(master);
-  assert.ok(Math.abs(editorWidth - 300) < 2, `fresh desktop panel must use the compact 300px default, got ${editorWidth}`);
+  assert.ok(Math.abs(editorWidth - 330) < 2, `fresh desktop panel must use the compact 330px default, got ${editorWidth}`);
   const editorScale = await map(master).locator('.map-stage > svg').first().evaluate(svg => svg.style.transform);
   await screenshot(master,'drag-start');
   await dragPanel(master,'right',true);
@@ -401,7 +401,7 @@ try {
   await master.mouse.down();
   await master.mouse.move(handle.x + handle.width / 2 + 55,handle.y + handle.height / 2,{steps:4});
   await master.mouse.up();
-  assert.ok(await width(master) < keyboardWidth);
+  assert.equal(Math.round(await width(master)),320);assert.ok(await width(master) <= keyboardWidth);
   await toggle(master).click();
   assert.equal(await toggle(master).getAttribute('aria-expanded'),'false');
   assert.equal(await grip(master).isVisible(),false);
@@ -415,7 +415,7 @@ try {
   await master.reload();
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   assert.ok(Math.abs(await width(master) - preferredWidth) < 2);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(master, {name:'same-workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});

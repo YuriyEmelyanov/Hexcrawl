@@ -1,5 +1,6 @@
 export async function openEditorTab(page, key) {
-  const tab=page.locator(`[role=tab][data-vtt-tab="${key}"]`);
+  let tab=page.locator(`[role=tab][data-vtt-tab="${key}"]`);
+  if(key==='files'&&!await tab.count())tab=page.locator('[role=tab][data-vtt-tab="generation"]');
   if(!await tab.count())return; // Baseline comparison and game-only surfaces.
   if(await tab.getAttribute('aria-selected')!=='true')await tab.click();
 }
@@ -20,10 +21,13 @@ export async function closeEditorSearch(page) {
 
 export async function uploadEditorMap(page, file) {
   const files=page.locator('[role=tab][data-vtt-tab="files"]');
-  const transfer=page.locator('.controls--transfer > button:not([disabled])').first();
-  // Older comparative builds keep the same transfer control on their only tab.
-  await files.or(transfer).filter({visible:true}).first().waitFor();
+  const transfer=page.locator(':is(.startup-load-map,.controls--transfer > button):not([disabled])').first();
+  // Generation owns transfer actions in the redesign; old comparison builds use Files.
+  const generation=page.locator('[role=tab][data-vtt-tab=generation]');
+  await files.or(generation).or(transfer).filter({visible:true}).first().waitFor();
   if (await files.isVisible()) await openEditorTab(page,'files');
+  else if(await generation.isVisible()) await openEditorTab(page,'generation');
+  await transfer.waitFor();
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'), transfer.click()]);
   await chooser.setFiles(file);
 }
@@ -37,7 +41,7 @@ export async function openEditorDetail(page, key) {
 export async function openEditorSetting(page, selector, action) {
   const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
   const control=page.locator(selector);
-  if(!await control.isVisible())await openEditorTab(page,'settings');
+  if(!await control.isVisible())await openEditorTab(page,selector.includes('world-seed')?'generation':'settings');
   const result=await action(control);
   if(prior)await openEditorTab(page,prior);
   return result;

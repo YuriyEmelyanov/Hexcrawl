@@ -55,7 +55,7 @@ try {
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
   fixture.ui.selectedHex={q:0,r:1};
   await gm.goto(server.resolvedUrls.local[0]);
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(gm);

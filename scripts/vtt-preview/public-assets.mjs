@@ -65,3 +65,8 @@ export const publicVttAssets = [
     ['/terrain-blend.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainBlend.ts'],
     ['/engraving-catalog.json', 'application/json; charset=utf-8', '../../src/rendering/engravingCatalog.json']
   ];
+
+// The raw room serves allowlisted browser ES modules, not Vite's TS resolver.
+export function browserAssetSource(path, source) {
+  return path === '/vtt-map-artwork.mjs' ? source.replace("from './terrainBlend'", "from '/terrain-blend.mjs'") : source;
+}

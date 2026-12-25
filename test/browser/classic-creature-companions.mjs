@@ -21,7 +21,7 @@ async function put(name,col,row){const box=await field(gm).boundingBox();await s
 try{
  const file=regionFixture();file.ui.crowsEnabled=false;
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'classic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await tab(gm,'settings');

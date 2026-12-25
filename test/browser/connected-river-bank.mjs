@@ -37,7 +37,7 @@ try{
  const first=a.to.key===b.from.key||a.to.key===b.to.key?a:{...a,from:a.to,to:a.from};
  file.map.rivers=[river(1,[first,b,c,d])];file.counters.nextRiverId=2;
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'riverbank.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);

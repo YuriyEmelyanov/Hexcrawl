@@ -34,9 +34,9 @@ try{
   return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});
  }
  await page.locator('input[type=file]').setInputFiles({name:'tags-legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.equal((await snapshot()).map.tags.instances.length,0,'legacy open must not roll');
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
  const region=data.map.regions.find(r=>r.centralPoiKind==='monument'||Object.values(r.pointOfInterestKinds??{}).includes('monument'));
  const hex=region.centralPoiKind==='monument'?region.centerHex:region.pointsOfInterest.find(h=>region.pointOfInterestKinds[`${h.q},${h.r}`]==='monument');
  await page.locator(`polygon.hex[data-hex-key="${hex.q},${hex.r}"]`).dispatchEvent('click');
@@ -65,7 +65,7 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'});await die.focus();await page.keyboard.press('Space');await page.waitForTimeout(30);
  assert.equal(await die.locator('svg').evaluate(el=>getComputedStyle(el).animationName),'none');
  const saved=await snapshot();await page.locator('input[type=file]').setInputFiles({name:'tags-v6.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);assert.deepEqual(await snapshot(),saved);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');assert.deepEqual(await snapshot(),saved);
  await runMythMaterialLifecycle({page,snapshot,saved,root});
  await runKnavePropertiesLifecycle({page,snapshot,root});
  assert.deepEqual(errors,[]);await fs.writeFile(new URL('metrics.json',out),JSON.stringify(metrics,null,2));

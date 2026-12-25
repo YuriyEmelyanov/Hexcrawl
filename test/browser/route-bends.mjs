@@ -112,7 +112,7 @@ async function sample(dir, version, port) {
     assert.deepEqual(after.map,original.map,'view and export changed saved world');
     assert.deepEqual(after.counters,original.counters,'view and export changed counters');
     await page.locator('input[type=file]').setInputFiles({name:'roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(after))});
-    await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+    await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
     assert.deepEqual((await saveDocument()).map,original.map,'round trip changed saved world');
     return records;
   } finally {

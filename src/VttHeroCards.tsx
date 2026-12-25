@@ -445,7 +445,6 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   };
   return <details ref={panelRoot} className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
-    {heroShell && <div className="crow-roster-title"><h3>{ru?'Персонажи':'Characters'}</h3></div>}
     {searchable && <input type="search" aria-label={ru ? 'Найти героя' : 'Find hero'}
       placeholder={ru ? 'Найти героя' : 'Find hero'} value={heroQuery}
       onChange={event => setHeroQuery(event.currentTarget.value)}/>}

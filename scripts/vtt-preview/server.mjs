@@ -12,7 +12,7 @@ import {findHeroPlayer} from "./hero-access.mjs";
 import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
-import {publicVttAssets} from './public-assets.mjs';
+import {publicVttAssets,browserAssetSource} from './public-assets.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
 const masterKeyFrom = headers => headers.authorization?.match(/^Bearer ([\w-]{32})$/)?.[1];
@@ -50,7 +50,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all(publicVttAssets.map(async ([path, type, file]) => {
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
-    return [path, {type, body: file.endsWith('.ts') ? stripTypeScriptTypes(source) : source}];
+    return [path, {type, body: browserAssetSource(path,file.endsWith('.ts') ? stripTypeScriptTypes(source) : source)}];
   })));
   // The preview origin only serves built-in art. It never serves editor saves or arbitrary files.
   const catalog = JSON.parse(assets.get('/engraving-catalog.json').body);
@@ -62,6 +62,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       if (file.isFile() && file.name.endsWith('.svg')) poiPaths.add(prefix + file.name);
     }
   }
+  assets.set('/workspace/fog.webp', {type: 'image/webp', body:await readFile(new URL('../../public/workspace/fog.webp',import.meta.url))});
   assets.set('/waterfall-color.svg', {type: 'image/svg+xml',
     body: await readFile(new URL('../../public/waterfall-color.svg', import.meta.url))});
   const page = await readFile(new URL('./index.html', import.meta.url));

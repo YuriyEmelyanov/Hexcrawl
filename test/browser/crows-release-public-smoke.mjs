@@ -101,7 +101,7 @@ async function start(){
  await gm.addInitScript(()=>{if(!localStorage.getItem('hexcrawl-ui-language'))localStorage.setItem('hexcrawl-ui-language','ru');});
  stage='static Pages editor load';
  await gm.goto(origin);
- await show(gm.locator('.controls--transfer > button:not([disabled])'));
+ await show(gm.locator(':is(.startup-load-map,.controls--transfer > button):not([disabled])'));
  stage='fixture import';
  await gm.locator('input[type=file]').first().setInputFiles({name:'disposable-smoke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});

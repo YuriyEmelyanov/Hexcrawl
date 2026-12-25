@@ -24,14 +24,14 @@ try{
   await page.goto('http://127.0.0.1:4182/?generationDebug=1');
   await setWorkspaceLanguage(page,'ru');
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill(String(seed));await field.press('Tab');});
-  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption(mode);
-  if(mode==='classic'){await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(3).selectOption('mainland');}
+  await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify(mode)+']').check();
+  if(mode==='classic'){await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(2).selectOption('mainland');}
   // Product RNG is never replaced by a seeded Math.random. Unexpected fallback is a failure.
   await page.evaluate(()=>{Math.random=()=>{throw Error('Unexpected production Math.random');};});
   const button=name=>page.getByRole('button',{name,exact:true});
   const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
-  const load=async data=>{await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);};
-  const unit=async()=>{const before=await snapshot();const anchor=before.map.candidateHexes[0]??{q:0,r:0};console.log('action',mode,seed,anchor,before.generation.streams);await page.locator(`polygon.hex.candidate[data-hex-key="${anchor.q},${anchor.r}"]`).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const alert=page.getByRole('alert');assert.equal(await alert.count(),0,await alert.allTextContents());assert.deepEqual(errors,[]);return snapshot();};
+  const load=async data=>{await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');};
+  const unit=async()=>{const before=await snapshot();const anchor=before.map.candidateHexes[0]??{q:0,r:0};console.log('action',mode,seed,anchor,before.generation.streams);await page.locator(`polygon.hex.candidate[data-hex-key="${anchor.q},${anchor.r}"]`).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');const alert=page.getByRole('alert');assert.equal(await alert.count(),0,await alert.allTextContents());assert.deepEqual(errors,[]);return snapshot();};
   return {context,page,button,snapshot,load,unit};
  }
  for(const mode of ['classic','mythic'])for(const seed of [0,1,123456789,4294967295]){
@@ -54,12 +54,12 @@ try{
  // regenerate/delete/undo controls, with whole JSON comparisons.
  const r=await open(0,'classic');
  try{
-  await r.page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+  await r.page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
   const before=await r.unit();
   const regenerate=async()=>{
    await editorAction(r.page,()=>r.button('Перегенерировать регион').click());
    await r.page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});
-   await r.page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+   await r.page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
    return r.snapshot();
   };
   const after=await regenerate();
@@ -122,8 +122,8 @@ try{
  }
  const invalidSeed=await open(0,'classic');
  try{
-  await openEditorTab(invalidSeed.page,'settings');
-  const before=await invalidSeed.snapshot(),field=invalidSeed.page.getByRole('textbox',{name:'Seed мира',exact:true});
+  await openEditorTab(invalidSeed.page,'generation');
+  const before=await invalidSeed.snapshot(),field=invalidSeed.page.getByRole('textbox',{name:'Сид мира',exact:true});
   for(const value of ['', '-1','0.5','NaN','4294967296']){await field.fill(value);await field.press('Tab');await invalidSeed.page.locator('polygon.hex.candidate').first().dispatchEvent('click');assert.deepEqual(await invalidSeed.snapshot(),before);}
   await field.fill('0');await field.press('Tab');await invalidSeed.unit();await invalidSeed.button('Отменить').click();const emptyRedo=await invalidSeed.snapshot();await field.fill('0');await field.press('Tab');assert.deepEqual(await invalidSeed.snapshot(),emptyRedo);assert.equal(await invalidSeed.button('Повторить').isEnabled(),true);
   console.log('AC08 invalid seed values and no-op retain RNG/redo');
@@ -160,7 +160,7 @@ try{
    const menu=a.page.locator('details.export-menu');await menu.locator('summary').click();
    await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
    await menu.locator('summary').click();
-   await a.page.locator('polygon.hex.candidate').first().dispatchEvent('click');await a.page.evaluate(()=>window.__releaseRead());await a.page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+   await a.page.locator('polygon.hex.candidate').first().dispatchEvent('click');await a.page.evaluate(()=>window.__releaseRead());await a.page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
    assert.deepEqual(await a.snapshot(),one);
    console.log(`AC09 ${mode}: double click, busy export, delayed import, exact one-transaction undo/redo passed`);
   }finally{await a.context.close();await b.context.close();}

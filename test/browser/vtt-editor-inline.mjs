@@ -20,7 +20,7 @@ try {
   const save = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   save.ui.selectedHex = {q:-1,r:1};
   await editor.goto(editorUrl);
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(editor, {name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
   await editor.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
   const launch = editor.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
@@ -73,7 +73,7 @@ try {
   ]);
   const backupPage = await browser.newPage(options);
   await backupPage.goto(editorUrl);
-  await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await backupPage.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(backupPage, await unplacedBackup.path());
   await backupPage.locator('[data-vtt-start-confirm]').waitFor();
   assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
@@ -151,7 +151,7 @@ try {
   ]);
   const restored = await browser.newPage(options);
   await restored.goto(editorUrl);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await restored.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(restored, await contents.path());
   await restored.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(restored.url(), originalUrl);

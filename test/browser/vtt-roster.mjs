@@ -36,7 +36,7 @@ async function startMaster(master,crows) {
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
   fixture.ui.selectedHex={q:0,r:1};
   fixture.ui.crowsEnabled=crows;
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'roster-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -194,7 +194,7 @@ try {
   assert.equal(new Set(backup.pets.map(pet=>pet.vehicleId)).size,1);
   await restored.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await restored.goto(origin);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await restored.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
   await tab(restored,'hexcrawl');
   await toggle(restored).click();
@@ -310,7 +310,7 @@ try {
   const legacy=await newPage(desktop);
   await legacy.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await legacy.goto(origin);
-  await legacy.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await legacy.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await legacy.locator('input[type=file]').first().setInputFiles({name:'roster-legacy.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(legacyGame))});
   await tab(legacy,'hexcrawl');

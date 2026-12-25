@@ -51,7 +51,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
   const guest = await context.newPage();
   try {
     await master.goto(editorOrigin);
-    await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(master, {name:'calendar-map.json',
       mimeType:'application/json', buffer:Buffer.from(JSON.stringify(fixture))});
     await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -410,7 +410,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
     try {
       const page = await context.newPage();
       await page.goto(editorOrigin);
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       const startingMap = mode === 'off' ? {...fixture, ui:{...fixture.ui, crowsEnabled:true}} : fixture;
       await uploadEditorMap(page, {name:'calendar-start.json', mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(startingMap))});
@@ -670,7 +670,7 @@ try {
   const editor = await masterContext.newPage();
   const player = await playerContext.newPage();
   await editor.goto(editorOrigin);
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
   fixture.map.biomeOverrideByHexKey['0,0'] = 'desert';
@@ -985,7 +985,7 @@ try {
       const regularEditor = await transport.newPage();
       await regularEditor.setViewportSize({width:1120,height:720});
       await regularEditor.goto(editorOrigin);
-      await regularEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await regularEditor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       await uploadEditorMap(regularEditor, fileInput);
       const snapshot = regularEditor.locator('dialog.vtt-player-archive[open]');
       await snapshot.waitFor();
@@ -1572,7 +1572,7 @@ try {
   const freshContext = await browser.newContext({ignoreHTTPSErrors: true});
   const imported = await freshContext.newPage();
   await imported.goto(editorOrigin);
-  await imported.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await imported.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(imported, {name: 'master-game.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
   await game(imported).waitFor();
@@ -1615,7 +1615,7 @@ try {
     assert.equal(proposal.status(), 200);
     const recovered = await legacyContext.newPage();
     await recovered.goto(editorOrigin);
-    await recovered.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await recovered.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(recovered, {name:'legacy-master.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1, masterKey, snapshot}}))});
     await waitPosition(recovered, '0,1');
@@ -1713,7 +1713,7 @@ try {
         const map = structuredClone(fixture);
         map.ui.selectedHex = {q: -1, r: 1};
         await roomEditor.goto(editorOrigin);
-        await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+        await roomEditor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
         await uploadEditorMap(roomEditor, {name: 'edit-recovery-map.json',
           mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(map))});
         await roomEditor.locator('[data-selected-hex="-1,1"]').waitFor({state: 'attached'});
@@ -1944,7 +1944,7 @@ try {
 
     const importEditor = await freshContext.newPage();
     await importEditor.goto(editorOrigin);
-    await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await importEditor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await importEditor.route(readLiveDocument, unavailable);
     await upload(importEditor, 'private-game.json', file);
     await pendingMessage(importEditor).waitFor();
@@ -1956,7 +1956,7 @@ try {
     await copy.goto(editorOrigin);
     await pendingMessage(copy).waitFor();
     await upload(copy, 'ordinary-map.json', ordinaryFile);
-    await copy.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await copy.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await pendingMessage(copy).waitFor({state: 'hidden'});
     await copy.close();
     await importEditor.reload();
@@ -2048,7 +2048,7 @@ try {
       new URL(response.url()).pathname === '/open' && response.request().method() === 'POST' && response.ok());
     try {
       await initial.goto(editorOrigin);
-      await initial.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await initial.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       await uploadEditorMap(initial, {name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
@@ -2087,7 +2087,7 @@ try {
   const invalidContext = await browser.newContext({ignoreHTTPSErrors: true});
   const invalid = await invalidContext.newPage();
   await invalid.goto(editorOrigin);
-  await invalid.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await invalid.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   const currentMap = {...ordinaryFile, ui:{...ordinaryFile.ui, selectedHex:{q:0,r:0}}};
   const invalidBackup = {...file, vttMaster:{...file.vttMaster, masterKey:randomBytes(24).toString('base64url')}};
   await uploadEditorMap(invalid, {name:'current-map.json', mimeType:'application/json',
@@ -2138,7 +2138,7 @@ try {
   await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   await editor.unroute('**/open');
   await editor.reload();
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   assert.equal(await vttMapRestored(editor).count(), 0,
     'a delayed new game does not put the replaced map back into the editor recovery cache');
   assert.equal(await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).count(), 0);
@@ -2184,7 +2184,7 @@ try {
       await waitPosition(guest, '0,0');
       const restore = await restoreContext.newPage();
       await restore.goto(editorOrigin);
-      await restore.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await restore.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       const importBackup = () => uploadEditorMap(restore, {
         name:'older-master.json', mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1,masterKey,snapshot:backup}}))
@@ -2240,7 +2240,7 @@ try {
     const owner = 'poi:1:0,1';
     delete map.map.editorNames[owner];
     await roomEditor.goto(editorOrigin);
-    await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await roomEditor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(roomEditor, {name:'replacement-map.json',
       mimeType:'application/json', buffer:Buffer.from(JSON.stringify(map))});
     await roomEditor.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -2316,7 +2316,7 @@ try {
   try {
     const mobileMaster = await heroTransfer.newPage();
     await mobileMaster.goto(editorOrigin);
-    await mobileMaster.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await mobileMaster.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await uploadEditorMap(mobileMaster, {name:'hero-campaign.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(fixture))});
     await mobileMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -2382,7 +2382,7 @@ try {
     try {
       const target = await destination.newPage();
       await target.goto(editorOrigin);
-      await target.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await target.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       await uploadEditorMap(target, {name:'other-hero-campaign.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await target.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});

@@ -108,7 +108,7 @@ export async function checkFineModeCandidates({page,snap,shot,button,manifest}){
  const profiles=[];
  for(const mode of ['knave','mythic']){
   if(mode==='knave')await page.getByRole('checkbox',{name:'Knave 2e',exact:true}).check();
-  else await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+  else await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
   if(mode==='mythic')await page.setViewportSize({width:1500,height:1000});
   const before=await snap(),candidate=page.locator('[data-fine-candidate]').first(),target=await candidate.getAttribute('data-fine-candidate');
   await candidate.scrollIntoViewIfNeeded();

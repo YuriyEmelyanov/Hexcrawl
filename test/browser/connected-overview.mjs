@@ -26,7 +26,7 @@ try{
  file.map.regions[1].hexes=[{q:6,r:0}];file.map.regions[1].centerHex={q:6,r:0};file.map.regions[1].anchorHex={q:6,r:0};
  file.map.biomeOverrideByHexKey={};file.map.roads=[];file.map.rivers=[];file.map.poiDiscovery={'poi:1:3,0':'exploration'};
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'connected-overview.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);

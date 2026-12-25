@@ -14,7 +14,7 @@ p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,
 try{
  const file=regionFixture();file.ui.crowsEnabled=true;
  await p.goto(server.resolvedUrls.local[0]+'?lang=ru');
- await p.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await p.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await p.locator('input[type=file]').first().setInputFiles({name:'launch.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await p.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
  let start=Date.now();await p.locator('[data-vtt-enter-game]').click();
@@ -95,7 +95,7 @@ try{
   }));
   const newer=await legacyContext.newPage();newer.setDefaultTimeout(18000);
   await newer.goto(url+'?lang=ru');
-  await newer.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await newer.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await newer.locator('input[type=file]').first().setInputFiles({name:'legacy-upgrade.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
   await newer.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
   await newer.locator('[data-vtt-enter-game]').click();

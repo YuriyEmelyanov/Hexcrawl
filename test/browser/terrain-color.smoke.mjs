@@ -51,7 +51,7 @@ try {
   const importMap=async save=>{
     await page.locator('input[type=file]').setInputFiles({name:'terrain.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
     await page.waitForFunction(()=>document.querySelector('input[type=file]').value==='');
-    await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+    await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   };
   let lastDownloadAt = 0;
   async function download(format) {
@@ -144,15 +144,15 @@ try {
   await openEditorTab(page,'generation');
   await page.getByRole('button', {name:'Сбросить карту', exact:true}).click();
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
-  const choices = page.locator('.gen-biome-field select');
-  assert.equal(await choices.inputValue(), 'auto');
+  const choices = page.locator('.gen-biome-picker');
+  assert.equal(await choices.locator('[aria-pressed=true]').getAttribute('data-biome-option'), 'auto');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
     assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.ru);
   }
   await page.screenshot({path:fileURLToPath(evidence('before.png'))});
   await openEditorTab(page,'generation');await page.locator('.gen-params select').first().selectOption('locality');
   await openEditorTab(page,'generation');await page.locator('.gen-coast-field select').selectOption('mainland');
-  await choices.selectOption('dunes');
+  await choices.locator('summary').click();await choices.locator('[data-biome-option=dunes]').click();
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
   await page.locator('image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
   const dunes = JSON.parse(await download('JSON'));

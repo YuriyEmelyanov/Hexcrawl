@@ -29,7 +29,7 @@ try {
 
   await gm.goto(origin);
   await toggleWorkspaceLanguage(gm); // switch initial editor to RU before opening VTT
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
   await existing().click();

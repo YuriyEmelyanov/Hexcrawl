@@ -297,7 +297,7 @@ test('E8 v8 authored POI names use real import,exact export and UndoRedo without
  assert.deepEqual(structuredClone([g.render().undoHistory,g.render().redoHistory]),history);
  const empty=createGenerationHarness(42);empty.render();const blank=empty.render().createSaveData();blank.map.knave=newKnaveLayer();
  await g.render().handleImportJson({target:{files:[{text:JSON.stringify(blank)}],value:''}});assert.deepEqual(alerts,[]);
- assert.ok(g.render().createSaveData().map.knave);g.render().resetMap();assert.equal(g.render().createSaveData().map.knave,undefined,'empty profile can be reset');
+ assert.ok(g.render().createSaveData().map.knave);g.render().resetMap();assert.deepEqual(structuredClone(g.render().createSaveData().map.knave),newKnaveLayer(),'reset keeps selected Knave mode but clears the layer');assert.equal(g.render().createSaveData().ui.knaveEnabled,true);
  g.render().undoMap();assert.deepEqual(structuredClone(g.render().createSaveData().map.knave),blank.map.knave);
  const profile=createGenerationHarness(42);profile.render();const initial=structuredClone(profile.render().captureDocument());
  assert.equal(profile.render().chooseKnaveProfile(true),true);assert.equal(profile.render().undoHistory.length,0);
@@ -653,7 +653,7 @@ test('reset clears authored names, notes and migrated Knave data with one undo a
  assert.equal(reset.map.regions.length,0);
  assert.deepEqual(reset.map.editorNames,{});
  assert.deepEqual(reset.map.gmNotesByHexKey,{});
- assert.equal(reset.map.knave,undefined);
+ assert.deepEqual(reset.map.knave,newKnaveLayer());assert.equal(reset.ui.knaveEnabled,true);
  assert.equal(reset.map.poiDiscovery?.[key],undefined);
  assert.equal(app().undoHistory.length,depth+1);
  app().undoMap();assert.deepEqual(fineSave(g),before);
