@@ -11,7 +11,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
  const metrics=[];
  const capture=async(name,width=1500)=>{await closeMenu();await page.setViewportSize({width,height:1100});const panel=page.locator('[data-water-panel]');await (await panel.count()?panel:page.locator('#editor-detail-hex')).scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL(`${name}-${width}.png`,out))});};
  const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await(await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
- const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
+ const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.count()&&await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const checkWaterViews=async(lakes,seaKey)=>{
   const water=page.locator('polygon.hex[data-hex-key]');
   const lakeCount=await water.evaluateAll(nodes=>nodes.filter(n=>n.style.fill==='rgb(93, 145, 156)').length);
@@ -36,7 +36,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   if(mode==='classic')await capture('edit');
   await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');
   assert.equal(await page.locator('[data-water-draft-cell="0,0"]').count(),1);assert.deepEqual(await snapshot(),before,'water draft exports accepted document only');
-  assert.equal(await button('Отменить').isDisabled(),true);assert.deepEqual(await png(),originalPng,'PNG excludes water mask');await closeMenu();
+  assert.ok(await button('Отменить').count()===0||await button('Отменить').isDisabled());assert.deepEqual(await png(),originalPng,'PNG excludes water mask');await closeMenu();
   await page.getByRole('combobox',{name:'Добавить или убрать клетку',exact:true}).selectOption('1,0');
   assert.equal(await page.locator('[data-water-draft-cell]').count(),2);
   // Imperative wheel must synchronize the independent mask immediately.

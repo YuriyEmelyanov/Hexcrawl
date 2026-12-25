@@ -14697,7 +14697,8 @@ export function App() {
     setKnaveExitRequest(null);setTimeout(request.action,0);return true;
   };
   const poiClickGate=(event:React.MouseEvent<HTMLDivElement>)=>{
-    if ((event.target as Element).closest('[data-workspace-controls]')) return;
+    const clicked=event.target as Element;
+    if (clicked.closest('[data-workspace-controls]')&&!clicked.closest('.workspace-map-commands,.controls--transfer,.vtt-preview-entry')) return;
     if(knaveDraftRef.current){
       if((event.target as Element).closest('[data-knave-panel],[data-knave-hex],[data-knave-exit-dialog],.knave-cancel,[data-poi-done],[data-poi-export],[data-poi-navigation],.side-panel-toggle'))return;
       const target=(event.target as Element).closest<HTMLElement>('button,a,input,select,polygon.hex');
