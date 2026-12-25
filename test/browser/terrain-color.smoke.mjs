@@ -181,8 +181,8 @@ try {
     for (const width of [390, 320]) {
       await page.setViewportSize({width, height:950});
       const row = page.locator('.gen-params');
-      await choices.selectOption('snow_plains');
-      assert.equal(await choices.locator('option:checked').textContent(), MANUAL_BIOMES.snow_plains[locale]);
+      await choices.locator('summary').click();await choices.locator('[data-biome-option=snow_plains]').click();
+      assert.equal(await choices.locator('summary span').textContent(), MANUAL_BIOMES.snow_plains[locale]);
       const layout = await row.evaluate(element => {
         const context = document.createElement('canvas').getContext('2d');
         const style = getComputedStyle(element);
@@ -200,10 +200,11 @@ try {
             clipped: [...select.options].map(option => option.text).filter(text => context.measureText(text).width > textWidth),
           };
         });
-        return {innerWidth, fields};
+        const biome=element.querySelector('.gen-biome-picker').getBoundingClientRect();
+        return {innerWidth, fields, biomeWidth:biome.width, biomeInside:biome.left>=frame.left&&biome.right<=frame.right+1};
       });
       assert.ok(layout.fields.every(field => field.inside), `${locale} ${width}: controls fit the panel`);
-      assert.ok(Math.abs(layout.fields[2].width - layout.innerWidth) <= 1, 'biome occupies a full row');
+      assert.ok(layout.biomeInside&&Math.abs(layout.biomeWidth - layout.innerWidth) <= 1, 'biome occupies a full row');
       assert.deepEqual(layout.fields.flatMap(field => field.clipped), [], `${locale} ${width}: closed selector labels fit`);
       await row.scrollIntoViewIfNeeded();
       const suffix = locale === 'ru' ? '' : '-en';

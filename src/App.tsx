@@ -17813,6 +17813,7 @@ export function App() {
               : regions.length===1?<p className="startup-prompt expansion-prompt" role="status">{language==='ru'?'Для расширения карты нажми на гекс-кандидат.':'Click a candidate hex to expand the map.'}</p>:null)}
             {!vttPlay&&!isSidePanelCollapsed&&(editorGenerationOpen||editorMapOpen)&&
               <div className="workspace-panel-commands" data-workspace-controls>{editorMapOpen&&!fineActive&&infoEditControl}{workspaceMapCommands}{editorGenerationOpen&&(editorStartup&&!diagnosticCheckpoint?startupLoadButton:workspaceTransferControls)}{editorMapOpen&&workspaceGameEntry}</div>}
+            {!vttPlay&&!editorMapOpen&&!fineActive&&editError&&!poiDraft&&!waterDraft&&!regionDraft&&<p className="direct-error" role="alert">{editError}</p>}
             {generationError && (
               <div className="coast-notice" role="alert">
                 <span>{generationError.notesLossHexKeys?.length

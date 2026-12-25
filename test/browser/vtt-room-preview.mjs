@@ -712,6 +712,7 @@ async function verifyEditorRestore(browser) {
     const selected = editor.locator('[data-selected-hex]');
     await selected.waitFor({state: 'attached'});
     const selection = await selected.getAttribute('data-selected-hex');
+    await openEditorTab(editor,'hexcrawl');
     const geography = await editor.evaluate(terrainSnapshot);
     const screenshot = async (page, label) => {
       if (process.env.VTT_EVIDENCE_DIR) {

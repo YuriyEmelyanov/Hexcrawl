@@ -98,7 +98,7 @@ try {
  { // E5-01…06/AC04…10: use the same real lifecycle runner, no duplicate corpus.
  const editorFixture=JSON.parse(await fs.readFile(new URL('../fixtures/e5-river-editor.json',import.meta.url)));
  const out=process.env.HX_E5_EVIDENCE_DIR||fileURLToPath(new URL('reports/HX-BL-023-E5/',root));await fs.mkdir(out,{recursive:true});
- const screen=async name=>{const menu=page.locator('details.export-menu');await menu.evaluate(el=>{el.open=false;});await page.screenshot({path:`${out}/${name}.png`});};
+ const screen=async name=>{const menu=page.locator('details.export-menu');if(await menu.count()&&await menu.getAttribute('open')!==null)await menu.locator('summary').click();await page.screenshot({path:`${out}/${name}.png`});};
  const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
  const findRiver=async()=>{await ensureEdit();await openEditorSearch(page);await page.locator('[data-target-key="river:1"]').click();assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1,'Find selects the exact river');await page.locator('[data-river-edge-choice]').first().click();};
  for(const mode of ['classic','mythic']){
