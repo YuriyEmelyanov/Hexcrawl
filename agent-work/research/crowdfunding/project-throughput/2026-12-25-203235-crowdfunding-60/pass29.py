@@ -1,0 +1,71 @@
+"""Select compatible pairs of creator statements about specific non-RPG projects."""
+from pass13 import guard, root, HOLD, MIX, sensitive, ambig, rpg, ambiguous_non_screen
+from collections import defaultdict, Counter
+import json,re,sqlite3
+from hashlib import sha256
+for n in ('thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twentyfirst'):
+ for line in (root/f'readback-{n}/refs.tsv').read_text().splitlines():
+  ix,_,_,platform,*_=line.split('\t')
+  if platform=='Kickstarter':
+   for row in map(json.loads,(root/f'readback-{n}'/f'{ix}.ndjson').open()):
+    guard.add(int(row[0] if isinstance(row,list) else row['native_id']))
+guard.update({656979350,324785165,1138702703,1663008047,1679849837,1206049075,1774449154,1071970138,105167111,1302942954,2110224454,507495364,1172480558,2095993046,951116474,1862214204,1160249093,813210292,310741557,1316024846,1014983448,809459785,1149663996,683893796,471544381,1205533158,989978659,44885348,2130296226,1714244631,265165895,559500478,1447594983,862464069,830756671,1591924761,1157999554,957033876,578084397,1860204289,2101298968,1253266737,1152757070,2124569771,2011999295,1105595725,722126711,549363933,1146522787,859930991,1307622700,765306013,1954297082,914477207,644153974,1717120221,479502699,2502941,681497660,1096706663,856004690,1574283331,852534658,1789843890,1890731947,1356091390,1915781764,1870794276,2021355203,1638562722,555896655,1272305408,946552870,1921432812,114077566,298194960,1850710515,1526620747,1683085715,1973617786,1242317779,895108543,1342943862,79873818,1334385802,465038524,791499756,1839412554,756531686,158897499,1422465288,929511556,1143876585,1431215435,170691598,978720113,1237505203,1678883624,1608540,2133703291,667631543,2007043776,415829290,206412477,538594865,1194403381,1266913513,1195721816,258775019,1810766428,747325434,366825329,1493259412,2028674521,1919903296,550838727,269187739,1300752116,1278183735,670979936,1646835712,1784381934,236084434,1173490022,315227699,1982323446,311668903,133177241,340816119,1052977594,1174369498,541751084,1402949612,290725281,1339401955,252924151,1177654139,1849007112,276534835,2076913161,1547684157,1020877136,383125736,973250444,1914120683,712719319,355619032,716713697,352085158,971945328,228466919,1304177241,783587828,798932364,1472485614,1285102503,2097278710,1945300634,1915206055,573064245,449142745,622973079,1236007624,1378985417,1518944526,433892258,1235515347,1963059655,1162290594,366948790,760981967,1651427949,511243324,451007306,1580492447,1497988208,562667022,1664099417,299343931,1236867032,195334357,1283596428,778111623,203237444,821471347,1591846874,1353123036,1477234304,1771639378,899508512,773907156,779632899,1465655882,1025487753,66815668,62687417,1859143458,44980240,1360121043,411619706,570646891,1032389544,1014453661,2147383497,550059050,864001782,351437856,790150402,2030447146,768117879,869512518,1791381914,1074940599,1570800348,493004115,1738534187,717767367,1094663260,1923274471,1981423901,887815425,485854204,591919273,1695116761,1371864135,152302659,1039766947,920996916,1933130173,1954842310,868706206,882158456,860029706,1522602370,2077005152,2091454590,1732365275,2111807959,1590916995,605319759,230999411,275989727,2056960737,1200958640,601344674,749199202,1047090862,1324382103,1684990031,1956175932,1989087233,1003120141,1809881480,398247414,1136269665,1105429547,1703111748,1140091200,107021697,322345332,275982228,2132249066,2133809448,239917510,1305932926,600235177,348846215,548076217,1247918350,904122321,1235605132,2018114888,312433708,109092171,481885442,1016308715,175368877,1686257348,1340591437,301403758,163110210,1618409706,1771043625,1013256991,2131492754,293946817,1367391258,1231355766,654162930,616062899,1736625681,768357739,1947709403,162732736,2102259101,1939703107,1933133823,1422096718,353514837,826934513,1992236527,834999821,650240107,1656699857,975821651,1275177266,1035052345,1506581078,839406465,1247475235,839876680,694561313,1689442504,999142859,613347864,1592801577,1608372526,1720485484,1660778196,621951369,1303791284,1454319505,1526519055,313978772,1901327027,1402089266,951765337,1383298312,1319504875,367730222,1236763635,836469231,1510557571,1874265358,1776264241,1795313487,684535554,1099606499,394514747,727403529,415507306,502770331,572644955,594537339,1417525801,1889436883,1441650195,637287045,1770041374,707680,1957099878,597355637,83222289,1312786662,1116837659,1900431636,437662970,245068643,416326789,1563129309,1209184373,333999392,661064724,1118682751,2121326099,1754411082,1883692322,1291191514,753533705,797255065,451415039,61767679,954367076,935130337,779854444,2091783931,1213963250,500264284,108009695,649240706,2087403457,1004969416,868882088,692070979,589862974,1254900757,1336152896,1136838161,234573913,1501683276,1420139484,1506748951,1221332917,1280392641,1324429195,2136550641,1977712791,259711675,1343256885,665746286,1937350946,1069205748,1369160277,1146918,145490340,2057682591,2115011106,35359768,501250788,1886895245,2047225787,2108257115,769176928,942248390,49379584,1759564348,500897828,983575075,825517200,275876888,674136716,1487237400,1494050964,1050715107,435080556,971350490,103633460,1959763851,99476372,516598256,116598409,894992817,904429235,770940330,1607429312,306697264,967500037,158013175,1628266420,1100854411,1451380126,981907827,1053517181,368189175,207676004,2135131818,915732993,1388090958,1449260016,2117186238,854680861,2111929525,1106879588,1189383713,1440229236,514203622,1776059323,1977181170,953206966,588892544,451795810,242387749,1950862184,7397076,1491174967,1548268105,2032196719,511663206,689539748,1997165178,354441978,1081588264,623115030,411879845,1031072022,1555449145,2109339251,1440256652,1253909304,14782598,1927225085,1900173314,2071041752,1540133634,1885773725,2114773635,884625760,768311215,157692249,1446681272,1690607981,150672609,937065579,1202566069,823154462,2096729365,1152363647,1173092670,1003613449,1162333924,1833271388,1561509096,1891051045,1960356145,1941111281,500289448,1308232526,1580730461,1563689864,1818034986,2093600904,1826812178,370411954,1669324802,2085449796,746404288,818647655,923326589,581194635,879286163,130768631,167917848,4077596,528523503,331935291,340371988,1899252545,1223023406,1678913580,112704007,397883374,851592382,1089951672,2028295083,378740277,1284199348,852808421,33186885,150800561,266809798,1047152244,418887678,1864331461,2079633565,534390900,895374614,1686126521,2019968285,2026607257})  # Hold ambiguous offers and avoid overlap with preceding batch.
+spec={'film & video/documentary': ('documentary subject and observed human activity', 'as they prepare|community members|in their own words|narrated by|personal struggle|stories of survivors|stories of immigrants|centers on|looks at the lives|our journey to|where they live|at the heart of|through the eyes of|profile of|follows his|follows her|learn about the lives|living in|their life in|captures the lives|tell the stories|women in the|stories from|experience of being'), 'film & video/shorts': ('linear film presentation and observed production language', 'script|screen|director|videography|visual narrative|cinematic|filming in|professional actors|sharp dialogue|video footage|make a short|on location|cameraman|an actor|looking to shoot|shooting this|behind the camera'), 'publishing/nonfiction': ('documented real subject of authored book', 'recipes|travel guide|science|teacher|classroom|non fiction|childhood|personal life|history of|self help|historical account|first hand account|in my life|career|mental illness|psychology|parenting|local history|illustrated history|photographic essay|reportage|a biography|historical research|local landmarks|true events|the natural history|photographs from|stories from my|my experiences|history of women'), 'publishing/fiction': ('named fixed literary genre', 'psychological thrillers?|historical fiction|mystery novels?|romance novels?|a mystery novel|family saga|cozy mystery|love story|police procedural|bedtime stories|short stories|satirical novel|my fiction|fictionalized|literary fiction|an illustrated fable|narrated story|narrated by|beginning of my novel|two books|a chapter book|serialized fiction|historical novel|first work of fiction|publishing my book|publishing a novel|self publishing my first'), "publishing/children's books": ('children reading and printed artwork', 'rhymes|read to|reading skills|learn to read|for little readers|bedtime|a storybook|a story book|childrens book|children.s book|preschoolers|pre school|hand illustrated|colour illustrations|color illustrations|childrens literature|children.s literature|early readers|first reader|for parents to read|ages [0-9]|family reading|pages of stories'), 'film & video/webseries': ('sequential broadcast story format', 'episodes|shot on|broadcast|on youtube|streaming on|second season|first season|new season|internet show|video series|video podcast|documentary series|documentary project|educational series|watch online|interviews on|award winning series|short web series'), 'film & video/comedy': ('fixed screen or stage comedy format', 'improv|standup|stand-up|skits|sketch comedy|on stage|a comedic short|an original pilot|mockumentary|spoof|one woman show|one man show|stage play|comedians|comedy club|staged comedy|comedy television|comedy variety|comedian performs|comedy special|live comedy|satirical comedy|original sitcom'), 'publishing/calendars': ('physically described date publication', 'monthly full|calendar printed|new calendar|art calendar|twelve months|12 months|calendar with|photo calendar|sized calendar|desk calendar|wall calendar|printed calendar|photos for each|birthdays and anniversaries|full page photographs')}
+rules={k:(label,re.compile(r"\b(?:"+term+r")\b",re.I)) for k,(label,term) in spec.items()}
+risk=re.compile(r'\b(?:game[rs]?|games|gaming|rpg\w*|fantasy|lore|maps?|worldbuilding|saga|dice|alternate reality|choose your own|cosplay|interactive|superheroes?|eldritch|tarot|escape room|cardgame\w*|mahjong|roleplaying|art.p[gq]|real.time battles|virtual reality|augmented reality|conan|dragon\w*|magical|magic|cthulhu|lovecraft\w*|rpg|virtual reality|adaptable|mission based|map based|cosplay|comic convention|superhero\w*|choose your own|collectible|convention|demonic|mythos|dragons?|rpg|virtual reality|adaptable|post.apocalyptic|miniatur\w+|zines?|holographic|collectibles|relaunch|re[- ]launch|second attempt)\b',re.I)
+def norm(p):
+ return ' '.join(re.findall(r"[^\W_]+",p.casefold()))
+def main():
+ matches,held=defaultdict(list),set()
+ with sqlite3.connect(f"file:{root/'stocked-residual.sqlite'}?mode=ro",uri=True) as db:
+  for i,ar,ix,day,t,p,c in db.execute('select * from witness'):
+   if i in guard: continue
+   txt=t+' '+p
+   if any(x.search(txt) for x in (MIX,ambig,sensitive,rpg,HOLD,ambiguous_non_screen,risk)):
+    held.add(i);continue
+   if len(p.split())<9 or norm(t)==norm(p):continue
+   if re.search(r'\b(?:paranormal|romantasy|fairytale|faerie|witches?|werewolf|plush toys|setting guide|new factions|stat blocks?|monster\w*|choose[- ]your[- ]own|world of .*?realm|solo play|gamified|tabletop conventions?)\b',txt,re.I):
+    held.add(i)
+    continue
+   if i in {240375105,1438298734,1594636349,249147897,2014845877,1131383196,186034796,157442495,1844318990,273178200,831455704,1723080302,468818366,1180683301,857575973,580307068,977282637}:continue
+   rule=rules.get(c)
+   if not rule:continue
+   tag,pattern=rule
+   match=pattern.search(p)
+   if not match:continue
+   if i in {868173695,1026167578,1454521320,258282034,1899809898,1820840010,1180683301,580307068,696491622,302976010,110988810,18751034,1794447528,1939583275,376773260}:continue
+   if re.search(r'\b(?:supernatural|witchcraft|witch doctor|vampires?|werewol\w+|fairies|fairy|occult|romantasy|shifters?|monster\w*|mythic|fan kit|demon\w*|rewards include)\b',txt,re.I):
+    held.add(i)
+    continue
+   support={
+    'publishing/nonfiction':r'\b(?:book|chapters|report|essay|writing|authors?|volumes?|reader|reading|readers|published|publish|manuscript)\b',
+    'publishing/fiction':r'\b(?:book|chapters?|written narrative|writing|readers|novels?|print|authors?|edition|manuscript|literary|fiction|bookstore)\b',
+    "publishing/children's books":r'\b(?:print|books?|illustrat\w+|picture|hardcover|publication|authors?|writing|pages)\b',
+    'film & video/documentary':r'\b(?:visual|footage|television|broadcast|captur\w+|camera|produc\w+|screen|film\w*|movie|documentary|episode|interview\w+|document\w+|creat\w+|short)\b',
+   }
+   cue=re.search(support[c],p,re.I) if c in support else None
+   if c in support and not cue:continue
+   words=norm(p).split()
+   others={word for word in words if len(word)>=5 and word not in norm(match.group()).split()}
+   if len(others)<3:continue
+   matches[i].append((ar,ix,day,t,p,c,tag,match.group()+((' | '+cue.group()) if cue and cue.group().casefold()!=match.group().casefold() else '')))
+  sigs=defaultdict(set)
+  for i,p in db.execute('select id,pitch from witness'):
+   if i in matches: sigs[norm(p)].add(i)
+  for i,p in db.execute('select id,pitch from witness'):
+   q=norm(p)
+   if q in sigs:sigs[q].add(i)
+  alias={i for ids in sigs.values() if len(ids)>1 for i in ids}
+  (root/'pass29-alias.json').write_text(json.dumps({q:sorted(ids) for q,ids in sigs.items() if len(ids)>1},ensure_ascii=False,indent=2))
+  outputs,audit=defaultdict(list),defaultdict(list)
+  for i,date,url,src,index,protected in db.execute('select * from project order by utc,id'):
+   if i not in matches or i in held or i in alias or protected:continue
+   ar,ix,day,t,p,c,tag,proof=matches[i][0]
+   part='early' if date[:4]<='2018' else 'later'
+   outputs[part].append([i,date,ar,ix,url,day,t,c,tag,proof,src,index])
+   audit[tag].append([sha256(str(i).encode()).hexdigest()[:14],i,t,proof,p])
+ for key,rows in outputs.items():
+  (root/('pass29-'+key+'.ndjson')).write_text(''.join(json.dumps(row,ensure_ascii=False,separators=(',',':'))+'\n' for row in rows))
+ (root/'pass29-audit.json').write_text(json.dumps({tag:sorted(rows)[:50] for tag,rows in audit.items()},ensure_ascii=False))
+ print({k:len(v) for k,v in outputs.items()},{k:len(v) for k,v in audit.items()},len(alias&matches.keys()))
+if __name__=='__main__':main()
