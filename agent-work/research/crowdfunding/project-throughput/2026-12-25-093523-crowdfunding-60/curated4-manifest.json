@@ -1,0 +1,85 @@
+{
+  "rule": "Read a deterministic early slice of original Kickstarter product descriptions. Require an identifiable project offer and exclude only cases outside regional tabletop RPG scope. Thirty-eight ambiguous projects held.",
+  "scope_years": [
+    2010,
+    2018
+  ],
+  "sampling": "30 per category, sorted by stable hash of native ID, across fashion, film, design and journalism. Prior readback, both current batches and previous sampled keys excluded.",
+  "residual_index_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-082912-crowdfunding-60/stocked-portfolio.json",
+  "open_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-093523-crowdfunding-60/curated4-held.ndjson",
+  "slice_input_size": 120,
+  "run_id": "2026-12-25-093523-crowdfunding-60",
+  "stage": "curated4",
+  "recorded_at": "2026-12-25T09:39:01Z",
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-093523-crowdfunding-60/purpose4-later-manifest.json",
+  "project_throughput": {
+    "reviewed_unique": 432124,
+    "new_reviewed_unique": 851,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-093523-crowdfunding-60/curated4-manifest.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-25T09:39:01Z",
+    "known_unique": 768624,
+    "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-082912-crowdfunding-60/known-launches-kickstarter-2025.json",
+    "known_coverage_percent": 56.22046670413622,
+    "target_percent": 60,
+    "target_remaining": 29051
+  },
+  "increment_by_platform": {
+    "Kickstarter": 82
+  },
+  "increment_by_platform_and_utc_launch_year": {
+    "Kickstarter": {
+      "2010": 1,
+      "2011": 3,
+      "2012": 6,
+      "2013": 10,
+      "2014": 14,
+      "2015": 16,
+      "2016": 14,
+      "2017": 13,
+      "2018": 5
+    }
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 292,
+    "Gamefound": 511,
+    "Crowdfundr": 7,
+    "Game On Tabletop": 40,
+    "CrowdRepublic": 513,
+    "Ulule": 19115,
+    "Planeta.ru": 2023,
+    "Boomstarter": 100,
+    "Kickstarter": 409523
+  },
+  "ledgers": [
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-093523-crowdfunding-60/curated4-decisions-0000.ndjson",
+      "count": 82
+    }
+  ],
+  "full_population": null
+}
