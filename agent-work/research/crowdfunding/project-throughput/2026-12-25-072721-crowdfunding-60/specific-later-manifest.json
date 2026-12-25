@@ -1,0 +1,119 @@
+{
+  "rule": "Require explicit authored deliverable with independent dated route and compatible category; retain mixed and ambiguous cases. Restricted to previous observed native IDs.",
+  "source_archives": {
+    "april.zip": "feacec2ed81c69010ebd4f3ea30eacf02ebaf79141cd34cd34facc1db2e86711",
+    "bit.csv": "da0835eecf58b0e299a80f2cd93e28d62f34828486a17ea199e7e2e3c4a78d50",
+    "wood.csv": "142c9c4693b62c0ecbdd695a8644a67d42766a9f40fca43037ede128c93abc81",
+    "web-2019-06-13.json.gz": "5993712f862001bbd49699425fa3bcb970d6dee1f7e1cf135db7f5f0602224e9",
+    "web-2022-06-09.json.gz": "35ac6fd880eb370ada3a08f8de75e886b606d3c95ec38b3dc07e08691ffc69d3"
+  },
+  "prior_guard": {
+    "prior": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+    "earlier_overlays": [
+      "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/run-native-decisions-by-platform.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-23-031605-crowdfunding-wood-continuation/run-native-decisions-by-platform.json"
+    ],
+    "current_ledgers": [
+      "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-early-decisions.ndjson",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-later-decisions.ndjson",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/profile-offers-decisions.ndjson",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/prepared-offers-decisions.ndjson"
+    ]
+  },
+  "columns": [
+    "native_id",
+    "launch_utc",
+    "pitch_archive",
+    "pitch_record_1_based",
+    "canonical_source_url",
+    "pitch_archive_calendar_day",
+    "title",
+    "category",
+    "rule",
+    "matched_offer_phrase",
+    "identity_archive",
+    "identity_record_1_based"
+  ],
+  "row_locator": "CSV records are one-based excluding the header, Web Robots references use one-based JSONL lines",
+  "scripts": [
+    "review_second.py",
+    "second_rules.py"
+  ],
+  "run_id": "2026-12-25-072721-crowdfunding-60",
+  "stage": "specific-later",
+  "recorded_at": "2026-12-25T07:34:15Z",
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/specific-early-manifest.json",
+  "project_throughput": {
+    "reviewed_unique": 428599,
+    "new_reviewed_unique": 428,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/specific-later-manifest.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-25T07:34:15Z",
+    "known_unique": 768527,
+    "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "known_coverage_percent": 55.76889296016926,
+    "target_percent": 60,
+    "target_remaining": 32518
+  },
+  "increment_by_platform": {
+    "Kickstarter": 265
+  },
+  "increment_by_platform_and_utc_launch_year": {
+    "Kickstarter": {
+      "2019": 35,
+      "2020": 32,
+      "2021": 33,
+      "2022": 42,
+      "2023": 34,
+      "2024": 31,
+      "2025": 44,
+      "2026": 14
+    }
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 289,
+    "Gamefound": 511,
+    "Crowdfundr": 7,
+    "Game On Tabletop": 40,
+    "CrowdRepublic": 513,
+    "Ulule": 18432,
+    "Planeta.ru": 2023,
+    "Boomstarter": 100,
+    "Kickstarter": 406684
+  },
+  "ledgers": [
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/specific-later-decisions-0000.ndjson",
+      "count": 160
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/specific-later-decisions-0160.ndjson",
+      "count": 105
+    }
+  ],
+  "full_population": null
+}
