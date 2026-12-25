@@ -238,7 +238,7 @@ try {
   for (const layer of ['regions', 'rivers', 'roads', 'crossings', 'terrainByHexKey', 'biomeOverrideByHexKey']) {
     assert.deepEqual(mixedStart.map[layer], mixed.map[layer], layer);
   }
-  const history = () => Promise.all(['Undo', 'Redo'].map(name=>page.getByRole('button',{name,exact:true}).isEnabled()));
+  const history = () => Promise.all(['Undo', 'Redo'].map(async name=>{const control=page.getByRole('button',{name,exact:true});return await control.count()>0&&await control.isEnabled();}));
   const originalHistory = await history();
   const svg = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const sourceLakeKeys = Object.entries(mixed.map.terrainByHexKey)
@@ -355,7 +355,7 @@ try {
   await importMap(shown);
   assert.deepEqual(JSON.parse(await download('JSON')).map, shown.map);
   const sharedOcean = adjacentSeaGrowthFixture();
-  await importMap(sharedOcean);
+  await importMap(sharedOcean);await openEditorTab(page,'generation');
   const tie = svg.locator('polygon[data-hex-key="-2,3"][data-growth-kind="marine"]');
   await tie.click();
   const acceptedWater = svg.locator('polygon[data-hex-key="-2,3"][data-sea-depth]');

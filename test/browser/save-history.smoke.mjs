@@ -58,9 +58,9 @@ try {
    await page.getByRole('combobox',{name:'Выберите точку интереса',exact:true}).selectOption(kind);
  }
  async function addRegion(){
-   const before=await snapshot();const candidates=page.locator('polygon.hex.candidate');const count=await candidates.count();
+   await openEditorTab(page,'generation');const before=await snapshot();const candidates=page.locator('polygon.hex.candidate');const count=await candidates.count();
    for(let i=0;i<count;i++){
-     await candidates.nth(i).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.controls--history button').disabled||!!document.querySelector('[role=alert]'));
+     await candidates.nth(i).dispatchEvent('click');await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
      const after=await snapshot();if(after.map.regions.length>before.map.regions.length)return after;
      assert.deepEqual(after,before,'failed generation is atomic');
    }
@@ -425,7 +425,7 @@ try {
    await biome('open_hills');const edited=await snapshot();await button('Отменить').click();
    const before=await snapshot();
    await page.evaluate(()=>{let seed=42;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
-   await (family==='roadCounter'?page.locator('polygon.hex.candidate[data-hex-key="2,0"]'):page.locator('polygon.hex.candidate').first()).dispatchEvent('click');
+   await openEditorTab(page,'generation');await (family==='roadCounter'?page.locator('polygon.hex.candidate[data-hex-key="2,0"]'):page.locator('polygon.hex.candidate').first()).dispatchEvent('click');
    await page.getByRole('alert').waitFor({state:'visible'});
    assert.deepEqual(await snapshot(),before,family+' rollback');
    assert.equal(await button('Повторить').isEnabled(),true,family+' preserves redo');

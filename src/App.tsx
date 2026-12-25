@@ -17560,38 +17560,7 @@ export function App() {
             {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
               ? 'Не удалось сохранить карту игры в браузере.' : 'Unable to save the game map in this browser.'}</p>}
   </>;
-  const workspaceGameEntry = ((!editorStartup && (vttAvailable || vttPreview && !vttPlay && editMode && !fineActive && !automaticFinePreparing)) && <div className="vtt-preview-entry">
-            <div className="vtt-preview-entry__actions">
-              {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
-                setVttRelocation(undefined);
-                clearVttPlayMarker();
-                setVttPlay(false);
-              }}>
-                {language === 'ru' ? 'Создание карты' : 'Map editor'}
-              </button> : <button type="button" data-vtt-enter-game className="osr-icon-button" data-command-label={language==='ru'?'В игру':'Play'} aria-label={language==='ru'?'В игру':'Play'} title={language === 'ru' ? 'Перейти из редактора карты в игру' : 'Switch from map editing to play'} disabled={!vttAvailable || !firstVttHex || resetMustBeUndone || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
-                <InkCommandIcon kind="play"/>
-              </button>}
-              {vttPlay&&(vttReady||vttAsPlayer)&&<button type="button" className="secondary vtt-map-eye" data-vtt-visibility-dock-toggle aria-label={language==='ru'?'Видимость карты':'Map visibility'} title={language==='ru'?'Видимость карты':'Map visibility'} aria-expanded={vttVisibilityDock} onClick={()=>{
-                if(vttVisibilityDock){setVttVisibilityDock(false);setVttSelectionMode(false);clearVttSelection();}
-                else {setVttVisibilityDock(true);setVttVisibilityLayer('objects');setVttRouteMode(false);setVttRelocation(undefined);setVttSelectionMode(!vttAsPlayer);clearVttSelection();}
-              }}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>}
-              {vttCachedRoom.current && <button type="button" className={vttPlay?'secondary':'secondary osr-icon-button'} data-command-label={language==='ru'?'Новая игра':'New game'} aria-label={language==='ru'?'Новая игра':'New game'} title={language==='ru'?'Новая игра':'New game'}
-                disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
-                onClick={() => void openVttPreview(true)}>{vttPlay?(language==='ru'?'Новая игра':'New game'):<InkCommandIcon kind="newgame"/>}</button>}
-            </div>
-            {vttPlay&&vttVisibilityDock&&(vttReady||vttAsPlayer)&&<section className="vtt-visibility-dock" data-vtt-visibility-dock data-workspace-controls aria-label={language==='ru'?'Видимость карты':'Map visibility'}>{renderVisibilityControls()}</section>}
-            {vttNeedsStart && <div data-vtt-start>
-              <span role="status" className={vttStartHex ? 'visually-hidden' : undefined}>{vttStartHex
-                ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
-                : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</span>
-              <button type="button" data-vtt-start-confirm disabled={!vttStartHex || vttCommandBusy || vttSelectionMode}
-                onClick={() => {if (vttStartHex && !vttSelectionMode) void sendVttAction('place-party', {position:vttStartHex});}}
-                >{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
-            </div>}
-            {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
-              {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
-            {workspaceRecoveryStatus}
+  const workspaceLaunchStatus = <>
             {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
               ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
@@ -17628,6 +17597,40 @@ export function App() {
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
             {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
+  </>;
+  const workspaceGameEntry = ((!editorStartup && (vttAvailable || vttPreview && !vttPlay && editMode && !fineActive && !automaticFinePreparing)) && <div className="vtt-preview-entry">
+            <div className="vtt-preview-entry__actions">
+              {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
+                setVttRelocation(undefined);
+                clearVttPlayMarker();
+                setVttPlay(false);
+              }}>
+                {language === 'ru' ? 'Создание карты' : 'Map editor'}
+              </button> : <button type="button" data-vtt-enter-game className="osr-icon-button" data-command-label={language==='ru'?'В игру':'Play'} aria-label={language==='ru'?'В игру':'Play'} title={language === 'ru' ? 'Перейти из редактора карты в игру' : 'Switch from map editing to play'} disabled={!vttAvailable || !firstVttHex || resetMustBeUndone || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
+                <InkCommandIcon kind="play"/>
+              </button>}
+              {vttPlay&&(vttReady||vttAsPlayer)&&<button type="button" className="secondary vtt-map-eye" data-vtt-visibility-dock-toggle aria-label={language==='ru'?'Видимость карты':'Map visibility'} title={language==='ru'?'Видимость карты':'Map visibility'} aria-expanded={vttVisibilityDock} onClick={()=>{
+                if(vttVisibilityDock){setVttVisibilityDock(false);setVttSelectionMode(false);clearVttSelection();}
+                else {setVttVisibilityDock(true);setVttVisibilityLayer('objects');setVttRouteMode(false);setVttRelocation(undefined);setVttSelectionMode(!vttAsPlayer);clearVttSelection();}
+              }}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>}
+              {vttCachedRoom.current && <button type="button" className={vttPlay?'secondary':'secondary osr-icon-button'} data-command-label={language==='ru'?'Новая игра':'New game'} aria-label={language==='ru'?'Новая игра':'New game'} title={language==='ru'?'Новая игра':'New game'}
+                disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                onClick={() => void openVttPreview(true)}>{vttPlay?(language==='ru'?'Новая игра':'New game'):<InkCommandIcon kind="newgame"/>}</button>}
+            </div>
+            {vttPlay&&vttVisibilityDock&&(vttReady||vttAsPlayer)&&<section className="vtt-visibility-dock" data-vtt-visibility-dock data-workspace-controls aria-label={language==='ru'?'Видимость карты':'Map visibility'}>{renderVisibilityControls()}</section>}
+            {vttNeedsStart && <div data-vtt-start>
+              <span role="status" className={vttStartHex ? 'visually-hidden' : undefined}>{vttStartHex
+                ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
+                : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</span>
+              <button type="button" data-vtt-start-confirm disabled={!vttStartHex || vttCommandBusy || vttSelectionMode}
+                onClick={() => {if (vttStartHex && !vttSelectionMode) void sendVttAction('place-party', {position:vttStartHex});}}
+                >{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
+            </div>}
+            {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
+              {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
+            {workspaceRecoveryStatus}
+            {workspaceLaunchStatus}
             {!vttPlay && vttReloadButton}
           </div>);
   const workspaceTransferControls = (<div className="control-block controls controls--transfer">
@@ -17773,7 +17776,7 @@ export function App() {
               </>}
           </div>}
           {vttPlay&&workspaceGameEntry}
-          {!vttPlay&&!editorMapOpen&&vttCacheStatus!=='idle'&&<div className="vtt-preview-entry workspace-recovery-notice">{workspaceRecoveryStatus}</div>}
+          {!vttPlay&&!editorMapOpen&&(vttCacheStatus!=='idle'||vttLaunchStatus!=='idle'||!!vttMapWarning)&&<div className="vtt-preview-entry workspace-recovery-notice">{workspaceRecoveryStatus}{workspaceLaunchStatus}</div>}
           </div>
           {vttPlay && <div className="vtt-map-widgets">
             {!vttAsPlayer && vttReady && vttView?.expedition && (vttParty || vttView.mapMode === 'crows') &&

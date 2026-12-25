@@ -163,11 +163,10 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
  await toggleWorkspaceLanguage(page);await collapsed(a);
  await openEditorTab(page,'generation');assert.equal(await page.locator('input[name=world-mode][value=mythic]').isDisabled(),true,'generated world locks its mode');
- const classicFixture=structuredClone(draftBefore);classicFixture.ui.generationMode='classic';await load(classicFixture);await select(a);
- await openEditorDetail(page,'poi');
+ const classicFixture=structuredClone(draftBefore);classicFixture.ui.generationMode='classic';await load(classicFixture);await page.locator(`[data-engraved-poi="${a.hexKey}"]`).dispatchEvent('click');await openEditorDetail(page,'poi');
  const group=page.locator('.info-block--hex details.tag-mode').filter({has:row(a)});await group.locator('summary').first().click();await collapsed(a);await ready(a);
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await load(draftBefore);await select(a);await openEditorDetail(page,'poi');await collapsed(a);
+ await load(draftBefore);await openEditorDetail(page,'poi');await select(a);await collapsed(a);
  await ready(a);const beforeReroll=await snapshot();await closeMenu();await row(a).locator('[data-tag-slot="0"]').click();await collapsed(a);
  const rerolled=await snapshot(),findTag=value=>value.map.tags.instances.find(t=>t.definitionId==='mb.myth'&&t.owner.kind==='poi'&&t.owner.regionId===a.regionId&&t.owner.hexKey===a.hexKey);
  assert.equal(findTag(rerolled).revision,findTag(beforeReroll).revision+1);assert.deepEqual(findTag(rerolled).values[1],findTag(beforeReroll).values[1]);await closeMenu();
