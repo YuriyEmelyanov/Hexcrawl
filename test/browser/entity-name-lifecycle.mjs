@@ -9,7 +9,7 @@ import {entityNameFixture} from '../helpers/entity-name-fixture.mjs';
 // existing POI workflow owns common form/IME/draft transition contracts.
 export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,button,select,root}){
  const dir=new URL('reports/HX-BL-023-E82/',root);await fs.mkdir(dir,{recursive:true});
- const closeMenu=async()=>{const m=page.locator('details.export-menu');if(await m.getAttribute('open')!==null)await m.locator('summary').click();};
+ const closeMenu=async()=>{const m=page.locator('details.export-menu');if(await m.count()&&await m.getAttribute('open')!==null)await m.locator('summary').click();};
  const capture=async(name,width)=>{await page.setViewportSize({width,height:1000});await page.locator('.info-block--hex').scrollIntoViewIfNeeded();await page.screenshot({path:new URL(`${name}-${width}.png`,dir).pathname});await page.locator('.info-block--hex').screenshot({path:new URL(`${name}-panel-${width}.png`,dir).pathname});assert.ok(await page.locator('.info-block--hex').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'entity names must not overflow the common panel');};
  for(const [i,type]of ['road','obstacle','crossing','rapid','waterfall','sea'].entries()){
   await page.setViewportSize({width:1500,height:1100});const {data,key}=entityNameFixture(type);await load(data);await select(type==='sea'?'1,2':'0,0');await closeMenu();await ensureEdit();
