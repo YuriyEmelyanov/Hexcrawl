@@ -417,7 +417,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       const creation = page.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST');
-      await gameEntry(page).click();
+      await openEditorTab(page,'hexcrawl');await gameEntry(page).click();
       const opened = await creation;
       const {masterPath} = await opened.json();
       const readMaster = async () => (await context.request.get(new URL('/state', opened.url()).href,
@@ -1672,10 +1672,10 @@ try {
       Number.isSafeInteger(request.postDataJSON()?.editRevision);
     const addMapAndPoi = async page => {
       await page.bringToFront();
-      await tools(page).click();
+      await tools(page).click();await openEditorTab(page,'generation');
       await page.locator(`polygon.hex.candidate[data-hex-key="${added}"]`).dispatchEvent('click');
       await mapCell(page).waitFor({state: 'attached', timeout: 35000});
-      await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
+      await openEditorTab(page,'hexcrawl');await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
       await page.locator('[data-poi-done]').click();
       await openEditorDetail(page,'poi');
       // A generated region can leave this hex empty or give it a point. Use
@@ -1774,7 +1774,7 @@ try {
             await route.abort();
           });
           const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
-          await gameEntry(second).click();
+          await openEditorTab(second,'hexcrawl');await gameEntry(second).click();
           await lost;
           assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
@@ -1848,7 +1848,7 @@ try {
         void editResult.catch(() => {});
         void submitted.catch(() => {});
         // The test releases the deliberately held edit after observing this request.
-        await gameEntry(roomEditor).click();
+        await openEditorTab(roomEditor,'hexcrawl');await gameEntry(roomEditor).click();
         const request = await submitted;
         assert.equal(request.postDataJSON().editRevision, revision);
         if (fault === 'stale-revision') {
@@ -1887,7 +1887,7 @@ try {
           await roomEditor.reload();
           await vttMapRestored(roomEditor).waitFor({state:'attached'});
           assert.equal(await tools(roomEditor).count(),0,'refresh keeps the unresolved edit in the editor');
-          await gameEntry(roomEditor).click();
+          await openEditorTab(roomEditor,'hexcrawl');await gameEntry(roomEditor).click();
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
           await waitPosition(roomEditor, start);
           assert.equal(await invite(roomEditor).count(), 0);

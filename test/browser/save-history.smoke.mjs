@@ -425,14 +425,14 @@ try {
    await biome('open_hills');const edited=await snapshot();await button('Отменить').click();
    const before=await snapshot();
    await page.evaluate(()=>{let seed=42;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
-   await openEditorTab(page,'generation');await (family==='roadCounter'?page.locator('polygon.hex.candidate[data-hex-key="2,0"]'):page.locator('polygon.hex.candidate').first()).dispatchEvent('click');
+   await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(1).selectOption('settled');await (family==='roadCounter'?page.locator('polygon.hex.candidate[data-hex-key="2,0"]'):page.locator('polygon.hex.candidate').first()).dispatchEvent('click');
    await page.getByRole('alert').waitFor({state:'visible'});
    assert.deepEqual(await snapshot(),before,family+' rollback');
    assert.equal(await button('Повторить').isEnabled(),true,family+' preserves redo');
    await button('Повторить').click();assert.deepEqual(await snapshot(),edited,family+' exact redo');
    await button('Отменить').click();assert.deepEqual(await snapshot(),before,family+' exact undo');
  }
- await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');
+ await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');await page.locator('.gen-params select').nth(1).selectOption('auto');
  await load(fixture);
  // Imported regions support the same last-region actions alongside ordinary history.
  assert.equal(await editorAction(page,()=>button('Удалить последний регион').isEnabled()),true);
@@ -755,7 +755,7 @@ try {
  await page.setViewportSize({width:1500,height:1100});
  // E4: direct map identity/keyboard targets, zoom sizing, focus and export cancellation.
  const barriers=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-mythic.json',import.meta.url)));
- await load(barriers);await ensureEdit();await select('2,6');
+ await load(barriers);await openEditorDetail(page,'hex');await ensureEdit();await select('2,6');
  let barrierBefore=await snapshot();
  await button('Добавить препятствие').click();
  const edgeTargets=page.locator('[data-obstacle-edge]');assert.ok(await edgeTargets.count()>=2);assert.match(await edgeTargets.first().getAttribute('aria-label'),/Добавить препятствие 2,6 →/);
