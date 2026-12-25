@@ -1,7 +1,7 @@
 import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
 import {build} from 'vite';
-import {publicVttAssets} from '../vtt-preview/public-assets.mjs';
+import {publicVttAssets,browserAssetSource} from '../vtt-preview/public-assets.mjs';
 import {verifyPublicVttAssets} from './verify-public-assets.mjs';
 
 const base = new URL('../../', import.meta.url);
@@ -23,7 +23,7 @@ await copyFile(new URL('index.html',previewSource),new URL('vtt-room.page',clien
 for (const [path, , file] of publicVttAssets) {
   const source = new URL(file,previewSource),target=new URL(path.slice(1),client);
   await mkdir(new URL('.',target),{recursive:true});
-  if(file.endsWith('.ts'))await writeFile(target,stripTypeScriptTypes(await readFile(source,'utf8')));
+  if(file.endsWith('.ts'))await writeFile(target,browserAssetSource(path,stripTypeScriptTypes(await readFile(source,'utf8'))));
   else await copyFile(source,target);
 }
 await copyFile(new URL('node_modules/pdfjs-dist/LICENSE',base),new URL('crow-pdf-license.txt',client));

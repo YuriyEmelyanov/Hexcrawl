@@ -73,7 +73,7 @@ try{
  const importOnStart=async(target,file)=>{
   await openEditorTab(target,'files');
   // The disabled import button covers the initial asynchronous room restore.
-  const [chooser]=await Promise.all([target.waitForEvent('filechooser'),target.locator('.controls--transfer > button').click()]);
+  const [chooser]=await Promise.all([target.waitForEvent('filechooser'),target.locator(':is(.startup-load-map,.controls--transfer > button)').click()]);
   await chooser.setFiles(file);
  };
  const snap=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await page.evaluate(()=>window.__oneExport=null);await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);const data=await page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;};
@@ -94,7 +94,7 @@ try{
  // HX-BL-059 AC05/07/08: replace the old classic42 manual-activation witness
  // with the owner's automatic path, on that same saved map and real renderer.
  await importOnStart(page,new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url).pathname);
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  const classicSource=await snap();assert.equal(classicSource.map.physicalGrid,undefined);await shot('classic42-6mi-before.jpg');
  const classicHistory=await Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled()));
  const lakeKey=Object.entries(classicSource.map.terrainByHexKey).find(([,terrain])=>terrain.terrainOverride==='lake')[0];
@@ -164,13 +164,13 @@ try{
  }
  await page.setViewportSize({width:390,height:1000});await shot('classic42-1mi-after-390.jpg');
  await page.locator('input[type=file]').setInputFiles({name:'classic42-source-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classicSource))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);assert.deepEqual(await classicSignature(),classicVisible);assert.deepEqual((await snap()).map,classicSource.map);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');assert.deepEqual(await classicSignature(),classicVisible);assert.deepEqual((await snap()).map,classicSource.map);
  assert.equal((await snap()).ui.mapScale,classicSource.ui.mapScale,'source JSON reload restores the same normalized camera');
  // Extend this same real-map witness with a fresh page: retained component
  // state must not be responsible for stable JSON routes or camera scale.
  const cold=await browser.newPage({viewport:{width:390,height:1000}});await cold.route(/mc\.yandex/,r=>r.abort());await cold.goto('http://127.0.0.1:4195/');
  await importOnStart(cold,{name:'cold-classic42.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classicSource))});
- await cold.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await cold.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  const zoom=target=>target.locator('svg[data-render-phase]').evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
  assert.equal(await zoom(cold),classicSource.ui.mapScale,'cold source view uses source camera scale');
  await selectStep('1',cold);await cold.locator('[data-fine-world]').waitFor();
@@ -183,7 +183,7 @@ try{
  // requirement. Exercise this legal declared variant through public JSON,
  // actual pick/renderer and PNG rather than accepting the pure planner alone.
  await selectStep('6');await page.locator('input[type=file]').setInputFiles({name:'declared-riverside-mill.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(requiredFixture))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const requiredSource=await snap();await shot('required-bank-6mi-before.jpg');
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');const requiredSource=await snap();await shot('required-bank-6mi-before.jpg');
  await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
  assert.equal(await page.locator('[data-fine-scene-error]').count(),0);
  const requiredCell=requiredMove.footprint.cells[0],requiredKey=`${requiredCell.q},${requiredCell.r}`,requiredMarker=page.locator(`[data-fine-pois] [data-poi-id="${requiredMove.poiId}"] image`);
@@ -207,7 +207,7 @@ try{
  await page.setViewportSize({width:390,height:1000});await centerRequired();await shot('required-bank-390.jpg');await page.setViewportSize({width:1500,height:1000});
  manifest.cases.push({id:'HX059-required-POI-pick-PNG',status:'pass',source:'declared legal Knave structures96 variant of road-entry-zigzags',poiId:requiredMove.poiId,owner:requiredRiverOwner,riverId:requiredMove.contact.riverId,anchor:requiredMove.newAnchor,pickCell:requiredKey,viewports:[1500,390],attachedRoads:requiredMove.routeEntries.length,sourceWrites:false});
  await page.locator('input[type=file]').setInputFiles({name:'classic42-mixed-growth.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixedFixture))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  await selectStep('6');const mixedSource=await snap();await shot('mixed42-6mi-before.jpg');
  await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();assert.equal(await page.locator('[data-fine-scene-error]').count(),0);
  for(const edge of mixedNewEdges)assert.equal(await page.locator(`[data-refined-river="${edge.id}"][data-source-edge=${JSON.stringify(edge.edge)}]`).count(),1,'every new ordinary source edge is in the complete scene');
@@ -216,11 +216,11 @@ try{
  const mixedExport=await page.evaluate(()=>{const el=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml').querySelector('[data-fine-world]');return {rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])};});
  assert.deepEqual(mixedExport,mixedVisible,'mixed rivers and roads in PNG match the displayed scene');
  await page.setViewportSize({width:390,height:1000});await shot('mixed42-1mi-after-390.jpg');
- await page.locator('input[type=file]').setInputFiles({name:'mixed-source-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixedSource))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.locator('input[type=file]').setInputFiles({name:'mixed-source-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixedSource))});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.deepEqual(await classicSignature(),mixedVisible);assert.deepEqual((await snap()).map,mixedSource.map);
  manifest.cases.push({id:'HX059-mixed-growth-retained-paths-PNG',status:'pass',retainedPaths:34,newPaths:12,viewports:[1500,390],sourceWrites:false});
  await selectStep('6');await page.setViewportSize({width:1500,height:1000});
- await page.locator('input[type=file]').setInputFiles({name:'one-mile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await openEditorSetting(page,'[data-fine-step]',control=>control.waitFor());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.locator('input[type=file]').setInputFiles({name:'one-mile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await openEditorSetting(page,'[data-fine-step]',control=>control.waitFor());await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.match(await page.locator('details.export-menu small').textContent(),/JSON v15/);await shot('desktop-6.jpg');
  const riverPaint=nodes=>nodes.map(n=>['x1','y1','x2','y2','stroke-width'].map(k=>n.getAttribute(k)));
  const sourceRiverPaint=await page.locator('.rivers-layer .river-polyline').evaluateAll(riverPaint);
@@ -240,7 +240,7 @@ try{
    await target.route(/mc\.yandex/,route=>route.abort());
    await target.goto(`http://127.0.0.1:${port}/`);
    await target.locator('input[type=file]').setInputFiles({name:'same-fine.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-   await target.waitForFunction(()=>document.querySelector('svg[data-render-phase]')?.getAttribute('data-render-phase')==='ready'&&!document.querySelector('.controls--transfer > button').disabled);
+   await target.waitForFunction(()=>document.querySelector('svg[data-render-phase]')?.getAttribute('data-render-phase')==='ready'&&document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
    return target;
  };
  const baselinePage=await openComparisonPage(4196);
@@ -333,7 +333,7 @@ try{
  // snapshot. Restore the fixture's original F3 before exercising generation;
  // otherwise that deliberately stale variant is not a valid lifecycle input.
  const lifecycleFixture=await snap(),restoredSector=lifecycleFixture.map.rivers.flatMap(r=>r.sectors).find(s=>s.id===f5Sector.id);assert.equal(restoredSector?.fullness,5);restoredSector.fullness=3;
- await page.locator('input[type=file]').setInputFiles({name:'one-mile-lifecycle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(lifecycleFixture))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();manifest.width_projection.lifecycleSourceRestored=true;
+ await page.locator('input[type=file]').setInputFiles({name:'one-mile-lifecycle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(lifecycleFixture))});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();manifest.width_projection.lifecycleSourceRestored=true;
  const beforeGen=await snap(),candidate=page.locator('[data-fine-candidate]').first(),target=await candidate.getAttribute('data-fine-candidate');await candidate.dblclick();await page.waitForFunction(()=>document.querySelector('svg[data-render-phase]')?.getAttribute('data-render-phase')==='ready');const afterGen=await snap();
  if(afterGen.map.regions.length>beforeGen.map.regions.length){assert.equal(afterGen.map.regions.length,beforeGen.map.regions.length+1,'double click gives one ordinary Classic unit');assert.equal(`${afterGen.map.physicalGrid.selectedCell.q},${afterGen.map.physicalGrid.selectedCell.r}`,target);await button('Отменить').click();assert.deepEqual(await snap(),beforeGen,'one Undo restores the whole ordinary unit');manifest.cases.push({id:'UI-ordinary-candidate-unit',status:'pass',outcome:'accepted_and_undo_exact'});}
  else {assert.deepEqual(afterGen,beforeGen,'failed ordinary generation is atomic');manifest.cases.push({id:'UI-ordinary-candidate-unit',status:'pass',outcome:'bounded_refusal_no_success_claim'});}
@@ -346,7 +346,7 @@ try{
  await page.reload();
  const loadWorld=async(buffer)=>{
    await page.locator('input[type=file]').setInputFiles({name:'small-lakes.json',mimeType:'application/json',buffer});
-   await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+   await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  };
  const showOneMile=async()=>{
    await selectStep('1');
@@ -683,7 +683,7 @@ try{
  const [lostLake,retainedLake]=manualLakes;
  await openEditorTab(page,'files');if(await pngMenu.getAttribute('open')!==null)await pngMenu.locator('summary').click();
  await editorAction(page,()=>button('Regenerate region').click());
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  const afterRegeneration=await snap();
  assert.notDeepEqual(afterRegeneration.map.regions,beforeRegeneration.map.regions);
  const afterLakes=afterRegeneration.map.physicalGrid.smallLakes.lakes;

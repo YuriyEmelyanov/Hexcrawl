@@ -61,7 +61,7 @@ function mapAnchor(root: HTMLElement) {
   };
 }
 
-export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string, onDock: (side: Side) => void) {
+export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string, onDock: (side: Side) => void, onCompact?:()=>void) {
   let scope = initialScope;
   let preferences = readWorkspacePanel(scope);
   let visualCollapse: boolean | undefined;
@@ -75,6 +75,9 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     try { localStorage.setItem(storageKey(scope), JSON.stringify(preferences)); }
     catch { /* The current session can still use the controls. */ }
   };
+  const editorLayout=()=>root.hasAttribute('data-editor-mode');
+  const compactAllowed=()=>Boolean(onCompact&&editorLayout()&&mobile.matches&&!root.style.getPropertyValue('--editor-visual-height')
+    &&parseFloat(getComputedStyle(root).getPropertyValue('--workspace-panel-min'))<=12);
   const measure = () => {
     const vertical = mobile.matches;
     const space = vertical ? root.clientHeight : root.clientWidth;
@@ -89,7 +92,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       return {vertical, defaultSize:pixels('--workspace-panel-default') || space / 3, min:Math.min(min,max), max};
     }
     return {
-      vertical, defaultSize:300,min:248,max:space * .52
+      vertical, defaultSize:editorLayout()?330:300,min:editorLayout()?320:248,max:space * .52
     };
   };
   const sizeIn = (bounds: ReturnType<typeof measure>, requested: number | undefined) =>
@@ -104,7 +107,9 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     root.querySelector('.vtt-tab-bar')?.setAttribute('aria-orientation',bounds.vertical ? 'horizontal' : 'vertical');
     handle.setAttribute('aria-valuemin',String(Math.round(bounds.min)));
     handle.setAttribute('aria-valuemax',String(Math.round(bounds.max)));
-    handle.setAttribute('aria-valuenow',String(sizeIn(bounds,bounds.vertical ? preferences.height : preferences.width)));
+    const currentSize=sizeIn(bounds,bounds.vertical ? preferences.height : preferences.width);
+    handle.setAttribute('aria-valuenow',String(currentSize));
+    if(compactAllowed()&&currentSize<=bounds.min+1)root.dataset.panelCompact='';else delete root.dataset.panelCompact;
   };
   const change = (patch: Partial<Preferences>) => {
     const restore = mapAnchor(root);
@@ -236,7 +241,13 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   const done = (event: PointerEvent) => {
     if (resizing?.id !== event.pointerId) return;
     commitPending();
+    const startingSize=resizing.size;
     resizing = undefined;
+    const bounds=measure();
+    if(compactAllowed()&&sizeIn(bounds,bounds.vertical?preferences.height:preferences.width)<=bounds.min+1){
+      change(bounds.vertical?{height:Math.max(startingSize, bounds.defaultSize)}:{width:Math.max(startingSize,bounds.defaultSize)});
+      onCompact?.();save();return;
+    }
     const tap = touchStart && event.type === 'pointerup' && event.timeStamp - touchStart.time < 300
       ? touchStart : undefined;
     touchStart = undefined;
@@ -260,7 +271,9 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     if (![grow,shrink,'Home','End'].includes(event.key)) return;
     event.preventDefault();
     const current = sizeIn(bounds,bounds.vertical ? preferences.height : preferences.width);
-    resize(event.key === 'Home' ? bounds.min : event.key === 'End' ? bounds.max : current + (event.key === grow ? 16 : -16));
+    const requested=event.key === 'Home' ? bounds.min : event.key === 'End' ? bounds.max : current + (event.key === grow ? 16 : -16);
+    if(compactAllowed()&&requested<=bounds.min){onCompact?.();return;}
+    resize(requested);
     save();
   },{signal});
   window.addEventListener('resize',() => {

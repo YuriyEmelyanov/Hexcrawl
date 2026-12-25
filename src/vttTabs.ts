@@ -1,14 +1,13 @@
 export const VTT_TABS = ['world', 'hexcrawl', 'battle', 'chat', 'characters', 'reference', 'settings'] as const;
 export type VttTab = typeof VTT_TABS[number];
 export const VTT_PLAYER_TABS = VTT_TABS;
-export const EDITOR_WORKSPACE_TABS = ['generation', 'hexcrawl', 'files', 'settings'] as const;
+export const EDITOR_WORKSPACE_TABS = ['generation', 'hexcrawl', 'settings'] as const;
 export type WorkspaceLanguage = 'ru' | 'en';
-export const WORKSPACE_LANGUAGES = [['ru','Русский'], ['en','English']] as const;
+export const WORKSPACE_LANGUAGES = [['en','English'], ['ru','Русский']] as const;
 export const workspaceLanguageLabel = (language: WorkspaceLanguage) => language === 'ru' ? 'Язык интерфейса' : 'Interface language';
 export type EditorWorkspaceTab = typeof EDITOR_WORKSPACE_TABS[number];
 export const workspaceTabLabel = (tab: VttTab | EditorWorkspaceTab, language: WorkspaceLanguage, editor = false) =>
   tab === 'generation' ? (language === 'ru' ? 'Генерация' : 'Generation') :
-  tab === 'files' ? (language === 'ru' ? 'Файлы' : 'Files') :
   editor && tab === 'hexcrawl' ? (language === 'ru' ? 'Карта' : 'Map') : VTT_TAB_LABELS[language][tab];
 export function readWorkspaceLanguage(fallback: WorkspaceLanguage): WorkspaceLanguage {
   try {
@@ -34,7 +33,6 @@ export const VTT_TOOLBAR_LABELS = {
 
 export const VTT_TAB_ICON_PATHS: Record<VttTab | EditorWorkspaceTab, string> = {
   generation: 'M12 3 21 8v8l-9 5-9-5V8l9-5ZM12 8v8m-4-4h8',
-  files: 'M3 19V6h7l2 3h9v10H3Z',
   world: 'M12 2.5 20.25 7.25v9.5L12 21.5l-8.25-4.75v-9.5L12 2.5ZM8.5 10 12 8l3.5 2v4L12 16l-3.5-2Z',
   hexcrawl: 'M5.2 4.1C3.9 5.2 3.8 7.3 4.2 9l1.3 3.2 4.8-1.6-.4-3.4C9.7 5.3 8.5 3.5 6.8 3.5ZM6.1 14.3l4.7-1.6.9 2.8-4.7 1.6ZM14 8.3c-1.1 1-1.2 3-.8 4.5l1.4 3.1 4.8-1.6-.4-3.1c-.2-2-1.5-3.7-3.2-3.7ZM15.2 18l4.7-1.6.9 2.9-4.7 1.6Z',
   battle: 'M3.5 3.5 8 4.5l12 12-3.5 3.5-12-12-1-4.5ZM20.5 3.5 16 4.5l-5.5 5.5M9 15l-5 5m13-5 4 4M3 16l5 5M16 21l5-5',

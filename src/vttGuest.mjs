@@ -1,3 +1,4 @@
+import {bindMapCloudCamera} from './rendering/mapCloudCamera.ts';
 import {battleTokenUrl,mountBattleScene} from './battleSceneUi.mjs';
 import {battleHeroQuick} from './battleHeroActions.mjs';
 import './battle-scene.css';
@@ -158,7 +159,11 @@ function createPlayerTabs(roomScope, navigationChanged) {
     tab.dataset.vttTab = key;
     tab.setAttribute('aria-label', workspaceTabLabel(key,language));
     tab.title = workspaceTabLabel(key,language);
-    tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
+    if(key==='world'||key==='settings'){
+      const image=document.createElement('img');image.src='/workspace/'+key+'.webp';image.alt='';image.className='workspace-generation-icon';
+      image.style.cssText='width:34px;height:34px;object-fit:contain;pointer-events:none';
+      tab.append(image);
+    }else tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
     panel.className = 'vtt-tab-panel';
@@ -405,6 +410,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     }
   });
 
+  const mapCloudSvg=document.getElementById('map');if(mapCloudSvg?.parentElement)bindMapCloudCamera(mapCloudSvg.parentElement,mapCloudSvg);
   setupRoomView({
     poiTypeLabel: label => localPoiType(label, language),
     setupHeroAccess, bindVttEffectResize,

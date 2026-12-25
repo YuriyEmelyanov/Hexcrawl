@@ -17,10 +17,10 @@ try{
  const page=await browser.newPage({viewport:{width:1500,height:1100}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route(/mc\.yandex/,r=>r.abort());
  await page.addInitScript(()=>{const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click,blobs=new Map();URL.createObjectURL=function(blob){const url=create.call(this,blob);if(blob.type.startsWith('application/json'))blobs.set(url,blob.text());return url;};HTMLAnchorElement.prototype.click=function(){if(blobs.has(this.href)){blobs.get(this.href).then(text=>window.__exported=JSON.parse(text));return;}return click.call(this);};});
- await page.goto('http://127.0.0.1:4188/');
+ await page.goto('http://127.0.0.1:4188/?generationDebug=1');
  assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');
  await setWorkspaceLanguage(page,'ru');assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');
- const data=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-mythic.json',import.meta.url)));
+ const data=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-mythic.json',import.meta.url)));data.ui.generationMode='mythic';
  async function snapshot(){
   const previous=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
   await page.evaluate(()=>window.__exported=null);
@@ -34,9 +34,9 @@ try{
   return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});
  }
  await page.locator('input[type=file]').setInputFiles({name:'tags-legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
  assert.equal((await snapshot()).map.tags.instances.length,0,'legacy open must not roll');
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await openEditorTab(page,'generation');assert.equal(await page.locator('input[name=world-mode][value=mythic]').isChecked(),true);assert.equal(await page.locator('input[name=world-mode][value=mythic]').isDisabled(),true);
  const region=data.map.regions.find(r=>r.centralPoiKind==='monument'||Object.values(r.pointOfInterestKinds??{}).includes('monument'));
  const hex=region.centralPoiKind==='monument'?region.centerHex:region.pointsOfInterest.find(h=>region.pointOfInterestKinds[`${h.q},${h.r}`]==='monument');
  await page.locator(`polygon.hex[data-hex-key="${hex.q},${hex.r}"]`).dispatchEvent('click');
@@ -65,7 +65,7 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'});await die.focus();await page.keyboard.press('Space');await page.waitForTimeout(30);
  assert.equal(await die.locator('svg').evaluate(el=>getComputedStyle(el).animationName),'none');
  const saved=await snapshot();await page.locator('input[type=file]').setInputFiles({name:'tags-v6.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);assert.deepEqual(await snapshot(),saved);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');assert.deepEqual(await snapshot(),saved);
  await runMythMaterialLifecycle({page,snapshot,saved,root});
  await runKnavePropertiesLifecycle({page,snapshot,root});
  assert.deepEqual(errors,[]);await fs.writeFile(new URL('metrics.json',out),JSON.stringify(metrics,null,2));

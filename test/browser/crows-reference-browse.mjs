@@ -23,7 +23,7 @@ async function openReference(crows) {
   const map = structuredClone(fixture);
   map.ui.crowsEnabled = crows;
   await page.goto(new URL('?lang=ru',origin).href);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await page.locator('input[type=file]').first().setInputFiles({name:'map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(map))});
   await page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();

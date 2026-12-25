@@ -4,7 +4,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {chooseVttStart, vttMapRestored} from './vtt-start.mjs';
-import {uploadEditorMap} from './editor-tabs.mjs';
+import {uploadEditorMap,openEditorTab} from './editor-tabs.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -77,7 +77,7 @@ const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Г
 async function waitForRecoveredEditor(page) {
   // A fresh editor CTA can be present before the IndexedDB restore and room
   // check finish. Do not race recovery using the file input.
-  await vttMapRestored(page).waitFor({state:'attached'});
+  await page.locator('[data-vtt-tab=hexcrawl]').waitFor({state:'attached'});await openEditorTab(page,'hexcrawl');await vttMapRestored(page).waitFor({state:'attached'});
   await entryButton(page).and(page.locator('button:enabled')).waitFor();
   assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
 }
@@ -113,7 +113,7 @@ async function restoreLive(context, oldPage, bytes, abortCacheWrite) {
     });
   }
   await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await importFile(page,'rollback.json',bytes);
   const choice = page.locator('[data-vtt-backup-choice]');
   await choice.getByRole('radio',{name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
@@ -145,7 +145,7 @@ try {
         });
       }
       await page.goto(server.resolvedUrls.local[0]);
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
       await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
       await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       await entryButton(page).click();
@@ -203,7 +203,7 @@ try {
     const entry = entryButton(page);
     const journal = page.locator('[data-vtt-route-journal]');
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entry.click();
@@ -249,7 +249,7 @@ try {
     await loopback.attach(context);
     let page = await context.newPage();
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entryButton(page).click();

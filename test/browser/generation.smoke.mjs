@@ -71,13 +71,14 @@ try {
     Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   });
   await page.goto('http://127.0.0.1:4173/');
-  assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 1, 'A fresh page starts in English');
+  assert.equal(await page.locator('html').getAttribute('lang'),'en','A fresh page starts in English');
+  assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 0, 'Unused startup commands are hidden');
   await setWorkspaceLanguage(page,'ru');
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   assert.equal(await page.getByRole('region', { name: 'Генератор названий' }).count(), 0);
   assert.equal(await page.locator('.info-block--debug').count(), 0, 'Ordinary import/generation must not depend on service diagnostics');
   const selectSize = async () => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(0).selectOption('locality');};
-  const selectCoast = async mode => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(3).selectOption(mode);};
+  const selectCoast = async mode => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(2).selectOption(mode);};
   // Chromium throttles rapid download bursts. Keep real exports below that
   // limit; each click must still produce a download and valid saved map.
   let lastDownloadAt = 0;
@@ -104,6 +105,7 @@ try {
   }
   const stable = data => { const {savedAt,...document}=data; return document; };
   async function addRegion() {
+    await openEditorTab(page,'generation');
     const before = await page.locator('details.export-menu').count() ? await snapshot() : null;
     const candidates = page.locator('polygon.hex.candidate');
     const attempts = await candidates.count();
@@ -183,7 +185,7 @@ try {
   // FileReader and React commit asynchronously after setInputFiles returns.
   // Wait for the imported map before clicking Export on a changing layout.
   await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
-    && !document.querySelector('.controls--transfer > button').disabled);
+    && document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   assert.equal((await snapshot()).map.regions.length, count);
   assert.equal((await snapshot()).map.toponyms.names['region:1'].ru, regionName.ru);
   assert.equal((await addRegion()).map.regions.length, count + 1);
@@ -253,7 +255,7 @@ try {
   ]);
   await pocketChooser.setFiles({ name: 'sea-pocket.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pocket)) });
   await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
-    && !document.querySelector('.controls--transfer > button').disabled);
+    && document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');
   await selectCoast('mainland');
   const pocketBefore = await snapshot();
@@ -273,7 +275,8 @@ try {
       name: 'island.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
     });
     await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
-      && !document.querySelector('.controls--transfer > button').disabled);
+      && document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
+    await openEditorTab(page,'generation');
   };
   const onCoast = key => page.locator(`polygon.hex[data-hex-key="${key}"]`);
   await importCoast(coastalFixture);
@@ -494,12 +497,13 @@ try {
   const limitBefore = await snapshot();
   const undo = page.getByRole('button', { name: 'Отменить', exact: true });
   const redo = page.getByRole('button', { name: 'Повторить', exact: true });
-  const historyBefore = [await undo.isDisabled(), await redo.isDisabled()];
+  const inactive=async control=>await control.count()===0||await control.isDisabled();
+  const historyBefore = [await inactive(undo), await inactive(redo)];
   await onCoast('2,3').click();
   assert.match(await page.getByRole('alert').innerText(), /Не удалось достроить море/);
   const limitAfter = await snapshot();
   assert.deepEqual(stable(limitAfter), stable(limitBefore));
-  assert.deepEqual([await undo.isDisabled(), await redo.isDisabled()], historyBefore);
+  assert.deepEqual([await inactive(undo), await inactive(redo)], historyBefore);
   await importCoast(limitAfter);
   assert.deepEqual(stable(await snapshot()), stable(limitBefore));
   // Detailed logs and the existing profiler can be enabled independently.
@@ -510,7 +514,7 @@ try {
     probe.on('console', msg => logs.push({ type: msg.type(), text: msg.text() }));
     await probe.goto(`http://127.0.0.1:4173/${query}`);
     await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(0).selectOption('locality');
-    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(3).selectOption('mainland');
+    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(2).selectOption('mainland');
     const profileOutput = query.includes('profile') ? Promise.all([
       probe.waitForEvent('console', { predicate: msg => msg.text().includes('[PROFILE]') }),
       probe.waitForEvent('console', { predicate: msg => msg.type() === 'table' })
@@ -525,10 +529,10 @@ try {
     }
     await probe.close();
   }
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto('http://127.0.0.1:4173/?generationDebug=1');
   await setWorkspaceLanguage(page,'ru');
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
-  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+  await openEditorTab(page,'generation');await page.locator('input[name=world-mode][value='+JSON.stringify('mythic')+']').check();
   assert.equal(await page.locator('.gen-params').count(),0);
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
   await page.waitForFunction(()=>document.querySelectorAll('.obstacles-layer line').length===24,{},{timeout:120000});
@@ -546,7 +550,8 @@ try {
   assert.ok((await page.locator('#side-panel-info').innerText()).includes('Королевство'));
   await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.equal(await page.locator('.obstacles-layer').getAttribute('transform'),await page.locator('.map-rotation-layer').getAttribute('transform'));
-  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
+  await openEditorTab(page,'generation');assert.equal(await page.locator('input[name=world-mode][value=mythic]').isDisabled(),true);
+  assert.equal(await page.locator('input[name=world-mode][value=classic]').count(),0);
   assert.deepEqual((await snapshot()).map,kingdomSave.map);
   await openEditorTab(page,'generation');await page.getByRole('button',{name:'Удалить последний регион',exact:true}).click();
   assert.equal(await page.locator('.obstacles-layer line').count(),0);
@@ -558,26 +563,27 @@ try {
   await lakePage.route(/mc\.yandex/, route => route.abort());
   try {
     await lakePage.goto('http://127.0.0.1:4173/');
-    const biome = lakePage.locator('.gen-biome-field select');
+    const biome = lakePage.locator('.gen-biome-picker');
+    const pickBiome=async id=>{if(await biome.getAttribute('open')===null)await biome.locator('summary').click();await biome.locator('[data-biome-option='+JSON.stringify(id)+']').click();};
     const coast = lakePage.locator('.gen-coast-field select');
     assert.equal(await coast.locator('option[value="great_lake"]').count(), 0);
-    assert.equal(await biome.locator('option[value="great_lake"]').textContent(), 'Great Lake');
+    assert.equal(await biome.locator('[data-biome-option=great_lake] span').textContent(), 'Great Lake');
     await coast.selectOption('coast');
-    await biome.selectOption('great_lake');
+    await pickBiome('great_lake');
     assert.match(await lakePage.locator('.gen-params label').first().textContent(), /^Lake size/);
     await openEditorSetting(lakePage,'.world-seed-control input',async field=>{await field.fill('8');await field.press('Tab');});
     await openEditorTab(lakePage,'generation');await lakePage.locator('.gen-params select').first().selectOption('locality');
-    const clickHint = lakePage.getByText('Click Me!', { exact: true });
+    const clickHint = lakePage.locator('.click-prompt-label[aria-label="Click Me!"]');
     assert.equal(await clickHint.getAttribute('data-hex-key'), '0,0');
     await lakePage.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
     await lakePage.waitForFunction(() => document.querySelectorAll('polygon.hex.region[data-hex-key], polygon.hex.center[data-hex-key]').length === 6);
     assert.match(await lakePage.locator('#side-panel-info').textContent(), /Great Lake/);
     assert.doesNotMatch(await lakePage.locator('#side-panel-info').textContent(), /Lowland mixed forest/);
     await lakePage.setViewportSize({ width:390, height:844 });
-    assert.equal(await biome.inputValue(), 'great_lake');
-    assert.notEqual(await clickHint.getAttribute('data-hex-key'), '0,0');
+    assert.equal(await biome.locator('[aria-pressed=true]').getAttribute('data-biome-option'), 'great_lake');
+    assert.equal(await clickHint.count(),0);
     const originalLake = await snapshot(lakePage);
-    await biome.selectOption('auto');
+    await pickBiome('auto');
     await openEditorTab(lakePage,'generation');await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
     const regeneratedLake = await snapshot(lakePage);
     const assertLakeAtAnchor = ({ map }) => {

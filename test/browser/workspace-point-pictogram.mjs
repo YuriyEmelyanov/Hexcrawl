@@ -65,8 +65,8 @@ try {
       const url = new URL(server.resolvedUrls.local[0]);
       url.searchParams.set('lang',locale);
       await gm.goto(url.href);
-      const files = gm.locator('[role=tab][data-vtt-tab="files"]');
-      const transfer = gm.locator('.controls--transfer > button:not([disabled])').first();
+      const files = gm.locator('[role=tab][data-vtt-tab="generation"]');
+      const transfer = gm.locator(':is(.startup-load-map,.controls--transfer > button):not([disabled])').first();
       await files.or(transfer).filter({visible:true}).first().waitFor();
       if (await files.isVisible()) await files.click();
       const [chooser] = await Promise.all([gm.waitForEvent('filechooser'), transfer.click()]);

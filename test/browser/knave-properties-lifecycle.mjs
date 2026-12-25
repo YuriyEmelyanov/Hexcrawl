@@ -13,25 +13,30 @@ import {knaveContentFixture} from '../helpers/knave-fixture.mjs';
 export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  const out=new URL('reports/HX-BL-041/KNAVE2-CLASSIC1/',root);await fs.mkdir(out,{recursive:true});
  await page.reload();await setWorkspaceLanguage(page,'ru');
- const checkbox=page.getByRole('checkbox',{name:'Knave 2e',exact:true});
- const empty=await snapshot();await checkbox.check();const chosen=await snapshot();
+ const mode=value=>page.locator('input[name=world-mode][value='+JSON.stringify(value)+']');
+ await openEditorTab(page,'generation');
+ const empty=await snapshot();await mode('knave').check();const chosen=await snapshot();
  assert.deepEqual(chosen.generation,empty.generation);assert.ok(chosen.map.knave);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
- assert.deepEqual((await snapshot()).map.knave,chosen.map.knave);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
+ assert.equal(await mode('knave').isChecked(),true);
+ await mode('mythic').check();assert.equal(await mode('mythic').isChecked(),true);assert.deepEqual((await snapshot()).generation,chosen.generation);
+ await mode('knave').check();assert.equal(await mode('knave').isChecked(),true);
  // The shared fixture is v7. Upgrade its complete required v9/v10 envelope,
  // including empty sea identities, before asking the real importer to load it.
  const data=regionFixture();data.version=10;data.generation=createGenerationState(42);data.map.seas=[];data.map.nextSeaId=1;data.map.editorNames={};data.map.knave=newKnaveLayer();
- data.map.regions[0].pointOfInterestKinds['2,0']='ruins';data.map.knave.content=knaveContentFixture('poi:1:2,0');
+ data.ui.knaveEnabled=true;data.map.regions[0].pointOfInterestKinds['2,0']='ruins';data.map.knave.content=knaveContentFixture('poi:1:2,0');
  await page.locator('input[type=file]').setInputFiles({name:'knave-v10.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
- await page.waitForFunction(()=>document.querySelector('input[aria-label="Knave 2e"]')?.checked&&!document.querySelector('input[aria-label="Knave 2e"]')?.disabled);
+ await page.locator('[data-author-workspace][aria-busy=false]').waitFor();
  await openEditorTab(page,'generation');
- assert.equal(await checkbox.isChecked(),true);assert.equal(await checkbox.isDisabled(),false);
+ assert.equal(await mode('knave').isChecked(),true);assert.equal(await mode('knave').isDisabled(),true);
  assert.equal(await page.locator('.knave-profile-help').count(),0);
- const beforeProfile=await snapshot();await checkbox.uncheck();const plainProfile=await snapshot();assert.deepEqual(plainProfile.map,beforeProfile.map,'profile choice retains saved point content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);await checkbox.check();
- const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
- const afterMode=await snapshot();assert.deepEqual(afterMode.map,beforeMode.map,'mode switch preserves accepted content and map');assert.deepEqual(afterMode.generation,beforeMode.generation);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ const beforeProfile=await snapshot();
+ const loadVariant=async value=>{await page.locator('input[type=file]').setInputFiles({name:'variant.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});await page.locator('[data-author-workspace][aria-busy=false]').waitFor();return snapshot();};
+ const plain=structuredClone(beforeProfile);plain.ui.knaveEnabled=false;
+ const plainProfile=await loadVariant(plain);
+ assert.deepEqual(plainProfile.map,beforeProfile.map,'legacy plain profile retains authored Knave content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);
+ const mixed=structuredClone(beforeProfile);mixed.ui.generationMode='mythic';
+ const afterMode=await loadVariant(mixed);assert.deepEqual(afterMode.map,beforeProfile.map,'mixed save keeps accepted content and map');assert.deepEqual(afterMode.generation,beforeProfile.generation);
+ assert.deepEqual(await loadVariant(beforeProfile),beforeProfile);
  await openEditorDetail(page,'poi');
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
  const difficulty=info.locator('[data-knave-hex]').getByRole('combobox',{name:'Проходимость',exact:true});
@@ -107,7 +112,7 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await dialog.getByRole('button',{name:'Отбросить',exact:true}).click();await page.waitForTimeout(30);
  assert.deepEqual((await snapshot()).map,accepted.map);assert.equal(await panel.getByRole('combobox',{name:'Обнаружение',exact:true}).count(),0);
  await page.locator('input[type=file]').setInputFiles({name:'knave-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(accepted))});
- await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);assert.deepEqual(await snapshot(),accepted);
+ await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');assert.deepEqual(await snapshot(),accepted);
  await fs.writeFile(new URL('metrics.json',out),JSON.stringify(metrics,null,2));
  console.log('KNAVE2-CLASSIC1 + ROLLUI2 browser properties: profile choice/lock, secret without clue, accepted-only export, save/discard/Escape, UndoRedo, shared discovery, 1500/390/320, roundtrip passed');
 }

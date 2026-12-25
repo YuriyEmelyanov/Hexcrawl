@@ -43,7 +43,7 @@ async function run(english) {
   const fixture=regionFixture();
   fixture.ui.crowsEnabled=true;
   await gm.goto(origin);
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'folio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
   await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();

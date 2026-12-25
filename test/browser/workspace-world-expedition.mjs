@@ -12,12 +12,13 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTA
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`);
 const panel=(page,key)=>page.locator(`#vtt-panel-${key}`);
 const select=async(page,key)=>{await tab(page,key).click();await panel(page,key).waitFor();};
+const icon=async(page,key)=>{const entry=tab(page,key);return await entry.locator('img').count()?entry.locator('img').getAttribute('src'):entry.locator('path').getAttribute('d');};
 const rail=page=>page.locator('.vtt-panel-header button:visible');
 async function verifyRail(page,lang){
  assert.deepEqual(await page.locator('[data-vtt-tab]').evaluateAll(tabs=>tabs.map(t=>t.dataset.vttTab)),['world','hexcrawl','battle','chat','characters','reference','settings']);
  assert.equal(await tab(page,'world').getAttribute('title'),lang==='ru'?'Мир':'World');
  assert.equal(await tab(page,'hexcrawl').getAttribute('title'),lang==='ru'?'Гекскроул':'Hexcrawl');
- assert.notEqual(await tab(page,'world').locator('path').getAttribute('d'),await tab(page,'hexcrawl').locator('path').getAttribute('d'));
+ assert.notEqual(await icon(page,'world'),await icon(page,'hexcrawl'));
  assert.equal(await rail(page).count(),9);
  assert.deepEqual(await rail(page).evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth+.5&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})),Array(9).fill(true));
 }
@@ -32,12 +33,12 @@ try{
   try{
    const file=regionFixture();file.ui.crowsEnabled=mode==='crows';
    await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
-   await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+   await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
    await gm.locator('input[type=file]').first().setInputFiles({name:'world-expedition.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
    await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
-   const editorIcon=await tab(gm,'hexcrawl').locator('path').getAttribute('d');
+   const editorIcon=await icon(gm,'hexcrawl');
    await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
-   await verifyRail(gm,'ru');assert.equal(await tab(gm,'world').locator('path').getAttribute('d'),editorIcon);
+   await verifyRail(gm,'ru');assert.equal(await icon(gm,'world'),editorIcon);
    await gm.evaluate(()=>{window.worldTestMap=document.querySelector('.map-stage>svg');});
    const marker=await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party');
    await select(gm,'world');

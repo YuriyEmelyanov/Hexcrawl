@@ -62,7 +62,7 @@ try {
  const gm=await page(), guest=await page(390);
  await gm.goto(new URL('/?lang=ru',origin).href);
  const fixture=regionFixture();fixture.ui.crowsEnabled=false;
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'large-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
@@ -114,7 +114,7 @@ try {
  // Restore on a different profile with no prior files or browser storage.
  const restored=await page();
  await restored.goto(new URL('/?lang=ru',origin).href);
- await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await restored.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await restored.locator('input[type=file]').first().setInputFiles({name:'portable.json',mimeType:'application/json',buffer:exported});
  await restored.locator('[data-vtt-tab=battle]').waitFor({state:'attached'});
  await tab(restored,'battle');

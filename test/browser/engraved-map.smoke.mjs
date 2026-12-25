@@ -45,7 +45,7 @@ try {
     await openEditorTab(target,'files');
     // Click through the UI so the chooser opens after initial room recovery.
     const [chooser] = await Promise.all([
-      target.waitForEvent('filechooser'), target.locator('.controls--transfer > button').click(),
+      target.waitForEvent('filechooser'), target.locator(':is(.startup-load-map,.controls--transfer > button)').click(),
     ]);
     await chooser.setFiles({name, mimeType:'application/json', buffer:Buffer.from(JSON.stringify(data))});
   }
@@ -53,7 +53,7 @@ try {
     await importMap(page, 'classic.json', data);
     await map.getByRole('img').first().waitFor({ state: 'attached' });
     await page.waitForFunction(() => document.querySelector('svg[data-render-phase]')?.dataset.renderPhase === 'ready'
-      && !document.querySelector('.controls--transfer > button')?.disabled);
+      && document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   }
   async function download(format) {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;

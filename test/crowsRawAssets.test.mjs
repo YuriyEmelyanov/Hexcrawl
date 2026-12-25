@@ -50,6 +50,7 @@ test('Raw master and player serve the full Crows profile module graph as browser
         assert.equal(response.status,200);
         assert.match(response.headers.get('content-type'),/^text\/css/);
       }
+      const fog=await fetch(new URL('workspace/fog.webp',base));assert.equal(fog.status,200);assert.equal(fog.headers.get('content-type'),'image/webp');
       const catalog=await fetch(new URL('crow-trait-catalog.json',base));
       assert.equal(catalog.status,200);assert.match(catalog.headers.get('content-type'),/^application\/json/);assert.equal((await catalog.json()).length,23);
       assert.match(graph.get('crow-sheet.mjs'),/from '\.\/crow-profile-locale\.mjs'/);

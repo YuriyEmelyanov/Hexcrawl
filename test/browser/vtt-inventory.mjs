@@ -84,7 +84,7 @@ try {
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q:0,r:1};
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(master, {name:'inventory-map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -166,7 +166,7 @@ try {
   assert.deepEqual(spendReceipts.map(({id}) => id), [spendId]);
   const restored = await openPage(desktop);
   await restored.goto(origin);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await restored.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await uploadEditorMap(restored, {name:'master-game.json', mimeType:'application/json',buffer:game});
   await tab(restored,'characters');
   await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();

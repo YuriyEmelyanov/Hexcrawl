@@ -1,3 +1,4 @@
+import {foggedTerrain} from './terrainBlend';
 export type RoomArtwork = {
   position: {q: number; r: number} | null;
   rotated: boolean;
@@ -87,7 +88,7 @@ export function createRoomArtwork(
         color: (engraving ?? fallback).color};
     });
     // A bounded, authorized edge colour may hint at adjacent terrain without drawing that neighbour.
-    const textures = terrainTextures(cells);
+    const {textures,fringe}=foggedTerrain(cells);
     const defs = shape('defs', {});
     const width = getHexWidth(HEX_SIZE);
     const terrain = cells.map(cell => {
@@ -95,7 +96,7 @@ export function createRoomArtwork(
       const k = key(cell);
       const points = hexPoints(x, y, HEX_SIZE);
       const group = shape('g', {});
-      group.append(shape('polygon', {points, 'data-cell': k, 'data-legend-terrain': cell.id, fill: cell.color}));
+      group.append(shape('polygon', {points, 'data-cell': k, 'data-legend-terrain': cell.id, fill: cell.color,...(textures.has(k)?{'fill-opacity':0,'pointer-events':'all'}:{})}));
       const texture = textures.get(k);
       if (texture) {
         const id = prefix + 'hex-clip-' + k;
@@ -117,7 +118,13 @@ export function createRoomArtwork(
       }
       return group;
     });
-    return {defs, terrain};
+    const mist=shape('g',{'data-fog-fringe':'','pointer-events':'none','aria-hidden':'true'});
+    for(const cell of fringe){
+      const texture=textures.get(key(cell));if(!texture)continue;
+      const {x,y}=toPixel(cell.q,cell.r);
+      mist.append(shape('image',{href:texture,x:x-width/2,y:y-HEX_SIZE,width,height:HEX_SIZE*2,preserveAspectRatio:'none'}));
+    }
+    return {defs, terrain:[mist,...terrain]};
   }
 
   function drawMarks(marks: RoomArtwork['marks'], rotated: boolean) {

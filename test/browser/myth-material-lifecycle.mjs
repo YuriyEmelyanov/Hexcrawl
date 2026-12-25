@@ -16,9 +16,9 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const material=target=>page.locator(`.myth-material[data-myth-material="${target.owner}"]`);
  const row=target=>page.locator(`[data-tag="mb.myth"][data-tag-owner="${target.owner}"]`);
  const button=name=>page.getByRole('button',{name,exact:true});
- const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
+ const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.count()&&await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const select=async target=>{await page.locator(`[data-engraved-poi="${target.hexKey}"]`).dispatchEvent('click');await material(target).waitFor();};
- const load=async value=>{await page.locator('input[type=file]').setInputFiles({name:'mc1-fictional-v9.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);await page.locator(`polygon.hex[data-hex-key="${a.hexKey}"]`).waitFor();const accepted=await snapshot();assert.equal(JSON.stringify(accepted.map.tags)===JSON.stringify(value.map.tags),true,'fictional workflow fixture must pass the real import without repairing its tags');await closeMenu();};
+ const load=async value=>{await page.locator('input[type=file]').setInputFiles({name:'mc1-fictional-v9.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');await page.locator(`polygon.hex[data-hex-key="${a.hexKey}"]`).waitFor();const accepted=await snapshot();assert.equal(JSON.stringify(accepted.map.tags)===JSON.stringify(value.map.tags),true,'fictional workflow fixture must pass the real import without repairing its tags');await closeMenu();};
  const ensureEdit=async()=>{if(await button('Редактировать').count())await button('Редактировать').click();};
  const toggle=target=>material(target).getByRole('button',{name:/^(Материал мифа|Myth material)$/,exact:true});
  const open=async target=>{await toggle(target).click();await material(target).locator('.myth-material-content').waitFor();};
@@ -47,7 +47,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
 
  // The actual lazy production module must expose the source-validated record
  // for the accepted tuple without any route replacement or map/history writes.
- await load(data);await select(a);const production=await snapshot(),productionHistory={undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()};await closeMenu();
+ await load(data);await select(a);const production=await snapshot(),productionHistory={undo:await button('Отменить').isDisabled(),redo:(await button('Повторить').count()===0||await button('Повторить').isDisabled())};await closeMenu();
  assert.equal(production.version,10);await ready(a);
  const actual=mythMaterialRecords.find(record=>record.entryId===a.entryId);assert.ok(actual);
  const actualOmens=material(a).getByRole('region',{name:'Знамения',exact:true}),actualRoles=material(a).getByRole('region',{name:'Роли',exact:true});
@@ -61,7 +61,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.equal(await actualRoles.locator('details p').first().textContent(),actual.locales.ru.roles[0].text);
  const metrics=[];for(const width of [1500,390,320])metrics.push({state:'production-ready',...await capture('myth-production-ready',width)});
  await page.setViewportSize({width:1500,height:1100});await toggle(a).click();await immutable(production,'reading production material must preserve the complete accepted document');
- assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()},productionHistory,'reading preserves existing history availability');
+ assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:(await button('Повторить').count()===0||await button('Повторить').isDisabled())},productionHistory,'reading preserves existing history availability');
 
  await toggleWorkspaceLanguage(page);await collapsed(a);await ready(a);
  const englishOmens=material(a).getByRole('region',{name:'Omens',exact:true}),englishRoles=material(a).getByRole('region',{name:'Roles',exact:true});
@@ -162,11 +162,11 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.doesNotMatch(await material(a).textContent(),/[\u0400-\u04ff]/u,'missing English material must not expose Russian fallback');
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
  await toggleWorkspaceLanguage(page);await collapsed(a);
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
- await openEditorDetail(page,'poi');
+ await openEditorTab(page,'generation');assert.equal(await page.locator('input[name=world-mode][value=mythic]').isDisabled(),true,'generated world locks its mode');
+ const classicFixture=structuredClone(draftBefore);classicFixture.ui.generationMode='classic';await load(classicFixture);await page.locator(`[data-engraved-poi="${a.hexKey}"]`).dispatchEvent('click');await openEditorDetail(page,'poi');
  const group=page.locator('.info-block--hex details.tag-mode').filter({has:row(a)});await group.locator('summary').first().click();await collapsed(a);await ready(a);
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');await openEditorDetail(page,'poi');await collapsed(a);
+ await load(draftBefore);await openEditorDetail(page,'poi');await select(a);await collapsed(a);
  await ready(a);const beforeReroll=await snapshot();await closeMenu();await row(a).locator('[data-tag-slot="0"]').click();await collapsed(a);
  const rerolled=await snapshot(),findTag=value=>value.map.tags.instances.find(t=>t.definitionId==='mb.myth'&&t.owner.kind==='poi'&&t.owner.regionId===a.regionId&&t.owner.hexKey===a.hexKey);
  assert.equal(findTag(rerolled).revision,findTag(beforeReroll).revision+1);assert.deepEqual(findTag(rerolled).values[1],findTag(beforeReroll).values[1]);await closeMenu();

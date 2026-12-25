@@ -42,12 +42,8 @@ try {
     if(await toggle.getAttribute('aria-expanded')==='true') await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     assert.ok(await start.isEnabled(),'panel is collapsed but map action remains operable');
-    const invalid=gm.locator('polygon.hex.candidate[data-hex-key]').first();
-    // Try ungenerated candidate only if its center is unobstructed.
-    const rejected=await invalid.evaluate(el=>{
-      const r=el.getBoundingClientRect();return document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2).includes(el);
-    });
-    if(rejected) {await invalid.click();assert.equal(await gm.locator('[data-vtt-start-target]').getAttribute('data-vtt-start-target'),'0,1');}
+    // The game no longer renders generation candidates at all.
+    assert.equal(await gm.locator('polygon.hex.candidate[data-hex-key]').count(),0);
     const chosen=mobile?'1,1':'0,1';
     if(mobile) {
       await gm.locator('polygon.hex[data-hex-key="1,1"]:not(.candidate)').tap();

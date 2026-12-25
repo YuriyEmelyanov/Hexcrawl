@@ -136,8 +136,8 @@ try {
   const savedAfter = JSON.parse((await download('JSON')).toString());
   assert.deepEqual(savedAfter.map.regions, savedMap.map.regions);
   assert.deepEqual(savedAfter.map.waterPoiByHexKey, savedMap.map.waterPoiByHexKey);
-  await setWorkspaceLanguage(page,'en');
-  assert.equal(await page.locator('.hex-coordinate-toggle').getByText('Coordinates',{exact:true}).count(),1);
+  await setWorkspaceLanguage(page,'en');await openEditorTab(page,'settings');
+  assert.equal(await page.locator('.hex-coordinate-toggle[aria-label="Show coordinates"],.hex-coordinate-toggle[data-command-label="Coords"]').count(),1);
   await download('PNG');
   const englishLegend = await page.evaluate(() => window.exportedLegend.labels);
   assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
@@ -188,7 +188,7 @@ try {
   assert.ok(rgb[1][0] > rgb[0][0] && rgb[1][0] < rgb[2][0] && rgb[2][0] < rgb[3][0], `Both sides of the boundary blend gradually: ${rgb}`);
   assert.ok(Math.abs(rgb[3][0] - 198) <= 2, `Dry center keeps palette colour: ${rgb}`);
   assert.ok(rgb[4].every((v,i)=>Math.abs(v-[93,145,156][i])<=2), `Lake center reaches the deep water plateau: ${rgb[4]}`);
-  await setWorkspaceLanguage(page,'en');
+  await setWorkspaceLanguage(page,'en');await openEditorTab(page,'settings');
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
   const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));
@@ -198,7 +198,7 @@ try {
     riverMap.map.riverFeatures.waterfalls = [{vertexKey:'-169.741,-182',state}];
     await page.locator('input[type=file]').setInputFiles({name:'waterfall-map.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(riverMap))});
-    await page.waitForFunction(() => !document.querySelector('.controls--transfer > button').disabled);
+    await page.waitForFunction(() => document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
     if (draft && await page.locator('[data-fine-step]').inputValue() !== '1') {
       await openEditorSetting(page,'[data-fine-step]',control=>control.selectOption('1'));
     }

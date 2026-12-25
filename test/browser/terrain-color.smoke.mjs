@@ -51,7 +51,7 @@ try {
   const importMap=async save=>{
     await page.locator('input[type=file]').setInputFiles({name:'terrain.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
     await page.waitForFunction(()=>document.querySelector('input[type=file]').value==='');
-    await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+    await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
   };
   let lastDownloadAt = 0;
   async function download(format) {
@@ -67,7 +67,7 @@ try {
     const data=await fs.readFile(await file.path());
     if(prior)await openEditorTab(page,prior);return data;
   }
-  const overlays=()=>page.locator('image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
+  const overlays=()=>page.locator('.map-stage image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
     nodes.map(n=>[n.parentElement.querySelector('[data-hex-key]').dataset.hexKey,n.getAttribute('href')])
   ));
   await importMap(fixture);
@@ -90,7 +90,7 @@ try {
   await importMap(saved);assert.deepEqual(await overlays(),before,'JSON reload preserves engravings');
   await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.deepEqual(await overlays(),before);
-  assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
+  assert.ok(await page.locator('.map-stage image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
   await download('PNG');
 
   const sample=structuredClone(saved);
@@ -144,17 +144,17 @@ try {
   await openEditorTab(page,'generation');
   await page.getByRole('button', {name:'Сбросить карту', exact:true}).click();
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
-  const choices = page.locator('.gen-biome-field select');
-  assert.equal(await choices.inputValue(), 'auto');
+  const choices = page.locator('.gen-biome-picker');
+  assert.equal(await choices.locator('[aria-pressed=true]').getAttribute('data-biome-option'), 'auto');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
-    assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.ru);
+    assert.equal(await choices.locator('[data-biome-option="' + id + '"] span').textContent(), biome.ru);
   }
   await page.screenshot({path:fileURLToPath(evidence('before.png'))});
   await openEditorTab(page,'generation');await page.locator('.gen-params select').first().selectOption('locality');
   await openEditorTab(page,'generation');await page.locator('.gen-coast-field select').selectOption('mainland');
-  await choices.selectOption('dunes');
+  await choices.locator('summary').click();await choices.locator('[data-biome-option=dunes]').click();
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
-  await page.locator('image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
+  await page.locator('.map-stage image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
   const dunes = JSON.parse(await download('JSON'));
   assert.equal(dunes.map.regions[0].biomeId, 'dunes');
   assert.equal(dunes.generation.masterSeed, 42);
@@ -181,8 +181,8 @@ try {
     for (const width of [390, 320]) {
       await page.setViewportSize({width, height:950});
       const row = page.locator('.gen-params');
-      await choices.selectOption('snow_plains');
-      assert.equal(await choices.locator('option:checked').textContent(), MANUAL_BIOMES.snow_plains[locale]);
+      await choices.locator('summary').click();await choices.locator('[data-biome-option=snow_plains]').click();
+      assert.equal(await choices.locator('summary span').textContent(), MANUAL_BIOMES.snow_plains[locale]);
       const layout = await row.evaluate(element => {
         const context = document.createElement('canvas').getContext('2d');
         const style = getComputedStyle(element);
@@ -200,10 +200,11 @@ try {
             clipped: [...select.options].map(option => option.text).filter(text => context.measureText(text).width > textWidth),
           };
         });
-        return {innerWidth, fields};
+        const biome=element.querySelector('.gen-biome-picker').getBoundingClientRect();
+        return {innerWidth, fields, biomeWidth:biome.width, biomeInside:biome.left>=frame.left&&biome.right<=frame.right+1};
       });
       assert.ok(layout.fields.every(field => field.inside), `${locale} ${width}: controls fit the panel`);
-      assert.ok(Math.abs(layout.fields[2].width - layout.innerWidth) <= 1, 'biome occupies a full row');
+      assert.ok(layout.biomeInside&&Math.abs(layout.biomeWidth - layout.innerWidth) <= 1, 'biome occupies a full row');
       assert.deepEqual(layout.fields.flatMap(field => field.clipped), [], `${locale} ${width}: closed selector labels fit`);
       await row.scrollIntoViewIfNeeded();
       const suffix = locale === 'ru' ? '' : '-en';
@@ -214,7 +215,7 @@ try {
   await page.setViewportSize({width:1440, height:1000});
   await setWorkspaceLanguage(page,'en');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
-    assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.en);
+    assert.equal(await choices.locator('[data-biome-option="' + id + '"] span').textContent(), biome.en);
   }
   await checkNarrow('en');
   await page.setViewportSize({width:1440, height:1000});
@@ -237,7 +238,7 @@ try {
   for (const layer of ['regions', 'rivers', 'roads', 'crossings', 'terrainByHexKey', 'biomeOverrideByHexKey']) {
     assert.deepEqual(mixedStart.map[layer], mixed.map[layer], layer);
   }
-  const history = () => Promise.all(['Undo', 'Redo'].map(name=>page.getByRole('button',{name,exact:true}).isEnabled()));
+  const history = () => Promise.all(['Undo', 'Redo'].map(async name=>{const control=page.getByRole('button',{name,exact:true});return await control.count()>0&&await control.isEnabled();}));
   const originalHistory = await history();
   const svg = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const sourceLakeKeys = Object.entries(mixed.map.terrainByHexKey)
@@ -354,7 +355,7 @@ try {
   await importMap(shown);
   assert.deepEqual(JSON.parse(await download('JSON')).map, shown.map);
   const sharedOcean = adjacentSeaGrowthFixture();
-  await importMap(sharedOcean);
+  await importMap(sharedOcean);await openEditorTab(page,'generation');
   const tie = svg.locator('polygon[data-hex-key="-2,3"][data-growth-kind="marine"]');
   await tie.click();
   const acceptedWater = svg.locator('polygon[data-hex-key="-2,3"][data-sea-depth]');

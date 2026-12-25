@@ -4,6 +4,7 @@ import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vt
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
+import {newKnaveLayer} from '../../src/knaveClassic.ts';
 import {mkdtemp, readFile, rename, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -134,9 +135,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const editor = await openPage({width: 1120, height: 720});
     await editor.goto(editorUrl);
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
-    await launch.waitFor();
-    assert.ok(await launch.isDisabled(), 'the empty editor cannot start a room');
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    assert.equal(await launch.count(),0,'the empty editor cannot start a room');
+    await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     const save = JSON.parse(await readFile(new URL('../fixtures/' + fixture, import.meta.url), 'utf8'));
     save.ui.selectedHex = {q: 0, r: 1};
     const rotated = mode === 'mythic';
@@ -145,13 +145,14 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     save.map.poiDiscovery = mode === 'mythic' ? {'poi:1:0,1': 'passage'} : {
       'poi:1:0,1': 'interaction', 'poi:1:0,0': 'passage', 'poi:2:1,1': 'exploration'
     };
+    if(addOn){save.ui.crowsEnabled=mode==='crows';save.ui.knaveEnabled=mode==='knave';if(mode==='knave')save.map.knave=newKnaveLayer();}
     await uploadEditorMap(editor, {name: 'classic-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
     if (addOn) {
       await openEditorTab(editor,'generation');
-      const checkbox = editor.getByRole('checkbox', {name: addOn});
-      await checkbox.check();
-      assert.ok(await checkbox.isChecked());
+      const selected=editor.locator('input[name=world-mode]:checked');
+      assert.equal(await selected.inputValue(),mode);assert.ok(await selected.isDisabled());
+      await openEditorTab(editor,'hexcrawl');
     }
     if (process.env.VTT_EVIDENCE_DIR) {
       await editor.screenshot({path: process.env.VTT_EVIDENCE_DIR + '/' + mode + '-editor-entry.jpg', quality: 78});
@@ -701,8 +702,8 @@ async function verifyEditorRestore(browser) {
     const player = await playerContext.newPage();
     const second = await secondContext.newPage();
     await editor.goto(preview.editorUrl);
-    await openEditorTab(editor,'settings');
-    const seed = editor.getByRole('textbox', {name: /^(World seed|Seed мира)$/i});
+    await openEditorTab(editor,'generation');
+    const seed = editor.getByRole('textbox', {name: /^(World seed|Сид мира)$/i});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await seed.fill('42');
     await seed.press('Tab');
@@ -711,13 +712,14 @@ async function verifyEditorRestore(browser) {
     const selected = editor.locator('[data-selected-hex]');
     await selected.waitFor({state: 'attached'});
     const selection = await selected.getAttribute('data-selected-hex');
+    await openEditorTab(editor,'hexcrawl');
     const geography = await editor.evaluate(terrainSnapshot);
     const screenshot = async (page, label) => {
       if (process.env.VTT_EVIDENCE_DIR) {
         await page.screenshot({path: join(process.env.VTT_EVIDENCE_DIR, 'generated-' + label + '.jpg'), quality: 78});
       }
     };
-    await screenshot(editor, 'editor-before');
+    await screenshot(editor, 'editor-before');await openEditorTab(editor,'hexcrawl');
     const openRoom = async (live = true) => {
       const location = editor.url();
       if (live) {
@@ -824,7 +826,7 @@ async function verifyEditorRestore(browser) {
         await mapTools(editor).click();
       }
       const restoredSeed = await openEditorSetting(editor,
-        'input[aria-label="Seed мира"], input[aria-label="World seed"]', field => field.inputValue());
+        '.world-seed-control output', field => field.textContent());
       assert.equal(restoredSeed, '42');
       master = await openRoom(live);
       if (live) {
@@ -928,7 +930,7 @@ async function verifyLakeStartAndMove(browser) {
     preview = await startEditorPreview({playerPort: 0});
     const [editor, player] = await Promise.all(contexts.map(context => context.newPage()));
     await editor.goto(preview.editorUrl);
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     const save = JSON.parse(await readFile(new URL('../fixtures/terrain-display-map.json', import.meta.url), 'utf8'));
     const lake = '-2,12';
     assert.ok(!save.map.regions.some(region => region.hexes.some(({q, r}) => `${q},${r}` === lake)));
@@ -1024,7 +1026,7 @@ async function verifyPairedPois(browser) {
       try {
         const [editor, ...players] = await Promise.all(contexts.map(context => context.newPage()));
         await editor.goto(preview.editorUrl);
-        await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+        await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
         const save = JSON.parse(fixture);
         save.ui.selectedHex = {q: -3, r: 11};
         save.ui.isMapRotated = rotated;
@@ -1086,7 +1088,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
   try {
     const [editor, player] = await Promise.all([masterContext.newPage(), playerContext.newPage()]);
     await editor.goto(preview.editorUrl);
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
     const fixture = JSON.parse(await readFile(new URL('../fixtures/e5-river-editor.json', import.meta.url), 'utf8'));
     const trail = fixture.map.roads[0].segments[0];
     trail.kind = 'trail';
@@ -1174,7 +1176,7 @@ async function verifyLegacyFord(browser) {
         assert.equal(fixture.map.crossings[0].kind, 'ford');
         if (reverseCopy) segments.push({...segment, from: segment.to, to: segment.from});
         await editor.goto(preview.editorUrl);
-        await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+        await editor.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
         await uploadEditorMap(editor, {name: 'legacy-ford.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(fixture))});
         await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});

@@ -70,13 +70,13 @@ async function collapsedScenario(p,label){
 try{
  const gm=await open(),guest=await open();
  for(const p of [gm,guest])p.setDefaultTimeout(20000);
- await gm.goto(origin);await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.goto(origin);await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await uploadEditorMap(gm,{name:'collapsed-dock.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
  const editorSide=await collapsedScenario(gm,'Editor');
  await gm.reload();await toggle(gm).waitFor();await check(gm,editorSide);
  // Ensure the same actual map-to-game action, with the collapsed dock preserved.
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await uploadEditorMap(gm,{name:'collapsed-dock.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('.vtt-preview-entry__actions > button').first().click();
  await gm.locator('[data-vtt-map-edit]').waitFor();assert.equal(await root(gm).getAttribute('data-panel-side'),editorSide);

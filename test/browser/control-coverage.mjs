@@ -62,19 +62,19 @@ for(const lang of ['ru','en']){
  const master=await openPage({width:1363,height:936}),guest=await openPage({width:390,height:844},true);
  for(const p of [master,guest])p.setDefaultTimeout(7500);
  await master.goto(origin+'?lang='+lang);
- await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await master.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await openEditorTab(master,'files');
- const upload=master.locator('.controls--transfer').getByRole('button',{name:lang==='ru'?'Загрузить JSON':'Load JSON',exact:true});
+ const upload=master.getByRole('button',{name:lang==='ru'?'Загрузить JSON':'Load JSON',exact:true});
  await upload.focus();await master.keyboard.press('Tab');
  assert.equal(await master.locator('input[type=file]').first().evaluate(e=>e===document.activeElement),false,'Tab must not land on the hidden picker');
  const [picker]=await Promise.all([master.waitForEvent('filechooser'),upload.press('Enter')]);
  assert.equal(await picker.element().evaluate(e=>e.hidden),true);
  await picker.setFiles([]);
  await openEditorTab(master,'generation');
- const mode=master.locator('select[aria-label="Mode"],select[aria-label="Режим"]').first();
- assert.equal(await mode.count(),1);
+ const mode=value=>master.locator('input[name=world-mode][value='+JSON.stringify(value)+']');
+ assert.equal(await master.locator('input[name=world-mode]').count(),4);
  {
-  const start=Date.now();await mode.selectOption('mythic');assert.equal(await mode.inputValue(),'mythic');await mode.selectOption('classic');assert.equal(await mode.inputValue(),'classic');
+  const start=Date.now();await mode('mythic').check();assert.equal(await mode('mythic').isChecked(),true);await mode('classic').check();assert.equal(await mode('classic').isChecked(),true);
   console.log('mode',lang,Date.now()-start);
  }
  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
