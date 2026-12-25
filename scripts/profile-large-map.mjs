@@ -59,8 +59,8 @@ try{
   if(config.label==='optimized'&&count>1){
    await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready',{},{timeout:30000});
    await p.evaluate(()=>{const v=document.querySelector('.map-viewport');v.scrollLeft+=20;});
-   await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));
-   assert.equal(await p.locator('.map-stage > svg').first().evaluate(s=>getComputedStyle(s).opacity),'0','Native scrolling uses the buffer');
+   await p.waitForFunction(()=>{const v=document.querySelector('.map-viewport');return v.classList.contains('has-motion-buffer')&&v.classList.contains('is-navigating')&&getComputedStyle(v.querySelector('.map-stage > svg')).opacity==='0'});
+   assert.equal(await p.locator('.map-motion-buffer').isVisible(),true,'Native scrolling uses the visible buffer');
    await p.waitForFunction(()=>!document.querySelector('.map-viewport').classList.contains('is-navigating'));
    assert.equal(await p.locator('.map-stage > svg').first().evaluate(s=>getComputedStyle(s).opacity),'1','Sharp SVG returns at rest');
    const vector=await p.locator('.map-viewport').screenshot();

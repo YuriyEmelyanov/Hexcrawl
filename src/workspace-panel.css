@@ -945,3 +945,19 @@
 .map-card[data-author-workspace][data-editor-mode] .workspace-collapsed-controls details.export-menu{flex:0 0 47px;width:47px;min-width:47px;max-width:47px}
 
 @media(min-width:901px){.map-card[data-author-workspace][data-editor-mode].is-panel-collapsed .workspace-collapsed-controls details.export-menu{flex:0 0 auto}}
+
+/* The compact OSR editor toggle must not widen the separate nine-control
+   VTT rail on a narrow phone. Keep all game tabs and the dice control hittable. */
+@media(max-width:415px){
+ [data-author-workspace][data-vtt-panel-root]:not([data-editor-mode]) > .vtt-panel-header :is([role=tab],[data-vtt-dice-toggle],.side-panel-toggle){
+  inline-size:calc((100vw - 15px)/9)!important;
+  min-inline-size:calc((100vw - 15px)/9)!important;
+  max-inline-size:calc((100vw - 15px)/9)!important;
+  block-size:44px!important;min-block-size:44px!important;
+ }
+}
+@media(max-width:900px){
+ [data-author-workspace][data-editor-mode].map-card[style*="--editor-visual-height"].is-panel-collapsed > .vtt-panel-header{
+  top:calc(var(--editor-visual-height) - 46px);
+ }
+}

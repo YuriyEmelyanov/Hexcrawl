@@ -42,7 +42,7 @@ try {
   assert.equal(await menu.locator('[data-export="map"]').textContent(),'Только карта (JSON)');
   assert.ok(await game.isDisabled());
   await menu.locator('summary').click();
-  await page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
+  await openEditorTab(page,'hexcrawl');await page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(page);
   const download = async button => {
     const [file] = await Promise.all([button.page().waitForEvent('download'),button.click()]);

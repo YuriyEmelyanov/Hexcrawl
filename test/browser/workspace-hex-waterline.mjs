@@ -146,12 +146,12 @@ try {
  // Use the ordinary generation path for the real, fully flooded Great Lake footprint.
  const page=await browser.newPage({viewport:{width:1363,height:936}});
  await page.goto(server.resolvedUrls.local[0]);await setWorkspaceLanguage(page,'en');
- await openEditorTab(page,'settings');
+ await openEditorTab(page,'generation');
  const seed=page.getByRole('textbox',{name:'World seed',exact:true});await seed.fill('42');await seed.press('Tab');
  await openEditorTab(page,'generation');
  await page.locator('.gen-biome-picker summary').click();await page.locator('[data-biome-option='+JSON.stringify('great_lake')+']').click();
  await page.locator('polygon.hex.candidate[data-hex-key="0,0"]').click();
- await page.locator('[data-vtt-enter-game]:enabled').waitFor();
+ await openEditorTab(page,'hexcrawl');await page.locator('[data-vtt-enter-game]:enabled').waitFor();
  await openEditorDetail(page,'hex');
  await line(page).waitFor();
  await checkLine(page,'lake',/^💧 Great Lake\s+\S/);

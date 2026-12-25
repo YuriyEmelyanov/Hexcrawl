@@ -109,7 +109,7 @@ try{
  await tab(gm,'generation');await gm.locator('polygon.hex.candidate[data-hex-key]').first().click();
  await loaded(gm).first().waitFor();
  const unrelated=await snapshotMap(gm);assert.notDeepEqual(unrelated,originalMap,'a genuinely new authored geography');
- await tab(gm,'hexcrawl');assert.equal(await button(gm,'Play').isDisabled(),true,'ordinary Play is blocked instead of publishing unrelated geography into the old room');
+ await tab(gm,'hexcrawl');assert.equal(await gm.locator('[data-vtt-enter-game]').isDisabled(),true,'ordinary Play is blocked instead of publishing unrelated geography into the old room');
  assert.equal(await button(gm,'New game').isEnabled(),true,'explicit new-game entry is still available for unrelated geography');
  await guestPosition(guest,'2,-1');assert.deepEqual(await visibleMap(),oldVisible,'old guest retains the original map and party');
  await button(gm,'Undo').click();assert.equal(await loaded(gm).count(),0,'first Undo returns to Reset blank geometry');

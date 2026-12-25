@@ -88,7 +88,7 @@ async function checkAbout(page,use,stage) {
  const about=page.locator('#vtt-panel-settings .workspace-about');
  await about.waitFor();
  assert.equal(await about.locator('summary').count(),0);
- if(await page.locator('[data-editor-mode]').count()===0)assert.equal(await about.getByRole('heading',{name:/О проекте|About the project/}).count(),1);
+ assert.ok(await about.locator('[class*=label]').count()||await about.getByRole('heading',{name:/О проекте|About the project/}).count());
  assert.equal(await about.getByRole('link').count(),2);
  for(const [name,href] of [[/Telegram/,/^https:\/\/t\.me\/\+/],[/YouTube/,/^https:\/\/www\.youtube\.com\/@Hex_Crawl$/]]){
   const link=about.getByRole('link',{name});

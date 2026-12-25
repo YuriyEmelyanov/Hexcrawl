@@ -4,7 +4,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {chooseVttStart, vttMapRestored} from './vtt-start.mjs';
-import {uploadEditorMap} from './editor-tabs.mjs';
+import {uploadEditorMap,openEditorTab} from './editor-tabs.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -77,7 +77,7 @@ const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Г
 async function waitForRecoveredEditor(page) {
   // A fresh editor CTA can be present before the IndexedDB restore and room
   // check finish. Do not race recovery using the file input.
-  await vttMapRestored(page).waitFor({state:'attached'});
+  await openEditorTab(page,'hexcrawl');await vttMapRestored(page).waitFor({state:'attached'});
   await entryButton(page).and(page.locator('button:enabled')).waitFor();
   assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
 }
