@@ -16,7 +16,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const material=target=>page.locator(`.myth-material[data-myth-material="${target.owner}"]`);
  const row=target=>page.locator(`[data-tag="mb.myth"][data-tag-owner="${target.owner}"]`);
  const button=name=>page.getByRole('button',{name,exact:true});
- const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
+ const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.count()&&await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const select=async target=>{await page.locator(`[data-engraved-poi="${target.hexKey}"]`).dispatchEvent('click');await material(target).waitFor();};
  const load=async value=>{await page.locator('input[type=file]').setInputFiles({name:'mc1-fictional-v9.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});await page.waitForFunction(()=>document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');await page.locator(`polygon.hex[data-hex-key="${a.hexKey}"]`).waitFor();const accepted=await snapshot();assert.equal(JSON.stringify(accepted.map.tags)===JSON.stringify(value.map.tags),true,'fictional workflow fixture must pass the real import without repairing its tags');await closeMenu();};
  const ensureEdit=async()=>{if(await button('Редактировать').count())await button('Редактировать').click();};

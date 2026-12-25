@@ -212,7 +212,12 @@ try{
    const expandedPopup=await p.locator('.side-panel .export-menu__items').boundingBox();
    assert.ok(expandedPopup.x>=0&&expandedPopup.y>=0&&expandedPopup.x+expandedPopup.width<=width&&expandedPopup.y+expandedPopup.height<=height,'expanded export box '+JSON.stringify(expandedPopup));
    await screenshot(p,'expanded-export-'+width);
-   await p.locator('.side-panel .export-menu summary').click();
+   // A real click on a tab must be reachable while the export menu is open;
+   // dismissing it must not accidentally export another format.
+   await p.locator('[data-vtt-tab=settings]').click();
+   assert.equal(await p.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+   assert.equal(await p.locator('.export-menu__items:visible').count(),0);
+   await generation(p).click();
    const save=JSON.parse(await readFile(await download.path(),'utf8'));
    assert.equal(save.map.regions.length,1);
    await p.locator('[data-vtt-tab=hexcrawl]').click();

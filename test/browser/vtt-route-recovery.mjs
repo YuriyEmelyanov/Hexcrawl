@@ -77,7 +77,7 @@ const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Г
 async function waitForRecoveredEditor(page) {
   // A fresh editor CTA can be present before the IndexedDB restore and room
   // check finish. Do not race recovery using the file input.
-  await openEditorTab(page,'hexcrawl');await vttMapRestored(page).waitFor({state:'attached'});
+  await page.locator('[data-vtt-tab=hexcrawl]').waitFor({state:'attached'});await openEditorTab(page,'hexcrawl');await vttMapRestored(page).waitFor({state:'attached'});
   await entryButton(page).and(page.locator('button:enabled')).waitFor();
   assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
 }

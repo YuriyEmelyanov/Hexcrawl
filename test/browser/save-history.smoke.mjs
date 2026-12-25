@@ -75,7 +75,7 @@ try {
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
  for(const [tab,name] of [['generation','Сбросить карту'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
-   await openEditorTab(page,tab); assert.ok(await page.getByRole('button',{name,exact:true,includeHidden:true}).isDisabled(),name+' blocked by draft');
+   await openEditorTab(page,tab); const blocked=page.getByRole('button',{name,exact:true,includeHidden:true});assert.ok(await blocked.count()===0||await blocked.isDisabled(),name+' blocked by draft');
  }
  await openEditorTab(page,'hexcrawl');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');

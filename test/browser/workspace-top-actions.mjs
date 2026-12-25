@@ -25,6 +25,9 @@ function check(ok,details) {
 
 async function measure(page,stage,editor) {
  const top=editor&&!before&&await page.locator('.side-panel-toggle').getAttribute('aria-expanded')==='true'?page.locator('.side-panel .workspace-panel-commands'):page.locator('.workspace-top-actions');
+ if(editor&&!before&&await page.locator('.side-panel-toggle').getAttribute('aria-expanded')==='true'){
+   const first=top.locator('button:visible').first();await first.scrollIntoViewIfNeeded();
+ }
  const metrics=await top.evaluate(el=>{
   const measure=selector=>[...el.querySelectorAll(selector)].filter(button=>button.getBoundingClientRect().width>0&&button.getBoundingClientRect().height>0).map(button=>{
    const r=button.getBoundingClientRect();

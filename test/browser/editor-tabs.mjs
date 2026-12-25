@@ -3,6 +3,7 @@ export async function openEditorTab(page, key) {
   if(key==='files'&&!await tab.count())tab=page.locator('[role=tab][data-vtt-tab="generation"]');
   if(!await tab.count())return; // Baseline comparison and game-only surfaces.
   if(await tab.getAttribute('aria-selected')!=='true')await tab.click();
+  await tab.and(page.locator('[aria-selected=true]')).waitFor({state:'attached'});
 }
 export async function editorAction(page, action) {
   await openEditorTab(page,'generation');
@@ -30,6 +31,7 @@ export async function uploadEditorMap(page, file) {
   await transfer.waitFor();
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'), transfer.click()]);
   await chooser.setFiles(file);
+  if(await page.locator('[data-author-workspace][aria-busy]').count())await page.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
 }
 
 export async function openEditorDetail(page, key) {

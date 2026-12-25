@@ -67,7 +67,7 @@ try {
     const data=await fs.readFile(await file.path());
     if(prior)await openEditorTab(page,prior);return data;
   }
-  const overlays=()=>page.locator('image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
+  const overlays=()=>page.locator('.map-stage image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
     nodes.map(n=>[n.parentElement.querySelector('[data-hex-key]').dataset.hexKey,n.getAttribute('href')])
   ));
   await importMap(fixture);
@@ -90,7 +90,7 @@ try {
   await importMap(saved);assert.deepEqual(await overlays(),before,'JSON reload preserves engravings');
   await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.deepEqual(await overlays(),before);
-  assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
+  assert.ok(await page.locator('.map-stage image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
   await download('PNG');
 
   const sample=structuredClone(saved);

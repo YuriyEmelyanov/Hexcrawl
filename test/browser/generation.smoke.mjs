@@ -276,6 +276,7 @@ try {
     });
     await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
       && document.querySelector('[data-author-workspace]')?.getAttribute('aria-busy')==='false');
+    await openEditorTab(page,'generation');
   };
   const onCoast = key => page.locator(`polygon.hex[data-hex-key="${key}"]`);
   await importCoast(coastalFixture);
