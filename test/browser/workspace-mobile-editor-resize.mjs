@@ -37,7 +37,7 @@ async function mapAt(page, expected) {
 }
 const viewports = [[390,844,650],[320,700,420],[844,390,190]];
 try {
-  const cases = ['search','generation'].flatMap(mode => viewports.map(size => [mode,...size]));
+  const cases = ['world-name','generation'].flatMap(mode => viewports.map(size => [mode,...size]));
   for (const [mode, width, height, visual] of cases) {
     const context = await browser.newContext({viewport:{width:430,height:1260},isMobile:true,hasTouch:true,deviceScaleFactor:2.4});
     try {
@@ -50,12 +50,17 @@ try {
       await grip(page).press('End');
       await page.setViewportSize({width,height});
       await uploadEditorMap(page,{name:'map.json',mimeType:'application/json',buffer:fixture});
-      const mapTab = mode === 'search' ? 'hexcrawl' : 'generation';
+      const mapTab = mode === 'world-name' ? 'hexcrawl' : 'generation';
       const search = page.locator('.map-names input[type=search]');
-      if (mode === 'search') {
+      const nameField = page.getByRole('textbox',{name:'World name',exact:true});
+      const nameButton = page.getByRole('button',{name:'World name',exact:true});
+      const name = async()=>await nameField.isVisible()?nameField.inputValue():nameButton.textContent();
+      const focusName=async()=>{if(!await nameField.isVisible())await nameButton.tap();await nameField.focus();};
+      if (mode === 'world-name') {
         await openEditorDetail(page,'world');
-        await search.tap();
-        await search.fill('a');
+        await focusName();
+        await nameField.fill('a');
+        assert.equal(await search.isVisible(),false,'removed search does not occupy panel');
       } else {
         await openEditorTab(page,mapTab);
         assert.equal(await search.isVisible(),false);
@@ -63,9 +68,10 @@ try {
       await visualSize(page,visual);
       const boundary = await peek(page);
       assert.ok(boundary.height >= visual * .35 - 1, 'keep part of the map visible above a large saved size');
-      if (mode === 'search') {
-        const field = await search.boundingBox();
-        assert.ok(field.y + field.height <= visual + 1, 'the search stays above the simulated keyboard');
+      if (mode === 'world-name') {
+        const field = await nameField.boundingBox();
+        assert.ok(field.y + field.height <= visual + 1, 'the world name field stays above the simulated keyboard '+JSON.stringify({field,visual,width,height}));
+        assert.ok(await nameField.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;}),'focused field hit target is not covered');
       } else {
         for (const tab of ['files','settings',mapTab]) {
           await openEditorTab(page,tab);
@@ -79,7 +85,7 @@ try {
       await fingerDrag(page,touch,-Math.floor(delta/2));
       await mapAt(page,boundary.height+delta-Math.floor(delta/2));
       const chosen = (await peek(page)).height;
-      if (mode === 'search') assert.equal(await search.inputValue(),'a','resizing does not clear the map search');
+      if (mode === 'world-name') assert.equal(await name(),'a','resizing does not clear world name text');
       await toggle(page).press('Enter');
       await page.locator('.side-panel-toggle[aria-expanded=false]').waitFor();
       await mapAt(page,visual);
@@ -88,14 +94,14 @@ try {
       await toggle(page).press('Enter');
       await page.locator('.side-panel-toggle[aria-expanded=true]').waitFor();
       await mapAt(page,chosen);
-      // A soft keyboard can close without blurring the search field.
-      if (mode === 'search') await search.focus();
+      // A soft keyboard can close without blurring the world name field.
+      if (mode === 'world-name') await focusName();
       await visualSize(page,undefined);
       const restored = await peek(page);
       assert.ok(restored.height > chosen,'the editor returns to the full visible viewport');
-      if (mode === 'search') {
-        await page.locator('.map-names__close').click();
-        assert.equal(await search.getAttribute('aria-expanded'),'false');
+      if (mode === 'world-name') {
+        await nameField.press('Enter');
+        assert.equal(await nameButton.textContent(),'a','edited name remains after the keyboard closes');
       } else {
         await visualSize(page,visual,1.4);
         await mapAt(page,restored.height);

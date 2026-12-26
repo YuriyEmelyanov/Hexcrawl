@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {regionFixture} from '../helpers/region-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, clickVttNewGame} from './vtt-start.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
@@ -63,7 +63,7 @@ try{
  const blocker=await context.newPage();await blocker.goto(server.resolvedUrls.local[0]+'?lang=ru');
  await blocker.evaluate(lock=>{void navigator.locks.request(lock,()=>new Promise(()=>{}));},lock);
  await blocker.waitForFunction(async lock=>(await navigator.locks.query()).held.some(h=>h.name===lock),lock);
- await second.getByRole('button',{name:'Новая игра',exact:true}).click();
+ await clickVttNewGame(second);
  await chooseVttStart(second);
  const distinct=await settingsLink(second);
  assert.notEqual(distinct,original,'another room starts even with first room edit lock held');

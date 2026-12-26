@@ -1,3 +1,4 @@
+import {hasMiasma,miasmaEdgeCount} from './crow-miasma.mjs';
 import {hirelingAttack} from './crow-hirelings.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
@@ -47,10 +48,10 @@ export function crowItemActivationPlan(hero, row, choice) {
   const known=new Set(crowOwnedTraits(crow).map(t=>t.id));
   const crossbow=weapon?.id==='crow-pt3-item-crossbow';
   const modifiers=crowConditionRoll(crow,{attack:kind==='attack'||spell?.timing==='Attk',melee:choice.mode==='melee',modifier,
-    edges:Number(crossbow&&crow.Prone===1&&known.has('trait-archery-3'))});
+    edges:Number(crossbow&&crow.Prone===1&&known.has('trait-archery-3'))+miasmaEdgeCount(crow)});
   const m=modifiers.rollModifier;
   const formula='2d10'+(m>0?'+'+m:m<0?String(m):'');
-  return {kind,formula,...(hired&&{hirelingRange:hired.range}),...(modifiers.tierShift&&{tierShift:modifiers.tierShift}),...(modifiers.attackBonus&&{attackBonus:modifiers.attackBonus}),key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
+  return {kind,formula,...(weapon&&hasMiasma(crow,6)&&{damageBonus:1}),...(hired&&{hirelingRange:hired.range}),...(modifiers.tierShift&&{tierShift:modifiers.tierShift}),...(modifiers.attackBonus&&{attackBonus:modifiers.attackBonus}),key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
 }
 
 export function resolveCrowItemActivation(plan, roll, target='self'){

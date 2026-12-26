@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {crowsVehicleCatalog,crowsVehicleSpeed,crowsWalkingSpeed,passengerCapacity} from '../src/crowsTransport.ts';
-import {applyRosterAction,readStoredRoster,rosterView} from '../scripts/vtt-preview/roster.mjs';
+import {getCrowOpponent} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {crowsVehicleCatalog,crowsPetCatalog,crowsPetCanRide,crowsPetProfileId,crowsVehicleSpeed,crowsWalkingSpeed,passengerCapacity} from '../src/crowsTransport.ts';
+import {applyRosterAction,battlePetMountCapacity,crowTravelProjection,readStoredRoster,rosterView} from '../scripts/vtt-preview/roster.mjs';
 
 test('PT3 catalog and campaign slots keep the last seat exact for all six vehicles',()=>{
   const counts = Object.values(crowsVehicleCatalog).map(vehicle => vehicle.slots);
@@ -203,7 +204,30 @@ test('owned pet stats are editable in a stash but hidden from foreign hero and P
   assert.equal(ownerView.pets.length,0);
   assert.equal(ownerView.petSheets[0].stamina,3);
   assert.equal(ownerView.petSheets[0].stashId,stash);
-  assert.equal(rosterView(updated,[cards[0]]).petSheets[0].locationUnavailable,true);
-  assert.equal(rosterView(updated,[cards[0]]).petSheets[0].stashId,undefined);
+  assert.deepEqual(rosterView(updated,[cards[0]]).petSheets,[],'remote stash does not project the stored pet');
   assert.deepEqual(rosterView(updated,[cards[1]]).petSheets,[]);
+});
+
+
+test('ordinary Crows pets use existing animal profiles and cannot take mount or draft roles',()=>{
+  const cards=[{id:'mira',crow:{speed:5}},{id:'other'}],actor=crypto.randomUUID();
+  const apply=(roster,cmd,owner='master')=>applyRosterAction(roster,{requestId:crypto.randomUUID(),revision:0,...cmd},owner,cards,id=>owner==='master'||id==='mira',0);
+  let roster=apply(undefined,{kind:'roster-add-vehicle',vehicleType:'cart'});
+  const vehicleId=roster.vehicles[0].id;
+  for(const type of ['dog','cat','goat','wolf']){
+    const descriptor=crowsPetCatalog[type],profile=getCrowOpponent(crowsPetProfileId(type));
+    assert.equal(descriptor.stamina,profile.stamina);assert.equal(descriptor.speed,profile.speed.walk);assert.equal(descriptor.slots,profile.slots);
+    assert.equal(crowsPetCanRide(type),false);assert.equal(descriptor.ordinary,true);
+    const requestId=crypto.randomUUID(),create={kind:'roster-add-pet',heroId:'mira',petType:type,label:'Pet '+type,requestId};
+    assert.equal(apply(roster,{...create,heroId:'other'},actor),null);
+    roster=apply(roster,create,actor);assert.equal(apply(roster,create,actor),roster);
+    const pet=roster.pets.find(p=>p.id===requestId);assert.equal(battlePetMountCapacity(pet,roster,undefined),0);
+    assert.equal(rosterView(roster,cards,true).pets.find(p=>p.id===requestId).mountable,false);
+    assert.equal(apply(roster,{kind:'roster-set-member',heroId:'mira',mode:'mount',petId:requestId}),null);
+    assert.equal(apply(roster,{kind:'roster-set-harness',petId:requestId,vehicleId}),null);
+  }
+  assert.equal(crowsPetCanRide('riding-horse'),true);
+  assert.equal(crowTravelProjection(roster,['mira'],undefined).animalSpeed,5);
+  assert.deepEqual(readStoredRoster(JSON.parse(JSON.stringify(roster)),cards),roster);
+  assert.equal(rosterView(roster,[cards[1]],false).pets.length,0);
 });

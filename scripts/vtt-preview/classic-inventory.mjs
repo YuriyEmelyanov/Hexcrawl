@@ -1,3 +1,4 @@
+import {accessibleStashes} from './stash-access.mjs';
 import {getClassicBasicAction,classicBasicActionText} from './classic-basic-actions.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 
@@ -12,12 +13,12 @@ export const isClassicInventoryAction = action => [
 
 // Classic already has neutral expedition pets. Do not copy Crows' roster
 // pets (which carry a Crows stat block), or create another pet identifier.
-export function classicHolders(cards, expedition, include = () => true) {
+export function classicHolders(cards, expedition, include = () => true, visibleStores=expedition?.stores??[]) {
   const active=new Set(cards.filter(card=>!card.archived&&include(card.id)).map(card=>card.id));
-  const stores=[{id:'shared',name:'',owner:''}, ...(expedition?.stores??[]).filter(s=>!s.owner||active.has(s.owner))];
+  const stores=visibleStores.filter(s=>!s.owner||active.has(s.owner));
   const parents=new Set([...active,...stores.map(s=>s.id)]);
   return [...cards.filter(card=>active.has(card.id)).map(c=>({id:c.id,name:c.name,kind:'pack'})),
-    ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash'})),
+    ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash',...(s.legacyShared&&{legacyShared:true})})),
     ...(expedition?.assets??[]).filter(a=>a.kind==='pet'&&parents.has(a.holder))
       .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet',...(a.creatureId&&{creatureId:a.creatureId,mountSeats:a.mountSeats})}))];
 }
@@ -65,7 +66,7 @@ export function readClassicEntry(entry, classic) {
 }
 
 export function classicInventoryProjection(room, cards, projectedRows) {
-  return classicHolders(cards,room.expedition).map(holder=>{
+  return classicHolders(cards,room.expedition,()=>true,accessibleStashes(room,cards)).map(holder=>{
     const {count,assigned}=classicSlotView({...room.inventory,entries:projectedRows},holder.id);
     return {...holder,slotCount:count,slots:[...assigned].map(([slot,entry])=>({slot,entry}))};
   });

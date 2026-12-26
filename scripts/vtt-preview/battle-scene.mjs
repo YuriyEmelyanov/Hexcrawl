@@ -8,7 +8,7 @@ import {activeHeroCards} from './crow-lifecycle.mjs';
 import {controlsHero, findHeroPlayer} from './hero-access.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
-import {crowsPetCatalog} from './crow-pet-catalog.mjs';
+import {crowsPetCatalog,crowsPetProfileId as petProfileId} from './crow-pet-catalog.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 import {getClassicCreature} from './creature-catalog.mjs';
 
@@ -97,7 +97,6 @@ const validBoard = (participants,grid) => participants.every((p,i) => (!p.positi
   participants.every(m=>!m.mountSeats||participants.filter(r=>r.mountedOn===m.id).length<=m.mountSeats)&&
   new Set(participants.filter(p=>p.petId).map(p=>p.petId)).size===participants.filter(p=>p.petId).length&&
   new Set(participants.filter(p=>p.classicPetId).map(p=>p.classicPetId)).size===participants.filter(p=>p.classicPetId).length;
-const petProfileId=type=>({'riding-horse':'horse-riding','war-horse':'horse-war','draft-horse':'horse-draft'})[type]??type;
 export const battleOwnedPet=(room,id)=>room.state.mapMode==='crows'&&(room.roster?.pets??[]).find(p=>p.id===id&&!p.stashId&&activeCard(room,p.heroId)&&Object.hasOwn(crowsPetCatalog,p.type));
 export const battleClassicPet=(room,id)=>room.state.mapMode==='classic'&&(room.expedition?.assets??[]).find(a=>a.id===id&&a.kind==='pet'&&getClassicCreature(a.creatureId)?.category==='animal'&&activeCard(room,a.holder));
 const classicPetControls=(room,p,player)=>{const a=battleClassicPet(room,p?.classicPetId);return !!a&&controlsHero(room.heroAccess,a.holder,player?.id);};
@@ -224,6 +223,48 @@ function addOpponent(room,action) {
   if(action.templateId!==undefined)return;
   return {name:cleanName(action.name),size:action.size??1,stats:action.stats??{},actions:action.actions??[],
     ...(action.sourceCardId && {sourceCardId:action.sourceCardId})};
+}
+
+// Reserve participants use exactly the standard battle profiles. The GM
+// positions them, checks the roster, and explicitly shares the scene.
+function crowPetParticipant(pet,position=null) {
+ const profile=pet&&getCrowOpponent(petProfileId(pet.type));
+ if(!profile)return null;
+ return {...profileState(profile),id:crypto.randomUUID(),petId:pet.id,petOwnerId:pet.heroId,kind:'opponent',profileId:profile.id,
+   name:pet.label||profile.name.ru,nameI18n:pet.label?undefined:profile.name,token:profile.token,position};
+}
+export function prepareCrowEncounterBattle(room,actors,hex,name) {
+ if(room.state.mapMode!=='crows'||!Array.isArray(actors)||!actors.length||!safeLabel(name,100))return null;
+ const location=readHex(hex),cell=location&&room.cells.get(coord(location));
+ if(!cell)return null;
+ const friendly=activeHeroCards(room).filter(card=>card.crow&&!room.expedition?.profiles?.find(p=>p.id===card.id)?.away);
+ const heroes=new Set(friendly.map(card=>card.id));
+ const pets=(room.roster?.pets??[]).filter(p=>heroes.has(p.heroId)&&battleOwnedPet(room,p.id));
+ const count=actors.reduce((sum,row)=>sum+(int(row?.n,1,maxParticipants)?row.n:Infinity),0);
+ if(count+friendly.length+pets.length>maxParticipants)return null;
+ const opponents=actors.map(row=>({profile:addOpponent(room,{profileId:row.id}),n:row.n}));
+ if(opponents.some(row=>!row.profile))return null;
+ const petMembers=pets.map(pet=>crowPetParticipant(pet));
+ if(petMembers.some(p=>!p))return null;
+ const participants=[
+  ...friendly.map(card=>({heroId:card.id,name:card.name,size:1,id:crypto.randomUUID(),kind:'hero',position:null})),
+  ...petMembers,
+  ...opponents.flatMap(({profile,n})=>Array.from({length:n},()=>({...profile,id:crypto.randomUUID(),kind:'opponent',position:null})))
+ ];
+ const mapAsset=blankAsset(cell,{columns:20,rows:15},crypto.randomUUID()),grid=readGrid(undefined,mapAsset);
+ const scene={id:crypto.randomUUID(),revision:0,status:'paused',phase:'setup',hex:location,name,
+  activeParticipantId:null,order:participants.map(p=>p.id),round:0,grid,mapAsset,participants,marks:[]};
+ const archive=room.battleSceneArchive??{};
+ return modified(room,scene,room.battleScene?{...archive,[room.battleScene.id]:pause(room.battleScene)}:archive);
+}
+export function openCrowEncounterBattle(room,id) {
+ if(room.state.mapMode!=='crows'||!uuid(id))return null;
+ if(room.battleScene?.id===id)return room;
+ const scene=room.battleSceneArchive?.[id];
+ if(!scene)return null;
+ const {[id]:_loaded,...archive}=room.battleSceneArchive;
+ if(room.battleScene)archive[room.battleScene.id]=pause(room.battleScene);
+ return modified(room,pause(scene),archive);
 }
 
 const markLimit=128;
@@ -366,9 +407,8 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       }
       const pet=battleOwnedPet(room,action.petId);
       if(!pet||!master&&!controlsHero(room.heroAccess,pet.heroId,player?.id)||scene.participants.length>=maxParticipants||scene.participants.some(p=>p.petId===pet.id))return null;
-      const profile=getCrowOpponent(petProfileId(pet.type)),position=positionOf(action.position);
-      if(!profile||action.position!=null&&!position)return null;
-      const p={...profileState(profile),id:crypto.randomUUID(),petId:pet.id,petOwnerId:pet.heroId,kind:'opponent',profileId:profile.id,name:pet.label||profile.name.ru,nameI18n:pet.label?undefined:profile.name,token:profile.token,position};
+      const position=positionOf(action.position),p=crowPetParticipant(pet,position);
+      if(!p||action.position!=null&&!position)return null;
       const participants=[...scene.participants,p];
       return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
     }

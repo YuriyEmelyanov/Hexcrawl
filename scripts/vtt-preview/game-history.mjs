@@ -1,11 +1,14 @@
-import {projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
+import {projectVttCalendar, readVttCalendar, preserveVttVillageCycle} from '../../src/vttCalendar.ts';
 
 const pointId = /^(?:[\da-f-]{36}|legacy:poi:[\w,.:-]{1,140})$/;
 const coord = ({q,r}) => `${q},${r}`;
 const text = (value, limit) => typeof value === 'string' && value.length <= limit && value.trim() ? value : undefined;
 
 export function readHistoryContext(value) {
-  const calendar = readVttCalendar(value?.calendar);
+  const parsedCalendar = readVttCalendar(value?.calendar);
+  // History needs only event date/time and display parts, not a copy of the
+  // authoritative village-cycle anchor/result on every ordinary roll.
+  const calendar=parsedCalendar&&preserveVttVillageCycle(parsedCalendar,undefined);
   const name = text(value?.actor?.name,32);
   const role = ['master','player','system'].includes(value?.actor?.role) ? value.actor.role : undefined;
   const actor = role && {role,...(name && {name}),
@@ -58,6 +61,7 @@ export function historyPage(rows, before, kind, field, query, limit = 30) {
     if (matches('date') && row.date && contains(row.date)) return true;
     const opponent=row.opponentAction;
     if(matches('actor')&&opponent&&Object.values(opponent.actor).some(contains))return true;
+    if(field==='any'&&row.restEvent&&Object.values(row.restEvent.text).some(contains))return true;
     if(field==='any'&&opponent&&[...Object.values(opponent.action),...Object.values(opponent.effect)].some(contains))return true;
     if (matches('actor') && row.actor && (row.actor.name ? contains(row.actor.name) : actorLabels(row.actor).some(contains))) return true;
     if (field === 'any' && (row.rolls?.some(roll => contains(roll.formula)) ||

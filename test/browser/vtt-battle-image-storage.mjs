@@ -102,8 +102,8 @@ try {
  assert.ok(idb.assets.reduce((n,a)=>n+a.bytes,0)>6*1024*1024,'multiple images exceed old aggregate limit');
  const optimized=all.find(s=>s.name==='Оптимизация');
  assert.equal(optimized.mapAsset.mime,'image/webp');
- await tab(gm,'settings');const files=gm.locator('[data-vtt-section=files]');
- if(!await files.evaluate(e=>e.open))await files.locator(':scope > summary').click();
+ await tab(gm,'settings');const files=gm.locator('[data-vtt-game-files]');
+
  const [download]=await Promise.all([gm.waitForEvent('download'),files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
  const exported=await readFile(await download.path()),json=JSON.parse(exported);
  const recovery=json.vttMaster.snapshot.recovery;console.log('Portable backup exported',exported.length);

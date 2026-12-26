@@ -41,10 +41,13 @@ try{
  const hex=region.centralPoiKind==='monument'?region.centerHex:region.pointsOfInterest.find(h=>region.pointOfInterestKinds[`${h.q},${h.r}`]==='monument');
  await page.locator(`polygon.hex[data-hex-key="${hex.q},${hex.r}"]`).dispatchEvent('click');
  const info=page.locator('.info-block--hex');
- await page.getByRole('button',{name:'Редактировать',exact:true}).click();
+ await openEditorDetail(page,'hex');
+ const legacyEdit=page.getByRole('button',{name:'Редактировать',exact:true});if(await legacyEdit.isVisible())await legacyEdit.click();
  await page.getByRole('button',{name:'Заполнить недостающие теги',exact:true}).click();
  const filled=await snapshot();assert.ok(filled.map.tags.instances.length>30);
- await page.getByRole('button',{name:'Готово',exact:true}).click();
+ const legacyDone=page.getByRole('button',{name:'Готово',exact:true});
+ if(await legacyDone.isVisible())await legacyDone.click();
+ else await page.locator('[data-world-save]').click();
  await openEditorDetail(page,'poi');
  const row=info.locator('[data-tag="mb.monument"]'),die=row.locator('[data-tag-slot="0"]');
  assert.ok((await row.locator('.tag-label').innerText()).trim(),'visible monument purpose');

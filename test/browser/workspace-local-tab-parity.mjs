@@ -59,8 +59,8 @@ async function load(page,data){
 async function capture(page,name){if(evidence)await page.screenshot({path:join(evidence,name+'.png')});}
 try{
  if(evidence)await mkdir(evidence,{recursive:true});
- for(const [width,height] of [[320,844],[390,844],[1363,936]].filter(([w])=>!process.env.TAB_PARITY_WIDTH||Number(process.env.TAB_PARITY_WIDTH)===w)){
-  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500,isMobile:width<500});
+ for(const [width,height] of [[320,844],[390,844],[844,390],[1363,936]].filter(([w])=>!process.env.TAB_PARITY_WIDTH||Number(process.env.TAB_PARITY_WIDTH)===w)){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
   await createVttLoopbackFixture().attach(context);
   const page=await context.newPage();page.setDefaultTimeout(22000);
   try{
@@ -75,7 +75,7 @@ try{
    assert.equal(await tab(page,'region').getAttribute('aria-selected'),'true','keyboard skips disabled Lands');
    assert.equal(await tab(page,'region').evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle==='solid'),true);
    await tab(page,'region').press('End');
-   assert.equal(await tab(page,'poi').getAttribute('aria-selected'),'true');
+   assert.equal(await tab(page,before?'poi':'battles').getAttribute('aria-selected'),'true');
    await mapTabs(page).scrollIntoViewIfNeeded();
    const mapStyle=await styles(mapTabs(page));
    await fit(mapTabs(page));
@@ -102,7 +102,7 @@ try{
    const localized=characterTabs(page);
    assert.deepEqual(await localized.locator('button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
    await fit(localized);await capture(page,`${width}-character-ru`);
-   const mapContext=await browser.newContext({viewport:{width,height},hasTouch:width<500,isMobile:width<500});
+   const mapContext=await browser.newContext({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
    try{
     const preview=await mapContext.newPage();preview.setDefaultTimeout(16000);
     await preview.goto(origin);

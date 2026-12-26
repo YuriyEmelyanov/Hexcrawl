@@ -1,0 +1,116 @@
+.cp-panel{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.35;min-width:0}
+.cp-panel p,.cp-panel h4{margin:2px 0}
+.cp-tabs,.cp-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.cp-tabs{border-bottom:1px solid var(--panel-border,#777);padding-bottom:6px;position:sticky;top:0;background:var(--panel-bg,#242424);z-index:1}
+.cp-tabs button{flex:1;min-width:66px}
+.cp-panel input[type=number]{width:64px;min-width:0}
+.cp-panel select,.cp-panel textarea,.cp-panel input:not([type=checkbox],[type=radio],[type=number]){max-width:100%;width:100%;font:inherit}
+.cp-panel select{min-height:32px}
+.cp-card,.cp-section,.cp-check,.cp-summary{display:flex;flex-direction:column;gap:5px;border-bottom:1px solid #6667;padding:7px 0;min-width:0}
+.cp-card>strong{font-size:14px}
+.cp-badge{align-self:flex-start;border-radius:4px;padding:2px 5px;background:#d6c49b;color:#222}
+.cp-summary{background:#d6c49b12;padding:8px}
+.cp-summary small{display:block}
+.cp-alert{color:#ffb58d}
+.cp-targets{display:flex;gap:7px;flex-wrap:wrap}
+.cp-panel label{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.cp-panel button:disabled{opacity:.55}
+@media(max-width:500px){.cp-panel{font-size:12px}.cp-panel select{min-height:38px}.cp-tabs button,.cp-panel button{min-height:36px}.cp-row{align-items:flex-start}}
+
+/* Journey lives inside the established movement panel, not over the map. */
+.cp-inline{gap:.42rem;min-inline-size:0;max-inline-size:100%;padding-block:.25rem;font-size:inherit;line-height:1.28}
+.cp-inline .cp-tabs{position:static;background:none;z-index:auto;justify-content:start;padding:0;column-gap:.7rem;row-gap:.2rem;margin:.12rem 0 .2rem}
+.cp-inline .cp-tabs button{flex:0 1 auto;min-width:0;padding:.3rem .1rem;border-radius:0;color:inherit}
+.cp-inline .cp-tabs button[aria-pressed=true]{color:inherit!important;background:transparent!important;border-bottom:2px solid currentColor;font-weight:750;text-decoration:none}
+.cp-inline .cp-overview{display:flex;flex-direction:column;gap:.22rem;font-size:.92em;overflow-wrap:anywhere}
+.cp-inline .cp-muted{font-size:.87em;opacity:.8}
+.cp-inline .cp-disclosure{min-inline-size:0;margin:0;padding:.18rem 0;border:none}
+.cp-inline .cp-disclosure>summary{cursor:pointer;line-height:1.3;padding:.25rem 0;overflow-wrap:anywhere}
+.cp-inline .cp-person{padding-inline-start:.5rem;border-inline-start:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.cp-inline .cp-disclosure[open]>summary{margin-bottom:.2rem}
+.cp-inline .cp-confirm{align-items:center}
+.cp-inline button.cp-primary{background:var(--ink-accent,#d6c49b);color:var(--ink-selected-text,#201c16);font-weight:700;min-height:34px;padding:.4rem .6rem;border-color:transparent}
+.cp-inline button.cp-primary:hover:enabled{background:var(--ink-accent-strong,#e2d4b0)}
+.cp-inline .cp-plan-row{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;min-inline-size:0;padding:.25rem 0;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.cp-inline .cp-plan-row>label{flex:1 1 7rem;min-width:0}
+.cp-inline .cp-plan-row>select{flex:1 1 7rem;width:auto;min-width:0;max-width:100%}
+.cp-inline .cp-alert{overflow-wrap:anywhere}
+.cp-inline .cp-row>*{min-inline-size:0}
+.cp-inline .cp-card{border:0;padding:.15rem 0 .45rem}
+.cp-inline .cp-card>strong{display:none}
+.cp-inline .cp-card:has(.cp-alert)>strong{display:block}
+.cp-inline .cp-check p{overflow-wrap:anywhere}
+.cp-guest-host{display:block;min-inline-size:0;max-inline-size:100%}
+.cp-guest-host[hidden]{display:none}
+@media(max-width:500px){
+ .cp-inline .cp-tabs button{min-height:38px}
+ .cp-inline .cp-plan-row>select{flex-basis:100%}
+ .cp-inline .cp-disclosure>summary{min-height:36px;display:list-item;align-content:center}
+ .cp-inline .cp-confirm button{min-height:40px}
+}
+.cp-inline .cp-decision>strong{display:block}
+.cp-map-actions{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.cp-map-actions .controls{margin:0}
+.cp-inline .cp-decision select{max-inline-size:100%;min-block-size:32px}
+@media(max-width:500px){
+ .cp-inline .cp-overview{font-size:.84em;gap:.16rem}
+ .cp-inline .cp-decision select{min-block-size:38px}
+}
+
+/* A short mobile viewport has one shallow panel below the map. Keep the
+   active summary and warnings above a normal-flow confirmation, then the
+   optional details and prior receipt. No sticky control covers new facts. */
+@media (max-width:500px), (orientation:landscape) and (max-height:420px) and (max-width:900px){
+ .cp-inline:has(>[data-crow-rest-plan-summary]){gap:2px;padding-block:0;line-height:1.15}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-tabs{margin:0;column-gap:.7rem;order:-3}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-tabs button{padding:2px 1px;min-height:23px}
+ .cp-inline>[data-crow-rest-plan-summary]{display:flex;flex-flow:row wrap;align-items:baseline;gap:0 10px;font-size:12px;line-height:1.2;order:-2}
+ .cp-inline>[data-crow-rest-plan-summary]>small{font-size:inherit}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>[data-crow-draft-warning]{margin:0;font-size:12px;line-height:1.2;order:-1}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-confirm{gap:5px;order:0}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>:not(.cp-tabs,[data-crow-rest-plan-summary],[data-crow-draft-warning],.cp-confirm,[role=alert]){order:1}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>[role=alert]{order:-1}
+}
+
+@media(max-width:500px){
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-tabs button{min-height:30px}
+ .cp-inline>[data-crow-rest-plan-summary]{display:grid;grid-template-columns:max-content minmax(0,1fr);line-height:1.15}
+ .cp-inline>[data-crow-rest-plan-summary]>:nth-child(n+3){grid-column:1/-1}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>[data-crow-draft-warning]{line-height:1.15}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-confirm{display:grid;grid-template-columns:minmax(0,1fr) max-content}
+ .cp-inline:has(>[data-crow-rest-plan-summary])>.cp-confirm .cp-primary{white-space:normal;min-height:40px;padding:.25rem .4rem;line-height:1.1}
+}
+.cp-travel-en{justify-content:space-between;gap:3px;flex-wrap:wrap}
+.cp-travel-en .cp-en-adjust{display:inline-flex;align-items:center;gap:4px}
+.cp-travel-en .cp-en-adjust button{width:30px;min-height:30px;padding:2px;font-weight:700}
+/* One glance for role, character, and outcome; never a nested disclosure. */
+.cp-role-table{border-collapse:collapse;inline-size:100%;table-layout:fixed;font-size:.87em;text-align:start}
+.cp-role-table :is(th,td){text-align:start;vertical-align:top;padding:.32rem .15rem;overflow-wrap:anywhere;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.cp-role-table thead th{font-weight:600;opacity:.72}
+.cp-role-table th:first-child{width:26%}.cp-role-table th:nth-child(2){width:34%}
+.cp-role-table tbody th{font-weight:650}
+.cp-role-table .cp-role-result{font:inherit;text-align:start;color:inherit;background:transparent;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;box-shadow:none;min-height:0}
+.cp-role-table .cp-role-result:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.cp-result-detail{display:block;position:relative}
+.cp-result-dice{display:none;font-size:.86em;line-height:1.2;color:var(--ink-muted,#bcbcbc);padding-top:.2rem}
+.cp-result-detail:is(:hover,:focus-within,[data-expanded=true]) .cp-result-dice{display:block}
+.cp-role-table .cp-roll-role{min-height:30px;font:inherit;padding:.2rem .4rem}
+/* One compact local rail for daily procedures and map tools, like hero sheets. */
+.cp-inline .hexcrawl-local-tabs {column-gap:.25rem;row-gap:.1rem;margin:0 0 .25rem;align-items:end}
+.cp-inline .hexcrawl-local-tabs button{font-size:.833333rem;min-height:31px;flex:0 0 auto;padding:.27rem .08rem;white-space:nowrap;line-height:1.15}
+.cp-inline .hexcrawl-local-tabs .hexcrawl-pending-dot{color:var(--ink-accent);font-weight:750}
+.cp-camp-tabs{flex-wrap:wrap;column-gap:.35rem!important;margin:.1rem 0 .2rem!important}
+.cp-camp-tabs button{min-height:31px;white-space:normal!important;text-align:start}
+.cp-camp-detail:not([hidden]){display:grid;gap:.35rem;min-width:0}
+.cp-camp-detail[hidden]{display:none!important}
+.cp-inline .vtt-panel-section{padding:0}
+/* At the minimum panel width keep the whole Russian rail on one row. */
+.cp-inline{container-type:inline-size}
+@container (max-width:320px){
+ .cp-inline .hexcrawl-local-tabs{column-gap:.15rem}
+ .cp-inline .hexcrawl-local-tabs button{font-size:.75rem;padding-inline:.04rem}
+}
+/* The folio-wide tab rule is loaded after this stylesheet; keep the narrow
+   hexcrawl rail's own gap authoritative without touching character tabs. */
+.cp-inline .hexcrawl-local-tabs.crow-local-tabs:not([hidden]){column-gap:.25rem}
+@container (max-width:320px){.cp-inline .hexcrawl-local-tabs.crow-local-tabs:not([hidden]){column-gap:.15rem}}

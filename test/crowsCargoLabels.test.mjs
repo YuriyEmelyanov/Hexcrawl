@@ -16,9 +16,9 @@ test('roster cargo label provenance is attached only to authorised visible loads
   ]};
   const owner=rosterView(roster,[{id:'owner'}],false,inventory);
   assert.deepEqual(owner.cargo.map(load=>load.entryId),['rope']);
-  assert.deepEqual(owner.cargoStock,[{id:'rope',name:'Rope',quantity:1,catalogue:'Rope'},
-    {id:'spare',name:'Rope',quantity:1},{id:'shared',name:'Manual name',quantity:1}]);
+  assert.deepEqual(owner.cargoStock,[{id:'rope',name:'Rope',quantity:1,holder:'owner',stackSize:1,slotsPerStack:1,catalogue:'Rope'},
+    {id:'spare',name:'Rope',quantity:1,holder:'owner',stackSize:1,slotsPerStack:1},{id:'shared',name:'Manual name',quantity:1,holder:'shared'}]);
   const stranger=rosterView(roster,[{id:'stranger'}],false,inventory);
   assert.deepEqual(stranger.cargo,[]);
-  assert.deepEqual(stranger.cargoStock,[{id:'shared',name:'Manual name',quantity:1}]);
+  assert.deepEqual(stranger.cargoStock,[{id:'shared',name:'Manual name',quantity:1,holder:'shared'}]);
 });

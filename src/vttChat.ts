@@ -1,3 +1,4 @@
+import {crowManualResult,type CrowManualCheck,type CrowManualResult} from '../scripts/vtt-preview/crow-manual-check.mjs';
 import {battleOpponentActionText,type BattleOpponentActionRecord} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {crowItemActivationText,type ItemActivation} from '../scripts/vtt-preview/crow-item-activation-text.mjs';
 export type {CrowItemActivationRecord} from '../scripts/vtt-preview/crow-item-activation-text.mjs';
@@ -9,22 +10,23 @@ import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttCh
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type RestEvent = {kind: "start"|"finish"|"interrupt"|"roll"|"encounter"; text:{ru:string;en:string}};
 type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
   places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
-    | {rolls:DiceRoll[]; visibility:string; activation?:ItemActivation; opponentAction?:BattleOpponentActionRecord}
+    | {rolls:DiceRoll[]; visibility:string; activation?:ItemActivation; opponentAction?:BattleOpponentActionRecord; restEvent?:RestEvent}
     | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
-  formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
+  crowTest?:CrowManualResult;formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
   count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[];
-  activation?:ItemActivation; opponentAction?:BattleOpponentActionRecord; itemRolls?:DiceRoll[];
+  activation?:ItemActivation; opponentAction?:BattleOpponentActionRecord; restEvent?:RestEvent; itemRolls?:DiceRoll[];
   referenceLabel?:'no-row'|'card-unavailable'};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
   delivery?:'queued'|'accepted'|'unknown'};
 type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
 type ClientIdentity = {key:string; client:string};
 type RoomRequest = (url:URL, init?:RequestInit) => Promise<Response>;
-type ChatAction = {kind:'message'|'gm-message'; text:string} | {kind:'roll'|'gm-roll'; formula:string};
+type ChatAction = {kind:'message'|'gm-message'; text:string} | {kind:'roll'|'gm-roll'; formula:string;crowTest?:CrowManualCheck};
 type QueuedChat = {action:ChatAction; requestId:string; at:number; startedAt:number; uncertainStream?:string;
   delivered?:(response:Response)=>void|Promise<void>};
 const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
@@ -37,22 +39,32 @@ function rollsDice(action: ChatAction) {
   return 'formula' in action || parseInlineChatDice(action.text).length > 0;
 }
 
-export function hasUnrecoveredChatGap(after: string | undefined, latest: string, relayGap: boolean, events: CachedChatEvent[]) {
-  if (!after || after === latest) return relayGap;
+type ChatContinuity = 'complete' | 'unverified' | 'missing';
+
+export function chatContinuity(after: string | undefined, latest: string, relayGap: boolean, events: CachedChatEvent[]): ChatContinuity {
+  const unknown = relayGap ? 'unverified' : 'complete';
+  if (!after || after === latest) return unknown;
   const stream = chatStream(after);
-  // A new stream cannot prove where the previous stream ended.
-  if (!stream || chatStream(latest) !== stream) return relayGap;
+  // A new stream cannot prove where the previous stream ended. A replay of
+  // every durable rest event does not establish that no unrelated chat was lost.
+  if (!stream || chatStream(latest) !== stream) return unknown;
   const previousSequence = after.slice(stream.length + 1);
   const latestSequence = latest.slice(stream.length + 1);
-  if (!/^\d+$/.test(previousSequence) || !/^\d+$/.test(latestSequence)) return relayGap;
+  if (!/^\d+$/.test(previousSequence) || !/^\d+$/.test(latestSequence)) return unknown;
   const seen = Number(previousSequence);
   const end = Number(latestSequence);
-  if (!Number.isSafeInteger(seen) || !Number.isSafeInteger(end) || end <= seen) return relayGap;
+  if (!Number.isSafeInteger(seen) || !Number.isSafeInteger(end) || end <= seen) return unknown;
   const unseen = end - seen;
-  if (unseen > events.length) return true;
+  if (unseen > events.length) return 'missing';
   const available = new Set(events.filter(event => event.stream === stream && Number.isSafeInteger(event.sequence) &&
     event.sequence > seen && event.sequence <= end).map(event => event.sequence));
-  return available.size !== unseen;
+  return available.size !== unseen ? 'missing' : 'complete';
+}
+
+export function mergeChatContinuity(previous: ChatContinuity, current: ChatContinuity): ChatContinuity {
+  // A later successful poll cannot erase a previously observed loss.
+  // A confirmed missing interval takes precedence over an uncertain restart.
+  return current === 'missing' || previous === 'complete' ? current : previous;
 }
 
 function observedStreams(cache: ChatCache) {
@@ -141,7 +153,7 @@ export async function chatClientIdentity(scope: string, previousRoomScope?: stri
   return {key, client};
 }
 
-export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSelection};
+export type ChatDiceView = {audience: string; selection?: DiceSelection};
 export type LiveChatNotice = {text:string; color?:string};
 
 // A fresh, continuous relay response is the only source of battlefield notices.
@@ -167,15 +179,14 @@ export function freshChatEvents(after: string|undefined, cursor: string, events:
 }
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
-  transportReady?: () => boolean, initialDice?: ChatDiceView, onLiveNotices?: (events:LiveChatNotice[])=>void) {
+  transportReady?: () => boolean, initialDice?: ChatDiceView, onLiveNotices?: (events:LiveChatNotice[])=>void, profileHost?: HTMLElement) {
   let ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
   panel.className = 'vtt-chat';
   panel.open = host.closest('[role=tabpanel]') !== null;
   panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-chat-proposal-author hidden></p>' +
-    '<form data-message><input name="message" maxlength="1000" required><button></button><select name="visibility"></select></form>' +
-    '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>';
+    '<form data-message><input name="message" maxlength="1000" required><select name="visibility"></select><button type="submit"></button></form>';
   host.append(panel);
   const get = <T extends HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
   get('summary').textContent = label('Чат', 'Chat');
@@ -183,17 +194,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const status = get('p[role=status]');
   const proposal = get('[data-chat-proposal-author]');
   const message = get<HTMLFormElement>('[data-message]');
-  const profile = get<HTMLFormElement>('[data-profile]');
+  // The profile is a personal settings surface, not part of the chat log or
+  // composer. The master has a fixed sender identity and cannot edit it.
+  const profile = document.createElement('form');
+  profile.dataset.profile = '';
+  profile.className = 'vtt-chat-profile';
+  profile.hidden = true;
+  profile.innerHTML = '<label><span data-profile-name-label></span><input name="name" maxlength="32"></label>' +
+    '<label><span data-profile-color-label></span><select name="color"></select></label>' +
+    '<button type="submit" class="secondary"></button><output role="status" data-profile-status></output>';
+  if (!master) profileHost?.append(profile);
+  const profileStatus = profile.querySelector<HTMLOutputElement>('[data-profile-status]')!;
   const input = get<HTMLInputElement>('[name=message]');
   const visibility = get<HTMLSelectElement>('[name=visibility]');
   const sendButton = get<HTMLButtonElement>('[data-message] button');
-  const profileButton = get<HTMLButtonElement>('[data-profile] button');
-  const name = get<HTMLInputElement>('[name=name]');
-  const color = get<HTMLSelectElement>('[name=color]');
+  const profileButton = profile.querySelector<HTMLButtonElement>('button')!;
+  const name = profile.querySelector<HTMLInputElement>('[name=name]')!;
+  const color = profile.querySelector<HTMLSelectElement>('[name=color]')!;
   input.setAttribute('aria-label', label('Сообщение','Message'));
   input.placeholder = label('Сообщение или бросок', 'Message or roll');
   function setupVisibility(select: HTMLSelectElement) {
-    select.setAttribute('aria-label', label('Кто видит бросок','Who sees the roll'));
+    const audienceLabel = select === visibility ? label('Кто видит сообщение или бросок','Who sees the message or roll') : label('Кто видит бросок','Who sees the roll');
+    select.setAttribute('aria-label', audienceLabel);
+    select.title=audienceLabel;
     select.add(new Option(label('Всем','Everyone'), 'public'));
     if (!master) select.add(new Option(label('Только мне','Only me'), 'self'));
     select.add(new Option(master ? label('Только мне','Only me') : label('Мастеру и мне','GM and me'), 'gm'));
@@ -203,7 +226,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   color.setAttribute('aria-label',label('Цвет игрока','Player color'));
   const colorNames = [['Голубой','Blue'],['Золотой','Gold'],['Зелёный','Green'],['Розовый','Pink'],['Сиреневый','Purple'],['Коралловый','Coral']];
   colors.forEach((value,i) => color.add(new Option(label(colorNames[i][0],colorNames[i][1]),value)));
-  profileButton.textContent = label('Сохранить имя и цвет','Save name and color');
+  function labelProfile() {
+    profile.setAttribute('aria-label',label('Профиль игрока','Player profile'));
+    profile.querySelector('[data-profile-name-label]')!.textContent=label('Имя','Name');
+    profile.querySelector('[data-profile-color-label]')!.textContent=label('Цвет','Color');
+    profileButton.textContent = label('Сохранить','Save');
+    profileButton.setAttribute('aria-label',label('Сохранить имя и цвет','Save name and color'));
+  }
+  labelProfile();
   const abort = new AbortController();
   let active = true;
   let connected = false;
@@ -211,10 +241,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let canQueue = false;
   let canReplay = false;
   let busy = false;
+  let profileBusy = false;
+  let profileResult: ''|'saved'|'failed' = '';
+  let profileEpoch = 0;
   let replaying = false;
   let storageFailed = false;
   let notice = '';
-  let gap = false;
+  let continuity: ChatContinuity = 'complete';
   let timer: ReturnType<typeof setTimeout>;
   let expiryTimer: ReturnType<typeof setTimeout> | undefined;
   // Only this open guest tab can send the queue. Persist the author's readable
@@ -225,51 +258,118 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let key = '';
   let client = '';
   let signedProfile: ChatProfile | undefined;
-  const panelRoot = host.closest('[data-author-workspace], [data-vtt-panel-root]');
-  const diceHost = panelRoot?.querySelector<HTMLElement>('[data-vtt-dice-host]');
-  const diceToggle = panelRoot?.querySelector<HTMLButtonElement>('[data-vtt-dice-toggle]');
-  const diceVisibility = document.createElement('select');
-  diceVisibility.name = 'visibility';
-  setupVisibility(diceVisibility);
-  if (initialDice) visibility.value = diceVisibility.value = initialDice.audience;
+  // One tray and one roll pipeline. The same DOM controls move into the
+  // map popover while it is open and return to Chat when it closes.
+  const diceHost = document.createElement('div');
+  diceHost.id = 'vtt-dice-panel';
+  diceHost.dataset.vttDiceHost = '';
+  message.after(diceHost);
+  if (initialDice) visibility.value = initialDice.audience;
   const diceResult = document.createElement('output');
   diceResult.dataset.vttDiceResult = '';
-  const diceTray = diceHost && createVttDiceTray({language, selection: initialDice?.selection, onRoll: value => submitDice(value, undefined, true)});
-  if (diceTray) {
-    diceTray.querySelector('[data-vtt-dice-controls]')?.append(diceVisibility);
-    diceHost?.append(diceTray, diceResult);
+  const root=host.closest<HTMLElement>('.map-card,.vtt-room-card');
+  const quickPanel=document.createElement('section');
+  quickPanel.id='vtt-dice-widget-panel';quickPanel.className='vtt-dice-popover';
+  quickPanel.dataset.vttDicePopover='';quickPanel.hidden=true;
+  quickPanel.setAttribute('role','dialog');quickPanel.setAttribute('aria-modal','false');
+  const quickBar=document.createElement('div');quickBar.className='vtt-dice-popover__bar';
+  const quickVisibility=document.createElement('select');quickVisibility.name='visibility';quickVisibility.dataset.vttDiceAudience='';
+  setupVisibility(quickVisibility);quickVisibility.value=visibility.value;
+  const quickClose=document.createElement('button');quickClose.type='button';quickClose.className='secondary';quickClose.textContent='×';quickClose.dataset.vttDiceClose='';
+  quickBar.append(quickVisibility,quickClose);quickPanel.append(quickBar);
+  root?.append(quickPanel);
+  const diceTray = createVttDiceTray({language, selection: initialDice?.selection,
+    onRoll: (value,crowTest) => submitDice(value,undefined,true,crowTest,!quickPanel.hidden)});
+  diceHost.append(diceTray,diceResult);
+  let quickTimer:ReturnType<typeof setTimeout>|undefined;
+  const quickToast=document.createElement('div');quickToast.className='vtt-dice-popup';quickToast.setAttribute('role','status');
+  root?.append(quickToast);
+  function widgetButton(){return root?.querySelector<HTMLButtonElement>('[data-vtt-dice-widget]');}
+  function layoutQuick(){
+    if(quickPanel.hidden||!root)return;
+    const widget=widgetButton();
+    if(!widget||widget.hidden||!widget.getClientRects().length){closeQuick(false);return;}
+    const r=root.getBoundingClientRect(),w=widget.getBoundingClientRect(),rail=root.querySelector('.vtt-panel-header')?.getBoundingClientRect();
+    const narrow=matchMedia('(max-width:900px)').matches;
+    const viewport=root.querySelector('.map-viewport')?.getBoundingClientRect();
+    // The map and rail reserve space: never extend the dialog onto the tab
+    // buttons, and keep it scrollable on a short phone.
+    const bottom=Math.min(r.bottom,innerHeight,narrow&&rail?rail.top:r.bottom);
+    const topLimit=Math.max(r.top,0);
+    const mapLeft=!narrow&&viewport&&viewport.width>0?Math.max(r.left,viewport.left):r.left;
+    const mapRight=!narrow&&viewport&&viewport.width>0?Math.min(r.right,viewport.right):r.right;
+    const width=Math.min(352,Math.max(180,mapRight-mapLeft-12));
+    let left=w.left-width-6,top=w.top;
+    if(left<mapLeft+6){
+      if(w.right+6+width<=mapRight-6)left=w.right+6;
+      else {left=Math.max(mapLeft+6,Math.min(w.right-width,mapRight-width-6));top=w.bottom+4;}
+    }
+    // A very small visible map may have less room under the widget than
+    // the popover requires. Anchor above it instead of covering the tab rail.
+    if(top+80>bottom)top=topLimit+4;
+    quickPanel.style.width=width+'px';
+    quickPanel.style.left=Math.max(0,left-r.left)+'px';
+    quickPanel.style.top=Math.max(0,top-r.top)+'px';
+    quickPanel.style.maxHeight=Math.max(44,bottom-top-4)+'px';
   }
-  const setDiceOpen = (open: boolean) => {
-    if (!diceHost || !diceToggle) return;
-    diceHost.hidden = !open;
-    diceToggle.setAttribute('aria-expanded', String(open));
-  };
-  const toggleDice = () => {
-    const open = Boolean(diceHost?.hidden);
-    setDiceOpen(open);
-    if (!open || !diceHost || !matchMedia('(max-width:900px)').matches) return;
-    // The soft keyboard may have scrolled the panel down to show the
-    // composer. Opening Dice must reveal the tool above it, without
-    // scrolling the viewport or resetting the history's own scroll.
-    requestAnimationFrame(() => {
-      if (diceHost.hidden) return;
-      const scroll = diceHost.closest<HTMLElement>('.side-panel');
-      if (!scroll) return;
-      const top = diceHost.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
-      if (top < 0) scroll.scrollTop += top;
-    });
-  };
-  setDiceOpen(initialDice?.open ?? false);
-  diceToggle?.addEventListener('click', toggleDice);
-  const closeDiceOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setDiceOpen(false);
-    diceToggle?.focus({preventScroll:true});
-  };
-  diceHost?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
-  diceToggle?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
+  function syncQuick(){
+    const widget=widgetButton();
+    quickPanel.dataset.vttChatCrows=host.dataset.vttChatCrows??'false';
+    quickVisibility.value=visibility.value;
+    quickPanel.setAttribute('aria-label',label('Кубики','Dice'));
+    quickClose.setAttribute('aria-label',label('Закрыть кубики','Close dice'));
+    quickClose.title=label('Закрыть кубики','Close dice');
+    if(!widget){if(!quickPanel.hidden)closeQuick(false);return;}
+    const caption=widget.querySelector('[data-dice-widget-caption]');
+    const text=diceTray.formula()??label('Кубики','Dice');
+    if(caption&&caption.textContent!==text)caption.textContent=text;
+    widget.title=quickPanel.hidden?label('Открыть кубики','Open dice'):label('Закрыть кубики','Close dice');
+    widget.setAttribute('aria-label',widget.title);
+    widget.setAttribute('aria-controls',quickPanel.id);
+    widget.setAttribute('aria-expanded',String(!quickPanel.hidden));
+    widget.disabled=false;
+    layoutQuick();
+  }
+  function openQuick(){
+    const widget=widgetButton();if(!widget)return;
+    quickPanel.hidden=false;
+    quickPanel.append(diceTray);
+    syncQuick();
+    quickVisibility.focus({preventScroll:true});
+  }
+  function closeQuick(focus=true){
+    if(quickPanel.hidden)return;
+    quickPanel.hidden=true;
+    diceHost.insertBefore(diceTray,diceResult);
+    syncQuick();
+    if(focus)widgetButton()?.focus({preventScroll:true});
+  }
+  function popup(text:string){
+    if(!text)return;
+    clearTimeout(quickTimer);quickToast.textContent=text;
+    quickTimer=setTimeout(()=>{quickToast.textContent='';},6000);
+  }
+  quickVisibility.addEventListener('change',()=>{visibility.value=quickVisibility.value;saveDraft();statusUpdate();},{signal:abort.signal});
+  quickClose.addEventListener('click',()=>closeQuick(),{signal:abort.signal});
+  root?.addEventListener('click',event=>{
+    const target=event.target as Element;
+    if(target.closest('[data-vtt-dice-widget]')){
+      if(quickPanel.hidden)openQuick();else closeQuick();
+    }else if(target.closest('[data-vtt-tab]'))closeQuick(false);
+  },{signal:abort.signal});
+  root?.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||quickPanel.hidden)return;
+    event.preventDefault();event.stopPropagation();closeQuick();
+  },{capture:true,signal:abort.signal});
+  panel.addEventListener('click',()=>queueMicrotask(syncQuick),{signal:abort.signal});
+  quickPanel.addEventListener('click',()=>queueMicrotask(syncQuick),{signal:abort.signal});
+  const quickFit=new ResizeObserver(layoutQuick);
+  if(root){quickFit.observe(root);const map=root.querySelector('.map-viewport');if(map)quickFit.observe(map);}
+  window.addEventListener('resize',layoutQuick,{signal:abort.signal});
+  const chatTab=host.closest<HTMLElement>('[role=tabpanel]');
+  const quickTabObserver=new MutationObserver(()=>{if(chatTab&&!chatTab.hidden&&!quickPanel.hidden)closeQuick(false);});
+  if(chatTab)quickTabObserver.observe(chatTab,{attributes:true,attributeFilter:['hidden']});
+
 
   const url = new URL('/state?view=chat', origin);
   const request = (target: URL, payload?: object, requestId: string | undefined = payload ? crypto.randomUUID() : undefined) => roomRequest(target, {
@@ -318,15 +418,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function statusUpdate() {
     const selfReady = visibility.value === 'self' && Boolean(key);
     const messageIsRoll = looksLikeDice(input.value);
-    const inlineRoll = selfReady && parseInlineChatDice(input.value).length > 0;
     const ready = canSend();
     diceTray?.setRollAvailable(!busy && (ready || canQueue || selfReady));
-    sendButton.disabled = busy || (!ready && !canQueue && !(selfReady && (messageIsRoll || inlineRoll)));
-    sendButton.textContent = messageIsRoll ? label('Бросить','Roll') : label('Отправить','Send');
+    syncQuick();
+    sendButton.disabled = busy || (!ready && !canQueue && !selfReady);
+    const sendLabel=messageIsRoll ? label('Бросить','Roll') : label('Отправить','Send');
+    sendButton.title=sendLabel;sendButton.setAttribute('aria-label',sendLabel);
+    if(sendButton.dataset.icon!==(messageIsRoll?'roll':'send')){
+      sendButton.dataset.icon=messageIsRoll?'roll':'send';
+      sendButton.innerHTML=messageIsRoll?'<img src="/workspace/dice.svg" alt="" aria-hidden="true">':
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M2 3 23 12 2 21l3.8-8L18 12 5.8 11 2 3Z"/></svg>';
+    }
+    visibility.title=visibility.selectedOptions[0]?.textContent??'';
     profileButton.disabled = busy || !ready;
+    name.disabled = color.disabled = profileBusy;
+    profileStatus.textContent = profileBusy ? label('Сохранение…','Saving…') :
+      profileResult==='saved' ? label('Сохранено','Saved') :
+      profileResult==='failed' ? label('Имя и цвет не сохранены. Повторите.','Name and color not saved. Try again.') :
+      !ready ? label('Нет связи с мастером','GM unavailable') : '';
     const offline = canQueue ? label('Мастер не в сети','GM is offline') : label('Чат недоступен','Chat unavailable');
     status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!ready ? offline : ''),
-      gap ? label('Часть событий пропущена','Some events were missed') : '',
+      continuity === 'missing' ? label('Часть событий пропущена','Some events were missed') :
+        continuity === 'unverified' ? (ready ? label('Чат восстановлен; возможны пропуски','Chat restored; messages may be missing') :
+          label('В истории чата возможны пропуски','Some chat history may be missing')) : '',
       storageFailed ? label('История доступна только в этой вкладке','History is available only in this tab') : ''].filter(Boolean).join(' · ');
   }
   function stepText(step: Step) {
@@ -341,6 +455,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     return sides === 'F' ? ['−','0','+'][value+1] : String(value);
   }
   function audienceText(event: ChatEvent) {
+    if(event.restEvent&&event.visibility==='gm')return label('Только мастер','GM only');
     if (event.visibility === 'self' || event.visibility === 'gm' && master && event.role === 'master') {
       return label('Только мне','Only me');
     }
@@ -348,7 +463,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     return '';
   }
   const itemActivationText=(action:ItemActivation,rolls:DiceRoll[])=>crowItemActivationText(action,rolls,ru?'ru':'en',rollText);
-  function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
+  function crowCheckEdgeText(c:CrowManualResult) {
+    return c.level===2?label('Двойное преимущество','Double edge'):c.level===1?label('Преимущество','Edge'):c.level===-2?label('Двойная помеха','Double bane'):c.level===-1?label('Помеха','Bane'):'';
+  }
+  function crowCheckTierText(c:CrowManualResult) {
+    return label('Ступень','Tier')+' '+['','I','II','III'][c.tier]+(c.doom?' · '+label('Рок','Doom'):c.critical?' · '+label('Крит','Critical'):'');
+  }
+  function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'|'crowTest'>) {
     if (!event.groups) {
       const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
       const mod = event.modifier ? (event.modifier > 0 ? '+' : '') + event.modifier : '';
@@ -361,7 +482,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }).join(', ');
       return (sign < 0 ? (groupIndex ? ' − ' : '−') : groupIndex ? ' + ' : '') + values;
     }).join('');
-    return `${event.formula}: ${groups} = ${event.total}`;
+    const c=event.crowTest;
+    return `${event.formula}: ${groups} = ${event.total}`+(c?' · '+[crowCheckTierText(c),crowCheckEdgeText(c)].filter(Boolean).join(' · '):'');
   }
   function appendMessage(row: HTMLLIElement, event: ChatEvent) {
     const text = event.text ?? '';
@@ -463,7 +585,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (!sidebar || !panel.clientHeight) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
     const listBounds = log.getBoundingClientRect();
-    // Reserve all actual content below the history (composer, profile, status,
+    // Reserve all actual content below the history (composer, status,
     // panel and toolbar padding). Use the user's *current* panel height, not
     // a viewport fraction: a large desktop or resized mobile panel should
     // show its whole available history while the composer stays accessible.
@@ -476,7 +598,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     revealComposer();
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, toolbar, diceHost, message, status, historyHeader, historyStatus, profile]) {
+    for (const element of [sidebar, panel, toolbar, diceHost, message, status, historyHeader, historyStatus]) {
       if (element) fit.observe(element);
     }
   }
@@ -640,7 +762,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
                 const result = text ?? (fallback === 'missing-row' ? label('Нет строки','No matching row')
                   : label('Карточка недоступна','Card unavailable'));
                 content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
-              } else content = event.activation ? itemActivationText(event.activation,event.rolls) :
+              } else content = event.restEvent ? [event.restEvent.text[ru?'ru':'en'],...event.rolls.map(rollText)].join(' · ') : event.activation ? itemActivationText(event.activation,event.rolls) :
                 event.opponentAction ? battleOpponentActionText(event.opponentAction,event.rolls,ru?'ru':'en',rollText) : event.rolls.map(rollText).join(' · ');
               if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
             }
@@ -660,10 +782,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
             if (!event.text.normalize('NFC').toLowerCase().includes(pattern) &&
                 (event.rolls?.length || !author.normalize('NFC').toLowerCase().includes(pattern))) continue;
             const row = document.createElement('li');
-            row.append(author, ': ');
-            appendMessage(row,event);
-            const audience = audienceText(event);
-            if (audience) row.append(' · ' + audience);
+            appendEvent(row,event);
             results.push(row);
           }
         }
@@ -734,14 +853,31 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   // battlefield preview. The latter omits only the detailed dice faces;
   // the action's actual result/tier remains the same canonical text.
   function appendEvent(row: HTMLLIElement, event: CachedChatEvent, compact=false) {
+    if (!compact) {
+      row.dataset.chatKind=event.role==='system'?'system':event.kind;
+      if(event.visibility==='gm'||event.visibility==='self')row.dataset.chatAudience='private';
+      if(Number.isFinite(event.at))row.title=new Date(event.at).toLocaleString(ru?'ru-RU':'en-GB',{dateStyle:'short',timeStyle:'short'});
+    }
     const author = document.createElement('strong');
     author.textContent = actor(event.author,event.role);
     if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
     if(!event.activation&&!event.opponentAction)row.append(author, ': ');
-    if(event.activation)row.append(itemActivationText(event.activation,compact?[]:event.itemRolls??[]));
+    if(event.restEvent)row.append([event.restEvent.text[ru?'ru':'en'],...(event.itemRolls??[]).map(rollText)].join(' · '));
+    else if(event.activation)row.append(itemActivationText(event.activation,compact?[]:event.itemRolls??[]));
     else if(event.opponentAction)row.append(battleOpponentActionText(event.opponentAction,compact?[]:event.itemRolls??[],ru?'ru':'en',rollText));
-    else if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' :
-      compact && event.formula && event.total!==undefined ? `${event.formula} = ${event.total}` : rollText(event));
+    else if(event.kind==='roll'&&event.crowTest&&!compact) {
+      const c=event.crowTest, card=document.createElement('span'),tier=document.createElement('strong'),detail=document.createElement('small');
+      card.className='vtt-crows-check-card';card.dataset.crowTier=String(c.tier);
+      tier.textContent=crowCheckTierText(c);
+      detail.textContent=[rollText({...event,crowTest:undefined}),crowCheckEdgeText(c)].filter(Boolean).join(' · ');
+      const icon=document.createElement('img');icon.src='/workspace/dice.svg';icon.alt='';icon.setAttribute('aria-hidden','true');card.append(icon,tier,detail);row.append(card);
+    }
+    else if (event.kind === 'roll') {
+      const value=event.delivery && event.total === undefined ? event.formula ?? '' :
+        compact && !event.crowTest && event.formula && event.total!==undefined ? `${event.formula} = ${event.total}` : rollText(event);
+      if(!compact&&event.total!==undefined){const result=document.createElement('span');result.className='vtt-chat-roll-chip';result.textContent=value;row.append(result);}
+      else row.append(value);
+    }
     else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
     else if (event.kind === 'reference') {
       const value = event.faces?.join(' → ');
@@ -750,7 +886,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       row.append(value ? value + ' · ' + text : text);
     } else appendMessage(row,event);
     const audience = audienceText(event);
-    if (audience) row.append(' · ' + audience);
+    if (audience) {
+      if(compact)row.append(' · '+audience);
+      else {const badge=document.createElement('span');badge.className='vtt-chat-private-badge';badge.textContent=' · '+audience;row.append(badge);}
+    }
   }
   function publishNotices(events: ChatEvent[]) {
     if (!onLiveNotices || !events.length) return;
@@ -809,6 +948,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const target = new URL(url);
       const after = cache.cursor;
       if (after) target.searchParams.set('after',after);
+      const profileAtRequest=profileEpoch;
       const response = await request(target);
       if (response.status === 404) {
         canQueue = canReplay = false;
@@ -854,11 +994,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
             log.scrollHeight - log.clientHeight - log.scrollTop > 2) pendingFeed = true;
         else render();
       }
-      gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
+      continuity = mergeChatContinuity(continuity,chatContinuity(after, next.cursor, next.gap, availableEvents));
       // Notices are independent of history scrolling/search and are never
       // sourced from cached rows or a local queued roll.
       try {publishNotices(liveNotices);} catch { /* A preview cannot disrupt chat delivery. */ }
-      if (!master && next.profile) {
+      if (!master && next.profile && profileAtRequest===profileEpoch) {
         profile.hidden = false;
         if (!signedProfile) {
           name.value = next.profile.name ?? '';
@@ -897,7 +1037,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       if (outbox.size === guestChatCapacity) outbox.delete(outbox.keys().next().value!);
       outbox.set(eventId, entry);
     }
-    cache.events.push({...entry.action, kind:'text' in entry.action ? 'message' : 'roll', role:'player',
+    const queuedPayload='formula' in entry.action?{formula:entry.action.formula}:{text:entry.action.text};
+    cache.events.push({...queuedPayload, kind:'text' in entry.action ? 'message' : 'roll', role:'player',
       visibility:entry.action.kind.startsWith('gm-') ? 'gm' : 'public', author:signedProfile,
       sequence:0, localId:eventId, eventId, at:entry.at, delivery:'queued'});
     save();
@@ -989,16 +1130,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     form.addEventListener('submit',event=>{event.preventDefault();action();});
   }
   function saveDraft() {
-    draftRecord = JSON.stringify({text: input.value, id: crypto.randomUUID()});
+    draftRecord = JSON.stringify({text: input.value, audience: visibility.value, id: crypto.randomUUID()});
     if (!key) return;
     try { localStorage.setItem(draftKey(), draftRecord); } catch { storageFailed = true; }
   }
 
-  function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'>) {
+  function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'|'crowTest'>) {
     if (reading) closeHistory();
     const at = Date.now(), localId = crypto.randomUUID();
     const rolls = payload.rolls ?? (payload.formula && payload.groups && payload.total !== undefined
-      ? [{formula:payload.formula, groups:payload.groups, total:payload.total}] : []);
+      ? [{formula:payload.formula, groups:payload.groups, total:payload.total,...(payload.crowTest&&{crowTest:payload.crowTest})}] : []);
     if (archive && rolls.length) {
       void archive.append(localId,at,rolls).then(()=>{ hasPrivateRolls = true; updateHistoryControls(); },failedArchive);
     }
@@ -1009,7 +1150,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     notice = '';
   }
 
-  async function submitDice(value: string, accepted?: () => void, fromTray = false) {
+  async function submitDice(value: string, accepted?: () => void, fromTray = false,crowTest?:CrowManualCheck,quick=false) {
     const dice = parseChatDice(value);
     if (!dice) {
       notice = label('Проверьте формулу броска','Check the dice formula');
@@ -1020,31 +1161,34 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (audience === 'self') {
       if (!key || busy) return;
       const result = rollChatDice(dice);
+      if(crowTest)result.crowTest=crowManualResult(result,crowTest);
       saveLocalRoll({...result, kind:'roll'});
       if (fromTray) diceResult.textContent = rollText(result);
+      if(quick)popup(rollText(result));
       accepted?.();
       statusUpdate();
       return;
     }
     if (fromTray) diceResult.textContent = '';
-    const action:ChatAction = {kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula};
+    const action:ChatAction = {kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula,...(crowTest&&{crowTest})};
     const showResult = fromTray ? async (response: Response) => {
       const reply: {roll?:DiceRoll} = await response.json();
       diceResult.textContent = reply.roll ? rollText(reply.roll) : label('Результат в чате', 'Result in chat');
+      if(quick)popup(diceResult.textContent);
     } : undefined;
     await send(action, async response => {
       await showResult?.(response);
       accepted?.();
     }, {action, delivered:showResult, queued:() => {
       if (fromTray) diceResult.textContent = label('Ожидает мастера','Waiting for the GM');
+      if(quick)popup(diceResult.textContent??'');
       accepted?.();
     }});
     if (fromTray && notice) diceResult.textContent = notice;
   }
 
   input.addEventListener('input', () => { saveDraft(); statusUpdate(); });
-  visibility.addEventListener('change', () => { diceVisibility.value = visibility.value; statusUpdate(); });
-  diceVisibility.addEventListener('change', () => { visibility.value = diceVisibility.value; statusUpdate(); });
+  visibility.addEventListener('change', () => {saveDraft();statusUpdate();});
   submit(message, () => {
     const original = input.value;
     const text = original.trim();
@@ -1054,7 +1198,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       if (draftRecord === submittedDraft && input.value === original) input.value = '';
       try {
         if (localStorage.getItem(draftKey()) === submittedDraft) {
-          localStorage.setItem(draftKey(), JSON.stringify({text:'', id:crypto.randomUUID()}));
+          localStorage.setItem(draftKey(), JSON.stringify({text:'', audience:visibility.value, id:crypto.randomUUID()}));
         }
       } catch { storageFailed = true; }
     };
@@ -1068,19 +1212,34 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       return;
     }
     const inline = parseInlineChatDice(text);
-    if (inline.length && visibility.value === 'self') {
+    if (visibility.value === 'self') {
       if (!key || busy) return;
       const rolls = inline.map(({start, end, dice}) => ({start, end, ...rollChatDice(dice)}));
-      saveLocalRoll({kind:'message', text, rolls});
+      saveLocalRoll({kind:'message', text, ...(rolls.length && {rolls})});
       clearDraft();
       statusUpdate();
       return;
     }
     // Older hosts reject the private action instead of exposing its text.
-    const action:ChatAction = {kind:inline.length && visibility.value === 'gm' ? 'gm-message' : 'message', text};
+    const action:ChatAction = {kind:visibility.value === 'gm' ? 'gm-message' : 'message', text};
     void send(action, clearDraft, {action, queued:clearDraft});
   });
-  submit(profile,()=>void send({kind:'profile',name:name.value,color:color.value}));
+  const editProfile=()=>{profileResult='';statusUpdate();};
+  name.addEventListener('input',editProfile,{signal:abort.signal});
+  color.addEventListener('change',editProfile,{signal:abort.signal});
+  submit(profile,()=>{
+    if(master||busy||!canSend()||profile.hidden)return;
+    const update={name:name.value.trim(),color:color.value};
+    profileBusy=true;profileResult='';
+    let saved=false;
+    void send({kind:'profile',...update},()=>{
+      // Acknowledge only an accepted authority write. Shared messages are
+      // signed by the authority; the local private roll identity follows it.
+      saved=true;profileEpoch++;
+      if(signedProfile)signedProfile={...signedProfile,...update};
+      name.value=update.name;
+    }).finally(()=>{if(active){profileBusy=false;profileResult=saved?'saved':'failed';statusUpdate();}});
+  });
   statusUpdate();
   void identity.then(({key: identityKey, client: identityClient})=>{
     if (!active) return;
@@ -1105,6 +1264,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         if (draftRecord !== null) {
           const saved = JSON.parse(draftRecord);
           if (typeof saved?.text === 'string') input.value = saved.text;
+          if (Array.from(visibility.options).some(option=>option.value===saved?.audience)) visibility.value=saved.audience;
         } else if (typeof stored?.draft === 'string') {
           input.value = stored.draft;
           saveDraft();
@@ -1123,7 +1283,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     get('summary').textContent = label('Чат','Chat');
     aria(input,label('Сообщение','Message'));
     input.placeholder = label('Сообщение или бросок','Message or roll');
-    for (const select of [visibility,diceVisibility]) {
+    for (const select of [visibility,quickVisibility]) {
       const before = select.value;
       select.replaceChildren();
       setupVisibility(select);
@@ -1132,7 +1292,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     aria(name,label('Имя игрока','Player name'));
     aria(color,label('Цвет игрока','Player color'));
     colorNames.forEach(([r,e],i)=>{color.options[i].text = label(r,e);});
-    profileButton.textContent = label('Сохранить имя и цвет','Save name and color');
+    labelProfile();
+    if(signedProfile)name.placeholder=actor(signedProfile);
     aria(historyKind,label('Тип событий','Event type'));
     [label('Все события','All events'),label('Перемещения','Movement'),label('Броски в чате','Chat rolls'),label('Личные броски','Private rolls')]
       .forEach((name,index)=>{historyKind.options[index].text = name;});
@@ -1149,7 +1310,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   window.addEventListener('vtt-locale-change', changeLanguage, {signal:abort.signal});
   return () => {
     active = false;
-    clearTimeout(searchTimer);
+    clearTimeout(searchTimer);clearTimeout(quickTimer);quickToast.remove();quickFit.disconnect();quickTabObserver.disconnect();quickPanel.remove();
     fit.disconnect();
     input.removeEventListener('focus', fitViewport);
     workspace?.removeAttribute('data-chat-compact-map');
@@ -1162,13 +1323,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     clearTimeout(timer);
     clearTimeout(expiryTimer);
     outbox.clear();
-    diceToggle?.removeEventListener('click', toggleDice);
-    const view = {open: diceToggle?.getAttribute('aria-expanded') === 'true',
-      audience: visibility.value, selection: diceTray?.snapshot()};
-    setDiceOpen(false);
+    const view = {audience: visibility.value, selection: diceTray.snapshot()};
     diceTray?.remove();
     diceResult.remove();
     panel.remove();
+    profile.remove();
     return view;
   };
 }

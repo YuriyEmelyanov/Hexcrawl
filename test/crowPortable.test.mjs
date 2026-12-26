@@ -51,10 +51,10 @@ test('all generated PT3 kits including Dog and Goat transfer without issuing a s
       assert.ok(copy,i);
       const counts=entries=>entries.map(({name,quantity})=>[name,quantity]);
       assert.deepEqual(counts(inventory.entries.filter(row=>row.holder===copy.id)),counts(original.inventory.entries));
-      for(const row of bundle.companions??[])companions.add(row.type);
+      for(const row of bundle.pets.filter(row=>['dog','goat'].includes(row.type)))companions.add(row.type);
       assert.deepEqual(expedition.assets.filter(row=>row.holder===copy.id).map(row=>row.catalogue),(bundle.companions??[]).map(row=>row.type));
       assert.equal((roster?.pets??[]).filter(row=>row.heroId===copy.id).length,bundle.pets.length);
     }
   }finally{Math.random=random;}
-  assert.deepEqual([...companions].sort(),['Dog','Goat']);
+  assert.deepEqual([...companions].sort(),['dog','goat']);
 });

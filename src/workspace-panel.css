@@ -238,7 +238,6 @@
   }
   [data-workspace-shell] .vtt-tab-bar { gap:1px; overflow:visible; flex:none; }
   [data-workspace-shell].vtt-panel-header [role=tab],
-  [data-workspace-shell].vtt-panel-header > [data-vtt-dice-toggle],
   .map-card [data-workspace-shell].vtt-panel-header > .side-panel-toggle {
     inline-size:44px;
     block-size:44px;
@@ -246,8 +245,8 @@
 }
 
 @media (max-width:415px) {
-  [data-vtt-panel-root] > [data-workspace-shell].vtt-panel-header :is([role=tab],[data-vtt-dice-toggle],.side-panel-toggle) {
-    inline-size:calc((100vw - 15px) / 9);
+  [data-vtt-panel-root] > [data-workspace-shell].vtt-panel-header :is([role=tab],.side-panel-toggle) {
+    inline-size:calc((100vw - 15px) / 8);
   }
 }
 
@@ -269,8 +268,7 @@
   [data-workspace-panel] .vtt-preview-entry__actions > button:first-child { min-block-size:44px; }
 }
 
-[data-author-workspace]:not([data-vtt-panel-root]) [data-vtt-dice-host],
-[data-author-workspace] [data-vtt-dice-toggle][hidden] { display:none; }
+[data-author-workspace]:not([data-vtt-panel-root]) [data-vtt-dice-host] { display:none; }
 @media (max-width:900px) and (max-height:45rem) and (orientation:landscape) {
   [data-workspace-panel] .workspace-map-overlay > .vtt-map-widgets { inline-size:100%; }
 }
@@ -462,6 +460,14 @@
   [data-author-workspace][style*="--editor-visual-height"] > .side-panel > .map-toolbar {
     min-block-size:0; overflow:auto;
   }
+  /* A keyboard-shortened view needs a single scroll range. The ordinary
+     panel layout returns when the viewport is restored. */
+  [data-author-workspace][data-editor-short-viewport] > .side-panel:has(#side-panel-info:not([hidden])) {
+    display:block;overflow:auto;scroll-padding-block-start:2rem;
+  }
+  [data-author-workspace][data-editor-short-viewport] > .side-panel:has(#side-panel-info:not([hidden])) > #side-panel-info {
+    overflow:visible;
+  }
   [data-author-workspace].map-card[style*="--editor-visual-height"].is-panel-collapsed > .map-viewport {
     flex-basis:var(--workspace-visual-height); height:var(--workspace-visual-height); min-height:0;
   }
@@ -560,7 +566,7 @@
 .workspace-settings-families .rotate-map-button__hex{fill:transparent;stroke:var(--ink-muted)}
 .workspace-settings-families .hex-coordinate-toggle.is-active{background:var(--ink-accent);color:var(--ink-canvas);border-color:var(--ink-accent)}
 .workspace-settings-families .hex-coordinate-toggle span{font-size:.83rem}
-.workspace-generation-icon{display:block;width:34px;height:34px;object-fit:contain;pointer-events:none}
+.workspace-generation-icon{display:block;width:34px;max-width:calc(100% - 2px);height:34px;object-fit:contain;pointer-events:none}
 [data-author-workspace] .startup-prompt-row{display:flex;align-items:center;gap:.45rem;min-width:0}
 .startup-prompt-row .startup-prompt{flex:1}
 .startup-load-map{flex:none;padding:0!important;inline-size:42px;block-size:42px;display:grid;place-items:center}
@@ -946,13 +952,13 @@
 
 @media(min-width:901px){.map-card[data-author-workspace][data-editor-mode].is-panel-collapsed .workspace-collapsed-controls details.export-menu{flex:0 0 auto}}
 
-/* The compact OSR editor toggle must not widen the separate nine-control
-   VTT rail on a narrow phone. Keep all game tabs and the dice control hittable. */
+/* The compact OSR editor toggle must not widen the separate eight-control
+   VTT rail on a narrow phone. Keep all game tabs hittable. */
 @media(max-width:415px){
- [data-author-workspace][data-vtt-panel-root]:not([data-editor-mode]) > .vtt-panel-header :is([role=tab],[data-vtt-dice-toggle],.side-panel-toggle){
-  inline-size:calc((100vw - 15px)/9)!important;
-  min-inline-size:calc((100vw - 15px)/9)!important;
-  max-inline-size:calc((100vw - 15px)/9)!important;
+ [data-author-workspace][data-vtt-panel-root]:not([data-editor-mode]) > .vtt-panel-header :is([role=tab],.side-panel-toggle){
+  inline-size:calc((100vw - 15px)/8)!important;
+  min-inline-size:calc((100vw - 15px)/8)!important;
+  max-inline-size:calc((100vw - 15px)/8)!important;
   block-size:44px!important;min-block-size:44px!important;
  }
 }
@@ -961,3 +967,72 @@
   top:calc(var(--editor-visual-height) - 46px);
  }
 }
+/* A temporary viewpoint is a single direct GM toggle, alongside map visibility. */
+[data-author-workspace] .vtt-map-height[aria-pressed=true]{background:var(--ink-accent);color:var(--ink-on-accent);}
+
+/* Give the active rest decision one additional line on very small screens.
+   The current facts and warnings must precede fully usable confirmation controls,
+   with the map still present and the ordinary panel dimensions unchanged. */
+@media (max-width:360px) and (max-height:620px) and (orientation:portrait) {
+  [data-workspace-panel]:has([data-crows-day-workspace] > [data-crow-rest-plan-summary]):not(.is-panel-collapsed) {
+    --workspace-panel-min:min(calc(100dvh / 3 + 22px), 55dvh);
+  }
+}
+@media (max-width:900px) and (max-height:420px) and (orientation:landscape) {
+  [data-workspace-panel]:has([data-crows-day-workspace] > [data-crow-rest-plan-summary]):not(.is-panel-collapsed) {
+    --workspace-panel-min:min(156px, 52dvh);
+  }
+}
+
+/* The quick die is a map widget, not the first item in the clock column.
+   Keep the longer clock and party cards opposite each other on phones. */
+@media (max-width:900px) and (max-height:60rem) and (orientation:portrait) {
+  [data-workspace-panel] .workspace-map-overlay .vtt-map-widgets {
+    --vtt-widget-width:min(6.5rem,calc((100vw - 2rem) / 2));
+    min-inline-size:0;
+  }
+  .workspace-map-overlay .vtt-map-widgets > :is(.vtt-calendar-control,.vtt-calendar-widget) {grid-area:1 / 1;min-inline-size:0}
+  .workspace-map-overlay .vtt-map-widgets > .jr-widget {grid-area:1 / 2}
+  .workspace-map-overlay .vtt-map-widgets > :is(.vtt-weather-control,.vtt-weather-widget) {grid-area:2 / 1}
+  .workspace-map-overlay .vtt-map-widgets > .vtt-dice-widget {grid-area:2 / 2}
+  .workspace-map-overlay .vtt-map-widgets > :is(.vtt-dungeon-start,.vtt-dungeon-clock) {grid-area:3 / 1}
+  .workspace-map-overlay .vtt-map-widgets > .vtt-effect-widget {grid-area:3 / 2}
+  .workspace-map-overlay .vtt-map-widgets > :is(.vtt-dungeon-start,.vtt-dungeon-clock,.vtt-effect-widget) {justify-self:start}
+  [data-workspace-panel]:has(.workspace-map-overlay [data-vtt-cycle-due=true]):has(.vtt-panel-header){
+    --workspace-panel-max:min(65dvh,100dvh - min(24.5rem,70dvh));
+  }
+}
+/* The short-landscape strip can hold all five widgets. The taller party
+   card goes to its far end; preserve a small map gutter above the tab rail. */
+@media (min-width:480px) and (max-width:900px) and (max-height:400px) and (orientation:landscape) {
+  .workspace-map-overlay .vtt-map-widgets > .jr-widget {order:-3}
+  .workspace-map-overlay .vtt-map-widgets > .vtt-dice-widget {order:-2}
+  [data-workspace-panel]:has(.workspace-map-overlay .vtt-map-widgets):has(.vtt-panel-header){
+    --workspace-panel-max:min(65dvh,100dvh - min(12.5rem,65dvh));
+  }
+}
+/* The small dungeon-start icon shares the second right-hand cell with dice.
+   This avoids an otherwise unnecessary third row above the chat tab rail. */
+@media (max-width:900px) and (max-height:60rem) and (orientation:portrait) {
+  .workspace-map-overlay .vtt-map-widgets > .vtt-dungeon-start {grid-area:2 / 2;justify-self:start}
+  .workspace-map-overlay .vtt-map-widgets:has(> .vtt-dungeon-start:not([hidden])) > .vtt-dice-widget {
+    inline-size:calc(var(--vtt-widget-width) - 2.4rem);width:calc(var(--vtt-widget-width) - 2.4rem);justify-self:end;
+  }
+  .workspace-map-overlay .vtt-map-widgets:has(> .vtt-dungeon-start:not([hidden])):not(:has(> .vtt-dice-widget:not([hidden]))) > .vtt-dungeon-start {justify-self:end}
+}
+/* Chat already has the full inline dice tray. No second roll target needs
+   map space on a phone while that tab is open. */
+@media (max-width:900px){
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .vtt-dice-widget{display:none!important}
+}
+
+/* The player's chat identity belongs to their personal Settings. Keep the
+   current name and color together with one compact save action. */
+.vtt-chat-profile-host:empty,.vtt-chat-profile[hidden]{display:none}
+.vtt-chat-profile:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;align-items:end;gap:.22rem .35rem;min-width:0;margin:.15rem 0}
+.vtt-chat-profile label{display:grid;gap:.15rem;min-width:0;font-size:.81rem;line-height:1.2;color:var(--ink-text)}
+.vtt-chat-profile input,.vtt-chat-profile select{box-sizing:border-box;min-width:0;max-width:100%;width:100%;min-height:34px;padding:.3rem .35rem;background:var(--ink-field);color:var(--ink-text);border:1px solid var(--ink-border);border-radius:.3rem;font:inherit}
+.vtt-chat-profile input::placeholder{color:var(--ink-muted)}
+.vtt-chat-profile button{min-height:34px;margin:0;padding:.3rem .4rem;font-size:.8rem;white-space:nowrap}
+.vtt-chat-profile [data-profile-status]{grid-column:1/-1;font-size:.82rem;color:var(--ink-muted)}
+.vtt-chat-profile [data-profile-status]:empty{display:none}

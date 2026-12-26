@@ -90,7 +90,11 @@ try {
  await token(guest,heroID).waitFor();
  await badge(guest,'Blessed').waitFor();
  await badge(other,'Blessed').waitFor();
- const guestBefore=await field(guest).boundingBox(),tokenBox=await token(guest,heroID).boundingBox(),badgeBox=await badge(guest,'Blessed').boundingBox();
+ const guestBefore=await field(guest).boundingBox(),{tokenBox,badgeBox}=await guest.waitForFunction(([id,condition])=>{
+  const t=document.querySelector('[data-battle-token="'+CSS.escape(id)+'"]'), b=document.querySelector('[data-battle-conditions="'+CSS.escape(id)+'"] [data-battle-condition="'+CSS.escape(condition)+'"]');
+  if(!t?.getClientRects().length||!b?.getClientRects().length||getComputedStyle(t).visibility!=='visible'||getComputedStyle(b).visibility!=='visible')return false;
+  return {tokenBox:t.getBoundingClientRect().toJSON(),badgeBox:b.getBoundingClientRect().toJSON()};
+ },[heroID,'Blessed']).then(h=>h.jsonValue());
  assert.ok(badgeBox.y>=tokenBox.y+tokenBox.height-1,'below token');
  assert.ok(badgeBox.width<tokenBox.width,'token badge compact');
  await token(guest,heroID).tap();await toolbar(guest).tap();

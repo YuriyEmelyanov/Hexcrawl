@@ -5,6 +5,7 @@ export type RoomArtwork = {
   proposal: number | null;
   proposedRoute?: number[];
   rememberedKeys?: readonly string[];
+  crowRange?: {known:boolean;remaining?:number;blocked?:number[];eligible?:number[]};
   cells: {q: number; r: number; biome?: string | null; water?: string | null; edgeColors?: (string|null)[]}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
@@ -149,7 +150,7 @@ export function createRoomArtwork(
     return group;
   }
 
-  function drawPois(points: RoomArtwork['pois'], rotated: boolean, interactive: boolean) {
+  function drawPois(points: RoomArtwork['pois'], rotated: boolean, interactive: boolean, currentOnly?:string) {
     const layer = shape('g', {'pointer-events': 'none'});
     const drawn = new Set();
     const radius = HEX_SIZE * .425;
@@ -161,16 +162,17 @@ export function createRoomArtwork(
       if (drawn.has(k)) continue;
       drawn.add(k);
       const {icon, fill, noteId} = point;
+      const canInspect=interactive&&(!currentOnly||currentOnly===k);
       const label = point.fields?.name ?? point.label;
       const {x, y} = toPixel(point.q, point.r);
       const group = shape('g', {'data-poi': k,
-        ...(interactive && noteId && {tabindex: 0, role: 'button', 'aria-label': label ?? 'Точка интереса',
+        ...(canInspect && noteId && {tabindex: 0, role: 'button', 'aria-label': label ?? 'Точка интереса',
           'data-vtt-note-id': noteId, 'pointer-events': 'visiblePainted'}),
         ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
       group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
       group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
         width: size, height: size,
-        ...(interactive && noteId ? {'aria-hidden': 'true'} : {role: 'img', 'aria-label': label ?? 'Точка интереса'})}));
+        ...(canInspect && noteId ? {'aria-hidden': 'true'} : {role: 'img', 'aria-label': label ?? 'Точка интереса'})}));
       layer.append(group);
     }
     return layer;
@@ -202,7 +204,7 @@ export function createRoomArtwork(
     }
     layer.append(...terrain,landmarkBases,drawRoutes(next.routes, defs, prefix));
     if (masterLayers) layer.append(...masterLayers.underMarks);
-    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois.map(p=>isolated.has(key(p))?{...p,fill:'#b7af93'}:p), next.rotated, interactivePois && !moving));
+    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois.map(p=>isolated.has(key(p))?{...p,fill:'#b7af93'}:p), next.rotated, interactivePois&&(!moving||!!next.position), moving&&next.position?key(next.position):undefined));
     layer.append(shape('path', {class: 'color-hex-grid',
       d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
       fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,
@@ -225,17 +227,18 @@ export function createRoomArtwork(
         stroke: '#ffdc85', fill: 'none', 'stroke-width': 3, 'data-proposal': next.proposal, 'marker-end': 'url(#' + prefix + 'route-tip)'
       }));
     }
-    if (moving) {
+    if (moving && next.crowRange?.known!==false) {
       const route = routePositions(next);
       const last = route[route.length - 1] ?? party;
       const visibleCells = new Set(next.cells.map(key));
-      for (const [dq, dr] of vectors) {
+      for (const [direction,[dq, dr]] of vectors.entries()) {
+        const blocked=next.crowRange?.blocked?.includes(direction);
         const q = last.q + dq, r = last.r + dr;
         if (!visibleCells.has(key({q, r}))) continue;
         const {x, y} = toPixel(q, r);
         layer.append(shape('polygon', {points: hexPoints(x, y, HEX_SIZE - 2), fill: 'none',
-          stroke: '#f7dc6f', 'stroke-width': 2, 'stroke-dasharray': '4 3',
-          'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', 'data-vtt-next-hex': key({q, r})}));
+          stroke: blocked?'#b57867':'#f7dc6f', 'stroke-width': 2, 'stroke-dasharray': '4 3',
+          'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', [blocked?'data-vtt-next-blocked':'data-vtt-next-hex']: key({q, r})}));
       }
     }
     const hasPoi = next.pois.some(point => key(point) === key(party));

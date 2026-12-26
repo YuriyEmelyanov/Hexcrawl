@@ -184,7 +184,7 @@ try {
   await master.locator('polygon.hex.candidate').first().click();
   await master.waitForFunction(()=>document.querySelector('polygon.hex[data-hex-key]:not(.candidate)'));
   assert.ok(await play(master).isDisabled(),'an unrelated rebuilt map cannot overwrite the old room even when playable');
-  await clickVttEntry(master,newGame(master));
+  await clickVttEntry(master,null,{newGame:true});
   await tab(master,'settings').click();
   assert.notEqual(await invite(master).getAttribute('href'),originalLink,'explicit new game is separate');
   await tab(master,'hexcrawl').click();

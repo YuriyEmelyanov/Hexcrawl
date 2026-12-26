@@ -98,6 +98,8 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
       : name === './drafts/oneMile' ? {...localRequire('./drafts/oneMile.ts'),oneMileEnabled:oneMileDraft}
       : name === './EditIcon' ? {EditIcon:()=>null}
       : name === './Party' ? {Party:()=>null,PartySettings:()=>null,Trip:()=>null,openParty:()=>{}}
+      : name === './CrowsDayProcedure' ? {CrowsDayProcedure:()=>null}
+      : name === './VttDungeonClock' ? {VttDungeonClock:()=>null,VttDungeonDurationSetting:()=>null}
       : name === './VttPlaceFields' ? {FieldAccess:() => null,CardSearch:() => null}
       : name === './VttPlaceDescription' ? {__esModule:true,default:() => null}
       : name === './VttRouteJournal' ? {VttRouteJournal: () => null}

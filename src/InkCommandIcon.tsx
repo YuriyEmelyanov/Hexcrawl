@@ -1,5 +1,9 @@
-type Kind='undo'|'redo'|'reset'|'regenerate'|'delete'|'download'|'upload'|'chevron'|'map'|'en'|'ru'|'telegram'|'youtube'|'rotate'|'coordinates'|'edit'|'done'|'play'|'newgame';
+type Kind='undo'|'redo'|'reset'|'regenerate'|'delete'|'download'|'upload'|'chevron'|'map'|'en'|'ru'|'telegram'|'youtube'|'rotate'|'coordinates'|'edit'|'done'|'play'|'newgame'|'eye'|'pin'|'hide'|'compass';
 const paths: Record<Kind,string>={
+ eye:'M2 32Q16 10 32 10T62 32Q48 54 32 54T2 32Z M10 32Q22 17 32 17T54 32Q42 47 32 47T10 32Z M32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21Z',
+ pin:'M17 7 47 7 47 14 42 17 42 30 53 40 53 44 36 44 32 59 28 44 11 44 11 40 22 30 22 17 17 14Z',
+ hide:'M2 32Q16 10 32 10T62 32Q48 54 32 54T2 32Z M10 32Q22 17 32 17T54 32Q42 47 32 47T10 32Z M32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21Z M4 10 10 4 60 54 54 60Z',
+ compass:'M32 2A30 30 0 1 0 32 62A30 30 0 1 0 32 2Z M32 8A24 24 0 1 1 32 56A24 24 0 1 1 32 8Z M46 18 37 37 18 46 27 27Z M42 22 30 30 34 34Z',
  undo:'M6 17 26 5 26 13C44 11 57 20 57 39L52 49C51 28 38 24 26 27V36Z',
  redo:'M58 17 38 5 38 13C20 11 7 20 7 39L12 49C13 28 26 24 38 27V36Z',
  reset:'M15 7 32 23 49 7 57 15 41 32 57 49 49 57 32 41 15 57 7 49 23 32 7 15Z',

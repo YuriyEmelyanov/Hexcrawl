@@ -12,7 +12,9 @@ const loopback=createVttLoopbackFixture();
 const origin=server.resolvedUrls.local[0]+'?lang=en';
 const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
 fixture.ui.selectedHex={q:3,r:-1};
-const privateText='GM-only world note Ω 5491';
+const privateText='GM-only hex note Ω 5491';
+const legacyWorldText='Legacy GM-only world note Ω 5492';
+fixture.map.gmEntityNotes={world:legacyWorldText};
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
 const party=page=>page.locator('[data-vtt-party="3,-1"]').waitFor({state:'attached'});
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
@@ -22,11 +24,16 @@ const file=(name,buffer)=>({name,mimeType:'application/json',buffer});
 async function openWorld(page){
   await mapEdit(page).click();
   await openEditorDetail(page,'world');
+  assert.equal(await page.locator('.gm-notes').count(),0,'World notes intentionally hidden');
+  await openEditorDetail(page,'hex');
+  await page.locator('polygon.hex[data-hex-key="3,-1"]').dispatchEvent('click');
+  await page.locator('[data-selected-hex="3,-1"]').waitFor({state:'attached'});
 }
 async function guestSeesParty(guest){
   await guest.waitForFunction(()=>document.querySelector('#position')?.value==='3,-1');
   assert.equal(await guest.locator('.gm-notes,#gm-notes-text').count(),0);
   assert.equal(await guest.getByText(privateText,{exact:true}).count(),0);
+  assert.equal(await guest.getByText(legacyWorldText,{exact:true}).count(),0);
 }
 try{
   const ownerContext=await browser.newContext({viewport:{width:1363,height:930},acceptDownloads:true});
@@ -69,12 +76,13 @@ try{
   await button(owner,'Play').click();
   await mapEdit(owner).waitFor();
   await tab(owner,'settings');
-  const files=owner.locator('[data-vtt-section="files"]');
-  if(await files.getAttribute('open')===null)await files.locator(':scope > summary').click();
+  const files=owner.locator('[data-vtt-game-files]');
+
   const [backup]=await Promise.all([owner.waitForEvent('download'),files.getByRole('button',{name:'Master game JSON',exact:true}).click()]);
   const bytes=await readFile(await backup.path());
   const saved=JSON.parse(bytes);
-  assert.equal(saved.map.gmEntityNotes.world,privateText);
+  assert.equal(saved.map.gmEntityNotes['hex:3,-1'],privateText);
+  assert.equal(saved.map.gmEntityNotes.world,legacyWorldText,'legacy hidden world note remains intact');
   assert.deepEqual(saved.vttMaster.snapshot.position,{q:3,r:-1});
 
   await imported.goto(origin);
@@ -82,7 +90,7 @@ try{
   await mapEdit(imported).waitFor();await party(imported);
   await openWorld(imported);
   await button(imported,privateText).waitFor();
-  console.log('Private World note reenters the same live room, survives owner F5 and authenticated backup, and adds no guest access.');
+  console.log('Private Hex note reenters the same live room, survives owner F5 and authenticated backup, and adds no guest access.');
 }finally{
   await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));

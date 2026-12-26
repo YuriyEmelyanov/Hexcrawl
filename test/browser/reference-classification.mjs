@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
+import {chooseVttStart, waitVttResume, clickVttNewGame} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
@@ -160,7 +160,7 @@ try {
   assert.equal(await type.inputValue(),'encounters');
   await panel.getByText(/^(?:Нет подходящих таблиц.|No matching tables.)$/,{exact:true}).waitFor();
   await master.locator('[data-vtt-map-edit]').click();
-  await master.getByRole('button',{name:/^(Новая игра|New game)$/}).click();
+  await clickVttNewGame(master);
   await chooseVttStart(master);
   await tab(master,'reference');
   assert.equal(await filters.evaluate(el=>el.open),false);

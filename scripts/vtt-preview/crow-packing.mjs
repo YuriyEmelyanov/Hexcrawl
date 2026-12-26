@@ -92,7 +92,7 @@ const stackLimits = new Map([
   ['ball bearings',2],['card deck',5],['chalk',5],['compass',3],['gluepot',2],
   ['healing potion',5],['holy symbol',3],['lantern',2],['magnifying glass',2],
   ['mirror',2],['oil flask',2],['padlock',3],['poison vial',5],['quill and inkpot',5],
-  ['quill and ink pot',5],['rage potion',5],['ration',6],['рацион',6],['hearty ration',6],
+  ['quill and ink pot',5],['rage potion',5],['ration',6],['рацион',6],['паёк',6],['паек',6],['сытный рацион',6],['сытный паёк',6],['сытный паек',6],['hearty ration',6],
   ['smoke bomb',2],['soap',3],['spyglass',2],['torch',2],['whistle',5]
 ]);
 export function starterGear(name) {
@@ -106,6 +106,7 @@ export function starterGear(name) {
 // one item row, a pet or vehicle one asset, and nested purse coins no row.
 export function crowStoreLabel(store,ru) {
   if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
+  if(store.legacyShared)return ru?'Прежний общий схрон':'Former shared stash';
   return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
 }
 export function crowStoreContents(assets,storeId) {
@@ -142,9 +143,10 @@ const spellNames=new Map(Object.entries({'fire hands':'огненные руки
  'create water':'создание воды',stream:'поток',cacophony:'какофония','minor phantasm':'малый фантом',
  'fire lance':'огненное копьё','animal form':'облик зверя',repair:'починка'}));
 for(const [en,ru] of spellNames)catalogue.set('Spellbook · '+en,'Книга заклинаний · '+ru);
-const starterAliases={'Кошель':'Coin purse','Нож':'Knife','Верёвка':'Rope','Рацион':'Ration'};
+const starterAliases={'Кошель':'Coin purse','Нож':'Knife','Верёвка':'Rope','Рацион':'Ration','Паёк':'Ration','Паек':'Ration','Сытный рацион':'Hearty ration','Сытный паёк':'Hearty ration','Сытный паек':'Hearty ration'};
 export function starterCatalogueKey(name) {
-  const key=starterAliases[name]??name;
+  const rationAliases={'рацион':'Ration','паёк':'Ration','паек':'Ration','сытный рацион':'Hearty ration','сытный паёк':'Hearty ration','сытный паек':'Hearty ration'};
+  const key=rationAliases[name.toLowerCase()]??starterAliases[name]??name;
   return catalogue.has(key)?key:undefined;
 }
 export function localCrowStock(row,ru) {

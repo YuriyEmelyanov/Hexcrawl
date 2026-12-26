@@ -42,7 +42,8 @@ try{
  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  assert.deepEqual(await signatures(),before);
  assert.ok(await page.locator('.map-stage image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
- assert.ok(await page.locator('.top-hex-grid').evaluate(n=>n===n.parentElement.lastElementChild));
+ // The top grid must remain above terrain; the fog layer may cover it.
+ assert.ok(await page.locator('.top-hex-grid').evaluate(n=>[...n.parentElement.querySelectorAll('image.terrain-engraving')].every(e=>Boolean(e.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING))));
  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'PNG',exact:true}).click()]);

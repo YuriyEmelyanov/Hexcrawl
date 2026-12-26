@@ -165,8 +165,9 @@ try {
   const dryHex = dunes.map.regions[0].hexes.find(({q,r})=>!dunes.map.terrainByHexKey[q + ',' + r]?.terrainOverride);
   const key = dryHex.q + ',' + dryHex.r;
   await page.locator('polygon.hex[data-hex-key="' + key + '"]').dispatchEvent('click');
-  await page.getByRole('button', {name:'Редактировать', exact:true}).click();
   await openEditorDetail(page,'hex');
+  const legacyEdit=page.getByRole('button', {name:'Редактировать', exact:true});
+  if(await legacyEdit.isVisible())await legacyEdit.click();
   await page.getByRole('button', {name:'Изменить биом гекса', exact:true}).click();
   await page.getByRole('combobox', {name:'Изменить биом гекса', exact:true}).selectOption('savanna');
   const edited = JSON.parse(await download('JSON'));

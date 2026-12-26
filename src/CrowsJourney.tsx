@@ -1,6 +1,6 @@
 import {Ridge,TravelSign} from './PartyMarks'
 import {useState} from 'react'
-import {pace,movementLabel,type Journey} from './expedition'
+import {pace,movementLabel,travelPaceLocked,canChooseDailyPace,type Journey} from './expedition'
 import {travelDay,reachablePrefix,type Day} from './crowsDay'
 import {terrainNames} from './rendering/terrainNames'
 import {VTT_WEATHER} from './vttWeather'
@@ -32,7 +32,7 @@ export function DayWidget({j,ru}:Props){
  const daily=hexes(d.total,ru)+(ru?'/день':'/day')
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
  {j.day!.manualRange!==null&&<span aria-hidden="true">✎ </span>}
- {j.day!.spent?<>{ru?'Ост. ':'Left '}{d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
+ {j.day!.spent||j.steps?<>{ru?'Ост. ':'Left '}{j.steps?d.remaining:d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
  </span>
 }
 export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
@@ -52,9 +52,10 @@ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
 }
 export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  const s=pace(j),d=s.day!,day=j.day!
+ const paceLocked=travelPaceLocked(j),paceChoice=canChooseDailyPace(j)
  const t=(r:string,en:string)=>ru?r:en
  const h=s.walking[0]
- const source=day.base!==null||s.unknownPace||!h?'':s.mounted?t('мест хватает','all seated'):s.slow<h.walk?t('транспорт','transport'):h.name+(h.over?t(' · раны',' · wounds'):'')
+ const source=day.base!==null||s.unknownPace?'':s.mounted?(s.animalLimit?t('животное','animal'):s.rideLimitHero?.name??t('все едут','all riding')):h&&s.slow<h.walk?(s.animalLimit?t('животное','animal'):s.rideLimitHero?.name??t('транспорт','transport')):h?h.name+(h.over?t(' · раны',' · wounds'):''):''
  const terrain=Array.from(new Set(j.segments.map(x=>x.terrain).filter(Boolean))).map(id=>terrainNames[id as keyof typeof terrainNames]?.[ru?'ru':'en']||({lake:t('Озеро','Lake'),sea:t('Море','Sea')}[id]||id))
  const weather=VTT_WEATHER[j.weather as keyof typeof VTT_WEATHER]
  const effects=[
@@ -74,12 +75,13 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  <button className="cr-heading" disabled={!j.master} onClick={edit} aria-label={t('Настроить переход','Travel settings')}>
  <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span aria-hidden="true">✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
  <Ridge/></button>
- {s.unknownPace&&!d.ready ? <small>{t('Заполните скорость в листе пешего героя или задайте ход вручную.','Set walking speed on the hero sheet or set the range manually.')}</small> : <>
- {!j.master&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}
- {day.manualRange!==null&&j.master&&<small>{hexes(d.total,ru)} · {t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
- {j.master&&<div className="cr-modes">{modes.map(n=>{
+ {s.unknownPace&&!d.ready ? <small>{t('Проверьте скорость и назначенный транспорт или задайте ход вручную.','Check walking speed and assigned transport or set the range manually.')}</small> : <>
+ {!j.master&&!paceChoice&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}
+ {day.manualRange!==null&&j.master&&!paceLocked&&<small>{hexes(d.total,ru)} · {t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
+ {j.master&&paceLocked&&<div className="cr-locked-mode">{label(day.mode,ru)} · {hexes(d.total,ru)} · {t('До конца отдыха','Until rest completes')}</div>}
+ {paceChoice&&<div className="cr-modes" data-party-pace-picker>{modes.map(n=>{
  const option=travelDay(j,s.calculated,n)
- return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy} onClick={()=>act({op:'day',mode:n,manualRange:null})}>
+ return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy||day.mode===n&&(day.manualRange===null||!j.master)} onClick={()=>act({op:'crow-pace',mode:n})}>
  {label(n,ru)}<small>{hexes(day.manualRange===null?option.total:option.normal,ru)}</small></button>
  })}</div>}
  <details className="cr-info"><summary>

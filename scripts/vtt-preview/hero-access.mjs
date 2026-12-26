@@ -34,7 +34,7 @@ export function readStoredHeroAccess(value, cards) {
     if (entry.digest) digests.add(entry.digest);
     players.push({id:entry.id, name, digest:entry.digest});
   }
-  const cardIds = new Set(cards.map(card => card.id));
+  const cardIds = new Set(cards.filter(card=>card.crow?.miasmaPermanent!==1).map(card => card.id));
   const entries = Object.entries(value.assignments);
   if (!entries.every(([id, assigned]) => {
     const controllers = heroControllers(assigned);
@@ -58,10 +58,10 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
   return access.players.find(player => player.digest === digest);
 }
 
-export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer, canSeeStashLocation) {
+export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer, canSeeStashLocation, publicEdges) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
-  const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && controlsHero(access, card.id, player.id)) : [];
+  const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && card.crow?.miasmaPermanent!==1 && controlsHero(access, card.id, player.id)) : [];
   const villages = player ? villagesForPlayer?.(player.id) : undefined;
   const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
     if (!card.crow?.villageId) return card;
@@ -73,17 +73,17 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';
-  const expedition=expeditionView(room,cards,canSeeStashLocation);
+  const expedition=expeditionView(room,cards,canSeeStashLocation,publicEdges);
   const classic=room.state.mapMode==='classic';
   const slots=classic?classicInventoryProjection(room,cards,
-    inventoryRows(room.inventory,classicHolders(cards,room.expedition),room.referenceLibrary,player.id)):undefined;
+    inventoryRows(room.inventory,classicHolders(cards,room.expedition,()=>true,expedition.stores),room.referenceLibrary,player.id)):undefined;
   return {...view, ...(classic&&{classicHeroShell:true,classicInventory:slots}),
     ...((crows||room.state.mapMode==='classic')&&{archivedHeroCards:(room.heroCards??[])
       .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name}))}),
     ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
-    inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),
+    inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : classic ? classicHolders(cards,room.expedition,()=>true,expedition.stores) : cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
 }
@@ -166,7 +166,7 @@ export function changeHeroAccess(access = emptyAccess, cards, action) {
   }
   if (action.kind === 'assign-hero') {
     const next = action.playerIds === undefined ? action.playerId === null ? [] : [action.playerId] : action.playerIds;
-    if (!cards.some(card => card.id === id) || !Array.isArray(next) || next.length > players.length ||
+    if (!cards.some(card => card.id === id && (card.crow?.miasmaPermanent!==1 || next?.length===0)) || !Array.isArray(next) || next.length > players.length ||
         new Set(next).size !== next.length || !next.every(playerId => players.some(player => player.id === playerId))) return null;
     return assignControllers(access, id, next);
   }

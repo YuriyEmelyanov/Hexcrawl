@@ -1,3 +1,4 @@
+import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -103,9 +104,7 @@ try {
   await checkMaster(initial,villageId);
 
   await tab(gm,'world');
-  await gm.locator('[data-vtt-visibility-select]:enabled').waitFor();
-  const selection=gm.locator('[data-vtt-visibility-select]');
-  if(await selection.getAttribute('aria-pressed')!=='true')await selection.click();
+  await openVisibilityDock(gm);
   const point=await gm.locator('[data-engraved-poi="0,0"] circle').first().boundingBox();
   assert.ok(point);
   await gm.mouse.click(point.x+point.width/2,point.y+point.height/2);

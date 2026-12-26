@@ -32,6 +32,6 @@ type Options = {world:HTMLElement; compendium?:HTMLElement; indexHost?:HTMLEleme
  tokenUrl?:(token?:string,profileId?:string,avatarId?:string)=>string|undefined;
  activate?:(participant:BattleParticipant,action:{id:string},scene:BattleSceneView)=>{kind:string;details:Record<string,unknown>}|undefined;
 };
-export function mountBattleScene(board:HTMLElement,panel:HTMLElement,options:Options):{update(input:Input):void;dispose():void};
+export function mountBattleScene(board:HTMLElement,panel:HTMLElement,options:Options):{openCurrent():void;update(input:Input):void;dispose():void};
 export function battleTokenUrl(token?:string,profileId?:string,avatarId?:string):string|undefined;
 

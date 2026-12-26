@@ -86,8 +86,8 @@ const importFile = (page, name, buffer) => uploadEditorMap(page, {name, mimeType
 
 async function exportBackup(page) {
   await page.locator('[data-vtt-tab="settings"]').click();
-  const files = page.locator('[data-vtt-section="files"]');
-  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const files = page.locator('[data-vtt-game-files]');
+
   const [download] = await Promise.all([page.waitForEvent('download'),
     files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
   const bytes = await readFile(await download.path());
@@ -210,7 +210,8 @@ try {
     await chooseVttStart(page);
     await clickVttNeighbor(page, 2);
     await page.locator('[data-vtt-confirm]').click();
-    await journal.locator('[data-vtt-end-expedition]').waitFor();
+    await journal.locator('[data-vtt-route-last]').filter({hasText:/Шагов|Steps/}).waitFor();
+    assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),0);
     let olderFile;
     if (withFile) {
       olderFile = await exportBackup(page);
@@ -218,8 +219,6 @@ try {
       assert.deepEqual(older.position,{q:0,r:0},'the imported file predates the confirmed return');
       assert.equal(older.recovery.routeHistory.journal.active.turns.at(-1).order,1);
     }
-    await journal.locator('[data-vtt-end-expedition]').click();
-    await journal.locator('[data-vtt-end-expedition]').waitFor({state:'detached'});
     await clickVttNeighbor(page, 5);
     await page.locator('[data-vtt-confirm]').click();
     await at(page,'0,1');
@@ -233,7 +232,7 @@ try {
     await journal.getByText(/^(Последний ход|Last move)/).click();
     await journal.getByText('0, 0 → 0, 1',{exact:false}).waitFor();
     await journal.locator('[data-vtt-route-archive]').click();
-    await journal.getByRole('button',{name:/^(Вылазка|Expedition) 1/}).click();
+    await journal.getByRole('button',{name:/^(Текущий маршрут|Current route)/}).click();
     await journal.getByText(/^(Ход|Move) 1/).click();
     await journal.getByText('0, 1 → 0, 0',{exact:false}).waitFor();
     assert.deepEqual(errors, []);

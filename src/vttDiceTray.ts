@@ -1,3 +1,4 @@
+import {crowManualFormula,type CrowManualCheck} from '../scripts/vtt-preview/crow-manual-check.mjs';
 import {parseChatDice} from './vttDice.ts';
 
 const sidesByButton = [4, 6, 8, 10, 12, 20, 100];
@@ -8,16 +9,16 @@ export type DiceSelection = {counts: Map<number, number>; modifier: number; keep
 type TrayOptions = {
   selection?: DiceSelection;
   language: string;
-  onRoll: (formula: string) => unknown;
+  onRoll: (formula: string, crowTest?:CrowManualCheck) => unknown;
 };
 
-export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; setRollAvailable: (available: boolean) => void; setLanguage: (language: 'ru'|'en') => void};
+export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; formula:()=>string|undefined; setRollAvailable: (available: boolean) => void; setLanguage: (language: 'ru'|'en') => void};
 
 const translations = {
   ru: {
     tray: 'Кубики', add: 'Добавить', remove: 'Убрать', formula: 'Формула броска',
     modifier: 'Модификатор', subtract: 'Уменьшить модификатор', increase: 'Увеличить модификатор',
-    keep: 'Какие кубики учитывать', sum: 'Сумма', highest: 'Высший', lowest: 'Низший',
+    keep: 'Какие кубики учитывать', sum: 'Сумма', highest: 'Большее', lowest: 'Меньшее',
     keepTitle: 'Высший или низший кубик каждого вида', reset: 'Сбросить', roll: 'Бросить',
     failed: 'Бросок не отправлен'
   },
@@ -41,6 +42,10 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
   const tray = document.createElement('section');
   tray.className = 'vtt-dice-tray';
   tray.setAttribute('aria-label', labels.tray);
+  const crows = document.createElement('div');
+  crows.className='vtt-dice-tray__crows';
+  crows.setAttribute('role','group');
+  crows.setAttribute('aria-label',language==='ru'?'Проверка Crows 2d10':'Crows 2d10 check');
   const dice = document.createElement('div');
   dice.className = 'vtt-dice-tray__dice';
   const selection = document.createElement('div');
@@ -82,13 +87,20 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
     return {sides, kind, add, count, remove};
   });
 
-  const keep = document.createElement('select');
+  let keepMode: KeepMode = initial?.keep === 'kh' || initial?.keep === 'kl' ? initial.keep : '';
+  const keep = document.createElement('div');
+  keep.className = 'vtt-dice-tray__keep';
+  keep.setAttribute('role','group');
   keep.setAttribute('aria-label', labels.keep);
   keep.title = labels.keepTitle;
-  keep.add(new Option(labels.sum, ''));
-  keep.add(new Option(labels.highest, 'kh'));
-  keep.add(new Option(labels.lowest, 'kl'));
-  keep.addEventListener('change', render);
+  const modes: KeepMode[] = ['', 'kh', 'kl'];
+  const keepButtons = modes.map((mode,index) => {
+    const control = button(['∑',labels.highest,labels.lowest][index], () => {keepMode=mode;render();},
+      [labels.sum,labels.highest,labels.lowest][index]);
+    control.dataset.diceKeep=mode||'sum';
+    keep.append(control);
+    return control;
+  });
   const modifierGroup = document.createElement('div');
   modifierGroup.className = 'vtt-dice-tray__modifier';
   modifierGroup.setAttribute('role', 'group');
@@ -104,43 +116,55 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
   const reset = button('↺', () => {
     counts.clear();
     modifier = 0;
-    keep.value = '';
+    keepMode = '';
     status.textContent = '';
     render();
     diceControls[0].add.focus();
   }, labels.reset);
-  const roll = button(labels.roll, async () => {
-    const value = parsedFormula();
-    if (!value || sending || !available) return;
-    if (document.activeElement === roll) {
-      tray.tabIndex = -1;
-      tray.focus({preventScroll:true});
-    }
-    sending = true;
-    status.textContent = '';
-    render();
-    try {
-      await onRoll(value.formula);
-    } catch {
-      status.textContent = labels.failed;
-    } finally {
-      sending = false;
-      render();
-      if (document.activeElement === tray && !roll.disabled) roll.focus({preventScroll:true});
-    }
+  async function sendFormula(formula:string, focus:HTMLElement,crowTest?:CrowManualCheck) {
+    if(sending||!available)return;
+    if(document.activeElement===focus){tray.tabIndex=-1;tray.focus({preventScroll:true});}
+    sending=true;status.textContent='';render();
+    try {await onRoll(formula,crowTest);}
+    catch {status.textContent=labels.failed;}
+    finally {sending=false;render();if(document.activeElement===tray&&!('disabled' in focus&&focus.disabled))focus.focus({preventScroll:true});}
+  }
+  const roll = button(labels.roll, () => {
+    const value=parsedFormula();
+    if(value)void sendFormula(value.formula,roll);
   });
+  const crowCaption=document.createElement('strong');crowCaption.textContent='2d10';
+  crows.append(crowCaption);
+  const crowsRolls=[-2,-1,0,1,2] as const;
+  const crowButtons=crowsRolls.map(edge=>{
+    const control=button(edge>0?'+'+edge:String(edge),()=>{
+      const check={level:edge,modifier};const formula=crowManualFormula(check);
+      if(formula)void sendFormula(formula,control,check);
+    });
+    control.dataset.crowsCheck=String(edge);crows.append(control);return control;
+  });
+  function relabelCrows(ru:boolean){
+    crows.setAttribute('aria-label',ru?'Проверка Crows 2d10':'Crows 2d10 check');
+    crowButtons.forEach((b,index)=>{
+      const edge=crowsRolls[index],formula=crowManualFormula({level:edge,modifier})??'2d10';
+      b.dataset.formula=formula;
+      const label=(edge<0?(ru?'Помеха ':'Bane ')+Math.abs(edge):edge>0?(ru?'Преимущество ':'Edge ')+edge:(ru?'Обычная проверка':'Normal check'))+' · '+formula;
+      b.setAttribute('aria-label',label);b.title=label;
+    });
+  }
+  relabelCrows(language==='ru');
   roll.setAttribute('data-vtt-dice-submit', '');
   actions.append(preview, reset, roll);
 
   const status = document.createElement('div');
   status.className = 'vtt-dice-tray__status';
   status.setAttribute('role', 'status');
-  if (initial) keep.value = initial.keep;
-  tray.append(dice, selection, settings, actions, status);
+  tray.append(crows,dice, selection, settings, actions, status);
   render();
 
   return Object.assign(tray, {
-    snapshot: () => ({counts: new Map(counts), modifier, keep: keep.value}),
+    formula:()=>parsedFormula()?.formula,
+    snapshot: () => ({counts: new Map(counts), modifier, keep: keepMode}),
     setRollAvailable(next: boolean) {
       available = next;
       render();
@@ -159,20 +183,20 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
       }
       keep.setAttribute('aria-label',labels.keep);
       keep.title = labels.keepTitle;
-      [labels.sum,labels.highest,labels.lowest].forEach((label,index) => {keep.options[index].text = label;});
+      [labels.sum,labels.highest,labels.lowest].forEach((label,index) => {describe(keepButtons[index],label);keepButtons[index].textContent=index===0?'∑':label;});
       modifierGroup.setAttribute('aria-label',labels.modifier);
       preview.setAttribute('aria-label',labels.formula);
       describe(decrease,labels.subtract);
       describe(increase,labels.increase);
       describe(reset,labels.reset);
-      roll.textContent = labels.roll;
+      roll.textContent = labels.roll;relabelCrows(next==='ru');
       if (wasFailed) status.textContent = labels.failed;
       render();
     }
   });
 
   function parsedFormula(extraDie?: number) {
-    const mode = keep.value as KeepMode;
+    const mode = keepMode;
     const terms = sidesByButton.flatMap(sides => {
       const count = (counts.get(sides) ?? 0) + Number(extraDie === sides);
       return count ? [`${count}d${sides}${mode && count > 1 ? `${mode}1` : ''}`] : [];
@@ -196,8 +220,17 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
     increase.disabled = modifier >= maxModifier;
     const value = parsedFormula();
     preview.value = value?.formula ?? '';
-    reset.disabled = !counts.size && !modifier && !keep.value;
+    keepButtons.forEach((b,index)=>b.setAttribute('aria-pressed',String(modes[index]===keepMode)));
+    reset.disabled = !counts.size && !modifier && !keepMode;
+    // Do not reserve a row for inactive controls. Selecting an ordinary die
+    // exposes keep/reset/roll immediately; Crows modifiers stay available.
+    reset.hidden = reset.disabled;
+    roll.hidden = !value;
+    actions.hidden = reset.hidden && roll.hidden;
+    keep.hidden = !counts.size && !keepMode;
     roll.disabled = !value || sending || !available;
+    crowButtons.forEach(b=>b.disabled=sending||!available||Math.abs(modifier)>97);
+    relabelCrows(labels===translations.ru);
   }
 
   function changeCount(sides: number, step: 1 | -1) {

@@ -101,37 +101,20 @@ async function verifyToolbar(page, language) {
   await expand.press('Enter');
   assert.equal(await collapse.getAttribute('aria-expanded'),'true');
   assert.equal(await collapse.evaluate(element=>element===document.activeElement),true);
-  const dice = page.getByRole('button',{name:russian ? 'Кубики' : 'Dice',exact:true});
   const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
     document.querySelector('#position')?.value);
   const coordinate = await picked();
   await tab(page,'chat');
-  await dice.press('Enter');
-  assert.equal(await dice.getAttribute('aria-expanded'),'true');
+  const tray=page.locator('[data-vtt-dice-host]');
+  await tray.waitFor();
+  assert.equal(await page.locator('.vtt-panel-header [data-vtt-dice-widget]').count(),0);
   assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
   const input = page.locator('.vtt-chat [name=message]');
   const previousDraft = await input.inputValue();
   await input.fill('draft');
   await input.press('Escape');
   assert.equal(await input.inputValue(),'draft');
-  assert.equal(await dice.getAttribute('aria-expanded'),'true');
-  const tray = page.locator('[data-vtt-dice-host] select[name=visibility]');
-  await tray.press('Escape');
-  assert.equal(await dice.getAttribute('aria-expanded'),'false');
-  assert.equal(await dice.evaluate(element => element === document.activeElement),true);
-  await dice.press('Space');
-  const state = await page.locator('.vtt-panel-header').evaluate(header => {
-    const selected = header.querySelector('[aria-selected=true]');
-    const dice = header.querySelector('[data-vtt-dice-toggle]');
-    const focused = document.activeElement;
-    return {selected:getComputedStyle(selected).backgroundColor,tray:getComputedStyle(dice).backgroundColor,
-      corner:getComputedStyle(dice,'::after').borderTopWidth,focus:getComputedStyle(focused).outlineStyle};
-  });
-  assert.notEqual(state.selected,state.tray);
-  assert.equal(state.corner,'2px');
-  assert.equal(state.focus,'dashed');
-  await dice.press('Escape');
-  assert.equal(await dice.getAttribute('aria-expanded'),'false');
+  assert.ok(await tray.isVisible());
   await input.fill(previousDraft);
   await list.getByRole('tab',{name:names[3],exact:true}).press(next);
   const characters = list.getByRole('tab',{name:names[4],exact:true});
@@ -306,8 +289,6 @@ async function verifyEffectsResize(page) {
 
 async function verifyLandscapeDice(page) {
   await tab(page,'chat');
-  const toggle = page.locator('[data-vtt-dice-toggle]');
-  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   const tray = page.locator('[data-vtt-dice-host]');
   for (const [width,height] of [[480,320],[568,320],[599,320],[600,320],[640,320],[844,390],[780,431]]) {
     await page.setViewportSize({width,height});
@@ -323,6 +304,7 @@ async function verifyLandscapeDice(page) {
     }
     for (const sides of [12,20,100]) {
       const die = tray.locator('[data-die="'+sides+'"]');
+      await die.scrollIntoViewIfNeeded();
       const box = await die.boundingBox();
       assert.ok(await die.evaluate(el => {
         const b = el.getBoundingClientRect();
@@ -340,7 +322,7 @@ async function verifyLandscapeDice(page) {
     }
     await screenshot(page,'dice-landscape-'+width+'-'+await page.locator('html').getAttribute('lang'));
   }
-  await toggle.press('Escape');
+  await tab(page,'hexcrawl');
 }
 
 async function verifyNoOverlap(page) {
@@ -493,12 +475,11 @@ try {
   const draft = master.locator('.vtt-chat [name=message]');
   await master.locator('.vtt-chat [data-message] button:enabled').waitFor();
   await draft.fill('Secret check 1d17');
-  await master.locator('[data-vtt-dice-toggle]').click();
-  await master.locator('[data-vtt-dice-host] select[name=visibility]').waitFor();
-  const audience = master.locator('[data-vtt-dice-host] select[name=visibility]');
+  await master.locator('.vtt-chat [data-message] select[name=visibility]').waitFor();
+  const audience = master.locator('.vtt-chat [data-message] select[name=visibility]');
   const checkPrivate = async () => {
     assert.equal(await audience.inputValue(),'gm');
-    assert.equal(await master.locator('.vtt-chat select[name=visibility]').inputValue(),'gm');
+    assert.equal(await master.locator('.vtt-chat [data-message] select[name=visibility]').inputValue(),'gm');
     assert.equal(await master.locator('.vtt-dice-tray__actions output').textContent(),'1d6');
   };
   await audience.selectOption('gm');
@@ -511,12 +492,11 @@ try {
     await tab(master,'chat');
   };
   await setMasterLanguage(otherLanguage);
-  await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
+  await master.locator('[data-vtt-dice-host]').waitFor();
   await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
   assert.equal(await master.locator('[role=tab][data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
   await checkPrivate();
   await screenshot(master,'master-language-with-open-dice');
-  await master.locator('[data-vtt-dice-toggle]').press('Escape');
   await verifyToolbar(master,otherLanguage);
   await setMasterLanguage(masterLanguage);
   await checkPrivate();
@@ -551,12 +531,11 @@ try {
   const rows = page => page.locator('.vtt-chat ol > li');
   await master.locator('.vtt-chat [data-message] button').click();
   await rows(master).filter({hasText:'Secret check'}).first().waitFor();
-  await master.locator('[data-vtt-dice-toggle]').click();
   const roll = master.locator('[data-vtt-dice-submit]');
   await roll.press('Enter');
   await master.waitForFunction(() => document.activeElement?.matches('[data-vtt-dice-submit]:enabled'));
-  await master.keyboard.press('Escape');
-  assert.equal(await master.locator('[data-vtt-dice-toggle]:focus').getAttribute('aria-expanded'),'false');
+  assert.ok(await master.locator('[data-vtt-dice-host]').isVisible());
+  await audience.selectOption('public');
   await draft.fill('Public marker');
   await master.locator('.vtt-chat [data-message] button').click();
   for (const page of [guest,other]) {

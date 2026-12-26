@@ -22,7 +22,7 @@ type DiceGroup = {
 type DiceExpression = {formula: string; groups: DiceGroup[]; modifier: number};
 
 export type DiceRollGroup = Pick<DiceGroup, 'sign' | 'sides'> & {faces: number[]; kept?: number[]};
-export type DiceRoll = {formula: string; groups: DiceRollGroup[]; total: number};
+export type DiceRoll = {crowTest?:import('../scripts/vtt-preview/crow-manual-check.mjs').CrowManualResult;formula: string; groups: DiceRollGroup[]; total: number};
 export type InlineDiceRoll = DiceRoll & {start: number; end: number};
 
 export function parseChatDice(input: unknown): DiceExpression | null {

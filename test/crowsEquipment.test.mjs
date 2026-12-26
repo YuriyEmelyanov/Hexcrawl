@@ -83,7 +83,9 @@ test('first suit auto-dons in the backpack; taking it off is explicit and durabl
  const damageShield=await invoke(damage,{kind:'inventory-set-defense',entryId:uuid(11),remaining:3});
  assert.equal(damageShield.inventory.entries.find(row=>row.id===uuid(11)).gear.defenseRemaining,3);
  const remove=await edited(damageShield,null);
- const pack=await invoke(remove,{kind:'inventory-transfer',entryId:slot,holder:'shared',quantity:1});
+ const stash=uuid(22),position={q:0,r:0};
+ const located={...remove,state:{...remove.state,position},expedition:{...remove.expedition,stores:[...(remove.expedition?.stores??[]),{id:stash,owner:heroId,name:'Лагерь',location:position}]}};
+ const pack=await invoke(located,{kind:'inventory-transfer',entryId:slot,holder:stash,quantity:1});
  assert.equal(pack.inventory.entries.find(row=>row.id===slot).gear.defenseRemaining,0);
  const back=await invoke(pack,{kind:'inventory-transfer',entryId:slot,holder:heroId,place:'pack:1',quantity:1});
  assert.equal(back.heroCards[0].crow.armorEntry,undefined,'explicitly off stays off even after moving the only initial suit');

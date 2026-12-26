@@ -49,7 +49,7 @@ export function privateHistory(scope:string) {
     close() { void connection?.then(db=>db.close(),()=>{}); },
     async append(id:string, at:number, rolls:DiceRoll[]) {
       // Inline positions, surrounding prose and player profile stay in the rolling chat.
-      const entry:PrivateRollEntry = {scope,id,at,rolls:rolls.map(({formula,groups,total})=>({formula,groups,total}))};
+      const entry:PrivateRollEntry = {scope,id,at,rolls:rolls.map(({formula,groups,total,crowTest})=>({formula,groups,total,...(crowTest&&{crowTest})}))};
       try { localStorage.setItem(prefix + id,JSON.stringify(entry)); }
       catch { /* IndexedDB may still have space. */ }
       await commit(entry);

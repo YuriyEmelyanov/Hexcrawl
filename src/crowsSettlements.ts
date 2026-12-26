@@ -18,8 +18,10 @@ export const CROWS_BUILDINGS = {
 
 export type BuildingType = keyof typeof CROWS_BUILDINGS;
 export type CrowsBuilding = { type: BuildingType; level: number };
-export type CrowsSettlement = { home: boolean; prosperity: number; buildings: CrowsBuilding[] };
-export type CrowsSettlements = { starterGranted: boolean; byPoi: Record<string, CrowsSettlement>; standaloneByPoi?: Record<string, CrowsBuilding> };
+export type CrowsInstitutionSite = {prosperity:number; buildings:CrowsBuilding[]};
+export type CrowsSettlement = CrowsInstitutionSite & {home:boolean};
+export type CrowsStandaloneBuilding = CrowsBuilding & {prosperity?:number};
+export type CrowsSettlements = { starterGranted: boolean; byPoi: Record<string, CrowsSettlement>; standaloneByPoi?: Record<string, CrowsStandaloneBuilding>; institutionSitesByPoi?:Record<string,CrowsInstitutionSite> };
 
 export const EMPTY_CROWS_SETTLEMENTS: CrowsSettlements = { starterGranted: false, byPoi: {} };
 export const CROWS_BUILDING_TYPES = Object.keys(CROWS_BUILDINGS) as BuildingType[];
@@ -72,7 +74,7 @@ export function rollCrowsPoint(kind: string | undefined, worldSeed: number, regi
   }
   if (isCrowsStructureSite(kind) && (settled || onRoad)) {
     const type = CROWS_BUILDING_TYPES[roll(0,CROWS_BUILDING_TYPES.length-1)];
-    return {building:{type,level:roll(1,CROWS_BUILDINGS[type].max)}};
+    return {building:{type,level:roll(1,CROWS_BUILDINGS[type].max),prosperity:pointRandom(worldSeed ^ 0xB49FEA17,regionId,cell)(-10,10)}};
   }
   return {};
 }
@@ -92,9 +94,10 @@ function rebindCrowsRows<T>(rows: Record<string,T>, allowed: (owner:string) => b
 }
 
 export function rebindCrowsSettlements(layer: CrowsSettlements, kindFor:(owner:string)=>string|undefined,
-  moves: ReadonlyMap<string,string|null>): CrowsSettlements {
+  moves: ReadonlyMap<string,string|null>, live?:ReadonlySet<string>): CrowsSettlements {
   return {...layer,byPoi:rebindCrowsRows(layer.byPoi,owner=>isCrowsSettlementKind(kindFor(owner)),moves),
-    ...(layer.standaloneByPoi && {standaloneByPoi:rebindCrowsRows(layer.standaloneByPoi,owner=>isCrowsStructureSite(kindFor(owner)),moves)})};
+    ...(layer.standaloneByPoi && {standaloneByPoi:rebindCrowsRows(layer.standaloneByPoi,owner=>isCrowsStructureSite(kindFor(owner)),moves)}),
+    ...(layer.institutionSitesByPoi&&{institutionSitesByPoi:rebindCrowsRows(layer.institutionSitesByPoi,owner=>(live?.has(owner)??Boolean(kindFor(owner)))&&!isCrowsSettlementKind(kindFor(owner)),moves)})};
 }
 
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -106,18 +109,36 @@ function validBuilding(building: unknown): boolean {
   return typeof building.level === 'number' && Number.isInteger(building.level) && building.level >= 1 && building.level <= max;
 }
 
-export function validCrowsSettlements(value: unknown, kindFor:(owner:string)=>string|undefined): boolean {
+const validProsperity=(n:unknown):boolean=>typeof n==='number'&&Number.isInteger(n)&&n>=-10&&n<=10;
+export function validCrowsSettlements(value: unknown, kindFor:(owner:string)=>string|undefined, live?:ReadonlySet<string>): boolean {
   if (!record(value) || typeof value.starterGranted !== 'boolean' || !record(value.byPoi)) return false;
   return Object.entries(value.byPoi).every(([owner, row]) => isCrowsSettlementKind(kindFor(owner)) &&
     record(row) && typeof row.home === 'boolean' && typeof row.prosperity === 'number' &&
     Number.isInteger(row.prosperity) && row.prosperity >= -10 && row.prosperity <= 10 &&
     Array.isArray(row.buildings) && row.buildings.every(validBuilding)) &&
     (value.standaloneByPoi === undefined || record(value.standaloneByPoi) &&
-      Object.entries(value.standaloneByPoi).every(([owner, building]) => isCrowsStructureSite(kindFor(owner)) && validBuilding(building)));
+      Object.entries(value.standaloneByPoi).every(([owner, building]) => isCrowsStructureSite(kindFor(owner)) && validBuilding(building)&&record(building)&&(building.prosperity===undefined||validProsperity(building.prosperity)))) &&
+    (value.institutionSitesByPoi===undefined||record(value.institutionSitesByPoi)&&Object.entries(value.institutionSitesByPoi).every(([owner,row])=>(live?.has(owner)??Boolean(kindFor(owner)))&&!isCrowsSettlementKind(kindFor(owner))&&record(row)&&!Object.prototype.hasOwnProperty.call(row,'home')&&validProsperity(row.prosperity)&&Array.isArray(row.buildings)&&row.buildings.every(validBuilding)&&new Set(row.buildings.map(b=>b.type)).size===row.buildings.length));
 }
 
-export function villageBeaconRadius(village: CrowsSettlement): number {
-  const level = village.buildings.reduce((max, building) =>
+export function villageBeaconRadius(village: CrowsInstitutionSite): number {
+  const level = (Array.isArray(village.buildings)?village.buildings:[]).reduce((max, building) =>
     building.type === 'beacon' ? Math.max(max, building.level) : max, 0);
   return level === 5 && village.prosperity === 10 ? 6 : level;
+}
+
+export function institutionSite(layer:CrowsSettlements|undefined,locator:string): (CrowsInstitutionSite & {kind:'village'|'standalone'})|undefined {
+  const village=layer?.byPoi?.[locator];
+  if(village)return {kind:'village',prosperity:village.prosperity,buildings:Array.isArray(village.buildings)?village.buildings:[]};
+  const site=layer?.institutionSitesByPoi?.[locator];
+  if(site)return {kind:'standalone',...site};
+  const b=layer?.standaloneByPoi?.[locator];
+  return b?{kind:'standalone',prosperity:b.prosperity??0,buildings:[{type:b.type,level:b.level}]}:undefined;
+}
+export function institutionBeaconSources(layer:CrowsSettlements|undefined){
+ return [...new Set([...Object.keys(layer?.byPoi??{}),...Object.keys(layer?.standaloneByPoi??{}),...Object.keys(layer?.institutionSitesByPoi??{})])].flatMap(owner=>{
+ const site=institutionSite(layer,owner); if(!site)return [];
+ const radius=villageBeaconRadius(site);const [q,r]=owner.slice(owner.lastIndexOf(':')+1).split(',').map(Number);
+ return radius>0&&Number.isFinite(q)&&Number.isFinite(r)?[{owner,q,r,radius}]:[];
+ });
 }

@@ -1,151 +1,124 @@
+/* One compact tray, mounted either in chat or its map popover. The controls
+   wrap by their actual width, never scale the engraved dice shapes. */
 .vtt-dice-tray {
-  display: grid;
-  gap: .35rem;
-  min-width: 0;
-  color: var(--ink-text);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.25rem .4rem;
+  min-width:0;
+  color:var(--ink-text);
 }
-
-.vtt-dice-tray__dice {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr));
-  gap: .2rem;
+.vtt-dice-tray__dice,
+.vtt-dice-tray__selection,
+.vtt-dice-tray__settings,
+.vtt-dice-tray__actions,
+.vtt-dice-tray__crows {
+  display:flex;
+  flex:0 1 auto;
+  flex-wrap:wrap;
+  align-items:center;
+  min-width:0;
+  max-width:100%;
+  gap:.18rem;
 }
-
 .vtt-dice-tray button,
 .vtt-dice-tray select {
-  min-height: 2rem;
-  margin: 0;
-  padding: .2rem .4rem;
-  font: inherit;
-  font-size: .8rem;
-  touch-action: manipulation;
+  box-sizing:border-box;
+  min-height:28px;
+  margin:0;
+  padding:.12rem .28rem;
+  font:inherit;
+  font-size:.75rem;
+  line-height:1.15;
+  touch-action:manipulation;
 }
-
 .vtt-dice-tray select {
-  max-width: 100%;
-  border: 1px solid var(--ink-border);
-  border-radius: .4rem;
-  background: var(--ink-field);
-  color: inherit;
+  max-width:100%;
+  border:1px solid var(--ink-border);
+  border-radius:.4rem;
+  background:var(--ink-field);
+  color:inherit;
 }
-
-.vtt-dice-tray__dice button {
-  position: relative;
-  isolation: isolate;
-  min-height: 2.45rem;
-  min-width: 0;
-  padding: 0;
-  border-color: var(--ink-border);
-  background: var(--ink-field);
-  font-weight: 650;
+.vtt-dice-tray .vtt-dice-tray__dice button {
+  position:relative;
+  isolation:isolate;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  min-width:34px;
+  min-height:34px;
+  padding:0;
+  margin:0;
+  white-space:nowrap;
+  overflow:visible;
+  border-color:var(--ink-border);
+  background:var(--ink-field);
+  font-weight:650;
+  font-size:.7rem;
 }
-
 .vtt-dice-tray__dice button::before {
-  position: absolute;
-  z-index: -1;
-  inset: .15rem;
-  background: var(--ink-control);
-  clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
-  content: '';
+  position:absolute;
+  z-index:-1;
+  inset:auto;
+  top:50%;left:50%;width:29px;height:29px;transform:translate(-50%,-50%);
+  background:var(--ink-control);
+  clip-path:polygon(50% 2%,95% 26%,95% 74%,50% 98%,5% 74%,5% 26%);
+  content:'';
 }
-
-.vtt-dice-tray__dice [data-die='4']::before {
-  clip-path: polygon(50% 5%, 98% 90%, 2% 90%);
-}
-
-.vtt-dice-tray__dice [data-die='6']::before {
-  inset: .25rem .25rem;
-  border-radius: .25rem;
-  clip-path: none;
-}
-
-.vtt-dice-tray__dice [data-die='8']::before,
-.vtt-dice-tray__dice [data-die='10']::before {
-  clip-path: polygon(50% 0, 98% 50%, 50% 100%, 2% 50%);
-}
-
-.vtt-dice-tray__dice [data-die='12']::before {
-  clip-path: polygon(50% 1%, 95% 31%, 78% 96%, 22% 96%, 5% 31%);
-}
-
+.vtt-dice-tray__dice [data-die='4']::before {clip-path:polygon(50% 5%,98% 90%,2% 90%)}
+.vtt-dice-tray__dice [data-die='6']::before {width:27px;height:27px;border-radius:.2rem;clip-path:none}
+.vtt-dice-tray__dice [data-die='8']::before,.vtt-dice-tray__dice [data-die='10']::before {clip-path:polygon(50% 0,98% 50%,50% 100%,2% 50%)}
+.vtt-dice-tray__dice [data-die='12']::before {clip-path:polygon(50% 1%,95% 31%,78% 96%,22% 96%,5% 31%)}
 .vtt-dice-tray__dice button:hover:not(:disabled)::before,
-.vtt-dice-tray__dice button.is-selected::before {
-  background: var(--ink-control-hover);
-}
-
+.vtt-dice-tray__dice button.is-selected::before {background:var(--ink-control-hover)}
 .vtt-dice-tray__count {
-  position: absolute;
-  inset: -.2rem -.15rem auto auto;
-  padding: 0 .23rem;
-  border: 1px solid var(--ink-control-hover);
-  border-radius: .4rem;
-  background: var(--ink-on-accent);
-  font-size: .65rem;
-  line-height: 1.05rem;
+  position:absolute;
+  inset:1px 1px auto auto;
+  padding:0 .16rem;
+  border:1px solid var(--ink-control-hover);
+  border-radius:.3rem;
+  background:var(--ink-on-accent);
+  font-size:.62rem;
+  line-height:.94rem;
 }
-
 .vtt-dice-tray__count:empty,
 .vtt-dice-tray__controls:empty,
 .vtt-dice-tray__status:empty,
-.vtt-dice-tray [hidden] {
-  display: none;
+.vtt-dice-tray [hidden],
+.vtt-dice-tray__actions output:empty {display:none}
+.vtt-dice-tray__selection button {min-width:28px;background:var(--ink-field)}
+.vtt-dice-tray__modifier,.vtt-dice-tray__keep {display:flex;flex:0 0 auto;align-items:center;gap:.12rem}
+.vtt-dice-tray__modifier button {min-width:26px}
+.vtt-dice-tray__modifier output {min-width:1.1rem;text-align:center;font:.76rem ui-monospace,monospace}
+.vtt-dice-tray__keep {gap:0;max-width:100%}
+.vtt-dice-tray__keep button {border-radius:0;padding:.12rem .24rem;min-width:0;font-size:.72rem}
+.vtt-dice-tray__keep button:first-child {border-radius:.3rem 0 0 .3rem}
+.vtt-dice-tray__keep button:last-child {border-radius:0 .3rem .3rem 0}
+.vtt-dice-tray__keep button[aria-pressed=true] {color:var(--ink-on-accent);background:var(--ink-accent);border-color:var(--ink-accent)}
+.vtt-dice-tray__actions {flex:1 1 90px;min-width:90px;flex-wrap:nowrap;justify-content:flex-end}
+.vtt-dice-tray__actions:has(output:not(:empty)) {flex-basis:115px;min-width:115px}
+.vtt-dice-tray__actions button {flex:0 0 auto}
+.vtt-dice-tray__actions output {flex:1 1 4ch;min-width:0;overflow-wrap:anywhere;font:.75rem ui-monospace,monospace}
+.vtt-dice-tray__controls {min-width:0;margin-inline-start:auto}
+.vtt-dice-tray__status {flex:1 1 100%;color:var(--ink-danger-text);font-size:.75rem}
+.vtt-dice-tray__crows {display:none}
+[data-vtt-chat-crows=true] .vtt-dice-tray__crows {display:flex}
+.vtt-dice-tray__crows strong {font-size:.75rem;margin-inline-end:.1rem}
+.vtt-dice-tray .vtt-dice-tray__crows button {min-width:28px;padding:.12rem .2rem}
+.vtt-chat .vtt-dice-tray button:not([data-die]) {padding:.12rem .26rem}
+/* The same tray leaves Chat temporarily when a map roll panel is open. */
+.vtt-dice-popover {
+ /* The temporary tray must sit above the mobile map controls (z24),
+    while its measured bounds still stop before the tab rail. */
+ position:absolute;z-index:25;width:min(22rem,calc(100% - 1rem));box-sizing:border-box;
+ padding:.35rem;display:grid;gap:.3rem;overflow:auto;overscroll-behavior:contain;
+ border:1px solid var(--ink-border);border-radius:.5rem;background:var(--ink-surface);color:var(--ink-text);box-shadow:0 2px 6px var(--ink-shadow);
 }
-
-.vtt-dice-tray__selection,
-.vtt-dice-tray__settings,
-.vtt-dice-tray__modifier,
-.vtt-dice-tray__actions {
-  display: flex;
-  align-items: center;
-  gap: .22rem;
-}
-
-.vtt-dice-tray__selection,
-.vtt-dice-tray__settings {
-  flex-wrap: wrap;
-}
-
-.vtt-dice-tray__selection button {
-  min-width: 2rem;
-  background: var(--ink-field);
-}
-
-.vtt-dice-tray__modifier button {
-  min-width: 2rem;
-}
-
-.vtt-dice-tray__modifier output {
-  min-width: 1.6rem;
-  text-align: center;
-  font: .78rem ui-monospace, monospace;
-}
-
-.vtt-dice-tray__actions output {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font: .8rem ui-monospace, monospace;
-}
-
-.vtt-dice-tray__controls {
-  min-width: 0;
-  margin-inline-start: auto;
-}
-
-.vtt-dice-tray__status {
-  color: var(--ink-danger-text);
-  font-size: .75rem;
-}
-
-/* Keep the quick-roll confirmation in the same row as its settings on
-   short phone layouts rather than requiring a second vertical scroll. */
-@media (max-width: 900px) and (max-height: 480px) and (orientation: landscape) {
-  .vtt-dice-tray {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-  .vtt-dice-tray__dice,
-  .vtt-dice-tray__selection,
-  .vtt-dice-tray__status {
-    grid-column: 1 / -1;
-  }
-}
+.vtt-dice-popover[hidden] {display:none}
+.vtt-dice-popover__bar {display:flex;align-items:center;gap:.3rem;justify-content:space-between}
+.vtt-dice-popover__bar select {min-width:0;max-width:calc(100% - 2.25rem);padding:.15rem .3rem;min-height:28px;font-size:.75rem;background:var(--ink-field);color:var(--ink-text);border:1px solid var(--ink-border);border-radius:.3rem}
+.vtt-dice-popover__bar button {padding:.1rem .35rem;min-width:28px;min-height:28px;margin:0;font-size:.9rem}
+.vtt-dice-widget[aria-expanded=true] {border-color:var(--ink-accent);color:var(--ink-accent)}
+/* A narrow panel can put the modifier and roll controls on the same line
+   even when the full keep/modifier group cannot fit as one flex item. */
+.vtt-dice-tray__settings {display:contents}

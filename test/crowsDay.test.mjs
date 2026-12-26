@@ -28,3 +28,8 @@ test('Road limit recalculates before cutting an unfordable final leg',()=>{
  assert.equal(reachablePrefix({...j,day:{...dawn,manualRange:0}},5),0)
  assert.equal(reachablePrefix({...j,master:false},5),0)
 })
+
+test('Crows exceptional weather movement is exactly its flat rule adjustment',()=>{
+ assert.deepEqual(['blizzard','coldSnap','heatWave','sandstorm','snow','windy','fog'].map(w=>run([],{},w).total),[0,2,2,0,2,2,2]);
+ assert.equal(run([],{mode:3},'blizzard').total,1);
+});

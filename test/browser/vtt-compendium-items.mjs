@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium,devices} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
+import {chooseVttStart, waitVttResume, clickVttNewGame} from './vtt-start.mjs';
 
 const site=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,
@@ -101,7 +101,7 @@ try {
     assert.deepEqual(await readInventory(gm),before,'viewing an item never mutates inventory');
     if(mode==='classic') {
       await gm.locator('[data-vtt-map-edit]').click();
-      await gm.getByRole('button',{name:/^(Новая игра|New game)$/}).click();
+      await clickVttNewGame(gm);
       await chooseVttStart(gm);
       await tab(gm,'settings');
       const otherInvite=await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');

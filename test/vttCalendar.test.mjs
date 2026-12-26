@@ -273,3 +273,12 @@ test('indefinite effects survive time advances, restore and sharing, and can rec
   const expired = await action(timed, {kind:'advance-calendar', amount:2, unit:'hours'});
   assert.equal(expired.timedEffects[0].expired, true);
 });
+
+test('explicit calendar climate is preserved on advance and hidden with a hidden calendar',async()=>{
+ const {readVttCalendar,advanceVttCalendar,projectVttCalendar,compactVttCalendar}=await import('../src/vttCalendar.ts');
+ const calendar=readVttCalendar({mode:'date-time',date:{year:100,month:1,day:1},time:'12:00',climate:'spring'});
+ assert.equal(calendar.climate,'spring');assert.equal(advanceVttCalendar(calendar,24,'hours').climate,'spring');
+ assert.equal(compactVttCalendar(calendar,'ru').climate,'Весна');
+ assert.equal(projectVttCalendar({...calendar,parts:[]}),undefined);
+ assert.equal(readVttCalendar({...calendar,climate:'invalid'}),undefined);
+});

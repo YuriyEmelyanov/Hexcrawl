@@ -176,7 +176,11 @@ function petPanel(t,roster,cards,language,petName,vehicleName,disabled,submit,dr
   name.placeholder = t.petName;
   name.maxLength = 80;
   owner.append(...cards.map(card => new Option(card.name,card.id)));
-  type.append(...Object.entries(crowsPetCatalog).map(([id,pet]) => new Option(pet.name[language],id)));
+  for(const ordinary of [true,false]){
+    const group=document.createElement('optgroup');group.label=ordinary?(language==='ru'?'Обычные питомцы':'Ordinary pets'):(language==='ru'?'Верховые и вьючные животные':'Mounts and pack animals');
+    group.append(...Object.entries(crowsPetCatalog).filter(([,pet])=>Boolean(pet.ordinary)===ordinary).map(([id,pet])=>new Option(pet.name[language],id)));
+    type.append(group);
+  }
   add.textContent = t.addPet;
   if(cards.some(card=>card.id===draft.owner))owner.value=draft.owner;
   if(Object.hasOwn(crowsPetCatalog,draft.type))type.value=draft.type;

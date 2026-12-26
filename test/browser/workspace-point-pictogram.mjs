@@ -1,3 +1,4 @@
+import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -25,9 +26,8 @@ const screenshot = async (target,mode,context) => {
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 
 async function reselect(gm) {
-  const toggle = gm.locator('[data-vtt-visibility-select]:enabled');
-  await toggle.waitFor();
-  if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.click();
+  await tab(gm,'world');
+  await openVisibilityDock(gm);
   const circle = gm.locator(`.emoji-layer > [data-engraved-poi="${coordinate}"] circle`);
   await circle.waitFor();
   const bounds = await circle.boundingBox();

@@ -67,8 +67,8 @@ try {
   }
   for(const page of [guest,other,master]) await tab(page,'chat');
   const chat=guest.locator('.vtt-chat');
-  await chat.locator('[data-profile]').waitFor();
-  await other.locator('.vtt-chat [data-profile]').waitFor();
+  await guest.locator('#vtt-panel-settings [data-profile]:not([hidden])').waitFor({state:'attached'});
+  await other.locator('#vtt-panel-settings [data-profile]:not([hidden])').waitFor({state:'attached'});
   await chat.locator('li').getByText('earlier public message').waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
   await guest.setViewportSize({width:320,height:640});

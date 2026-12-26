@@ -161,12 +161,20 @@ async function run(english) {
   const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
   const iconShare=async(page,card,label)=>{
     await card.locator('.crow-item-icon').waitFor();
-    const geometry=await card.evaluate(node=>{
-      const style=getComputedStyle(node),card=node.getBoundingClientRect();
-      const svg=node.querySelector('.crow-item-icon').getBoundingClientRect();
-      const n=k=>parseFloat(style[k]);
-      return [svg.height,card.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')];
-    });
+    // Resizing can briefly detach the selected hero folio; measure the
+    // actual rendered icon only once the same locator is painted again.
+    let geometry;const until=Date.now()+5000;
+    do {
+      await card.locator('.crow-item-icon').waitFor();
+      geometry=await card.evaluate(node=>{
+        const style=getComputedStyle(node),card=node.getBoundingClientRect();
+        const svg=node.querySelector('.crow-item-icon').getBoundingClientRect();
+        const n=k=>parseFloat(style[k]);
+        return [svg.height,card.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')];
+      });
+      if(geometry[0]>0&&geometry[1]>0)break;
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+    }while(Date.now()<until);
     assert.ok(geometry[0]/geometry[1]>=.75,label+' icon occupies at least 75% of the inner cell: '+geometry);
     console.log('Icon',label,await page.evaluate(()=>innerWidth),...geometry);
   };
@@ -429,11 +437,15 @@ async function run(english) {
   await guestParty.getByRole('button',{name:tr('Питомец','Pet'),exact:true}).click();
   await guestParty.getByRole('textbox',{name:tr('Имя','Name'),exact:true}).fill(animal);
   await guestParty.locator('.jr-submit').click();
-  await guestParty.getByRole('button',{name:new RegExp('^'+animal)}).click();
-  await guestParty.getByRole('button',{name:homeName,exact:true}).click();
-  await guestParty.locator('.jr-caches summary').click();
+  await guestParty.getByRole('button',{name:new RegExp('^'+animal)}).waitFor();
+  assert.equal(await guestParty.locator('.jr-caches').count(),0,'party no longer lists stashes');
+  await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
+  await tab(guest,'characters');await guest.locator('[data-section=home]').click();
+  const homeCard=sheet(guest).locator('[data-crow-stash-card="'+homeId+'"]');
+  await homeCard.getByRole('button',{name:tr('Управлять питомцами и транспортом','Manage pets and transport'),exact:true}).click();
+  await guestParty.getByText(tr('Оставить транспорт и питомцев здесь','Leave pets and transport here'),{exact:true}).click();
+  await guestParty.getByRole('button',{name:animal+' · '+hero,exact:true}).click();
   const countedHome=homeName+' · '+(before+1);
-  await guestParty.getByRole('button',{name:countedHome,exact:true}).click();
   await guestParty.getByRole('heading',{name:countedHome,exact:true}).waitFor();
   await guestParty.locator('[data-crow-home-summary]').getByText('Spare cord',{exact:true}).waitFor();
   const id=await guestParty.locator('[data-crow-stored-asset]').filter({hasText:animal}).getAttribute('data-crow-stored-asset');
@@ -453,15 +465,16 @@ async function run(english) {
   await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
   await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
   await tab(gm,'hexcrawl');
-  await gm.locator('[data-vtt-roster-toggle]').click();
+  await gm.locator('[data-party-widget]').click();
   const gmCargo=gm.locator('[data-vtt-roster]');
-  await gmCargo.locator('[data-party-membership=active]').waitFor();
-  await gmCargo.getByText(/^(Транспорт|Vehicles)$/).click();
+  await gm.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
+  await gmCargo.locator('[data-vtt-roster-add]').click();
   await gmCargo.getByRole('combobox',{name:/^(Транспорт|Vehicles)$/}).selectOption('canoe');
   await gmCargo.getByRole('button',{name:/^(Добавить транспорт|Add vehicle)$/}).click();
-  await gmCargo.getByText(/Каноэ · Свободных мест|Canoe · Seats available/).waitFor().catch(async error=>{
+  await gmCargo.locator('[data-carrier]').filter({hasText:/Каноэ|Canoe/}).waitFor().catch(async error=>{
     console.error('GM transport after creation',await gmCargo.innerText(),await gm.locator('html').getAttribute('lang'));throw error;
   });
+  await gm.getByRole('dialog',{name:/^(Отряд|Party)$/}).getByRole('button',{name:/^(Закрыть|Close)$/}).click();
   const destinationHex='1,0';
   // This fixture starts at the village in the initial fragment. Its off-road
   // move west is unanchored, so the new guest fragment starts at local 0,0.
@@ -483,21 +496,21 @@ async function run(english) {
   await guest.reload();
   await tab(guest,'hexcrawl');
   await guestPartyAt(0,0);
-  await guest.locator('[data-vtt-roster-toggle]').click();
+  await guest.locator('[data-party-widget]').click();
+  await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).locator('.jr-member-travel').click();
   const travel=guest.locator('[data-vtt-roster] .vtt-roster-member').filter({hasText:hero});
   const vehicle=travel.locator('[data-roster-hero]');
-  assert.equal(await travel.locator('[data-party-membership=active]').innerText(),tr('В отряде','In the party'));
+  assert.equal(await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).count(),1);
   assert.equal(await vehicle.inputValue(),'foot');
   assert.equal(await vehicle.locator('option:checked').innerText(),tr('Пешком','On foot'));
   assert.equal(await vehicle.locator('option[value=""]').count(),0);
   await capture(guest,tr('active-transport-ru.png','active-transport-en.png'));
-  await openParty();
-  await guestParty.locator('.jr-caches summary').click();
-  await guestParty.getByRole('button',{name:countedHome,exact:true}).click();
-  await guestParty.getByRole('button',{name:tr('Открыть дом в листе героя','Open home on hero sheet'),exact:true}).click();
-  assert.equal(await sheet(guest).getAttribute('data-crow-store'),homeId);
-  await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').getByText(animal,{exact:true}).waitFor();
-  await sheet(guest).locator('[data-inventory-entry]').getByText('Spare cord',{exact:true}).waitFor();
+  await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
+  await tab(guest,'characters');await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();await guest.locator('[data-section=home]').click();
+  await homeTab.waitFor({state:'detached'});
+  assert.notEqual(await sheet(guest).getAttribute('data-crow-store'),homeId);
+  assert.equal(await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').count(),0);
+  assert.equal(await sheet(guest).locator('[data-inventory-entry]').filter({hasText:'Spare cord'}).count(),0,'remote home contents remain unavailable after F5');
   // Single canonical picker: click the existing value, choose from the 36
   // entries, and verify the same character's unrelated stats survive reload.
   await tab(guest,'characters');

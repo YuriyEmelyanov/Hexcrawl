@@ -1,5 +1,5 @@
 import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
-import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
+import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored, clickVttNewGame,openVttNewGameControl} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
@@ -1523,7 +1523,7 @@ try {
     } else await route.continue();
   });
   await editor.bringToFront();
-  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}), {expectFailure:true});
+  await clickVttEntry(editor, null, {expectFailure:true,newGame:true});
   await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
   await editor.unroute('**/open');
   restoredMaster = await reopen(editor);
@@ -1970,9 +1970,9 @@ try {
 
     const nextEditor = await freshContext.newPage();
     await nextEditor.goto(editorOrigin);
-    await nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).waitFor();
+    await openVttNewGameControl(nextEditor);
     await nextEditor.route('**/open', route => route.request().method() === 'HEAD' ? unavailable(route) : route.continue());
-    const stagedRoom = await openRoom(nextEditor, nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}));
+    const stagedRoom = await openRoom(nextEditor, null, {newGame:true});
     assert.notEqual(await invite(stagedRoom).getAttribute('href'), playerLink);
     await tools(nextEditor).click();
     await upload(nextEditor, 'chosen-game.json', file);
@@ -2026,7 +2026,7 @@ try {
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await recoveringEditor.unroute('**/open', failRecovery);
     await recoveringEditor.route('**/open', failConfirmation);
-    const explicitRoom = await openRoom(recoveringEditor, recoveringEditor.getByRole('button', {name: /^(Новая игра|New game)$/}));
+    const explicitRoom = await openRoom(recoveringEditor, null, {newGame:true});
     await waitPosition(explicitRoom, '-3,5');
     const explicitLink = await invite(explicitRoom).getAttribute('href');
     assert.notEqual(explicitLink, playerLink);
@@ -2123,7 +2123,7 @@ try {
   const cancellation = editor.waitForResponse(response =>
     new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
   // Keep the launch in flight until the import supersedes it.
-  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
+  await clickVttNewGame(editor);
   try {
     const reply = await serverReply;
     assert.equal(reply.status, 200, reply.error?.message);

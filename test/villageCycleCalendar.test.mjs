@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {regionFixture} from './helpers/region-fixture.mjs';
+import {candidateRoom,nextRoom,roomView,confirmedRoomSnapshot,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {anchorVttVillageCycle,villageCycleProgress,completeVttVillageCycle,advanceVttCalendar,readVttCalendar,projectVttCalendar,vttCalendarDay} from '../src/vttCalendar.ts';
+
+const date={mode:'date-time',date:{year:2000,month:2,day:19},time:'17:42',parts:['date','time'],climate:'winter'};
+const progress=(elapsed)=>({elapsed,progress:Math.min(20,elapsed),due:elapsed>=20,overdue:Math.max(0,elapsed-20)});
+const fixture=(crows=true)=>{
+ const save=regionFixture();save.ui.crowsEnabled=crows;
+ return {...candidateRoom({save,position:null,routes:[],marks:[],pois:[]},new Set()),masterKey:'m'.repeat(32),playerPath:'/play/'+'p'.repeat(22),mapDigest:'a'.repeat(64),retiredPlayerKeys:[]};
+};
+const act=(r,kind,fields={},master=true)=>nextRoom(r,{kind,revision:r.state.revision,...fields},master,{});
+test('village cycle starts at a calendar day and counts midnights, leap/overdue days; completion changes anchor only',()=>{
+ const anchored=anchorVttVillageCycle(date);
+ assert.deepEqual(villageCycleProgress(anchored),progress(0));
+ assert.deepEqual(villageCycleProgress(advanceVttCalendar(anchored,6,'hours')),progress(0));
+ assert.deepEqual(villageCycleProgress(advanceVttCalendar(anchored,7,'hours')),progress(1));
+ assert.equal(completeVttVillageCycle(advanceVttCalendar(anchored,19,'days')),undefined);
+ const overdue=advanceVttCalendar(anchored,45,'days');
+ assert.deepEqual(villageCycleProgress(overdue),progress(45));
+ const complete=completeVttVillageCycle(overdue);
+ assert.deepEqual({...complete,villageCycleAnchor:overdue.villageCycleAnchor},overdue);
+ assert.deepEqual(villageCycleProgress(complete),progress(25));
+ assert.deepEqual(villageCycleProgress(completeVttVillageCycle(complete)),progress(5));
+ assert.equal(projectVttCalendar(anchored).villageCycleAnchor,undefined);
+ assert.equal(readVttCalendar({...anchored,villageCycleAnchor:-99999999}),undefined);
+ assert.equal(readVttCalendar({...anchored,villageCycleAnchor:1.5}),undefined);
+ assert.deepEqual(readVttCalendar(anchored),anchored);
+});
+test('authoritative Crows date anchors at placed first date; date/season edits cannot reset; restore preserves, guest/classic omit',async()=>{
+ let r=fixture();
+ r=await act(r,'place-party',{position:{q:2,r:0},calendar:{...date,villageCycleAnchor:1}});
+ assert.ok(r);
+ assert.equal(r.calendar.villageCycleAnchor,vttCalendarDay(date));
+ assert.deepEqual(villageCycleProgress(r.calendar),progress(0));
+ const control={...date,date:{year:2000,month:3,day:25},climate:'spring'};
+ r=await act(r,'set-calendar',{calendar:{...control,villageCycleAnchor:vttCalendarDay(control)}});
+ assert.equal(r.calendar.villageCycleAnchor,vttCalendarDay(date));
+ assert.deepEqual(villageCycleProgress(r.calendar),progress(35));
+ assert.equal(r.calendar.climate,'spring');
+ assert.equal(roomView(r,false).calendar,undefined);
+ assert.equal(roomView(r,false).calendarDisplay.villageCycleAnchor,undefined);
+ assert.equal(confirmedRoomSnapshot(r).calendar.villageCycleAnchor,vttCalendarDay(date));
+ const cycleResult={home:'Кальтенхоф',day:vttCalendarDay(control),growth:'none',previous:0,prosperity:-1,die:4,event:3,detail:{ru:'Событие',en:'Event'},resultProsperity:-1};
+ r={...r,calendar:{...r.calendar,villageCycleLast:cycleResult}};
+ assert.equal(readVttCalendar({...r.calendar,villageCycleLast:{...cycleResult,event:20}}),undefined);
+ assert.equal(projectVttCalendar(r.calendar).villageCycleLast,undefined);
+ const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),new Set());
+ assert.deepEqual(restored.calendar,r.calendar);
+ assert.deepEqual(villageCycleProgress(restored.calendar),progress(35));
+ const back=await act(restored,'set-calendar',{calendar:date});
+ assert.deepEqual(villageCycleProgress(back.calendar),progress(0));
+ assert.deepEqual(back.calendar.villageCycleLast,cycleResult);
+ const classic=await act(fixture(false),'place-party',{position:{q:2,r:0},calendar:date});
+ assert.equal(classic.calendar.villageCycleAnchor,undefined);
+ assert.equal(await act(r,'set-calendar',{calendar:date},false),null);
+});

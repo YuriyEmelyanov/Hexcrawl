@@ -56,7 +56,8 @@ try {
  await form.getByRole('button',{name:'Нанять',exact:true}).click();
  await form.waitFor({state:'detached'});
  const gmCard=gm.locator('[data-crow-hero-tab]').filter({hasText:'Глеб'});
- await gmCard.waitFor();await gmCard.click();
+ await gmCard.waitFor();assert.equal(await gmCard.getAttribute("aria-pressed"),"true","hired card opens automatically");
+ await gm.locator("[data-crow-hireling]").waitFor();
  const id=await gmCard.getAttribute('data-crow-hero-tab');
  await guest.getByRole('button',{name:'Глеб',exact:true}).waitFor();await guest.getByRole('button',{name:'Глеб',exact:true}).click();
  assert.equal(await other.getByRole('button',{name:'Глеб',exact:true}).count(),0);
@@ -74,6 +75,34 @@ try {
  await guest.getByRole('button',{name:'Глеб',exact:true}).click();
  await guest.locator('[data-section=sheet]').click();
  await guest.locator('[data-crow-hireling]').filter({hasText:'10 gc/день'}).waitFor();
+ // I04: no required name or specialty; three primary clicks plus one
+ // deliberate cap selection. The new card is automatically selected.
+ await gmMenu.locator('.crow-create-toggle').click();
+ await gmMenu.getByRole('button',{name:'Нанять спутника'}).click();
+ const randomForm=gm.locator('[data-hireling-form]');
+ await randomForm.getByLabel('Предельная мощь (казармы)').selectOption('4');
+ const options=await randomForm.getByLabel('Специальность').locator('option').allTextContents();
+ assert.ok(!options.some(s=>Number(s.match(/Power (\d+)/)?.[1])>4));
+ assert.equal(await randomForm.getByLabel('Игрок').inputValue(),'','multiple players: no arbitrary assignment');
+ await randomForm.getByRole('button',{name:'Нанять',exact:true}).click();
+ await randomForm.waitFor({state:'detached'});
+ const newCard=gm.locator('[data-crow-hero-tab][aria-pressed=true]').filter({hasNotText:'Глеб'});
+ await newCard.waitFor();const randomName=(await newCard.innerText()).trim();
+ await gm.locator('[data-crow-hireling]').waitFor();
+ assert.ok(Number((await gm.locator('[data-crow-hireling]').innerText()).match(/Мощь (\d+)/)?.[1])<=4);
+ assert.equal(await guest.getByRole('button',{name:randomName,exact:true}).count(),0);
+ // I05: from a different selected character: select hireling, assign
+ // controller, then put in the party. No detour to a global assignment panel.
+ await gmCard.click();
+ const context=gm.locator('[data-hireling-context]');
+ await newCard.or(gm.locator('[data-crow-hero-tab]').filter({hasText:randomName})).first().click();
+ const owner=context.getByRole('button',{name:guestText,exact:true});
+ await owner.click();await guest.getByRole('button',{name:randomName,exact:true}).waitFor();
+ assert.equal(await owner.getAttribute('aria-pressed'),'true');
+ const join=context.getByRole('button',{name:'В отряд',exact:true});
+ await join.click();await context.getByRole('button',{name:'На базу',exact:true}).waitFor();
+ assert.equal(await other.getByRole('button',{name:randomName,exact:true}).count(),0);
+ console.log('I04: 3 clicks + cap selection, random legal profile selected automatically. I05: 3 clicks, no navigation (select character, assign, add to party).');
  await tab(gm,'battle');await battle(gm).locator('[data-battle-new-scene]').click();
  await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('8');

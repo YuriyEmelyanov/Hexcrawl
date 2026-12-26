@@ -32,8 +32,8 @@ const key=async(p,x,y)=>{
 async function tapCell(p,x,y){await field(p).tap({position:await key(p,x,y)});}
 async function dragTouchToken(p,id,x,y){
  const cdp=await guestContext.newCDPSession(p);
- const src=await token(p,id).boundingBox(),board=await field(p).boundingBox();
- const start={x:Math.round(src.x+src.width/2),y:Math.round(src.y+src.height/2)},end={x:Math.round(board.x+board.width*x),y:Math.round(board.y+board.height*y)};
+ await token(p,id).waitFor({state:'visible'});
+ const {start,end}=await field(p).evaluate((stage,{id,x,y})=>{const el=stage.querySelector('[data-battle-token="'+CSS.escape(id)+'"]');if(!el)throw Error('Live token missing');const src=el.getBoundingClientRect(),board=stage.getBoundingClientRect();return {start:{x:Math.round(src.x+src.width/2),y:Math.round(src.y+src.height/2)},end:{x:Math.round(board.x+board.width*x),y:Math.round(board.y+board.height*y)}};},{id,x,y});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
  for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(start.x+(end.x-start.x)*i/12),y:Math.round(start.y+(end.y-start.y)*i/12)}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
@@ -78,11 +78,12 @@ try {
  await gm.locator('#vtt-detail-region').waitFor();
  await gm.locator('[data-vtt-map-detail=hex]').click();
  await gm.locator('#vtt-detail-hex').getByText(/Горы/).waitFor();
- await gm.locator('#vtt-detail-hex').getByText(/Exact note/).waitFor();
+ await gm.locator('[data-vtt-map-inspector] .gm-notes').getByText(/Exact note/).waitFor();
  assert.equal(await guest.getByText(/Exact note/).count(),0);
  await gm.locator('[data-vtt-map-detail=poi]').click();
  await gm.locator('#vtt-detail-poi .place-card').waitFor();
- await gm.locator('[data-vtt-map-detail=hex]').click();
+ await gm.locator('[data-vtt-map-detail=battles]').click();
+ await gm.locator('[data-battle-world-index]').waitFor();
  await gm.locator('[data-battle-world-index] [data-battle-new-scene]').click();
  await gm.locator('[data-vtt-tab=battle][aria-selected=true]').waitFor();
  await battle(gm).getByLabel('Название боя',{exact:true}).fill('Мост у мельницы');
@@ -580,7 +581,7 @@ try {
  assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),2);
  await tab(gm,'world');
  const gmTabs=gm.locator('[data-vtt-map-inspector] [role=tab]');
- assert.equal(await gmTabs.count(),5,'world hierarchy no longer contains Battle');
+ assert.equal(await gmTabs.count(),6,'world hierarchy includes dedicated Battles tab');
  assert.equal(await guest.locator('[data-vtt-map-inspector]').count(),0,'no private inspector on guest');
  await gm.locator('[data-vtt-map-detail=hex]').click();
  const partyHex=await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party');
@@ -588,6 +589,8 @@ try {
  await gm.locator('polygon.hex[data-hex-key="1,0"]').first().click();
  await gm.locator('[data-vtt-inspected-hex="1,0"]').waitFor({state:'attached'});
  assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),partyHex);
+ await gm.locator('[data-vtt-map-detail=battles]').click();
+ await gm.locator('[data-battle-world-index]').waitFor();
  assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),0,'adjacent location has its own list');
  await gm.locator('[data-battle-world-index] [data-battle-new-scene]').click();
  await gm.locator('[data-vtt-tab=battle][aria-selected=true]').waitFor();
@@ -609,7 +612,8 @@ try {
  gm.once('dialog',dialog=>dialog.accept());await saved.getByRole('button',{name:'Удалить',exact:true}).click();
  await saved.waitFor({state:'detached'});
  await tab(gm,'world');
- await gm.locator('[data-vtt-map-inspector]').getByRole('button',{name:'К отряду',exact:true}).click();
+ await gm.locator('polygon.hex[data-hex-key="2,0"]').first().click({position:{x:10,y:28}});
+ await gm.locator('[data-vtt-map-detail=battles]').click();
  assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),2,'remote operations did not alter party-hex scene list');
  // Mobile GM: inspect the map without moving the party; all six detail tabs fit/reach.
  const gmTouch=await gmContext.newCDPSession(gm);
@@ -629,8 +633,11 @@ try {
   await gmTap(gm.locator('polygon.hex[data-hex-key="1,0"]').first());
   await gm.locator('[data-vtt-inspected-hex="1,0"]').waitFor({state:'attached'});
   assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),partyHex);
+  await gmTap(gm.locator('[data-vtt-map-detail=battles]'));
+  await gm.locator('[data-battle-world-index]').waitFor();
   assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),0);
-  await gmTap(gm.locator('[data-vtt-map-inspector]').getByRole('button',{name:'К отряду',exact:true}));
+  await gmTap(gm.locator('polygon.hex[data-hex-key="2,0"]').first());
+  await gmTap(gm.locator('[data-vtt-map-detail=battles]'));
   await gm.locator('[data-battle-world-index] [data-saved-battle-id]').nth(1).waitFor();
   assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),2);
   assert.ok(await gm.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

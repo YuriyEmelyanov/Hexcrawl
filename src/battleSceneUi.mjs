@@ -1337,8 +1337,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    const unconscious=p.conditions?.includes('Unconscious');
-   const baseActions=(hero?.actions??[]).filter(item=>item.group&&item.group!=='quick');
    const classic=Boolean(current.classic||current.scene?.classic);
+   // A prohibited Crows action is absent, rather than a disabled tile that
+   // occupies the live battle dock. Transient network locking still disables
+   // the legitimately available controls without shifting layout.
+   const availableActions=(hero?.actions??[]).filter(item=>classic||!unconscious&&!item.block);
+   const baseActions=availableActions.filter(item=>item.group&&item.group!=='quick');
+   if(!classic&&unconscious&&chosen?.type==='participant'&&chosen.id===p.id&&abilityDialog.open)abilityDialog.close();
    let classicActionsMenu;
    if(p.position&&baseActions.length){
     const show=button(ru?'Действия':'Actions',()=>{
@@ -1357,7 +1362,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     },blocked()||(!active()&&!master())||unconscious,false);
     if(classic)classicActionsMenu=show;else actions.append(show);
    }
-   const quickActions=(hero?.actions??[]).filter(item=>!item.group||item.group==='quick');
+   const quickActions=availableActions.filter(item=>!item.group||item.group==='quick');
    if(p.position)for(const item of quickActions){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
     if(item.detail)b.title=item.detail;
@@ -1387,7 +1392,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
     direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
    }
-   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   const crowsActionsAvailable=Boolean(current.classic||current.scene?.classic)||!p.conditions?.includes('Unconscious')&&(!p.pet||value!==0&&(master()||p.canCommand));
+   if(p.position&&crowsActionsAvailable&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
      const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
@@ -1419,7 +1425,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     },blocked()||(!active()&&!master()),false);
     actions.append(show);
    }
-   if(p.pet&&p.position&&movable(p)){
+   if(p.pet&&p.position&&movable(p)&&value!==0&&p.canCommand){
     for(const [id,label,detail] of [['pet-command',ru?'Команда':'Command',ru?'Манёвр владельца: один манёвр и действие питомца или два манёвра.':'Owner maneuver: one pet maneuver and action, or two maneuvers.'],['pet-command-test',ru?'Опасная команда':'Dangerous command',ru?'Проверка Разума владельца, по решению мастера.':'Owner Mind test, at GM discretion.']]){
      const b=button(label,()=>void go('battle-opponent-action',{participantId:p.id,actionId:id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult),blocked()||value===0||!p.canCommand);b.title=detail;actions.prepend(b);
     }
@@ -1841,6 +1847,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   drawTokens();drawMarks();positionQuick();
  }
  return {
+  // An explicit GM link can open a paused scene without sharing it. This
+  // differs from simply entering the battle tab, which may show its index.
+  openCurrent(){if(master()&&current?.scene)setPage('battle');},
   update(input) {
    const prev=current;
    current=input;
