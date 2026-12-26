@@ -1,0 +1,701 @@
+{
+  "CROWS": {
+    "P02.1": {
+      "outcome": "PASS",
+      "observation": "Actual same owner/GM linked hero Stamina 2→4→6 and battle/sheet readback, AD per-piece 5→6 sync live. Exact added room model refuses stamina -1,8 above max7, max1 below current2, fractional 2.5 and wrong owner, unchanged pre-state; legal6/7 survives persisted readback.",
+      "evidence": [
+        {
+          "path": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-26-battle-actors",
+          "commit": "190d0ef267e7b021d0176c0da88b095b2299084a",
+          "scope": "published exact artifact earlier real battle and Classic hero shell evidence"
+        },
+        {
+          "path": "test/browser/vtt-crow-vital-chain.mjs",
+          "source_blob": "a117f3d5f0ad7ce3e70fcd97e5bd56aec0309118",
+          "local_exact_recheck": "vtt-crow-vital-chain.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-vital-chain.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a117f3d5f0ad7ce3e70fcd97e5bd56aec0309118",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "model3BoundedVital.test.mjs",
+          "local_exact_recheck": "bounded-vital.log",
+          "parent_source": "test/crowsSheetEdit.test.mjs",
+          "scope": "additional bounded vitality assertion, only Model3 test run"
+        }
+      ],
+      "previous": "PARTIAL"
+    },
+    "P02.3": {
+      "outcome": "PASS",
+      "observation": "Actual item moved off wounded slot to slot10, walking speed 4→5 without clearing wound, party forecast and inventory update; exact source conditions Prone and Grabbed/Unconscious adjust speed correctly after occupied wounds, GM override separately allowed, current mount speed calculation verified.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-folio.mjs",
+          "source_blob": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+          "local_exact_recheck": "crows-folio.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-folio.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsHero.test.mjs",
+          "source_blob": "8274c35618cc8524e10984dc3eba8cd4c5ff69b1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.4": {
+      "outcome": "PASS",
+      "observation": "Prior actual owned archive/restore same ID with GM-only permanent delete, and current actual irreversible Miasma NPC conversion removes former owner access even after F5. Exact lifecycle archived other guest cannot restore/inspect or delete stocked hero; reassignment server rejects old owner stock access.",
+      "evidence": [
+        {
+          "path": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-26-battle-actors",
+          "commit": "190d0ef267e7b021d0176c0da88b095b2299084a",
+          "scope": "published exact artifact earlier real battle and Classic hero shell evidence"
+        },
+        {
+          "path": "test/browser/crows-miasma.mjs",
+          "source_blob": "b99fd75777b660af309110b6ff47a103196352c9",
+          "local_exact_recheck": "crows-miasma.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-miasma.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "b99fd75777b660af309110b6ff47a103196352c9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowLifecycle.test.mjs",
+          "source_blob": "0a394a661ef29ef8412b349f44b461f07205bc54",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttStaticRoomService.test.mjs",
+          "source_blob": "ba843bc6d4270835fd72685371ce7436f2f5c9e4",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "reassignment-unit.log"
+        }
+      ],
+      "previous": "PARTIAL"
+    },
+    "P04.4": {
+      "outcome": "PASS",
+      "observation": "Actual cruelty13+ requires explicit irreversible GM selection, no pre-roll hidden conversion; hero becomes permanent NPC, cruelty/effects cleared, Effort restored, meal paid exactly once, owner access revoked and cannot reassign, F5 persists and later camp no NPC check.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-miasma.mjs",
+          "source_blob": "b99fd75777b660af309110b6ff47a103196352c9",
+          "local_exact_recheck": "crows-miasma.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-miasma.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "b99fd75777b660af309110b6ff47a103196352c9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsMiasma.test.mjs",
+          "source_blob": "34a9fa2edbc1ff69e8f8ed0d1ca4729858eb9cd7",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P05.4": {
+      "outcome": "PASS",
+      "observation": "Actual existing home/village-linked card read, party Home and hero sheet same ID/stock, remote home contents no longer visible after leaving. Earlier actual master-assigned stable village ID and authorization to choose, exact source prohibits hidden village identity disclosure and no silent clearing, persists choice after restore.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-folio.mjs",
+          "source_blob": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+          "local_exact_recheck": "crows-folio.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-folio.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-travel-knowledge",
+          "commit": "f96f60cdf6261e17241a213b4fe64f4b12711e55",
+          "scope": "prior exact actual village/POI info and guest export"
+        },
+        {
+          "path": "test/crowsVillageDefault.test.mjs",
+          "source_blob": "ebf1049cfd38b5538fbd318b543428af48020e65",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsHero.test.mjs",
+          "source_blob": "8274c35618cc8524e10984dc3eba8cd4c5ff69b1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G05.4": {
+      "outcome": "PASS",
+      "observation": "Actual local river edges and nearest observed lake visible, remote lake/flatland two-hex landmark hidden even if terrain artwork; explicit hide removes pictogram, tint and text, own note remains. Source terrain height and confirmed-step sight, separate POI disclosure permissions and hidden artwork memory.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-water-edges.mjs",
+          "source_blob": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+          "local_exact_recheck": "connected-water-edges.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-water-edges.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/workspace-point-pictogram.mjs",
+          "source_blob": "01f858b3a4f1ed047fc17a0e127069494730e5c8",
+          "local_exact_recheck": "workspace-point-pictogram.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-point-pictogram.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "01f858b3a4f1ed047fc17a0e127069494730e5c8",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G04.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual local lake tiles, river edge and crossing rendering, no remote lake or angular outline. Exact shared manual-water core rejects vertex-only union/invalid registered cells, but full Crows-mode create/merge/undo generation journey not repeated.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-water-edges.mjs",
+          "source_blob": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+          "local_exact_recheck": "connected-water-edges.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-water-edges.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualWater.test.mjs",
+          "source_blob": "b55ad078594826b351dc5a903101211e6ee3d5f0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G04.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual river visibility near hidden forest, correct bridge layering and river stroke; exact common river editor direction/continuity/delta model validated. Full Crows-mode authoring river reversal/source/endpoint journey not measured in one path.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-water-edges.mjs",
+          "source_blob": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+          "local_exact_recheck": "connected-water-edges.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-water-edges.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRivers.test.mjs",
+          "source_blob": "7651936655a4e0363c26b37ea349a4e265d102d9",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual route and river bridge artwork clips to visible edge, but full Crows road creation/edit/removal and route cost linked to newly accepted segment not fully executed. Shared manual-road negative geometry and crossing tests pass.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-water-edges.mjs",
+          "source_blob": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+          "local_exact_recheck": "connected-water-edges.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-water-edges.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRoads.test.mjs",
+          "source_blob": "68866a0c051e7b197d1b5c5a94ff58c3134a2a92",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G05.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual bridge rails and geometry meeting river, local exposed road and unseen continuation; exact shared crossing editor refuses missing/ambiguous intersection or deep ford. Actual crossing deletion leaving river and route availability in Crows not tested.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-water-edges.mjs",
+          "source_blob": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+          "local_exact_recheck": "connected-water-edges.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-water-edges.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "0195aeefc73917dcce77bc1e49b6465774d8a01e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRoads.test.mjs",
+          "source_blob": "68866a0c051e7b197d1b5c5a94ff58c3134a2a92",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/riverCrossings.test.mjs",
+          "source_blob": "f46ed4e19d439e0b381d666be967daa5da6d548b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W04.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Crows read-only shipped tables manual selection (no dice), campaign table roll, original faces and private result/published once; exact cyclic links require separate roll and never recurse. Source profile applicability is partial, full exploration-context result handoff not credited.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-reference-browse.mjs",
+          "source_blob": "877fa4350a0eaa06e7d18b527f6bf89c8adbc9f6",
+          "local_exact_recheck": "crows-reference-browse.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-reference-browse.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "877fa4350a0eaa06e7d18b527f6bf89c8adbc9f6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/private-history.mjs",
+          "source_blob": "7e3b9cb15d56b4b88c5840cd63f72fe0e2f8b360",
+          "local_exact_recheck": "private-history.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/private-history.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "7e3b9cb15d56b4b88c5840cd63f72fe0e2f8b360",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/reference-linked-navigation.mjs",
+          "source_blob": "264ea0479df7537bed60103b1656c2df63b5fec6",
+          "local_exact_recheck": "reference-linked-navigation.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/reference-linked-navigation.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "264ea0479df7537bed60103b1656c2df63b5fec6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "model3ReferenceCycle.test.mjs",
+          "local_exact_recheck": "cycle.log",
+          "parent_source": "test/vttReferenceLibrary.test.mjs",
+          "scope": "additional exact cyclic-link assertion, only Model3 test run"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W05.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual published Crows village cycle previously verified as one accepted due 20-day event with history/rewind, no +20 jump; exact timed effect engine supports rewind and hides secret. Complete local world condition change with all time-triggered consequences not tested.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-village-cycle-calendar.mjs",
+          "source_blob": "f4ff42a651267028cd6fad6f22b76eb07e901d48",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-village-cycle-calendar.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "f4ff42a651267028cd6fad6f22b76eb07e901d48",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/vttCalendar.test.mjs",
+          "source_blob": "78982a4f227987a708ea07c77d2d37a373a8e40b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P01.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual profile starter items, role selection and inventory folio with Crows source rules; exact model creates all 36 PT3 kits once, no lookalike migration. Case applicability partial, additional legal profile variants and all starting rules not measured end-to-end.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-folio.mjs",
+          "source_blob": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+          "local_exact_recheck": "crows-folio.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-folio.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "c13f1bc3ab651fc333707ef41c19bd5b247c7907",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-reference-browse.mjs",
+          "source_blob": "877fa4350a0eaa06e7d18b527f6bf89c8adbc9f6",
+          "local_exact_recheck": "crows-reference-browse.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-reference-browse.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "877fa4350a0eaa06e7d18b527f6bf89c8adbc9f6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsHero.test.mjs",
+          "source_blob": "8274c35618cc8524e10984dc3eba8cd4c5ff69b1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P05.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual permanent NPC conversion revokes former owner access through F5; archive restoration and ownership preserved in other journey. Full later explicitly transferred rights and complete previous private state readback not observed together.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-miasma.mjs",
+          "source_blob": "b99fd75777b660af309110b6ff47a103196352c9",
+          "local_exact_recheck": "crows-miasma.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-miasma.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "b99fd75777b660af309110b6ff47a103196352c9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowLifecycle.test.mjs",
+          "source_blob": "0a394a661ef29ef8412b349f44b461f07205bc54",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttStaticRoomService.test.mjs",
+          "source_blob": "ba843bc6d4270835fd72685371ce7436f2f5c9e4",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "reassignment-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "G05.1": {
+      "outcome": "PASS",
+      "observation": "Earlier exact CI real selected road identified by stable segment/address, crossing kind edited, unchanged road/generation, undo redo exact, delete preview/cancel preserves state. Exact manual-road core allocates unique path ID/type and refuses invalid endpoint, duplicates, blocked crossings or lost required path.",
+      "evidence": [
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "source_blob": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRoads.test.mjs",
+          "source_blob": "68866a0c051e7b197d1b5c5a94ff58c3134a2a92",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G05.4": {
+      "outcome": "PASS",
+      "observation": "Actual Classic point pictogram explicit hide removes map marker, glyph, tint and text but keeps own note; earlier actual connected overview/master manual cave and offroad disappear/reconnect, no secret reveal. Exact height/sight-line and current/remembered geometry with hidden POI rules independently pass.",
+      "evidence": [
+        {
+          "path": "test/browser/workspace-point-pictogram.mjs",
+          "source_blob": "01f858b3a4f1ed047fc17a0e127069494730e5c8",
+          "local_exact_recheck": "workspace-point-pictogram.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-point-pictogram.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "01f858b3a4f1ed047fc17a0e127069494730e5c8",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            },
+            {
+              "command": "node test/browser/connected-overview.mjs --crows",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "prior_exact_recheck": "observations-2026-12-26-world-cycle/classic-connected-recheck.log"
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W04.2": {
+      "outcome": "PASS",
+      "observation": "Actual GM result→card→related table→related card→Back, selected readable source only then revoked; separate genuine random result with original faces private then published exactly once. Exact lookup-only executes no RNG; added cyclic A↔B links require explicit one roll each, persist two results with source IDs/version and no recursive dice.",
+      "evidence": [
+        {
+          "path": "test/browser/private-history.mjs",
+          "source_blob": "7e3b9cb15d56b4b88c5840cd63f72fe0e2f8b360",
+          "local_exact_recheck": "private-history.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/private-history.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "7e3b9cb15d56b4b88c5840cd63f72fe0e2f8b360",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/reference-linked-navigation.mjs",
+          "source_blob": "264ea0479df7537bed60103b1656c2df63b5fec6",
+          "local_exact_recheck": "reference-linked-navigation.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/reference-linked-navigation.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "264ea0479df7537bed60103b1656c2df63b5fec6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "model3ReferenceCycle.test.mjs",
+          "local_exact_recheck": "cycle.log",
+          "parent_source": "test/vttReferenceLibrary.test.mjs",
+          "scope": "additional exact cyclic-link assertion, only Model3 test run"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.4": {
+      "outcome": "PASS",
+      "observation": "Prior actual two distinct Classic owners private archive/F5/restore same hero ID, preserved 10/12 custom field and armor, third guest archive empty, no permanent delete control. Exact lifecycle preserves stock/history and rejects foreign restore, reassignment old owner access denied.",
+      "evidence": [
+        {
+          "path": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-26-battle-actors",
+          "commit": "190d0ef267e7b021d0176c0da88b095b2299084a",
+          "scope": "published exact artifact earlier real battle and Classic hero shell evidence"
+        },
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "source_blob": "5eea822169195a506c79d2f083726b432ef35ed6",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/crowLifecycle.test.mjs",
+          "source_blob": "0a394a661ef29ef8412b349f44b461f07205bc54",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttStaticRoomService.test.mjs",
+          "source_blob": "ba843bc6d4270835fd72685371ce7436f2f5c9e4",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "reassignment-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G05.2": {
+      "outcome": "PARTIAL",
+      "observation": "Earlier actual Classic crossing bridge/ferry change with undo/redo and valid river intersection; core rejects deep ford and missing link. Deleting a crossing without road/river loss and observing subsequent route passability not fully executed together.",
+      "evidence": [
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "source_blob": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRoads.test.mjs",
+          "source_blob": "68866a0c051e7b197d1b5c5a94ff58c3134a2a92",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/riverCrossings.test.mjs",
+          "source_blob": "f46ed4e19d439e0b381d666be967daa5da6d548b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W05.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual prior exact source HTTPS clock advanced across midnight, selected shared light expires then reactivates on rewind; private effects stay private. Exact timed-effect model confirms pending/deadline/restore; full authored location changes over time remain unverified.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-production-preview.mjs#verifyGameTime",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948478",
+          "scope": "exact published source HTTPS check, not newly repeated artifact"
+        },
+        {
+          "path": "test/vttCalendar.test.mjs",
+          "source_blob": "78982a4f227987a708ea07c77d2d37a373a8e40b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual manually specified Current/Maximum 10/12 retained after archive and export, neutral profile permits explicit over-max (12/8) and rejects malformed scalar/foreign owner, no invented Crows rules. Linked token receives same actor/actions, but actual current/max in combat panel readback not fully asserted.",
+      "evidence": [
+        {
+          "path": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-26-battle-actors",
+          "commit": "190d0ef267e7b021d0176c0da88b095b2299084a",
+          "scope": "published exact artifact earlier real battle and Classic hero shell evidence"
+        },
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "source_blob": "5eea822169195a506c79d2f083726b432ef35ed6",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/classic-parameters.test.mjs",
+          "source_blob": "42e4f611e0345a51da23c59eface3cb52f4d1b4c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "classic-parameters.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}
