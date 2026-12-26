@@ -17,7 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # Full serial browser suite plus type, regression and build checks.
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4

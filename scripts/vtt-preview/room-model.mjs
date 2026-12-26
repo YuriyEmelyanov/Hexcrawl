@@ -1587,7 +1587,8 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     return dungeonClock===null?null:{...room,dungeonClock,state:nextPlaybackRevision(room.state)};
   }
   if(action.kind==='enter-village'||action.kind==='leave-village'){
-    if(!master||action.revision!==room.state.revision||activeRest)return null;
+    if(!master||activeRest)return null;
+    if(action.revision!==room.state.revision){if(Number.isSafeInteger(action.revision)&&action.revision<room.state.revision)rejected?.('room-changed');return null;}
     if(action.kind==='leave-village')return room.villageVisit?{...room,villageVisit:undefined,state:nextPlaybackRevision(room.state)}:null;
     const choice=villageVisitChoices(room).find(c=>c.noteId===action.noteId);
     if(!choice)return null;

@@ -36,6 +36,10 @@ test('visit is explicit, current, master-only, exact and revocable without revea
  assert.equal(roomView(actors,false).villageServiceHeroes,undefined);
  const restored=restoreRoom(serialiseRoom(entered),new Set([p.icon]));
  assert.equal(activeCrowVillage(restored)?.id,entered.villageVisit.id);
+ let reason;const reject=code=>{reason=code};
+ assert.equal(await nextRoom(entered,{kind:'leave-village',revision:0},true,{rejected:reject}),null);assert.equal(reason,'room-changed');assert.equal(activeCrowVillage(entered)?.id,entered.villageVisit.id);
+ reason=undefined;assert.equal(await nextRoom(entered,{kind:'leave-village',revision:0},false,{rejected:reject}),null);assert.equal(reason,undefined);
+ reason=undefined;assert.equal(await nextRoom(entered,{kind:'leave-village',revision:2},true,{rejected:reject}),null);assert.equal(reason,undefined);
  const left=await nextRoom(entered,{kind:'leave-village',revision:1},true);
  assert.equal(activeCrowVillage(left),undefined);
  assert.equal(roomView(left,false).pois[0].buildings,undefined);

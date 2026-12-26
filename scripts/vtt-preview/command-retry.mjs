@@ -70,6 +70,23 @@ const hex=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
 const sameHex=(a,b)=>hex(a)&&hex(b)&&a.q===b.q&&a.r===b.r;
 const knownTarget=(v,p)=>hex(p)&&Array.isArray(v?.cells)&&v.cells.some(c=>sameHex(c,p));
 const activeRest=v=>!!v?.expedition?.procedure?.rest&&v.expedition.procedure.rest.phase!=='draft';
+// Visiting or leaving an institution is scoped to the same actual visit and
+// physical position. A guest service/chat/inventory write can advance the room
+// revision without changing this context; only then may a rejected action rebase.
+export const isVillageVisitCommand=a=>['enter-village','leave-village'].includes(a?.kind);
+export function canRetryVillageVisit(a,before,after,master){
+ if(!isVillageVisitCommand(a)||!master||before?.mapMode!=='crows'||after?.mapMode!=='crows'||
+    typeof before.mapVersion!=='string'||before.mapVersion!==after.mapVersion||
+    !Number.isSafeInteger(before.routeBasis)||before.routeBasis!==after.routeBasis||
+    !sameHex(before.position,after.position)||before.rotated!==after.rotated||!same(route(before),route(after))||
+    activeRest(before)||activeRest(after)||!same(before.expedition?.procedure?.rest,after.expedition?.procedure?.rest)||
+    before.villageVisitBasis!==after.villageVisitBasis||before.villageVisitNoteId!==after.villageVisitNoteId||
+    !same(before.villageVisitChoices,after.villageVisitChoices))return false;
+ const choices=before.villageVisitChoices;
+ if(!Array.isArray(choices))return false;
+ if(a.kind==='leave-village')return typeof before.villageVisitBasis==='string'&&typeof before.villageVisitNoteId==='string'&&choices.some(c=>c.noteId===before.villageVisitNoteId);
+ return typeof a.noteId==='string'&&choices.some(c=>c.noteId===a.noteId)&&before.villageVisitNoteId!==a.noteId;
+}
 export function captureRelocation(position,view){
  const selected={position:{q:position.q,r:position.r},revision:view.revision};
  // Keep legacy initial placement and older views on their exact revision.

@@ -39,11 +39,28 @@ try{
  const manual=await heroBundle(guest,'Ada');assert.equal(balance(manual),13);
  assert.equal(heroState(manual).rations,2);
  stage='leave';
- await tab(gm,'hexcrawl');await gm.getByRole('button',{name:/^Выйти ·/}).click();
- await enter().waitFor({timeout:8000});
+ // The separate chat projection can expose a service request before the GM's
+ // map view reaches its revision. Force that real ordering at the Request body
+ // boundary; no mocked authority response or injected model state. This holds
+ // one master POST after capturing its actual UI revision while a second real
+ // guest service request commits, then releases the unchanged original body.
+ await tab(guest,'hexcrawl');await point().click();await guest.locator('#point-services').waitFor();
+ const secondSmith=guest.locator('#point-services details').filter({hasText:'Кузница'});if(!await secondSmith.evaluate(e=>e.open))await secondSmith.locator('summary').click();
+ const secondRepair=secondSmith.locator('div').filter({has:guest.getByText('Ремонт',{exact:true})});await secondRepair.getByRole('textbox').fill('Одновременный запрос на выходе');
+ await tab(gm,'hexcrawl');await gm.evaluate(()=>{const RequestOriginal=window.Request, responseJson=Response.json;window.__visitTrace={requests:[],stale:0};Response.json=function(data,init){if(init?.status===409&&data?.code==='room-changed')window.__visitTrace.stale++;return responseJson.call(Response,data,init)};window.Request=class extends RequestOriginal{constructor(input,init){let command;try{command=JSON.parse(init?.body)}catch{}if(command?.kind==='leave-village'){window.__visitTrace.requests.push(command.revision);if(window.__visitTrace.requests.length===1){const bytes=new TextEncoder().encode(init.body);const body=new ReadableStream({start(controller){window.__releaseVisit=()=>{controller.enqueue(bytes);controller.close()};}});super(input,{...init,body,duplex:'half'});return;}}super(input,init)}};});
+ const leave=gm.getByRole('button',{name:/^Выйти ·/});await leave.click();await gm.waitForFunction(()=>typeof window.__releaseVisit==='function');
+ const beforeService=relay.commands.filter(c=>c.kind==='crow-village-service-request').length;
+ await secondRepair.getByRole('button',{name:'Запросить'}).click();
+ const committed=()=>relay.commands.filter(c=>c.kind==='crow-village-service-request'&&c.status===200).length;
+ const until=Date.now()+15000;while(committed()<beforeService+1&&Date.now()<until)await new Promise(r=>setTimeout(r,20));
+ assert.equal(committed(),beforeService+1,'second real service request committed before releasing leave');await secondRepair.getByText('Запрос передан мастеру').waitFor();
+ await gm.evaluate(()=>window.__releaseVisit());await enter().waitFor({timeout:8000});
+ const trace=await gm.evaluate(()=>window.__visitTrace);assert.equal(trace.stale,1,'one actual stale revision rejection');assert.equal(trace.requests.length,2,'one successful rebase, no duplicate exit');assert.ok(trace.requests[1]>trace.requests[0]);console.log('VISIT RACE',JSON.stringify(trace),JSON.stringify(relay.commands.filter(c=>c.kind==='crow-village-service-request')));
+
  await tab(guest,'hexcrawl');await point().click();await guest.locator('#point-card').waitFor();
  await guest.locator('#point-services').waitFor({state:'hidden'});
+ const after=await heroBundle(guest,'Ada');assert.equal(balance(after),13);assert.equal(heroState(after).rations,2);
  assert.deepEqual(errors,[]);
  console.log('PASS current POI inspectable while moving; two institutions and permitted services after explicit entry; GM private request with no debit; leave removes menu; zero JS errors',relay.commands??'');
-}catch(e){console.error('BLOCKED',stage,e.message);console.error('GM', (await gm.locator('body').innerText()).slice(0,2000));console.error('Guest',(await guest.locator('body').innerText()).slice(0,2000));throw e;}
+}catch(e){console.error('BLOCKED',stage,e.message,await gm.evaluate(()=>window.__visitTrace).catch(()=>null),relay.commands);console.error('GM', (await gm.locator('body').innerText()).slice(0,2000));console.error('Guest',(await guest.locator('body').innerText()).slice(0,2000));throw e;}
 finally{await close();}

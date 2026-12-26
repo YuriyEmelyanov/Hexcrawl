@@ -484,3 +484,12 @@ test('lodging choice rebases once only for same active visit, same own row and s
  for(const patch of [{lodgingVisit:crypto.randomUUID()},{lodgings:[]},{lodging:'home'},{lodgingPaid:true},{foodOk:false}])assert.equal(canRetryCrowRestDraftChoice(action,base,changed(patch)),false);
  assert.equal(canRetryCrowRestDraftChoice({...action,visitId:crypto.randomUUID()},base,base),false);
 });
+
+test('village visit rebases only the same visit, location and choices after a definitive unrelated revision',async()=>{
+ const {isVillageVisitCommand,canRetryVillageVisit}=await import('../scripts/vtt-preview/command-retry.mjs');
+ const old={mapMode:'crows',mapVersion:'map-a',revision:7,routeBasis:3,rotated:false,position:{q:1,r:2},villageVisitBasis:'visit-a',villageVisitNoteId:'poi-a',villageVisitChoices:[{noteId:'poi-a',label:'Cave'},{noteId:'poi-b',label:'Inn'}],expedition:{procedure:{}}};
+ const fresh={...old,revision:8};const leave={kind:'leave-village',revision:7},enter={kind:'enter-village',noteId:'poi-b',revision:7};
+ assert.ok(isVillageVisitCommand(leave));assert.ok(canRetryVillageVisit(leave,old,fresh,true));assert.ok(canRetryVillageVisit(enter,old,fresh,true));
+ assert.equal(canRetryVillageVisit(leave,old,fresh,false),false);assert.equal(canRetryVillageVisit({...enter,noteId:'poi-x'},old,fresh,true),false);
+ for(const changed of [{position:{q:1,r:3}},{routeBasis:4},{villageVisitBasis:'visit-b'},{villageVisitNoteId:'poi-b'},{villageVisitBasis:undefined,villageVisitNoteId:undefined},{villageVisitChoices:[{noteId:'poi-b',label:'Inn'}]},{mapVersion:'map-b'},{rotated:true},{proposal:2},{expedition:{procedure:{rest:{phase:'event'}}}}])assert.equal(canRetryVillageVisit(leave,old,{...fresh,...changed},true),false,JSON.stringify(changed));
+});

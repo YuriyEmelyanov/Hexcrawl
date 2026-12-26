@@ -42,3 +42,6 @@ export function canRetryCrowPace(a:unknown,before?:Journey,after?:Journey):boole
 export function crowPaceSatisfied(a:unknown,before?:Journey,after?:Journey):boolean;
 export function bindLocalStashTransfer<T>(a:T,j?:Journey,world?:unknown,rows?:unknown[]):T;
 export function canRetryLocalStashTransfer(a:unknown,before?:Journey,after?:Journey,beforeRows?:unknown[],afterRows?:unknown[]):boolean;
+
+export function isVillageVisitCommand(a:unknown):boolean;
+export function canRetryVillageVisit(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
