@@ -1,0 +1,301 @@
+{
+  "CROWS": {
+    "G07.2": {
+      "outcome": "PASS",
+      "previous": "PARTIAL",
+      "observation": "Actual guest Settings → Export JSON twice. Known cell and village retained before/after; hidden cell and POI absent; master-only world note and hidden tower sentinel absent; before GM disclosure visible point description absent, after exact shared text included. Master game download retains both private sentinels. Both modes, same exact build; raw guest export verified, not just UI.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs",
+          "original_fixture": "test/browser/world-context-visibility.mjs"
+        },
+        {
+          "prior": "../observations-2026-12-26-world-cycle/outcomes.json#CROWS/G07.2",
+          "scope": "negative raw projection and archive component"
+        }
+      ]
+    },
+    "W01.2": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "GM keeps private notes and shares chosen existing description only; player learned selected text; other secret point and master notes neither rendered nor exported. World search input not present (owner removed), no alternate search exposure in this workflow. Actual export before and after plus master download confirms both visibility and retention.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs"
+        }
+      ]
+    },
+    "G07.4": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "Master game export preserves secret notes and full original map/address; actual guest export excludes secrets. Attempt new game/cancel preserves invitation and position; confirm creates independent B, old guest offline, A backup restore exact same invitation, position and ID; no accidental campaign overwrite. Crows exact CI safety+desktop postrelease J07 with two heroes, private stash, item ID/qty3, notes and restored invitation; two guests regain same room.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs"
+        },
+        {
+          "path": "test/browser/vtt-new-game-safety.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-new-game-safety.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "2bab1183f2416831e865436d9771a06057e826aa",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-lifecycle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-lifecycle.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a67f249c0ddbf0b789c85385840fb6feaac48390",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "local": "crows-lifecycle.log",
+          "result": "crows-backup-results.json"
+        }
+      ]
+    },
+    "H06.4": {
+      "outcome": "PARTIAL",
+      "previous": "NOT_RUN",
+      "observation": "Session identity, location, permission and restoration demonstrated. Postrelease desktop J07 two players/hero IDs, private stash+torch qty3, world note, same invitation restored. Full linked next-session readback of previous resolved events/clock/next action not independently verified in this fixture.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-lifecycle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-lifecycle.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a67f249c0ddbf0b789c85385840fb6feaac48390",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "local": "crows-lifecycle.log",
+          "result": "crows-backup-results.json"
+        }
+      ]
+    },
+    "H05.2": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "Actual browser guest request, cancel, GM automatic event stops camp, interruption then one successful confirmation and F5 no re-confirm. Unit 2 h elapsed, 21→23, ration debit only once, no stamina recovery; retry neither re-debits nor rerolls, pause from saved elapsed resumes 03:00; disabled plan no RNG. Readback hero and resource exact.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "rest-unit.log"
+        }
+      ]
+    },
+    "H05.3": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "Actual browser ordinary completion and F5, per-owner rest activity UI. Unit eligible fed hero restores stamina, unfed does not; independent watch 4 vs3 sleep, both personally debited, not blocked as group; exact 360min cooldown, duplicate rest rejected, explicit GM 3DT attest permitted with unknown time without invented calendar. Linked resources and status verified.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-r4-rest-activities.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-r4-rest-activities.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "3ea943bdcc2b51868c986559221c51ae07c1af34",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "rest-unit.log"
+        }
+      ]
+    },
+    "P04.2": {
+      "outcome": "PASS",
+      "previous": "PARTIAL",
+      "observation": "Actual browser rest, interruption, per-owner receipts and selected repair activity; targeted exact rule authority fixture ordinary eligible stamina 3→7, hungry remains 3, owned ration 4→3 and zero other ration, armor AD1 remains damaged. Unit interrupted at2h no recovery/debit replay; selected repair only one item, shield unchanged; no automatic armor repair.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-r4-rest-activities.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-r4-rest-activities.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "3ea943bdcc2b51868c986559221c51ae07c1af34",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "rest-unit.log"
+        },
+        {
+          "local": "rest-no-repair.log",
+          "script": "rest-no-repair.test.mjs"
+        }
+      ]
+    },
+    "P04.3": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "Actual guest-selected Good Night in Miasma completion: temporary restEffort1, base0|max2 unchanged; explicit use consumes restEffort, F5 no re-credit, permanent maximum 2. Source unit rejects forged/replay increases and resets temporary on valid new rest; authoritatively verified across receipt and hero state.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r4-rest-activities.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-r4-rest-activities.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "3ea943bdcc2b51868c986559221c51ae07c1af34",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "rest-unit.log"
+        }
+      ]
+    }
+  },
+  "CLASSIC": {
+    "G07.2": {
+      "outcome": "PASS",
+      "previous": "PARTIAL",
+      "observation": "Actual guest Settings → Export JSON twice. Known cell and village retained before/after; hidden cell and POI absent; master-only world note and hidden tower sentinel absent; before GM disclosure visible point description absent, after exact shared text included. Master game download retains both private sentinels. Both modes, same exact build; raw guest export verified, not just UI.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs",
+          "original_fixture": "test/browser/world-context-visibility.mjs"
+        },
+        {
+          "prior": "../observations-2026-12-26-world-cycle/outcomes.json#CLASSIC/G07.2",
+          "scope": "negative raw projection and archive component"
+        }
+      ]
+    },
+    "W01.2": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "GM keeps private notes and shares chosen existing description only; player learned selected text; other secret point and master notes neither rendered nor exported. World search input not present (owner removed), no alternate search exposure in this workflow. Actual export before and after plus master download confirms both visibility and retention.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs"
+        },
+        {
+          "path": "test/browser/vtt-private-entity-notes.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-private-entity-notes.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "c190e3739b6dbb3a360f5e8fc2f5ee79f7c005e9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        }
+      ]
+    },
+    "G07.4": {
+      "outcome": "PASS",
+      "previous": "NOT_RUN",
+      "observation": "Master game export preserves secret notes and full original map/address; actual guest export excludes secrets. Attempt new game/cancel preserves invitation and position; confirm creates independent B, old guest offline, A backup restore exact same invitation, position and ID; no accidental campaign overwrite. Classic actual RU desktop and EN mobile local replay, exact CI map/legacy roundtrip.",
+      "evidence": [
+        {
+          "local": "archive.log",
+          "script": "targeted-archive.mjs"
+        },
+        {
+          "local": "classic-new-game.log",
+          "script": "classic-new-game.mjs",
+          "fixture": "classic-fixture.mjs",
+          "parameterization": "only map.ui.crowsEnabled=false and fixture import path"
+        },
+        {
+          "path": "test/browser/map-export.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/map-export.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "c7fc14418f81a1f0a826035750a1d670d604955e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-private-entity-notes.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-private-entity-notes.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "c190e3739b6dbb3a360f5e8fc2f5ee79f7c005e9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        }
+      ]
+    },
+    "H06.4": {
+      "outcome": "PARTIAL",
+      "previous": "NOT_RUN",
+      "observation": "Session identity, location, permission and restoration demonstrated. Postrelease Classic all three F5 preserved same route position/invite; exact Classic backup new-game cancellation and restore. Full linked next-session readback of previous resolved events/clock/next action not independently verified in this fixture.",
+      "evidence": [
+        {
+          "local": "classic-new-game.log"
+        }
+      ]
+    }
+  }
+}
