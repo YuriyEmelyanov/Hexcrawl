@@ -590,7 +590,10 @@ button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
 [data-vtt-village-cycle-result] summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-vtt-village-cycle-result]>span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 [data-vtt-village-growth] button{text-align:start;white-space:normal}
-.vtt-calendar-editor label.vtt-calendar-climate{display:grid;gap:.2rem;font-size:.85rem}
+.vtt-calendar-climate-select{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;block-size:2.5rem;padding:.2rem;background:var(--ink-surface);color:inherit;border:1px solid var(--ink-border);border-radius:.4rem;font-size:.78rem;color-scheme:dark;cursor:pointer}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select){display:grid;grid-template-columns:7.7rem minmax(0,1fr) auto;gap:.35rem}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select) .vtt-calendar-destination{grid-column:2;overflow-wrap:anywhere;line-height:1.15}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select) .vtt-calendar-editor__actions{grid-column:3}
 .vtt-calendar-control { position:relative; pointer-events:auto; }
 .vtt-calendar-editor {
   position:absolute;
@@ -1200,3 +1203,16 @@ p.readable-prose[hidden], .guest-world-name[hidden] { display:none; }
 .vtt-chat > ol > li[data-chat-audience="private"] {border-inline-start:2px solid #aa9564;padding-inline-start:.35rem;background:color-mix(in srgb,#aa9564 8%,transparent)}
 .vtt-chat-private-badge {color:#e2c992;font-size:.78rem;font-weight:600;white-space:normal}
 .vtt-chat-roll-chip {display:inline-block;max-width:100%;padding:.08rem .26rem;border:1px solid #aa9564;border-radius:.28rem;background:var(--ink-control);color:#ffe5a7;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* Dungeon controls reuse the small candle widget; details never occupy a map row. */
+.vtt-dungeon-dialog {pointer-events:auto; margin:auto; box-sizing:border-box;width:min(27rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;padding:.65rem;gap:.45rem;background:var(--ink-surface);color:var(--ink-text);border:1px solid var(--ink-border);border-radius:.55rem;}
+.vtt-dungeon-dialog[open] {display:grid;}
+.vtt-dungeon-dialog::backdrop {background:#15141299;}
+.vtt-dungeon-dialog header,.vtt-dungeon-dialog .dungeon-light-row {display:flex;align-items:center;justify-content:space-between;gap:.35rem;flex-wrap:wrap;}
+.vtt-dungeon-dialog section {display:grid;gap:.35rem;border-block-start:1px solid var(--ink-border);padding-block-start:.4rem;}
+.vtt-dungeon-dialog button {min-block-size:2.5rem;padding:.3rem .55rem;}
+.vtt-dungeon-dialog small {font-size:.85rem;line-height:1.3;}
+.vtt-dungeon-dialog label {white-space:nowrap;}
+.vtt-dungeon-maps>[data-dungeon-map]{display:flex;align-items:center;justify-content:space-between;gap:.45rem;text-align:start;overflow-wrap:anywhere;white-space:normal;min-inline-size:0}
+.vtt-dungeon-maps>[data-dungeon-map][aria-current=true]{border-color:var(--ink-gold);color:var(--ink-gold)}
+.vtt-dungeon-maps>[data-dungeon-map] small{flex:none;font-size:.72rem}
+.vtt-dungeon-dialog :is([data-dungeon-map-attach],[data-dungeon-encounter-map]){min-inline-size:0;max-inline-size:100%;min-block-size:2.5rem;padding:.3rem .4rem;color:inherit;background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:.35rem;font:inherit;color-scheme:dark;cursor:pointer}

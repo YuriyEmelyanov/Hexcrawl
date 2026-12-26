@@ -93,9 +93,9 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   </div>;
 }
 
-export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, save,completeVillageCycle,villageCycleHome=true}: {
+export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, classic=false, save,completeVillageCycle,villageCycleHome=true}: {
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
-  revision?:number; crows?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
+  revision?:number; crows?:boolean; classic?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
 }) {
   const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
     entries:Partial<Record<Field,string>>; climate?:VttClimate; revision?:number}>();
@@ -103,6 +103,7 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   const labels = VTT_CALENDAR_LABELS[language];
   const ru = language === 'ru';
   const compact = display ? compactVttCalendarDisplay(display, language) : calendar && compactVttCalendar(calendar, language);
+  const climateEnabled=crows||classic;
   const cycle=save&&crows?villageCycleProgress(calendar):undefined;
   const last=save&&crows?calendar?.villageCycleLast:undefined;
   useEffect(()=>{if(!cycle?.due)setCycleMenu(false);},[cycle?.due]);
@@ -142,7 +143,7 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
     setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
       entries:{}, climate:editor?editor.climate:calendar?.climate,revision:editor?.revision ?? revision});
   };
-  if (!compact&&!(crows&&save&&(season||cycle))) return null;
+  if (!compact&&!(save&&(climateEnabled&&season||cycle))) return null;
   if (!save) return <div className="vtt-calendar-widget" data-vtt-calendar role="status">
     {compact?.date && <span>{compact?.date}</span>}{compact?.year && <span>{compact?.year}</span>}
     {compact?.time && <strong>{compact?.time}</strong>}{compact?.climate&&<span data-vtt-climate>{compact.climate}</span>}
@@ -161,7 +162,7 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
         aria-expanded={editor?.part === 'year'} onClick={event => open('year', event.currentTarget)}>{compact?.year}</button>}
       {compact?.time && <button className="vtt-calendar-hour" type="button" disabled={disabled} aria-label={labels.time + ': ' + compact?.time}
         aria-expanded={editor?.part === 'hour'} onClick={event => open('hour', event.currentTarget)}>{compact?.time}</button>}
-      {crows&&season&&<button type="button" className="vtt-calendar-climate" data-vtt-current-climate
+      {climateEnabled&&season&&<button type="button" className="vtt-calendar-climate" data-vtt-current-climate
         aria-label={(ru?'Сезон: ':'Season: ')+season} disabled={disabled} aria-expanded={editor?.part==='date'} onClick={event=>open('date',event.currentTarget)}>{season}</button>}
       {cycle&&<span data-vtt-village-cycle data-vtt-cycle-due={cycle.due} title={ru?'Цикл деревни — 20 календарных дней':'Village cycle — 20 calendar days'} role="status">
         <span className="vtt-cycle-label">{ru?'Цикл деревни':'Village cycle'}</span>
@@ -219,13 +220,13 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
             return {...current, entries, draft:next};
           })}/>)}
       </div>
-      {crows&&editor.part==='date'&&<label className="vtt-calendar-climate">{ru?'Сезон / климат':'Season / climate'}
-        <select data-vtt-climate-control aria-label={ru?'Сезон / климат':'Season / climate'} disabled={disabled} value={editor.climate??''}
-          onChange={event=>{const climate=event.currentTarget.value as VttClimate|'';setEditor(current=>current&&({...current,climate:climate||undefined}));}}>
-          <option value="">{ru?'Не указан':'Not set'}</option>{VTT_CLIMATES.map(id=><option key={id} value={id}>{VTT_CLIMATE_LABELS[id][language]}</option>)}
-        </select></label>}
       {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
       <div className="vtt-calendar-editor__footer">
+        {climateEnabled&&editor.part==='date'&&<select className="vtt-calendar-climate-select" data-vtt-climate-control
+          aria-label={ru?'Сезон / климат':'Season / climate'} title={ru?'Сезон / климат':'Season / climate'} disabled={disabled} value={editor.climate??''}
+          onChange={event=>{const climate=event.currentTarget.value as VttClimate|'';setEditor(current=>current&&({...current,climate:climate||undefined}));}}>
+          <option value="">{ru?'Сезон: —':'Season: —'}</option>{VTT_CLIMATES.map(id=><option key={id} value={id}>{VTT_CLIMATE_LABELS[id][language]}</option>)}
+        </select>}
         {!hasInvalidEntry && currentMinute !== undefined && nextMinute !== undefined &&
           <output className="vtt-calendar-destination">{formatShift(nextMinute - currentMinute, ru)}</output>}
         <div className="vtt-calendar-editor__actions">

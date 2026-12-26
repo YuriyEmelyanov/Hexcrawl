@@ -53,12 +53,13 @@ export function setupRoomView({
     // All dynamic values are assigned below via DOM APIs, never HTML.
     node.innerHTML='<div class="vtt-dungeon-readout"><svg viewBox="0 -4 28 38" height="31" width="26" aria-hidden="true"><path d="M3 30H25L22 33H6Z" fill="currentColor"/><rect x="9" width="10" rx="1" stroke="currentColor"/><path data-wick stroke="currentColor" stroke-width="1.2"/><path data-flame fill="#e2aa5d" stroke="#ae7442" stroke-width=".7"/></svg><div><small data-dungeon-number></small><strong data-dungeon-remaining role="timer"></strong><small data-dungeon-paused role="status"></small></div></div>';
   }
-  let dungeonDisplay,dungeonReceipt=0,dungeonInterval;
+  let dungeonDisplay,dungeonInside=false,dungeonResting=false,dungeonReceipt=0,dungeonInterval;
   function paintDungeon(){
     const dt=dungeonTurn(dungeonDisplay,performance.now()-dungeonReceipt);
     for(const node of dungeonSummaries){
-      node.hidden=!dt;
-      if(!dt)continue;
+      node.hidden=!dt&&!dungeonInside;
+      if(!dt||dungeonResting){node.querySelector('[data-dungeon-number]').textContent=dungeonResting?(language==='ru'?'Отдых в подземелье':'Dungeon rest'):language==='ru'?'Подземелье':'Dungeon';node.querySelector('[data-dungeon-remaining]').textContent='';node.querySelector('[data-dungeon-paused]').textContent='';node.querySelector('svg').style.display='none';continue;}
+      node.querySelector('svg').style.display='';
       node.dataset.dungeonTurn=String(dt.number);node.dataset.dungeonDuration=String(dungeonDisplay.durationMinutes??DUNGEON_TURN_MINUTES);node.dataset.dungeonRunning=String(dt.running);node.dataset.dungeonComplete=String(dt.complete);
       node.querySelector('[data-dungeon-number]').textContent=(language==='ru'?'Ход ':'Turn ')+dt.number;
       node.querySelector('[data-dungeon-remaining]').textContent=dt.remaining;
@@ -69,8 +70,8 @@ export function setupRoomView({
       const flame=node.querySelector('[data-flame]');flame.setAttribute('d',!dt.complete?'M14 '+(top-4)+'c-6 -3 -1 -7 0 -11c1 4 6 8 0 11Z':'');flame.setAttribute('opacity',dt.running?'1':'.6');
     }
   }
-  function updateDungeon(display){
-    dungeonDisplay=display;dungeonReceipt=performance.now();paintDungeon();
+  function updateDungeon(display,inside=false,resting=false){
+    dungeonInside=inside;dungeonResting=resting;dungeonDisplay=display;dungeonReceipt=performance.now();paintDungeon();
     if(dungeonInterval){clearInterval(dungeonInterval);dungeonInterval=undefined;}
     if(display?.running&&dungeonTurn(display))dungeonInterval=setInterval(paintDungeon,200);
   }
@@ -171,9 +172,10 @@ export function setupRoomView({
   const role = master ? 'Мастер' : 'Игрок';
   get('master-controls').hidden = !master;
   let view;
-  const crowDirect=(next=view)=>!master&&next?.mapMode==='crows';
-  const crowTravelAvailable=(next=view)=>crowDirect(next)&&(!heroAccess.activeTab||heroAccess.activeTab()==='hexcrawl')&&Boolean(next.position)&&!next.crowCampPhase;
-  const mapMoving=(next=view)=>crowDirect(next)?crowTravelAvailable(next):movement.getAttribute('aria-pressed')==='true';
+  // In the modern guest workspace the active tab is the movement intent.
+  const directTravel=(next=view)=>!master&&(next?.mapMode==='crows'||next?.mapMode==='classic'&&typeof heroAccess.activeTab==='function');
+  const directTravelAvailable=(next=view)=>directTravel(next)&&(!heroAccess.activeTab||heroAccess.activeTab()==='hexcrawl')&&Boolean(next.position)&&!next.crowCampPhase&&!next.dungeonInside;
+  const mapMoving=(next=view)=>directTravel(next)?directTravelAvailable(next):movement.getAttribute('aria-pressed')==='true';
   let lastAppliedRevision = -1;
   let commandError = '';
   let pendingActions = 0;
@@ -677,7 +679,7 @@ export function setupRoomView({
     if (calendarName) calendarSummary.setAttribute('aria-label', calendarName);
     else calendarSummary.removeAttribute('aria-label');
     calendarSummary.hidden = !calendarName;
-    updateDungeon(next.dungeonClockDisplay);
+    updateDungeon(next.dungeonClockDisplay,next.dungeonInside,next.dungeonResting);
     const effects = master ? [] : next.timedEffects ?? [];
     publicEffects.hidden = !effects.length;
     if (!effects.length) resetPublicEffects();
@@ -699,7 +701,7 @@ export function setupRoomView({
     const weatherId = master ? next.weather?.current : next.weather;
     const format = (master ? next.weather?.format : next.weatherFormat) ?? 'both';
     const display = master ? weatherSummary : weatherGuestSummary;
-    const condition = weatherPresentation(isVttWeatherId(weatherId)?weatherId:undefined,next.mapMode==='crows'?(master?calendar?.climate:next.weatherClimate):undefined);
+    const condition = weatherPresentation(isVttWeatherId(weatherId)?weatherId:undefined,['crows','classic'].includes(next.mapMode)?(master?calendar?.climate:next.weatherClimate):undefined);
     display.replaceChildren();
     if (condition && format !== 'text') {
       const icon = document.createElement('span');
@@ -721,11 +723,11 @@ export function setupRoomView({
     weatherMasterDetail.hidden=!effect.detail;
     if(!effect.detail)weather.open=false;
     weather.classList.toggle('has-details',!!effect.detail);
-    weather.hidden = master || !condition;
+    weather.hidden = master || !condition || Boolean(next.dungeonInside);
     weatherEditor.hidden = !master || !next.weather?.enabled;
     weatherControls.hidden = !master;
     if (master) {
-      updateWeatherChoices(next.mapMode==='crows');
+      updateWeatherChoices(['crows','classic'].includes(next.mapMode));
       const visibleWeather = visibleVttWeatherParts(next.weather);
       for (const input of weatherParts) input.checked = visibleWeather.includes(input.dataset.vttWeatherPart);
       weatherValue.value = next.weather?.current ?? '';
@@ -760,8 +762,8 @@ export function setupRoomView({
       cancel.hidden=next.canCancelProposal!==true||next.proposal===null;
       cancel.disabled=!connected||cancel.hidden;
     }
-    movement.hidden=crowDirect(next);
-    if(crowDirect(next))movement.setAttribute('aria-pressed',String(crowTravelAvailable(next)));
+    movement.hidden=directTravel(next);
+    if(directTravel(next))movement.setAttribute('aria-pressed',String(directTravelAvailable(next)));
     setMoveEnabled(connected && Boolean(next.position));
     if (resetCamera) camera = master ? wholeMapFrame() : undefined;
     drawCamera();
@@ -827,7 +829,7 @@ export function setupRoomView({
   }
 
   function setMoveEnabled(enabled) {
-    movement.disabled = !enabled || pendingActions>0 || guestPlayingTravel || crowDirect()&&!crowTravelAvailable();
+    movement.disabled = !enabled || pendingActions>0 || guestPlayingTravel || directTravel()&&!directTravelAvailable();
   }
 
   async function isRevoked(response) {
@@ -1129,9 +1131,9 @@ export function setupRoomView({
     }
   });
 
-  window.addEventListener('vtt-workspace-tab-change',()=>{if(view&&crowDirect())draw(view);});
+  window.addEventListener('vtt-workspace-tab-change',()=>{if(view&&directTravel())draw(view);});
   movement.addEventListener('click', () => {
-    if(crowDirect())return;
+    if(directTravel())return;
     relocation = undefined;
     movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
     if (view) draw(view);

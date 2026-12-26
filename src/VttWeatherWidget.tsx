@@ -1,11 +1,11 @@
 import {VTT_WEATHER,VTT_WEATHER_ICON_VIEWBOX, weatherChoices, weatherEffect, weatherPresentation, type VttWeatherFormat, type VttWeatherId} from './vttWeather';
 
-export function VttWeatherWidget({weather, format, language, disabled, crows=false, climate, edit}: {
-  weather?: VttWeatherId; format: VttWeatherFormat; language:'ru' | 'en'; disabled:boolean; crows?:boolean; climate?:string;
+export function VttWeatherWidget({weather, format, language, disabled, crows=false, classic=false, climate, edit}: {
+  weather?: VttWeatherId; format: VttWeatherFormat; language:'ru' | 'en'; disabled:boolean; crows?:boolean; classic?:boolean; climate?:string;
   edit?: (action: {operation:'roll'} | {operation:'choose'; weather:string}) => Promise<boolean | undefined>;
 }) {
   const title = language === 'ru' ? 'Погода' : 'Weather';
-  const condition = weatherPresentation(weather,crows?climate:undefined);
+  const condition = weatherPresentation(weather,crows||classic?climate:undefined);
   const effect=weatherEffect(weather,crows,language);
   const label=condition?.[language]??title;
   const content = condition ? <>
@@ -28,7 +28,7 @@ export function VttWeatherWidget({weather, format, language, disabled, crows=fal
       {edit&&<><select aria-label={choose} data-vtt-weather-value value={weather ?? ''} disabled={disabled}
         onChange={event => void edit({operation:'choose', weather:event.target.value})}>
         <option value="" disabled>{choose}</option>
-        {weatherChoices(crows).map(id => <option key={id} value={id}>{VTT_WEATHER[id][language]}</option>)}
+        {weatherChoices(crows||classic).map(id => <option key={id} value={id}>{VTT_WEATHER[id][language]}</option>)}
       </select>
       <button type="button" data-vtt-weather-roll disabled={disabled} onClick={() => void edit({operation:'roll'})}>
         {language === 'ru' ? 'Бросить' : 'Roll'}

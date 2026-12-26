@@ -79,9 +79,13 @@ test('eight weather choices occupy equal roll intervals and repeated outcomes ar
   assert.equal(rollVttWeather(() => .53), rollVttWeather(() => .53));
 });
 
-test('Crows extra weather choices are separate from classic and show consistent movement effect', async()=>{
+test('Classic may describe severe weather manually; Crows alone applies movement effects and expanded randomness', async()=>{
  const original=makeRoom();
- assert.equal(await weather(original,{operation:'choose',weather:'blizzard'}),null);
+ const classicSnow=await weather(original,{operation:'choose',weather:'blizzard'});
+ assert.equal(roomView(classicSnow,false).weather,'blizzard');
+ assert.equal(classicSnow.routeInputRevision,original.routeInputRevision);
+ assert.deepEqual(classicSnow.expedition,original.expedition);
+ assert.deepEqual(weatherEffect('blizzard',false,'ru'),{adjustment:0,short:'',detail:''});
  const crows={...original,state:{...original.state,mapMode:'crows'}};
  const snow=await weather(crows,{operation:'choose',weather:'blizzard'});
  assert.equal(roomView(snow,false).weather,'blizzard');
@@ -108,4 +112,15 @@ test('woodcut weather glyphs are distinct at all conditions and climates',()=>{
  assert.equal(new Set(icons).size,17);
  assert.equal(VTT_WEATHER_ICON_VIEWBOX,'0 0 64 64');
  assert.ok(icons.every(icon=>icon.startsWith('M')&&icon.endsWith('Z')&&!/NaN|Infinity|undefined/.test(icon)));
+});
+
+test('Classic optional season is descriptive, projected and saved without a village cycle or weather reroll',async()=>{
+ const base=await weather(makeRoom(),{operation:'choose',weather:'rain'});
+ const calendar={mode:'date-time',date:{year:917,month:12,day:20},time:'09:00',parts:['date','time'],climate:'winter'};
+ const guestAttempt=await nextRoom(base,{kind:'set-calendar',revision:base.state.revision,calendar},false,{});assert.equal(guestAttempt,null);
+ const changed=await nextRoom(base,{kind:'set-calendar',revision:base.state.revision,calendar},true,{});
+ assert.equal(changed.calendar.climate,'winter');assert.equal(changed.calendar.villageCycleAnchor,undefined);
+ assert.deepEqual(changed.weather,base.weather);assert.equal(roomView(changed,false).weatherClimate,'winter');assert.equal(roomView(changed,false).calendarDisplay.climate,'winter');
+ assert.equal(changed.routeInputRevision,base.routeInputRevision);
+ const restored=restoreRoom(serialiseRoom(changed),paths);assert.equal(restored.calendar.climate,'winter');assert.deepEqual(restored.weather,base.weather);
 });

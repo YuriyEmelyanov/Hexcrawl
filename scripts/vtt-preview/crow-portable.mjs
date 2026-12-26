@@ -13,7 +13,7 @@ const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
 const rows=(x,max)=>Array.isArray(x)&&x.length<=max;
 const card={id:owner,revision:0,name:'Portable',description:''};
 const text=(x,max)=>typeof x==='string' && x.length<=max;
-const gearKeys=['width','stack','coinPurse','catalogue','usageDice','ammoRemaining','defenseRemaining','itemId','iconId'];
+const gearKeys=['width','stack','coinPurse','catalogue','usageDice','lightDice','ammoRemaining','defenseRemaining','itemId','iconId'];
 const unique=xs=>new Set(xs).size===xs.length;
 const stockGear=g=>g===undefined || keys(g,gearKeys) && (g.catalogue===undefined || text(g.catalogue,100));
 

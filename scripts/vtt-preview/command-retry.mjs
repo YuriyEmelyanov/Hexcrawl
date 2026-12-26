@@ -11,13 +11,49 @@ const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??
 export function isCrowRoleCommand(a){
  return a?.kind==='expedition'&&a.op==='crow-role';
 }
-export function canRetryCrowRole(a,before,after){
+function sameRoleContext(a,before,after){
  if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||locked(before)!==false||locked(after)!==false||
-    !active(before,a.hero)?.editable||!active(after,a.hero)?.editable||
-    !same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero))))return false;
+    before?.master!==after?.master||before?.dungeonInside||after?.dungeonInside||
+    before?.procedureRestBasis!==after?.procedureRestBasis||
+    !same(before?.procedure?.rest??before?.procedureRest,after?.procedure?.rest??after?.procedureRest)||
+    !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
  // An assignment may target other active party members, but never changes
  // the target's sheet. The recipient list must still exist in the new view.
  return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)));
+}
+export function canRetryCrowRole(a,before,after){
+ return sameRoleContext(a,before,after)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));
+}
+// Another authorized tab/controller may already have saved the exact intended
+// assignment. After a definitive stale reply, that is a successful no-op,
+// never a reason to overwrite a different current role or repeat a roll.
+export function crowRoleSatisfied(a,before,after){
+ if(!sameRoleContext(a,before,after))return false;
+ const intended=a.task==='none'?undefined:roleValue({...a,modifier:before.master?a.modifier:0,edge:before.master?a.edge:0});
+ return same(intended,roleValue(role(after,a.hero)));
+}
+
+// The GM's inline ± travel encounter adjustment is an absolute one-step
+// write. Unresolved role submissions do not change that intent; a different
+// adjustment, day, resolved roll, position, proposal, or rest does.
+export const isCrowTravelAdjustment=a=>a?.kind==='expedition'&&a.op==='crow-adjust'&&a.field==='adjustTravel'&&
+ Number.isSafeInteger(a.value)&&a.value>=-10&&a.value<=10;
+export function canRetryCrowTravelAdjustment(a,before,after,master){
+ const old=before?.expedition,fresh=after?.expedition,p=old?.procedure,q=fresh?.procedure;
+ if(!isCrowTravelAdjustment(a)||!master||old?.master!==true||fresh?.master!==true||
+  before.mapMode!=='crows'||after.mapMode!=='crows'||before.mapVersion!==after.mapVersion||
+  before.dungeonInside||after.dungeonInside||old.dungeonInside||fresh.dungeonInside||
+  !Number.isSafeInteger(before.routeBasis)||before.routeBasis!==after.routeBasis||
+  !sameHex(before.position,after.position)||!same(route(before),route(after))||before.rotated!==after.rotated||
+  before.villageVisitBasis!==after.villageVisitBasis||!same(before.calendar,after.calendar)||
+  !same(before.weather,after.weather)||!same(old.day,fresh.day)||old.steps!==fresh.steps||
+  serial(old)!==a.serial||serial(fresh)!==a.serial||!p||!q||
+  p.rest&&p.rest.phase!=='draft'||q.rest&&q.rest.phase!=='draft'||
+  p.checks.some(c=>c.kind==='travel')||q.checks.some(c=>c.kind==='travel')||
+  !Number.isSafeInteger(p.adjustTravel)||Math.abs(a.value-p.adjustTravel)!==1||p.adjustTravel!==q.adjustTravel||
+  !same(old.procedureStats,fresh.procedureStats)||!same(old.heroes.filter(h=>!h.away).map(h=>h.id).sort(),fresh.heroes.filter(h=>!h.away).map(h=>h.id).sort()))return false;
+ const {roles:oldRoles,...oldProcedure}=p,{roles:newRoles,...newProcedure}=q;
+ return same(oldProcedure,newProcedure)&&same(oldRoles.filter(r=>r.tier!==undefined),newRoles.filter(r=>r.tier!==undefined));
 }
 
 // A manual check is still the same action if its own pending, eligible role
@@ -204,6 +240,22 @@ export function canRetryCrowRestConfirm(a,before,after){
 // definitive stale revision. A fresh ID distinguishes cancellation/reopening
 // the same day at the same hex. Never retry a confirm, roll or resource debit.
 const restDraftFields=new Set(['activities','activityTarget','watchHours','lodging']);
+// A dungeon rest draft's GM encounter timing/exposure is independent of
+// guest-owned activity edits, but only within the same dungeon and draft.
+export const isDungeonRestSetting=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&(a.field==='miasma'?typeof a.value==='boolean':a.field==='dungeonCheckMinute'&&Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=1440);
+export function bindDungeonRestSetting(a,view){
+ const p=view?.expedition?.procedure;
+ if(!isDungeonRestSetting(a)||view?.expedition?.master!==true||!uuid(view?.dungeon?.id)||p?.rest?.phase!=='draft'||!uuid(p.rest.draftId)||!Number.isSafeInteger(view.expedition.procedureRestBasis))return a;
+ return {...a,dungeonId:view.dungeon.id,draftId:p.rest.draftId,restBasis:view.expedition.procedureRestBasis};
+}
+const dungeonRestBasis=(a,view)=>view?.expedition?.master===true&&view.dungeon?.id===a.dungeonId&&view.expedition.procedure?.serial===a.serial&&view.expedition.procedure.rest?.phase==='draft'&&view.expedition.procedure.rest.draftId===a.draftId&&view.expedition.procedureRestBasis===a.restBasis;
+export function dungeonRestSettingRebase(a,before,after){
+ if(!isDungeonRestSetting(a)||!uuid(a.dungeonId)||!uuid(a.draftId)||!Number.isSafeInteger(a.restBasis)||!dungeonRestBasis(a,before)||!dungeonRestBasis(a,after))return 'reject';
+ const old=before.expedition.procedure.camp,fresh=after.expedition.procedure.camp;
+ if(old.hours!==fresh.hours||a.field==='dungeonCheckMinute'&&a.value>fresh.hours*60)return 'reject';
+ if(a.field==='miasma'&&fresh.miasmaChosen===true&&fresh.miasma===a.value||a.field==='dungeonCheckMinute'&&fresh.dungeonCheckMinute===a.value)return 'satisfied';
+ return old[a.field]===fresh[a.field]&&(a.field!=='miasma'||old.miasmaChosen===fresh.miasmaChosen)?'retry':'reject';
+}
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 export const isCrowRestDraftChoice=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&restDraftFields.has(a.field)&&uuid(a.hero)&&
  (a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');

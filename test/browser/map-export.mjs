@@ -51,7 +51,7 @@ try {
   await clickVttNeighbor(page,2);
   await page.locator('[data-vtt-confirm]').click();
   await page.locator('[data-vtt-route-last]').filter({hasText:/Шагов|Steps/}).waitFor();
-  assert.equal(await page.locator('[data-vtt-end-expedition]').count(),0);
+  assert.equal(await page.locator('[data-vtt-end-expedition]').count(),1);
   await page.locator('[data-vtt-tab="settings"]').click();
   const files = page.locator('[data-vtt-game-files]');
 

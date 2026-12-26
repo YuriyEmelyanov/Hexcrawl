@@ -78,7 +78,12 @@ test('Classic never auto-archives; ongoing route is accessible only via optional
  assert.equal(routeArchivePage(legacy.routeJournal,active.id,0),null);
  assert.deepEqual(routeArchivePage(legacy.routeJournal,null,0,10,true),{expeditions:[{id:active.id,number:1,active:true,from:away,to:home,stepCount:1}],nextOffset:null});
  assert.deepEqual(routeArchivePage(legacy.routeJournal,active.id,0,10,true).turns,active.turns);
+ assert.equal(await act(legacy,'finish-route-expedition',{expeditionId:active.id},false),null,'guest cannot archive');
  const finished=await act(legacy,'finish-route-expedition',{expeditionId:active.id});
+ assert.ok(finished);assert.equal(finished.routeJournal.active,null);assert.equal(finished.routeJournal.archive.length,1);
+ for(const field of ['calendar','inventory','expedition','visibilityOverrides','history','mapMemory'])assert.deepEqual(finished[field],legacy[field],field+' unchanged by archive');
+ assert.deepEqual((await act(finished,'finish-route-expedition',{expeditionId:active.id})).routeJournal,finished.routeJournal,'retry idempotent');
+ const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(finished))),new Set());assert.deepEqual(restored.routeJournal,finished.routeJournal);
  const withCurrent=await move(finished,[3]);
  const newId=withCurrent.routeJournal.active.id;
  assert.deepEqual(routeArchivePage(withCurrent.routeJournal,null,0,1,true).expeditions.map(r=>r.id),[newId]);

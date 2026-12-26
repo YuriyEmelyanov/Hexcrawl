@@ -79,16 +79,16 @@ try {
   await guest.locator('#point-title').getByText(lang==='ru'?'Монастырь':'Monastery',{exact:true}).or(guest.locator('#point-title').filter({hasText:lang==='ru'?'Монастырь':'Monastery'})).waitFor();
   assert.equal(await guest.locator('[data-vtt-confirm]').count(),0);
   await touch(guest,tab(guest,'hexcrawl'),'travel');
-  await touch(guest,guest.locator('#movement'),'movement');
+  assert.equal(await guest.locator('#movement').isVisible(),false,'Hexcrawl tab alone enables movement');
   const neighbor=await guest.locator('[data-room-layer]').evaluate(el=>{const p=new DOMPoint(0,0).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y,hit:!!document.elementFromPoint(p.x,p.y)?.closest('#map')};});
   assert.ok(neighbor.hit, 'adjacent hex must be reachable without scrolling: '+JSON.stringify(neighbor));
   const probe=loop.holdNextResponse(f=>f.body && JSON.parse(f.body).kind==='propose-route');
   await guest.touchscreen.tap(neighbor.x,neighbor.y);
-  try {assert.equal(await probe.arrived,200,"two touches produce an accepted proposal");} finally {probe.release()}
+  try {assert.equal(await probe.arrived,200,"one map tap produces an accepted proposal");} finally {probe.release()}
   await tab(master,'hexcrawl').click();
   try {await master.locator('[data-vtt-confirm]:enabled').waitFor();} catch(e) {console.log((await guest.locator('body').ariaSnapshot()).slice(-4000),(await master.locator('body').ariaSnapshot()).slice(0,3500));throw e;}
   await party(master,'0,1').waitFor({state:'attached'});
-  console.log(`${width}×${height}: invite → place → two-touch proposal; master remains at 0,1`);
+  console.log(`${width}×${height}: invite → place → direct map proposal; master remains at 0,1`);
   for(const p of [master,other])await tab(p,'chat').click();
   await touch(guest,tab(guest,'chat'),'chat');
   const composer=guest.locator(`${form} [name=message]`);
@@ -119,10 +119,38 @@ try {
       });
       assert.equal(overlap,false,'compact landscape chat is not under the party shortcut');
     }
+    if(width>height){
+      // A focused composer must remain tappable if the scrollable sidebar
+      // shifts while the short keyboard viewport is open (e.g. scroll
+      // anchoring/reading the preceding message). Do not rescue it by
+      // scrolling back just before the touch.
+      const changed=await guest.locator('.side-panel').evaluate(el=>{
+        // Force one realistic late scroll-anchor restoration, exactly the
+        // 19px geometric difference seen in the CI failure. The browser
+        // viewport remains reduced and the input retains its focus.
+        const initial=el.scrollTop,range=el.scrollHeight-el.clientHeight;
+        if(initial<19)el.scrollTop=Math.min(range,19);
+        const before=el.scrollTop;el.scrollTop=before-19;
+        return {initial,before,after:el.scrollTop,range};
+      });
+      assert.equal(changed.before-changed.after,19,'sidebar can still scroll in short landscape');
+      console.log(variant+' keyboard late scroll-anchor shift',changed);
+      const history=await guest.evaluate(()=>{const log=document.querySelector('.vtt-chat > ol'),send=document.querySelector('.vtt-chat [data-message]'),s=send.getBoundingClientRect(),r=log.getBoundingClientRect(),side=document.querySelector('.side-panel').getBoundingClientRect();const before=log.scrollTop;log.scrollTop=Math.max(0,before-40);return {scrollBefore:before,scrollAfter:log.scrollTop,log:r.toJSON(),composer:s.toJSON(),sidebar:side.toJSON(),hit:log.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
+      console.log('keyboard history',JSON.stringify(history));
+      assert.ok(history.scrollAfter<history.scrollBefore&&history.hit,'chat messages remain independently scrollable and reachable');
+      assert.ok(history.log.bottom<=history.composer.top+.5,'composer does not cover the chat history');
+      await guest.screenshot({path:`/tmp/v35-mobile-chat-${variant}.png`});
+    }
     await touch(guest,guest.locator(`${form} button`),variant+' send');
     for(const p of [guest,master,other]){const rows=p.locator('.vtt-chat li').filter({hasText:message});await rows.waitFor({state:"attached"});assert.equal(await rows.count(),1);}
+    const keyboardMessage=`Keyboard ${lang} ${variant}`;
+    await composer.fill(keyboardMessage);
+    assert.equal(await composer.evaluate(el=>document.activeElement===el),true,'keyboard focus remains on the composer');
+    await composer.press('Enter');
+    for(const p of [guest,master,other]){const rows=p.locator('.vtt-chat li').filter({hasText:keyboardMessage});await rows.waitFor({state:'attached'});assert.equal(await rows.count(),1);}
     if(variant==='layout')await guest.setViewportSize({width,height});
     else await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
+    await guest.waitForFunction(form=>!document.querySelector('[data-chat-compact-map]')&&getComputedStyle(document.querySelector(form)).position!=='sticky',form);
   }
   await guest.locator('[data-vtt-dice-host]').locator('[data-die="20"]').scrollIntoViewIfNeeded();
   await touch(guest,guest.getByRole('button',{name:/^(d20|Добавить d20|Add d20)$/}),'d20',{settle:900});
