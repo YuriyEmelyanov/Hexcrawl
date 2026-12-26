@@ -7,7 +7,7 @@ import {chooseVttStart} from './vtt-start.mjs';
 
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
-const loopback=createVttLoopbackFixture();
+const loopback=createVttLoopbackFixture({traceCommands:true});
 const gmContext=await browser.newContext({viewport:{width:1363,height:936}});
 const guestContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
 await Promise.all([loopback.attach(gmContext),loopback.attach(guestContext)]);
@@ -135,8 +135,18 @@ try {
   await guest.reload();await tab(guest,'characters');
   await guest.getByRole('button',{name,exact:true}).click();
   await spend.getByText(/1\s?500/).waitFor();
-  await guest.locator('[data-section=about]').tap();
+  // Reload must restore the purchased progression before switching sheet section.
+  // Observe the active section separately so CI distinguishes a missed touch
+  // from a persisted-trait regression. Keep the actual mobile touch gesture.
+  await level.getByText('Уровень 2',{exact:true}).waitFor();
+  await available.getByText(/500/).waitFor();
+  assert.equal(await xp.inputValue(),'2000');
+  const about=guest.locator('[data-section=about]');
+  await guest.locator('[data-section=sheet][aria-pressed=true]').waitFor();
+  await about.tap();
+  await guest.locator('[data-section=about][aria-pressed=true]').waitFor();
   const known=guest.locator('[data-crow-known-traits]');
+  await known.waitFor({state:'visible'});
   await known.getByText('Черты · 3',{exact:true}).waitFor();
   await guest.locator('[data-section=sheet]').tap();
   const refs=guest.locator('.crow-trait-effects');
@@ -176,6 +186,16 @@ try {
   assert.equal(await guestChat.filter({hasText:'Выгода связи · '+benefitName}).count(),1);
 
   console.log('Crows PT3 advancement: XP threshold/rest, level independent of spending, 23 trees, two linked purchases, persisted after guest reload, one-line accounting.');
+} catch(error){
+  console.error('Advancement failure diagnostics:',JSON.stringify({
+    commands:loopback.commands,
+    sheet:await guest.locator('.crow-play-sheet').evaluate(el=>({section:el.dataset.folioSection,
+      traits:el.querySelector('[data-crow-known-traits]')?.textContent,
+      traitsHidden:el.querySelector('[data-crow-known-traits]')?.hidden,
+      spent:el.querySelector('[data-crow-spent-xp]')?.textContent,
+      xp:el.querySelector('[data-crow-field=\"crow.xp\"]')?.value})).catch(()=>null)
+  }));
+  throw error;
 } finally {
   await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));

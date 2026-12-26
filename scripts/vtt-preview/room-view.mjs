@@ -779,7 +779,18 @@ export function setupRoomView({
       layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
         stroke:'#7dd3fc', 'stroke-width':'3', 'pointer-events':'none', 'data-relocation-target':key(relocation.position)}));
     }
+    // A room revision can arrive between keyboard focus and the user's Enter.
+    // Reconcile focus only to the same still-authorized interactive POI.
+    const focused = document.activeElement;
+    const focusedNoteId = !master && map.contains(focused)
+      ? focused.closest('[data-vtt-note-id][role=button]')?.dataset.vttNoteId
+      : undefined;
     map.replaceChildren(defs, layer);
+    if (focusedNoteId) {
+      const replacement = [...layer.querySelectorAll('[data-vtt-note-id][role=button]')]
+        .find(marker => marker.dataset.vttNoteId === focusedNoteId);
+      replacement?.focus({preventScroll:true});
+    }
   }
 
   function drawMasterFog({cells, currentKeys, history}) {

@@ -352,8 +352,11 @@ export function mountBattleScene(board, panel, options) {
    pan=null;delete canvas.dataset.panning;finishGesture();
  };
  for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,endPan);
+ // Suppress only the compatibility click from a completed gesture. A new
+ // primary press is a new intent, even if it follows a drag immediately.
+ board.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0&&!pinch)suppressClicksUntil=0;},true);
  board.addEventListener('click',e=>{
-   if((canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.detail!==0&&(canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  const labels = () => {
   const language=current?.language??'en',base=M[language];
@@ -529,13 +532,17 @@ export function mountBattleScene(board, panel, options) {
   node.addEventListener('pointerup',e=>{
    const t=touchDrag;if(!t||t.id!==e.pointerId)return;
    const destination=t.moved&&!pinch?touchDestination(e,t.item):undefined;
+   // A room update may have queued a repaint while the finger was down.
+   // Commit a stationary tap on the still-connected node before releasing
+   // the gesture; that repaint would otherwise remove its native click target.
+   if(!t.moved&&!pinch){node.click();suppressClicksUntil=performance.now()+240;}
    cancelTouchDrag();if(destination)void place(t.item,destination);
   });
   for(const name of ['pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
    if(touchDrag?.id===e.pointerId&&(name!=='lostpointercapture'||e.target===node))cancelTouchDrag();
   });
   node.addEventListener('click',e=>{
-   if(performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.detail!==0&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
  }
  const beginDrag = (node,item) => {
@@ -632,7 +639,7 @@ export function mountBattleScene(board, panel, options) {
    node.addEventListener('pointerleave',e=>{
     if(e.pointerType==='mouse'&&hoveredId===p.id)deferHoverClose();
    });
-   node.addEventListener('focus',()=>{if(!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
+   node.addEventListener('focus',()=>{if(node.matches(':focus-visible')&&!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
    node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
    if (voluntaryMove(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);

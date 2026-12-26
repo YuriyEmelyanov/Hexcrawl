@@ -23,7 +23,11 @@ const pane=()=>guest.locator('.crow-pet-pane');
 const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
 const dropAt=async(p,x,y)=>{const box=await board(p).boundingBox();return {x:Math.round(box.width*x),y:Math.round(box.height*y)};};
 async function touchDrag(p,source,x,y){
- const a=await source.boundingBox(),b=await board(p).boundingBox();assert.ok(a&&b);
+ await source.waitFor();
+ // The room may redraw tokens between separate boundingBox() RPCs. Read
+ // both live rectangles in one browser operation, not a stale detached node.
+ const {a,b}=await source.evaluate(el=>({a:el.getBoundingClientRect().toJSON(),b:document.querySelector('.battle-scene-board .battle-scene-stage')?.getBoundingClientRect().toJSON()}));
+ assert.ok(a.width>0&&a.height>0&&b?.width>0&&b?.height>0);
  const start={x:Math.round(a.x+a.width/2),y:Math.round(a.y+a.height/2)},end={x:Math.round(b.x+b.width*x),y:Math.round(b.y+b.height*y)};
  const cdp=await p.context().newCDPSession(p);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
@@ -96,7 +100,11 @@ try{
  const original=await token(gm,'Собака').evaluate(el=>[el.style.left,el.style.top]);
  await touchDrag(guest,token(guest,'Собака'),.7,.65);
  await gm.waitForFunction(old=>{const el=document.querySelector('[data-battle-token][aria-label="Собака"]');return el&&JSON.stringify([el.style.left,el.style.top])!==JSON.stringify(old)},original);
- await token(guest,'Собака').tap();const command=quick(guest).getByRole('button',{name:'Команда',exact:true});await command.waitFor();await command.tap();
+ await token(guest,'Собака').tap();const command=quick(guest).getByRole('button',{name:'Команда',exact:true});await command.waitFor();
+ assert.equal(await token(guest,'Собака').getAttribute('aria-pressed'),'true');
+ await token(guest,'Собака').tap();await command.waitFor({state:'hidden'});
+ assert.equal(await token(guest,'Собака').getAttribute('aria-pressed'),'false');
+ await token(guest,'Собака').tap();await command.waitFor();await command.tap();
  await tab(gm,'chat');await gm.locator('.vtt-chat li').filter({hasText:/Собака.*Команда/}).waitFor();
  await token(other,'Собака').tap();assert.equal(await quick(other).getByRole('button',{name:'Команда',exact:true}).count(),0);
  await guest.reload();await tab(guest,'battle');await token(guest,'Собака').waitFor();
