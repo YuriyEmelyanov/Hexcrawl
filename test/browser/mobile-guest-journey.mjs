@@ -79,16 +79,16 @@ try {
   await guest.locator('#point-title').getByText(lang==='ru'?'Монастырь':'Monastery',{exact:true}).or(guest.locator('#point-title').filter({hasText:lang==='ru'?'Монастырь':'Monastery'})).waitFor();
   assert.equal(await guest.locator('[data-vtt-confirm]').count(),0);
   await touch(guest,tab(guest,'hexcrawl'),'travel');
-  await touch(guest,guest.locator('#movement'),'movement');
+  assert.equal(await guest.locator('#movement').isVisible(),false,'Hexcrawl tab alone enables movement');
   const neighbor=await guest.locator('[data-room-layer]').evaluate(el=>{const p=new DOMPoint(0,0).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y,hit:!!document.elementFromPoint(p.x,p.y)?.closest('#map')};});
   assert.ok(neighbor.hit, 'adjacent hex must be reachable without scrolling: '+JSON.stringify(neighbor));
   const probe=loop.holdNextResponse(f=>f.body && JSON.parse(f.body).kind==='propose-route');
   await guest.touchscreen.tap(neighbor.x,neighbor.y);
-  try {assert.equal(await probe.arrived,200,"two touches produce an accepted proposal");} finally {probe.release()}
+  try {assert.equal(await probe.arrived,200,"one map tap produces an accepted proposal");} finally {probe.release()}
   await tab(master,'hexcrawl').click();
   try {await master.locator('[data-vtt-confirm]:enabled').waitFor();} catch(e) {console.log((await guest.locator('body').ariaSnapshot()).slice(-4000),(await master.locator('body').ariaSnapshot()).slice(0,3500));throw e;}
   await party(master,'0,1').waitFor({state:'attached'});
-  console.log(`${width}×${height}: invite → place → two-touch proposal; master remains at 0,1`);
+  console.log(`${width}×${height}: invite → place → direct map proposal; master remains at 0,1`);
   for(const p of [master,other])await tab(p,'chat').click();
   await touch(guest,tab(guest,'chat'),'chat');
   const composer=guest.locator(`${form} [name=message]`);

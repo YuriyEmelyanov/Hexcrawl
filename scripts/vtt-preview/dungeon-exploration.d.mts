@@ -1,0 +1,5 @@
+export type DungeonChoice={pointId:string;label:string};
+export type DungeonCheck={id:string;turn:number;die:number;en:number;reason:'turn'|'noise';sceneId?:string};
+export type DungeonState={id:string;pointId:string;hex:{q:number;r:number};party:string[];en:number;lights:string[];encounters:DungeonCheck[];lastCheck?:DungeonCheck;results:{id:string;turn:number;name:string;hero:string;rolls:number[];remaining:number}[]};
+export type DungeonView=DungeonState&{label:string;lightChoices:{id:string;holder:string;hero:string;name:string;nameRu:string;nameEn:string;remaining:number;lit:boolean;canRefuel:boolean}[];activeBattle:boolean};
+export function readDungeon(value:unknown):DungeonState|undefined;

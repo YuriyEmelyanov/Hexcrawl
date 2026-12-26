@@ -1,3 +1,4 @@
+import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
@@ -16,7 +17,7 @@ import {applyClassicInventory, classicHolders, classicInventoryProjection, class
 import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
-import {emptyExpedition,expeditionView,guestTravelEdges,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
+import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
 import {accessibleStashes,localStashes,locateLegacyStashes} from './stash-access.mjs';
 import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
@@ -224,6 +225,7 @@ export function editedRoom(room, candidate, revision, editId) {
   const current = room.overview?[]:visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
   const candidatePois = identifyPoints(candidate.pois, room.pois);
+  if(room.dungeon&&!validDungeonContext({...room,pois:candidatePois}))return null;
   const livePointIds = new Set([...candidatePois.values()].flat().map(noteIdOf));
   const fieldPermissions = Object.fromEntries(Object.entries(room.fieldPermissions ?? {})
     .filter(([id]) => livePointIds.has(id)));
@@ -430,7 +432,8 @@ function manualCrowCard(room,card,id,playerId){
 
 export async function roomHeroView(room, token, digestToken, sharedControl = false) {
   let cells;
-  const publicEdges=room.state.mapMode==='crows'&&(room.state.proposedRoute?.length||room.state.proposal!=null)&&room.cells&&room.state.position?guestTravelEdges(room,guestMapArtwork(room)):null;
+  const publicEdges=['classic','crows'].includes(room.state.mapMode)&&(room.state.proposedRoute?.length||room.state.proposal!=null)&&room.cells&&room.state.position
+    ?(room.state.mapMode==='classic'?guestClassicTravelSegments:guestTravelEdges)(room,guestMapArtwork(room)):null;
   const view=await assignedHeroView(room,token,digestToken,sharedControl,
     playerId=>visibleCrowVillages(room,playerId),
     hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex))||Boolean(room.overview&&overviewCanSeeWorld(room,hex)),publicEdges);
@@ -741,6 +744,9 @@ export function roomView(room, master, linkOrigin, playerId) {
     ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
     ...(master&&room.dungeonClock&&{dungeonClock:room.dungeonClock}),
+    ...(master&&state.mapMode==='crows'&&{dungeonEntryChoices:dungeonEntryChoices(room)}),
+    ...(master&&room.dungeon&&{dungeon:projectDungeon(room)}),
+    ...(room.dungeon&&{dungeonInside:true}),
     ...(master&&room.state.mapMode==='crows'&&{dungeonTurnMinutes:room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES}),
     ...(clockDisplay&&{dungeonClockDisplay:clockDisplay}),
     ...(calendarDisplay && {calendarDisplay}),
@@ -803,7 +809,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   // requested/active camp, not which private GM decision paused the rest.
   const worldText=publicWorldText(room);
   return {...(room.overview?publicOverviewProjection(room,view):view), ...(worldText&&{world:worldText}), ...(state.mapMode==='crows'&&room.expedition?.procedure?.rest&&{crowCampPhase:true}), ...(state.proposal!==null&&playerId&&state.proposalOwner===playerId&&{canCancelProposal:true}), ...(referenceReading.length && {referenceReading}),
-    ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format}),...(state.mapMode==='crows'&&room.calendar?.climate&&{weatherClimate:room.calendar.climate})})};
+    ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format}),...(['crows','classic'].includes(state.mapMode)&&room.calendar?.climate&&{weatherClimate:room.calendar.climate})})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
@@ -812,7 +818,7 @@ export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
   return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room),
     visibilityMode:room.overview?'remembered':room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar}),
-    ...(room.timedEffects && {timedEffects:room.timedEffects}), ...(room.weather && {weather:room.weather}),...(room.dungeonClock&&{dungeonClock:room.dungeonClock}),...(room.dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes:room.dungeonTurnMinutes})};
+    ...(room.timedEffects && {timedEffects:room.timedEffects}), ...(room.weather && {weather:room.weather}),...(room.dungeonClock&&{dungeonClock:room.dungeonClock}),...(room.dungeon&&{dungeon:room.dungeon}),...(room.dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes:room.dungeonTurnMinutes})};
 }
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
@@ -921,6 +927,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
       confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
   try {
     if (!validAuthorNoteLayers(save.map)) return;
+    if(confirmed.dungeon!==undefined&&(!readDungeon(confirmed.dungeon)||confirmed.mapMode!=='crows'||!confirmed.dungeonClock))return;
     if(confirmed.dungeonClock!==undefined&&(!readDungeonClock(confirmed.dungeonClock)||confirmed.mapMode!=='crows'))return;
     if(confirmed.dungeonTurnMinutes!==undefined&&(!readDungeonTurnMinutes(confirmed.dungeonTurnMinutes)||confirmed.mapMode!=='crows'))return;
     readBattleWorkspace(confirmed.recovery.battleScene,confirmed.recovery.battleSceneArchive,confirmed.position);
@@ -982,7 +989,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
     inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster, battleScene:recovery.battleScene, battleSceneArchive:recovery.battleSceneArchive,
     ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
-    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,
+    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,
     visibilityMode:confirmed.visibilityMode,
     mapMemory:recovery.mapMemory, overview:recovery.overview, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
     personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
@@ -1199,7 +1206,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state,routeInputRevision:state.revision, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory, overview:recovery.overview,
-    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeonTurnMinutes:confirmed.dungeonTurnMinutes, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
+    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     ...(policy==='keep-newer'&&(room.battleScene||room.battleSceneArchive)
       ? {battleScene:room.battleScene,battleSceneArchive:room.battleSceneArchive}
       : {battleScene:recovery.battleScene,battleSceneArchive:recovery.battleSceneArchive}),
@@ -1281,7 +1288,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
 export function confirmedMasterView(room) {
   const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode, calendar, timedEffects, weather,dungeonClock,dungeonTurnMinutes} = roomView(room, true);
   return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode,
-    ...(calendar && {calendar}), ...(timedEffects && {timedEffects}), ...(weather && {weather}),...(dungeonClock&&{dungeonClock}),...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes})};
+    ...(calendar && {calendar}), ...(timedEffects && {timedEffects}), ...(weather && {weather}),...(dungeonClock&&{dungeonClock}),...(room.dungeon&&{dungeon:room.dungeon}),...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes})};
 }
 
 export const maxRoomActionBytes = 64 * 1024;
@@ -1380,9 +1387,9 @@ function rewindTravel(room, travel, retained) {
 export function travelFrameView(frame, current, authority, revision) {
   if(authority.overview&&!sameOverviewFrame(frame,authority))return null;
   const {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
-    referenceLibrary, placeDescriptionEdits, calendar, timedEffects,dungeonClock,dungeonTurnMinutes}=authority;
+    referenceLibrary, placeDescriptionEdits, calendar, timedEffects,dungeonClock,dungeonTurnMinutes,dungeon}=authority;
   if (hiddenTravelHex({visibilityOverrides}, frame.state.position)) return null;
-  return {...frame, authorSave:authority.authorSave, weather:authority.weather, referenceLibrary, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects,dungeonClock,dungeonTurnMinutes, routeInputRevision:authority.routeInputRevision, state:{...frame.state, revision,
+  return {...frame, authorSave:authority.authorSave, weather:authority.weather, referenceLibrary, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects,dungeonClock,dungeonTurnMinutes,dungeon, routeInputRevision:authority.routeInputRevision, state:{...frame.state, revision,
     ...(!current && {proposal:null, proposedRoute:undefined})}};
 }
 
@@ -1401,7 +1408,7 @@ function* travelFrames(room, travel) {
   }
 }
 
-function nextWeather(previous, action, crows) {
+function nextWeather(previous, action, crows, classic=false) {
   const current = previous ?? {enabled:false, current:null};
   if (action.operation === 'enable') {
     return typeof action.enabled === 'boolean' && action.enabled !== current.enabled
@@ -1413,7 +1420,7 @@ function nextWeather(previous, action, crows) {
   }
   if (!current.enabled) return null;
   const {startsAt:_startsAt,expiresAt:_expiresAt,...manual}=current;
-  if (action.operation === 'choose' && weatherChoices(crows).includes(action.weather)) return {...manual, current:action.weather};
+  if (action.operation === 'choose' && weatherChoices(crows||classic).includes(action.weather)) return {...manual, current:action.weather};
   if (action.operation === 'roll') return {...manual, current:rollVttWeather(Math.random,crows)};
   return null;
 }
@@ -1552,6 +1559,7 @@ export async function nextRoom(room,action,master,options={}) {
   if(normalized.state.mapMode==='crows'&&normalized.state.position&&normalized.calendar&&normalized.calendar.villageCycleAnchor===undefined)
     normalized={...normalized,calendar:anchorVttVillageCycle(normalized.calendar)};
   let next=await nextRoomAction(normalized,action,master,options);
+  if(next?.dungeon&&!validDungeonContext(next)){options.rejected?.('dungeon-douse-first');return null;}
   if(next?.state.mapMode==='crows'&&next.state.position&&next.calendar&&next.calendar.villageCycleAnchor===undefined)
     next={...next,calendar:anchorVttVillageCycle(next.calendar)};
   return next&&reconcileVillageVisit(locateLegacyStashes(['confirm','relocate-party','place-party'].includes(action.kind)?{...next,villageVisit:undefined}:next));
@@ -1563,6 +1571,8 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   const activeRest=room.state.mapMode==='crows'&&room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft';
   if(activeRest&&(['place-party','relocate-party','confirm','set-calendar','advance-calendar','finish-route-expedition','archive-hero','delete-hero','delete-crow-hero','archive-crow-hero'].includes(action.kind)||
     action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op))))return null;
+  if(dungeonBlocks(room,action)){rejected?.('dungeon-exit-first');return null;}
+  if(action.kind==='dungeon')return changeDungeon(room,action,master,{now,random,rejected});
   if(action.kind==='complete-village-cycle'){
     if(!master||room.state.mapMode!=='crows'||!room.state.position||activeRest||action.revision!==room.state.revision)return null;
     const calendar=completeVttVillageCycle(room.calendar);if(!calendar)return null;
@@ -1575,14 +1585,18 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     return next;
   }
   if(action.kind==='dungeon-clock'){
-    if(!master||room.state.mapMode!=='crows'||action.revision!==room.state.revision)return null;
+    if(!master||room.state.mapMode!=='crows')return null;
+    if(action.revision!==room.state.revision){
+      if(action.op==='duration'&&readDungeonTurnMinutes(action.minutes)&&Number.isSafeInteger(action.revision)&&action.revision<room.state.revision)rejected?.('room-changed');
+      return null;
+    }
     if(action.op==='duration'){
       const dungeonTurnMinutes=readDungeonTurnMinutes(action.minutes);
       if(!dungeonTurnMinutes)return null;
       if(dungeonTurnMinutes===(room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES))return room;
       return {...room,dungeonTurnMinutes,state:nextPlaybackRevision(room.state)};
     }
-    if(!room.state.position)return null;
+    if(!room.state.position||room.dungeon&&['start','next','end'].includes(action.op))return null;
     const dungeonClock=changeDungeonClock(room.dungeonClock,action.op,now(),room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES);
     return dungeonClock===null?null:{...room,dungeonClock,state:nextPlaybackRevision(room.state)};
   }
@@ -2159,7 +2173,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   if (action.kind === 'set-weather') {
     if (!master || action.revision !== room.state.revision) return null;
     const crows=room.state.mapMode==='crows';
-    const weather = nextWeather(room.weather, action,crows);
+    const weather = nextWeather(room.weather, action,crows,room.state.mapMode==='classic');
     const changedRange=crows&&weather&&crowsWeatherAdjustment(weather.enabled?weather.current:null)!==crowsWeatherAdjustment(room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar))?.current:null);
     return weather ? {...room, weather, state:nextPlaybackRevision(room.state), ...(changedRange&&{routeInputRevision:room.state.revision+1})} : null;
   }
@@ -2548,6 +2562,8 @@ export function restoreRoom(snapshot, poiPaths) {
   if (snapshot.routeJournal !== undefined && !routeJournal) throw new Error('Invalid saved VTT route journal');
   const rollHistory = snapshot.rollHistory === undefined ? undefined : readRollHistory(snapshot.rollHistory);
   if (rollHistory === null) throw new Error('Invalid saved VTT roll history');
+  const dungeon=readDungeon(snapshot.dungeon);
+  if(snapshot.dungeon!==undefined&&!dungeon)throw new Error('Invalid saved dungeon');
   const dungeonClock=readDungeonClock(snapshot.dungeonClock);
   const dungeonTurnMinutes=readDungeonTurnMinutes(snapshot.dungeonTurnMinutes);
   if(snapshot.dungeonTurnMinutes!==undefined&&(!dungeonTurnMinutes||state.mapMode!=='crows'))throw new Error('Invalid saved dungeon turn duration');
@@ -2576,6 +2592,7 @@ export function restoreRoom(snapshot, poiPaths) {
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
     pois};
+  if(dungeon){room.dungeon=dungeon;if(!validDungeonContext(room))throw new Error('Invalid saved dungeon context');}
   const reconciled=reconcileBattlePetRoster(locateLegacyStashes({...room,...(readOverview(snapshot.overview)&&{overview:readOverview(snapshot.overview)})}));
   return reconcileVillageVisit(snapshot.mapMemory ? {...reconciled, mapMemory: snapshot.mapMemory} : remember(reconciled, state.position, shownTargets(reconciled)));
 }

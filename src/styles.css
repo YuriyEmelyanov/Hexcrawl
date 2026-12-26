@@ -1200,3 +1200,12 @@ p.readable-prose[hidden], .guest-world-name[hidden] { display:none; }
 .vtt-chat > ol > li[data-chat-audience="private"] {border-inline-start:2px solid #aa9564;padding-inline-start:.35rem;background:color-mix(in srgb,#aa9564 8%,transparent)}
 .vtt-chat-private-badge {color:#e2c992;font-size:.78rem;font-weight:600;white-space:normal}
 .vtt-chat-roll-chip {display:inline-block;max-width:100%;padding:.08rem .26rem;border:1px solid #aa9564;border-radius:.28rem;background:var(--ink-control);color:#ffe5a7;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* Dungeon controls reuse the small candle widget; details never occupy a map row. */
+.vtt-dungeon-dialog {pointer-events:auto; margin:auto; box-sizing:border-box;width:min(27rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;padding:.65rem;gap:.45rem;background:var(--ink-surface);color:var(--ink-text);border:1px solid var(--ink-border);border-radius:.55rem;}
+.vtt-dungeon-dialog[open] {display:grid;}
+.vtt-dungeon-dialog::backdrop {background:#15141299;}
+.vtt-dungeon-dialog header,.vtt-dungeon-dialog .dungeon-light-row {display:flex;align-items:center;justify-content:space-between;gap:.35rem;flex-wrap:wrap;}
+.vtt-dungeon-dialog section {display:grid;gap:.35rem;border-block-start:1px solid var(--ink-border);padding-block-start:.4rem;}
+.vtt-dungeon-dialog button {min-block-size:2.5rem;padding:.3rem .55rem;}
+.vtt-dungeon-dialog small {font-size:.85rem;line-height:1.3;}
+.vtt-dungeon-dialog label {white-space:nowrap;}

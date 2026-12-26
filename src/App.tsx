@@ -20,6 +20,7 @@ import {reachablePrefix,travelDay} from './crowsDay';
 import {pace as partyPace,travelPaceLocked,type Journey} from './expedition';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
+import {readDungeon,type DungeonState,type DungeonView,type DungeonChoice} from '../scripts/vtt-preview/dungeon-exploration.mjs';
 import {VttDungeonClock,VttDungeonDurationSetting} from './VttDungeonClock';
 import {readDungeonClock,readDungeonTurnMinutes,DUNGEON_TURN_MINUTES,type DungeonClock,type DungeonClockDisplay} from '../scripts/vtt-preview/dungeon-clock.mjs';
 import {VttEffectWidget} from './VttTimeControls';
@@ -364,15 +365,15 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {dungeon?:DungeonState;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
-function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, timedEffects, weather,dungeonClock,dungeonTurnMinutes}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, timedEffects, weather,dungeonClock,dungeonTurnMinutes,dungeon}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
   return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}),
-    ...(timedEffects && {timedEffects}), ...(weather && {weather}),...(dungeonClock&&{dungeonClock}),...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes})};
+    ...(timedEffects && {timedEffects}), ...(weather && {weather}),...(dungeonClock&&{dungeonClock}),...(dungeon&&{dungeon}),...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes})};
 }
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -384,6 +385,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
     (value.calendar === undefined || Boolean(readVttCalendar(value.calendar))) &&
+    (value.dungeon===undefined||value.mapMode==='crows'&&Boolean(readDungeon(value.dungeon)))&&
     (value.dungeonClock === undefined || value.mapMode==='crows'&&Boolean(readDungeonClock(value.dungeonClock))) &&
     (value.dungeonTurnMinutes===undefined||value.mapMode==='crows'&&Boolean(readDungeonTurnMinutes(value.dungeonTurnMinutes))) &&
     (value.timedEffects === undefined || Boolean(readVttTimedEffects(value.timedEffects))) &&
@@ -12887,7 +12889,7 @@ export function App() {
     sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
   }>();
   const vttRoomLaunch = useRef<symbol>();
-  type LiveRoomView = {dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
+  type LiveRoomView = {dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
     villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
     battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; routeBasis?:number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
@@ -12913,7 +12915,7 @@ export function App() {
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {dungeonClockDisplay?:DungeonClockDisplay;battleScene?: BattleSceneView; revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
+  type PlayerProjection = RoomArtwork & {dungeonInside?:boolean;dungeonClockDisplay?:DungeonClockDisplay;battleScene?: BattleSceneView; revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
     timedEffects?: PublicVttEffect[]; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat;weatherClimate?:string};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
@@ -13504,7 +13506,8 @@ export function App() {
       const recoverableRole=isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const villageVisit=isVillageVisitCommand(action);
-      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+      const dungeonDuration=kind==='dungeon-clock'&&'op' in options&&options.op==='duration'&&'minutes' in options;
+      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
       // A settings checkbox is a change to the current calendar display,
       // not a timed editor draft. Registration or chat can change only the
       // room revision. Rebase once on a definitive rejection if the entire
@@ -13515,6 +13518,22 @@ export function App() {
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision){
           acceptVttView(vttKey,fresh);
           if(JSON.stringify(fresh.calendar)===JSON.stringify(vttView.calendar)){
+            reply=await postAction({...action,revision:fresh.revision});
+            problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
+          }
+        }
+      }
+      // Registration can advance the room revision while the next-turn
+      // duration stays unchanged. Rebase a definitively rejected settings
+      // write only when that setting still has the same value; never retry a
+      // dungeon turn, roll, entry, or a stale conflicting setting.
+      if(dungeonDuration&&reply.status===409&&problem?.code==='room-changed'&&activeVttKey.current===vttKey){
+        const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
+          .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision){
+          acceptVttView(vttKey,fresh);
+          if(fresh.dungeonTurnMinutes===options.minutes)return true;
+          if(fresh.dungeonTurnMinutes===vttView.dungeonTurnMinutes){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
           }
@@ -17154,7 +17173,7 @@ export function App() {
   </>;
   const renderPartyButton=()=> <>      {!vttAsPlayer && vttView?.expedition && <div className="controls"><button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'}{!vttView.expedition.day&&' · '+vttView.expedition.heroes.filter(h=>!h.away).length}</button></div>}
 </>;
-  const renderRouteButton=()=> (vttParty? <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
+  const renderRouteButton=()=> (vttParty&&!vttView?.dungeonInside? <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
           setVttRelocation(undefined);
@@ -17187,9 +17206,9 @@ export function App() {
       {vttVisibilityDock?<button type="button" className="secondary" onClick={()=>setVttVisibilityDock(false)}>{language==='ru'?'Управлять из панели':'Use panel controls'}</button>:renderVisibilityControls()}
     </section>;
   const renderMovementPanel=()=> (<section className="vtt-panel-section" data-vtt-section="movement">
-      {!vttAsPlayer&&!!vttView?.villageVisitChoices?.length&&<div className="controls cp-map-actions" data-vtt-village-visits>{vttView.villageVisitChoices.map(v=>v.noteId===vttView.villageVisitNoteId?<button key={v.noteId} className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('leave-village')}>{language==='ru'?'Выйти':'Leave'} · {v.label}</button>:<button key={v.noteId} className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('enter-village',{noteId:v.noteId})}>{language==='ru'?'Войти':'Enter'} · {v.label}</button>)}</div>}
+      {!vttAsPlayer&&!vttView?.dungeonInside&&!!vttView?.villageVisitChoices?.length&&<div className="controls cp-map-actions" data-vtt-village-visits>{vttView.villageVisitChoices.map(v=>v.noteId===vttView.villageVisitNoteId?<button key={v.noteId} className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('leave-village')}>{language==='ru'?'Выйти':'Leave'} · {v.label}</button>:<button key={v.noteId} className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('enter-village',{noteId:v.noteId})}>{language==='ru'?'Войти':'Enter'} · {v.label}</button>)}</div>}
       {renderPartyButton()}
-      {vttParty && <><div className="controls">{renderRouteButton()}
+      {vttParty&&!vttView?.dungeonInside && <><div className="controls">{renderRouteButton()}
       <button type="button" className="secondary" data-vtt-relocate aria-pressed={vttRelocation !== undefined}
         disabled={!vttReady || !vttParty || vttCommandBusy || vttAsPlayer} onClick={() => {
           setVttRelocation(vttRelocation === undefined ? null : undefined);
@@ -17218,13 +17237,17 @@ export function App() {
       </div>}
       </>}
       {renderMoveDecision()}
-      {staticVtt && vttPreview && vttKey && vttParty && <VttRouteJournal key={vttKey} language={language}
+      {!vttView?.dungeonInside&&staticVtt && vttPreview && vttKey && vttParty && <VttRouteJournal key={vttKey} language={language}
         origin={vttPreview.url} roomKey={vttKey} lastTurn={vttView?.lastRouteTurn}
         expeditionId={vttView?.routeExpeditionId} archiveCount={vttView?.routeArchiveCount ?? 0}
-        partial={vttView?.routeHistoryPartial} knownThrough={vttView?.routeKnownThrough}/>}
+        partial={vttView?.routeHistoryPartial} knownThrough={vttView?.routeKnownThrough} busy={!vttReady||vttCommandBusy}
+        finish={!vttAsPlayer&&confirmedVtt?.mapMode==='classic'?id=>void sendVttAction('finish-route-expedition',{expeditionId:id}):undefined}/>}
       </section>
 );
   useEffect(()=>{if(vttView?.proposal!=null)setHexcrawlPage('movement');},[Boolean(vttView?.proposal!=null)]);
+  // An older JSON loaded from Settings needs an explicit restore decision.
+  // Bring the existing confirmation into view rather than leave it hidden in Hexcrawl.
+  useEffect(()=>{if(vttBackupChoice&&vttBackupChoice.layer.masterKey===vttKey){setVttTab('hexcrawl');setIsSidePanelCollapsed(false);}},[vttBackupChoice?.layer.masterKey,vttKey]);
   const vttControls = () => (vttKey || (vttPlay && vttOffline)) && (
     <section className="control-block vtt-game-controls" hidden={!vttPlay || (!showVttPanelTabs && workspaceActiveTab === 'settings')} aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
@@ -17475,6 +17498,12 @@ export function App() {
       {modes.size>1&&<span className="visually-hidden">{ru?'Смешанная видимость':'Mixed visibility'}</span>}
     </span>;
   };
+  const sendDungeon=async(op:string,fields:Record<string,unknown>={})=>{
+    const result=await sendVttAction('dungeon',{op,dungeonId:vttView?.dungeon?.id,ru:language==='ru',...fields});
+    if(result&&op==='enter'){setVttRouteMode(false);setVttRelocation(undefined);setVttTab('hexcrawl');setIsSidePanelCollapsed(true);}
+    if(result&&op==='resolve'){setVttTab('hexcrawl');}
+    return result;
+  };
   const renderLivePoint=(point:LiveMapPoint,compact=false)=>{
     const fields=point.fields??{};
     return (point?.noteId && <section key={point.noteId} className="place-card" data-vtt-point-fields data-vtt-point-note-id={point.noteId}
@@ -17503,6 +17532,7 @@ export function App() {
               save={description=>sendVttAction('edit-poi-description',{noteId:point.noteId,description})}/>}
           </div>;
         })}
+        {!vttAsPlayer&&vttView?.dungeonEntryChoices?.some(c=>c.pointId===point.noteId)&&<button type="button" data-dungeon-enter-point={point.noteId} disabled={pointLocked||vttCommandBusy} onClick={()=>void sendDungeon('enter',{pointId:point.noteId})}>{pointRu?'Войти в подземелье':'Enter dungeon'}</button>}
         {point.referenceCard && vttKey && <div className="place-link">
           <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
             const pointKey = point.visibilityKey;
@@ -18112,18 +18142,19 @@ export function App() {
                 effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
                 disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
             {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
-            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language} crows={confirmedVtt.mapMode==='crows'}
+            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language} crows={confirmedVtt.mapMode==='crows'} classic={confirmedVtt.mapMode==='classic'}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
             save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
             villageCycleHome={Boolean(vttView?.villageCycleHome)} completeVillageCycle={!vttAsPlayer&&confirmedVtt.mapMode==='crows'?growth=>sendVttAction('complete-village-cycle',{growth}):undefined}/> }
             {confirmedVtt?.position&&confirmedVtt.mapMode==='crows'&&<VttDungeonClock key={'dungeon:'+vttKey}
+             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} onCharacters={()=>{setVttTab('characters');setIsSidePanelCollapsed(false);}}
              clock={vttAsPlayer?undefined:vttView?.dungeonClock} configuredMinutes={vttAsPlayer?undefined:vttView?.dungeonTurnMinutes} display={vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay} hidden={!vttAsPlayer&&!showVttDungeonClock}
              language={language} disabled={!vttConnected||vttCommandBusy} send={vttAsPlayer?undefined:op=>void sendVttAction('dungeon-clock',{op})}/>}
-            {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
+            {!(vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside)&&(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
               <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
-                language={language} disabled={weatherBusy} crows={confirmedVtt?.mapMode==='crows'} climate={vttAsPlayer?playerProjection?.weatherClimate:shownVttCalendar?.climate}
+                language={language} disabled={weatherBusy} crows={confirmedVtt?.mapMode==='crows'} classic={confirmedVtt?.mapMode==='classic'} climate={vttAsPlayer?playerProjection?.weatherClimate:shownVttCalendar?.climate}
                 edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
 
           </div>}
@@ -18450,6 +18481,7 @@ export function App() {
           {staticVtt&&vttPlay&&<div ref={battleBoardHost} hidden/>}
           {staticVtt&&vttPlay&&confirmedVtt?.mapMode==='crows'&&<div className="vtt-dungeon-battle-dock" hidden={!vttAsPlayer&&!showVttDungeonClock}>
            {(vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay)&&<VttDungeonClock
+             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} onCharacters={()=>{setVttTab('characters');setIsSidePanelCollapsed(false);}}
              clock={vttAsPlayer?undefined:vttView?.dungeonClock} configuredMinutes={vttAsPlayer?undefined:vttView?.dungeonTurnMinutes} display={vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay} hidden={!vttAsPlayer&&!showVttDungeonClock}
              language={language} disabled={!vttConnected||vttCommandBusy} send={vttAsPlayer?undefined:op=>void sendVttAction('dungeon-clock',{op})}/>}
           </div>}

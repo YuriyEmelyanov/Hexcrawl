@@ -233,8 +233,8 @@ function crowPetParticipant(pet,position=null) {
  return {...profileState(profile),id:crypto.randomUUID(),petId:pet.id,petOwnerId:pet.heroId,kind:'opponent',profileId:profile.id,
    name:pet.label||profile.name.ru,nameI18n:pet.label?undefined:profile.name,token:profile.token,position};
 }
-export function prepareCrowEncounterBattle(room,actors,hex,name) {
- if(room.state.mapMode!=='crows'||!Array.isArray(actors)||!actors.length||!safeLabel(name,100))return null;
+export function prepareCrowEncounterBattle(room,actors,hex,name,{allowEmpty=false}={}) {
+ if(room.state.mapMode!=='crows'||!Array.isArray(actors)||(!allowEmpty&&!actors.length)||!safeLabel(name,100))return null;
  const location=readHex(hex),cell=location&&room.cells.get(coord(location));
  if(!cell)return null;
  const friendly=activeHeroCards(room).filter(card=>card.crow&&!room.expedition?.profiles?.find(p=>p.id===card.id)?.away);

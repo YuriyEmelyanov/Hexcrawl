@@ -215,6 +215,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  const eligible=j.master?roster.length>0:roster.some(h=>h.editable)
  const procedurePages:Page[]=phase?(phase==='draft'&&j.master&&(travelChecks.some(unresolvedEncounter)||!preview?.checksReady)?['encounters','camp']:['camp']):j.master?['roles','encounters','camp']:['roles','camp'];
  const pages:Page[]=mapPanels?[...procedurePages.filter(n=>n!=='camp'),'movement','visibility','camp']:procedurePages;
+ if(j.dungeonInside)return mapPanels?<section className="cp-panel cp-inline" data-crows-dungeon-workspace>{mapPanels.movement}</section>:null;
  return <section ref={panelRef} className="cp-panel cp-inline" data-crows-day-workspace aria-label={t('День путешествия','Travel day')}>
  <HexcrawlLocalTabs pages={pages} page={page} onSelect={setPage} ru={ru} pendingMovement={mapPanels?.pendingMovement}/>
  {mapPanels&&page==='movement'&&mapPanels.movement}

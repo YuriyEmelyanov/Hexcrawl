@@ -98,12 +98,13 @@ export function readStoredInventory(value, heroCards, classic=false) {
           !crowAmmoCapacity(gear)||gear.ammoRemaining>crowAmmoCapacity(gear))) ||
         (gear.defenseRemaining!==undefined&&(!isQuantity(gear.defenseRemaining)||entry.quantity>1||
           gear.defenseRemaining>(crowEquipment(gear)?.defense??-1))) ||
+        (gear.lightDice!==undefined&&(!isQuantity(gear.lightDice)||gear.lightDice>2||gear.itemId!=='crow-pt3-item-lantern'||entry.quantity>1)) ||
         (gear.usageDice !== undefined && (gear.usageDice!==0 || !crowSpellbookRecipe(gear))))) throw new Error('Invalid Crows gear');
     if (entry.containedIn !== undefined && (!isId(entry.containedIn) || entry.name!=='gc'))
       throw new Error('Invalid purse contents');
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
-      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
+      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
       ...(entry.containedIn && {containedIn:entry.containedIn}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {

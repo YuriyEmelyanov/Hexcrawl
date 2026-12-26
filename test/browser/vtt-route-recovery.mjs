@@ -211,7 +211,7 @@ try {
     await clickVttNeighbor(page, 2);
     await page.locator('[data-vtt-confirm]').click();
     await journal.locator('[data-vtt-route-last]').filter({hasText:/Шагов|Steps/}).waitFor();
-    assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),0);
+    assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),1);
     let olderFile;
     if (withFile) {
       olderFile = await exportBackup(page);

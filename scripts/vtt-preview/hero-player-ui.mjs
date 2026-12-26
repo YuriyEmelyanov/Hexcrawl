@@ -271,7 +271,10 @@ export function setupHeroAccess(path, headers, fragment, {
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id,campRows:crows?inventoryRows:undefined,campRecipients:crows?inventoryTradeRecipients:undefined} : undefined);
+    renderRoster();
+  }
+  function renderRoster(){
+    roster?.update(authorized && expedition ? {expedition:{...expedition,dungeonInside:Boolean(expedition.dungeonInside||displayedWorld?.dungeonInside)},roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id,campRows:crows?inventoryRows:undefined,campRecipients:crows?inventoryTradeRecipients:undefined} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -1124,7 +1127,7 @@ export function setupHeroAccess(path, headers, fragment, {
   const activeAccess = () => authorized ? token : undefined;
   // Only a displayed, settled map view binds a camp intent. Nothing here
   // changes roster ownership, and no private map data is added to the hero view.
-  activeAccess.observeWorld = next => { displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal}; };
+  activeAccess.observeWorld = next => { const changed=Boolean(displayedWorld?.dungeonInside)!==Boolean(next?.dungeonInside);displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal,dungeonInside:next.dungeonInside};if(changed)renderRoster(); };
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
   activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
   activeAccess.battleHeroAction = command => {
