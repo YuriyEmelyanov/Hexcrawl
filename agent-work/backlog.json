@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-24T14:30:37Z",
+  "updated_at": "2026-12-26T19:02:35Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -1913,7 +1913,7 @@
                 "pixelIdentical": false,
                 "raster": {
                   "maxDelta": 210,
-                  "changedFraction": 0.00007626561472715319
+                  "changedFraction": 7.626561472715319e-05
                 },
                 "scope": "diagnostic including unrelated controls"
               }
@@ -10901,25 +10901,25 @@
         "HX-BL-092",
         "HX-BL-094"
       ],
-      "status": "Согласована",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-24T10:21:37.779Z",
+      "updated_at": "2026-12-26T19:02:35Z",
       "requirements": [
         "Проверки по EN, рабочие таблицы и карточки встречных, раскрытие места через общую видимость."
       ],
       "acceptance_outline": [
         "Разыграть встречу по актуальному EN и раскрыть игрокам выбранные сведения разведки."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Проведи разведку и встречу на маршруте. Отдели скрытую информацию мастера и действия игроков.",
+      "next_role": null,
+      "next_step": null,
       "ready_for_development": false,
       "implementation_authorized": false,
-      "release_authorized": false,
+      "release_authorized": true,
       "reserve_draft_ref": "agent-work/specs/HX-BL-095-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004557Z-business_analyst-HX-BL-095.json",
       "latest_analyst_reserve": {
@@ -10933,8 +10933,8 @@
       "reserve_draft_version": "R10",
       "reserve_material_input_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
       "reserve_updated_at": "2026-12-17T17:44:18.947Z",
-      "latest_result_ref": "agent-work/results/20261209T212248Z-business_analyst-HX-BL-095.json",
-      "last_result_ref": "agent-work/results/20261209T212248Z-business_analyst-HX-BL-095.json",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-26-pr582/accounting.json",
+      "last_result_ref": "agent-work/evidence/releases/2026-12-26-pr582/accounting.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -10993,30 +10993,30 @@
         "profile": "EN, роль разведчика, обнаружение",
         "verify": "Вне Crows выбрать свою таблицу без EN."
       },
-      "execution_state": "reanalysis_requested",
+      "execution_state": "published_score_accounted",
       "execution_gate": {
-        "status": "waiting_dependencies",
-        "ref": "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
-        "depends_on": [
-          "HX-BL-088",
-          "HX-BL-092",
-          "HX-BL-094"
-        ],
-        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
-        "next_role_after_gate": "business_analyst"
+        "status": "published",
+        "ref": "agent-work/evidence/releases/2026-12-26-pr582/accounting.json",
+        "condition": "Проверено по утверждённому узкому acceptance_outline: актуальный EN, встреча, выборочно раскрытые сведения разведки. Общий B08.4 и расширенные правила не зачтены."
       },
       "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "published",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51986624229",
+          "agent-work/evidence/releases/2026-12-26-pr582/accounting.json"
         ],
-        "prior_material_only": true
+        "prior_material_only": false,
+        "last_stage": "published"
       },
-      "reserve_result_ref": "agent-work/results/20261217T174338Z-business_analyst-HX-BL-095.json"
+      "reserve_result_ref": "agent-work/results/20261217T174338Z-business_analyst-HX-BL-095.json",
+      "published_at": "2026-12-26T19:02:35Z",
+      "release_sha": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b"
     },
     {
       "task_id": "HX-BL-096",
