@@ -16,6 +16,19 @@ for(const page of [gm,guest])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
 const battle=p=>p.locator('#vtt-panel-battle .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
+async function savedBattle(page){
+ return page.evaluate(()=>new Promise((resolve,reject)=>{
+  const opening=indexedDB.open('hexcrawl-vtt-rooms',2);
+  opening.onerror=()=>reject(opening.error);
+  opening.onsuccess=()=>{
+   const db=opening.result,tx=db.transaction('roomSnapshots');
+   const query=tx.objectStore('roomSnapshots').getAll();
+   tx.onabort=()=>{db.close();reject(tx.error);};
+   tx.oncomplete=()=>{db.close();const scene=query.result.find(room=>room.battleScene)?.battleScene;
+    resolve(scene&&{id:scene.id,name:scene.name,hex:scene.hex,status:scene.status});};
+  };
+ }));
+}
 try{
  const file=regionFixture();file.ui.crowsEnabled=false;
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
@@ -26,18 +39,31 @@ try{
  await tab(gm,'settings');
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
  invite.searchParams.set('lang','en');
- await guest.goto(invite.href);await tab(guest,'characters');
- await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ const registration=loopback.holdNextRequest(fields=>fields.view==='heroes'&&fields.method==='POST'&&JSON.parse(fields.body).kind==='register-hero-player');
+ await guest.goto(invite.href);await tab(guest,'characters');await registration.arrived;
  await tab(gm,'battle');
 
  await battle(gm).locator('[data-battle-new-scene]').click();
- await battle(gm).getByLabel('Название боя',{exact:true}).fill('Дозор');
+ // A real player registration redraws the setup while the GM is editing.
+ // The selected default name must remain editable without clicking again.
+ const nameInput=battle(gm).getByLabel('Название боя',{exact:true});
+ await nameInput.selectText();
+ const priorName=await nameInput.inputValue();
+ await nameInput.evaluate(input=>{window.__battleNameBeforeRegistration=input;});
+ registration.release();
+ await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ await gm.waitForFunction(()=>!window.__battleNameBeforeRegistration.isConnected);
+ assert.deepEqual(await nameInput.evaluate(input=>[document.activeElement===input,input.selectionStart,input.selectionEnd]),[true,0,priorName.length]);
+ await gm.keyboard.type('Дозор');assert.equal(await nameInput.inputValue(),'Дозор');
  await battle(gm).locator('[data-battle-board-source=blank]').click();
  assert.equal(await battle(gm).locator('input[type=file]').count(),0);
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('9');
  await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
  await field(gm).waitFor();await tab(guest,'battle');await field(guest).waitFor({state:'hidden'});
+ const created=await savedBattle(gm);
+ assert.ok(created?.id);assert.deepEqual({name:created.name,hex:created.hex,status:created.status},{name:'Дозор',hex:{q:2,r:0},status:'paused'});
+ assert.equal(await battle(gm).locator('.battle-scene-heading>strong').textContent(),'Дозор');
  assert.equal(await battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}).count(),0);
  for(const p of [gm]){
   assert.equal(await field(p).getAttribute('data-battle-blank'),'');
@@ -100,7 +126,13 @@ try{
  await gm.setViewportSize({width:1363,height:936});
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await field(guest).waitFor({state:'hidden'});
- await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});await gm.locator('.battle-field-toolbar [data-battle-share]').click();
+ await battle(gm).locator('[data-battle-hex-link="2,0"]').waitFor();
+ const regional=battle(gm).locator(`[data-saved-battle-id="${created.id}"] [data-battle-open-scene]`);
+ await regional.waitFor();assert.equal(await regional.textContent(),'Дозор');
+ assert.deepEqual(await savedBattle(gm),created,'same authoritative battle after pause, not a renamed or different scene');
+ await regional.click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});
+ assert.equal(await battle(gm).locator('.battle-scene-heading>strong').textContent(),'Дозор');
+ await gm.locator('.battle-field-toolbar [data-battle-share]').click();
  await field(guest).waitFor();assert.equal(await field(guest).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(153, 144, 123)');
  await field(guest).locator('[data-battle-token]').waitFor();
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-gm.png'});

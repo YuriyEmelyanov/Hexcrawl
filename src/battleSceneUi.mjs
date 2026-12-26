@@ -795,8 +795,10 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   for(const node of [panel,fieldQuick].map(host=>host.querySelector('[data-battle-status]')))if(node){node.textContent = status; node.toggleAttribute('data-error',error);}
  }
  let draftFile, draftColumns=20, draftRows=15, draftBlankColumns=20, draftBoardSource='image';
+ const setupFormIdentity=new WeakMap();
  function upload(section,replacing) {
   const x=labels(), form=el('form','battle-scene-form');
+  setupFormIdentity.set(form,JSON.stringify([current.scope,replacing?'replace':'create',replacing?current.scene?.id:creationHex??current.inspector?.hex,draftBoardSource]));
   const mode=el('div','battle-scene-strip battle-scene-board-source');
   mode.setAttribute('role','group');mode.setAttribute('aria-label',x.boardSource);
   const fromImage=draftBoardSource==='image';
@@ -808,11 +810,13 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    b.dataset.battleBoardSource=kind;b.setAttribute('aria-pressed',String(draftBoardSource===kind));mode.append(b);
   }
   form.append(mode);
-  const sceneName=el('input');sceneName.required=true;sceneName.maxLength=80;sceneName.value=newSceneName;
+  const sceneName=el('input');sceneName.required=true;sceneName.maxLength=80;sceneName.value=newSceneName;sceneName.dataset.battleSetupField='name';
   sceneName.addEventListener('input',()=>{newSceneName=sceneName.value;});
   if(isScoped()&&!replacing)form.append(inputLabel(x.sceneName,sceneName));
   const columns=numberInput(fromImage?draftColumns:draftBlankColumns,1,160);
+  columns.dataset.battleSetupField='columns';
   const rows=fromImage?null:numberInput(draftRows,1,160);
+  if(rows)rows.dataset.battleSetupField='rows';
   const blankUnavailable=!fromImage&&current.canCreateBlank===false;
   const submit=button(fromImage?x.import:x.createBlank,()=>{},blocked()||(fromImage&&!draftFile)||blankUnavailable,false);
   submit.type='submit';
@@ -1775,10 +1779,23 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   panel.hidden = false;
   const focused=document.activeElement;
   const focusHost=[panel,fieldTools,fieldQuick].find(host=>host.contains(focused));
-  const focusSelector=focusHost&&focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null;
+  // Creation/replace drafts retain their values above. Preserve the active
+  // field as well: a room revision (e.g. player registration) can redraw the
+  // setup form between selecting text and typing the requested battle name.
+  const focusSelector=focusHost&&focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':
+   focusHost&&focused.hasAttribute('data-battle-setup-field')?'[data-battle-setup-field="'+focused.dataset.battleSetupField+'"]':null;
   const selection=focusSelector&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
+  const setupFocus=focusSelector&&focused.hasAttribute('data-battle-setup-field');
+  const setupIdentity=setupFocus?setupFormIdentity.get(focused.form):undefined;
+  const restoreFocus=()=>{
+   if(!focusSelector)return;
+   const next=focusHost.querySelector(focusSelector);
+   if(!next||(setupFocus&&(setupIdentity===undefined||setupFormIdentity.get(next.form)!==setupIdentity||!next.getClientRects().length)))return;
+   next.focus({preventScroll:true});
+   if(selection)try{next.setSelectionRange(...selection);}catch{}
+  };
   drawFieldControls();
-  if (panel.hidden) {if(focusSelector)focusHost.querySelector(focusSelector)?.focus({preventScroll:true});return;}
+  if (panel.hidden) {restoreFocus();return;}
   const x=labels();
   if(!master()&&!active()){panel.replaceChildren(el('p','battle-scene-hint',current.language==='ru'?'Нет открытого боя.':'No shared battle.'));return;}
   stage.setAttribute('aria-label',x.board+' · '+x.keyboard);
@@ -1847,10 +1864,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const statusNode=el('p','battle-scene-status',status);statusNode.setAttribute('role','status');
   statusNode.dataset.battleStatus='';statusNode.toggleAttribute('data-error',error);content.append(statusNode);
   panel.replaceChildren(content);
-  if(focusSelector) {
-    const next=focusHost.querySelector(focusSelector);next?.focus({preventScroll:true});
-    if(selection)try{next?.setSelectionRange(...selection);}catch{}
-  }
+  restoreFocus();
   drawTokens();drawMarks();positionQuick();
  }
  return {
