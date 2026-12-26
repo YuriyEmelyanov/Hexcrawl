@@ -1,0 +1,95 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    entries: [
+      {
+        definitionId: 'crow-pt3-item-sword',
+        holder: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+...
+      },
++     {
++       actor: 'bb6d26d2-1c27-49a6-a383-bc76cb936570',
++       announcement: {
++         at: 1798327959336,
++         role: 'player',
++         text: 'Boris attacks with «Sword»'
++       },
++       change: '["classic-use-item","37d55df6-cf99-4556-a2f3-e0ac5f3d044c","en",{"battleSceneId":"1233f5de-f102-42c5-b165-16f9d2dc08da","battleSceneStatus":"active"}]',
++       id: 'd813342a-1fe5-46b6-a418-b6bdde5f2aff',
++       source: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f'
++     }
+    ],
+    slots: {
+      'c0e0f56d-d3de-4aaa-8770-21e571b4211f': 2
+    },
+    version: 1
+
+    at file:///workspace/scratch/7f7a97cd170e/model3-geo-world/test/browser/model3-classic-battle-return.mjs:105:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    version: 1,
+    entries: [
+      {
+        id: '37d55df6-cf99-4556-a2f3-e0ac5f3d044c',
+        holder: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+        name: 'Sword',
+        quantity: 1,
+        slot: 0,
+        definitionId: 'crow-pt3-item-sword'
+      }
+    ],
+    receipts: [
+      {
+        id: '37d55df6-cf99-4556-a2f3-e0ac5f3d044c',
+        actor: 'bb6d26d2-1c27-49a6-a383-bc76cb936570',
+        source: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+        change: '["classic-inventory-add","c0e0f56d-d3de-4aaa-8770-21e571b4211f",0,"crow-pt3-item-sword",null,null]'
+      },
+      {
+        id: 'd813342a-1fe5-46b6-a418-b6bdde5f2aff',
+        actor: 'bb6d26d2-1c27-49a6-a383-bc76cb936570',
+        source: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+        change: '["classic-use-item","37d55df6-cf99-4556-a2f3-e0ac5f3d044c","en",{"battleSceneId":"1233f5de-f102-42c5-b165-16f9d2dc08da","battleSceneStatus":"active"}]',
+        announcement: {
+          text: 'Boris attacks with «Sword»',
+          at: 1798327959336,
+          role: 'player'
+        }
+      }
+    ],
+    slots: { 'c0e0f56d-d3de-4aaa-8770-21e571b4211f': 2 }
+  },
+  expected: {
+    version: 1,
+    entries: [
+      {
+        id: '37d55df6-cf99-4556-a2f3-e0ac5f3d044c',
+        holder: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+        name: 'Sword',
+        quantity: 1,
+        slot: 0,
+        definitionId: 'crow-pt3-item-sword'
+      }
+    ],
+    receipts: [
+      {
+        id: '37d55df6-cf99-4556-a2f3-e0ac5f3d044c',
+        actor: 'bb6d26d2-1c27-49a6-a383-bc76cb936570',
+        source: 'c0e0f56d-d3de-4aaa-8770-21e571b4211f',
+        change: '["classic-inventory-add","c0e0f56d-d3de-4aaa-8770-21e571b4211f",0,"crow-pt3-item-sword",null,null]'
+      }
+    ],
+    slots: { 'c0e0f56d-d3de-4aaa-8770-21e571b4211f': 2 }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
