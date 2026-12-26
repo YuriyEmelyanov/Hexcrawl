@@ -1,0 +1,849 @@
+{
+  "CROWS": {
+    "P01.1": {
+      "outcome": "PASS",
+      "observation": "Actual owner manual create Mira returns one stable character ID shared with master, portable crows-hero.json and archive→same ID. Independent imported Crows sheet with specified Stamina/ability/equipment appears as same controlled live token in the actual field; no Classic/D&D terms/formula forced. Linked identity duplicate rejected.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-roster-actions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-roster-actions.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "cbeba5c8fd5a98da7a6fb1338a23b48fc718ddc7",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "crows-roster-actions.log"
+        },
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-hero-quick.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.1": {
+      "outcome": "PASS",
+      "observation": "Actual GM selects torchbearer Power<=2 and specific player, creates named Gleb; owner sees, unrelated guest does not; distinct ID, profile-specific wage and no level/XP/trait fields. Random legal profile restricted to barracks power, no arbitrary control; unit all39 legal profiles, forged guest creation and over-cap refusal.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-hireling.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-hireling.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "9f4242727e600a389a7147b28ff85fea26d2ef40",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "crows-hireling.log"
+        },
+        {
+          "path": "test/crowsHireling.test.mjs",
+          "source_blob": "ef74e2378bccfc410484b1c65cb2df788ae1fe3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "actors-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C01.1": {
+      "outcome": "PASS",
+      "observation": "Actual Crows uploaded 800px image linked to 2,0; physical map, field resize/blank 9×6 and same key after pause. New exact Crows unit valid raster scene, invalid SVG replacement refused and accepted scene/actors unchanged.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-scene.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-scene.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "a2da04b4a3f48e2bc8354a0af124084ae9d89b9f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-scene.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.1": {
+      "outcome": "PASS",
+      "observation": "Actual Crows owner and GM select same actor token and linked stamina 2→4→6; observer has no quick controls. Exact source unit same authoritative hero ID in scene projection and duplicate add denied, unchanged roster.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-hero-quick.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.2": {
+      "outcome": "PASS",
+      "observation": "Actual exact rolled encounter count and creature name from movement; same party hero plus count opponents, reserves not yet placed, private scene, repeat/F5 same IDs, reveal only master decision; no link without composition. Unit exact hero/hench/pet selection and refusal of missing/stale composition, no unknown actor.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsEncounterBattle.test.mjs",
+          "source_blob": "ed671fde805699ff4bf23353d0be92659c95f820",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "encounter-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.3": {
+      "outcome": "PASS",
+      "observation": "Actual private board and private rolls unavailable to both guests until show; after sharing only chosen placed actors and allowed controls; observer cannot move/attack foreign hero. Unit raw projection hides nonowner heroId/private NPC stats and rejects wrong controller/revoked access, reserved NPC not sent on visible scene.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-hero-quick.log"
+        },
+        {
+          "path": "test/browser/vtt-battle-action-visibility.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-action-visibility.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "f8857194a92ce9990157c993727974ce2d54fc59",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-action-visibility.log"
+        },
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsEncounterBattle.test.mjs",
+          "source_blob": "ed671fde805699ff4bf23353d0be92659c95f820",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "encounter-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.4": {
+      "outcome": "PASS",
+      "observation": "Actual Crows rider/mount distinct avatars, horse/elephant, four elephant seats and passenger dismount; moves keep stacked positions and separate stamina. Unit fifth rider rejected, horse second refused, wrong controller cannot steer, speed-zero actor only GM override.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-mount.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-mount.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "8670cd8dc181a97e241b4d0be7ef2f6d25704f0e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-mount.log"
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.2": {
+      "outcome": "PASS",
+      "observation": "Actual Crows battle paused and reopened in same hex, same position and share state; encounter link F5 and reopening exact IDs. Unit pause rejects guest writes and preserves scene participants + hero card, invalid replacement no mutation; old action request not duplicated.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-scene.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-scene.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "a2da04b4a3f48e2bc8354a0af124084ae9d89b9f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-scene.log"
+        },
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C03.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual physical touch drag updates correct token position, empty tap/pan/zoom never moves actor; bounds/authority and unconscious restriction confirmed. No full Crows travel distance/action budget enforcement in scene; user adjudication still needed.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-scene.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-scene.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "a2da04b4a3f48e2bc8354a0af124084ae9d89b9f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-scene.log"
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual unarmed action 2d10+2, grapple 2d10+1, taunt no roll, authorized visibility and duplicate rejection. Target-specific damage/outcome not auto-applied or independently linked in same logical workflow.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-crow-basic-combat.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-basic-combat.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "266d53da787cdb3909087059e2405aa50ff0b8ee",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-crow-basic-combat.log"
+        },
+        {
+          "path": "test/battle-hero-actions.test.mjs",
+          "source_blob": "18bb8e8ea7b9c19ada4843ee453cbbcf57fe8a3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P02.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual 5 Crows signature rolls and tiers, keep modes, self/GM/public privacy and quick widget. Unit natural extrema, +/-2, second level tier shift, modifier, reject invalid level/history. Manual roll does not independently prove selected sheet attribute and modifier bound end-to-end.",
+      "evidence": [
+        {
+          "path": "test/browser/chat-dice-crows.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/chat-dice-crows.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "2a64c3f84fa4e2e92d209773b795aac85e3ef0e2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ],
+          "local_exact_recheck": "chat-dice-crows.log"
+        },
+        {
+          "path": "test/crowManualCheck.test.mjs",
+          "source_blob": "dcf2c35eade03f34369118294aec7fc2090ede27",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual owned archive/restore same ID, GM-only permanent deletion. Unit revoked access exists, but archive/transfer and former owner private visibility together in one journey not proven.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-roster-actions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-roster-actions.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "cbeba5c8fd5a98da7a6fb1338a23b48fc718ddc7",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "crows-roster-actions.log"
+        },
+        {
+          "path": "test/vttHeroCards.test.mjs",
+          "source_blob": "9d66479ff67c98c5816fc431da6b4895241d4fa5",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "actors-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual overland encounter marked played after master note, scene and hero survive. General battle completion separate from pausing/closing not established in published build.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-battle-scene.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-scene.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "a2da04b4a3f48e2bc8354a0af124084ae9d89b9f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-scene.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual overland scene returns to same travel state without new unrelated scene, including camp and exact IDs. Full linked dungeon return is next private PR583, not credited to current production.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsEncounterBattle.test.mjs",
+          "source_blob": "ed671fde805699ff4bf23353d0be92659c95f820",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "encounter-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "P01.1": {
+      "outcome": "PASS",
+      "observation": "Actual Classic create Scout Iris and named character, import portable JSON once after lost response, specified manual fields/current-max preserved, Classic profile without speed/Crows sheet; physical same live token placed and author can use its sword with no imposed Crows roll. Unit duplicate identity refused.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-hero-shell.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.1": {
+      "outcome": "PASS",
+      "observation": "Actual GM creates assigned companion hireling First with specialty and distinct portrait, owner-only card, independent inventory and battle manual action. Unit unauthorized create refused; no imported Crows-only fields or formula, owner-specific access.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        },
+        {
+          "path": "test/classicCreatureCompanions.test.mjs",
+          "source_blob": "8f62de4a3a0239787d9967103fcdcf43d773ee14",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "actors-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.2": {
+      "outcome": "PASS",
+      "observation": "Actual dog Pushok and separate riding horse/elephant portraits and companion cards, dog not mounted, distinct cargo and role; unit ordinary pet no mount capacity, existing Pets tab identity remains singular, owner token control and cargo; capacity manual Classic rather than Crows.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        },
+        {
+          "path": "test/classicCreatureCompanions.test.mjs",
+          "source_blob": "8f62de4a3a0239787d9967103fcdcf43d773ee14",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "actors-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C01.1": {
+      "outcome": "PASS",
+      "observation": "Actual Classic blank 9×6 with current biome, no raster request, named Watch paused scene exact 2,0; physical aspect and same ID resume. Exact Classic unit accepted raster and refuses invalid replacement without changing accepted scene.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-blank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-blank.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "c3fa68c685198332f0df0c5ee62b4bd7515f2043",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-blank.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.1": {
+      "outcome": "PASS",
+      "observation": "Actual Classic Hero Iris North own sheet, exported typed custom parameters, drags actual source onto field; stale per-player projection still performs exactly one authorized action with no alien formula. Unit confirms same hero ID, duplicate add denied and no duplicated roster.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-hero-shell.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.3": {
+      "outcome": "PASS",
+      "observation": "Actual private Classic blank field/roll before show hidden guest, actual mobile Classic Iris actions only assigned guest, no controls observer; distinct guest owns only their companion/card. Unit raw projection no foreign heroId or private NPC stats and wrong controller/revocation denied.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-blank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-blank.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "c3fa68c685198332f0df0c5ee62b4bd7515f2043",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-blank.log"
+        },
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-hero-shell.log"
+        },
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C02.4": {
+      "outcome": "PASS",
+      "observation": "Actual Classic manual elephant capacity two independent hero riders plus animal portrait, ordinary pet not mounted. Unit two ride and move together, third denied, nonowner cannot steer, unmount and restore exact, no Crows capacity assumptions.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        },
+        {
+          "path": "test/classicCreatureCompanions.test.mjs",
+          "source_blob": "8f62de4a3a0239787d9967103fcdcf43d773ee14",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "actors-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.2": {
+      "outcome": "PASS",
+      "observation": "Actual Classic blank Watch scene pauses, reopens from regional list with same exact ID/hex/name/status and background, no image generated; private GM action not exposed after reveal. Exact unit pause rejects guest move, reopening same participants and roster without resetting.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-blank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-blank.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "c3fa68c685198332f0df0c5ee62b4bd7515f2043",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-blank.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C03.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Classic places a real actor and mounted companion on map, manual mobility, unit move authority and board bounds. Direct independent player tap-vs-drag normal hero path and no-teleport assertion not run in Classic profile.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-hero-shell.log"
+        },
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        },
+        {
+          "path": "test/vttBattleScene.test.mjs",
+          "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Classic sword and unarmed manual action logged across three clients with no forced Crows roll/damage. Applied target-specific accepted effect not established.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-hero-shell.log"
+        },
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ],
+          "local_exact_recheck": "classic-creature-companions.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual scene can be paused/reopened preserving state, not enough to prove explicit completed outcome and all actor consequences.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-blank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-blank.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "c3fa68c685198332f0df0c5ee62b4bd7515f2043",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-blank.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "C06.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual same regional hex after pause, reopening same scene, generic travel independent. Whole local fight→consequence→next hex with unchanged day not measured as a complete Classic case.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-blank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-blank.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "c3fa68c685198332f0df0c5ee62b4bd7515f2043",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ],
+          "local_exact_recheck": "vtt-battle-blank.log"
+        },
+        {
+          "path": "model3LiveToken.test.mjs",
+          "local_exact_recheck": "linked-token-targeted.log",
+          "exact_parent_source": {
+            "path": "test/vttBattleScene.test.mjs",
+            "source_blob": "38ef55cfa825ca0e81a05778e62b8aebcca0b2ee",
+            "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+            "local_recheck": "unit.log"
+          },
+          "test_name_pattern": "Model3 "
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}
