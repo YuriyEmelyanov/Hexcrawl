@@ -1,5 +1,5 @@
 import {procedureEffects} from './crowsProcedure';
-import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
+import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
@@ -13503,7 +13503,7 @@ export function App() {
         replayedTransport=true;
         return postAction(action);
       });
-      const recoverableRole=isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
+      const recoverableRole=isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const villageVisit=isVillageVisitCommand(action);
       const dungeonDuration=kind==='dungeon-clock'&&'op' in options&&options.op==='duration'&&'minutes' in options;
@@ -13549,7 +13549,7 @@ export function App() {
             vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision) {
           acceptVttView(vttKey,fresh);
           if(crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition))return true;
-          if(canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
+          if(canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
              canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;

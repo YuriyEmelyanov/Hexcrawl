@@ -66,13 +66,34 @@ try{
    await held.arrived;
    await dayBtn(gm,'Увеличить EN пути').click();await day(gm).getByText('Поправка +1',{exact:true}).waitFor();
    const retry=relay.holdNextRequest(firstRole);held.release();await retry.arrived;
-   try{await selectRole(p2,names[1],second);}finally{retry.release();}
-   await selecting;
+   // The GM's inline correction must survive the final unrelated role
+   // submission, even when its wire revision was captured before that write.
+   // The static GM uses a local Request, rather than an RTC packet. Hold
+   // only its real adjustment body before the host reads it; do not mock
+   // the response or alter the submitted command/revision.
+   await gm.evaluate(()=>{
+    const NativeRequest=window.Request;
+    const race=window.__adjustRace={attempts:[],release:null,restore:()=>{window.Request=NativeRequest;}};
+    window.Request=new Proxy(NativeRequest,{construct(Target,args){
+     const [input,init]=args;let action;try{action=JSON.parse(init?.body);}catch{}
+     if(action?.kind==='expedition'&&action.op==='crow-adjust'&&action.field==='adjustTravel'&&action.value===0){
+      race.attempts.push(action.revision);
+      if(race.attempts.length===1){const bytes=new TextEncoder().encode(init.body);const body=new ReadableStream({start(controller){race.release=()=>{controller.enqueue(bytes);controller.close();};}});return new Target(input,{...init,body,duplex:'half'});}
+     }
+     return new Target(...args);
+    }});
+   });
+   try{
+    await selectRole(p2,names[1],second);
+    await dayBtn(gm,'Уменьшить EN пути').click();await gm.waitForFunction(()=>typeof window.__adjustRace.release==='function');
+   }finally{retry.release();}
+   try{await selecting;}finally{await gm.evaluate(()=>window.__adjustRace.release?.());}
    const attempt=relay.commands.slice(before).filter(c=>c.op==='crow-role'&&c.task===first);
    assert.deepEqual(attempt.map(c=>c.status),[409,409,200],'two definitive stale replies then exactly one accepted assignment');
    assert.ok(attempt[0].revision<attempt[1].revision&&attempt[1].revision<attempt[2].revision);
    console.log('Forced double stale role:',attempt.map(c=>[c.revision,c.status]));
-   await dayBtn(gm,'Уменьшить EN пути').click();await day(gm).getByText('Поправка +0',{exact:true}).waitFor();
+   await day(gm).getByText('Поправка +0',{exact:true}).waitFor();
+   const adjusted=await gm.evaluate(()=>{window.__adjustRace.restore();return window.__adjustRace.attempts;});assert.equal(adjusted.length,2,'GM adjustment rebased exactly once');assert.ok(adjusted[1]>adjusted[0]);console.log('Forced stale GM adjustment:',adjusted);
   }
   await Promise.all([waitSaved(p1),waitSaved(p2)]);
   await waitValue(gm,names[0],first);await waitValue(gm,names[1],second);

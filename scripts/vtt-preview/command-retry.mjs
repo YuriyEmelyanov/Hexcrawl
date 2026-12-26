@@ -33,6 +33,29 @@ export function crowRoleSatisfied(a,before,after){
  return same(intended,roleValue(role(after,a.hero)));
 }
 
+// The GM's inline ± travel encounter adjustment is an absolute one-step
+// write. Unresolved role submissions do not change that intent; a different
+// adjustment, day, resolved roll, position, proposal, or rest does.
+export const isCrowTravelAdjustment=a=>a?.kind==='expedition'&&a.op==='crow-adjust'&&a.field==='adjustTravel'&&
+ Number.isSafeInteger(a.value)&&a.value>=-10&&a.value<=10;
+export function canRetryCrowTravelAdjustment(a,before,after,master){
+ const old=before?.expedition,fresh=after?.expedition,p=old?.procedure,q=fresh?.procedure;
+ if(!isCrowTravelAdjustment(a)||!master||old?.master!==true||fresh?.master!==true||
+  before.mapMode!=='crows'||after.mapMode!=='crows'||before.mapVersion!==after.mapVersion||
+  before.dungeonInside||after.dungeonInside||old.dungeonInside||fresh.dungeonInside||
+  !Number.isSafeInteger(before.routeBasis)||before.routeBasis!==after.routeBasis||
+  !sameHex(before.position,after.position)||!same(route(before),route(after))||before.rotated!==after.rotated||
+  before.villageVisitBasis!==after.villageVisitBasis||!same(before.calendar,after.calendar)||
+  !same(before.weather,after.weather)||!same(old.day,fresh.day)||old.steps!==fresh.steps||
+  serial(old)!==a.serial||serial(fresh)!==a.serial||!p||!q||
+  p.rest&&p.rest.phase!=='draft'||q.rest&&q.rest.phase!=='draft'||
+  p.checks.some(c=>c.kind==='travel')||q.checks.some(c=>c.kind==='travel')||
+  !Number.isSafeInteger(p.adjustTravel)||Math.abs(a.value-p.adjustTravel)!==1||p.adjustTravel!==q.adjustTravel||
+  !same(old.procedureStats,fresh.procedureStats)||!same(old.heroes.filter(h=>!h.away).map(h=>h.id).sort(),fresh.heroes.filter(h=>!h.away).map(h=>h.id).sort()))return false;
+ const {roles:oldRoles,...oldProcedure}=p,{roles:newRoles,...newProcedure}=q;
+ return same(oldProcedure,newProcedure)&&same(oldRoles.filter(r=>r.tier!==undefined),newRoles.filter(r=>r.tier!==undefined));
+}
+
 // A manual check is still the same action if its own pending, eligible role
 // and the actor's inputs are unchanged. Other members' newly submitted roles
 // are resolved in the host's authoritative order, never re-rolled.

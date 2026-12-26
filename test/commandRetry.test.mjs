@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canRetryCrowRole,crowRoleSatisfied,canRetryResolveAll,canRetryRoute} from '../scripts/vtt-preview/command-retry.mjs';
+import {canRetryCrowRole,crowRoleSatisfied,canRetryResolveAll,canRetryRoute,canRetryCrowTravelAdjustment} from '../scripts/vtt-preview/command-retry.mjs';
 import {nextRoom,roomView,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {expeditionView,emptyExpedition} from '../scripts/vtt-preview/expedition.mjs';
 import {dawn} from '../src/crowsDay.ts';
@@ -58,6 +58,33 @@ test('repeated definitive conflicts keep the original role context and recognize
   assert.equal(canRetryCrowRole(a,before,{...guest(second,one),...changed}),false);assert.equal(crowRoleSatisfied(a,before,{...guest(done,one),...changed}),false);
  }
  assert.equal(crowRoleSatisfied({...a,task:'scoutPlaces'},before,guest(done,one)),false,'different request not incorrectly reported saved');
+});
+
+test('GM travel EN correction safely rebases after unresolved role submissions but never an override, role roll, check, or changed travel context',async()=>{
+ const {room,one,two,t1,t2,send,assign}=fixture();
+ const prior=await send(room,{kind:'expedition',op:'crow-adjust',serial:1,revision:0,field:'adjustTravel',value:1});
+ const a={kind:'expedition',op:'crow-adjust',serial:1,revision:prior.state.revision,field:'adjustTravel',value:0};
+ const first=await send(prior,assign(prior.state.revision,one,'normalRoute'),t1);
+ const second=await send(first,assign(first.state.revision,two,'supportMiasma',{targets:[one]}),t2);
+ const before=roomView(prior,true),after=roomView(second,true);
+ let code;assert.equal(await send(second,a,'master',x=>code=x),null);assert.equal(code,'room-changed');
+ assert.ok(canRetryCrowTravelAdjustment(a,before,after,true));
+ assert.equal(canRetryCrowTravelAdjustment(a,before,after,false),false);
+ assert.equal(await send(second,{...a,revision:second.state.revision},t1),null,'guest cannot alter GM adjustment');
+ const done=await send(second,{...a,revision:second.state.revision});assert.equal(done.expedition.procedure.adjustTravel,0);
+ const override=await send(second,{...a,revision:second.state.revision,value:2});
+ assert.equal(canRetryCrowTravelAdjustment(a,before,roomView(override,true),true),false,'do not overwrite another GM correction');
+ const rolled=await send(second,{kind:'expedition',op:'crow-roles-all',revision:second.state.revision,serial:1});
+ assert.equal(canRetryCrowTravelAdjustment(a,before,roomView(rolled,true),true),false,'resolved checks alter the EN context');
+ const checked=await send(rolled,{kind:'expedition',op:'crow-check',kindOf:'travel',skip:true,revision:rolled.state.revision,serial:1});
+ assert.equal(canRetryCrowTravelAdjustment(a,before,roomView(checked,true),true),false,'never change after travel encounter roll');
+ assert.equal(await send(checked,{...a,revision:checked.state.revision}),null);
+ for(const change of [{mapVersion:'different'},{routeBasis:99},{position:{q:1,r:0}},{proposedRoute:[0]},{dungeonInside:true},{villageVisitBasis:'different'},{calendar:{mode:'off'}},{weather:{enabled:false}}])
+  assert.equal(canRetryCrowTravelAdjustment(a,before,{...after,...change},true),false);
+ for(const change of [{serial:2},{rest:{phase:'draft',draftId:uuid()}},{adjustRest:1}])
+  assert.equal(canRetryCrowTravelAdjustment(a,before,{...after,expedition:{...after.expedition,procedure:{...after.expedition.procedure,...change}}},true),false);
+ assert.equal(canRetryCrowTravelAdjustment({...a,value:-1},before,after,true),false,'only one-step UI adjustments retry');
+ assert.equal(canRetryCrowTravelAdjustment({...a,field:'adjustRest'},before,after,true),false,'not camp editing');
 });
 
 test('Resolve All includes a new unrolled role, but never a changed/day-advanced/rolled role; stale requests are not committed by the host',async()=>{
