@@ -1,0 +1,34 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 build
+> node scripts/verify-engraving-catalog.mjs && vite build --outDir /tmp/hexcrawl-vtt-production-BDfsSt/dist
+
+Verified 36 engraving PNGs against the catalog.
+vite v5.4.21 building for production...
+
+(!) outDir /tmp/hexcrawl-vtt-production-BDfsSt/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 324 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/index.html                                         1.35 kB │ gzip:   0.78 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/automaticOneMile.worker-B27VBrLB.js       228.76 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/pdf.worker.min-B5Yc7dP4.mjs             1,327.59 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/index-UTcA8xkp.css                        261.92 kB │ gzip:  45.12 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/pdf.worker.min-BOrSNwfp.js                  0.07 kB │ gzip:   0.09 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/bridgeJourney-hn-uqR3k.js                   1.92 kB │ gzip:   1.16 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/classic-six-regions-seed42-BaFUvk4h.js     16.03 kB │ gzip:   3.78 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/mythMaterialData-CYKefgRu.js              279.70 kB │ gzip: 109.54 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/pdf.min-DkxsKcTY.js                       554.54 kB │ gzip: 169.25 kB
+../../../../tmp/hexcrawl-vtt-production-BDfsSt/dist/assets/index-tLbhgws-.js                       2,392.67 kB │ gzip: 762.99 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.96s
+(node:6) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+EXACT HTTPS verifyGameTime passed
