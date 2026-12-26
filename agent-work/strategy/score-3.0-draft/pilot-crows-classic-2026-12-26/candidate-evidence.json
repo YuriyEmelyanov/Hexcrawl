@@ -1,0 +1,168 @@
+{
+  "candidate_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+  "tree_sha": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+  "remote_head_short": "1c065fcb",
+  "production_status": "NOT_PUBLISHED_AT_PILOT_SNAPSHOT",
+  "exact_browser_component_runs": {
+    "crows-encounter-battle": {
+      "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "test_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "remote_head_short": "1c065fcb",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=ci5-final-crows-encounter-battle.log; evidence-logs.txt#log=ci5-final.status",
+      "scope": "GM+guest actual encounter and forage, stable linked reserve IDs, private preparation then share, explicit melee chat and manual stamina change, return and camp recovery; not full Crows 1.0 A–J.",
+      "environment": "local candidate / browser loopback; not production or human play",
+      "exact_candidate_execution": true
+    },
+    "crows-village-cycle-calendar": {
+      "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "test_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "remote_head_short": "1c065fcb",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=ci5-final-crows-village-cycle-calendar.log; evidence-logs.txt#log=ci5-final.status",
+      "scope": "Real UI 0/20→20/20→0/20, prosperity map save, GM-only event, no date jump, growth choice, cancel, F5, rewind; does not prove all 30 events or all village policies.",
+      "environment": "local candidate / browser loopback; not production or human play",
+      "exact_candidate_execution": true
+    },
+    "crows-widget-rail": {
+      "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "test_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "remote_head_short": "1c065fcb",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=ci5-final-crows-widget-rail.log; evidence-logs.txt#log=ci5-final.status",
+      "scope": "Calendar/village-cycle, party and map remain visible; every header control hittable, quick dice toast/settings across test viewports; not proof of rule coverage.",
+      "environment": "local candidate / browser loopback; not production or human play",
+      "exact_candidate_execution": true
+    },
+    "party-journey": {
+      "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "test_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "remote_head_short": "1c065fcb",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=ci5-final-party-journey.log; evidence-logs.txt#log=ci5-final.status",
+      "scope": "Crows route fixture: travel range, resources, current party modal, legacy/typed transport, bridge and responsive geometry; not Classic-specific evidence.",
+      "environment": "local candidate / browser loopback; not production or human play",
+      "exact_candidate_execution": true
+    },
+    "vtt-battle-image-storage": {
+      "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "test_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "remote_head_short": "1c065fcb",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=ci5-final-vtt-battle-image-storage.log; evidence-logs.txt#log=ci5-final.status",
+      "scope": "Classic map image 5,299,440/18,166,119 input bytes, optimized 4,941,544, portable backup 20,734,722, restored; asset persistence not full tactical scene acceptance.",
+      "environment": "local candidate / browser loopback; not production or human play",
+      "exact_candidate_execution": true
+    }
+  },
+  "exact_unit_component_run": {
+    "runtime_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+    "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+    "result": "47/47 PASS",
+    "evidence": "evidence-logs.txt#log=ci5-final-unit.log; evidence-logs.txt#log=ci5-final.status",
+    "scope": "cycle anchors, room/battle authority and privacy, asset bounds/persistence, scene/crows actor/condition source catalog subsets; component tests, not 171-case human journey acceptance."
+  },
+  "historical_component_runs": {
+    "crows-encounter-battle": {
+      "runtime_sha": "f5e0f7d5d9c44589f76dc311623097e99324a13f",
+      "test_sha": "6d7bd779b0ff1286e1143008dd4e702f765c4f96",
+      "result": "PASS_COMPONENT",
+      "repeats": 5,
+      "evidence": "evidence-logs.txt#log=ci5-encounter-fast-{1..3}.log; evidence-logs.txt#log=ci5-encounter-natural-{1..2}.log",
+      "scope": "actual local loopback GM+guest: roles, encounter composition 2, private prep, stable link after F5, share/player melee, return and camp stamina. Does NOT prove general combat or dungeon procedure.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    },
+    "crows-institution-visit": {
+      "runtime_sha": "27097f5e630aa9bf724815a6a4a9a70b1cf56307",
+      "test_sha": "7f91ae6dbf80e9e493098e7b519043ee6de7fe41",
+      "result": "PASS_COMPONENT",
+      "repeats": 5,
+      "evidence": "evidence-logs.txt#log=institution-leave-final-{1..5}.log",
+      "scope": "explicit entry, institution menu privacy, two requests + stale revision reconciliation, exact one successful leave, balances untouched. Requests are not service fulfillment.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    },
+    "crows-advancement": {
+      "runtime_sha": "2efa5ea6c60c4703f7225fe55f0cf19acdd38d50",
+      "test_sha": "e85f4e6a2676f12a42f9902581ab47bba4748dfe",
+      "result": "PASS_COMPONENT",
+      "repeats": 5,
+      "evidence": "evidence-logs.txt#log=advance-{11..15}.log; evidence-logs.txt#log=advance-unit.log",
+      "scope": "real local GM/mobile guest, XP 2000, two linked trait purchases spend 1500, level2, 3 known traits after F5, private declarations then public chat. No live human timing.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    },
+    "vtt-roster": {
+      "runtime_sha": "61fa5f4312da8234b12c0c1a8fb4a5505595d00c",
+      "test_sha": "3cfd394c0c27e5418e640feb6a4a9f79f673e5a0",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=final-vtt-roster7.log; evidence-logs.txt#log=final-roster-unit.log",
+      "scope": "modern typed mounts alongside legacy pooled horses, last-seat authority, mixed cargo, restore and revocation. Verify complete SHA and candidate delta before release credit.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    },
+    "party-journey": {
+      "runtime_sha": "61fa5f4312da8234b12c0c1a8fb4a5505595d00c",
+      "test_sha": "5287e5691b59f367ee4f6a0ba1196272d5e868d5",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=final-party-mixed.log; evidence-logs.txt#log=final-mixed-build.log; evidence-logs.txt#log=final-mixed-unit.log",
+      "scope": "earlier isolated Crows transport and camp regression passed; not Classic-specific evidence; current candidate re-run needed.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    },
+    "crows-flat-roles": {
+      "runtime_sha": "8cf6264381b2a3c2c212add2d2f4308d74881607",
+      "test_sha": "ccf0a4a0491f87d9499d5e9df87ea057aa171ed0",
+      "result": "PASS_COMPONENT",
+      "repeats": 1,
+      "evidence": "evidence-logs.txt#log=v30-crows-flat-roles2.log",
+      "scope": "earlier candidate actual owner-role flat rows, raw roll and guide secrecy; exact current candidate re-run required.",
+      "environment": "local isolated candidate / browser loopback, not production/live table",
+      "exact_candidate_execution": false
+    }
+  },
+  "source_gaps": {
+    "DUN": {
+      "source_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "files": [
+        "scripts/vtt-preview/room-model.mjs:1577-1587",
+        "test/browser/crows-dungeon-clock.mjs",
+        "test/browser/crows-encounter-battle.mjs"
+      ],
+      "predicate": "dungeon-clock state and configurable timer are independent of party/POI actions: room action only updates dungeonClock/turnMinutes + revision. Existing clock test advances local display, not linked light/encounter/reward. This is a missing linked workflow, not absence of all dungeon UI."
+    },
+    "SERVICES": {
+      "source_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "files": [
+        "scripts/vtt-preview/crow-village-services.mjs#requestCrowVillageService",
+        "test/browser/crows-institution-visit.mjs:39,62"
+      ],
+      "predicate": "request is GM-only chat entry explicitly Not paid; before/after balance 13 and rations 2. Existing menu is not committed atomic debit+effect."
+    },
+    "BATTLE": {
+      "source_sha": "2045fe4f9a974b547a106fad4ecf187ba6ed2161",
+      "git_tree": "3de6d7711aa205192080e03370d7e68140f1e4a2",
+      "files": [
+        "test/browser/crows-encounter-battle.mjs",
+        "test/browser/vtt-crow-vital-chain.mjs",
+        "test/browser/vtt-crow-basic-combat.mjs"
+      ],
+      "predicate": "battle test separately manually edits stamina and later guest attacks in chat. Existing narrow evidence does not establish targeted roll→applied effect; do not assert all effects absent."
+    }
+  }
+}
