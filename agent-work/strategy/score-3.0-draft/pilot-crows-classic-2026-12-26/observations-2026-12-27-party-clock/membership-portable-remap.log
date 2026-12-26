@@ -1,0 +1,55 @@
+snapshot expedition keys [
+  'manual',  'clock',
+  'visible', 'km',
+  'miles',   'profiles',
+  'assets',  'stores'
+]
+Pet ID 36fc8cc7-1b1a-4465-a103-a33747d3f3db portable pet IDs [ '20fa5f04-7260-49c6-8a49-fbdf05693231' ] master pets [
+  {
+    id: '36fc8cc7-1b1a-4465-a103-a33747d3f3db',
+    heroId: '48077734-a9a5-447f-9834-8078b3e78ef6'
+  }
+]
+receipt Итог вашего отдыха · 360 мин
+Ada · восстановился · Рационы 1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     id: '80734fd8-7085-4505-97f2-32ed49c3462d',
+-     id: '20fa5f04-7260-49c6-8a49-fbdf05693231',
+      label: 'Milo',
+      stamina: 9,
+      type: 'dog'
+    }
+  ]
+
+    at file:///workspace/scratch/7f7a97cd170e/model3-geo-world/test/browser/model3-membership.mjs:46:182 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      id: '80734fd8-7085-4505-97f2-32ed49c3462d',
+      type: 'dog',
+      label: 'Milo',
+      stamina: 9
+    }
+  ],
+  expected: [
+    {
+      id: '20fa5f04-7260-49c6-8a49-fbdf05693231',
+      type: 'dog',
+      label: 'Milo',
+      stamina: 9
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
