@@ -330,6 +330,18 @@
    Its original position is restored as soon as the keyboard retreats. */
 @media (max-width:900px) {
   [data-workspace-panel][data-chat-compact-map]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
+  /* The keyboard-shortened sidebar can be scrolled or re-anchored by
+     Chromium after a resize. Keep the actual composer/tap target at its
+     bottom edge independently of the current history scroll offset,
+     including the pointerdown-to-click focus transition on Send. */
+  [data-workspace-panel][data-chat-compact-map]:has(#vtt-panel-chat:not([hidden])) .vtt-chat [data-message] {
+    position:sticky; inset-block-end:0; z-index:3; background:var(--ink-surface);
+  }
+  [data-workspace-panel][data-chat-compact-map]:has(#vtt-panel-chat:not([hidden])) .vtt-chat > ol {
+    /* Preserve the independently scrollable history just above the fixed
+       36px composer rather than letting it be covered by that row. */
+    position:sticky; inset-block-end:calc(36px + .35rem); z-index:2; background:var(--ink-surface);
+  }
 }
 @media (max-width:900px) and (min-width:480px) and (max-height:269px) and (orientation:landscape) {
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
