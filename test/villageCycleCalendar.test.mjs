@@ -56,3 +56,18 @@ test('authoritative Crows date anchors at placed first date; date/season edits c
  assert.equal(classic.calendar.villageCycleAnchor,undefined);
  assert.equal(await act(r,'set-calendar',{calendar:date},false),null);
 });
+
+test('first placement anchors the selected campaign date, independent of temporary random pre-game year',async()=>{
+ const campaign={mode:'date-time',date:{year:917,month:9,day:17},time:'09:00',parts:['date','time']};
+ for(const year of [1,9999]){
+  const provisional={...fixture(),calendar:{...date,date:{year,month:1,day:1}}};
+  assert.equal(provisional.calendar.villageCycleAnchor,undefined);
+  const placed=await act(provisional,'place-party',{position:{q:2,r:0},calendar:campaign});
+  assert.ok(placed);assert.equal(placed.calendar.villageCycleAnchor,vttCalendarDay(campaign));
+  assert.deepEqual(villageCycleProgress(placed.calendar),progress(0));
+  const later=await act(placed,'advance-calendar',{amount:45,unit:'days'});
+  assert.deepEqual(villageCycleProgress(later.calendar),progress(45));
+  const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(later))),new Set());
+  assert.deepEqual(villageCycleProgress(restored.calendar),progress(45));
+ }
+});

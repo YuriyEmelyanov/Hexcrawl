@@ -7,7 +7,7 @@ export async function beginBridgeJourney(origin:string,save:unknown,caravan=fals
   if(!response.ok)throw Error('Could not start voyage: '+response.status)
   return response.json()
  }
- const room=await post('/open',{save,position:{q:0,r:1},routes:[],marks:[],pois:[]})
+ const room=await post('/open',{save,position:null,routes:[],marks:[],pois:[]})
  const key=room.masterPath.slice(8)
  let revision=room.revision
  const act=async (a:object)=>{
@@ -15,6 +15,9 @@ export async function beginBridgeJourney(origin:string,save:unknown,caravan=fals
   revision=view.revision
   return view.expedition as Journey
  }
+ // The demo starts on a fixed campaign date. Anchor the village cycle on
+ // first placement, not the room's temporary random pre-game clock.
+ await act({kind:'place-party',position:{q:0,r:1},calendar:{mode:'date-time',date:{year:917,month:9,day:17},time:'09:00',parts:['date','time']}})
  const names=['Мира','Эльмар','Рен','Ива']
  if(caravan)names.push('Торн','Лис','Грета','Олаф','Бран','Нелл','Финн')
  const ids=names.map(()=>crypto.randomUUID())
@@ -32,7 +35,6 @@ export async function beginBridgeJourney(origin:string,save:unknown,caravan=fals
  await horse(j.stores.find(store=>store.name==='У старого моста')!.id,'Седой')
  await act({op:'store',name:'Тайник Миры',hero:ids[0]})
  await act({op:'settings',clock:true})
- await act({kind:'set-calendar',calendar:{mode:'date-time',date:{year:917,month:9,day:17},time:'09:00',parts:['date','time']}})
  await act({kind:'propose-route',route:[2]})
  return {key,revision,version:room.mapVersion}
 }

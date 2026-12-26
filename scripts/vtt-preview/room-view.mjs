@@ -147,11 +147,15 @@ export function setupRoomView({
     heroContext:()=>personalAccess()===lastViewAccess?personalAccess.battleContext?.():undefined,
     sendHero:command=>personalAccess()===lastViewAccess?personalAccess.battleHeroAction?.(command):false,
     async loadImage(id,signal) {
-      const access=personalAccess();
+      // A shared battle map belongs to the room/invite, not the personal hero
+      // projection. Automatic player registration may finish during this
+      // transfer; it does not revoke access to the same shared asset. Scene
+      // changes/deactivation still abort the caller's signal and the server
+      // checks that this asset belongs to the currently shared scene.
       const response=await request('/state?view=battle-scene-asset&asset='+encodeURIComponent(id),{
-        headers:withPersonalAccess(access),signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
+        headers,signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
       });
-      if(!response.ok || access!==personalAccess()) throw new Error('Battle map unavailable');
+      if(!response.ok) throw new Error('Battle map unavailable');
       return response.blob();
     }
   });

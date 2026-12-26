@@ -1007,6 +1007,15 @@
 @media (min-width:480px) and (max-width:900px) and (max-height:400px) and (orientation:landscape) {
   .workspace-map-overlay .vtt-map-widgets > .jr-widget {order:-3}
   .workspace-map-overlay .vtt-map-widgets > .vtt-dice-widget {order:-2}
+  /* Equal real flex tracks, not the intrinsic widths of translated labels.
+     Budget the candle icon separately and keep the compact due-cycle exception. */
+  .workspace-map-overlay .vtt-map-widgets > :is(.jr-widget,.vtt-dice-widget,.vtt-calendar-control,.vtt-calendar-widget,.vtt-weather-control,.vtt-weather-widget) {
+    flex:0 1 6.5rem; box-sizing:border-box; min-inline-size:0; max-inline-size:6.5rem;
+  }
+  .workspace-map-overlay .vtt-map-widgets > .vtt-dungeon-start {flex:0 0 auto}
+  .workspace-map-overlay .vtt-map-widgets > .vtt-calendar-control:has([data-vtt-cycle-due=true]) {
+    flex:0 1 min(10.3rem,30vw);max-inline-size:min(10.3rem,30vw);
+  }
   [data-workspace-panel]:has(.workspace-map-overlay .vtt-map-widgets):has(.vtt-panel-header){
     --workspace-panel-max:min(65dvh,100dvh - min(12.5rem,65dvh));
   }

@@ -1172,6 +1172,12 @@ p.readable-prose[hidden], .guest-world-name[hidden] { display:none; }
   .workspace-map-overlay [data-vtt-village-cycle][data-vtt-cycle-due=true]{grid-template-columns:minmax(0,1fr) max-content max-content;gap:0 .2rem}
   .workspace-map-overlay [data-vtt-village-cycle][data-vtt-cycle-due=true] .vtt-cycle-label{grid-column:auto;white-space:normal;overflow-wrap:normal}
 }
+/* Four independent calendar values cannot share one 480px landscape row.
+   Two columns keep full date/year/time/season and the due action readable. */
+@media (min-width:480px) and (max-width:599px) and (max-height:400px) and (orientation:landscape) {
+  .workspace-map-overlay .vtt-calendar-widget:has([data-vtt-cycle-due=true]){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-map-overlay .vtt-calendar-widget:has([data-vtt-cycle-due=true]) > :not([data-vtt-village-cycle]):not([data-vtt-complete-village-cycle]){white-space:normal;overflow-wrap:anywhere;min-inline-size:0}
+}
 
 .vtt-map-widgets > .vtt-dice-widget {pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;padding:3px;margin:0;border:1px solid var(--ink-border);border-radius:.5rem;background:var(--ink-surface);color:var(--ink-text)}
 .vtt-dice-widget img {display:block;width:34px;height:34px;object-fit:contain;pointer-events:none}

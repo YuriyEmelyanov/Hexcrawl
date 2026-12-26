@@ -36,7 +36,15 @@ try{
  await guest.locator('.crow-create-toggle').click();const [picker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);await picker.setFiles({name:'encounter-hero.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
  await guest.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
  await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
- await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:new RegExp(hero+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:hero+' на базу',exact:true}).waitFor();if((await dialog(gm).innerText()).includes('Осталось 1 гекс ·')){await dialog(gm).getByRole('button',{name:/Быстро/}).click();}await btn(gm,'Закрыть').click();
+ await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:new RegExp(hero+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:hero+' на базу',exact:true}).waitFor();if((await dialog(gm).innerText()).includes('Осталось 1 гекс ·')){
+  // Master pace confirmation returns directly to the map. A second Close
+  // races with the successful save and fails once the modal is gone.
+  await dialog(gm).getByRole('button',{name:/Быстро/}).click();
+  await gm.locator('dialog.jr-dialog[open]').waitFor({state:'detached'});
+ }else{
+  await btn(gm,'Закрыть').click();
+  await gm.locator('dialog.jr-dialog[open]').waitFor({state:'detached'});
+ }
  await tab(guest,'hexcrawl');await rolePane(guest,[hero]);await selectRole(guest,hero,'forage');await roleClose(guest);
  await rolePane(gm,[hero]);
  await roleField(gm,hero).locator('option:checked').filter({hasText:'Собирать пищу'}).waitFor({state:'attached'});await roleClose(gm);await dayBtn(gm,'Роли').click();

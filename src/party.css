@@ -201,3 +201,10 @@
 .vtt-map-widgets > .jr-widget.jr-crows-widget{gap:1px;padding:2px}
 .vtt-map-widgets .jr-crows-widget .jr-widget-main{gap:0;line-height:1.1}
 .jr-crows-widget [data-lane=gear]>span{display:flex;align-items:center}
+
+/* Short landscape: a legitimate two-line travel status must remain inside
+   the compact party card, with portrait/role and vehicle targets unchanged. */
+@media (min-width:480px) and (max-width:900px) and (max-height:400px) and (orientation:landscape) {
+ .vtt-map-widgets > .jr-widget.jr-crows-widget{gap:0;padding-block:1px}
+ .jr-crows-widget .jr-widget-main .jr-reading[data-motion]{line-height:1.05}
+}

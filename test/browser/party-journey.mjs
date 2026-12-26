@@ -36,6 +36,8 @@ try{
  const val=async txt=>w.filter({hasText:txt}).waitFor()
  await val('Ива');console.log('started',await w.innerText());
  await val('Замедлены');await val('2 гекса/день')
+ const cycle=p.locator('[data-vtt-village-cycle]');await cycle.locator('[data-vtt-cycle-progress]').getByText('0/20',{exact:true}).waitFor();
+ if(await cycle.getAttribute('data-vtt-cycle-due')!=='false')throw Error('Fresh demo must start village cycle on its declared calendar date');
  if((await w.innerText()).includes('База'))throw Error('Unexplained speed in widget')
  for(const [width,height] of [[320,568],[480,320],[568,320],[599,320],[640,320],[780,431],[844,390],[375,667],[390,844],[1363,936]]){
   await p.setViewportSize({width,height})

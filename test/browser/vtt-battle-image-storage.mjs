@@ -68,15 +68,24 @@ try {
  await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
  await tab(gm,'settings');
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
- await guest.goto(invite.href);await tab(guest,'battle');
  await tab(gm,'battle');
  const original=await image(gm,1400,1100);
  assert.ok(original.length>2*1024*1024&&original.length<12*1024*1024);
  await upload(gm,'Оригинал',original);console.log('Original uploaded',original.length);
  assert.equal(await imageDigest(gm),hash(original),'original bytes preserved');
+ // Join as an unregistered guest while the original is still private. The
+ // real response arrives after hero self-registration changes the personal
+ // token; this must not invalidate a room-authorized shared map transfer.
+ const registration=loopback.holdNextRequest(fields=>fields.view==='heroes'&&fields.method==='POST'&&JSON.parse(fields.body).kind==='register-hero-player');
+ await guest.goto(invite.href);await tab(guest,'battle');await registration.arrived;
  await field(guest).waitFor({state:'hidden'});
- await share(gm).click();await raster(guest).waitFor();
- assert.equal(await imageDigest(guest),hash(original),'guest received identical map');
+ const originalTransfer=loopback.holdNextResponse(fields=>fields.view==='battle-scene-asset');
+ await share(gm).click();assert.equal(await originalTransfer.arrived,200);
+ registration.release();
+ await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ originalTransfer.release();
+ await raster(guest).waitFor();
+ assert.equal(await imageDigest(guest),hash(original),'guest received identical map through registration change');
  const url=await raster(guest).getAttribute('src');
  await gm.locator('.battle-field-toolbar').getByRole('button',{name:/Карандаш/}).click();
  const map=field(gm);const bounds=await map.boundingBox();
@@ -89,6 +98,16 @@ try {
  assert.ok(large.length>12*1024*1024,'optimization fixture exceeds upload target');
  await upload(gm,'Оптимизация',large);console.log('Large map uploaded',large.length);
  const optimizedHash=await imageDigest(gm);
+ // The same change must not let an already-authorized but stale response
+ // reopen a battlefield once the master's next update has hidden it.
+ const staleTransfer=loopback.holdNextResponse(fields=>fields.view==='battle-scene-asset');
+ await share(gm).click();assert.equal(await staleTransfer.arrived,200);
+ await guest.locator('.battle-scene-board:not([hidden])').waitFor({state:'attached'});
+ await share(gm).click();await guest.locator('.battle-scene-board[hidden]').waitFor({state:'attached'});
+ staleTransfer.release();
+ await guest.waitForTimeout(1000);
+ assert.equal(await raster(guest).getAttribute('src'),null,'unshared in-flight asset never becomes the visible raster');
+ assert.equal(await field(guest).isVisible(),false,'stale response cannot reopen hidden battle');
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await upload(gm,'Третья карта',original);
  assert.equal(await imageDigest(gm),hash(original));
