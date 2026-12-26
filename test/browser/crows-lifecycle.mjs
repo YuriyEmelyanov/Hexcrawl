@@ -23,7 +23,18 @@ async function loadGame(p,backup,click=el=>el.click()){
  const [chooser]=await Promise.all([p.waitForEvent('filechooser'),click(loadButton(p))]);
  await chooser.setFiles({name:'R6-saved-A.json',mimeType:'application/json',buffer:backup.buffer});
 }
-async function waitPosition(p,hex){await p.waitForFunction(k=>(document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party')??document.querySelector('#position')?.value)===k,hex,{timeout:15000});}
+async function waitPosition(p,hex,timeout=15000){await p.waitForFunction(k=>(document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party')??document.querySelector('#position')?.value)===k,hex,{timeout});}
+// Static peer hosting follows the GM's active room. When the GM switches to
+// another game, old invitations must not attach to that new game. An old
+// marker before peer closure is not evidence that the old room is intact.
+async function waitOldRoomOffline(p,url,otherHero,otherStash){
+ await p.waitForFunction(()=>document.querySelector('#position')?.value==='—'&&document.querySelector('#movement')?.disabled===true&&document.querySelector('[data-party]')===null,undefined,{timeout:35000});
+ assert.equal(p.url(),url);
+ await tab(p,'characters');
+ assert.equal(await btn(p,otherHero).count(),0);
+ assert.equal(await p.getByText(otherStash,{exact:true}).count(),0);
+ await tab(p,'hexcrawl');
+}
 const rows=[];
 for(const screen of viewports){
  const gmViewport=screen==='mobile'?{width:390,height:844}:{width:1363,height:936};
@@ -102,9 +113,36 @@ for(const screen of viewports){
   // Prepare an actual private stash through the local guest UI before exporting.
   await tab(a,'characters');await btn(a,'Мира').click();await a.locator('[data-section=home]').click();
   await btn(a,'+ Схрон').click();await a.getByLabel('Название схрона',{exact:true}).fill('PRIVATE-J07 stash');
-  await btn(a,'Создать схрон').click();
+  const create=btn(a,'Создать схрон');
+  const beforeCreate=r.relay.commands.length;
+  if(screen==='mobile'){
+   // An unrelated guest can save during a real press on the first guest's
+   // mobile-sized form. Wait for A's updated projection, then release.
+   await tab(b,'characters');await btn(b,'Борис').click();await b.locator('[data-section=home]').click();
+   await btn(b,'+ Схрон').click();await b.getByLabel('Название схрона',{exact:true}).fill('Separate guest stash');
+   await create.scrollIntoViewIfNeeded();
+   const pressed=await create.elementHandle(),box=await create.boundingBox();
+   const oldHint=await a.locator('[data-crow-stash-location]').elementHandle();
+   assert.ok(pressed&&box&&oldHint);
+   await a.mouse.move(box.x+box.width/2,box.y+box.height/2);await a.mouse.down();
+   await btn(b,'Создать схрон').click();
+   await b.locator('[data-crow-stash-card]').filter({hasText:'Separate guest stash'}).waitFor();
+   await a.waitForFunction(hint=>!hint.isConnected,oldHint,{timeout:10000});
+   assert.ok(await pressed.evaluate(el=>el.isConnected),'new private projection must retain the pressed control');
+   await a.mouse.up();
+   // Second input during the in-flight Save must not duplicate the stash.
+   await a.mouse.click(box.x+box.width/2,box.y+box.height/2);
+   assert.equal(await a.getByText('Separate guest stash',{exact:true}).count(),0);
+   assert.equal(await b.getByText('PRIVATE-J07 stash',{exact:true}).count(),0);
+  }else await create.click();
   const stash=a.locator('[data-crow-stash-card]').filter({hasText:'PRIVATE-J07 stash'});await stash.waitFor();
   const stashId=await stash.getAttribute('data-crow-stash-card');
+  if(screen==='mobile'){
+   assert.equal(await stash.count(),1);
+   const creates=r.relay.commands.slice(beforeCreate).filter(command=>command.kind==='expedition'&&command.op==='store'&&command.status===200);
+   assert.equal(creates.length,2,'A and B each committed exactly one stash despite projection and repeated press');
+   assert.notEqual(creates[0].hero,creates[1].hero);
+  }
   await stash.getByRole('button',{name:'Добавить в схрон',exact:true}).click();
   const form=stash.locator('[data-inventory-action="inventory-add"]');await form.getByRole('textbox').fill('J07 reserve torch');
   await form.getByRole('spinbutton').fill('3');await form.getByRole('button',{name:'Добавить вещь'}).click();
@@ -117,6 +155,8 @@ for(const screen of viewports){
   await tab(gm,'hexcrawl');const originalPos=await position(gm).getAttribute('data-vtt-party');
   await tab(gm,'settings');path.push({kind:'N',label:'Settings'});
   const originalInvite=await invitation(gm).getAttribute('href');
+  const oldGuestUrls=[a.url(),b.url()];
+  await Promise.all([waitPosition(a,originalPos),waitPosition(b,originalPos)]);
   assert.equal(await saveButton(gm).count(),1);
   assert.equal(await loadButton(gm).count(),1);
   const aBackup=await downloadGame(gm,el=>measured(el,'Save A direct'));
@@ -131,7 +171,7 @@ for(const screen of viewports){
   await clickVttNewGame(gm);path.push({kind:'K',label:'Open game management'},{kind:'K',label:'New game B'},{kind:'K',label:'Confirm separate game'});
   await gm.locator('[data-vtt-start]').waitFor();
   assert.equal(await panel(gm).getAttribute('aria-selected'),'true');
-  await waitPosition(a,originalPos);await waitPosition(b,originalPos);
+  await Promise.all([waitOldRoomOffline(a,oldGuestUrls[0],'Борис','Separate guest stash'),waitOldRoomOffline(b,oldGuestUrls[1],'Мира','PRIVATE-J07 stash')]);
   await gm.waitForFunction(old=>[...document.querySelectorAll('a.vtt-game-controls__invite')].some(l=>l.getAttribute('href')!==old),originalInvite);
   const bInvite=await invitation(gm).getAttribute('href');assert.notEqual(bInvite,originalInvite);
   await gm.screenshot({path:evidence+'/J07-'+screen+'-B-unplaced.png'});
@@ -145,7 +185,8 @@ for(const screen of viewports){
   await loadGame(gm,aBackup,el=>measured(el,'Load A direct'));
   await waitPosition(gm,originalPos);
   await gm.locator('[data-vtt-start]').waitFor({state:'hidden'});
-  await waitPosition(a,originalPos);await waitPosition(b,originalPos);
+  await Promise.all([waitPosition(a,originalPos,35000),waitPosition(b,originalPos,35000)]);
+  assert.deepEqual([a.url(),b.url()],oldGuestUrls);
 
   // The download after restore is an independent verification readback,
   // not required user work. Confirm original master key and exact state.
@@ -160,7 +201,13 @@ for(const screen of viewports){
   assert.deepEqual(after.vttMaster.snapshot.recovery.inventory.entries.find(e=>e.id===itemId),savedItem);
   await tab(a,'characters');await btn(a,'Мира').click();await a.locator('[data-section=home]').click();
   await stash.locator(`[data-inventory-entry="${itemId}"]`).waitFor();
-  await tab(a,'hexcrawl');
+  await a.reload();await waitPosition(a,originalPos);
+  await tab(a,'characters');await btn(a,'Мира').click();await a.locator('[data-section=home]').click();
+  await stash.locator(`[data-inventory-entry="${itemId}"]`).waitFor();
+  await tab(b,'characters');await btn(b,'Борис').click();await b.locator('[data-section=home]').click();
+  assert.equal(await b.locator(`[data-crow-stash-card="${stashId}"]`).count(),0);
+  assert.equal(await b.getByText('PRIVATE-J07-world-note',{exact:true}).count(),0);
+  await tab(b,'hexcrawl');await tab(a,'hexcrawl');
   await gm.screenshot({path:evidence+'/J07-'+screen+'-restored-A.png'});
   assert.ok(path.filter(x=>x.kind==='K').length<=8);
   assert.equal(path.filter(x=>x.kind==='N').length,1);
@@ -169,16 +216,32 @@ for(const screen of viewports){
   // irreversible delete or confirmation). A guests and state survive.
   await clickVttNewGame(gm);await gm.locator('[data-vtt-start]').waitFor();
   assert.equal(await panel(gm).getAttribute('aria-selected'),'true');
-  await waitPosition(a,originalPos);await waitPosition(b,originalPos);
+  await Promise.all([waitOldRoomOffline(a,oldGuestUrls[0],'Борис','Separate guest stash'),waitOldRoomOffline(b,oldGuestUrls[1],'Мира','PRIVATE-J07 stash')]);
   await loadGame(gm,aBackup);
   await waitPosition(gm,originalPos);await gm.locator('[data-vtt-start]').waitFor({state:'hidden'});
+  await Promise.all([waitPosition(a,originalPos,35000),waitPosition(b,originalPos,35000)]);
+  assert.deepEqual([a.url(),b.url()],oldGuestUrls);
   await tab(gm,'settings');
   const abandoned=(await downloadGame(gm)).game;
   assert.equal(abandoned.vttMaster.masterKey,key);
   assert.deepEqual(abandoned.vttMaster.snapshot.heroCards,aBackup.game.vttMaster.snapshot.heroCards);
 
+  if(screen==='mobile'){
+   await tab(a,'characters');await btn(a,'Мира').click();await a.locator('[data-section=home]').click();
+   await stash.waitFor();
+   await btn(a,'+ Схрон').click();await a.getByLabel('Название схрона',{exact:true}).fill('Revoked draft must be cleared');
+   await btn(gm,'Закрыть доступ').click();
+   await invitation(gm).waitFor({state:'detached'});
+   await a.reload();
+   await a.locator('#position').waitFor({state:'attached'});
+   await tab(a,'characters');
+   assert.equal(await a.locator('#movement').isDisabled(),true);
+   assert.equal(await btn(a,'Мира').count(),0);
+   assert.equal(await a.locator(`[data-crow-stash-card="${stashId}"]`).count(),0);
+   assert.equal(await a.locator('[data-crow-stash-name]').count(),0);
+  }
   assert.deepEqual(r.errors,[]);
-  rows.push({id:'J07',screen,verdict:'passed direct save/create/place/load and unplaced-room abandonment through saved A',K:path.filter(x=>x.kind==='K').length,N:1,fileSelection:1,path,negative:'abandon unplaced new room by loading A; native file chooser Cancel not tested',privateGuestUnchanged:true});
+  rows.push({id:'J07',screen,verdict:'passed direct save/create/place/load and unplaced-room abandonment through saved A',K:path.filter(x=>x.kind==='K').length,N:1,fileSelection:1,path,negative:'abandon unplaced new room by loading A; native file chooser Cancel not tested',privateGuestUnchanged:true,oldGuestHostLifecycle:'Disconnected while B active; both guests reconnected to A without changing invitations; no other guest data'});
   await writeFile(evidence+'/results.json',JSON.stringify(rows,null,2));
   console.log(screen,JSON.stringify(rows.at(-1)));
  }finally{await r.close();}

@@ -1086,6 +1086,7 @@ export function createCrowSheet(host, ru) {
   function refreshCarrying() {
     const {id,rows,stores,assets,heroes,roster,links,act,revision,stashAct,master,tradeRecipients}=carrying;
     playPack.hidden=!id||section==='about'||section==='pets';
+    if(section!=='home'||!id||!stashAct)placesNav.replaceChildren();
     if(section==='pets'){refreshPets();return;}
     if(!id)return;
     if(pendingStashSelection&&stores.some(store=>store.id===pendingStashSelection)){
@@ -1107,17 +1108,21 @@ export function createCrowSheet(host, ru) {
     const freeSlots=pet=>Math.max(0,pet.cargoCapacity-pet.cargoUsed);
     const canLoad=(row,pet,quantity)=>!row.containedIn&&!row.gear?.coinPurse&&!confirmed?.wornItems?.[row.id]&&
       confirmed?.armorEntry!==row.id&&pet.stamina>0&&quantity>0&&quantity<=row.quantity&&stockSize(row,quantity)<=freeSlots(pet);
-    placesNav.replaceChildren();
+    // A room projection can arrive between pointerdown and click. Keep the
+    // controls of the current draft connected so a real tap is not discarded.
+    const retainedEditor=section==='home'&&stashAct&&stashDraft
+      ? [...placesNav.children].find(node=>node.dataset.stashDraft===stashDraft.id) : undefined;
+    for(const node of [...placesNav.children])if(node!==retainedEditor)node.remove();
     if(section==='home'&&stashAct){
       const coords=location=>location.q+', '+location.r;
       const hint=document.createElement('small');hint.dataset.crowStashLocation='';
       const position=stores.find(store=>store.location)?.location;
-      hint.textContent=tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.append(hint);
+      hint.textContent=tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.insertBefore(hint,retainedEditor??null);
       const add=control(tr('+ Схрон','+ Stash'),()=>{
         stashDraft=stashDraft?undefined:{id:crypto.randomUUID(),name:''};stashStatus='';refreshCarrying();
         placesNav.querySelector('[data-crow-stash-name]')?.focus({preventScroll:true});
       });
-      add.disabled=disabled||stashBusy;placesNav.append(add);
+      add.disabled=disabled||stashBusy;placesNav.insertBefore(add,retainedEditor??null);
       const save=async(change)=>{
         if(stashBusy||disabled||carrying?.id!==id)return;
         stashBusy=true;stashStatus='';refreshCarrying();
@@ -1130,19 +1135,33 @@ export function createCrowSheet(host, ru) {
         refreshCarrying();
       };
       if(stashDraft){
-        const editor=document.createElement('div');editor.className='crow-stash-editor';
-        const label=document.createElement('label');label.textContent=tr('Название схрона','Stash name');
-        const name=document.createElement('input');name.required=true;name.maxLength=80;
-        name.dataset.crowStashName='';name.value=stashDraft.name;
-        const commit=()=>{if(name.value.trim())void save({op:'store',storeId:stashDraft.id,hero:stashDraft.shared?'':id,name:name.value.trim()});};
-        name.oninput=()=>{stashDraft.name=name.value;};
+        const editor=retainedEditor??document.createElement('div');
+        const draft=stashDraft;
+        if(!retainedEditor){
+          editor.className='crow-stash-editor';editor.dataset.stashDraft=draft.id;
+          const label=document.createElement('label');
+          label.append(document.createTextNode(''));
+          const name=document.createElement('input');name.required=true;name.maxLength=80;
+          name.dataset.crowStashName='';label.append(name);editor.append(label);
+          if(master){const access=document.createElement('label'),shared=document.createElement('input');shared.type='checkbox';access.append(shared,document.createTextNode(''));editor.append(access);}
+          const confirm=control('',()=>{});confirm.dataset.crowStashConfirm='';editor.append(confirm);
+          placesNav.append(editor);
+        }
+        const name=editor.querySelector('[data-crow-stash-name]');
+        const confirm=editor.querySelector('[data-crow-stash-confirm]');
+        name.parentElement.firstChild.nodeValue=tr('Название схрона','Stash name');
+        if(name.value!==draft.name)name.value=draft.name;
+        const commit=()=>{if(stashDraft===draft&&name.value.trim())void save({op:'store',storeId:draft.id,hero:draft.shared?'':id,name:name.value.trim()});};
+        name.oninput=()=>{draft.name=name.value;};
         name.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();commit();}};
-        label.append(name);
-        const confirm=control(tr('Создать схрон','Create stash'),commit);confirm.dataset.crowStashConfirm='';
-        confirm.disabled=disabled||stashBusy;name.disabled=disabled||stashBusy;
-        editor.append(label);
-        if(master){const access=document.createElement('label'),shared=document.createElement('input');shared.type='checkbox';shared.checked=!!stashDraft.shared;shared.disabled=disabled||stashBusy;shared.onchange=()=>{stashDraft.shared=shared.checked;};access.append(shared,tr('Доступ для всех','Shared access'));editor.append(access);}
-        editor.append(confirm);placesNav.append(editor);
+        confirm.onclick=commit;confirm.textContent=tr('Создать схрон','Create stash');
+        confirm.disabled=name.disabled=disabled||stashBusy;
+        const shared=editor.querySelector('input[type=checkbox]');
+        if(shared){
+          shared.checked=!!draft.shared;shared.disabled=disabled||stashBusy;
+          shared.parentElement.lastChild.nodeValue=tr('Доступ для всех','Shared access');
+          shared.onchange=()=>{draft.shared=shared.checked;};
+        }
       }
       if(stashStatus){const status=document.createElement('span');status.setAttribute('role','status');status.textContent=stashStatus;placesNav.append(status);}
     }
@@ -1939,7 +1958,7 @@ export function createCrowSheet(host, ru) {
       button?.click();
     },
     setInventory(model) {
-      if(carrying?.id!==model?.id){actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
+      if(carrying?.id!==model?.id){placesNav.replaceChildren();actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
