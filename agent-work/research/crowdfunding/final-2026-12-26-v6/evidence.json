@@ -1,0 +1,626 @@
+{
+  "scope": "Candidate based on v5 audited cohort and new evidence after the exact 60% checkpoint",
+  "baseline_commit": "3910b72e9cfc511f741e005514ea1a273e8bd97c",
+  "coverage_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/summary.json",
+  "method_refs": {
+    "approved_method": "agent-work/research/method.json",
+    "approved_formula": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "v3_report": "agent-work/research/crowdfunding/final-2026-12-23-v3/report.md",
+    "v4_report": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/agent-operations/agent-work/research/crowdfunding/final-2026-12-23-v4/report.md",
+    "v4_ranking": "agent-work/research/crowdfunding/final-2026-12-23-v4/ranking.json",
+    "v5_ranking": "agent-work/research/crowdfunding/final-2026-12-23-v5/ranking.json",
+    "v5_report": "agent-work/research/crowdfunding/final-2026-12-23-v5/report.md",
+    "v5_scope_evidence": "agent-work/research/crowdfunding/final-2026-12-23-v5/evidence.json"
+  },
+  "v4_modes": {
+    "conservative": {
+      "label": "conservative",
+      "K": 3,
+      "G": 0.35,
+      "q": 0.25,
+      "ready": 0.25,
+      "w": 0.25
+    },
+    "reference": {
+      "label": "reference",
+      "K": 6,
+      "G": 0.5,
+      "q": 0.5,
+      "ready": 0.45,
+      "w": 0.5
+    },
+    "optimistic": {
+      "label": "optimistic",
+      "K": 12,
+      "G": 0.6,
+      "q": 1,
+      "ready": 0.55,
+      "w": 1
+    }
+  },
+  "negative_signal": {
+    "applied_multiplier": 1,
+    "eligible_games": [],
+    "minimum_checked_addons": 10,
+    "minimum_fraction_of_independent_named_denominator": 0.8,
+    "minimum_comparable_funded_nonregional": 3,
+    "reason": "The post-v5 archive screening raises the all-project percentage. Per-system, edition, platform and period comparable addon inventories lack verified denominators meeting v3 gates. Holdings, nonobservations and failed offers do not supply a denominator."
+  },
+  "applicability_updates": {
+    "TWELVEYEARS": {
+      "new_applicability": "checked_core_create_and_develop_ready_unknown",
+      "ranked_axes": [
+        "create",
+        "develop"
+      ],
+      "title": "Twelve Years",
+      "native_launch": "Kickstarter:955042221",
+      "campaign_gross_backers": 237,
+      "campaign_backers_prior_anchor_already_counted": true,
+      "legacy_model_evidence": {
+        "year": 2021,
+        "platform": "kickstarter",
+        "funded_verified": null,
+        "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-summary.json",
+        "locator": [
+          "findings",
+          "standalone_candidates",
+          "0"
+        ]
+      },
+      "source_refs": [
+        "https://www.maxmoongames.com/uploads/b/109f26f0-8a51-11eb-9a57-db697e46767a/9c888cf0-d05e-11eb-9270-bfb35fbb5a66.pdf#page=1",
+        "https://lfosr.com/product/twelve-years/",
+        "https://www.kickstarter.com/projects/moonmax/12-years",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson"
+      ],
+      "locator": "Creator's Quick Play: Hex Terrain, Hexploring Encounters, permanent entries, and encounters on returning to a hex. Released retail listing: Hexploring & Delving",
+      "operation": "Generate terrain when entering a new wilderness hex; record persistent features and revisit marked hexes. Scenario fit is strongest for self-run procedural creation and unfinished-map enrichment during play.",
+      "limits": "A pre-keyed region for play_now is unverified. Prior market coefficients are inherited hypotheses and GMless solo adoption is not directly calibrated.",
+      "archived_ready_prior_disposition": "Retained in the v5 comparator as legacy context; masked in the v6 eligible output rather than set to zero."
+    }
+  },
+  "mausritter": {
+    "rolling": {
+      "campaign": "Rolling Coast",
+      "publisher": "ManaDawn Tabletop Games",
+      "publisher_status": "Third Party Licence, independent licensed Mausritter setting",
+      "native_key": "BackerKit:/c/projects/manadawn-tabletop-games/rolling-coast-a-mausritter-adventure-collection",
+      "campaign_url": "https://www.backerkit.com/c/projects/manadawn-tabletop-games/rolling-coast-a-mausritter-adventure-collection",
+      "ended_utc": "2025-12-06T05:00:00Z",
+      "backers": 631,
+      "funding": {
+        "currency": "USD",
+        "amount": 34978
+      },
+      "disposition": "supported ready hexcrawl campaign; new evidence",
+      "scenario_relevance": [
+        "play_now"
+      ],
+      "offer_evidence": [
+        {
+          "source": "https://manadawnttg.itch.io/rolling-coast",
+          "locator": "Publisher release page, full hexcrawl and Adventure Sites; Purchase lists A3 park map and rulebook",
+          "fact": "Released complete ready-to-run hex setting. Place party on the prepared hex map, advance route under Mausritter travel, and consult the hex contents."
+        },
+        {
+          "source": "https://www.backerkit.com/c/projects/manadawn-tabletop-games/rolling-coast-a-mausritter-adventure-collection/updates/30982",
+          "locator": "Featured Artists / Fernando Salvaterra",
+          "fact": "Author identifies the main hexcrawl map and separately the A3 area map."
+        },
+        {
+          "source": "https://idlecartulary.com/2025/11/03/bathtub-review-rolling-coast/",
+          "locator": "First paragraphs, complimentary pre-release copy",
+          "fact": "Reports 19-part hexcrawl and describes hex presentation. Exact final hex count and internal page numbers remain unverified."
+        },
+        {
+          "source": "https://mausritter.com/srd/how-to-play/",
+          "locator": "Time / Travel",
+          "fact": "The base rules support advancing a party one hex or mile per Watch. The prepared Rolling Coast map is separate."
+        }
+      ],
+      "cohort_scope": "Ready-created region. No evidence of new map-authoring demand. Campaign backers are not active GMs.",
+      "separate_from_core": true,
+      "offer_mixed_with_addons": true,
+      "base_2021_anchor_context": {
+        "reported_campaign_backers": 1580,
+        "source": "https://www.kickstarter.com/projects/isaac-williams/mausritter-box-set-and-adventure-collection",
+        "gross_ratio": 0.39936708860759496,
+        "usage": "Comparative signal only; different years and tiers, core project included an adventure collection, audience intersection unknown. Do not sum or add again as both audience and p."
+      }
+    },
+    "baron": {
+      "game_id": "MAUS",
+      "campaign": "The Baron's Grip",
+      "creator": "M. Allen Hall",
+      "native_key": "BackerKit:/c/projects/m-allen-hall/the-baron-s-grip-a-campaign-for-mausritter",
+      "campaign_url": "https://www.backerkit.com/c/projects/m-allen-hall/the-baron-s-grip-a-campaign-for-mausritter",
+      "campaign_ended_utc": "2025-12-06T05:02:00Z",
+      "campaign_fulfilled": true,
+      "backers": 560,
+      "funding": {
+        "currency": "USD",
+        "amount": 18506
+      },
+      "disposition": "Ready hex campaign for Mausritter from a third-party author; no publisher agreement inferred",
+      "released_format": {
+        "source": "https://m-allen-hall.itch.io/the-barons-grip",
+        "locator": "Publisher Includes section; 19-hex Willowshade Forest map, six sites and five settlements",
+        "specific_operation": "Travel across the 19-hex prepared forest map between keyed settlements and adventure sites under the Mausritter Watch procedure.",
+        "scope": "Ready-play input only. Read public listing, not inside the purchased rules."
+      },
+      "core_rules_reference": "https://mausritter.com/srd/how-to-play/#travel",
+      "guard_checks": [
+        "Prior BackerKit native-key guard and saved 2025 campaign ledger",
+        "Existing research observations and v3/v5 evidence"
+      ],
+      "other_rollup": {
+        "rolling_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/mausritter-evidence.json",
+        "same_event": true,
+        "known_positive_gross_supports": 1191,
+        "campaigns": 2,
+        "interpretation": "Campaign support counts may overlap; interval [631,1191] bounds distinct supporter accounts for these two campaigns under total/no overlap, before any scenario or active-GM adjustment. Launch event encouraged cross-backing. Treat high-overlap sensitivity explicitly.",
+        "range": [
+          631,
+          1191
+        ],
+        "junk_city_counted_for_hex": false,
+        "base_2021_supports_added_to_bound": false
+      },
+      "still_open": [
+        {
+          "campaign": "Hell in a Hog Waller",
+          "source": "https://www.backerkit.com/c/projects/fey-light-studio/hell-in-a-hog-waller/updates/37443",
+          "reason": "Publisher materials checked describe missions and setting; reviewed public excerpt did not establish the hex loop."
+        },
+        {
+          "campaign": "Rinn",
+          "source": "https://www.backerkit.com/c/projects/owen-mcgauley/rinn",
+          "reason": "Publisher describes sandbox realm; regional hex loop still unconfirmed."
+        },
+        {
+          "campaign": "Tales from Pwyll",
+          "source": "https://www.backerkit.com/c/projects/josiah-moore/tales-from-pwyll",
+          "reason": "Publisher lists adventures; regional hex loop still unconfirmed."
+        }
+      ]
+    },
+    "junk": {
+      "campaign": "Junk City",
+      "publisher": "Exalted Funeral",
+      "publisher_status": "Official setting",
+      "native_key": "BackerKit:/c/projects/exalted-funeral/mausritter-junk-city",
+      "campaign_url": "https://www.backerkit.com/c/projects/exalted-funeral/mausritter-junk-city",
+      "ended_utc": "2025-12-06T05:20:00Z",
+      "backers": 1956,
+      "funding": {
+        "currency": "USD",
+        "amount": 168735
+      },
+      "existing_observation_id": "obs-MAUS-JunkCity2025-counter-20261109",
+      "disposition": "Existing ecosystem observation; crowdfunding narrative describes an urban sandbox. Regional hex procedures are unconfirmed in reviewed public sources.",
+      "scenario_relevance": [
+        "popularity_only"
+      ],
+      "no_second_award": true
+    },
+    "rinn": {
+      "game_id": "MAUS",
+      "campaign": "Rinn",
+      "creator": "Owen McGauley",
+      "native_key": "BackerKit:/c/projects/owen-mcgauley/rinn",
+      "campaign_url": "https://www.backerkit.com/c/projects/owen-mcgauley/rinn",
+      "campaign_ended_utc": "2025-12-06T05:03:00Z",
+      "backers": 398,
+      "funding": {
+        "currency": "EUR",
+        "amount": 8767
+      },
+      "evidence_update": "Supersedes earlier text-only unresolved map check for the original offer. Verified publisher visual preview shows a regional hex map, named sites and crossing routes. The campaign describes travel across the region as part of the introductory adventure.",
+      "source_locator": {
+        "campaign_section": "Illustrated map and Introductory adventure",
+        "preview_asset": "https://images.backerkit.com/active_storage/backerkit_production/blob/p3wgg7cmhqi34vr2b1exijkmjtik?auto=compress%2Cformat&cs=srgb&fit=max&ixlib=rails-4.3.1&q=80&w=1600",
+        "preview_sha256": "2c5a360c9b93971035794563f0819ebbf7e8c74fac31cc66a12193c6c5d1b636",
+        "visual_features": [
+          "hex grid",
+          "The Red Gate",
+          "High Tower",
+          "Blasted Pass",
+          "Bright Tower",
+          "roads"
+        ]
+      },
+      "delivery": {
+        "source": "https://www.backerkit.com/c/projects/owen-mcgauley/rinn/updates/58139",
+        "known": "Creator says printed; digital backer delivery is expected, with separate confirmation pending in reviewed public sources.",
+        "unknown": "Exact final map and delivered rules, print fulfillment, internal page locators, received copy.",
+        "ranking_disposition": "Hold separate from the already released ready-play proof. Historical campaign-offer signal only; if included in a sensitivity range, use third-party campaign counts once and retain the high overlap scenario."
+      },
+      "crosscheck": {
+        "rolling_and_baron_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/mausritter-baron-and-overlap.json",
+        "confirmed_released_count": 2,
+        "confirmed_released_unique_backer_sensitivity": [
+          631,
+          1191
+        ],
+        "conditional_three_offers_gross_count": 1589,
+        "conditional_three_offers_sensitivity": [
+          631,
+          1589
+        ]
+      }
+    },
+    "registry_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/known-launches-mausritter-month.json",
+    "registry_count": 16,
+    "registry_occurrences": {
+      "BackerKit:/c/projects/manadawn-tabletop-games/rolling-coast-a-mausritter-adventure-collection": 1,
+      "BackerKit:/c/projects/exalted-funeral/mausritter-junk-city": 1
+    },
+    "numeric_rating_policy": "v5 ranks the verified system and eligible official formats. A separately licensed third-party setting supplies qualitative ready-play demand. No claims of new unique GMs, no addition to core M, and no score in the official-format cohort. v4 saturation is reproduced only as a control for a future owner review.",
+    "sensitivity_accounts": [
+      {
+        "id": "rolling_only",
+        "N": 631
+      },
+      {
+        "id": "two_released_partial_overlap",
+        "N": 911
+      },
+      {
+        "id": "two_released_disjoint_upper",
+        "N": 1191
+      }
+    ],
+    "midpoint_definition": "911 assumes that 280 of Baron's Grip 560 backers also backed Rolling Coast. This is a hypothetical overlap, not an observed membership share."
+  },
+  "legend_in_the_mist": {
+    "base_gross_backers": 8156,
+    "addon_gross_backers": 1892,
+    "selected_v5_format": "LITM_BTW",
+    "apply_base_as_hex": false,
+    "algorithm": "N = 1892 × q; M = N × K × G; ready p as v4 and v5. q = .25/.5/1 by mode. No standalone estimate of creation or enrichment for this format.",
+    "sources": [
+      "https://sonofoak.com/blogs/news/how-to-play-legend-in-the-mist-episode-5-challenges",
+      "https://www.oldoak-games.com/news/btw-for-litm",
+      "https://www.kickstarter.com/projects/oldoakgames/beyond-the-woods-for-legend-in-the-mist-rpg/faqs"
+    ]
+  },
+  "evidence_sources": {
+    "rolling_coast": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/mausritter-evidence.json",
+    "barons_grip": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/mausritter-baron-and-overlap.json",
+    "rinn": "agent-work/research/crowdfunding/project-throughput/2026-12-25-072721-crowdfunding-60/mausritter-rinn-evidence.json",
+    "third_party_dcc_mork_20261225": "agent-work/research/crowdfunding/project-throughput/2026-12-25-122740-crowdfunding-60/evidence7-decisions-0000.ndjson",
+    "shadowdark_tower_rime_light": "agent-work/research/crowdfunding/project-throughput/2026-12-25-133445-crowdfunding-60/tower8-decisions-0000.ndjson",
+    "more_hexcrawl_campaigns_20261225": "agent-work/research/crowdfunding/project-throughput/2026-12-25-143031-crowdfunding-60/evidence9-decisions-0000.ndjson",
+    "ose_phm28_29_and_failed_hex_launches": "agent-work/research/crowdfunding/project-throughput/2026-12-25-153103-crowdfunding-60/evidence10-decisions-0000.ndjson",
+    "ose_mork_12years_dnd5_hex_evidence": "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson",
+    "swordfish_primordial_and_others": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson"
+  },
+  "screened_campaigns": [
+    {
+      "native_id": 1763413297,
+      "platform": "Kickstarter",
+      "title": "The Amethyst Alcove: A Mörk Borg Scenario",
+      "game_id": "MORK",
+      "gross_backers": 369,
+      "basis": "campaign confirms ready scenario and bundled A3 map; published rules not inspected",
+      "source": "https://www.kickstarter.com/projects/portaljester/the-amethyst-alcove",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-122740-crowdfunding-60/evidence7-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1982775699,
+      "platform": "Kickstarter",
+      "title": "The Wanting Wizard - A DCC-Compatible Zine",
+      "game_id": "DCC",
+      "gross_backers": 149,
+      "basis": "campaign confirms starting play by exploring hexes; map key and finished procedure not inspected",
+      "source": "https://www.kickstarter.com/projects/rugby-melee-games/the-wanting-wizard-a-dcc-compatible-zine",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-122740-crowdfunding-60/evidence7-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1773175588,
+      "platform": "Kickstarter",
+      "title": "Desecrated - A Cursed Offering for Mörk Borg",
+      "game_id": "MORK",
+      "gross_backers": 262,
+      "basis": "campaign confirms a ready forest hexcrawl bundle and unrelated content; published rules not inspected",
+      "source": "https://www.kickstarter.com/projects/therolledstandard/desecrated-a-cursed-offering-for-mork-borg",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-122740-crowdfunding-60/evidence7-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 833603978,
+      "platform": "Kickstarter",
+      "title": "BIG SWORD: Graves & Groves - DCC Compatible Zine",
+      "game_id": "DCC",
+      "gross_backers": 371,
+      "basis": "released third-party ready hexcrawl Vow of the Vampire includes survival and encounter mechanics; map archive advertised; separate map creation not established",
+      "source": "https://www.kickstarter.com/projects/bigswordzine/big-sword-graves-and-groves-dcc-compatible-zine",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-122740-crowdfunding-60/evidence7-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1924889594,
+      "platform": "Kickstarter",
+      "title": "The Tower of Rime Light",
+      "game_id": "Shadowdark",
+      "gross_backers": 208,
+      "basis": "The creator and campaign describe an Arctic Shadowdark hex crawl. Published listing as reproduced in a secondary source describes the Imjaroth hex map with 20 keyed locations and six site maps. Finished PDF contents and detailed procedures uninspected.",
+      "source": "https://www.kickstarter.com/projects/jayscottgames/tower-of-rime-light-a-shadowdark-rpg-adventure",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-133445-crowdfunding-60/tower8-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1351380045,
+      "platform": "Kickstarter",
+      "title": "BËNTHIC: The Scattered Seafloor",
+      "game_id": null,
+      "gross_backers": 235,
+      "basis": "Adventure plus Scoured Edition in same campaign. Creator listing confirms four regions with encounter tables and 24 detailed locations. Publisher offers PDF under an in-development product label; no detailed procedure was read. FAQ identifies BËNTHIC as standalone, Pirate Borg supported by appendix, other Borg systems require adaptation.",
+      "source": "https://www.kickstarter.com/projects/thomasz/benthic-the-scattered-seafloor",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-143031-crowdfunding-60/evidence9-decisions-0000.ndjson",
+      "decision": "Separate standalone rules and ready adventure campaign, and keep Pirate Borg appendix as compatibility only. Regional operation and an assigned standalone scenario prior need a primary rule locator before admission.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1781694183,
+      "platform": "Kickstarter",
+      "title": "Bergen Chrypt",
+      "game_id": null,
+      "gross_backers": 494,
+      "basis": "Creator page lists released 48-page independent mountain hexcrawl and downloadable Hexes.zip. PDF rules were not inspected, map creation not demonstrated.",
+      "source": "https://www.kickstarter.com/projects/eichhorn/bergen-chrypt",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-143031-crowdfunding-60/evidence9-decisions-0000.ndjson",
+      "decision": "Previously used standalone third-party evidence in v4, preserve the same 494 gross backers once.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1864103041,
+      "platform": "Kickstarter",
+      "title": "Ninetoes' Guide to Monster Hunting",
+      "game_id": null,
+      "gross_backers": 207,
+      "basis": "Creator confirms digital fulfillment of base-tier PDF and maps. Separate regional Ebilon Wastes poster. System attribution remains unverified. Hosted BackerKit preorders state 213 and $4829 and explicitly link Kickstarter; treated as the same campaign funnel, excluded as a second launch or additive audience.",
+      "source": "https://www.kickstarter.com/projects/meditatingmunky/ninetoes-guide-to-monster-hunting",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-143031-crowdfunding-60/evidence9-decisions-0000.ndjson",
+      "decision": "Use Kickstarter only for campaign identity. BackerKit post-campaign storefront routes to the same fundraising funnel.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1508352694,
+      "platform": "Kickstarter",
+      "title": "The Island of the Excellent",
+      "game_id": null,
+      "gross_backers": 134,
+      "basis": "Kickstarter confirms a system-agnostic island hexcrawl. Published product functions not inspected; no specific ruleset attribution.",
+      "source": "https://www.kickstarter.com/projects/malcolminspace/the-island-of-the-excellent-a-hexcrawl-zine-0",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-143031-crowdfunding-60/evidence9-decisions-0000.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 765407765,
+      "platform": "Kickstarter",
+      "title": "Populated Hexes Issues 28 and 29",
+      "game_id": null,
+      "gross_backers": 46,
+      "basis": "Published laid-out supplement locations, keyed hex content. No standalone regional crawl procedure confirmed. Year Three is a separate compilation campaign containing the same issues; overlapping content and audience held apart.",
+      "source": "https://www.kickstarter.com/projects/thirdkingdom/populated-hexes-issues-28-and-29",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-153103-crowdfunding-60/evidence10-decisions-0000.ndjson",
+      "decision": "Distinct offer; Year Three compilation includes the same issues. Keyed content demonstrates enrichment, full ready crawl remains unverified.",
+      "incremental_numeric_weight": 0,
+      "outcome": "successful",
+      "related_systems": [
+        "Old School Essentials"
+      ]
+    },
+    {
+      "native_id": 66903352,
+      "platform": "Kickstarter",
+      "title": "Blood Flows South – Zine for Shadowdark",
+      "game_id": null,
+      "gross_backers": 15,
+      "basis": "Archived creator description confirms intended river hexcrawl and dungeons. Campaign failed. Listing confirms launch dates; no paid or delivered audience established.",
+      "source": "https://www.kickstarter.com/projects/tamiller/blood-flows-south-zine-for-shadowdark",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-153103-crowdfunding-60/evidence10-decisions-0000.ndjson",
+      "decision": "Failed or cancelled offer establishes intent only; no paid/delivered audience attributed.",
+      "incremental_numeric_weight": 0,
+      "outcome": "failed",
+      "related_systems": [
+        "Shadowdark"
+      ]
+    },
+    {
+      "native_id": 462394496,
+      "platform": "Kickstarter",
+      "title": "Fairy Tale Hexcrawl and Settings",
+      "game_id": null,
+      "gross_backers": 29,
+      "basis": "Archived creator title and pitch identify a folkloric regional sandbox. This distinct March launch failed. June project has another route and dates; product overlap remains open, no sponsor pooling.",
+      "source": "https://www.kickstarter.com/projects/tyhulse/grimm-hexcrawl-fairy-tale-realms-and-haunted-forests",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-153103-crowdfunding-60/evidence10-decisions-0000.ndjson",
+      "decision": "Failed or cancelled offer establishes intent only; no paid/delivered audience attributed.",
+      "incremental_numeric_weight": 0,
+      "outcome": "failed",
+      "related_systems": []
+    },
+    {
+      "native_id": 982500446,
+      "platform": "Kickstarter",
+      "title": "The Plain of Ash — A Hexcrawl Zine Adventure",
+      "game_id": null,
+      "gross_backers": 20,
+      "basis": "Archived original title identifies a hexcrawl adventure and creator caption names the regional setting Grey Sun. Campaign failed. Published product and ruleset remain unverified.",
+      "source": "https://www.kickstarter.com/projects/geertthefishman/the-plain-of-ash-a-hexcrawl-zine-adventure",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-153103-crowdfunding-60/evidence10-decisions-0000.ndjson",
+      "decision": "Failed or cancelled offer establishes intent only; no paid/delivered audience attributed.",
+      "incremental_numeric_weight": 0,
+      "outcome": "failed",
+      "related_systems": []
+    },
+    {
+      "native_id": 92490482,
+      "platform": "Kickstarter",
+      "title": "Gods of the Forbidden North: Volume 2",
+      "game_id": "OSE",
+      "gross_backers": 1196,
+      "basis": "Published hardcover/PDF campaign with keyed regional hexes. Separate from core rules, Volume 1, and the later Trilogy bundle. Check backer and content overlap before any incremental v5 signal. Ready play evidence only.",
+      "source": "https://www.kickstarter.com/projects/pulphummock/gods-of-the-forbidden-north-volume-2",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Separate Volume 2 launch; volume and Trilogy material/audience overlap unresolved. Keep prior OSE coefficient.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 47082948,
+      "platform": "Kickstarter",
+      "title": "Purgatory Reprint | A Mörk Borg Supplement",
+      "game_id": "MORKBORG",
+      "gross_backers": 385,
+      "basis": "Creator's published product lists a small hex crawl campaign set in Purgatory. A reprint of the 2021 supplement, retain both funding events but do not sum overlapping audiences. The separate village generator is not evidence of regional map creation.",
+      "source": "https://www.kickstarter.com/projects/eichhorn/purgatory-reprint",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Reprint with shared material; avoid adding previous print-run backers.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 955042221,
+      "platform": "Kickstarter",
+      "title": "12 Years",
+      "game_id": "TWELVEYEARS",
+      "gross_backers": 237,
+      "basis": "Standalone game. Published product describes alternating overland Hexploring and dungeon Delving. V5 has an unranked TWELVEYEARS row; retain evidence to investigate eligibility and distinguish exploration of generated hexes from ready map once the procedure is inspected.",
+      "source": "https://www.kickstarter.com/projects/moonmax/12-years",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Existing core population anchor counted once; use newly verified procedure for eligibility only.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 2014565730,
+      "platform": "Kickstarter",
+      "title": "Chill Mist Valley: a 5e Module!",
+      "game_id": "DND5",
+      "gross_backers": 212,
+      "basis": "Funded campaign explicitly offered a hexcrawl supplement for 5e. Released rules and map key not independently verified in this run. Keep as campaign demand, avoid claims about current play or addition to core score.",
+      "source": "https://www.kickstarter.com/projects/jstreissand/chill-mist-valley-a-5e-module",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-163214-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1887231544,
+      "platform": "Kickstarter",
+      "title": "Hidden Territories - Every Hero Needs a Quest!",
+      "game_id": null,
+      "gross_backers": 31,
+      "basis": "Campaign for a tabletop world cyclopedia tied to the proposed solo/co-op hexcrawl. Failed; keep as stated intent.",
+      "source": "https://www.kickstarter.com/projects/tomtermite/hidden-territories-every-hero-needs-a-quest",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Failed or cancelled offer establishes intent only; no paid/delivered audience attributed.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1230915782,
+      "platform": "Kickstarter",
+      "title": "Spirit of Adventure - Hex Crawl",
+      "game_id": null,
+      "gross_backers": 65,
+      "basis": "Creator confirms hex exploration across prepared maps. Release and overlap with other Spirit of Adventure campaigns require further verification.",
+      "source": "https://www.kickstarter.com/projects/spirit-of-adventure/spirit-of-adventure-hex-crawl",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 11861742,
+      "platform": "Kickstarter",
+      "title": "Harrowed Grounds, Volume 1",
+      "game_id": null,
+      "gross_backers": 83,
+      "basis": "Archived creator text confirms an OSR hexcrawling zine. Exact published procedure and supported system remain open.",
+      "source": "https://www.kickstarter.com/projects/hexedpress/harrowed-grounds-volume-1",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 144011296,
+      "platform": "Kickstarter",
+      "title": "Spirit of Adventure: Pirates of Armageddon",
+      "game_id": null,
+      "gross_backers": 22,
+      "basis": "Creator archived pitch describes a post-apocalyptic hex-crawl adventure. Failed; keep as stated intent.",
+      "source": "https://www.kickstarter.com/projects/spirit-of-adventure/spirit-of-adventure-pirates-of-armageddon",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Failed or cancelled offer establishes intent only; no paid/delivered audience attributed.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 868892876,
+      "platform": "Kickstarter",
+      "title": "Science Vessel of Dr. Uaerom",
+      "game_id": null,
+      "gross_backers": 58,
+      "basis": "Creator identifies standalone solo tabletop sci-fi RPG with hexcrawl in space. Check whether terrain is generated in play and retain applicability limit for land-map scenarios.",
+      "source": "https://www.kickstarter.com/projects/nconsola/science-vessel-of-dr-uaerom",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1458701903,
+      "platform": "Kickstarter",
+      "title": "Marlo's Mire & Hot Springs Island: RPG Hexcrawl Adventures",
+      "game_id": null,
+      "gross_backers": 1306,
+      "basis": "Campaign bundles the older Hot Springs Island reprint and Marlo's Mire. Publisher offers the sequel; tier-level attribution and overlap are unverified. Keep all backers at campaign level.",
+      "source": "https://www.kickstarter.com/projects/pandesmos/marlos-mire-and-hot-springs-island",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "System-agnostic campaign bundle; compare the named products and earlier print runs before comparing audience. No attribution to a base game or entry into the core comparison.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 20402950,
+      "platform": "Kickstarter",
+      "title": "The Island of the Excellent: A Hexcrawl Zine (Canceled)",
+      "game_id": null,
+      "gross_backers": 1,
+      "basis": "Archived creator text identifies system-agnostic island hexcrawl. Canceled; keep stated intent and compare with any later relaunch.",
+      "source": "https://www.kickstarter.com/projects/malcolminspace/the-island-of-the-excellent-a-hexcrawl-zine",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Cancelled distinct launch retained as intent only; no paid or delivered audience attributed, and no addition to the later relaunch.",
+      "incremental_numeric_weight": 0,
+      "outcome": "canceled"
+    },
+    {
+      "native_id": 1486268017,
+      "platform": "Kickstarter",
+      "title": "Ends of the Earth",
+      "game_id": null,
+      "gross_backers": 174,
+      "basis": "Archived creator text confirms system-neutral fantasy hexcrawl. Keep funding as a campaign measure; exact published procedure remains open.",
+      "source": "https://www.kickstarter.com/projects/potatocubed/ends-of-the-earth",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Third-party or isolated campaign; preserve separately without incremental system score. Match final release, holder, use case, core/addon, and existing campaign inputs before calibration.",
+      "incremental_numeric_weight": 0
+    },
+    {
+      "native_id": 1310191439,
+      "platform": "Kickstarter",
+      "title": "Primordial Behemoths - Rebuilding Terra",
+      "game_id": null,
+      "gross_backers": 45,
+      "basis": "Creator's published product confirms solo RPG about exploring and rebuilding a region. Inspect procedure before assigning map-creation or ready-play coefficient.",
+      "source": "https://www.kickstarter.com/projects/pearlynsim/primordial-behemoths-rebuilding-terra-0",
+      "source_record_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-172854-crowdfunding-60/hex-evidence-decisions.ndjson",
+      "decision": "Keep this campaign and its relaunch as separate original launches. Only the same valid campaign anchor may be used for an audience model. Exclude provisional, weakly matched or duplicate product evidence from changes to the ranked cohort.",
+      "incremental_numeric_weight": 0
+    }
+  ]
+}
