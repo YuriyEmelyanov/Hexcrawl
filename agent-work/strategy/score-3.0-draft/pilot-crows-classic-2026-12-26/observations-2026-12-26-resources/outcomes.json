@@ -1,0 +1,515 @@
+{
+  "CROWS": {
+    "R01.1": {
+      "outcome": "PASS",
+      "observation": "Actual ration stock transfers 3→2 and 0→1 with distinct split ID; the recipient sheet remains private, no duplicate; same inventory source rejects -1, 0, fractional, exceeding quantity and foreign owner, accepted spend exhausts only one receipt.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r6-resources.mjs",
+          "source_blob": "fb9670d80d2eaf394ddf5171ba8b20741d4d9170",
+          "local_exact_recheck": "crows-r6-resources.log"
+        },
+        {
+          "path": "test/crowsInventoryTrade.test.mjs",
+          "source_blob": "78f55e3b0e34163bd192d10ee9d9b282b948d343",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "model3InventoryNegative.test.mjs",
+          "local_exact_recheck": "negative.log",
+          "exact_parent_source": "scripts/vtt-preview/inventory.mjs"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R01.2": {
+      "outcome": "PASS",
+      "observation": "Actual 25 elephant cargo slots, exact visible free cells, native drag both ways into actual backpack slot, PT3 item footprint, overloaded canoe 2→0 by moving cargo. Negative edge/third-item/refused capacity tests, preserved accepted stock and occupant.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-pet-cargo.mjs",
+          "source_blob": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+          "local_exact_recheck": "crows-pet-cargo.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-pet-cargo.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-slot-catalogue.mjs",
+          "source_blob": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+          "local_exact_recheck": "crows-slot-catalogue.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-slot-catalogue.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-r6-cargo.mjs",
+          "source_blob": "d77b2be008c4bd5ddbbc1be5afde9795331fa8c7",
+          "local_exact_recheck": "crows-r6-cargo-current-ui.log",
+          "harness": "model3-crows-r6-cargo.mjs",
+          "adjustment": "Only obsolete settings file button container locator updated; initial untouched script failed at obsolete selector, no product state assertion relaxed."
+        },
+        {
+          "path": "test/crowsSlotCatalogue.test.mjs",
+          "source_blob": "a2f75565ea8e6afbbe3cadbb6fdca21e63386162",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsTransport.test.mjs",
+          "source_blob": "657713ccbfbb009d7abe1cb40441b532039d4f8f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R01.4": {
+      "outcome": "PASS",
+      "observation": "Actual authoritative Knife has correct one-slot, parry/action, preserved item identity to Home; custom Knife with same name remains ordinary item, no borrowed rules; canonical bow/Fire Hands play output. Invalid catalogue IDs, icon URLs and overstack rejected.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-slot-catalogue.mjs",
+          "source_blob": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+          "local_exact_recheck": "crows-slot-catalogue.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-slot-catalogue.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-item-activation-catalog.mjs",
+          "source_blob": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+          "local_exact_recheck": "crows-item-activation-catalog.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation-catalog.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsSlotCatalogue.test.mjs",
+          "source_blob": "a2f75565ea8e6afbbe3cadbb6fdca21e63386162",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.3": {
+      "outcome": "PASS",
+      "observation": "Actual pet cargo: backpack→elephant→Home→stash→elephant→backpack, one asset/stock ID, visible residual capacity, private stock hidden foreign guest. Exact model prohibits remote/foreign/over-capacity actions and loaded pet stock cannot be spent from hero inventory twice.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-pet-cargo.mjs",
+          "source_blob": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+          "local_exact_recheck": "crows-pet-cargo.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-pet-cargo.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsPetCargoLocation.test.mjs",
+          "source_blob": "4d6a72c326cf9384f9b0c0f0406a3be8523fef1b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsStashCargoTransfer.test.mjs",
+          "source_blob": "d6d87ae655276bb19c7e3370c347ae014c9d377b",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R06.2": {
+      "outcome": "PASS",
+      "observation": "Actual transport overload 2 corrected to 0 with two user actions; same 6-unit stock entry and packing 2 per stack, 4 slots per stack, one passenger preserved. Unit live cargo counts once, exact last seat and refuses invalid load/unauthorized move; capacity belongs to transport.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r6-cargo.mjs",
+          "source_blob": "d77b2be008c4bd5ddbbc1be5afde9795331fa8c7",
+          "local_exact_recheck": "crows-r6-cargo-current-ui.log",
+          "harness": "model3-crows-r6-cargo.mjs",
+          "adjustment": "Only obsolete settings file button container locator updated; initial untouched script failed at obsolete selector, no product state assertion relaxed."
+        },
+        {
+          "path": "test/crowsTransport.test.mjs",
+          "source_blob": "657713ccbfbb009d7abe1cb40441b532039d4f8f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R04.1": {
+      "outcome": "PASS",
+      "observation": "Actual cross-client Shortbow with two hands and belt arrows: one debit despite lost reply and only one receipt; linked chat action/stock after F5. Exact unit no arrow consumption without legal reload/selected ammunition, exhausted spellbook rejects and replay never rolls or consumes again. Rest debit already verified in prior cumulative H05.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-item-activation-catalog.mjs",
+          "source_blob": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+          "local_exact_recheck": "crows-item-activation-catalog.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation-catalog.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crow-item-activation.test.mjs",
+          "source_blob": "319f4d6e4d8277a3f757e49de986cf8386d4cc0e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "activation-unit.log"
+        },
+        {
+          "path": "model3InventoryNegative.test.mjs",
+          "local_exact_recheck": "negative.log",
+          "exact_parent_source": "scripts/vtt-preview/inventory.mjs"
+        }
+      ],
+      "previous": "PARTIAL"
+    },
+    "R01.3": {
+      "outcome": "PARTIAL",
+      "observation": "Existing Crows precise slot and protection per instance, wearing/default and explicit removal tested, damage preserved; full item wear→all action availability and authority across separate resource classes not closed.",
+      "evidence": [
+        {
+          "path": "test/crowsEquipment.test.mjs",
+          "source_blob": "3c9334376514c290d3f6a13ed94e68cf17e1fc64",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsHero.test.mjs",
+          "source_blob": "8274c35618cc8524e10984dc3eba8cd4c5ff69b1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "activation-unit.log"
+        },
+        {
+          "path": "test/browser/crows-slot-catalogue.mjs",
+          "source_blob": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+          "local_exact_recheck": "crows-slot-catalogue.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-slot-catalogue.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "be26ccd7cd60cae2274f13c0c62abb02206c10ab",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Current-hex shared stash is explicit, never default; local access and privacy confirmed in actual pet/stash journey, plus negative wrong-location and foreign owner. No complete source-defined common base account, so not full Crows procedure.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-pet-cargo.mjs",
+          "source_blob": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+          "local_exact_recheck": "crows-pet-cargo.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-pet-cargo.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "73d508bd1f2469b554f4cf7b2d80036f8779cb4f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "R01.1": {
+      "outcome": "PASS",
+      "observation": "Actual GM creates 2 rations for Mira; distinct split into Ren, local common stash and spend exactly once despite lost response; other stock never exposed, master file exact restore. Direct exact model rejects negative, fractional or excess quantity and wrong owner, same request receipt once; generic Classic fields separate from Crows gear.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "model3InventoryNegative.test.mjs",
+          "local_exact_recheck": "negative.log",
+          "exact_parent_source": "scripts/vtt-preview/inventory.mjs"
+        },
+        {
+          "path": "test/classicInventory.test.mjs",
+          "source_blob": "ab8c13ce1a6951536f05e4ce048a8b62429afe99",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "PARTIAL"
+    },
+    "R03.1": {
+      "outcome": "PASS",
+      "observation": "Actual 2 owners, correct remaining1 at sender and receiving1, transfer to shared stash removes receiver copy; lost spend response accepted exactly once and JSON restore matches entries. Exact owned custody rejects foreign holder and invalid quantity without change.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "model3InventoryNegative.test.mjs",
+          "local_exact_recheck": "negative.log",
+          "exact_parent_source": "scripts/vtt-preview/inventory.mjs"
+        },
+        {
+          "path": "test/classicInventory.test.mjs",
+          "source_blob": "ab8c13ce1a6951536f05e4ce048a8b62429afe99",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.2": {
+      "outcome": "PASS",
+      "observation": "Actual current camp stash vanishes for both guests when the party moves; F5 while away still unavailable, return exact stock ID then spend once; unit also denies remote access to master, owner and unrelated guest.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R06.1": {
+      "outcome": "PASS",
+      "observation": "Actual no default shared holder; GM explicitly creates shared stash, both owners see one common ration count, private card and personal stock stay separate; same concurrent/receipt spend only once. Unit wrong owner private stash and remote location refused.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R06.3": {
+      "outcome": "PASS",
+      "observation": "Actual shared store created at current camp, Ren deposits one ration, independently visible first guest and GM, location retained and stock restored. Wrong-location add/transfer/spend blocked with unchanged balance.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R01.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Classic heavy armor occupies a single neutral slot; slot count manually configurable and stable across custody. Occupied slot removal refused. No full abstract-versus-weight profile capacity mapping verified.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/classicInventory.test.mjs",
+          "source_blob": "ab8c13ce1a6951536f05e4ce048a8b62429afe99",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R01.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual neutral Heavy Armor canonical ID and art in picker; addition only after confirmation, custom ration separate from hidden GM card. Classic intentionally no Crows gear properties; custom same-name combat activation isolation not proven in same run.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/classicInventory.test.mjs",
+          "source_blob": "ab8c13ce1a6951536f05e4ce048a8b62429afe99",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/classicCreatureCompanions.test.mjs",
+          "source_blob": "8f62de4a3a0239787d9967103fcdcf43d773ee14",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "activation-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.3": {
+      "outcome": "PARTIAL",
+      "observation": "Classic existing Pets tab identity, separate asset and cargo, owner permission/no foreign visibility, manual mounting. No complete automatic resource availability and reserved carrier accounting established for neutral profile.",
+      "evidence": [
+        {
+          "path": "test/classicCreatureCompanions.test.mjs",
+          "source_blob": "8f62de4a3a0239787d9967103fcdcf43d773ee14",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "activation-unit.log"
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "source_blob": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "stash-negative.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R04.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual manual spend one unit once on lost reply, preserved sender unrelated stock and backup; no proven automatic link from neutral event to debit, cancellation behavior for full event not established.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-inventory.mjs",
+          "source_blob": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+          "local_exact_recheck": "vtt-inventory.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-inventory.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "acf08962ea660391abe85cab2f77bcd5b179ebb2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "model3InventoryNegative.test.mjs",
+          "local_exact_recheck": "negative.log",
+          "exact_parent_source": "scripts/vtt-preview/inventory.mjs"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}

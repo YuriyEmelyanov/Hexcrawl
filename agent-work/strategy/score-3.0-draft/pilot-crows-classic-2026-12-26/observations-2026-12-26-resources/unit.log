@@ -1,0 +1,45 @@
+✔ one slot for heavy armor; custody changes preserve same instance and clear worn outside pack (44.769596ms)
+✔ existing stack and reference remain one row; remove only empty slots and shift stable items (0.698713ms)
+✔ foreign hero, stash, and pet do not become authorized holders (0.264779ms)
+✔ authorized occupied slots swap atomically across holders, retaining item IDs (0.557841ms)
+✔ public protection is derived from the exact PT3 entry, with a pack-only suit (2.241669ms)
+✔ custom armor only equips with reference reading access, and cannot reclassify public gear (0.269506ms)
+✔ built-in worn suit survives portable export and import without a custom reference (5.755876ms)
+✔ first suit auto-dons in the backpack; taking it off is explicit and durable (3.735111ms)
+✔ generating a starting kit with a suit equips it at its actual backpack anchor (1.993886ms)
+✔ accepting a damaged first suit preserves its physical value and equips only a pack placement (0.7428ms)
+✔ two actual guest projections trade one item without exposing the recipient sheet (8.011276ms)
+✔ auto-placement chooses first fitting pack, belt, then a hand; full layout changes nothing (7.889352ms)
+✔ an optional partial quantity conserves the original stack and does not change hidden assignments (0.554766ms)
+✔ R6 authorized ration transfer updates the same rest draft, exact replay is idempotent (1.835587ms)
+✔ a guest manages elephant cargo in the same accessible stash only (13.828415ms)
+✔ drop from a pet returns one stock row atomically into the exact allowed backpack position (1.764089ms)
+✔ explicit base identity derives physical packing and legacy activation tag; id survives custody and portable (45.682843ms)
+✔ manual icon is explicit/cosmetic, catalog ID, space, quantity and permissions checked (5.303234ms)
+✔ whole-slot swap commits both positions once; a footprint cannot cross an edge or a third item (3.744244ms)
+✔ stash to full-pack hero’s donkey to second stash is atomic and keeps the entire stock ID (10.695733ms)
+✔ direct cargo rejects unavailable stock, capacity, and cross-player locations without writes (0.628217ms)
+✔ stabled donkey can merge its stash stack or unload part to a different stash (0.684882ms)
+✔ already supported stash to stash transfer keeps stock identity and authorization (22.158191ms)
+✔ two stabled animals split only unreserved units, not each other’s allocation (0.556109ms)
+✔ loaded donkey goes to a stash and back with its stock and identity (1.330185ms)
+✔ direct pet-to-pet cargo transfers conserve stock and support partial stacks, capacity, and replay (0.646965ms)
+✔ moving an animal leaves the rest of a split stack and its backpack anchor behind (0.947008ms)
+✔ full destination refuses a pet-to-pet move without lowering source cargo (0.485331ms)
+✔ a stash is created at the actual party position, not any selected visible hex (26.520287ms)
+✔ PT3 catalog and campaign slots keep the last seat exact for all six vehicles (1.258667ms)
+✔ walking speed is unknown without a profile and reflects occupied wound slots only (0.191899ms)
+✔ one last seat, replay, permissions and saved state keep the accepted roster (5.638249ms)
+✔ cargo counts live stock once and rejects overloading without moving a passenger (1.0949ms)
+✔ a restored overload blocks increases and new seats until the crew unloads (0.539003ms)
+✔ PT3 pets carry independent cargo, occupy one role and set land vehicle speed (3.302528ms)
+✔ owned pet stats are editable in a stash but hidden from foreign hero and Party (0.272341ms)
+✔ ordinary Crows pets use existing animal profiles and cannot take mount or draft roles (0.71654ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 794.682805
