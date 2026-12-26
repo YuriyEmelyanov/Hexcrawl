@@ -1,0 +1,953 @@
+{
+  "method": {
+    "name": "trusted/synthetic browser DOM event observation of Playwright script",
+    "wall_time": "scripted step wall time incl automation/network/storage waits. This is NOT measured human time.",
+    "click_tap_key_counts": "Separate trusted click_mouse, click_touch (tap), click_pen, click_keyboard_or_unknown, keydown and repeat. Pointerdown/drag_start/drop/input/change diagnostics overlap clicks; do not sum all event types into a human action total.",
+    "programmatic": "fill/selectOption/setInputFiles/browser navigation may use synthetic or trusted input/change events without physical clicks/keypresses; scripted operations are separately tagged where directly observed. Do not equate synthetic events to people actions.",
+    "coverage": "Step case IDs are component references, not full passed cases. Evidence_only steps not ordinary play. Native transport first, no relay mock/fake clock/RNG replacement.",
+    "privacy": "No key text, input content, selectors, URLs or access data collected by telemetry. Counts may undercount around sudden navigation/close; drain warnings retained."
+  },
+  "total_scripted_wall_seconds": 60.923,
+  "steps": [
+    {
+      "id": "step-001",
+      "profile": "CLASSIC",
+      "label": "verify deployed artifact before any disposable room",
+      "case_ids": [],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {
+          "navigation.goto": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.216,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-002",
+      "profile": "CLASSIC",
+      "label": "load disposable map and place starting party",
+      "case_ids": [
+        "G01.1",
+        "G06.1",
+        "G07.1",
+        "H01.1"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "synthetic_input": 1,
+          "synthetic_change": 1,
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2
+        },
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {
+          "setInputFiles-disposable-map": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.397,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-003",
+      "profile": "CLASSIC",
+      "label": "invite and join two independent native guest contexts",
+      "case_ids": [
+        "G07.2",
+        "P01.4"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "navigation.goto-invitation": 1
+        },
+        "B": {
+          "navigation.goto-invitation": 1
+        }
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 4.198,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-004",
+      "profile": "CLASSIC",
+      "label": "public/private chat and dice verification",
+      "case_ids": [
+        "P02.2",
+        "W01.2"
+      ],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 5,
+          "trusted_click_mouse": 5,
+          "synthetic_input": 4,
+          "synthetic_change": 4,
+          "trusted_input": 4,
+          "trusted_change": 4,
+          "trusted_pointer_down_touch": 2,
+          "trusted_click_touch": 2
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "selectOption-audience": 4,
+          "fill-chat-text": 4
+        },
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 3.585,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-005",
+      "profile": "CLASSIC",
+      "label": "propose and confirm route",
+      "case_ids": [
+        "H02.1",
+        "H02.4"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        },
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.087,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-006",
+      "profile": "CLASSIC",
+      "label": "all clients reload and verify same room",
+      "case_ids": [
+        "G07.1",
+        "H06.4",
+        "P05.3"
+      ],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {
+          "navigation.reload": 1
+        },
+        "A": {
+          "navigation.reload": 1
+        },
+        "B": {
+          "navigation.reload": 1
+        }
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 4.656,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-007",
+      "profile": "CLASSIC",
+      "label": "chat and dice after reload",
+      "case_ids": [
+        "P02.2",
+        "H06.4"
+      ],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 5,
+          "trusted_click_mouse": 5,
+          "synthetic_input": 4,
+          "synthetic_change": 4,
+          "trusted_input": 4,
+          "trusted_change": 4,
+          "trusted_pointer_down_touch": 2,
+          "trusted_click_touch": 2
+        },
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "selectOption-audience": 4,
+          "fill-chat-text": 4
+        },
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 2.916,
+      "status": "SCRIPTED_WORKFLOW_COMPLETE"
+    },
+    {
+      "id": "step-008",
+      "profile": "CROWS",
+      "label": "verify deployed artifact before any disposable room",
+      "case_ids": [],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {
+          "navigation.goto": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.197,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-009",
+      "profile": "CROWS",
+      "label": "load disposable map and place starting party",
+      "case_ids": [
+        "G01.1",
+        "G06.1",
+        "G07.1",
+        "H01.1"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "synthetic_input": 1,
+          "synthetic_change": 1,
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2
+        },
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {
+          "setInputFiles-disposable-map": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.4,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-010",
+      "profile": "CROWS",
+      "label": "invite and join two independent native guest contexts",
+      "case_ids": [
+        "G07.2",
+        "P01.4"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "navigation.goto-invitation": 1
+        },
+        "B": {
+          "navigation.goto-invitation": 1
+        }
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 4.186,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-011",
+      "profile": "CROWS",
+      "label": "import two owned heroes and verify party access",
+      "case_ids": [
+        "P01.1",
+        "P01.4",
+        "H01.1",
+        "H01.4"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 6,
+          "trusted_click_mouse": 6
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2,
+          "synthetic_click_keyboard_or_unknown": 1,
+          "synthetic_input": 1,
+          "synthetic_change": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2,
+          "synthetic_click_keyboard_or_unknown": 1,
+          "synthetic_input": 1,
+          "synthetic_change": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "setInputFiles-disposable-hero": 1
+        },
+        "B": {
+          "setInputFiles-disposable-hero": 1
+        }
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.458,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-012",
+      "profile": "CROWS",
+      "label": "public/private chat and dice verification",
+      "case_ids": [
+        "P02.2",
+        "W01.2"
+      ],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 5,
+          "trusted_click_mouse": 5,
+          "synthetic_input": 4,
+          "synthetic_change": 4,
+          "trusted_input": 4,
+          "trusted_change": 4,
+          "trusted_pointer_down_touch": 2,
+          "trusted_click_touch": 2
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "selectOption-audience": 4,
+          "fill-chat-text": 4
+        },
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 3.716,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-013",
+      "profile": "CROWS",
+      "label": "GM hide and reveal known POI, private note negative",
+      "case_ids": [
+        "G07.2",
+        "W01.2",
+        "H03.1"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 5,
+          "trusted_click_mouse": 5
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.609,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-014",
+      "profile": "CROWS",
+      "label": "owners assign roles and GM verifies",
+      "case_ids": [
+        "H01.3",
+        "H01.5"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 6,
+          "trusted_click_mouse": 6
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2,
+          "synthetic_input": 1,
+          "synthetic_change": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2,
+          "synthetic_input": 1,
+          "synthetic_change": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.033,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-015",
+      "profile": "CROWS",
+      "label": "first movement and actual natural role/encounter outcomes",
+      "case_ids": [
+        "H02.1",
+        "H02.2",
+        "H02.5",
+        "H04.1",
+        "H04.5"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.018,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-016",
+      "profile": "CROWS",
+      "label": "natural encounter linked battle preparation",
+      "case_ids": [
+        "H04.4",
+        "C02.2"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.109,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-017",
+      "profile": "CROWS",
+      "label": "private battle tokens, share, owner action, hide",
+      "case_ids": [
+        "C02.1",
+        "C02.3",
+        "C03.1",
+        "C05.1"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 8,
+          "trusted_drag_start": 4,
+          "trusted_drop": 4,
+          "trusted_click_mouse": 4
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3,
+          "trusted_pointer_down_touch": 2,
+          "synthetic_click_keyboard_or_unknown": 1,
+          "trusted_click_touch": 2
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 2.081,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-018",
+      "profile": "CROWS",
+      "label": "return route to institution hex",
+      "case_ids": [
+        "H02.1",
+        "H06.2",
+        "H06.3"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2
+        },
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.144,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-019",
+      "profile": "CROWS",
+      "label": "enter site and request a repair, then leave",
+      "case_ids": [
+        "H06.1",
+        "W02.4",
+        "W06.3",
+        "R05.2"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 4,
+          "trusted_click_mouse": 4
+        },
+        "A": {
+          "trusted_pointer_down_mouse": 2,
+          "trusted_click_mouse": 2,
+          "trusted_input": 1,
+          "trusted_pointer_down_touch": 1,
+          "trusted_change": 1,
+          "trusted_click_touch": 1
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 1,
+          "trusted_click_mouse": 1
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "fill-service-request": 1
+        },
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 1.553,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-020",
+      "profile": "CROWS",
+      "label": "export pre-rest hero evidence (not required gameplay clicks)",
+      "case_ids": [
+        "P05.3",
+        "R01.1"
+      ],
+      "phase_kind": "verification_only",
+      "events": {
+        "GM": {},
+        "A": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        },
+        "B": {
+          "trusted_pointer_down_mouse": 3,
+          "trusted_click_mouse": 3
+        }
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {
+          "download-versioned-hero-evidence": 1
+        },
+        "B": {
+          "download-versioned-hero-evidence": 1
+        }
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 0.164,
+      "status": "SCRIPTED_BOUNDARY_REACHED"
+    },
+    {
+      "id": "step-021",
+      "profile": "CROWS",
+      "label": "camp conditions, resources and confirm",
+      "case_ids": [
+        "H05.1",
+        "H05.3",
+        "H05.4",
+        "P04.2",
+        "R04.1",
+        "R04.2"
+      ],
+      "phase_kind": "scripted_gameplay",
+      "events": {
+        "GM": {
+          "trusted_pointer_down_mouse": 6,
+          "trusted_click_mouse": 6,
+          "trusted_input": 1,
+          "trusted_change": 1,
+          "synthetic_input": 1,
+          "synthetic_change": 1
+        },
+        "A": {},
+        "B": {}
+      },
+      "script_operations": {
+        "GM": {},
+        "A": {},
+        "B": {}
+      },
+      "human_effort_seconds": null,
+      "human_action_counts": null,
+      "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+      "scripted_wall_seconds": 25.355,
+      "status": "SCRIPTED_WORKFLOW_BLOCKED"
+    }
+  ],
+  "notes": [
+    {
+      "step_id": "step-005",
+      "profile": "CLASSIC",
+      "case_ids": [
+        "H02.1",
+        "H02.4"
+      ],
+      "kind": "legitimate_player_decision",
+      "actor": "A",
+      "description": "Script proposes one intended neighboring direction; player choice is not external bookkeeping."
+    },
+    {
+      "step_id": "step-005",
+      "profile": "CLASSIC",
+      "case_ids": [
+        "H02.1",
+        "H02.4"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM accepts the proposed movement; approval is a valid game decision."
+    },
+    {
+      "step_id": "step-007",
+      "profile": "CLASSIC",
+      "case_ids": [
+        "P02.2",
+        "H06.4"
+      ],
+      "kind": "coverage_limit",
+      "description": "Classic run is only map/start, live network, movement and reload. No full Classic actor, dungeon, battle, services/rest loop tested."
+    },
+    {
+      "step_id": "step-013",
+      "profile": "CROWS",
+      "case_ids": [
+        "G07.2",
+        "W01.2",
+        "H03.1"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM chooses whether the POI is known; this is disclosure adjudication, not an external workaround."
+    },
+    {
+      "step_id": "step-014",
+      "profile": "CROWS",
+      "case_ids": [
+        "H01.3",
+        "H01.5"
+      ],
+      "kind": "legitimate_player_decision",
+      "actors": [
+        "A",
+        "B"
+      ],
+      "description": "Owners choose Scout for Places and Shortcut for the scripted fixture. Not a fixed default or forced GM roll."
+    },
+    {
+      "step_id": "step-015",
+      "profile": "CROWS",
+      "case_ids": [
+        "H02.1",
+        "H02.2",
+        "H02.5",
+        "H04.1",
+        "H04.5"
+      ],
+      "kind": "legitimate_player_decision",
+      "actor": "A",
+      "description": "Script proposes one intended neighboring direction; player choice is not external bookkeeping."
+    },
+    {
+      "step_id": "step-015",
+      "profile": "CROWS",
+      "case_ids": [
+        "H02.1",
+        "H02.2",
+        "H02.5",
+        "H04.1",
+        "H04.5"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM accepts the proposed movement; approval is a valid game decision."
+    },
+    {
+      "step_id": "step-016",
+      "profile": "CROWS",
+      "case_ids": [
+        "H04.4",
+        "C02.2"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM chooses to prepare the actually rolled composable encounter, rather than force a fight."
+    },
+    {
+      "step_id": "step-017",
+      "profile": "CROWS",
+      "case_ids": [
+        "C02.1",
+        "C02.3",
+        "C03.1",
+        "C05.1"
+      ],
+      "kind": "coverage_limit",
+      "description": "Public attack announcement was observed; target selection, actual damage/condition application and loot not exercised. Do not infer either external burden or C05.2 completion."
+    },
+    {
+      "step_id": "step-018",
+      "profile": "CROWS",
+      "case_ids": [
+        "H02.1",
+        "H06.2",
+        "H06.3"
+      ],
+      "kind": "legitimate_player_decision",
+      "actor": "A",
+      "description": "Script proposes one intended neighboring direction; player choice is not external bookkeeping."
+    },
+    {
+      "step_id": "step-018",
+      "profile": "CROWS",
+      "case_ids": [
+        "H02.1",
+        "H06.2",
+        "H06.3"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM accepts the proposed movement; approval is a valid game decision."
+    },
+    {
+      "step_id": "step-019",
+      "profile": "CROWS",
+      "case_ids": [
+        "H06.1",
+        "W02.4",
+        "W06.3",
+        "R05.2"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "GM grants entry/reveal of services; request approval/rejection is a legitimate decision, not a bookkeeping gap."
+    },
+    {
+      "step_id": "step-019",
+      "profile": "CROWS",
+      "case_ids": [
+        "H06.1",
+        "W02.4",
+        "W06.3",
+        "R05.2"
+      ],
+      "kind": "observed_external_bookkeeping_need",
+      "evidence": "GM receipt explicitly states the service is not paid; request-only workflow observed.",
+      "required_manual_followup_if_fulfilling": "Actual target repair and payment still require adjudication and separate transaction/recording. App may allow separate in-app edits; external tool requirement NOT established by this run.",
+      "external_tool_required": "UNKNOWN",
+      "performed_externally": false,
+      "external_action_count": null,
+      "external_seconds": null
+    },
+    {
+      "step_id": "step-021",
+      "profile": "CROWS",
+      "case_ids": [
+        "H05.1",
+        "H05.3",
+        "H05.4",
+        "P04.2",
+        "R04.1",
+        "R04.2"
+      ],
+      "kind": "legitimate_gm_decision",
+      "actor": "GM",
+      "description": "The fixture chooses non-Miasma conditions, stock food and disables encounter checks for this controlled rest; decision remains GM adjudication."
+    }
+  ],
+  "unattributed_events": {
+    "GM": {},
+    "A": {},
+    "B": {}
+  },
+  "drain_warnings": [],
+  "human_effort_seconds": null,
+  "external_bookkeeping_actual_seconds": null,
+  "external_bookkeeping_actual_actions": null
+}
