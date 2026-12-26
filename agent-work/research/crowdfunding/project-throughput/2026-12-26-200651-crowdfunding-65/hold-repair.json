@@ -1,0 +1,10 @@
+{
+  "rows_restored": 100,
+  "accepted_decisions_affected": 0,
+  "repair_object": "ulule-recovered-holds.ndjson",
+  "replaced_artifact_sha256": {
+    "project-throughput/2026-12-26-200218-crowdfunding-65/ulule-holds-0.ndjson": "c08279e7ca878e646786057b43833d535ab02ee6eb9a1967661b9ec053b89eea",
+    "project-throughput/2026-12-26-200218-crowdfunding-65/ulule-holds-95.ndjson": "03fe21d6328a2a604fa373cf44c603150f32be2ab9542389f2a6e14731ff6859"
+  },
+  "explanation": "The preceding checkpoint's two affected hold chunks have Unicode separators misread by splitlines. Rebuilt from the saved original per-campaign dispositions using LF iteration. Earlier artifacts remain immutable. Counted decisions, campaign scope, serial identities and the numerator are unaffected."
+}
