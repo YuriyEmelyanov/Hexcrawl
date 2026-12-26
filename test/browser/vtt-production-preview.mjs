@@ -1,3 +1,4 @@
+import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
 import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored, clickVttNewGame,openVttNewGameControl} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
@@ -757,7 +758,8 @@ try {
   // F22-R02: find a painted overlap on the same river edge, at the
   // current panel geometry. A nominal fixed screen pixel no longer hits it
   // when the author workspace narrows.
-  const chooseObjects = master.locator('[data-vtt-visibility-select]');
+  await openHexcrawlTab(master,'visibility');
+  const chooseObjects = master.locator('[data-vtt-visibility-select]:visible');
   const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
   await chooseObjects.click();
   const overlap = await master.evaluate(() => {
@@ -1008,6 +1010,7 @@ try {
     await another.close();
   }
   await chooseObjects.click();
+  await openHexcrawlTab(master,'movement');
   const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await toolbarColor(player), await toolbarColor(master), 'guest and master use the same map panel style');
   assert.equal(await player.locator('[data-vtt-player-view], [data-vtt-map-edit]').count(), 0);
@@ -1152,8 +1155,12 @@ try {
       return response.json();
     });
     const beforeBatch = await guestState(player);
+    await openHexcrawlTab(master,'visibility');
     await master.locator('[data-vtt-visibility-select]').click();
+    // Visibility selection excludes routing; inspect the route control in its own tab.
+    await openHexcrawlTab(master,'movement');
     assert.equal(await master.locator('[data-vtt-movement]').getAttribute('aria-pressed'), 'false');
+    await openHexcrawlTab(master,'visibility');
     const trail = await master.evaluate(() => {
       const strokes = [...document.querySelectorAll('.rivers-layer > polyline, .rivers-layer > line, .roads-layer polyline, .roads-layer line')];
       const hits = (stroke, point) => stroke.isPointInStroke(point.matrixTransform(stroke.getScreenCTM().inverse()));
@@ -1565,6 +1572,7 @@ try {
   assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
 
   await openRoom(restoredMaster);
+  await openHexcrawlTab(restoredMaster,'movement');
   await clickVttNeighbor(restoredMaster, 5);
   await restoredMaster.locator('[data-vtt-proposal="5"]').waitFor();
   await restoredMaster.locator('[data-vtt-confirm]').click();
@@ -1629,6 +1637,7 @@ try {
     assert.ok(after.pois.every(point => point.visibilityKey?.startsWith('poi:')));
     assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('road:')));
     assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('river:')));
+    await openHexcrawlTab(recovered,'visibility');
     await recovered.locator('[data-vtt-visibility-select]').click();
     const icon = recovered.locator('.emoji-layer > [data-vtt-poi-owner] circle').first();
     await icon.scrollIntoViewIfNeeded();
@@ -1676,7 +1685,7 @@ try {
       await page.locator(`polygon.hex.candidate[data-hex-key="${added}"]`).dispatchEvent('click');
       await mapCell(page).waitFor({state: 'attached', timeout: 35000});
       await openEditorTab(page,'hexcrawl');await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
-      await page.locator('[data-poi-done]').click();
+      await page.locator(`[data-selected-hex="${start}"]`).waitFor({state:'attached'});
       await openEditorDetail(page,'poi');
       // A generated region can leave this hex empty or give it a point. Use
       // the matching toolbar action, then run the same point selection.
@@ -1878,6 +1887,7 @@ try {
         }
         const result = await editResult;
         if (fault === 'stale-revision') assert.equal(result.status(), 409);
+        await openEditorTab(roomEditor,'hexcrawl');
         await gameEntry(roomEditor).and(roomEditor.locator('button:enabled')).waitFor();
         if (fault === 'lost-reply') assert.equal(forwardedStatus, 200);
         const proposal = fault === 'stale-revision' ? 0 : null;
@@ -2031,6 +2041,7 @@ try {
     const explicitLink = await invite(explicitRoom).getAttribute('href');
     assert.notEqual(explicitLink, playerLink);
     await tools(explicitRoom).click();
+    await openEditorTab(recoveringEditor,'hexcrawl');
     await retry.and(recoveringEditor.locator('button:enabled')).waitFor();
     await recoveringEditor.unroute('**/open', failConfirmation);
     const retryRoom = await openRoom(recoveringEditor, retry);
@@ -2273,8 +2284,9 @@ try {
 
     await roomEditor.bringToFront();
     await tools(roomEditor).click();
+    await openEditorTab(roomEditor,'hexcrawl');
     await roomEditor.locator('polygon.hex[data-hex-key="0,1"]').dispatchEvent('click');
-    await roomEditor.locator('[data-poi-done]').click();
+    await roomEditor.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await openEditorDetail(roomEditor,'poi');
     const editPoint = roomEditor.getByRole('button', {name:/^(Редактировать точку интереса|Edit point of interest)$/});
     const type = roomEditor.getByRole('combobox', {name:/^(Выберите точку интереса|Choose a point of interest)$/});

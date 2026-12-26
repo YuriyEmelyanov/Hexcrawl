@@ -84,6 +84,7 @@ async function submitMessage(page, text) {
 }
 
 async function sendChat(page, text) {
+  await chat(page).locator('select[name=visibility]').selectOption('public');
   await submitMessage(page, text);
   await chatRow(page, text).waitFor();
 }

@@ -138,7 +138,8 @@
 .jr-tally:has(.jr-seat-label){gap:6px;max-width:100%;flex-wrap:wrap;font-size:13px}
 .jr-tally .jr-seat-label{font-size:12px;color:var(--ink-muted);padding-right:1px}
 .jr-widget .jr-reading[data-motion]{font-size:14px;white-space:nowrap;letter-spacing:-.25px}
-.jr-widget .jr-reading[data-pace-unknown]{max-inline-size:100%;white-space:normal}
+.jr-widget .jr-reading[data-pace-unknown]{display:block;max-inline-size:100%;min-width:0;white-space:normal;overflow-wrap:normal;text-align:center}
+.jr-widget .jr-reading[data-pace-unknown] svg{display:inline-block;vertical-align:-2px;margin-inline-end:3px}
 .jr-widget .jr-reading[data-motion="Замедлены"]{font-size:12px;gap:2px}
 .jr-widget [data-motion="Замедлены"] svg{width:16px}
 /* Crows: the same character portraits as sheet/battle; role is a separate
@@ -147,6 +148,7 @@
 .vtt-map-widgets .jr-crows-widget{padding:3px}
 .vtt-map-widgets .jr-widget-main{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;box-shadow:none;white-space:normal;cursor:pointer}
 .jr-crows-widget .jr-widget-main .jr-reading{max-width:100%;font-size:14px}
+.jr-crows-widget .jr-widget-main .jr-reading[data-pace-unknown]{font-size:12px;overflow-wrap:anywhere}
 .jr-role-tokens{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0}
 .jr-crows-widget .jr-role-token,.jr-crows-widget .jr-role-overflow{position:relative;display:grid;place-items:center;flex:0 1 24px;min-width:0;max-width:24px;width:24px;height:24px;border:0;border-radius:4px;padding:0;box-shadow:none;background:transparent;color:var(--ink-text);font:600 11px/1 system-ui;cursor:pointer}
 .jr-crows-widget .jr-role-token:disabled{opacity:1;cursor:default}

@@ -235,8 +235,21 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['calendarDisplay', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois',
-      'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode', 'weather', 'weatherFormat']);
+    assert.deepEqual(Object.keys(before).sort(), ['calendarDisplay', 'cells', ...(mode === 'crows' ? ['crowRange'] : []),
+      'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated',
+      'routeBasis', 'routes', 'visibilityMode', 'weather', 'weatherFormat']);
+    if (mode === 'crows') {
+      const range = before.crowRange;
+      assert.equal(typeof range.known, 'boolean');
+      assert.deepEqual(Object.keys(range).sort(),
+        range.known && Number.isFinite(range.remaining) ? ['blocked', 'eligible', 'known', 'remaining'] : ['known'],
+        'Crows exposes only the public movement forecast');
+      for (const directions of [range.blocked, range.eligible]) {
+        if (directions !== undefined) assert.ok(Array.isArray(directions) &&
+          directions.every(d => Number.isInteger(d) && d >= 0 && d < 6));
+      }
+    }
+    assert.ok(Number.isSafeInteger(before.routeBasis) && before.routeBasis >= 0, 'only a public route revision, not route internals');
     assert.equal(before.weatherFormat, 'icon');
     const calendar = readVttCalendar((await snapshotMaster()).calendar);
     assert.equal(calendar?.mode, 'date-time');
@@ -365,7 +378,11 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.equal(before.rotated, rotated);
     assert.equal(await first.locator('#map > g').getAttribute('transform'), rotated ? 'rotate(90)' : null);
     assert.equal(await first.locator('[data-direction]').count(), 0, 'movement has no direction buttons');
-    await first.locator('#movement').click();
+    const movement = first.locator('#movement');
+    if (mode === 'crows') {
+      assert.equal(await movement.isVisible(), false, 'Crows uses direct movement without a route toggle');
+      assert.equal(await movement.getAttribute('aria-pressed'), 'true');
+    } else await movement.click();
     const highlighted = await first.locator('[data-vtt-next-hex]').evaluateAll(nodes =>
       nodes.map(node => node.getAttribute('data-vtt-next-hex')).sort());
     const adjacent = before.cells.filter(cell => {
@@ -485,7 +502,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     if (mode === 'mythic') {
       await first.waitForFunction(() => !document.querySelector('#map > g').hasAttribute('transform'));
       const unrotated = await snapshotPlayer();
-      assert.deepEqual(unrotated, {...after, rotated: false, revision: after.revision + 1});
+      assert.deepEqual(unrotated, {...after, rotated: false, revision: after.revision + 1, routeBasis: after.revision + 1});
       for (const page of pages) assert.equal(await page.locator('#position').textContent(), '0,0');
     }
     await reopened.close();
