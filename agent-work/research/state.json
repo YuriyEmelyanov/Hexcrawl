@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 460606,
-    "new_reviewed_unique": 409,
+    "reviewed_unique": 461209,
+    "new_reviewed_unique": 603,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9769,19 +9769,13 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/summary.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-26T03:27:46Z",
+    "recorded_at": "2026-12-26T03:35:11Z",
     "batch_refs": [
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass98-early-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass98-later-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass99-later-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass100-later-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass102-early-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/pass102-later-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/curated-early-one-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/curated-early-two-manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/curated-early-three-manifest.json"
+      "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-06-manifest.json"
     ],
     "pending": {
       "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
@@ -10758,10 +10752,8 @@
     "scope_coverage_status": "in_progress",
     "target_result_status": "waiting_for_coverage",
     "next": {
-      "stage": "coverage_before_rating",
-      "rule": "5 * reviewed_unique >= 3 * known_unique",
-      "minimum_if_no_denominator_change": 461175,
-      "still_required": 569,
+      "stage": "final_rating",
+      "still_required": 0,
       "priority": [
         {
           "platform": "Kickstarter",
@@ -10801,7 +10793,8 @@
           "continuation": "Leave named possible RPG and app scope unresolved pending purpose evidence. This small open queue is lower priority than broad indexed creator corpus."
         }
       ],
-      "guard_refs": {
+      "curated_next_slice_start": 96,
+      "previous_guard_refs": {
         "older": {
           "older": {
             "older": {
@@ -12587,13 +12580,43 @@
           }
         ]
       },
-      "source_comparison_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-213851-crowdfunding-60/source-comparison.json",
-      "recent_archive_case_screen": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/warc4-attempts.json",
-      "curated_early_resume": {
-        "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/source-audit.json",
-        "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/curated-early-three-manifest.json",
-        "selector": "Resume at zero-based offset 40 in each category using the unchanged selector seed and source set. Slices [0,12), [12,24), [24,40) are recorded; check future candidate native IDs against the new guard before committing. Keep incomplete, mixed and alias cases open."
-      }
+      "latest_batches": [
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-decisions-0.ndjson",
+          "count": 100,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-decisions-100.ndjson",
+          "count": 93,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-decisions-0.ndjson",
+          "count": 100,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-decisions-100.ndjson",
+          "count": 100,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-decisions-200.ndjson",
+          "count": 100,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-decisions-300.ndjson",
+          "count": 39,
+          "platform": "Kickstarter"
+        },
+        {
+          "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-06-decisions-0.ndjson",
+          "count": 71,
+          "platform": "Kickstarter"
+        }
+      ]
     },
     "next_accessible": {
       "name": "Kickstarter 2010–2017 archived multi-source join",
@@ -12675,23 +12698,24 @@
     "latest_findings": [],
     "known_unique": 768624,
     "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-082912-crowdfunding-60/known-launches-kickstarter-2025.json",
-    "known_coverage_percent": 59.9260496679781,
+    "known_coverage_percent": 60.00450155082329,
     "target_percent": 60,
-    "target_remaining": 569,
-    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/report.md",
+    "target_remaining": 0,
+    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/report.md",
     "resume_20261225": {
-      "coverage_status": "in_progress",
-      "ranking_status": "waiting_for_coverage",
-      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/summary.json",
-      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-031423-crowdfunding-60/report.md",
-      "recorded_at": "2026-12-26T03:27:46Z"
+      "coverage_status": "target_reached",
+      "ranking_status": "ready_for_recalculation",
+      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/summary.json",
+      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/report.md",
+      "recorded_at": "2026-12-26T03:35:11Z",
+      "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-06-manifest.json"
     },
     "platform_coverage": [
       {
         "platform": "Kickstarter",
         "minimum_known": 694819,
-        "reviewed": 437878,
-        "percent_known": 63.02044129478325,
+        "reviewed": 438481,
+        "percent_known": 63.10722648632234,
         "source": "agent-work/research/crowdfunding/project-throughput/2026-12-25-082912-crowdfunding-60/known-launches-kickstarter-2025.json"
       },
       {
