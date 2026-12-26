@@ -1,0 +1,228 @@
+{
+  "CROWS": {
+    "H03.2": {
+      "outcome": "PASS",
+      "observation": "Two guests from different viewport sizes: offroad remembered markers disappear, apparent position remains 0,0 as GM moves through 1,0 and 2,0; real encounter with known cave restores relation and 3,0; F5 retains. Cancelled move retains origin; riverbank known path remains visible without revealing unknown hexes; disconnected/common override negative verified through targeted unit.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs --crows",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/connected-river-bank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-river-bank.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "7d8a38535cc2b7a0ac102f0496207ec860eed622",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        }
+      ]
+    },
+    "H03.1": {
+      "outcome": "PASS",
+      "observation": "Known passage vs secret interaction and exploration; known point reclassification does not unlearn, explicit Hide affects projection; GM manual Show then actual encounter; fresh secret not discovered by passage and does not appear in archive, including F5; actual connected UI and targeted unit in profile.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs --crows",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        },
+        {
+          "path": "test/browser/crows-scout-findings.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-scout-findings.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "9794835f8d57ee51aec278325a92b265ea1400d4",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ]
+    },
+    "G07.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual guest geometry UI, hidden location removed from raw projection and archive creation tested; integrated physical guest download with sentinel hidden data still not independently measured in this case.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs --crows",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        },
+        {
+          "path": "test/vttPlayerArchive.test.mjs",
+          "source_blob": "4dde9a74ca79ff72374ff8a6a378c4960212e99f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        }
+      ]
+    },
+    "W02.3": {
+      "outcome": "PASS",
+      "observation": "0→20 calendar days only, GM-only choice/cancel, one cycle −1 prosperity on exact home, 20→0 without date advance; backup has home, growth, prosperity; no guest event, F5 retains state. Unit due-only, unauthorized/stale/duplicate/invalid reject without RNG; all 30 events, non-home unchanged, canonical map hash/export, overdue boundaries preserved.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-village-cycle-calendar.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-village-cycle-calendar.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "f4ff42a651267028cd6fad6f22b76eb07e901d48",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/villageCycleCalendar.test.mjs",
+          "source_blob": "9ac61d37133d6929f2824cab976a87cba07b42f7",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        },
+        {
+          "path": "test/villageCycleMechanics.test.mjs",
+          "source_blob": "492481e61cd93eb722f16ce415756d7adffd441a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        }
+      ]
+    }
+  },
+  "CLASSIC": {
+    "H03.2": {
+      "outcome": "PASS",
+      "observation": "Two guests from different viewport sizes: offroad remembered markers disappear, apparent position remains 0,0 as GM moves through 1,0 and 2,0; real encounter with known cave restores relation and 3,0; F5 retains. Cancelled move retains origin; riverbank known path remains visible without revealing unknown hexes; disconnected/common override negative verified through targeted unit.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/connected-river-bank.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-river-bank.mjs --classic",
+              "job_id": 160725948096,
+              "blob_sha": "7d8a38535cc2b7a0ac102f0496207ec860eed622",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "classic-connected-targeted.log",
+          "parameterization": "only save.ui.crowsEnabled=false"
+        }
+      ]
+    },
+    "H03.1": {
+      "outcome": "PASS",
+      "observation": "Known passage vs secret interaction and exploration; known point reclassification does not unlearn, explicit Hide affects projection; GM manual Show then actual encounter; fresh secret not discovered by passage and does not appear in archive, including F5; actual connected UI and targeted unit in profile.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "classic-connected-targeted.log",
+          "parameterization": "only save.ui.crowsEnabled=false"
+        }
+      ]
+    },
+    "G07.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual guest geometry UI, hidden location removed from raw projection and archive creation tested; integrated physical guest download with sentinel hidden data still not independently measured in this case.",
+      "evidence": [
+        {
+          "path": "test/browser/connected-overview.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/connected-overview.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "13b0e8f3d430b8ebe7f31d8a640e3abdf2e9202e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/connectedOverviewRoom.test.mjs",
+          "source_blob": "6a968b06ad81ae4f3e26f167d6ba3d80765e532c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "classic-connected-targeted.log",
+          "parameterization": "only save.ui.crowsEnabled=false"
+        },
+        {
+          "path": "test/vttPlayerArchive.test.mjs",
+          "source_blob": "4dde9a74ca79ff72374ff8a6a378c4960212e99f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-cycle-recheck.log",
+          "parameterization": "unaltered"
+        }
+      ]
+    }
+  }
+}
