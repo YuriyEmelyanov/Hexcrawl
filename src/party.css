@@ -137,7 +137,74 @@
 @media(max-width:365px){.jr-dialog .jr-many .jr-line{grid-template-columns:1fr}}
 .jr-tally:has(.jr-seat-label){gap:6px;max-width:100%;flex-wrap:wrap;font-size:13px}
 .jr-tally .jr-seat-label{font-size:12px;color:var(--ink-muted);padding-right:1px}
-.jr-widget .jr-reading[data-motion]{font-size:14px;white-space:nowrap;letter-spacing:-.25px}
-.jr-widget .jr-reading[data-pace-unknown]{max-inline-size:100%;white-space:normal}
+.jr-widget .jr-reading[data-motion]{font-size:14px;white-space:normal;overflow-wrap:anywhere;min-width:0;letter-spacing:-.25px}
+.jr-widget .jr-reading[data-pace-unknown]{display:block;max-inline-size:100%;min-width:0;white-space:normal;overflow-wrap:normal;text-align:center}
+.jr-widget .jr-reading[data-pace-unknown] svg{display:inline-block;vertical-align:-2px;margin-inline-end:3px}
 .jr-widget .jr-reading[data-motion="Замедлены"]{font-size:12px;gap:2px}
 .jr-widget [data-motion="Замедлены"] svg{width:16px}
+/* Crows: the same character portraits as sheet/battle; role is a separate
+   actionable mark, not a second roster or a numeric headcount. */
+.jr-crows-widget{inline-size:var(--vtt-widget-width);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.vtt-map-widgets .jr-crows-widget{padding:3px}
+.vtt-map-widgets .jr-widget-main{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;box-shadow:none;white-space:normal;cursor:pointer}
+.jr-crows-widget .jr-widget-main .jr-reading{max-width:100%;font-size:14px}
+.jr-crows-widget .jr-widget-main .jr-reading[data-pace-unknown]{font-size:12px;overflow-wrap:anywhere}
+.jr-role-tokens{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0}
+.jr-crows-widget .jr-role-token,.jr-crows-widget .jr-role-overflow{position:relative;display:grid;place-items:center;flex:0 1 24px;min-width:0;max-width:24px;width:24px;height:24px;border:0;border-radius:4px;padding:0;box-shadow:none;background:transparent;color:var(--ink-text);font:600 11px/1 system-ui;cursor:pointer}
+.jr-crows-widget .jr-role-token:disabled{opacity:1;cursor:default}
+.jr-portrait{display:block;width:24px;height:24px;border-radius:3px;object-fit:cover;flex-shrink:0}
+.jr-crows-widget .jr-role-token .jr-portrait{width:100%;height:100%}
+.jr-role-badge{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;display:grid;place-items:center;border-radius:3px;background:var(--ink-surface);color:var(--ink-accent-strong);box-shadow:0 0 0 1px var(--ink-border)}
+.jr-crows-widget .jr-role-badge svg{width:12px;height:12px}
+.jr-crows-widget .jr-role-token:focus-visible,.jr-crows-widget .jr-role-overflow:focus-visible,.jr-widget-main:focus-visible{outline:2px solid var(--ink-accent-strong)}
+.jr-dialog .jr-token .jr-portrait{width:28px;height:28px}
+.jr-dialog .jr-token:has(.jr-roster-role) button:first-child{padding:2px 0}
+.jr-dialog .jr-roster-role{padding:0 4px;min-height:26px;min-width:30px;color:var(--ink-accent-strong)}
+.jr-dialog .jr-roster-role svg{width:18px;height:18px}
+.jr-crows-widget .jr-widget-main .jr-reading svg{width:16px;height:16px}
+.jr-crows-widget [data-lane=gear]{min-height:13px;font-size:10px}
+.jr-crows-widget [data-lane=gear] svg{width:13px;height:13px}
+.jr-dialog .jr-roster-role{flex-wrap:wrap;font-size:10px;line-height:1.05;gap:2px;max-width:100%;margin-bottom:3px}
+.jr-dialog .jr-roster-role span{overflow-wrap:anywhere;white-space:normal}
+.jr-dialog .jr-role-editor{padding:4px 0;margin:4px 0;border-top:1px solid var(--ink-divider);border-bottom:1px solid var(--ink-divider)}
+.jr-dialog .jr-role-editor .cp-card{border:0;padding:0}
+.jr-dialog .jr-role-editor select{width:100%;max-width:none;margin:0;padding:5px;font-size:14px}
+.jr-role-outcome{position:absolute;top:-2px;left:-1px;padding:1px 2px;background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:3px;color:var(--ink-accent-strong);font-size:9px;line-height:1;font-weight:700}
+.jr-dialog .jr-day-plan{width:100%;margin:4px 0;background:var(--ink-accent);color:var(--ink-on-accent);font-weight:600}
+.jr-dialog .jr-many .jr-token:has(.jr-roster-role){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:3px;text-align:left}
+.jr-dialog .jr-many .jr-token:has(.jr-roster-role)>button:first-child{width:auto;min-width:0}
+.jr-dialog .jr-many .jr-token:has(.jr-roster-role)>.jr-roster-role{max-width:76px;text-align:center;justify-self:end}
+.jr-dialog .jr-many .jr-token:has(.jr-roster-role)>small{min-width:0;overflow-wrap:anywhere}
+.jr-crows-widget .jr-role-token .jr-role-badge{right:0;bottom:0}
+.jr-crows-widget .jr-role-outcome{left:0;top:0}
+.jr-crows-widget .jr-widget-main{position:relative}
+.jr-crows-widget .jr-role-tokens{overflow:hidden}
+.jr-dialog .jr-camp-status{display:flex;align-items:center;gap:4px;color:var(--ink-accent-strong)}
+.jr-dialog .cr-locked-mode{font-size:13px;color:var(--ink-accent-strong);padding:6px 0}
+.jr-crows-widget .jr-widget-main .jr-reading[data-motion="Замедлены"]{font-size:12px;gap:2px}
+/* Only a real unresolved GM decision mounts this compact row. */
+.jr-decisions{display:flex;align-items:center;justify-content:center;gap:3px;pointer-events:auto}
+.jr-crows-widget .jr-decisions{max-width:100%}
+.jr-crows-widget .jr-decision{display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--ink-border);border-radius:4px;padding:1px 5px;background:var(--ink-field);color:var(--ink-accent-strong);font:600 12px/1 system-ui;min-width:24px;min-height:24px;cursor:pointer;box-shadow:none}
+.jr-crows-widget .jr-decision svg{width:15px;height:15px}
+.jr-dialog .jr-decisions-expanded{justify-content:flex-start;flex-wrap:wrap;margin:2px 0}
+.jr-dialog .jr-decision{justify-content:flex-start;min-height:32px;color:var(--ink-accent-strong);border:1px solid var(--ink-border);border-radius:5px;padding:3px 7px;gap:5px}
+.jr-dialog .jr-decision svg{width:17px;height:17px}
+.jr-decision:focus-visible{outline:2px solid var(--ink-accent-strong)}
+/* No second roster or spreadsheet: carrier cards live directly in the party. */
+.jr-transport{display:grid;gap:2px;margin:6px 0;min-width:0}.jr-carrier{border-bottom:1px solid var(--ink-divider)}
+.jr-dialog .jr-carrier-heading{width:100%;display:flex;align-items:flex-start;text-align:left;justify-content:flex-start;padding:5px 2px;gap:7px;min-height:36px}.jr-carrier-heading>span:nth-child(2){flex:1;min-width:0}.jr-carrier-heading>span:last-child{color:var(--ink-accent)}.jr-carrier-heading small{white-space:normal}.jr-transport-edit{padding:3px 6px 7px;background:var(--ink-field);border-radius:8px}.jr-transport-edit form{margin-top:4px}.jr-transport-edit label{margin:4px 0}.jr-transport-edit .jr-submit{margin-top:6px}.jr-cargo-actions{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:12px}.jr-cargo-actions>span{flex:1;min-width:90px}.jr-transport-alert{color:var(--ink-danger-text)!important}.jr-dialog .jr-member-travel{font-size:11px;min-height:28px;padding:2px;line-height:1.15;overflow-wrap:anywhere;width:100%;color:var(--ink-accent)}.jr-transport-widget button{padding:2px!important;min-height:22px!important;width:auto!important;line-height:1!important;pointer-events:auto;background:none!important;border:none!important;box-shadow:none!important}.jr-transport-widget button:hover{color:var(--ink-accent)}.jr-transport>button{justify-self:start;color:var(--ink-accent);min-height:30px;padding:2px 6px}
+.jr-carrier-riders{display:flex!important;gap:4px;flex-wrap:wrap}.jr-carrier-riders>span{display:inline-flex;align-items:center;gap:2px}.jr-carrier-riders .jr-portrait{height:15px;width:15px}.jr-transport-widget{flex-wrap:wrap}.jr-transport-widget button{display:inline-flex;align-items:center;gap:1px;color:var(--ink-text)}.jr-widget-riders{font-size:9px;color:var(--ink-accent-strong)}
+.jr-dialog .jr-group>.jr-line{align-items:flex-start}.jr-widget-riders{display:flex;align-items:center;gap:1px}.jr-widget-riders .jr-portrait{height:11px;width:11px}
+/* Match the compact card height even with an actionable vehicle lane. Keep
+   24px portrait/role and 22px vehicle targets intact. */
+.vtt-map-widgets > .jr-widget.jr-crows-widget{gap:1px;padding:2px}
+.vtt-map-widgets .jr-crows-widget .jr-widget-main{gap:0;line-height:1.1}
+.jr-crows-widget [data-lane=gear]>span{display:flex;align-items:center}
+
+/* Short landscape: a legitimate two-line travel status must remain inside
+   the compact party card, with portrait/role and vehicle targets unchanged. */
+@media (min-width:480px) and (max-width:900px) and (max-height:400px) and (orientation:landscape) {
+ .vtt-map-widgets > .jr-widget.jr-crows-widget{gap:0;padding-block:1px}
+ .jr-crows-widget .jr-widget-main .jr-reading[data-motion]{line-height:1.05}
+}

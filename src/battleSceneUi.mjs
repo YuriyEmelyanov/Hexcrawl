@@ -352,8 +352,11 @@ export function mountBattleScene(board, panel, options) {
    pan=null;delete canvas.dataset.panning;finishGesture();
  };
  for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,endPan);
+ // Suppress only the compatibility click from a completed gesture. A new
+ // primary press is a new intent, even if it follows a drag immediately.
+ board.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0&&!pinch)suppressClicksUntil=0;},true);
  board.addEventListener('click',e=>{
-   if((canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.detail!==0&&(canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  const labels = () => {
   const language=current?.language??'en',base=M[language];
@@ -529,13 +532,17 @@ export function mountBattleScene(board, panel, options) {
   node.addEventListener('pointerup',e=>{
    const t=touchDrag;if(!t||t.id!==e.pointerId)return;
    const destination=t.moved&&!pinch?touchDestination(e,t.item):undefined;
+   // A room update may have queued a repaint while the finger was down.
+   // Commit a stationary tap on the still-connected node before releasing
+   // the gesture; that repaint would otherwise remove its native click target.
+   if(!t.moved&&!pinch){node.click();suppressClicksUntil=performance.now()+240;}
    cancelTouchDrag();if(destination)void place(t.item,destination);
   });
   for(const name of ['pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
    if(touchDrag?.id===e.pointerId&&(name!=='lostpointercapture'||e.target===node))cancelTouchDrag();
   });
   node.addEventListener('click',e=>{
-   if(performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.detail!==0&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
  }
  const beginDrag = (node,item) => {
@@ -632,7 +639,7 @@ export function mountBattleScene(board, panel, options) {
    node.addEventListener('pointerleave',e=>{
     if(e.pointerType==='mouse'&&hoveredId===p.id)deferHoverClose();
    });
-   node.addEventListener('focus',()=>{if(!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
+   node.addEventListener('focus',()=>{if(node.matches(':focus-visible')&&!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
    node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
    if (voluntaryMove(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);
@@ -788,8 +795,10 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   for(const node of [panel,fieldQuick].map(host=>host.querySelector('[data-battle-status]')))if(node){node.textContent = status; node.toggleAttribute('data-error',error);}
  }
  let draftFile, draftColumns=20, draftRows=15, draftBlankColumns=20, draftBoardSource='image';
+ const setupFormIdentity=new WeakMap();
  function upload(section,replacing) {
   const x=labels(), form=el('form','battle-scene-form');
+  setupFormIdentity.set(form,JSON.stringify([current.scope,replacing?'replace':'create',replacing?current.scene?.id:creationHex??current.inspector?.hex,draftBoardSource]));
   const mode=el('div','battle-scene-strip battle-scene-board-source');
   mode.setAttribute('role','group');mode.setAttribute('aria-label',x.boardSource);
   const fromImage=draftBoardSource==='image';
@@ -801,11 +810,13 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    b.dataset.battleBoardSource=kind;b.setAttribute('aria-pressed',String(draftBoardSource===kind));mode.append(b);
   }
   form.append(mode);
-  const sceneName=el('input');sceneName.required=true;sceneName.maxLength=80;sceneName.value=newSceneName;
+  const sceneName=el('input');sceneName.required=true;sceneName.maxLength=80;sceneName.value=newSceneName;sceneName.dataset.battleSetupField='name';
   sceneName.addEventListener('input',()=>{newSceneName=sceneName.value;});
   if(isScoped()&&!replacing)form.append(inputLabel(x.sceneName,sceneName));
   const columns=numberInput(fromImage?draftColumns:draftBlankColumns,1,160);
+  columns.dataset.battleSetupField='columns';
   const rows=fromImage?null:numberInput(draftRows,1,160);
+  if(rows)rows.dataset.battleSetupField='rows';
   const blankUnavailable=!fromImage&&current.canCreateBlank===false;
   const submit=button(fromImage?x.import:x.createBlank,()=>{},blocked()||(fromImage&&!draftFile)||blankUnavailable,false);
   submit.type='submit';
@@ -1337,8 +1348,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    const unconscious=p.conditions?.includes('Unconscious');
-   const baseActions=(hero?.actions??[]).filter(item=>item.group&&item.group!=='quick');
    const classic=Boolean(current.classic||current.scene?.classic);
+   // A prohibited Crows action is absent, rather than a disabled tile that
+   // occupies the live battle dock. Transient network locking still disables
+   // the legitimately available controls without shifting layout.
+   const availableActions=(hero?.actions??[]).filter(item=>classic||!unconscious&&!item.block);
+   const baseActions=availableActions.filter(item=>item.group&&item.group!=='quick');
+   if(!classic&&unconscious&&chosen?.type==='participant'&&chosen.id===p.id&&abilityDialog.open)abilityDialog.close();
    let classicActionsMenu;
    if(p.position&&baseActions.length){
     const show=button(ru?'Действия':'Actions',()=>{
@@ -1357,7 +1373,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     },blocked()||(!active()&&!master())||unconscious,false);
     if(classic)classicActionsMenu=show;else actions.append(show);
    }
-   const quickActions=(hero?.actions??[]).filter(item=>!item.group||item.group==='quick');
+   const quickActions=availableActions.filter(item=>!item.group||item.group==='quick');
    if(p.position)for(const item of quickActions){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
     if(item.detail)b.title=item.detail;
@@ -1387,7 +1403,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
     direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
    }
-   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   const crowsActionsAvailable=Boolean(current.classic||current.scene?.classic)||!p.conditions?.includes('Unconscious')&&(!p.pet||value!==0&&(master()||p.canCommand));
+   if(p.position&&crowsActionsAvailable&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
      const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
@@ -1419,7 +1436,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     },blocked()||(!active()&&!master()),false);
     actions.append(show);
    }
-   if(p.pet&&p.position&&movable(p)){
+   if(p.pet&&p.position&&movable(p)&&value!==0&&p.canCommand){
     for(const [id,label,detail] of [['pet-command',ru?'Команда':'Command',ru?'Манёвр владельца: один манёвр и действие питомца или два манёвра.':'Owner maneuver: one pet maneuver and action, or two maneuvers.'],['pet-command-test',ru?'Опасная команда':'Dangerous command',ru?'Проверка Разума владельца, по решению мастера.':'Owner Mind test, at GM discretion.']]){
      const b=button(label,()=>void go('battle-opponent-action',{participantId:p.id,actionId:id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult),blocked()||value===0||!p.canCommand);b.title=detail;actions.prepend(b);
     }
@@ -1762,10 +1779,23 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   panel.hidden = false;
   const focused=document.activeElement;
   const focusHost=[panel,fieldTools,fieldQuick].find(host=>host.contains(focused));
-  const focusSelector=focusHost&&focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null;
+  // Creation/replace drafts retain their values above. Preserve the active
+  // field as well: a room revision (e.g. player registration) can redraw the
+  // setup form between selecting text and typing the requested battle name.
+  const focusSelector=focusHost&&focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':
+   focusHost&&focused.hasAttribute('data-battle-setup-field')?'[data-battle-setup-field="'+focused.dataset.battleSetupField+'"]':null;
   const selection=focusSelector&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
+  const setupFocus=focusSelector&&focused.hasAttribute('data-battle-setup-field');
+  const setupIdentity=setupFocus?setupFormIdentity.get(focused.form):undefined;
+  const restoreFocus=()=>{
+   if(!focusSelector)return;
+   const next=focusHost.querySelector(focusSelector);
+   if(!next||(setupFocus&&(setupIdentity===undefined||setupFormIdentity.get(next.form)!==setupIdentity||!next.getClientRects().length)))return;
+   next.focus({preventScroll:true});
+   if(selection)try{next.setSelectionRange(...selection);}catch{}
+  };
   drawFieldControls();
-  if (panel.hidden) {if(focusSelector)focusHost.querySelector(focusSelector)?.focus({preventScroll:true});return;}
+  if (panel.hidden) {restoreFocus();return;}
   const x=labels();
   if(!master()&&!active()){panel.replaceChildren(el('p','battle-scene-hint',current.language==='ru'?'Нет открытого боя.':'No shared battle.'));return;}
   stage.setAttribute('aria-label',x.board+' · '+x.keyboard);
@@ -1834,13 +1864,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const statusNode=el('p','battle-scene-status',status);statusNode.setAttribute('role','status');
   statusNode.dataset.battleStatus='';statusNode.toggleAttribute('data-error',error);content.append(statusNode);
   panel.replaceChildren(content);
-  if(focusSelector) {
-    const next=focusHost.querySelector(focusSelector);next?.focus({preventScroll:true});
-    if(selection)try{next?.setSelectionRange(...selection);}catch{}
-  }
+  restoreFocus();
   drawTokens();drawMarks();positionQuick();
  }
  return {
+  // An explicit GM link can open a paused scene without sharing it. This
+  // differs from simply entering the battle tab, which may show its index.
+  openCurrent(){if(master()&&current?.scene)setPage('battle');},
   update(input) {
    const prev=current;
    current=input;

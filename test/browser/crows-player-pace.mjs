@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {freshR4,recordFrame} from './crows-r4-fixture.mjs';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+const map=regionFixture();
+map.ui.selectedHex={q:2,r:0};
+map.map.regions[0].biomeId='open_plains';map.map.regions[0].heightLevel=1;map.map.roads=[];
+delete map.map.crowsSettlements;
+const {gm,guests:[a,b],relay,errors,close}=await freshR4({map,heroSpecs:[{name:'Ada',owner:0},{name:'Bram',owner:1}],guestCount:2});
+const modal=p=>p.locator('dialog.jr-dialog[open]');
+const open=p=>p.locator('[data-party-widget]').click();
+const picker=p=>modal(p).locator('[data-party-pace-picker]');
+const button=(p,n)=>picker(p).getByRole('button',{name:new RegExp('^'+n)});
+const token=(p,n)=>p.locator('.jr-crows-widget [data-party-role]').and(p.getByRole('button',{name:new RegExp('^'+n+'(?: ·|$)')}));
+try {
+ await open(a);await open(b);await open(gm);
+ await button(a,'Обычно').waitFor();
+ assert.equal(await button(a,'Обычно').getAttribute('aria-pressed'),'true');
+ assert.equal(await button(b,'Обычно').getAttribute('aria-pressed'),'true');
+ await button(a,'Медленно').click();
+ await b.waitForFunction(()=>document.querySelector('[data-party-pace-picker] button[aria-pressed=true]')?.textContent?.startsWith('Медленно'));
+ await gm.waitForFunction(()=>document.querySelector('[data-party-pace-picker] button[aria-pressed=true]')?.textContent?.startsWith('Медленно'));
+ await button(gm,'Быстро').click();
+ await modal(gm).waitFor({state:'detached'});
+ await a.waitForFunction(()=>document.querySelector('[data-party-pace-picker] button[aria-pressed=true]')?.textContent?.startsWith('Быстро'));
+ assert.equal(relay.commands.filter(c=>c.op==='crow-pace'&&c.status===200).length,1);
+ await recordFrame(a,'player-pace-mobile');
+ await modal(a).getByRole('button',{name:'Закрыть',exact:true}).click();
+ await modal(b).getByRole('button',{name:'Закрыть',exact:true}).click();
+ await token(a,'Ada').click();await modal(a).getByRole('combobox',{name:'Роль · Ada',exact:true}).selectOption('shortcut');
+ await modal(a).waitFor({state:'detached'});
+ await token(a,'Ada').click();await modal(a).getByRole('button',{name:'Проверить роль',exact:true}).click();
+ await modal(a).waitFor({state:'detached'});
+ await open(a);await open(gm);await open(b);
+ await picker(a).waitFor({state:'detached'});await picker(b).waitFor({state:'detached'});await picker(gm).waitFor({state:'detached'});
+ assert.deepEqual(errors,[]);console.log('PASS guest choice synchronizes to GM + second guest; GM override; risk roll locks for all.');
+}finally{await close();}

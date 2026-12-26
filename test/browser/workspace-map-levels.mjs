@@ -23,7 +23,12 @@ const undo=/^(Отменить|Undo)$/;
 const choose=async(page,key)=>{
  const marker=page.locator(`[data-engraved-poi="${key}"]`);
  const hex=page.locator(`polygon.hex[data-hex-key="${key}"]`);
- await (await marker.count()?marker:hex).click();
+ const target=await marker.count()?marker:hex;
+ await target.scrollIntoViewIfNeeded();
+ // A separate road edge hit target may cross a point icon. Click an actual
+ // unobstructed part of the desired marker/hex, not a synthetic event.
+ const hit=await target.evaluate(node=>{const r=node.getBoundingClientRect();for(const fy of [.5,.3,.7,.15,.85])for(const fx of [.5,.3,.7,.15,.85]){const x=r.x+r.width*fx,y=r.y+r.height*fy;if(node.contains(document.elementFromPoint(x,y)))return {x,y};}return null;});
+ assert.ok(hit,`Map target ${key} has a physical hit area`);await page.mouse.click(hit.x,hit.y);
  await page.locator(`[data-selected-hex="${key}"]`).waitFor({state:'attached'});
  await openEditorDetail(page,'hex');
 };
@@ -35,17 +40,15 @@ async function load(page,data,selection=true){
 }
 async function pointCoordinatesOnlyInHex(page,key,lang,checkMove=false) {
  const detail=pane(page,'poi'), direct=page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode');
- if(await direct.getAttribute('aria-pressed')==='true')await direct.click();
+ if(await direct.isVisible()&&await direct.getAttribute('aria-pressed')==='true')await direct.click();
  const [q,r]=key.split(',');
  const coordinates=`${q}/${r}`;
  const exact=`${lang==='ru'?'Координаты гекса':'Hex coordinates'}: ${coordinates}`;
  await openEditorDetail(page,'hex');
  assert.equal(await pane(page,'hex').getByText(exact,{exact:true}).count(),1);
  await openEditorDetail(page,'poi');
- assert.equal(await detail.locator('[data-poi-panel]').count(),0,'read card does not mount location editor');
- assert.equal((await detail.innerText()).includes(coordinates),false,'read card does not repeat coordinates');
+ assert.equal(await detail.getByText(exact,{exact:true}).count(),0,'Point does not repeat the labelled coordinates row');
  if(checkMove){
-  await direct.click();
   const move=detail.locator('[data-poi-move]');
   assert.equal((await move.innerText()).trim(),coordinates+' ↗');
   await move.click();
@@ -55,7 +58,6 @@ async function pointCoordinatesOnlyInHex(page,key,lang,checkMove=false) {
   assert.ok(await targetR.isVisible());
   await targetQ.press('Escape');
   assert.equal(await targetQ.count(),0);
-  await direct.click();
  }
 }
 async function pointLifecycle(page,lang,input,game='classic') {
@@ -63,13 +65,13 @@ async function pointLifecycle(page,lang,input,game='classic') {
  const direct=page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode');
  await openEditorDetail(page,'poi');
  const add=detail.getByRole('button',{name:addName});
- assert.equal(await direct.getAttribute('aria-pressed'),'false','no need to activate Edit before adding a point');
+ assert.equal(await direct.isVisible(),false,'no need to activate a separate Edit mode before adding a point');
  assert.equal(await add.count(),1,'one add button for the hex');
  if(input==='touch')await add.tap();else await add.press('Enter');
  const picker=detail.getByRole('combobox',{name:pickerName});
  await picker.waitFor();
  assert.equal(await picker.evaluate(el=>document.activeElement===el),true);
- assert.equal(await direct.getAttribute('aria-pressed'),'true');
+ assert.equal(await direct.isVisible(),false,'point picker opens directly');
  const choices=await picker.locator('option:not([value=""])').evaluateAll(nodes=>nodes.map(el=>({value:el.value,label:el.textContent.trim()})));
  assert.ok(choices.length>=2);
  const edit=detail.getByRole('button',{name:editName});
@@ -114,7 +116,7 @@ try{
    land.map.world={name:'Level fixture',description:'World setting only'};
    land.map.toponyms.names['region:1']={ru:'Северный регион',en:'North District',kind:'region',model:'germanic',revision:1};
    await load(page,land);
-   assert.deepEqual(await page.locator('[data-editor-detail]').evaluateAll(nodes=>nodes.map(node=>node.dataset.editorDetail)),['world','realm','region','hex','poi']);
+   assert.deepEqual(await page.locator('[data-editor-detail]').evaluateAll(nodes=>nodes.map(node=>node.dataset.editorDetail)),['world','realm','region','hex','poi','battles']);
    assert.equal(await level(page,'realm').isEnabled(),game==='mythic');
    if(game==='mythic') assert.equal(await level(page,'realm').getAttribute('aria-label'),'Kingdom');
    else assert.equal(await level(page,'realm').getAttribute('aria-label'),lang==='ru'?'Земли':'Lands');
@@ -126,14 +128,13 @@ try{
    assert.equal(await level(page,game==='mythic'?'realm':'region').getAttribute('aria-selected'),'true');
    if(game==='mythic'){
     assert.match(await pane(page,'realm').innerText(),/Northern Kingdom/);
-    const search=mapSearch(page);await search.click();await search.fill('Northern Kingdom');
-    await page.locator('.map-name-result').filter({hasText:'Northern Kingdom'}).click();
-    assert.equal(await level(page,'realm').getAttribute('aria-selected'),'true','kingdom search selects Kingdom');
+    await openEditorDetail(page,'realm');
+    assert.equal(await level(page,'realm').getAttribute('aria-selected'),'true','Kingdom opens directly');
    }
-   const search=mapSearch(page);await search.click();
    const region=lang==='ru'?'Северный регион':'North District';
-   await search.fill(region);await page.locator('.map-name-result').filter({hasText:region}).click();
-   assert.equal(await level(page,'region').getAttribute('aria-selected'),'true','region search selects Region');
+   await openEditorDetail(page,'region');
+   assert.equal(await level(page,'region').getAttribute('aria-selected'),'true','Region opens directly');
+   assert.equal(await mapSearch(page).isVisible(),false,'removed search');
    assert.match(await pane(page,'region').innerText(),new RegExp(region));
    assert.equal(await pane(page,'region').locator('[data-region-editor]').count(),1);
    assert.doesNotMatch(await pane(page,'region').innerText(),/Биом гекса|Hex biome/);

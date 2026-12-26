@@ -84,6 +84,7 @@ async function submitMessage(page, text) {
 }
 
 async function sendChat(page, text) {
+  await chat(page).locator('select[name=visibility]').selectOption('public');
   await submitMessage(page, text);
   await chatRow(page, text).waitFor();
 }
@@ -94,16 +95,20 @@ async function rollDice(page, formula, visibility = 'public') {
 }
 
 async function saveChatProfile(page) {
-  const form = chat(page).locator('[data-profile]');
+  await openTab(page,'settings');
+  const form = page.locator('#vtt-panel-settings [data-profile]');
+  await form.waitFor();
   await form.locator('input[name=name]').fill(playerChatName);
   const color = form.locator('select[name=color]');
   await color.selectOption('#d3c0ff');
   await form.locator('button').click();
+  await form.locator('[data-profile-status]').filter({hasText:/Сохранено|Saved/}).waitFor();
+  await openTab(page,'chat');
 }
 
 async function assertChatExcludedFromExport(page, section, button, extraMessages = []) {
   await openTab(page, 'settings');
-  if (!await section.evaluate(element => element.open)) await section.locator(':scope > summary').click();
+  if (await section.evaluate(element => element instanceof HTMLDetailsElement && !element.open)) await section.locator(':scope > summary').click();
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
   const json = JSON.stringify(JSON.parse(await readFile(await download.path(), 'utf8')));
   assert.ok(!json.includes(firstChatMessage), 'the archive does not include chat history');
@@ -201,11 +206,10 @@ async function exerciseChat(master, guest, other) {
   }
   await Promise.all(participants.map(page => setChatOpen(page, false)));
 
-  const diceToggle = other.locator('[data-vtt-dice-toggle]');
-  await diceToggle.click();
+  await setChatOpen(other,true);
   const tray = other.locator('[data-vtt-dice-host]');
   await tray.waitFor();
-  assert.equal(await tab(other, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  assert.equal(await tab(other, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tray.locator('[data-die]').count(), 7);
   const d20 = tray.locator('[data-die="20"]');
   for (let count = 0; count < 3; count++) await d20.click();
@@ -214,22 +218,21 @@ async function exerciseChat(master, guest, other) {
   const subtract = tray.getByRole('button', {name:'Уменьшить модификатор'});
   await subtract.click();
   await subtract.click();
-  const keep = tray.getByRole('combobox', {name:'Какие кубики учитывать'});
-  await keep.selectOption('kh');
+  await tray.locator('[data-dice-keep=kh]').click();
   assert.equal(await tray.locator('output[aria-label="Формула броска"]').textContent(), '2d20kh1-1');
-  await keep.selectOption('kl');
+  await tray.locator('[data-dice-keep=kl]').click();
   await tray.locator('[data-vtt-dice-submit]').click();
   const trayResult = tray.locator('[data-vtt-dice-result]').filter({hasText:/2d20kl1-1:/u});
   await trayResult.waitFor();
   const result = (await trayResult.textContent()).match(/:\s*\(?(\d+)\)?,\s*\(?(\d+)\)?\s*=\s*(\d+)/u);
   assert.ok(result);
   assert.equal(Number(result[3]), Math.min(Number(result[1]), Number(result[2])) - 1);
-  await diceToggle.click();
+  await setChatOpen(other,false);
   await tray.waitFor({state:'hidden'});
   await setChatOpen(master, true);
   await chatRow(master, /2d20kl1-1:/u).waitFor();
 
-  const files = master.locator('[data-vtt-section=files]');
+  const files = master.locator('[data-vtt-game-files]');
   await assertChatExcludedFromExport(master, files,
     files.getByRole('button', {name:/^(JSON игры мастера|Master game JSON)$/}));
   const archive = guest.locator('#player-archive-actions');
@@ -335,8 +338,8 @@ async function rejectStaleReferenceCardEdit(master, secondMaster, title) {
   assert.equal(await draftBody.inputValue(), draftText);
 
   const settings = await openTab(master, 'settings');
-  const files = settings.locator('[data-vtt-section=files]');
-  if (!await files.evaluate(element => element.open)) await files.locator(':scope > summary').click();
+  const files = settings.locator('[data-vtt-game-files]');
+
   const [download] = await Promise.all([
     master.waitForEvent('download'), files.getByRole('button', {name:/^(JSON игры мастера|Master game JSON)$/}).click()
   ]);
@@ -499,7 +502,7 @@ async function verifyChatAfterMasterReturns(master, guest, other, pending) {
   for (const page of participants) assert.equal(await chatRow(page, replayed).count(), 1);
   assert.equal(await chatRow(guest, expired).count(), 1, 'the author keeps the expired row locally');
   for (const page of [master, other]) assert.equal(await chatRow(page, expired).count(), 0);
-  const files = master.locator('[data-vtt-section=files]');
+  const files = master.locator('[data-vtt-game-files]');
   await assertChatExcludedFromExport(master, files, files.getByRole('button', {name:/^(JSON игры мастера|Master game JSON)$/}), [expired, replayed]);
   await assertChatExcludedFromExport(guest, guest.locator('#player-archive-actions'), guest.locator('#export-player-archive'), [expired, replayed]);
   return {expiredAgeMs:now-beforeExpired, replayedAgeMs:now-beforeReplayed};
@@ -677,7 +680,10 @@ try {
   await chatRow(guest, firstChatMessage).waitFor();
   await chatRow(guest, missedChatMessage).waitFor();
   assert.equal(await chatRow(guest, /2d8\+1:/u).count(), 1);
-  assert.equal(await chat(guest).locator('[data-profile] input[name=name]').inputValue(), playerChatName);
+  await openTab(guest,'settings');
+  await guest.locator('#vtt-panel-settings [data-profile]').waitFor();
+  assert.equal(await guest.locator('#vtt-panel-settings [data-profile] input[name=name]').inputValue(), playerChatName);
+  await openTab(guest,'chat');
 
   const thirdContext = await newContext();
   const third = await thirdContext.newPage();
@@ -757,16 +763,16 @@ try {
   await journal.getByText(/^(Последний ход|Last move)/).click();
   await journal.getByText('0, 1 → 0, 0', {exact:false}).waitFor();
   assert.equal(await guest.locator('[data-vtt-route-journal]').count(), 0);
-  await journal.locator('[data-vtt-end-expedition]').click();
+  assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),0);
   await journal.locator('[data-vtt-route-archive]').click();
-  const expedition = journal.getByRole('button', {name:/^(Вылазка|Expedition) 1/});
+  const expedition = journal.getByRole('button', {name:/^(Текущий маршрут|Current route)/});
   await expedition.click();
   await journal.getByText(/^(Ход|Move) 1/).click();
   await journal.getByText('0, 1 → 0, 0', {exact:false}).waitFor();
   if (process.env.VTT_ROUTE_SCREENSHOT_PATH) {
     await journal.screenshot({path:process.env.VTT_ROUTE_SCREENSHOT_PATH});
   }
-  await journal.locator('[data-vtt-route-archive]').click();
+  await journal.locator('[data-vtt-route-last]').click();
   const missedDuringHandover = 'Сообщение до смены вкладки мастера';
   await guest.close();
   await setChatOpen(master, true);
@@ -814,7 +820,10 @@ try {
   await waitPosition(guest, '0,1');
   await setChatOpen(guest, true);
   await chatRow(guest, firstChatMessage).waitFor();
-  assert.equal(await chat(guest).locator('[data-profile] input[name=name]').inputValue(), playerChatName);
+  await openTab(guest,'settings');
+  await guest.locator('#vtt-panel-settings [data-profile]').waitFor();
+  assert.equal(await guest.locator('#vtt-panel-settings [data-profile] input[name=name]').inputValue(), playerChatName);
+  await openTab(guest,'chat');
   await setChatOpen(guest, false);
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();

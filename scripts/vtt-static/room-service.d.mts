@@ -15,6 +15,7 @@ export type ChatUpdate =
   | {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}}
   | {kind: 'proposal'; revision: number}
   | {kind: 'reference-publication'; resultId: string; eventId: string}
+  | {kind: 'crow-rest'}
   | {kind: 'battle-opponent'; entry:{id:string; at:number; visibility:'gm'|'public'; opponentAction:BattleOpponentActionRecord; rolls:DiceRoll[]}}
   | {kind: 'chat-snapshot-request'}
   | {kind: 'chat-snapshot'; backup?: object; proposal?: object};
@@ -37,6 +38,6 @@ export function createLocalVttRoomService(options?: {
 }): {
   request(request: Request): Promise<Response>;
   isInviteRevoked(playerPath: string): Promise<boolean>;
-  receiveChatUpdate(room: string, update: ChatUpdate): void;
+  receiveChatUpdate(room: string, update: ChatUpdate): void | Promise<void>;
   clearChat(room: string): void;
 };

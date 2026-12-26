@@ -146,6 +146,8 @@ try{
    }
    await a.page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:180000});
    const one=await a.snapshot();assert.deepEqual(one,await b.unit(),'double-click only one generation');
+   // A physical map click can select World; generation history remains in Generation.
+   await openEditorTab(a.page,'generation');
    await a.button('Отменить').click();assert.equal((await a.snapshot()).map.regions.length,0);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),one);
    if(mode==='mythic'){
     await a.page.evaluate(()=>{window.__holdKingdom=true;window.__kingdomTick=null;});await editorAction(a.page,()=>a.button('Перегенерировать регион').click());

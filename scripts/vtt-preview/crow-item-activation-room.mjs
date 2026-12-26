@@ -1,3 +1,4 @@
+import {useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowOwnedTraits,crowBowRangeTraits} from './crow-traits.mjs';
 import {crowAmmoCapacity,crowAmmoId} from './crow-weapon-recipes.mjs';
 import {crowItemActivationPlan, crowSpellbookRecipe, resolveCrowItemActivation} from './crow-item-activation.mjs';
@@ -87,6 +88,7 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   const activation={...(plan.hirelingRange&&{hirelingRange:plan.hirelingRange}),...(rangeTraits.length&&{rangeTraits}),hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
     ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
+  if(miasmaEdgeCount(hero.crow))heroCards=heroCards.map(c=>c.id===id?{...c,crow:useMiasmaEdges(c.crow),revision:c.revision+(c===hero?1:0)}:c);
   return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),
     rollHistory:[...(room.rollHistory??[]),{...history,activation,activationHeroId:id,activationRequest:change}]};
 }

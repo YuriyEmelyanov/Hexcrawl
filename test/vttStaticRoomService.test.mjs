@@ -193,6 +193,11 @@ test('ending an expedition preserves its turns and only a confirmed move opens t
 
   const before = store.master(key).snapshot;
   const {id} = before.routeJournal.active;
+  assert.deepEqual(await (await request('/state?view=route-archive',{key})).json(),{expeditions:[],nextOffset:null});
+  const ongoing=await (await request('/state?view=route-archive&includeActive=1',{key})).json();
+  assert.equal(ongoing.expeditions[0].id,id);assert.equal(ongoing.expeditions[0].active,true);
+  assert.deepEqual((await (await request('/state?view=route-archive&includeActive=1&expedition='+id,{key})).json()).turns,before.routeJournal.active.turns);
+  assert.equal((await request('/state?view=route-archive&includeActive=1',{invite:playerPath})).status,404);
   const end = {kind:'finish-route-expedition', revision:2, expeditionId:id};
   assert.equal((await post(end, {invite:playerPath})).status, 409);
   assert.equal((await post(end)).status, 200);
@@ -947,9 +952,11 @@ test('campaign inventories transfer immediately, protect hero balances and resto
   assert.equal((await readMaster()).inventory.find(row => row.id === renEntry).card.title, renamedCard.title);
   assert.equal((await guestView(second)).inventory.find(row => row.id === renEntry).card, undefined);
 
+  const stashId=crypto.randomUUID();
+  assert.equal((await masterAction({kind:'expedition',op:'store',storeId:stashId,name:'Схрон у лагеря',hero:'',revision:(await readMaster()).revision})).status,200);
   const common = crypto.randomUUID();
   assert.equal((await heroAction(second, {kind:'inventory-transfer', requestId:common, entryId:renEntry,
-    holder:'shared', quantity:1, revision:(await readMaster()).revision})).status, 200);
+    holder:stashId, quantity:1, revision:(await readMaster()).revision})).status, 200);
   assert.equal(quantity(await guestView(first), common), 1);
   assert.equal(quantity(await guestView(second), common), 1);
   assert.equal((await guestView({invite})).inventory, undefined);
@@ -1064,7 +1071,9 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  assert.equal(pace(j).day.bridge,true);
  assert.equal(pace(j).day.total,2);
  const guest=(await view()).expedition;
- assert.equal(pace(guest).day.total,2);
+ // The fixture provides no public route artwork; the private bridge/road
+ // cannot affect this forecast. The GM still sees and confirms the real route.
+ assert.equal(pace(guest).day.total,1);
  assert.equal(guest.segments[0].road,undefined);
  await send({kind:'cancel'});
  await send({kind:'propose-route',route:[2,5,2]});
@@ -1106,7 +1115,14 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const newKey=(await restored.json()).masterPath.slice('/master#'.length);
  await other('/activate',{method:'POST',key:newKey});
  const loaded=await other('/state',{key:newKey}).then(r=>r.json());
- assert.deepEqual(loaded.expedition,(await read()).expedition);
+ const current=(await read()).expedition;
+ // A recovered room has a fresh route lineage and revision basis. The
+ // opaque retry stamp must never be treated as saved gameplay state.
+ const {procedureRestBasis:restoredBasis,stashContext:restoredStash,...restoredExpedition}=loaded.expedition;
+ const {procedureRestBasis:originalBasis,stashContext:originalStash,...originalExpedition}=current;
+ if(loaded.mapMode==='crows'||originalBasis!==undefined){assert.ok(Number.isSafeInteger(restoredBasis));assert.ok(Number.isSafeInteger(originalBasis));}
+ if(originalStash){assert.ok(Number.isSafeInteger(originalStash.basis));assert.ok(Number.isSafeInteger(restoredStash.basis));assert.equal(restoredStash.placed,originalStash.placed);}
+ assert.deepEqual(restoredExpedition,originalExpedition);
  }
 });
 
@@ -1560,4 +1576,67 @@ test('only the authenticated author can cancel a pending movement proposal, incl
  assert.equal((await post({key},{kind:'confirm',revision:(await read({key})).revision})).status,200);
  assert.equal((await post(a,{kind:'cancel',revision:(await read(a)).revision})).status,409);
  assert.deepEqual((await read({key})).position,{q:0,r:0});
+});
+
+test('Crows rest continuation after reload replays earlier committed events before new ones, locally and remotely', async () => {
+ const input={...openInput,save:{...save,ui:{...save.ui,generationMode:'classic',crowsEnabled:true}}};
+ for (const remote of [false,true]) {
+  const store=memoryRoomStore();
+  const api=service(store,createChatRelay({periodic:false}));
+  const {key}=await openRoom(api,input);
+  const read=async()=> (await api('/state',{key})).json();
+  const actor=crypto.randomUUID();
+  const create=await api('/state?view=heroes',{key,method:'POST',body:{kind:'create-hero',revision:(await read()).revision,id:actor,card:{name:'Mira',description:'',crow:{version:1,edition:'PT3',speed:5,mind:1}}}});
+  assert.equal(create.status,200);
+  const send=async(op,extra={})=>{
+   const current=await read();
+   const res=await api('/state',{key,method:'POST',body:{kind:'expedition',revision:current.revision,serial:current.expedition.procedure.serial,op,...extra}});
+   assert.equal(res.status,200,op+' '+await res.clone().text());
+   return (await res.json()).view;
+  };
+  await send('hero',{hero:actor,fields:{away:false}});
+  await send('crow-camp-request');
+  await send('crow-camp-set',{field:'miasma',value:false});
+  await send('crow-camp-plan',{key:'all',enabled:false});
+  await send('crow-camp-plan',{key:'camp:0',enabled:true,audience:'all'});
+  await send('crow-camp-plan',{key:'camp:0:category',enabled:true,audience:'master'});
+  const random=Math.random;
+  let paused;
+  try {Math.random=()=>0;paused=await send('crow-confirm-camp',{requestId:crypto.randomUUID()});}
+  finally {Math.random=random;}
+  assert.equal(paused.expedition.procedure.rest.phase,'event');
+  assert.equal(paused.expedition.procedure.rest.elapsed,120);
+  // New relay, no chat GET yet. The initial committed history will otherwise
+  // be rehydrated only after the finish row has already been appended.
+  let timeOffset=0;
+  const relay=createChatRelay({periodic:false,now:()=>Date.now()+timeOffset});
+  const updates=[];
+  const host=createLocalVttRoomService({store,poiPaths,chat:relay});
+  const writer=remote?createLocalVttRoomService({store,poiPaths,chat:createChatRelay({periodic:false}),ownsChat:()=>false,shareChatUpdate:(_key,update)=>updates.push(update)}):host;
+  const response=await writer.request(new Request('https://test.example/state',{
+   method:'POST',headers:{authorization:'Bearer '+key},
+   body:JSON.stringify({kind:'expedition',op:'crow-camp-continue',detail:'Passed',revision:paused.revision,serial:paused.expedition.procedure.serial})
+  }));
+  assert.equal(response.status,200);
+  if(remote){
+   assert.deepEqual(updates,[{kind:'crow-rest'}]);
+   // Repeat/delay notification before any GET; storage is authoritative.
+   await Promise.all([host.receiveChatUpdate(key,updates[0]),host.receiveChatUpdate(key,updates[0])]);
+  }
+  assert.deepEqual(relay.view(key).events.map(x=>x.restEvent.kind),['start','roll','roll','finish']);
+  const before=relay.view(key).events.map(x=>x.eventId);
+  const publicIds=relay.view(key).events.filter(x=>x.visibility==='public').map(x=>x.eventId);
+  const guestA=crypto.randomUUID(),guestB=crypto.randomUUID();
+  for(const client of [guestA,guestB]){
+   const res=await host.request(new Request('https://test.example/state?view=chat',{headers:{'x-preview-room':paused.playerPath,'x-vtt-chat-client':client}}));
+   assert.equal(res.status,200);
+   const payload=await res.json();
+   assert.deepEqual(payload.events.map(x=>x.restEvent.kind),['start','roll','finish']);
+   assert.deepEqual(payload.events.map(x=>x.eventId),publicIds);
+  }
+  assert.deepEqual(relay.view(key).events.map(x=>x.eventId),before);
+  timeOffset=120001;
+  await host.receiveChatUpdate(key,{kind:'crow-rest'});
+  assert.deepEqual(relay.view(key).events,[],'expired history is not replayed by delayed notifications');
+ }
 });

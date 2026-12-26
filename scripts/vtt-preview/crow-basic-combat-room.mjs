@@ -1,3 +1,4 @@
+import {useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowBasicActions,resolveCrowBasicAction} from './crow-basic-combat.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
 import {readRollHistory} from './roll-history.mjs';
@@ -30,5 +31,6 @@ export async function activateCrowCombat(room,action,master,{digestMap,heroAcces
  const role=master?'master':'player';
  const row=readRollHistory([{id:eventId,at:now(),visibility,rolls,context:{actor:{role},calendar:room.calendar},
   opponentAction:{role,actor:{ru:hero.name,en:hero.name},action:definition.name,...result},opponentRequest:change}])?.[0];
- return row?{...room,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]}:null;
+ const heroCards=rolls.length&&miasmaEdgeCount(hero.crow)?room.heroCards.map(c=>c===hero?{...c,crow:useMiasmaEdges(hero.crow),revision:c.revision+1}:c):room.heroCards;
+ return row?{...room,heroCards,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]}:null;
 }

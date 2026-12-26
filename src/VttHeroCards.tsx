@@ -53,11 +53,12 @@ function lifecycleNotice(code:string,ru:boolean){
   } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
 }
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, classicInventory, inventoryAction, stashAction, progressionAction, referenceAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
+  sharedControl, inventory, classicInventory, inventoryAction, stashAction, partyMemberAction, progressionAction, referenceAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean; classicShell?:boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
     tradeRecipients?:import('../scripts/vtt-preview/crow-trade-ui.mjs').CrowTradeRecipient[];
+    partyMemberAction?:(id:string,away:boolean)=>Promise<boolean|undefined>;
     actionRecords?:import('./vttChat').CrowItemActivationRecord[];openChat?:()=>void;
     roster?: import('./vttRosterPanel.mjs').RosterView; lifecycle?:CrowLifecycle;
     archivedCards?:{id:string;name:string}[]; portable?: {import:(requestId:string,bundle:unknown)=>Promise<{id:string}|false|undefined>; export:(id:string)=>Promise<boolean>}}) {
@@ -272,8 +273,8 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       classicPanel.current??=mountClassicInventory(inventoryHost.current,
         (locale,onPick)=>createCompendiumItems('classic',locale,{onPick}));
       classicPanel.current.setSection(classicSection.current);
-      classicPanel.current.update(inventoryHero&&inventory ? {hero:inventoryHero,holders:classicInventory,revision:inventory.revision,expedition:stashAction,openChat,
-        language,disabled,recipients:[...cards,{id:'shared',name:ru?'Общий схрон':'Shared stash'}],links:inventory.links,
+      classicPanel.current.update(inventoryHero&&inventory ? {hero:inventoryHero,master:true,holders:classicInventory,revision:inventory.revision,expedition:stashAction,openChat,
+        language,disabled,recipients:cards,links:inventory.links,
         submit:change=>submitInventory.current(change)} : undefined);
       return;
     }
@@ -402,7 +403,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const familyHirelings=eligibleHirelings.filter((p,i,all)=>all.findIndex(row=>row.family===p.family)===i);
   const openHireling=()=>{
     setRosterMenu('closed');setHirelingOpen(true);setHirelingChoice(classicShell?'commoner':'random');setClassicRole('hireling');setClassicSeats(1);setClassicSpecialty('');setHirelingName('');
-    setHirelingPlayer(players[0]?.id??'');setHirelingError(false);hirelingRequest.current=undefined;
+    setHirelingPlayer(classicShell?(players[0]?.id??''):(players.length===1?players[0].id:''));setHirelingError(false);hirelingRequest.current=undefined;
   };
   const submitHireling=async()=>{
     if(disabled||hirelingBusy)return;
@@ -413,12 +414,30 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       const result=classicShell?await action('create-hero',{id,ru,classicCompanion:{role:classicRole,templateId:hirelingChoice,seats:classicRole==='mount'?classicSeats:0},companionName:hirelingName.trim()||undefined,companionSpecialty:classicSpecialty.trim()||undefined,companionPlayerId:hirelingPlayer||undefined}):await action('create-hero',{id,ru,hirelingProfile:family?'random':hirelingChoice,
         hirelingFamily:family,hirelingName:hirelingName.trim()||undefined,
         hirelingMaxPower:hirelingCap,hirelingPlayerId:hirelingPlayer||undefined});
-      if(result){hirelingRequest.current=undefined;setHirelingOpen(false);setGeneratedId(id);}
+      if(result){
+        hirelingRequest.current=undefined;
+        if(crows){parkDraft();if(crowHost.current)crowHost.current.dataset.folioSection='sheet';}
+        setHirelingOpen(false);setGeneratedId(id);
+      }
       else setHirelingError(true);
     }catch{setHirelingError(true);}finally{setHirelingBusy(false);}
   };
   const changeHireling=()=>{hirelingRequest.current=undefined;setHirelingError(false);};
 
+  const [hirelingContextBusy,setHirelingContextBusy]=useState(false);
+  const [hirelingContextError,setHirelingContextError]=useState(false);
+  const selectedHireling=crows&&draft?.revision!==undefined?cards.find(card=>card.id===draft.id&&card.crow?.hirelingProfile&&card.crow.miasmaPermanent!==1):undefined;
+  const hirelingAssignment=selectedHireling&&assignments[selectedHireling.id];
+  const hirelingOwners=typeof hirelingAssignment==='string'?[hirelingAssignment]:hirelingAssignment??[];
+  const hirelingMember=selectedHireling&&journey?.heroes.find(hero=>hero.id===selectedHireling.id&&hero.editable);
+  const restPhase=journey?.procedure?.rest?.phase??journey?.procedureRest?.phase;
+  const actualRest=restPhase&&restPhase!=='draft';
+  useEffect(()=>setHirelingContextError(false),[selectedHireling?.id]);
+  const hirelingContextRun=async(run:()=>Promise<boolean|undefined>)=>{
+    if(disabled||hirelingContextBusy)return;
+    setHirelingContextBusy(true);setHirelingContextError(false);
+    try{if(!await run())setHirelingContextError(true);}catch{setHirelingContextError(true);}finally{setHirelingContextBusy(false);}
+  };
   const [deleteConfirm,setDeleteConfirm]=useState(false);
   const [archiveNotice,setArchiveNotice]=useState('');
   const closeMenu=()=>{setRosterMenu('closed');createToggle.current?.focus();};
@@ -485,6 +504,24 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
           </>}
         </div>}
       </div>}
+      {heroShell&&draft?.revision!==undefined&&((crows&&portable)||classicShell||lifecycle)&&<div className="crow-roster-actions">
+        {!draft.crow?.hirelingProfile&&!cards.find(c=>c.id===draft.id)?.classicCompanion&&((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
+          title={ru?'Выгрузить персонажа':'Export character'} onClick={async()=>{
+            if(classicShell){
+              const card=cards.find(row=>row.id===draft.id);if(!card)return;
+              const url=URL.createObjectURL(new Blob([JSON.stringify(heroCardBundle([card]))],{type:'application/json'}));
+              const link=document.createElement('a');link.href=url;link.download='hexcrawl-character-card.json';link.click();
+              setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+            }
+            if(!await portable?.export(draft.id))setPortableMessage('unavailable');
+          }}/>}
+        {lifecycle&&<button type="button" disabled={disabled} aria-label={crows?(ru?'Управление удалением персонажа':'Manage character removal'):(ru?'Архивировать персонажа':'Archive character')} className="crow-roster-icon-trash"
+          title={crows?(ru?'Архивировать или удалить':'Archive or delete'):(ru?'Архивировать персонажа':'Archive character')} aria-expanded={archiveConfirm===draft.id}
+          onClick={()=>{setRosterMenu('closed');setArchiveConfirm(archiveConfirm===draft.id?undefined:draft.id);setDeleteConfirm(false);setArchiveError(undefined);}}>
+        </button>}
+      </div>}
+      {!heroShell&&<button type="button" disabled={disabled} onClick={()=>setDraft({id:crypto.randomUUID(),name:'',description:''})}>{ru?'Добавить героя':'Add hero'}</button>}
+    </div>
       {(crows||classicShell)&&hirelingOpen&&<section className="crow-about-group" data-hireling-form>
         <strong>{classicShell?(ru?'Спутник':'Companion'):(ru?'Наёмник':'Hireling')}</strong>
         {classicShell?<><label>{ru?'Тип':'Type'}<select aria-label={ru?'Тип':'Type'} value={classicRole} disabled={hirelingBusy} onChange={e=>{changeHireling();const role=e.target.value as 'hireling'|'mount'|'pet';setClassicRole(role);setHirelingChoice(role==='mount'?'horse-riding':role==='pet'?'dog':'commoner');}}><option value="hireling">{ru?'Наёмник':'Hireling'}</option><option value="mount">{ru?'Верховое животное':'Mount'}</option><option value="pet">{ru?'Питомец':'Pet'}</option></select></label>
@@ -513,24 +550,17 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
           <button type="button" className="secondary" disabled={hirelingBusy} onClick={()=>setHirelingOpen(false)}>{ru?'Отмена':'Cancel'}</button></div>
         {hirelingError&&<small role="alert">{classicShell?(ru?'Не удалось добавить. Повторите.':'Could not add. Retry.'):(ru?'Не удалось нанять. Повторите.':'Could not hire. Retry.')}</small>}
       </section>}
-      {heroShell&&draft?.revision!==undefined&&((crows&&portable)||classicShell||lifecycle)&&<div className="crow-roster-actions">
-        {!draft.crow?.hirelingProfile&&!cards.find(c=>c.id===draft.id)?.classicCompanion&&((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
-          title={ru?'Выгрузить персонажа':'Export character'} onClick={async()=>{
-            if(classicShell){
-              const card=cards.find(row=>row.id===draft.id);if(!card)return;
-              const url=URL.createObjectURL(new Blob([JSON.stringify(heroCardBundle([card]))],{type:'application/json'}));
-              const link=document.createElement('a');link.href=url;link.download='hexcrawl-character-card.json';link.click();
-              setTimeout(()=>URL.revokeObjectURL(url),1000);return;
-            }
-            if(!await portable?.export(draft.id))setPortableMessage('unavailable');
-          }}/>}
-        {lifecycle&&<button type="button" disabled={disabled} aria-label={crows?(ru?'Управление удалением персонажа':'Manage character removal'):(ru?'Архивировать персонажа':'Archive character')} className="crow-roster-icon-trash"
-          title={crows?(ru?'Архивировать или удалить':'Archive or delete'):(ru?'Архивировать персонажа':'Archive character')} aria-expanded={archiveConfirm===draft.id}
-          onClick={()=>{setRosterMenu('closed');setArchiveConfirm(archiveConfirm===draft.id?undefined:draft.id);setDeleteConfirm(false);setArchiveError(undefined);}}>
-        </button>}
+    {selectedHireling&&!hirelingOpen&&(players.length>0||hirelingMember&&partyMemberAction&&!actualRest)&&<div className="crow-hireling-context" data-hireling-context>
+      {players.length>0&&<div className="crow-hireling-owners" role="group" aria-label={ru?'Назначение наёмника':'Hireling assignment'}>
+        <small>{ru?'Игроки':'Players'}</small>
+        {players.map(player=>{const assigned=hirelingOwners.includes(player.id);return <button key={player.id} type="button" className="secondary" aria-pressed={assigned} disabled={disabled||hirelingContextBusy}
+          onClick={()=>void hirelingContextRun(()=>action('assign-hero',{id:selectedHireling.id,accessRevision,
+            ...(sharedControl?{playerIds:assigned?hirelingOwners.filter(id=>id!==player.id):[...hirelingOwners,player.id]}:{playerId:assigned?null:player.id})}))}>{player.name}</button>})}
       </div>}
-      {!heroShell&&<button type="button" disabled={disabled} onClick={()=>setDraft({id:crypto.randomUUID(),name:'',description:''})}>{ru?'Добавить героя':'Add hero'}</button>}
-    </div>
+      {hirelingMember&&partyMemberAction&&!actualRest&&<button type="button" className="secondary" data-hireling-party disabled={disabled||hirelingContextBusy}
+        onClick={()=>void hirelingContextRun(()=>partyMemberAction(selectedHireling.id,!hirelingMember.away))}>{hirelingMember.away?(ru?'В отряд':'Add to party'):(ru?'На базу':'Send to base')}</button>}
+      {hirelingContextError&&<small role="alert">{ru?'Изменение не сохранено. Сверьте доступ и подключение.':'Unable to save. Check access and connection.'}</small>}
+    </div>}
     {((crows&&portable)||classicShell)&&<div className="controls crow-portable-controls">
       <input ref={portableFile} type="file" accept="application/json,.json" hidden aria-label={ru?'Файл персонажа':'Character file'}
         onChange={async event=>{
@@ -708,7 +738,7 @@ function HeroAssignmentsPanel({cards, language, disabled, action, players, assig
           const others = playerIds.filter(id => id !== player.id);
           const otherNames = players.filter(item => others.includes(item.id)).map(item => item.name).join(', ');
           return <label className="vtt-hero-card__selection" key={card.id}>
-            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked}
+            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked||card.crow?.miasmaPermanent===1}
               onChange={event => {
                 const playerId = event.currentTarget.checked ? player.id : null;
                 const nextPlayerIds = [...(sharedControl ? others : []), ...(playerId ? [playerId] : [])];
@@ -716,7 +746,7 @@ function HeroAssignmentsPanel({cards, language, disabled, action, players, assig
                 const change = sharedControl ? {playerIds:nextPlayerIds} : {playerId};
                 void run(() => action('assign-hero', {id:card.id, ...change})).finally(() => setPendingAssignment(undefined));
               }}/>
-            {card.name}{otherNames && ' · ' + otherNames}
+            {card.name}{card.crow?.miasmaPermanent===1?' · '+(ru?'NPC мастера':'GM NPC'):''}{otherNames && ' · ' + otherNames}
           </label>;
         })}
         <div className="controls">

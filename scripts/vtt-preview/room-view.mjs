@@ -1,10 +1,12 @@
+import {DUNGEON_TURN_MINUTES,dungeonTurn} from './dungeon-clock.mjs';
+import {isRouteCommand,canRetryRoute,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation} from './command-retry.mjs';
 export function setupRoomView({
   setupHeroAccess, bindVttEffectResize, poiTypeLabel = label => label,
   canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
   visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
   createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
   clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
-  isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog,
+  isVttWeatherId, VTT_WEATHER, VTT_WEATHER_ICON_VIEWBOX, VTT_WEATHER_CHOICES, weatherChoices, weatherEffect, weatherPresentation, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog,
   roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium, mountBattle
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
@@ -26,7 +28,16 @@ export function setupRoomView({
   const weatherSummary = get('weather-summary');
   const weatherValue = get('weather-value');
   const weatherRoll = get('weather-roll');
-  for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id][language], id));
+  const weatherGuestSummary=get('weather-guest-summary'),weatherGuestDetail=get('weather-guest-detail'),weatherMasterDetail=get('weather-master-detail');
+  let choiceMode;
+  function updateWeatherChoices(crows){
+    if(choiceMode===crows)return;choiceMode=crows;
+    while(weatherValue.options.length>1)weatherValue.remove(1);
+    for(const id of weatherChoices(crows))weatherValue.add(new Option(VTT_WEATHER[id][language],id));
+  }
+  updateWeatherChoices(false);
+  weatherGuestSummary?.addEventListener('click',event=>{if(!weatherGuestDetail.textContent)event.preventDefault();});
+  for(const control of [weather,weatherEditor])control.addEventListener('keydown',event=>{if(event.key==='Escape'&&control.open){event.preventDefault();event.stopPropagation();control.open=false;control.querySelector('summary')?.focus({preventScroll:true});}});
   const progress = get('progress');
   const connectionStatus = get('vtt-connection-status') ?? progress;
   const confirm = get('confirm');
@@ -37,6 +48,33 @@ export function setupRoomView({
   const confirmRelocation = get('confirm-relocation');
   let relocation;
   const calendarSummary = get('calendar-summary');
+  const dungeonSummaries=[get('dungeon-summary'),get('dungeon-battle-summary')].filter(Boolean);
+  for(const node of dungeonSummaries){
+    // All dynamic values are assigned below via DOM APIs, never HTML.
+    node.innerHTML='<div class="vtt-dungeon-readout"><svg viewBox="0 -4 28 38" height="31" width="26" aria-hidden="true"><path d="M3 30H25L22 33H6Z" fill="currentColor"/><rect x="9" width="10" rx="1" stroke="currentColor"/><path data-wick stroke="currentColor" stroke-width="1.2"/><path data-flame fill="#e2aa5d" stroke="#ae7442" stroke-width=".7"/></svg><div><small data-dungeon-number></small><strong data-dungeon-remaining role="timer"></strong><small data-dungeon-paused role="status"></small></div></div>';
+  }
+  let dungeonDisplay,dungeonReceipt=0,dungeonInterval;
+  function paintDungeon(){
+    const dt=dungeonTurn(dungeonDisplay,performance.now()-dungeonReceipt);
+    for(const node of dungeonSummaries){
+      node.hidden=!dt;
+      if(!dt)continue;
+      node.dataset.dungeonTurn=String(dt.number);node.dataset.dungeonDuration=String(dungeonDisplay.durationMinutes??DUNGEON_TURN_MINUTES);node.dataset.dungeonRunning=String(dt.running);node.dataset.dungeonComplete=String(dt.complete);
+      node.querySelector('[data-dungeon-number]').textContent=(language==='ru'?'Ход ':'Turn ')+dt.number;
+      node.querySelector('[data-dungeon-remaining]').textContent=dt.remaining;
+      node.querySelector('[data-dungeon-paused]').textContent=dt.running?'':dt.complete?(language==='ru'?'Ход окончен':'Turn ended'):(language==='ru'?'Пауза':'Paused');
+      const top=30-18*dt.fraction,candle=node.querySelector('rect');
+      candle.setAttribute('y',top);candle.setAttribute('height',30-top);candle.setAttribute('fill',dt.fraction*(dungeonDisplay.durationMinutes??DUNGEON_TURN_MINUTES)<1?'#ca7860':'#efe0a5');
+      node.querySelector('[data-wick]').setAttribute('d','M14 '+top+'v-3');
+      const flame=node.querySelector('[data-flame]');flame.setAttribute('d',!dt.complete?'M14 '+(top-4)+'c-6 -3 -1 -7 0 -11c1 4 6 8 0 11Z':'');flame.setAttribute('opacity',dt.running?'1':'.6');
+    }
+  }
+  function updateDungeon(display){
+    dungeonDisplay=display;dungeonReceipt=performance.now();paintDungeon();
+    if(dungeonInterval){clearInterval(dungeonInterval);dungeonInterval=undefined;}
+    if(display?.running&&dungeonTurn(display))dungeonInterval=setInterval(paintDungeon,200);
+  }
+
   const publicEffects = get('public-effects');
   const effectSummary = publicEffects.querySelector('summary');
   const effectsLabel = () => language === 'ru' ? 'Эффекты' : 'Effects';
@@ -109,11 +147,15 @@ export function setupRoomView({
     heroContext:()=>personalAccess()===lastViewAccess?personalAccess.battleContext?.():undefined,
     sendHero:command=>personalAccess()===lastViewAccess?personalAccess.battleHeroAction?.(command):false,
     async loadImage(id,signal) {
-      const access=personalAccess();
+      // A shared battle map belongs to the room/invite, not the personal hero
+      // projection. Automatic player registration may finish during this
+      // transfer; it does not revoke access to the same shared asset. Scene
+      // changes/deactivation still abort the caller's signal and the server
+      // checks that this asset belongs to the currently shared scene.
       const response=await request('/state?view=battle-scene-asset&asset='+encodeURIComponent(id),{
-        headers:withPersonalAccess(access),signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
+        headers,signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
       });
-      if(!response.ok || access!==personalAccess()) throw new Error('Battle map unavailable');
+      if(!response.ok) throw new Error('Battle map unavailable');
       return response.blob();
     }
   });
@@ -129,9 +171,13 @@ export function setupRoomView({
   const role = master ? 'Мастер' : 'Игрок';
   get('master-controls').hidden = !master;
   let view;
+  const crowDirect=(next=view)=>!master&&next?.mapMode==='crows';
+  const crowTravelAvailable=(next=view)=>crowDirect(next)&&(!heroAccess.activeTab||heroAccess.activeTab()==='hexcrawl')&&Boolean(next.position)&&!next.crowCampPhase;
+  const mapMoving=(next=view)=>crowDirect(next)?crowTravelAvailable(next):movement.getAttribute('aria-pressed')==='true';
   let lastAppliedRevision = -1;
   let commandError = '';
   let pendingActions = 0;
+  let guestPlayingTravel = false;
   let revoked = false;
   let connected = false;
   let receivedRoom = false;
@@ -307,6 +353,42 @@ export function setupRoomView({
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;
+    let services=get('point-services');
+    if(!services){services=document.createElement('section');services.id='point-services';get('point-description').after(services);}
+    const ru=language==='ru',options=selected?.villageServiceOptions??[];
+    const heroes=view?.villageServiceHeroes??[];
+    const entered=selected?.villageVisitBasis&&selected.villageVisitBasis===view?.villageVisitBasis&&selectedNote===view?.villageVisitNoteId;
+    services.hidden=!entered;
+    const signature=JSON.stringify([language,selectedNote,entered,selected?.buildings,options,heroes.map(h=>[h.id,h.name]),view?.routeBasis,selected?.villageVisitBasis]);
+    if(services.dataset.signature!==signature){services.dataset.signature=signature;services.replaceChildren();
+    if(entered){
+      const label=document.createElement('strong');label.textContent=ru?'Учреждения и услуги':'Institutions and services';services.append(label);
+      for(const b of selected.buildings??[]){
+        const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=(ru?b.ru:b.en)+' · '+b.level;details.append(summary);
+        for(const row of options.filter(o=>o.type===b.type)){
+          const item=document.createElement('div'),name=document.createElement('strong'),hint=document.createElement('small');
+          name.textContent=ru?row.ru:row.en;hint.textContent=ru?row.hintRu:row.hintEn;
+          item.append(name,document.createElement('br'),hint);
+          if(heroes.length){
+            const form=document.createElement('form'),who=document.createElement('select'),note=document.createElement('input'),send=document.createElement('button'),status=document.createElement('small');
+            for(const h of heroes){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;who.append(opt);}
+            who.hidden=heroes.length===1;who.setAttribute('aria-label',ru?'Герой':'Hero');
+            note.maxLength=250;note.placeholder=ru?'Что именно (необязательно)':'Details (optional)';
+            send.type='submit';send.textContent=ru?'Запросить':'Request';status.setAttribute('role','status');
+            form.append(who,note,send,status);item.append(form);
+            const context={village:selectedNote,building:row.type,level:row.level,service:row.id,routeBasis:view.routeBasis,villageVisitBasis:selected.villageVisitBasis};
+            form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled)return;send.disabled=true;
+              const ok=await action('crow-village-service-request',{...context,id:who.value,detail:note.value.trim(),requestId:crypto.randomUUID()});
+              status.textContent=ok?(ru?'Запрос передан мастеру':'Request sent to GM'):(ru?'Запрос не отправлен':'Request not sent');send.disabled=false;
+            });
+          }
+          details.append(item);
+        }
+        services.append(details);
+      }
+    }
+
+    }
     if (loadText) noteInput.value = stored.find(note => note.id === selectedNote)?.text ?? '';
     get('delete-note').hidden = !noteInput.value;
     if (failed) get('note-status').hidden = false;
@@ -573,6 +655,8 @@ export function setupRoomView({
       exportArchive.disabled = !connected;
       exportPng.disabled = !connected || !next.cells.length;
       refreshPersonalNotes({loadText:firstView});
+      heroAccess.updateWorld?.(next);
+      if(!guestPlayingTravel)personalAccess.observeWorld?.(next);
     }
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
     position.value = next.position ? key(next.position) : '—';
@@ -583,15 +667,17 @@ export function setupRoomView({
     calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
     calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
     calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
+    calendarSummary.children[3].textContent=compactCalendar?.climate??'';
     // Never derive an accessible value from an unprojected date.
     const calendarName = [
       compactCalendar?.date && (language === 'ru' ? 'Дата' : 'Date'),
       compactCalendar?.year && calendarLabels.year,
-      compactCalendar?.time && calendarLabels.time
+      compactCalendar?.time && calendarLabels.time,compactCalendar?.climate
     ].filter(Boolean).join(', ');
     if (calendarName) calendarSummary.setAttribute('aria-label', calendarName);
     else calendarSummary.removeAttribute('aria-label');
     calendarSummary.hidden = !calendarName;
+    updateDungeon(next.dungeonClockDisplay);
     const effects = master ? [] : next.timedEffects ?? [];
     publicEffects.hidden = !effects.length;
     if (!effects.length) resetPublicEffects();
@@ -612,23 +698,34 @@ export function setupRoomView({
     for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
     const weatherId = master ? next.weather?.current : next.weather;
     const format = (master ? next.weather?.format : next.weatherFormat) ?? 'both';
-    const display = master ? weatherSummary : weather;
-    const condition = isVttWeatherId(weatherId) ? VTT_WEATHER[weatherId] : undefined;
+    const display = master ? weatherSummary : weatherGuestSummary;
+    const condition = weatherPresentation(isVttWeatherId(weatherId)?weatherId:undefined,next.mapMode==='crows'?(master?calendar?.climate:next.weatherClimate):undefined);
     display.replaceChildren();
     if (condition && format !== 'text') {
       const icon = document.createElement('span');
       icon.className = 'vtt-weather-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = condition.icon;
+      const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+      svg.setAttribute('viewBox',VTT_WEATHER_ICON_VIEWBOX);svg.setAttribute('fill','currentColor');svg.setAttribute('fill-rule','evenodd');svg.setAttribute('focusable','false');
+      path.setAttribute('d',condition.icon);svg.append(path);icon.append(svg);
       display.append(icon);
     }
     const weatherName = condition?.[language] ?? (language === 'ru' ? 'Погода' : 'Weather');
     if (!condition || format !== 'icon') display.append(weatherName);
-    display.setAttribute('aria-label', weatherName);
+    const effect=weatherEffect(condition?weatherId:undefined,next.mapMode==='crows',language);
+    if(effect.short){const penalty=document.createElement('small');penalty.className='vtt-weather-penalty';penalty.dataset.vttWeatherPenalty='';penalty.textContent=effect.short;display.append(penalty);}
+    const label=weatherName+(effect.short?' · '+effect.short:'');
+    display.setAttribute('aria-label',label);weather.setAttribute('aria-label',label);
+    display.title=effect.detail;
+    weatherGuestDetail.textContent=effect.detail;weatherMasterDetail.textContent=effect.detail;
+    weatherMasterDetail.hidden=!effect.detail;
+    if(!effect.detail)weather.open=false;
+    weather.classList.toggle('has-details',!!effect.detail);
     weather.hidden = master || !condition;
     weatherEditor.hidden = !master || !next.weather?.enabled;
     weatherControls.hidden = !master;
     if (master) {
+      updateWeatherChoices(next.mapMode==='crows');
       const visibleWeather = visibleVttWeatherParts(next.weather);
       for (const input of weatherParts) input.checked = visibleWeather.includes(input.dataset.vttWeatherPart);
       weatherValue.value = next.weather?.current ?? '';
@@ -651,10 +748,11 @@ export function setupRoomView({
       confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
       relocate.setAttribute('aria-pressed', String(relocation !== undefined));
       relocationPanel.hidden = relocation === undefined;
-      confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
+      const relocationCurrent=canKeepRelocation(relocation,next,true);
+      confirmRelocation.disabled = !connected || !relocationCurrent;
       get('cancel-relocation').textContent = next.position ? 'Отмена' : calendarLabels.defer;
       get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
-        : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
+        : relocationCurrent ? 'Цель: ' + key(relocation.position)
         : 'Комната изменилась. Выберите гекс заново.';
     }else{
       // The static guest places this control next to Route; it is available
@@ -662,6 +760,8 @@ export function setupRoomView({
       cancel.hidden=next.canCancelProposal!==true||next.proposal===null;
       cancel.disabled=!connected||cancel.hidden;
     }
+    movement.hidden=crowDirect(next);
+    if(crowDirect(next))movement.setAttribute('aria-pressed',String(crowTravelAvailable(next)));
     setMoveEnabled(connected && Boolean(next.position));
     if (resetCamera) camera = master ? wholeMapFrame() : undefined;
     drawCamera();
@@ -673,7 +773,7 @@ export function setupRoomView({
       history:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'earlier').map(k => k.slice(4))
     } : next;
     const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position, proposal:null, proposedRoute:undefined} : next, {
-      moving: movement.getAttribute('aria-pressed') === 'true',
+      moving: mapMoving(next),
       interactivePois: !master,
       masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(fogView)} : undefined
     });
@@ -683,7 +783,18 @@ export function setupRoomView({
       layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
         stroke:'#7dd3fc', 'stroke-width':'3', 'pointer-events':'none', 'data-relocation-target':key(relocation.position)}));
     }
+    // A room revision can arrive between keyboard focus and the user's Enter.
+    // Reconcile focus only to the same still-authorized interactive POI.
+    const focused = document.activeElement;
+    const focusedNoteId = !master && map.contains(focused)
+      ? focused.closest('[data-vtt-note-id][role=button]')?.dataset.vttNoteId
+      : undefined;
     map.replaceChildren(defs, layer);
+    if (focusedNoteId) {
+      const replacement = [...layer.querySelectorAll('[data-vtt-note-id][role=button]')]
+        .find(marker => marker.dataset.vttNoteId === focusedNoteId);
+      replacement?.focus({preventScroll:true});
+    }
   }
 
   function drawMasterFog({cells, currentKeys, history}) {
@@ -716,7 +827,7 @@ export function setupRoomView({
   }
 
   function setMoveEnabled(enabled) {
-    movement.disabled = !enabled;
+    movement.disabled = !enabled || pendingActions>0 || guestPlayingTravel || crowDirect()&&!crowTravelAvailable();
   }
 
   async function isRevoked(response) {
@@ -725,11 +836,11 @@ export function setupRoomView({
     return body?.revoked === true;
   }
 
-  let guestPlayingTravel = false;
 
   async function playGuestTravel(response, access) {
     if (guestPlayingTravel || !view || !connected) return false;
     guestPlayingTravel = true;
+    updateProgress();setMoveEnabled(false);
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let pending = '';
@@ -763,23 +874,24 @@ export function setupRoomView({
           if (revoked || !connected || access !== personalAccess()) return false;
           draw(frame.view);
           map.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(frame.view.position));
-          if (frame.final) return true;
+          if (frame.final) {personalAccess.observeWorld?.(frame.view);return true;}
           step++;
         }
       }
     } finally {
       guestPlayingTravel = false;
+      updateProgress();setMoveEnabled(connected&&Boolean(view?.position));
       await reader.cancel().catch(() => {});
     }
   }
 
-  async function refresh() {
-    if (revoked || guestPlayingTravel) return;
+  async function refresh(force=false) {
+    if (revoked || guestPlayingTravel || !force&&pendingActions) return;
     let access = personalAccess();
     const pollingHeaders = !master && connected && view && access === lastViewAccess
       ? {...withPersonalAccess(access), 'x-vtt-travel-after':String(view.revision)} : withPersonalAccess(access);
     let response = await request('/state', {headers:pollingHeaders});
-    if (access !== personalAccess()) return;
+    if (access !== personalAccess()||!force&&pendingActions) {void response.body?.cancel().catch(()=>{});return;}
     if (response.status === 304 && !master && connected) return;
     if (!master && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
       if (await playGuestTravel(response, access)) return;
@@ -902,8 +1014,11 @@ export function setupRoomView({
     exportArchive.disabled = true;
     exportPng.disabled = true;
     refreshPersonalNotes();
+    heroAccess.updateWorld?.(undefined);
+    personalAccess.observeWorld?.(undefined);
     position.value = '—';
     calendarSummary.hidden = true;
+    updateDungeon(undefined);
     publicEffects.hidden = true;
     resetPublicEffects();
     widgetSettings.hidden = true;
@@ -929,37 +1044,65 @@ export function setupRoomView({
     }
     for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
     weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
-    const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
+    const waitingForTravel = guestPlayingTravel || master && view?.proposal != null && previousTravelPlaying();
     const ru = document.documentElement.lang !== 'en';
     const turnStatus = view?.proposal == null ? '' : (ru ? 'Ход предложен' : 'Move proposed');
+    map.setAttribute('aria-busy',String(Boolean(pendingActions||guestPlayingTravel)));
+    setMoveEnabled(connected&&Boolean(view?.position));
     progress.textContent = commandError || (pendingActions ? (ru ? 'Отправка…' : 'Sending…')
       : waitingForTravel ? (ru ? 'Дождитесь завершения перемещения' : 'Wait for movement to finish') : turnStatus);
   }
 
   async function action(kind, details = {}) {
-    if (revoked || !connected || guestPlayingTravel) return;
+    if (revoked || !connected || guestPlayingTravel || pendingActions&&(isRouteCommand({kind})||isRelocateCommand({kind}))) return;
     commandError = '';
     pendingActions++;
     updateProgress();
     try {
-      const access = personalAccess();
-      const response = await request(kind.startsWith('battle-')?'/state?view=battle-scene':'/state', {method: 'POST',
-        headers: {...withPersonalAccess(access), 'content-type': 'application/json'},
-        body: JSON.stringify({kind, revision: view?.revision, ...details})});
+      const access = personalAccess(), before=view;
+      const command={kind, revision:before?.revision, ...details,
+        ...(isRouteCommand({kind})&&Number.isSafeInteger(before?.routeBasis)&&{routeBasis:before.routeBasis})};
+      const post=action=>request(kind.startsWith('battle-')?'/state?view=battle-scene':'/state', {method:'POST',
+        headers:{...withPersonalAccess(access), 'content-type':'application/json'},body:JSON.stringify(action)});
+      let response=await post(command);
       if (await isRevoked(response)) return showRevoked();
-      if (response.ok) {
-        const {view: updated} = await response.json();
-        if (updated && access === personalAccess() && updated.revision >= lastAppliedRevision) {
-          const changedAccess = lastViewAccess !== access;
-          lastViewAccess = access;
-          await applyRoomView(updated, changedAccess);
+      let problem=response.status===409?await response.json().catch(()=>null):undefined;
+      if(problem?.code==='room-changed'&&(isRouteCommand(command)||isRelocateCommand(command))){
+        // The rejected command did not commit. Do not rebase a click made on
+        // a previous position or replace a competing proposal. This plain
+        // state read deliberately does not replay a movement animation.
+        const current=await request('/state',{headers:withPersonalAccess(access)});
+        if(await isRevoked(current))return showRevoked();
+        if(current.ok&&access===personalAccess()&&!revoked){
+          const fresh=await current.json();
+          if(fresh.revision>=lastAppliedRevision){
+            const changedAccess=lastViewAccess!==access;
+            lastViewAccess=access;
+            await applyRoomView(fresh,changedAccess);
+            if(!revoked&&connected&&access===personalAccess()&&fresh.revision>command.revision&&(canRetryRoute(command,before,fresh)||canRetryRelocation(command,before,fresh,master))){
+              response=await post({...command,revision:fresh.revision});
+              if(await isRevoked(response))return showRevoked();
+              problem=response.status===409?await response.json().catch(()=>null):undefined;
+            }
+          }
         }
-        else await refresh();
-        return true;
-      } else {
-        commandError = response.status === 503 ? 'Не удалось сохранить состояние комнаты' : 'Действие не применено';
-        await refresh();
       }
+      if(response.ok){
+        const {view:updated}=await response.json();
+        if(updated&&access===personalAccess()&&updated.revision>=lastAppliedRevision){
+          const changedAccess=lastViewAccess!==access;
+          lastViewAccess=access;
+          await applyRoomView(updated,changedAccess);
+        }else await refresh(true);
+        return true;
+      }
+      const ru=document.documentElement.lang!=='en';
+      commandError=response.status===503
+        ?(ru?'Не удалось сохранить состояние комнаты':'Could not save room state')
+        :isRouteCommand(command)&&['room-changed','route-changed'].includes(problem?.code)
+          ?(ru?'Маршрут изменился. Проверьте карту и предложите ход снова.':'The route changed. Check the map and propose again.')
+          :(ru?'Действие не применено':'Action not applied');
+      await refresh(true);
     } catch {
       commandError = 'Связь с комнатой потеряна';
       if (!master && !revoked) hidePlayerView(commandError);
@@ -979,14 +1122,16 @@ export function setupRoomView({
     if (view) draw(view);
   });
   confirmRelocation.addEventListener('click', async () => {
-    if (!pendingActions && relocation && relocation.revision === view?.revision &&
-        await action(view.position ? 'relocate-party' : 'place-party', relocation)) {
+    if (!pendingActions && relocation && canKeepRelocation(relocation,view,master) &&
+        await action(view.position ? 'relocate-party' : 'place-party', relocationCommandFields(relocation))) {
       relocation = undefined;
       if (view) draw(view);
     }
   });
 
+  window.addEventListener('vtt-workspace-tab-change',()=>{if(view&&crowDirect())draw(view);});
   movement.addEventListener('click', () => {
+    if(crowDirect())return;
     relocation = undefined;
     movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
     if (view) draw(view);
@@ -1022,14 +1167,27 @@ export function setupRoomView({
         return dx <= getHexWidth(HEX_SIZE)/2 && dy <= HEX_SIZE-dx/Math.sqrt(3);
       });
       if (target) {
-        relocation = {position:{q:target.q,r:target.r}, revision:view.revision};
+        relocation = captureRelocation({q:target.q,r:target.r},view);
         draw(view);
       }
       return;
     }
-    if (movement.getAttribute('aria-pressed') !== 'true') {
+    if(!master){
+      const id=event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
+      const poi=view.pois?.find(p=>p.noteId===id);
+      if(poi&&view.position&&poi.q===view.position.q&&poi.r===view.position.r){openPersonalNote(id);return;}
+    }
+    if (!mapMoving()) {
       const id = !master && event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
       if (id) openPersonalNote(id);
+      else if (!master&&heroAccess.showHex) {
+        const matrix=map.querySelector('[data-room-layer]')?.getScreenCTM();
+        if(matrix){
+          const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+          const cell=view.cells.find(({q,r})=>{const {x,y}=toPixel(q,r);const dx=Math.abs(point.x-x),dy=Math.abs(point.y-y);return dx<=getHexWidth(HEX_SIZE)/2&&dy<=HEX_SIZE-dx/Math.sqrt(3);});
+          if(cell)heroAccess.showHex({q:cell.q,r:cell.r});
+        }
+      }
       return;
     }
     const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
@@ -1042,6 +1200,10 @@ export function setupRoomView({
       const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);
       return dx <= getHexWidth(HEX_SIZE) / 2 && dy <= HEX_SIZE - dx / Math.sqrt(3);
     });
+    if(direction>=0&&!master&&view.crowRange?.blocked?.includes(direction)){
+      commandError=document.documentElement.lang==='en'?'Not enough daily travel remaining':'Дневного перехода не хватает';
+      updateProgress();return;
+    }
     if (direction >= 0) void action('propose-route', {route: [...roomRoute(view), direction]});
   });
 

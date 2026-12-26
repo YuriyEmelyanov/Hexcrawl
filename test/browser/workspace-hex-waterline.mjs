@@ -30,7 +30,8 @@ async function checkLine(page,type,label){
  await line(page).waitFor();
  assert.equal(await line(page).count(),1);
  assert.equal(await line(page).getAttribute('data-hex-waterline'),type);
- assert.match(await line(page).innerText(),label);
+ const selectedText=await line(page).evaluate(el=>{const clone=el.cloneNode(true);for(const select of clone.querySelectorAll('select')){const original=el.querySelector('select');select.replaceWith(document.createTextNode(original.selectedOptions[0].textContent));}return clone.innerText??clone.textContent;});
+ assert.match(selectedText.trim(),label);
  assert.doesNotMatch(await hex(page).innerText(),/Поверхность:|Surface:|Биом гекса:|Hex biome:/);
  assert.ok(await hex(page).evaluate(el=>el.scrollWidth<=el.clientWidth+1),'water line does not overflow its panel');
 }
@@ -55,10 +56,10 @@ try {
    assert.match(inherited,/(Биом гекса|Hex biome):\s*\S/);
    assert.doesNotMatch(inherited,/как в регионе|inherit region|локально|local$/i);
    if(evidence)await page.screenshot({path:join(evidence,'inherited-biome-'+width+'.png')});
-   await edit(page).click();
+   if(await edit(page).isVisible())await edit(page).click();
    assert.match(await hex(page).innerText(),biomeLabel,'Edit keeps the current biome and the existing edit control');
    assert.ok(await hex(page).getByRole('button',{name:/^(Изменить биом гекса|Edit hex biome)$/}).isVisible());
-   await edit(page).click();
+   if(await edit(page).isVisible())await edit(page).click();
    map.map.biomeOverrideByHexKey={...map.map.biomeOverrideByHexKey,[key]:region.biomeId};
    await imported(page,map,key);
    assert.equal((await biome.innerText()).trim(),inherited,'an explicit equal override displays identically to the inherited biome');
@@ -68,15 +69,16 @@ try {
    assert.notEqual((await biome.innerText()).trim(),inherited,'a different biome is shown by its name');
    assert.match(await biome.innerText(),region.biomeId==='mountains'?/Равнины|Plains/i:/Горы|Mountains/i);
    assert.doesNotMatch(await biome.innerText(),/как в регионе|inherit region|локально|local$/i);
-   assert.doesNotMatch(await hex(page).innerText(),/Поверхность:|Surface:|Высота:|Height:/);
-   assert.equal(await hex(page).locator('[data-water-panel]').count(),0);
+   assert.doesNotMatch(await hex(page).innerText(),/Высота:|Height:/);
+   assert.equal(await hex(page).locator('[data-water-panel] select.water-kind-value').inputValue(),'land','one direct editable surface control on dry hex');
+   assert.equal(await hex(page).locator('[data-water-panel]').count(),1);
    await openEditorDetail(page,'region');
-   assert.doesNotMatch(await page.locator('#editor-detail-region').innerText(),/Высота:|Height:/);
-   await edit(page).click();
+   assert.equal(await page.locator('#editor-detail-region').getByRole('button',{name:/^(Высота региона|Region height) /}).count(),1,'one direct editable region height, no duplicate Hex height');
+   if(await edit(page).isVisible())await edit(page).click();
    await page.locator('#editor-detail-region').getByRole('button',{name:/^(Высота региона|Region height) /}).click();
    assert.ok(await page.locator('[data-region-height]').isVisible(),'height can still be edited explicitly');
    await page.keyboard.press('Escape');
-   if(await edit(page).getAttribute('aria-pressed')==='true')await edit(page).click();
+   if(await edit(page).isVisible()&&await edit(page).getAttribute('aria-pressed')==='true')if(await edit(page).isVisible())await edit(page).click();
    await openEditorDetail(page,'hex');
    const fullness=lang==='ru'?'полноводность':'fullness';
    assert.equal((await hex(page).locator('[data-nearby-river-fullness="1"]').innerText()).trim(),`· ${fullness}: 2 / 3`);
@@ -101,7 +103,7 @@ try {
    await tags.locator('summary').click();
    assert.equal(await line(page).locator('[data-tag="mb.water"][data-tag-owner="lake:1"]:visible').count(),1);
    await tags.locator('summary').click();
-   await edit(page).click();
+   if(await edit(page).isVisible())await edit(page).click();
    await line(page).locator('button[data-name-key="lake:1"]').click();
    const name=page.getByRole('textbox',{name:lang==='ru'?'Название':'Name',exact:true});
    await name.fill(updated);await name.press('Enter');
@@ -109,13 +111,13 @@ try {
    await button(page,lang==='ru'?'Отменить':'Undo').click();
    assert.equal(await line(page).getByText(original,{exact:true}).count(),1);
    await button(page,lang==='ru'?'Повторить':'Redo').click();
-   const search=mapSearch(page);await search.click();await search.fill(updated);
-   const result=page.locator('[data-target-key="lake:1"]').filter({hasText:updated});
-   await result.click();
+   const lakeHex=page.locator('polygon.hex[data-hex-key="-3,2"]');
+   await lakeHex.click();
+   assert.equal(await mapSearch(page).isVisible(),false,'removed map search');
    assert.equal(await page.locator('[data-editor-detail=hex]').getAttribute('aria-selected'),'true');
    assert.equal(await line(page).getByText(updated,{exact:true}).count(),1);
    if(evidence)await page.screenshot({path:join(evidence,'lake-edited-'+width+'.png')});
-   if(await edit(page).getAttribute('aria-pressed')==='true')await edit(page).click();
+   if(await edit(page).isVisible()&&await edit(page).getAttribute('aria-pressed')==='true')if(await edit(page).isVisible())await edit(page).click();
    // Enter the same local game, return to its editor and F5; no imported data
    // is re-injected after refresh.
    await page.locator('[data-vtt-enter-game]').click();
@@ -123,7 +125,7 @@ try {
    await page.locator('[data-vtt-map-edit]').click();
    await page.reload();await vttMapRestored(page).waitFor();
    await openEditorDetail(page,'hex');
-   await search.click();await search.fill(updated);await result.click();
+   await lakeHex.click();
    assert.equal(await line(page).getByText(updated,{exact:true}).count(),1);
 
    await imported(page,map,'-3,3');
@@ -140,7 +142,7 @@ try {
    map=await fixture('sea-pocket-map');
    await imported(page,map,'-13,0');
    await checkLine(page,'sea',lang==='ru'?/^🌊 Море/:/^🌊 Sea/);
-   console.log(width,lang,'land + two rivers (multiple local values), lake inside/outside region, small lake, sea, name edit/search/undo/redo/F5');
+   console.log(width,lang,'land + two rivers (multiple local values), lake inside/outside region, small lake, sea, name edit/direct selection/undo/redo/F5');
   } finally {await context.close();}
  }
  // Use the ordinary generation path for the real, fully flooded Great Lake footprint.

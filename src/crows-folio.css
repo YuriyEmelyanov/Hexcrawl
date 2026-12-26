@@ -205,6 +205,7 @@
 .crow-pet-pane:not([hidden]){display:grid;gap:.55rem;justify-items:start}
 .crow-pet-card{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 28%,transparent);width:100%;padding:.55rem;display:grid;gap:.35rem}
 .crow-pet-card h5,.crow-pet-status{margin:0}
+.crow-pet-card h5{display:flex;align-items:center;gap:.35rem}
 .crow-pet-card label,.crow-pet-add{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .crow-pet-edit{border:0;border-bottom:1px dotted currentColor;padding:0 .2rem;background:none;color:inherit}
 .crow-pet-stats input{width:3.2em}
@@ -669,3 +670,66 @@
 .crow-play-reference-detail{flex:1 0 100%;box-sizing:border-box;min-width:0;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:.35rem;padding:.4rem;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
 .crow-play-reference-detail p{flex:1 0 100%;overflow-wrap:anywhere}
 .crow-play-reference-send{font-size:.875rem;margin:0;padding:.22rem .55rem;min-height:32px}
+
+/* World detail uses the same compact local tabs as hero sheets. */
+.editor-detail-tabs:not([hidden]){gap:.42rem;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.editor-detail-tabs>button{flex:none}
+.world-visibility-buttons{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;white-space:nowrap;flex-shrink:0}
+.world-visibility-buttons .world-visibility-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:5px;border:1px solid var(--ink-border);border-radius:4px;background:var(--ink-control);color:inherit}
+.world-visibility-buttons .world-visibility-button[aria-pressed=true]{background:var(--ink-text);color:var(--ink-surface);--osr-cut:var(--ink-text)}
+.world-visibility-button svg{width:20px;height:20px}
+.workspace-point-heading{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.guest-world-detail:has(:is(#point-card,#personal-notes):not([hidden])) [data-vtt-world-empty]{display:none}
+.guest-world-detail>.editor-detail-panel[hidden]{display:none!important}
+.world-entity-heading{display:flex;align-items:center;justify-content:space-between;font-weight:650;gap:.3rem;flex-wrap:wrap}
+.world-direct-field{display:flex;align-items:baseline;gap:.22rem;flex-wrap:wrap}
+.world-direct-field>button.direct-value{white-space:normal;text-align:start;overflow-wrap:anywhere}
+.world-direct-field>textarea{width:100%}
+
+/* World is a compact sheet, not a card within a card. Keep its local
+   navigation on screen while reading or editing the contents below. */
+.world-folio.info-block{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.world-folio .editor-detail-tabs:not([hidden]){
+  position:sticky;top:0;z-index:5;background:var(--ink-surface);
+  display:flex;flex-wrap:wrap;align-items:end;column-gap:.25rem;row-gap:.1rem;
+  margin:0 0 .45rem;padding:0;overflow:visible;
+}
+.world-folio .editor-detail-tabs[role=tablist] > [role=tab]{
+  flex:0 0 auto;min-block-size:31px;padding:.27rem .08rem;
+  white-space:nowrap;line-height:1.15;
+}
+.world-folio .editor-detail-panel:not([hidden]){display:block;min-width:0}
+.world-folio .direct-value{color:inherit;text-decoration:none;font-style:normal;line-height:1.45}
+.world-folio .direct-value:hover,.world-folio .direct-value:focus-visible{
+  color:inherit;background:color-mix(in srgb,currentColor 7%,transparent);
+  outline:1px solid currentColor;outline-offset:2px;
+}
+.world-folio :is(.world-info--inline,.world-direct-field){margin:0}
+.world-folio .world-direct-field{display:flex;align-items:flex-start;gap:.45rem;min-width:0}
+.world-folio .world-direct-field--name{margin-bottom:.55rem;align-items:center}
+.world-folio .world-direct-field--name > button.direct-value{font-size:1.16rem;font-weight:700;flex:1}
+.world-folio .world-direct-field--description > button.direct-value{
+  display:block;width:100%;font-size:1rem;font-weight:400;text-align:start;
+  white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;
+}
+.world-folio .world-direct-field > :is(input,textarea){flex:1;min-width:0;font:inherit;color:inherit;line-height:1.5}
+.world-folio .world-direct-field > textarea{resize:vertical;min-height:5rem}
+.world-folio .world-direct-field--name > input{font-size:1.16rem;font-weight:700}
+.world-folio .gm-notes{margin-top:.55rem}
+[data-author-workspace] #side-panel-info:not([hidden]){padding:.35rem .5rem}
+[data-author-workspace] #side-panel-info:not([hidden]) .info-body{gap:.15rem}
+[data-author-workspace] > .side-panel > .map-names[hidden]{display:none!important}
+/* The live battle index is mounted as a sibling by the battle controller.
+   When that tab is active, let its scroll range contain the same sticky tabs. */
+.world-folio:has([data-vtt-map-detail=battles][aria-selected=true]){display:contents}
+
+/* A separately consumable point from Good Night’s Rest. */
+.crow-effort-pips .crow-rest-effort-pip{width:auto;min-width:28px;padding:0 .2rem;display:inline-flex;align-items:center;gap:.12rem;font-size:.75rem}
+.crow-rest-effort-pip::after{width:10px;height:10px;border-radius:50%;}
+
+.crow-rest-effort-field:not(:has([data-crow-field-result])){display:none}
+
+.crow-hireling-context,.crow-hireling-owners{display:flex;align-items:center;flex-wrap:wrap;gap:.22rem;margin:.18rem 0}
+.crow-hireling-context button{padding:.3rem .48rem;min-height:32px}
+.crow-hireling-owners button[aria-pressed=true]{border-color:var(--accent,currentColor);box-shadow:inset 0 0 0 1px currentColor}
+[data-hireling-form]{min-width:0;width:100%;margin:.2rem 0}

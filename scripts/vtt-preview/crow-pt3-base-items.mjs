@@ -81,8 +81,8 @@ export const crowPT3BaseItems=Object.freeze([
   {"id":"crow-pt3-item-puddle-girdle","en":"Puddle Girdle","ru":"Пояс лужи","kind":"wearable","page":5,"region":[342,18,450,206],"stack":1,"slots":1,"price":5000},
   {"id":"crow-pt3-item-quill-and-inkpot","en":"Quill & Inkpot","ru":"Перо и чернильница","kind":"gear","page":5,"region":[450,18,558,206],"stack":5,"slots":1,"price":5},
   {"id":"crow-pt3-item-rage-potion","en":"Rage Potion","ru":"Зелье ярости","kind":"alchemy","page":5,"region":[18,206,126,394],"stack":5,"slots":1,"price":300},
-  {"id":"crow-pt3-item-ration","en":"Ration","ru":"Паёк","kind":"supply","page":5,"region":[126,206,234,394],"stack":6,"slots":1,"price":2,"brief":["Еда на сутки","One day of food"]},
-  {"id":"crow-pt3-item-hearty-ration","en":"Hearty Ration","ru":"Сытный паёк","kind":"supply","page":5,"region":[234,206,342,394],"stack":6,"slots":1},
+  {"id":"crow-pt3-item-ration","en":"Ration","ru":"Рацион","kind":"supply","page":5,"region":[126,206,234,394],"stack":6,"slots":1,"price":2,"brief":["Еда на сутки","One day of food"]},
+  {"id":"crow-pt3-item-hearty-ration","en":"Hearty Ration","ru":"Сытный рацион","kind":"supply","page":5,"region":[234,206,342,394],"stack":6,"slots":1},
   {"id":"crow-pt3-item-rope","en":"Rope","ru":"Верёвка","kind":"gear","page":5,"region":[342,206,450,394],"stack":1,"slots":1,"price":2,"brief":["Длина 50 футов","50 feet long"]},
   {"id":"crow-pt3-item-shovel","en":"Shovel","ru":"Лопата","kind":"gear","page":5,"region":[450,206,558,394],"stack":1,"slots":1,"price":10},
   {"id":"crow-pt3-item-sleep-poison","en":"Sleep Poison","ru":"Сонный яд","kind":"alchemy","page":5,"region":[18,394,126,582],"stack":5,"slots":1,"price":500},
@@ -209,3 +209,6 @@ export const crowPT3BaseItems=Object.freeze([
   {"id":"crow-pt3-item-art-object-medium","en":"Art Object, Medium","ru":"Среднее произведение искусства","kind":"treasure","page":11,"region":[393,452,581,560],"stack":1,"slots":2}
 ].map(Object.freeze));
 export const crowPT3BaseItemById=id=>crowPT3BaseItems.find(item=>item.id===id);
+
+// Former Russian catalogue labels remain valid lookup terms, without changing user-named stock.
+export const crowItemNames=item=>[item.ru,item.en,...(item.id==='crow-pt3-item-ration'?['Паёк','Паек']:item.id==='crow-pt3-item-hearty-ration'?['Сытный паёк','Сытный паек']:[])];

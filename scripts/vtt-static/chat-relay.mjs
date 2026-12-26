@@ -1,3 +1,4 @@
+import {crowManualFormula,crowManualResult} from '../vtt-preview/crow-manual-check.mjs';
 import {parseChatDice, parseInlineChatDice, rollChatDice} from '../../src/vttDice.ts';
 import {guestChatCapacity, guestChatRetentionMs, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 
@@ -189,13 +190,13 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
       const visibility = privateAction ? 'gm' : 'public';
       if (!text || text.length > 1000 || (input.visibility !== undefined && input.visibility !== visibility)) return null;
       const rolls = parseInlineChatDice(text).map(({start, end, dice}) => ({start, end, ...rollChatDice(dice, random)}));
-      if (privateAction && !rolls.length) return null;
       payload = {kind: 'message', text, ...(rolls.length && {rolls}), ...(privateAction && {visibility})};
     } else if (input.kind === 'roll' || input.kind === 'gm-roll') {
       const visibility = input.kind === 'gm-roll' ? 'gm' : 'public';
       const dice = parseChatDice(input.formula);
-      if (!dice || (input.visibility !== undefined && input.visibility !== visibility)) return null;
+      if (!dice || (input.crowTest!==undefined&&dice.formula!==crowManualFormula(input.crowTest)) || (input.visibility !== undefined && input.visibility !== visibility)) return null;
       const result = rollChatDice(dice, random);
+      if(input.crowTest!==undefined)result.crowTest=crowManualResult(result,input.crowTest);
       const [group] = dice.groups;
       const legacy = dice.groups.length === 1 && group.sign === 1 && !group.keep
         ? {count: group.count, sides: group.sides, faces: result.groups[0].faces, modifier: dice.modifier}
@@ -256,6 +257,16 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
+  function crowRestEvent(room,{id,at,visibility,restEvent,rolls}){
+    const current=now();
+    if(!restEvent||!['gm','public'].includes(visibility)||!Number.isSafeInteger(at)||at>current||current-at>=chatRetentionMs)return;
+    const buffer=bufferFor(room);
+    const key='crow-rest:'+id;
+    if(buffer.receipts.has(key))return;
+    const event=append(buffer,{kind:'crow-rest',role:'system',eventId:id,visibility,restEvent,itemRolls:rolls},at);
+    buffer.receipts.set(key,{at:current,sequence:event.sequence});
+  }
+
   function movement(room, steps, guestSteps = [], eventId) {
     const buffer = bufferFor(room);
     const current = now();
@@ -301,5 +312,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, battleOpponentAction, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, battleOpponentAction, crowRestEvent, version, snapshot, restore, clear, dispose};
 }

@@ -1,4 +1,5 @@
 import type {Journey} from './expedition.ts'
+import {crowsWeatherAdjustment} from './vttWeather.ts'
 
 export type Day = {
   mode:1|2|3
@@ -24,16 +25,16 @@ export function travelDay(j:Journey,calculated:number|null,mode=j.day!.mode) {
   const d=j.day!
   const base=d.base??calculated??0
   const {road,bridge,crossed,water,delta}=routeEffects(d,j.segments)
-  const weather=j.weather==='thunderstorm'?-2:['rain','downpour'].includes(j.weather??'')?-1:0
+  const weather=crowsWeatherAdjustment(j.weather)
   const change=adjustment(base)
   const hasSpeed=d.base!==null||(calculated!==null&&j.heroes.some(h=>!h.away))
-  const normal=hasSpeed?Math.max(0,mode+change+(j.routeDelta??delta)+d.guide+d.terrain+weather):0
+  const normal=hasSpeed?Math.max(0,mode+change+(j.routeDelta??delta)+d.guide+(j.roleGuide??0)+d.terrain+weather):0
   const ready=hasSpeed||d.manualRange!==null
   const total=d.manualRange??normal
   const left=Math.max(0,total-d.spent)
   const excess=Math.max(0,j.steps-left)
   return {base,change,mode,road,bridge,crossed,water,weather,normal,total,left,excess,
-    miles:5*total,remaining:Math.max(0,left-j.steps),ready,en:mode*2,
+    miles:5*total,remaining:Math.max(0,left-j.steps),ready,en:Math.max(1,mode*2+(j.roleEncounterDelta??0)),
     after:{...d,spent:d.spent+j.steps,allRoad:road,crossed,bridge}}
 }
 

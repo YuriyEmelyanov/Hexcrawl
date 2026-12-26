@@ -1,0 +1,12 @@
+export type DungeonClock={turn:number;elapsedMs:number;runningSince:number|null;shared:boolean;durationMinutes?:number};
+export type DungeonClockDisplay={turn:number;elapsedMs:number;running:boolean;durationMinutes?:number};
+export type DungeonClockOperation='start'|'pause'|'resume'|'next'|'end'|'hide'|'share';
+export const DUNGEON_TURN_MINUTES:number;
+export const MAX_DUNGEON_TURN_MINUTES:number;
+export const DUNGEON_TURN_MS:number;
+export function readDungeonTurnMinutes(value:unknown):number|undefined;
+export function readDungeonClock(value:unknown):DungeonClock|undefined;
+export function dungeonElapsed(clock:DungeonClock|undefined,now?:number):number;
+export function changeDungeonClock(clock:DungeonClock|undefined,op:unknown,now?:number,configuredMinutes?:number):DungeonClock|null|undefined;
+export function dungeonClockDisplay(clock:DungeonClock|undefined,master:boolean,now?:number):DungeonClockDisplay|undefined;
+export function dungeonTurn(display:DungeonClockDisplay|undefined,deltaMs?:number):{number:number;remaining:string;running:boolean;complete:boolean;fraction:number}|undefined;

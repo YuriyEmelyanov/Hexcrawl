@@ -90,7 +90,11 @@ try {
  await token(guest,heroID).waitFor();
  await badge(guest,'Blessed').waitFor();
  await badge(other,'Blessed').waitFor();
- const guestBefore=await field(guest).boundingBox(),tokenBox=await token(guest,heroID).boundingBox(),badgeBox=await badge(guest,'Blessed').boundingBox();
+ const guestBefore=await field(guest).boundingBox(),{tokenBox,badgeBox}=await guest.waitForFunction(([id,condition])=>{
+  const t=document.querySelector('[data-battle-token="'+CSS.escape(id)+'"]'), b=document.querySelector('[data-battle-conditions="'+CSS.escape(id)+'"] [data-battle-condition="'+CSS.escape(condition)+'"]');
+  if(!t?.getClientRects().length||!b?.getClientRects().length||getComputedStyle(t).visibility!=='visible'||getComputedStyle(b).visibility!=='visible')return false;
+  return {tokenBox:t.getBoundingClientRect().toJSON(),badgeBox:b.getBoundingClientRect().toJSON()};
+ },[heroID,'Blessed']).then(h=>h.jsonValue());
  assert.ok(badgeBox.y>=tokenBox.y+tokenBox.height-1,'below token');
  assert.ok(badgeBox.width<tokenBox.width,'token badge compact');
  await token(guest,heroID).tap();await toolbar(guest).tap();
@@ -122,25 +126,40 @@ try {
  const start={x:Math.round(tb.x+tb.width/2),y:Math.round(tb.y+tb.height/2)};
  const end={x:Math.round(tb.x+tb.width/2),y:Math.round(hud.y+hud.height/2)};
  assert.ok(end.y>bounds.y&&end.y<bounds.y+bounds.height);
+ assert.ok(end.x>=hud.x&&end.x<hud.x+hud.width,'drop starts in the HUD-covered column');
  await gm.mouse.move(start.x,start.y);await gm.mouse.down();
  assert.equal(await badge(gm,'Blessed').isVisible(),true,'pointerdown alone does not hide badges');
  await gm.mouse.move(end.x,end.y,{steps:10});await gm.mouse.move(end.x,end.y);
  await gm.locator('[data-battle-dragging]').waitFor();await badge(gm,'Blessed').waitFor({state:'hidden'});
  await vitals.waitFor({state:'hidden'});await gm.mouse.up();
  await gm.locator('[data-battle-dragging]').waitFor({state:'detached'});await badge(gm,'Blessed').waitFor();
- assert.notDeepEqual(await tokenPos(gm),startPos,'drag into previously HUD-covered cell succeeds');
- await token(guest,heroID).waitFor();
- await guest.waitForFunction(([id,pos])=>JSON.stringify([document.querySelector('[data-battle-token="'+id+'"]').style.left,document.querySelector('[data-battle-token="'+id+'"]').style.top])===JSON.stringify(pos),[heroID,await tokenPos(gm)]);
- const mobile=await guestContext.newCDPSession(guest),mt=await token(guest,heroID).boundingBox(),mb=await field(guest).boundingBox();
+ const snapped=(point,rect)=>[Math.floor((point.x-rect.x)*8/rect.width)*100/8,Math.floor((point.y-rect.y)*24/rect.height)*100/24];
+ const expected=snapped(end,bounds);
+ assert.ok(expected.some((value,axis)=>Math.abs(parseFloat(startPos[axis])-value)>.001),'HUD-covered cell differs from original token cell');
+ const waitCell=(p,pos)=>p.waitForFunction(([id,pos])=>{
+  const t=document.querySelector('[data-battle-token="'+id+'"]');
+  return t&&[t.style.left,t.style.top].every((v,axis)=>Math.abs(parseFloat(v)-pos[axis])<.001);
+ },[heroID,pos]);
+ for (const p of [gm,guest]) await waitCell(p,expected);
+ const mobile=await guestContext.newCDPSession(guest);
+ const {mt,mb}=await guest.waitForFunction(id=>{
+  const t=document.querySelector('[data-battle-token="'+CSS.escape(id)+'"]'),b=t?.closest('.battle-scene-stage');
+  if(!t?.getClientRects().length||!b?.getClientRects().length)return false;
+  const mt=t.getBoundingClientRect(),mb=b.getBoundingClientRect();
+  if(!mt.width||!mt.height||!mb.width||!mb.height)return false;
+  if(!t.contains(document.elementFromPoint(mt.x+mt.width/2,mt.y+mt.height/2)))return false;
+  return {mt:mt.toJSON(),mb:mb.toJSON()};
+ },heroID).then(h=>h.jsonValue());
  const mStart={x:Math.round(mt.x+mt.width/2),y:Math.round(mt.y+mt.height/2)},mEnd={x:Math.round(mb.x+mb.width*.7),y:Math.round(mb.y+mb.height*.6)};
- const mobileBefore=await tokenPos(gm);
+ const mobileBefore=await tokenPos(gm),mobileExpected=snapped(mEnd,mb);
+ assert.ok(mobileExpected.some((value,axis)=>Math.abs(parseFloat(mobileBefore[axis])-value)>.001),'mobile target differs from token cell');
  await mobile.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[mStart]});
  assert.equal(await badge(guest,'Blessed').isVisible(),true);
  for(let i=1;i<=10;i++)await mobile.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(mStart.x+(mEnd.x-mStart.x)*i/10),y:Math.round(mStart.y+(mEnd.y-mStart.y)*i/10)}]});
  await guest.locator('[data-battle-dragging]').waitFor();await badge(guest,'Blessed').waitFor({state:'hidden'});
  await mobile.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await guest.locator('[data-battle-dragging]').waitFor({state:'detached'});await badge(guest,'Blessed').waitFor();
- await gm.waitForFunction(([id,pos])=>JSON.stringify([document.querySelector('[data-battle-token="'+id+'"]').style.left,document.querySelector('[data-battle-token="'+id+'"]').style.top])!==JSON.stringify(pos),[heroID,mobileBefore]);
+ for (const p of [gm,guest]) await waitCell(p,mobileExpected);
  console.log('Crows condition picker: desktop GM, mobile owner, mobile bystander; sync, sheet authority, private preparation, position and camera passed.');
 } finally {
  await browser.close();await new Promise(r=>server.httpServer.close(r));

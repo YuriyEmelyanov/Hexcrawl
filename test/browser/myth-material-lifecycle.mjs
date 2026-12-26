@@ -140,11 +140,11 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const crossLevelDraft=land.getByRole('textbox');
  const crossLevelText='ВЫМЫШЛЕННЫЙ ЧЕРНОВИК ДРУГОГО ТЕГА';
  await crossLevelDraft.fill(crossLevelText);
- await page.locator('.map-names__search').click();
- await page.locator('#map-names-catalog select').click();
- await page.locator('#map-names-catalog select').selectOption('all');
- await page.locator('.map-names__close').click();
- assert.equal(await crossLevelDraft.inputValue(),crossLevelText,'search and filter focus do not commit an unfinished tag');
+ // Search was removed. Use the actual World subtab navigation to exercise
+ // cross-level focus and preserve the original accepted-document guarantees.
+ await openEditorDetail(page,'hex');
+ await openEditorDetail(page,'region');
+ assert.equal(await crossLevelDraft.inputValue(),crossLevelText,'World level focus does not commit an unfinished tag');
  await openEditorDetail(page,'poi');
  assert.equal(await toggle(a).isDisabled(),true,'material remains blocked by the cross-level tag draft');
  await pointer(toggle(a));

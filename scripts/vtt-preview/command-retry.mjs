@@ -1,0 +1,294 @@
+// Reissue only a definitive stale-revision rejection and only when the
+// input's own authority, target and lifecycle are unchanged. The host still
+// compares the newly supplied revision and performs its normal validation.
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const role=(j,id)=>(j?.procedure?.roles??j?.procedureRoles??[]).find(r=>r.hero===id);
+const serial=j=>j?.procedure?.serial??j?.procedureSerial;
+const locked=j=>j?.procedure?j.procedure.checks.length>0||j.procedure.roles.some(r=>r.tier!==undefined):j?.procedureLocked;
+const active=(j,id)=>j?.heroes?.find(h=>h.id===id&&!h.away);
+const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??[],targetText:r.targetText??'',modifier:r.modifier??0,edge:r.edge??0};
+
+export function isCrowRoleCommand(a){
+ return a?.kind==='expedition'&&a.op==='crow-role';
+}
+export function canRetryCrowRole(a,before,after){
+ if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||locked(before)!==false||locked(after)!==false||
+    !active(before,a.hero)?.editable||!active(after,a.hero)?.editable||
+    !same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero))))return false;
+ // An assignment may target other active party members, but never changes
+ // the target's sheet. The recipient list must still exist in the new view.
+ return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)));
+}
+
+// A manual check is still the same action if its own pending, eligible role
+// and the actor's inputs are unchanged. Other members' newly submitted roles
+// are resolved in the host's authoritative order, never re-rolled.
+export const isCrowRoleRoll=a=>a?.kind==='expedition'&&a.op==='crow-role-roll';
+export function canRetryCrowRoleRoll(a,before,after,beforeCards,afterCards){
+ if(!isCrowRoleRoll(a)||serial(before)!==a.serial||serial(after)!==a.serial||
+   before?.master!==after?.master||before?.day?.mode!==after?.day?.mode||
+   before?.procedureRestBasis!==after?.procedureRestBasis)return false;
+ const old=active(before,a.hero),fresh=active(after,a.hero);
+ if(!old?.editable||!fresh?.editable||old.roleCanRoll!==true||fresh.roleCanRoll!==true||
+   old.roleOutcome!==undefined||fresh.roleOutcome!==undefined||
+   !role(before,a.hero)||!same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)))||
+   !same(before.procedureStats?.find(x=>x.id===a.hero),after.procedureStats?.find(x=>x.id===a.hero)))return false;
+ if(beforeCards||afterCards){
+  const card=cards=>cards?.find(c=>c.id===a.hero);
+  if(!card(beforeCards)||!card(afterCards)||!same(card(beforeCards).crow,card(afterCards).crow))return false;
+ }
+ return true;
+}
+
+export function canRetryResolveAll(a,before,after){
+ if(a?.kind!=='expedition'||a.op!=='crow-roles-all'||!before?.master||!after?.master||
+    serial(before)!==a.serial||serial(after)!==a.serial||
+    before.procedure?.checks.length!==0||after.procedure?.checks.length!==0)return false;
+ const old=before.procedure.roles,newer=after.procedure.roles;
+ // Resolve all includes newly submitted choices, but not a changed or
+ // already resolved assignment that the GM has not seen. The host will
+ // resolve in authoritative role order.
+ return old.every(r=>same(r,newer.find(x=>x.hero===r.hero))&&active(after,r.hero))&&
+   newer.every(r=>r.tier===undefined||old.some(x=>x.hero===r.hero&&same(x,r)))&&
+   newer.some(r=>r.tier===undefined);
+}
+
+export const isRouteCommand=a=>['propose-route','confirm','cancel'].includes(a?.kind);
+function route(v){return v?.proposedRoute??(v?.proposal!=null?[v.proposal]:[]);}
+export function canRetryRoute(a,before,after){
+ return isRouteCommand(a)&&Number.isSafeInteger(a.routeBasis)&&before?.routeBasis===a.routeBasis&&after?.routeBasis===a.routeBasis&&
+  same(before.position,after.position)&&same(route(before),route(after))&&before.rotated===after.rotated&&
+  (before.canCancelProposal===after.canCancelProposal)&&
+  (a.kind!=='confirm'||!after.confirmWaitMs);
+}
+
+// A master relocation selects an absolute existing hex. A revision caused
+// only by inventory/chat/hero edits must not discard that selection; moving
+// the party, changing the map or making a competing route proposal must.
+export const isRelocateCommand=a=>a?.kind==='relocate-party';
+const hex=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
+const sameHex=(a,b)=>hex(a)&&hex(b)&&a.q===b.q&&a.r===b.r;
+const knownTarget=(v,p)=>hex(p)&&Array.isArray(v?.cells)&&v.cells.some(c=>sameHex(c,p));
+const activeRest=v=>!!v?.expedition?.procedure?.rest&&v.expedition.procedure.rest.phase!=='draft';
+// Visiting or leaving an institution is scoped to the same actual visit and
+// physical position. A guest service/chat/inventory write can advance the room
+// revision without changing this context; only then may a rejected action rebase.
+export const isVillageVisitCommand=a=>['enter-village','leave-village'].includes(a?.kind);
+export function canRetryVillageVisit(a,before,after,master){
+ if(!isVillageVisitCommand(a)||!master||before?.mapMode!=='crows'||after?.mapMode!=='crows'||
+    typeof before.mapVersion!=='string'||before.mapVersion!==after.mapVersion||
+    !Number.isSafeInteger(before.routeBasis)||before.routeBasis!==after.routeBasis||
+    !sameHex(before.position,after.position)||before.rotated!==after.rotated||!same(route(before),route(after))||
+    activeRest(before)||activeRest(after)||!same(before.expedition?.procedure?.rest,after.expedition?.procedure?.rest)||
+    before.villageVisitBasis!==after.villageVisitBasis||before.villageVisitNoteId!==after.villageVisitNoteId||
+    !same(before.villageVisitChoices,after.villageVisitChoices))return false;
+ const choices=before.villageVisitChoices;
+ if(!Array.isArray(choices))return false;
+ if(a.kind==='leave-village')return typeof before.villageVisitBasis==='string'&&typeof before.villageVisitNoteId==='string'&&choices.some(c=>c.noteId===before.villageVisitNoteId);
+ return typeof a.noteId==='string'&&choices.some(c=>c.noteId===a.noteId)&&before.villageVisitNoteId!==a.noteId;
+}
+export function captureRelocation(position,view){
+ const selected={position:{q:position.q,r:position.r},revision:view.revision};
+ // Keep legacy initial placement and older views on their exact revision.
+ if(!hex(view.position)||!Number.isSafeInteger(view.routeBasis)||typeof view.mapVersion!=='string')return selected;
+ return {...selected,origin:{q:view.position.q,r:view.position.r},routeBasis:view.routeBasis,mapVersion:view.mapVersion,
+   proposal:route(view).slice(),rotated:view.rotated};
+}
+export function canKeepRelocation(selected,view,master){
+ if(!master||!selected||!view||!knownTarget(view,selected.position)||activeRest(view))return false;
+ if(selected.routeBasis===undefined)return selected.revision===view.revision;
+ return Number.isSafeInteger(selected.routeBasis)&&selected.routeBasis===view.routeBasis&&
+   typeof selected.mapVersion==='string'&&selected.mapVersion===view.mapVersion&&
+   sameHex(selected.origin,view.position)&&same(selected.proposal,route(view))&&selected.rotated===view.rotated;
+}
+export function relocationCommandFields(selected){
+ return {position:selected.position,...(selected.routeBasis!==undefined&&{routeBasis:selected.routeBasis,mapVersion:selected.mapVersion,origin:selected.origin})};
+}
+export function canRetryRelocation(a,before,after,master){
+ if(!master||!isRelocateCommand(a)||!Number.isSafeInteger(a.routeBasis)||typeof a.mapVersion!=='string'||
+   !knownTarget(before,a.position)||!knownTarget(after,a.position)||activeRest(before)||activeRest(after))return false;
+ return before.routeBasis===a.routeBasis&&after.routeBasis===a.routeBasis&&
+   before.mapVersion===a.mapVersion&&after.mapVersion===a.mapVersion&&
+   sameHex(a.origin,before.position)&&sameHex(a.origin,after.position)&&same(route(before),route(after))&&before.rotated===after.rotated;
+}
+
+// A reversible camp request is tied to the location visible at the click.
+// The map and private hero projections poll independently, so use the latest
+// *displayed* map's basis. A pending proposal may only follow its exact
+// confirmed arrival receipt, never another movement or relocation.
+export const isCrowRestRequest=a=>a?.kind==='expedition'&&a.op==='crow-camp-request';
+// Camp belongs to the whole party; the requesting player needs one exact
+// active controlled Crow, not a frozen copy of every other owned member.
+const campRequester=j=>j?.master===false?j.heroes?.find(h=>h.editable&&!h.away&&
+ (!j.procedureStats||j.procedureStats.some(c=>c.id===h.id)))?.id:undefined;
+export const isCrowPace=a=>a?.kind==='expedition'&&a.op==='crow-pace';
+const paceOpen=j=>!!j?.day&&!j.day.spent&&!locked(j)&&!j.procedurePaceLocked&&!j.procedure?.interrupted&&!j.procedure?.rest&&!j.procedureRest;
+const paceRequester=j=>j?.master===false?j.heroes?.find(h=>h.editable&&!h.away&&(!j.procedureStats||j.procedureStats.some(c=>c.id===h.id&&c.miasmaPermanent!==1)))?.id:undefined;
+export function bindCrowPace(a,j){
+ if(!isCrowPace(a)||!paceOpen(j))return a;
+ const requester=paceRequester(j);
+ return {...a,serial:serial(j)??1,pacePrevious:j.day.mode,...(uuid(requester)&&{paceRequester:requester})};
+}
+const samePaceAuthority=(a,before,after)=>isCrowPace(a)&&[1,2,3].includes(a.mode)&&[1,2,3].includes(a.pacePrevious)&&
+ before?.master===after?.master&&(serial(before)??1)===a.serial&&(serial(after)??1)===a.serial&&paceOpen(before)&&paceOpen(after)&&before.day.mode===a.pacePrevious&&
+ before.day.manualRange===after.day.manualRange&&
+ (before.master?after.heroes?.some(h=>!h.away):uuid(a.paceRequester)&&paceRequester(before)===a.paceRequester&&active(after,a.paceRequester)?.editable===true&&(!after.procedureStats||after.procedureStats.some(c=>c.id===a.paceRequester&&c.miasmaPermanent!==1)));
+export const canRetryCrowPace=(a,before,after)=>!!(samePaceAuthority(a,before,after)&&after.day.mode===a.pacePrevious&&a.mode!==a.pacePrevious);
+export const crowPaceSatisfied=(a,before,after)=>!!(samePaceAuthority(a,before,after)&&after.day.mode===a.mode);
+export function bindCrowRestRequest(a,j,world){
+ if(!isCrowRestRequest(a))return a;
+ const basis=world?.position&&Number.isSafeInteger(world.routeBasis)?world.routeBasis:j?.procedureRestBasis;
+ if(!Number.isSafeInteger(basis))return a;
+ const afterProposal=j?.master===false&&world?.position&&world.proposal!=null&&basis===world.routeBasis;
+ const requester=campRequester(j);
+ return {...a,restBasis:basis,...(afterProposal&&{restAfterProposal:true}),...(uuid(requester)&&{restRequester:requester})};
+}
+export function canRetryCrowRestRequest(a,before,after){
+ if(!isCrowRestRequest(a)||serial(before)!==a.serial||serial(after)!==a.serial||
+    before.master!==after.master)return false;
+ const basis=Number.isSafeInteger(a.restBasis)?a.restBasis:before?.procedureRestBasis;
+ if(!Number.isSafeInteger(basis)||
+    (a.restAfterProposal===true?after.procedureRestArrival!==basis||after.steps!==0:after.procedureRestBasis!==basis))return false;
+ const phase=j=>j.procedure?.rest?.phase??j.procedureRest?.phase;
+ if([phase(before),phase(after)].some(x=>x&&x!=='draft'))return false;
+ if(a.restRequester!==undefined){
+  // The intent selected this exact requester when the button was clicked.
+  // Never move it to a new requester, reuse a draft already on screen, or
+  // follow the rest of the roster if that requester lost access/departed.
+  return uuid(a.restRequester)&&before.master===false&&after.master===false&&
+    !phase(before)&&campRequester(before)===a.restRequester&&
+    active(after,a.restRequester)?.editable===true&&
+    (!after.procedureStats||after.procedureStats.some(c=>c.id===a.restRequester));
+ }
+ // Legacy requests and master requests retain their stricter ownership guard.
+ const owned=j=>(j.heroes??[]).filter(h=>!h.away&&(j.master||h.editable)).map(h=>h.id).sort();
+ return owned(before).length>0&&same(owned(before),owned(after));
+}
+
+export const restRequestSatisfied=(a,before,after)=>canRetryCrowRestRequest(a,before,after)&&(after.procedure?.rest?.phase??after.procedureRest?.phase)==='draft';
+
+// Confirm the identical draft with current player-authorized activities. A
+// guest can choose a watch, activity or target without requiring another GM
+// confirmation click. All GM decisions, location, members and exact expected
+// debits must be unchanged. Changed/cancelled drafts, new stock allocation or
+// a second race always require review; an ambiguous response is never replayed.
+export const isCrowRestConfirm=a=>a?.kind==='expedition'&&a.op==='crow-confirm-camp';
+export function bindCrowRestConfirm(a,j){
+ const rest=j?.procedure?.rest;
+ if(!isCrowRestConfirm(a)||j?.master!==true||rest?.phase!=='draft'||!uuid(rest.draftId)||!Number.isSafeInteger(j.procedureRestBasis))return a;
+ return {...a,draftId:rest.draftId,restBasis:j.procedureRestBasis};
+}
+const gmCampSettings=({activities,activityTarget,watchHours,...settings})=>settings;
+const independentHeroInputs=({activity,activityTarget,watchHours,sleep,ok,repair,tendedBy,tendApplied,tendExtra,healTwo,wound2,...inputs})=>inputs;
+const confirmationInputs=j=>{
+ const p=j.procedure,preview=j.procedureCamp;
+ const {camp,...day}=p;
+ return {day,gmCamp:gmCampSettings(camp),travel:j.day,clock:j.clock,time:j.time,calendarActive:j.calendarActive,
+   weather:j.weather,stats:j.procedureStats,assets:j.assets,participants:j.heroes.filter(h=>!h.away).map(h=>h.id).sort(),
+   heroes:preview.heroRows.map(independentHeroInputs),pets:preview.petRows,wages:preview.wages,
+   debit:preview.debit,fresh:preview.fresh,checksReady:preview.checksReady,enough:preview.enough,timing:preview.timing,
+   cooldown:preview.cooldown,cooldownUnknown:preview.cooldownUnknown};
+};
+export function canRetryCrowRestConfirm(a,before,after){
+ const ready=j=>a.afterThreeDT===true?j?.procedureCamp?.canConfirmWithTimeAttestation||j?.procedureCamp?.canConfirm:j?.procedureCamp?.canConfirm;
+ if(!isCrowRestConfirm(a)||!uuid(a.requestId)||!uuid(a.draftId)||!Number.isSafeInteger(a.restBasis)||
+   before?.master!==true||after?.master!==true||serial(before)!==a.serial||serial(after)!==a.serial||
+   before.procedureRestBasis!==a.restBasis||after.procedureRestBasis!==a.restBasis||
+   before.procedure?.rest?.phase!=='draft'||after.procedure?.rest?.phase!=='draft'||
+   before.procedure.rest.draftId!==a.draftId||after.procedure.rest.draftId!==a.draftId||
+   !ready(before)||!ready(after)||!Array.isArray(before.procedureCamp.heroRows)||!Array.isArray(after.procedureCamp.heroRows))return false;
+ return same(confirmationInputs(before),confirmationInputs(after));
+}
+
+// A guest's optional, reversible draft inputs can be rebased once after a
+// definitive stale revision. A fresh ID distinguishes cancellation/reopening
+// the same day at the same hex. Never retry a confirm, roll or resource debit.
+const restDraftFields=new Set(['activities','activityTarget','watchHours','lodging']);
+const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
+export const isCrowRestDraftChoice=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&restDraftFields.has(a.field)&&uuid(a.hero)&&
+ (a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');
+
+// Only the guest projection is accepted; master edits have their own authority
+// and do not silently reuse this narrower own-row rebase policy.
+export function bindCrowRestDraftChoice(a,j){
+ if(!isCrowRestDraftChoice(a)||j?.master!==false||j.procedureRest?.phase!=='draft'||!uuid(j.procedureRest.draftId)||!Number.isSafeInteger(j.procedureRestBasis))return a;
+ return {...a,draftId:j.procedureRest.draftId,restBasis:j.procedureRestBasis};
+}
+const ownDraft=(j,id)=>j?.procedureRest?.own?.find(h=>h.id===id);
+const ownDraftInputs=h=>h&&{activity:h.activity,activityTarget:h.activityTarget??'',activityHours:h.activityHours,watchHours:h.watchHours,
+ sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,plannedRations:h.plannedRations,hireling:!!h.hireling,repairChoices:h.repairChoices??[]};
+export function canRetryCrowRestDraftChoice(a,before,after){
+ if(!isCrowRestDraftChoice(a)||before?.master!==false||after?.master!==false||serial(before)!==a.serial||serial(after)!==a.serial||
+  !uuid(a.draftId)||before.procedureRest?.draftId!==a.draftId||after.procedureRest?.draftId!==a.draftId||
+  before.procedureRest.phase!=='draft'||after.procedureRest.phase!=='draft'||
+  !Number.isSafeInteger(a.restBasis)||before.procedureRestBasis!==a.restBasis||after.procedureRestBasis!==a.restBasis||
+  !Number.isSafeInteger(before.procedureRest.hours)||before.procedureRest.hours!==after.procedureRest.hours||
+  !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
+ const old=ownDraft(before,a.hero),fresh=ownDraft(after,a.hero);
+ if(!old||!fresh||!same(ownDraftInputs(old),ownDraftInputs(fresh)))return false;
+ if(a.field==='lodging'){
+  const lodging=h=>({visit:h.lodgingVisit,options:h.lodgings??[],choice:h.lodging??'',paid:!!h.lodgingPaid,gold:h.lodgingGold??0,invalid:!!h.lodgingInvalid});
+  if(!same(lodging(old),lodging(fresh)))return false;
+  return a.value===''?!!old.lodging:old.lodgingVisit===a.visitId&&fresh.lodgingVisit===a.visitId&&!!old.lodgings?.includes(a.value)&&!!fresh.lodgings?.includes(a.value);
+ }
+ const target=a.field==='activityTarget'?a.value:old.activityTarget;
+ if(!target)return true;
+ // A repair target is a real item in the actor's private choices; tending
+ // targets an active ally. The host still checks uniqueness and validity.
+ if(old.activity==='repair')return [old,fresh].every(h=>h.repairChoices?.some(r=>r.id===target));
+ return old.activity==='tend'&&target!==a.hero&&Boolean(active(before,target)&&active(after,target));
+}
+
+// A local stash is relative to the actual position at the moment of the
+// click. Public map and private sheet views can arrive in either order.
+export const isLocalStashCreate=a=>a?.kind==='expedition'&&a.op==='store';
+export function bindLocalStashCreate(a,j,world){
+ if(!isLocalStashCreate(a)||!j?.localStashes||!uuid(a.storeId))return a;
+ const basis=world?.position&&Number.isSafeInteger(world.routeBasis)?world.routeBasis:j.stashContext?.placed?j.stashContext.basis:undefined;
+ return Number.isSafeInteger(basis)?{...a,stashBasis:basis}:a;
+}
+export function canRetryLocalStashCreate(a,before,after){
+ if(!isLocalStashCreate(a)||!uuid(a.storeId)||!Number.isSafeInteger(a.stashBasis)||!before?.localStashes||!after?.localStashes||
+  before.master!==after.master||!after.stashContext?.placed||after.stashContext.basis!==a.stashBasis||
+  (before.stores??[]).some(s=>s.id===a.storeId)||(after.stores??[]).some(s=>s.id===a.storeId))return false;
+ return a.hero?active(before,a.hero)?.editable===true&&active(after,a.hero)?.editable===true:before.master===true;
+}
+
+export const isCrowRestCancel=a=>a?.kind==='expedition'&&a.op==='crow-camp-cancel';
+const restDraft=j=>j?.procedure?.rest??j?.procedureRest;
+export function bindCrowRestCancel(a,j){
+ const rest=restDraft(j);
+ if(!isCrowRestCancel(a)||rest?.phase!=='draft'||!uuid(rest.draftId)||!Number.isSafeInteger(j.procedureRestBasis)||
+  (!j.master&&(!rest.canCancel||!uuid(rest.requester))))return a;
+ return {...a,draftId:rest.draftId,restBasis:j.procedureRestBasis,...(rest.requester&&{restRequester:rest.requester})};
+}
+export function canRetryCrowRestCancel(a,before,after){
+ if(!isCrowRestCancel(a)||!uuid(a.draftId)||!Number.isSafeInteger(a.restBasis)||before?.master!==after?.master||
+  serial(before)!==a.serial||serial(after)!==a.serial||before.procedureRestBasis!==a.restBasis||after.procedureRestBasis!==a.restBasis)return false;
+ return [before,after].every(j=>{const r=restDraft(j);return r?.phase==='draft'&&r.draftId===a.draftId&&r.requester===a.restRequester&&
+ (j.master||r.canCancel&&uuid(a.restRequester)&&active(j,a.restRequester)?.editable===true);});
+}
+
+// An editor is based on an immutable map digest, orientation and route
+// context. Chat/service/hero changes alone do not invalidate the edit.
+export function canRebaseVttMapEdit(before,after,editBase){
+ return !!before&&!!after&&typeof editBase==='string'&&before.mapVersion===editBase&&after.mapVersion===editBase&&
+  Number.isSafeInteger(before.revision)&&Number.isSafeInteger(after.revision)&&after.revision>=before.revision&&
+  before.mapMode===after.mapMode&&before.rotated===after.rotated&&
+  same(before.position,after.position)&&same(route(before),route(after))&&
+  (after.revision===before.revision||Number.isSafeInteger(before.routeBasis)&&before.routeBasis===after.routeBasis);
+}
+
+const stashTransferTargets=(a,j,rows)=>[a.holder,rows?.find(r=>r.id===a.entryId)?.holder]
+ .map(id=>j?.stores?.find(s=>s.id===id)).filter(Boolean);
+export function bindLocalStashTransfer(a,j,world,rows){
+ if(a?.kind!=='inventory-transfer'||!j?.localStashes||!stashTransferTargets(a,j,rows).length)return a;
+ const basis=world?.position&&Number.isSafeInteger(world.routeBasis)?world.routeBasis:j.stashContext?.placed?j.stashContext.basis:undefined;
+ return Number.isSafeInteger(basis)?{...a,stashBasis:basis}:a;
+}
+export function canRetryLocalStashTransfer(a,before,after,beforeRows,afterRows){
+ if(a?.kind!=='inventory-transfer'||!Number.isSafeInteger(a.stashBasis)||!after?.stashContext?.placed||
+  after.stashContext.basis!==a.stashBasis||before?.master!==after?.master||!same(beforeRows,afterRows))return false;
+ const targets=stashTransferTargets(a,before,beforeRows);
+ return targets.length>0&&same(targets,stashTransferTargets(a,after,afterRows));
+}

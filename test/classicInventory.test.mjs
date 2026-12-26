@@ -47,7 +47,7 @@ test('existing stack and reference remain one row; remove only empty slots and s
 });
 test('foreign hero, stash, and pet do not become authorized holders',()=>{
   const foreign=classicHolders(cards,expedition,id=>id===other);
-  assert.deepEqual(foreign.map(h=>h.id),[other,'shared']);
+  assert.deepEqual(foreign.map(h=>h.id),[other]);
   assert.equal(apply(undefined,create({holder:pet}),foreign),null);
   const model=apply(undefined,create());
   assert.equal(apply(model,{kind:'classic-inventory-move',entryId:uid(10),requestId:uid(9),holder:'shared',slot:0,revision:0},foreign),null);

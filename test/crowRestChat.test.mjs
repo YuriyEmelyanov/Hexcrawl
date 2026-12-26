@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {appendCrowRestEvent} from '../scripts/vtt-preview/crow-rest-chat.mjs';
+import {readRollHistory,rollHistoryPage} from '../scripts/vtt-preview/roll-history.mjs';
+import {createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
+import {historyPage} from '../scripts/vtt-preview/game-history.mjs';
+const labels=(ru,en)=>({ru,en});
+const fixedNow=Date.now();
+const push=(room,kind,text,visibility='public',extra={})=>appendCrowRestEvent(room,{kind,text,visibility,...extra});
+test('rest event records preserve exact rolled faces without invoking gameplay RNG',()=>{
+ let room={};
+ room=push(room,'start',labels('Отдых начат','Rest started'));
+ room=push(room,'roll',labels('Встреча в лагере','Camp encounter'),'gm',{formula:'1d10',faces:[4],total:4});
+ room=push(room,'roll',labels('Проверка Разума','Mind test'),'public',{rolls:[{formula:'2d10-3',faces:[3,7],total:7},{formula:'1d10',faces:[8],total:8}]});
+ room=push(room,'finish',labels('Отдых завершён','Rest finished'));
+ assert.equal(room.rollHistory.length,4);
+ assert.deepEqual(room.rollHistory[2].rolls.map(x=>[x.formula,x.total,x.groups.flatMap(g=>g.faces)]),[['2d10-3',7,[3,7]],['1d10',8,[8]]]);
+ const persisted=readRollHistory(JSON.parse(JSON.stringify(room.rollHistory)));
+ assert.deepEqual(persisted,room.rollHistory);
+ assert.deepEqual(rollHistoryPage(persisted,null,true).rows.map(r=>r.restEvent.kind),['finish','roll','roll','start']);
+ const guest=rollHistoryPage(persisted,null,false).rows;
+ assert.deepEqual(guest.map(r=>r.restEvent.kind),['finish','roll','start']);
+ assert.equal(JSON.stringify(guest).includes('Встреча в лагере'),false);
+ const rows=guest.map(r=>({...r,kind:'roll',places:[]}));
+ assert.equal(historyPage(rows,null,'all','any','Mind test').rows.length,1);
+ assert.equal(historyPage(rows,null,'all','any','Camp encounter').rows.length,0);
+});
+test('actual live relay rehydrates all public events in order, never leaks or duplicates the private roll',()=>{
+ let room={};
+ room=push(room,'start',labels('Отдых начат','Rest started'));
+ room=push(room,'roll',labels('Секрет','Secret'),'gm',{formula:'d10',faces:[1],total:1});
+ room=push(room,'roll',labels('Открытая проверка','Public check'),'public',{formula:'d10',faces:[10],total:10});
+ room=push(room,'finish',labels('Отдых завершён','Rest finished'));
+ const relay=createChatRelay({periodic:false,now:()=>Date.now()+100});
+ const a=crypto.randomUUID(),b=crypto.randomUUID();
+ relay.profile('room','player',a);relay.profile('room','player',b);
+ for(const row of room.rollHistory){relay.crowRestEvent('room',row);relay.crowRestEvent('room',row);}
+ assert.deepEqual(relay.view('room').events.map(e=>e.restEvent.text.en),['Rest started','Secret','Public check','Rest finished']);
+ for(const id of [a,b])assert.deepEqual(relay.view('room',undefined,'player',id).events.map(e=>e.restEvent.text.en),['Rest started','Public check','Rest finished']);
+ const backup=relay.snapshot('room');relay.dispose();
+ const restarted=createChatRelay({periodic:false,now:()=>Date.now()+100});restarted.restore('room',backup);
+ for(const row of room.rollHistory)restarted.crowRestEvent('room',row);
+ assert.equal(restarted.view('room').events.length,4);assert.equal(restarted.view('room',undefined,'player',b).events.length,3);restarted.dispose();
+});
+test('invalid rolls or lifecycle events cannot create corrupted history',()=>{
+ const room={};
+ assert.throws(()=>push(room,'roll','Bad','public',{formula:'2d10',faces:[1,11],total:12}));
+ assert.throws(()=>push(room,'roll','Bad','public',{formula:'1d10',faces:[1],total:10}));
+ assert.throws(()=>push(room,'roll','Bad','public'));
+ assert.throws(()=>push(room,'start','Bad','public',{formula:'d10',faces:[1],total:1}));
+ assert.equal(room.rollHistory,undefined);
+});
+test('public lifecycle chat does not reveal hidden game clock',()=>{
+ const room={expedition:{clock:true},calendar:{mode:'date-time',date:{year:100,month:12,day:25},time:'23:00',parts:['date']}};
+ const publicEntry=push(room,'start','Start').rollHistory[0];
+ assert.equal(publicEntry.restEvent.text.en,'Start');
+ const privateEntry=push(room,'roll','Secret','gm',{formula:'1d10',faces:[2],total:2}).rollHistory[0];
+ assert.equal(privateEntry.restEvent.text.en,'Secret · 23:00');
+ const visible=push({...room,calendar:{...room.calendar,parts:['date','time']}},'finish','Done').rollHistory[0];
+ assert.equal(visible.restEvent.text.en,'Done · 23:00');
+});

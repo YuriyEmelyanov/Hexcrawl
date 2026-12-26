@@ -1,3 +1,4 @@
+import {crowManualResult} from './crow-manual-check.mjs';
 import {crowSpellbookRecipe,minorHealingBookId} from './crow-item-activation.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {readHistoryContext} from './game-history.mjs';
@@ -21,7 +22,13 @@ function readRoll(value) {
   // Reconstruct from the recorded faces. No random source is called.
   let face = 0;
   const reconstructed = rollChatDice(dice, () => faces[face++]);
-  return reconstructed.total === value.total ? reconstructed : null;
+  if(reconstructed.total!==value.total)return null;
+  if(value.crowTest!==undefined){
+    const checked=crowManualResult(reconstructed,value.crowTest);
+    if(!checked||checked.tier!==value.crowTest.tier||checked.doom!==value.crowTest.doom||checked.critical!==value.crowTest.critical)return null;
+    reconstructed.crowTest=checked;
+  }
+  return reconstructed;
 }
 
 function readActivation(row) {
@@ -59,6 +66,14 @@ function readOpponentAction(row) {
   return value;
 }
 
+function readRestEvent(value) {
+  if(!value||!['start','finish','interrupt','roll','encounter'].includes(value.kind)||
+     !value.text||Object.keys(value.text).length!==2||
+     !['ru','en'].every(lang=>typeof value.text[lang]==='string'&&value.text[lang].trim()&&value.text[lang].length<=4096)||
+     !Object.keys(value).every(key=>['kind','text'].includes(key)))return null;
+  return {kind:value.kind,text:{ru:value.text.ru,en:value.text.en}};
+}
+
 export function readRollHistory(value) {
   if (!Array.isArray(value)) return null;
   const ids = new Set();
@@ -68,7 +83,7 @@ export function readRollHistory(value) {
         !['public','gm'].includes(row.visibility) ||
         (row.author !== undefined && (row.visibility !== 'gm' || !digestPattern.test(row.author))) ||
         (row.verifiedAuthor !== undefined && (!row.author || !digestPattern.test(row.verifiedAuthor))) ||
-        !Array.isArray(row.rolls) || (!row.rolls.length && row.opponentAction===undefined)) return null;
+        !Array.isArray(row.rolls) || (!row.rolls.length && row.opponentAction===undefined && row.restEvent===undefined)) return null;
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
     const activation=row.activation!==undefined&&readActivation(row);
@@ -76,11 +91,14 @@ export function readRollHistory(value) {
         row.activationHeroId!==undefined&&(!activation||typeof row.activationHeroId!=='string'||!activationHeroPattern.test(row.activationHeroId)))return null;
     const opponentAction=row.opponentAction!==undefined&&readOpponentAction(row);
     if(row.opponentAction!==undefined&&(!opponentAction||activation||row.author!==undefined)||row.opponentAction===undefined&&row.opponentRequest!==undefined)return null;
+    const restEvent=row.restEvent!==undefined&&readRestEvent(row.restEvent);
+    if(row.restEvent!==undefined&&(!restEvent||activation||opponentAction||row.author!==undefined||
+      (restEvent.kind==='roll')!==Boolean(rolls.length)))return null;
     ids.add(row.id);
     rows.push({id:row.id,at:row.at,visibility:row.visibility,
       ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),
       ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),...(row.activationHeroId&&{activationHeroId:row.activationHeroId}),
-      ...(opponentAction&&{opponentAction,opponentRequest:row.opponentRequest}),rolls});
+      ...(opponentAction&&{opponentAction,opponentRequest:row.opponentRequest}),...(restEvent&&{restEvent}),rolls});
   }
   return rows;
 }
@@ -106,7 +124,7 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
       continue;
     }
     if (rows.length === limit) return {rows,before:rows.at(-1).id};
-    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(row.opponentAction&&{opponentAction:row.opponentAction}),...(withContext && row.context && {context:row.context})});
+    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(row.opponentAction&&{opponentAction:row.opponentAction}),...(row.restEvent&&{restEvent:row.restEvent}),...(withContext && row.context && {context:row.context})});
   }
   return {rows,before:null};
 }

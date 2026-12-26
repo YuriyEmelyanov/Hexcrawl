@@ -1,5 +1,5 @@
 export type ClassicInventoryEntry={id:string;name:string;holder:string;quantity:number;definitionId?:string;worn?:true};
-export type ClassicInventoryHolder={id:string;name:string;owner?:string;kind:'pack'|'stash'|'pet';creatureId?:string;mountSeats?:number;slotCount:number;
+export type ClassicInventoryHolder={id:string;name:string;owner?:string;kind:'pack'|'stash'|'pet';legacyShared?:boolean;creatureId?:string;mountSeats?:number;slotCount:number;
   slots:{slot:number;entry:ClassicInventoryEntry}[]};
 export type ClassicExpeditionAction =
   {op:'store';storeId:string;hero:string;name:string}|
@@ -18,7 +18,7 @@ export type ClassicInventoryAction={requestId:string;revision:number}&(
   {kind:'classic-use-item';entryId:string;language:'ru'|'en'}|
   {kind:'classic-use-item';heroId:string;basicActionId:string;language:'ru'|'en'});
 export function mountClassicInventory(host:HTMLElement,makePicker?:(language:'ru'|'en',onPick:(id:string)=>void)=>HTMLDetailsElement):{setSection(next:'play'|'about'|'stashes'|'pets'):void;update(next?:{
-  hero:string;holders:ClassicInventoryHolder[];revision:number;language:'ru'|'en';disabled:boolean;
+  hero:string;master?:boolean;holders:ClassicInventoryHolder[];revision:number;language:'ru'|'en';disabled:boolean;
   submit:(action:ClassicInventoryAction)=>Promise<boolean|undefined>;
   openChat?:()=>void;
   expedition?:(action:ClassicExpeditionAction)=>Promise<boolean|undefined>;

@@ -5,7 +5,7 @@ import {preview} from 'vite';
 import {chooseVttStart} from './vtt-start.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 
-const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
 fixture.ui.selectedHex={q:0,r:1};
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`);
@@ -65,7 +65,8 @@ try {
   for(const p of [master,guest,other]){
     if(p===guest)await touch(guest,tab(guest,'chat'),'guest profile');
     else await tab(p,'chat').click();
-    await p.locator('.vtt-chat [data-profile]').waitFor({state:'attached'});
+    await p.locator('.vtt-chat [data-message]').waitFor({state:'attached'});
+    if(p!==master)await p.locator('#vtt-panel-settings [data-profile]:not([hidden])').waitFor({state:'attached'});
   }
   for(let i=0;i<14;i++){
     const text='Préparation de voyage / Подготовка к походу '+i;
@@ -123,9 +124,10 @@ try {
     if(variant==='layout')await guest.setViewportSize({width,height});
     else await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
   }
-  await touch(guest,guest.getByRole('button',{name:/^(Кубики|Dice)$/}),'dice');
+  await guest.locator('[data-vtt-dice-host]').locator('[data-die="20"]').scrollIntoViewIfNeeded();
   await touch(guest,guest.getByRole('button',{name:/^(d20|Добавить d20|Add d20)$/}),'d20',{settle:900});
-  await touch(guest,guest.getByRole('button',{name:/^(Бросить|Roll)$/}),'roll',{settle:900});
+  await guest.locator('[data-vtt-dice-host]').getByRole('button',{name:/^(Бросить|Roll)$/}).scrollIntoViewIfNeeded();
+  await touch(guest,guest.locator('[data-vtt-dice-host]').getByRole('button',{name:/^(Бросить|Roll)$/}),'roll',{settle:900});
   await other.locator('.vtt-chat li').filter({hasText:/d20/}).waitFor();
   await tab(master,'hexcrawl').click();
   await master.locator('[data-vtt-confirm]:enabled').click();

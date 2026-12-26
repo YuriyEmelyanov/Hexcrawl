@@ -6,3 +6,5 @@ export type CrowPT3BaseItem = {
 };
 export const crowPT3BaseItems:readonly Readonly<CrowPT3BaseItem>[];
 export function crowPT3BaseItemById(id:string|undefined):Readonly<CrowPT3BaseItem>|undefined;
+
+export function crowItemNames(item:Pick<CrowPT3BaseItem,"id"|"ru"|"en">):string[];

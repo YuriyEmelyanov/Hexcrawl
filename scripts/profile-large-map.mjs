@@ -114,7 +114,7 @@ try{
   if(config.label==='optimized'&&count>1){await openEditorSetting(p,'.rotate-map-button',control=>control.click());await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');const vector=await p.locator('.map-viewport').screenshot();await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));const difference=pixelDifference(vector,await p.locator('.map-viewport').screenshot());console.log('ROTATED_BUFFER_PIXELS '+JSON.stringify({hexes:count*400,...difference}));assert.ok(difference.meanChannelDifference<4&&difference.changedPixelFraction<.025,'Rotation preserves buffer artwork');await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));
    if(process.env.LARGE_VALIDATE){
      await openEditorDetail(p,'hex');
-     await p.getByRole('button',{name:'Редактировать',exact:true}).click();
+     const legacyEdit=p.getByRole('button',{name:'Редактировать',exact:true});if(await legacyEdit.isVisible())await legacyEdit.click();
      const river=p.locator('[data-river-map-edge]').first();await river.scrollIntoViewIfNeeded();
      // An earlier ready cache can cover a different window. Rebuild it at
      // the selected edge using a normal artwork change.
@@ -126,7 +126,7 @@ try{
      assert.equal(await p.locator('.map-stage > svg').first().evaluate(s=>getComputedStyle(s).opacity),'0','River pointer test runs over the active raster');
      await p.mouse.click(point.x,point.y);assert.equal(await p.locator('[data-river-command-editor="1"]').count(),1,'Physical river pointer resolves transformed edge under active raster');
      console.log('E5_ACTIVE_RASTER_POINTER '+JSON.stringify({hexes:count*400,rotated:true,actualPointer:true,riverId:1}));
-     await p.getByRole('button',{name:'Готово',exact:true}).click();await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));
+     const legacyDone=p.getByRole('button',{name:'Готово',exact:true});if(await legacyDone.isVisible())await legacyDone.click();await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));
    }
    if(legacy)await toggle.click();
    else await importMap(fixture(base,1),400);

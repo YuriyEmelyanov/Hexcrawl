@@ -67,7 +67,7 @@ test('a stale editor can rotate the same map without restoring hidden artwork', 
   assert.equal(restarted.playerPath, hidden.playerPath);
   assert.equal(restarted.crossingArtworkVersion, 5);
   assert.deepEqual(roomView(restarted, true).visibility, roomView(hidden, true).visibility);
-  assert.deepEqual(roomView(restarted, false), {...roomView(hidden, false), rotated:true, revision:2});
+  assert.deepEqual(roomView(restarted, false), {...roomView(hidden, false), rotated:true, revision:2,routeBasis:2});
   assert.equal(editedRoom(hidden, {...stale, mapDigest:'1'.repeat(64)}, 1, id), null);
 });
 

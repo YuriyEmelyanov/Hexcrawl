@@ -44,6 +44,49 @@ try {
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
   });
+  // These independent startup diagnostics need a fresh context, not a second
+  // renderer alongside the long, memory-intensive map/history exercise below.
+  for (const query of ['?generationDebug=1', '?profile=1']) {
+    const probe = await browser.newPage();
+    const logs = [], probeErrors = [];
+    probe.on('console', msg => logs.push({ type: msg.type(), text: msg.text() }));
+    probe.on('pageerror', error => probeErrors.push(error.message));
+    probe.on('crash', () => probeErrors.push('Diagnostic page crashed'));
+    try {
+      await probe.route(/mc\.yandex/, route => route.abort());
+      await probe.goto(`http://127.0.0.1:4173/${query}`);
+      await probe.locator('[data-editor-startup][aria-busy=false]').waitFor();
+      await openEditorTab(probe, 'generation');
+      await openEditorSetting(probe, '.world-seed-control input', async field => {
+        await field.fill('42'); await field.press('Tab');
+        assert.equal(await field.inputValue(), '42');
+      });
+      await probe.locator('.gen-params select').nth(0).selectOption('locality');
+      await openEditorTab(probe, 'generation');
+      await probe.locator('.gen-params select').nth(2).selectOption('mainland');
+      const start = probe.locator('polygon.hex.candidate[data-hex-key="0,0"]');
+      await start.waitFor({state:'visible'});
+      assert.equal(await probe.locator('polygon.hex.candidate').count(), 1);
+      const profileOutput = query.includes('profile') ? Promise.all([
+        probe.waitForEvent('console', { predicate: msg => msg.text().includes('[PROFILE]') }),
+        probe.waitForEvent('console', { predicate: msg => msg.type() === 'table' })
+      ]) : undefined;
+      if (profileOutput) await Promise.all([profileOutput, start.dispatchEvent('click')]);
+      else await start.dispatchEvent('click');
+      await probe.locator('polygon.hex:is(.region,.center)').first().waitFor({state:'visible'});
+      assert.equal(await probe.locator('[data-editor-startup]').count(), 0);
+      assert.deepEqual(probeErrors, []);
+      if (profileOutput) {
+        assert.ok(!logs.some(log => log.text.includes('Biome selected')));
+      } else {
+        assert.ok(logs.some(log => log.type === 'log' && log.text.includes('Biome selected')));
+        assert.ok(!logs.some(log => log.text.includes('[PROFILE]')));
+      }
+    } catch (error) {
+      console.error(JSON.stringify({ diagnosticQuery:query, probeErrors, logs, url:probe.url() }));
+      throw error;
+    } finally { await probe.close(); }
+  }
   const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
   await page.route(/mc\.yandex/, route => route.abort());
   const errors = [];
@@ -506,29 +549,6 @@ try {
   assert.deepEqual([await inactive(undo), await inactive(redo)], historyBefore);
   await importCoast(limitAfter);
   assert.deepEqual(stable(await snapshot()), stable(limitBefore));
-  // Detailed logs and the existing profiler can be enabled independently.
-  for (const query of ['?generationDebug=1', '?profile=1']) {
-    const probe = await browser.newPage();
-    await probe.route(/mc\.yandex/, route => route.abort());
-    const logs = [];
-    probe.on('console', msg => logs.push({ type: msg.type(), text: msg.text() }));
-    await probe.goto(`http://127.0.0.1:4173/${query}`);
-    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(0).selectOption('locality');
-    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(2).selectOption('mainland');
-    const profileOutput = query.includes('profile') ? Promise.all([
-      probe.waitForEvent('console', { predicate: msg => msg.text().includes('[PROFILE]') }),
-      probe.waitForEvent('console', { predicate: msg => msg.type() === 'table' })
-    ]) : undefined;
-    await probe.locator('polygon.hex.candidate').first().dispatchEvent('click');
-    if (profileOutput) {
-      await profileOutput;
-      assert.ok(!logs.some(log => log.text.includes('Biome selected')));
-    } else {
-      assert.ok(logs.some(log => log.type === 'log' && log.text.includes('Biome selected')));
-      assert.ok(!logs.some(log => log.text.includes('[PROFILE]')));
-    }
-    await probe.close();
-  }
   await page.goto('http://127.0.0.1:4173/?generationDebug=1');
   await setWorkspaceLanguage(page,'ru');
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});

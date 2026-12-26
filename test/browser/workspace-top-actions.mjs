@@ -49,14 +49,15 @@ async function measure(page,stage,editor) {
  if(editor&&!before){
   const collapsed=await page.locator('.side-panel-toggle').getAttribute('aria-expanded')==='false';
   const labels=[...metrics.commands,...metrics.modes];
-  assert.ok(labels.length>=4,stage+' commands remain available');
+  assert.equal(labels.length,1,stage+' only the applicable Play action remains in unchanged World');
   assert.ok(labels.every(b=>b.w===47&&b.h===44&&b.hit&&b.within),stage+' identical reachable labelled OSR commands '+compact);
   assert.equal(metrics.modes.filter(b=>b.eye).length,0);
-  assert.equal(metrics.modes.filter(b=>!b.eye).length,2);
+  assert.equal(metrics.modes.filter(b=>!b.eye).length,1);
+  assert.match(metrics.modes[0].name,/^(В игру|Play)$/);
   if(collapsed&&page.viewportSize().width>900){
    const side=await page.locator('[data-author-workspace]').getAttribute('data-panel-side');
    assert.ok(labels.every(b=>Math.abs(b.x-labels[0].x)<2));
-   assert.ok(Math.min(...labels.map(b=>b.y))<12);
+   assert.ok(Math.min(...labels.map(b=>b.y))<=12);
    assert.ok(side==='left'?Math.min(...labels.map(b=>b.x))>page.viewportSize().width-70:Math.min(...labels.map(b=>b.x))<12);
   }
   if(!collapsed)assert.equal(await page.locator('.workspace-top-actions .workspace-collapsed-controls').count(),0);

@@ -15,8 +15,9 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECU
 const loopback = createVttLoopbackFixture();
 const origin = server.resolvedUrls.local[0];
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
-const supplies = page => page.locator('[data-classic-holder="shared"]');
-const personal = page => page.locator('[data-classic-holder]:not([data-classic-holder="shared"])');
+let commonId;
+const supplies = page => page.locator('[data-classic-holder="'+commonId+'"]');
+const personal = page => page.locator('[data-classic-holder]').filter({has:page.getByRole('heading',{name:/^(Рюкзак|Backpack)$/})});
 const item = (holder, name) => holder.locator('[data-entry]').filter({hasText:name});
 const amount = async (holder, name, value) => {
   const tile=item(holder,name);
@@ -71,8 +72,8 @@ async function transfer(holder, name, target) {
 
 async function readGameFile(master) {
   await tab(master, 'settings');
-  const files = master.locator('[data-vtt-section="files"]');
-  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const files = master.locator('[data-vtt-game-files]');
+
   const [download] = await Promise.all([master.waitForEvent('download'),
     files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
   return readFile(await download.path());
@@ -122,13 +123,39 @@ try {
   await transfer(personal(first), ration, recipient);
   await amount(personal(first), ration, 1);
   await amount(personal(second), ration, 1);
-  await transfer(personal(second), ration, 'shared');
   const stashes = page=>page.getByRole('button',{name:/^(Схроны|Stashes)$/}).click();
   const play = page=>page.getByRole('button',{name:/^(Игра|Play)$/}).click();
-  await Promise.all([stashes(first),stashes(second),stashes(master)]);
+  await stashes(master);
+  assert.equal(await master.locator('[data-classic-holder="shared"]').count(),0);
+  await master.getByRole('button',{name:/^\+ (Схрон|Stash)$/}).click();
+  await master.getByRole('textbox',{name:/^(Название схрона|Stash name)$/}).fill('Схрон у лагеря');
+  await master.getByRole('checkbox',{name:/^(Доступ для всех|Shared access)$/}).check();
+  await master.locator('.crow-stash-editor').getByRole('button',{name:/^(Добавить|Add)$/}).click();
+  const local=master.locator('[data-classic-holder]').filter({hasText:'Схрон у лагеря'});try{await local.waitFor();}catch(e){console.error('STASH GM',await master.locator('body').innerText());await master.screenshot({path:'/tmp/stash-classic-fail.png'});throw e;}
+  commonId=await local.getAttribute('data-classic-holder');assert.ok(commonId&&commonId!=='shared');
+  await stashes(second);try{await supplies(second).waitFor();}catch(e){console.error('GM',await master.locator('body').innerText(),'OTHER',await second.locator('body').innerText());throw e;}await play(second);
+  await transfer(personal(second), ration, commonId);
+  await Promise.all([stashes(first),stashes(second)]);
   await amount(supplies(first), ration, 1);
   await amount(supplies(second), ration, 1);
   const entryId = await item(supplies(second), ration).getAttribute('data-entry');
+  // Move the real party to another cell and reload. The same communal stash
+  // must be unavailable to both players and the GM, then return intact.
+  const relocate=async key=>{
+    await tab(master,'hexcrawl');await master.locator('[data-vtt-relocate]').click();await master.locator('polygon.hex[data-hex-key="'+key+'"]').first().click();
+    await master.locator('[data-vtt-relocation-target="'+key+'"]').waitFor({state:'attached'});
+    await master.locator('[data-vtt-relocate-confirm]').click();await master.locator('[data-vtt-party="'+key+'"]').waitFor({state:'attached'});
+  };
+  await relocate('0,0');
+  await supplies(first).waitFor({state:'detached'});await supplies(second).waitFor({state:'detached'});
+  await Promise.all([first.reload(),second.reload()]);
+  for(const [page,name] of [[first,'Мира'],[second,'Рен']]){
+    await tab(page,'characters');await page.locator('#assigned-heroes').getByRole('button',{name,exact:true}).click();await stashes(page);assert.equal(await supplies(page).count(),0);
+  }
+  await relocate('0,1');await amount(supplies(first),ration,1);await amount(supplies(second),ration,1);
+  assert.equal(await item(supplies(second),ration).getAttribute('data-entry'),entryId);
+  await tab(master,'characters');await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();await stashes(master);
+  await amount(supplies(master),ration,1);
   let spendId;
   const dropped = loopback.dropNextResponse(({view, body}) => {
     if (view !== 'heroes' || !body) return false;

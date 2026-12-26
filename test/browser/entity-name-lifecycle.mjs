@@ -19,17 +19,22 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
   await primary.waitFor();await primary.fill(`Имя ${i}`);await secondary.fill(`Name ${i}`);if(type==='road'){await capture('actual-name',1500);await capture('actual-name',390);await page.setViewportSize({width:1500,height:1100});}if(type==='sea'){await capture('sea-name',1500);await capture('sea-name',390);await capture('sea-name',320);await page.setViewportSize({width:1500,height:1100});}await secondary.press('Enter');
   const after=await snapshot();assert.deepEqual(after.map.editorNames,{[key]:{ru:`Имя ${i}`,en:`Name ${i}`}});assert.deepEqual(after.generation,before.generation);assert.deepEqual(after.counters,before.counters);await closeMenu();
   await button('Отменить').click();assert.deepEqual(await snapshot(),before);await closeMenu();await button('Повторить').click();assert.deepEqual(await snapshot(),after);await closeMenu();
-  await load(after);await ensureEdit();await openEditorSearch(page);await page.getByRole('combobox',{name:'Тип объекта',exact:true}).selectOption('all');await page.getByRole('searchbox',{name:'Поиск по имени',exact:true}).fill(`Name ${i}`);
-  const target=page.locator('[data-target-key]').filter({hasText:`Имя ${i}`});assert.equal(await target.count(),1);await target.click();assert.equal(await page.locator(`[data-name-key="${key}"]`).count()>0,true,'Find selects the physical object');
+  await load(after);await select(type==='sea'?'1,2':'0,0');await ensureEdit();
+  assert.equal(await page.locator('.map-names__search').isVisible(),false);
+  const target=page.locator(`[data-name-key="${key}"]:visible`);assert.equal(await target.count(),1);assert.match(await target.innerText(),new RegExp(`Имя ${i}`),'direct physical object name survives load');
   if(type==='sea'){await select('3,3');assert.equal(await page.locator(`[data-name-key="${key}"]`).count(),1,'external Sea exposes the same single name target');await capture('sea-external',1500);await capture('sea-external',390);await page.setViewportSize({width:1500,height:1100});}
   if(type==='rapid'||type==='waterfall'){
    // Turn off through the existing selected physical marker control. If Find
    // opened a marker target,the select is already shown with no new panel.
+   await page.locator('[data-river-choice="1"]').click();
+   const feature=type==='rapid'?key.split(':').slice(2).join(':'):key.slice('waterfall:'.length);
+   await page.locator(`[data-river-${type==='rapid'?'edge':'vertex'}-choice="${feature}"]`).click();
    const label=type==='rapid'?/^пороги$/i:/^водопад$/i;const control=page.locator('.river-feature-control').filter({has:page.getByRole('combobox',{name:label,exact:true})});
    await control.getByRole('combobox',{name:label,exact:true}).selectOption('off');assert.match(await page.locator('[role=alert]').first().textContent(),new RegExp(`Имя ${i}`));assert.deepEqual(await snapshot(),after);await closeMenu();
    if(type==='rapid'){await capture('actual-refusal',390);await page.setViewportSize({width:1500,height:1100});}
   }
   if(type==='crossing'){
+   await page.locator('.crossing-map-target').first().press('Enter');
    const kinds=page.getByRole('combobox',{name:'Переправа 1:1',exact:true});await kinds.selectOption('bridge');assert.deepEqual((await snapshot()).map.editorNames,after.map.editorNames);await closeMenu();
   }
  }

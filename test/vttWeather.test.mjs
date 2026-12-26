@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {makePlayerArchive} from '../src/vttPlayerArchive.ts';
-import {isVttWeatherId, rollVttWeather, VTT_WEATHER_CHOICES} from '../src/vttWeather.ts';
+import {isVttWeatherId, rollVttWeather, VTT_WEATHER_CHOICES, CROWS_WEATHER_CHOICES, VTT_WEATHER, VTT_WEATHER_ICON_VIEWBOX, weatherEffect, weatherPresentation, weatherAt} from '../src/vttWeather.ts';
 import {applyMasterBackup, candidateRoom, confirmedMasterBackup, nextRoom, reopenedRoom,
   restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
@@ -77,4 +77,35 @@ test('eight weather choices occupy equal roll intervals and repeated outcomes ar
     assert.equal(rollVttWeather(() => max - Number.EPSILON), id);
   }
   assert.equal(rollVttWeather(() => .53), rollVttWeather(() => .53));
+});
+
+test('Crows extra weather choices are separate from classic and show consistent movement effect', async()=>{
+ const original=makeRoom();
+ assert.equal(await weather(original,{operation:'choose',weather:'blizzard'}),null);
+ const crows={...original,state:{...original.state,mapMode:'crows'}};
+ const snow=await weather(crows,{operation:'choose',weather:'blizzard'});
+ assert.equal(roomView(snow,false).weather,'blizzard');
+ assert.equal(snow.routeInputRevision,snow.state.revision);
+ assert.equal(rollVttWeather(()=>.99,true),CROWS_WEATHER_CHOICES.at(-1));
+ assert.equal(weatherEffect('blizzard',true,'ru').short,'−2 гекс/день');
+ assert.match(weatherEffect('blizzard',true,'ru').detail,/стоянке/);
+ assert.equal(weatherEffect('blizzard',false,'ru').short,'');
+ assert.equal(weatherEffect('coldSnap',true,'ru').adjustment,0);
+ assert.equal(weatherEffect('heatWave',true,'ru').adjustment,0);
+});
+
+test('normal weather is season-specific and cannot add a travel penalty',()=>{
+ const winter=weatherPresentation('clear','winter'),summer=weatherPresentation('clear','summer');
+ assert.notEqual(winter.icon,summer.icon);assert.notEqual(winter.ru,summer.ru);
+ assert.notEqual(weatherPresentation('clear','spring').ru,weatherPresentation('clear','desert').ru);
+ assert.equal(weatherEffect('clear',true,'ru').adjustment,0);
+ assert.equal(weatherAt({enabled:true,current:null},0,'spring').current,'clear');
+ assert.equal(weatherAt({enabled:false,current:null},0,'spring').enabled,false);
+});
+
+test('woodcut weather glyphs are distinct at all conditions and climates',()=>{
+ const icons=[...Object.values(VTT_WEATHER),...['winter','spring','autumn','summer','desert'].map(climate=>weatherPresentation('clear',climate))].map(condition=>condition.icon);
+ assert.equal(new Set(icons).size,17);
+ assert.equal(VTT_WEATHER_ICON_VIEWBOX,'0 0 64 64');
+ assert.ok(icons.every(icon=>icon.startsWith('M')&&icon.endsWith('Z')&&!/NaN|Infinity|undefined/.test(icon)));
 });

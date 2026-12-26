@@ -61,7 +61,7 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await page.waitForTimeout(350);await traitDie.focus();await page.keyboard.press('Shift+F10');await page.getByRole('menuitem',{name:'Перебросить оба',exact:true}).click();const pair=await snapshot();assert.equal(pair.map.knave.content.rollCounters[key].primary,initialCounter.primary+1);assert.equal(pair.map.knave.content.rollCounters[key].trait,initialCounter.trait+2);assert.equal(pair.map.knave.content.rollCounters[key].category,initialCounter.category);
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),rerolled,'both actions share one Undo');await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),pair);
  await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');assert.match(await trait.locator('.tag-label').innerText(),/Place trait/);assert.doesNotMatch(await trait.innerText(),/RU|[А-Яа-яЁё]/);assert.doesNotMatch(await panel.innerText(),/Source|compatible pool|↻ pick/);assert.deepEqual(await snapshot(),pair,'language switch does not reroll');await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');assert.match(await trait.locator('.tag-label').innerText(),/Особенность места/);
- const before=await snapshot();await page.getByRole('button',{name:'Редактировать',exact:true}).click();
+ const before=await snapshot();const legacyEdit=page.getByRole('button',{name:'Редактировать',exact:true});if(await legacyEdit.isVisible())await legacyEdit.click();
  const discovery=panel.getByRole('combobox',{name:'Обнаружение',exact:true});
  await discovery.focus();await discovery.selectOption('interaction');assert.equal(await traitDie.isDisabled(),true,'dirty Knave draft blocks reroll');assert.equal(await pick.isDisabled(),true);
  assert.equal(await panel.getByRole('textbox',{name:'Улика',exact:true}).count(),0);assert.deepEqual(await snapshot(),before,'export excludes uncommitted discovery draft');
@@ -98,14 +98,20 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await openEditorDetail(page,'hex');
  await difficulty.selectOption('difficult');
  await openEditorDetail(page,'poi');
- await page.getByRole('button',{name:'Готово',exact:true}).click();const accepted=await snapshot();
+ const legacyDone=page.getByRole('button',{name:'Готово',exact:true});
+ if(await legacyDone.isVisible())await legacyDone.click();else await page.locator('[data-world-save]').click();
+ const accepted=await snapshot();
  assert.equal(accepted.map.poiDiscovery['poi:1:2,0'],'interaction');
  assert.equal(accepted.map.knave.difficultyByHex['2,0'],'difficult');assert.deepEqual(accepted.generation,before.generation);
  assert.match(await panel.innerText(),/Секретное место/);assert.equal(await panel.locator('script').count(),0);
  await info.screenshot({path:fileURLToPath(new URL('accepted-320.png',out))});
+ // Explicit World Save creates a checkpoint, so the prior transaction may
+ // only be inspected in the independent Generation history.
+ assert.equal(await page.getByRole('button',{name:'Отменить',exact:true}).count(),0);
+ await openEditorTab(page,'generation');
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),before);
  await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),accepted);
- await page.getByRole('button',{name:'Редактировать',exact:true}).click();
+ await openEditorDetail(page,'poi');if(await legacyEdit.isVisible())await legacyEdit.click();
  await discovery.selectOption('exploration');await page.keyboard.press('Escape');
  assert.deepEqual(await snapshot(),accepted);assert.equal(await discovery.inputValue(),'interaction');
  await discovery.selectOption('passage');await page.locator('polygon.hex[data-hex-key="1,0"]').dispatchEvent('click');

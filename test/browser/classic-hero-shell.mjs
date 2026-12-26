@@ -145,7 +145,13 @@ try{
  await guest.locator('.classic-parameter-pair').filter({hasText:/10\s*\/\s*12/}).waitFor();
  assert.equal(await other.locator('#assigned-heroes button:visible').count(),0);
  const pack=guest.locator('[data-classic-holder="'+heroId+'"]');
- const shared=guest.locator('[data-classic-holder="shared"]');
+ await guest.getByRole('button',{name:'Stashes',exact:true}).tap();
+ assert.equal(await guest.locator('[data-classic-holder="shared"]').count(),0);
+ await guest.getByRole('button',{name:'+ Stash',exact:true}).tap();
+ await guest.getByRole('textbox',{name:'Stash name',exact:true}).fill('Camp chest');
+ await guest.locator('.crow-stash-editor').getByRole('button',{name:'Add',exact:true}).tap();
+ const shared=guest.locator('[data-classic-holder]').filter({hasText:'Camp chest'});await shared.waitFor();
+ await guest.getByRole('button',{name:'Play',exact:true}).tap();
  const slots=pack.locator('.crow-position-card');
  await slots.first().waitFor();
  const initialSlots=await slots.count();

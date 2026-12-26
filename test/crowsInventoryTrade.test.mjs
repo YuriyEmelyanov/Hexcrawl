@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {nextRoom,roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
 import {crowPlacement,crowPlaces,setCrowPlace} from '../scripts/vtt-preview/crow-packing.mjs';
+import {emptyProcedure} from '../src/crowsProcedure.ts';
+import {campPreview} from '../scripts/vtt-preview/crow-day-procedure.mjs';
 import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
 
 const uid=()=>crypto.randomUUID();
@@ -94,4 +96,20 @@ test('an optional partial quantity conserves the original stack and does not cha
   assert.equal(next.heroCards[0].crow.slotEntry1,entry);
   assert.equal(next.heroCards[1].crow.slotEntry1,action.requestId);
   assert.equal(await submit(next,{quantity:2}),null,'receipt binds quantity');
+  assert.equal(await submit(next,{quantity:1}),next,'exact partial transfer replay cannot split or debit stock twice');
+});
+
+test('R6 authorized ration transfer updates the same rest draft, exact replay is idempotent',async()=>{
+ const {room,entry,receiver,sender,submit,action}=fixture({quantity:3});
+ room.inventory.entries=room.inventory.entries.map(row=>row.id===entry?{...row,name:'Ration',gear:{width:1,stack:6,itemId:'crow-pt3-item-ration'}}:row);
+ room.expedition.procedure={...emptyProcedure(),rest:{phase:'draft',draftId:uid(),position:room.state.position,elapsed:0,plan:{},requester:sender}};
+ const draft=room.expedition.procedure.rest.draftId;
+ assert.equal(campPreview(room).heroRows.find(r=>r.id===receiver).foodOk,false);
+ const next=await submit(room,{quantity:1});assert.ok(next);
+ assert.equal(next.expedition.procedure.rest.draftId,draft);
+ assert.equal(next.expedition.procedure.rest.phase,'draft');
+ assert.equal(campPreview(next).heroRows.find(r=>r.id===receiver).foodOk,true);
+ assert.equal(next.inventory.entries.find(row=>row.id===entry).quantity,2);
+ assert.equal(next.inventory.entries.find(row=>row.id===action.requestId).quantity,1);
+ assert.equal(await submit(next,{quantity:1}),next);
 });

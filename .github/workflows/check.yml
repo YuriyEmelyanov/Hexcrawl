@@ -23,9 +23,73 @@ jobs:
       - name: Validate private VTT asset bundle
         run: npm run build:vtt-sites
 
-  browser:
+  browser-shard:
     runs-on: ubuntu-latest
-    # Full browser suite reached the former 25-minute cap during HTTPS checks.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-shard.mjs "${{ matrix.shard }}" 4
+        if: success() || failure()
+        env:
+          # Bounded same-input native6 acceptance against the published parent.
+          ONE_MILE_NATIVE6_BASELINE: ${{ github.head_ref == 'agent/hx-bl-058-base-scale-f1' && github.event.pull_request.base.sha || github.event.pull_request.number == 505 && '7c0eb9f3c9baabc01d63356845c1372df9fc9da5' || github.event.pull_request.number == 504 && 'b7d0a5637ac5980efc8b91ed425dd7bab5577c8f' || github.event.pull_request.number == 503 && 'd41911b8d7c2248f115b182923350dc8d08c0a48' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 1
+        with:
+          name: terrain-render-preview
+          path: reports/terrain-v2-*.png
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 1
+        with:
+          name: HX-BL-024-UI
+          path: reports/HX-BL-024/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 1
+        with:
+          name: HX-BL-041-UI
+          path: reports/HX-BL-041/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 1
+        with:
+          name: ONE-MILE1-UI
+          path: reports/ONE-MILE1-UI/
+          if-no-files-found: ignore
+      - name: Reject unexpected writes to the shared artifact paths
+        if: always() && matrix.shard != 1
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- 'reports/terrain-v2-*.png' reports/HX-BL-024/ reports/HX-BL-041/ reports/ONE-MILE1-UI/)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            echo 'Move these report producers to shard 1 or explicitly merge their evidence.' >&2
+            exit 1
+          fi
+      - name: Record this completed shard
+        run: printf '%s\n' "$GITHUB_SHA" > "browser-shard-${{ matrix.shard }}.ok"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-shard-pass-${{ matrix.shard }}
+          path: browser-shard-${{ matrix.shard }}.ok
+          if-no-files-found: error
+          overwrite: true
+
+  browser-extra:
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -60,11 +124,6 @@ jobs:
           name: HX-BL-061-map-comparison
           path: reports/HX-BL-061/
           if-no-files-found: ignore
-      - run: npm run test:browser
-        if: success() || failure()
-        env:
-          # Bounded same-input native6 acceptance against the published parent.
-          ONE_MILE_NATIVE6_BASELINE: ${{ github.head_ref == 'agent/hx-bl-058-base-scale-f1' && github.event.pull_request.base.sha || github.event.pull_request.number == 505 && '7c0eb9f3c9baabc01d63356845c1372df9fc9da5' || github.event.pull_request.number == 504 && 'b7d0a5637ac5980efc8b91ed425dd7bab5577c8f' || github.event.pull_request.number == 503 && 'd41911b8d7c2248f115b182923350dc8d08c0a48' || '' }}
       - name: Verify static VTT with two players
         if: success() || failure()
         run: node test/browser/vtt-static.mjs
@@ -80,33 +139,41 @@ jobs:
       - name: Verify VTT room recovery and supported map modes
         if: success() || failure()
         run: node test/browser/vtt-room-preview.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Reject unexpected writes to the shared artifact paths
         if: always()
-        with:
-          name: terrain-render-preview
-          path: reports/terrain-v2-*.png
-          if-no-files-found: ignore
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- 'reports/terrain-v2-*.png' reports/HX-BL-024/ reports/HX-BL-041/ reports/ONE-MILE1-UI/)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            echo 'Move these report producers to shard 1 or explicitly merge their evidence.' >&2
+            exit 1
+          fi
 
-      - uses: actions/upload-artifact@v4
-        if: always()
+  # Keep the existing required status check name. It cannot succeed on partial,
+  # skipped, cancelled, or failed browser tests.
+  browser:
+    needs: [browser-shard, browser-extra]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all browser jobs to succeed
+        env:
+          SHARDS: ${{ needs.browser-shard.result }}
+          EXTRA: ${{ needs.browser-extra.result }}
+        run: |
+          printf 'Main shards: %s\nExtra checks: %s\n' "$SHARDS" "$EXTRA"
+          test "$SHARDS" = success && test "$EXTRA" = success
+      - uses: actions/download-artifact@v4
         with:
-          name: HX-BL-024-UI
-          path: reports/HX-BL-024/
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: HX-BL-041-UI
-          path: reports/HX-BL-041/
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ONE-MILE1-UI
-          path: reports/ONE-MILE1-UI/
-          if-no-files-found: ignore
+          pattern: browser-shard-pass-*
+          path: browser-shards
+          merge-multiple: true
+      - name: Require a success receipt from every shard on this commit
+        run: |
+          for shard in 1 2 3 4; do
+            test "$(cat "browser-shards/browser-shard-$shard.ok")" = "$GITHUB_SHA" || exit 1
+          done
 
   world-random:
     runs-on: ubuntu-latest

@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart,clickVttNewGame,openVttNewGameControl} from './vtt-start.mjs';
 
 const server = await preview({preview:{host:'127.0.0.1', port:0}});
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
@@ -50,10 +50,11 @@ try {
   };
   await clickVttNeighbor(page,2);
   await page.locator('[data-vtt-confirm]').click();
-  await page.locator('[data-vtt-end-expedition]').waitFor();
+  await page.locator('[data-vtt-route-last]').filter({hasText:/Шагов|Steps/}).waitFor();
+  assert.equal(await page.locator('[data-vtt-end-expedition]').count(),0);
   await page.locator('[data-vtt-tab="settings"]').click();
-  const files = page.locator('[data-vtt-section="files"]');
-  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const files = page.locator('[data-vtt-game-files]');
+
   const master = await download(files.getByRole('button',{name:'JSON игры мастера',exact:true}));
   await page.locator('[data-vtt-map-edit]').click();await openEditorTab(page,'generation');
   await menu.locator('summary').click();
@@ -121,11 +122,10 @@ try {
 
     // Both re-entry paths must keep the original room without an implicit edit.
     const play = editor.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
-    const newGame = editor.getByRole('button',{name:/^(Новая игра|New game)$/});
     for (const reload of [false,true]) {
       if (reload) {
         await editor.reload();await editor.locator('[data-vtt-tab=hexcrawl]').waitFor({state:'attached'});await openEditorTab(editor,'hexcrawl');
-        await newGame.waitFor();
+        await openVttNewGameControl(editor);
       }
       if (await exports.count()&&await exports.evaluate(menu=>menu.open)) await exports.locator('summary').click();
       await openEditorTab(editor,'hexcrawl');await play.click();
@@ -145,7 +145,7 @@ try {
 
     // An explicit new game must start on the detached native map.
     if(await exports.count()&&await exports.evaluate(menu=>menu.open))await exports.locator('summary').click();
-    await openEditorTab(editor,'hexcrawl');await newGame.click();
+    await clickVttNewGame(editor);
     await chooseVttStart(editor);
     await editor.locator('[data-vtt-map-edit]').click();await openEditorTab(editor,'generation');
     await exports.locator('summary').click();

@@ -1,3 +1,4 @@
+import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
 import {openEditorTab} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -91,6 +92,7 @@ for(const lang of ['ru','en']){
  for(const [role,p] of [['master',master],['guest',guest]]){
   for(const key of await p.locator('[role=tab][data-vtt-tab]').evaluateAll(ls=>ls.map(e=>e.dataset.vttTab))){
    await tab(p,key);if(key==='settings')await verifyLanguage(p,lang);await scan(p,role,key,lang);
+   if(role==='master'&&key==='hexcrawl'){await openHexcrawlTab(p,'visibility');await scan(p,role,'hexcrawl-visibility',lang);await openHexcrawlTab(p,'movement');}
   }
   if(role==='guest'){
    const create = p.locator('#create-assigned-hero');
@@ -104,8 +106,8 @@ for(const lang of ['ru','en']){
     if(label!==(lang==='ru'?ru:en))failures.push([lang,id,label]);
    }
   }
-  const then=Date.now();await tab(p,'chat');const dice=p.locator('[data-vtt-dice-toggle]');await dice.click();
-  console.log('chat+dice',role,lang,Date.now()-then);await scan(p,role,'dice',lang);await dice.press('Escape');
+  const then=Date.now();await tab(p,'chat');await p.locator('[data-vtt-dice-host]').waitFor();
+  console.log('chat+dice',role,lang,Date.now()-then);await scan(p,role,'dice',lang);
   for(const [width,height] of screens){
    await p.setViewportSize({width,height});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    const targets=await p.locator('.vtt-panel-header button:visible').evaluateAll(els=>els.map(e=>{

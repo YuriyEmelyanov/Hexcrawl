@@ -1,6 +1,9 @@
 // The exact allowlist served to the guest browser by both VTT backends.
 // Do not add authoritative room modules or private data.
 export const publicVttAssets = [
+    ['/dungeon-clock.mjs', 'text/javascript; charset=utf-8', './dungeon-clock.mjs'],
+    ['/command-retry.mjs', 'text/javascript; charset=utf-8', './command-retry.mjs'],
+    ['/crow-miasma.mjs', 'text/javascript; charset=utf-8', '../../src/crowsMiasma.ts'],
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/hero-identity.mjs', 'text/javascript; charset=utf-8', './hero-identity.mjs'],
     ['/crow-pt3-base-items.mjs', 'text/javascript; charset=utf-8', './crow-pt3-base-items.mjs'],

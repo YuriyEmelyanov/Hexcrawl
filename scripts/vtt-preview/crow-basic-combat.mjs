@@ -1,3 +1,4 @@
+import {miasmaEdgeCount,hasMiasma} from './crow-miasma.mjs';
 import {crowConditionRoll} from './crow-test-modifiers.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
@@ -90,7 +91,7 @@ export function resolveCrowBasicAction(action,card,roll){
  const c=card.crow,id=action.id;
  if(action.shieldAttack){
   const modifier=c.strength;if(!base(modifier))return null;
-  const mods=crowConditionRoll(c,{modifier,attack:true});
+  const mods=crowConditionRoll(c,{modifier,attack:true,edges:miasmaEdgeCount(c)});
   const m=mods.rollModifier,out=resolveCrowItemActivation({kind:'attack',formula:'2d10'+(m>0?'+'+m:m<0?String(m):''),modifier,weapon:{tier2:3,tier3:6},mode:'ranged',tierShift:mods.tierShift,attackBonus:mods.attackBonus},roll);
   if(!out)return null;
   return {rolls:out.rolls,tier:out.tier,doom:out.doom,critical:out.critical,
@@ -99,11 +100,11 @@ export function resolveCrowBasicAction(action,card,roll){
  if(action.manualTrait)return {rolls:[],effect:action.detail};
  if(['stand','flee','ready','taunt'].includes(id))return {rolls:[],effect:action.detail,...(id==='taunt'&&{range:pair('10 кл.','10 sq.')})};
  if(id==='counter'||id==='counter-doom'){
-  const p=action.plan;return {rolls:[],effect:damage(Math.max(0,p.modifier+(id==='counter'?p.weapon.tier2:p.weapon.tier3))),range:pair(p.weapon.melee+' кл.',p.weapon.melee+' sq.')};
+  const p=action.plan;return {rolls:[],effect:damage(Math.max(0,p.modifier+(id==='counter'?p.weapon.tier2:p.weapon.tier3)+(p.damageBonus??0))),range:pair(p.weapon.melee+' кл.',p.weapon.melee+' sq.')};
  }
  const modifier=id==='grab'||id==='knockback'?c.strength:Math.max(c.strength,c.agility);
  if(!base(modifier))return null;
- const martial=id==='unarmed',mods=crowConditionRoll(c,{modifier,attack:martial,melee:martial,banes:id==='escape-double-bane'?2:id==='escape-bane'?1:0});
+ const martial=id==='unarmed',mods=crowConditionRoll(c,{modifier,attack:martial,melee:martial,edges:miasmaEdgeCount(c),banes:id==='escape-double-bane'?2:id==='escape-bane'?1:0});
  const mod=mods.rollModifier;
  const plan=id==='opportunity'?action.plan:{kind:'attack',formula:'2d10'+(mod>0?'+'+mod:mod<0?String(mod):''),modifier,weapon:{tier2:action.punch?2:1,tier3:action.punch?4:2},mode:'melee',
    tierShift:mods.tierShift,attackBonus:mods.attackBonus,damageBonus:action.bigPunch?Math.max(1,modifier):0};

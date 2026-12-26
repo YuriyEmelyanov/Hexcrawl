@@ -31,14 +31,21 @@ export function finishRouteExpedition(journal, expeditionId) {
   return {...journal, archive:[...journal.archive, journal.active], active:null};
 }
 
+// Called only after an authoritative confirmed movement was appended. The
+// last step, not an intermediate crossing or a relocation, must reach home.
+export function finishRouteOnHomeArrival(journal,home,steps) {
+  const last=steps?.at(-1);
+  if(!journal?.active||!home||!last||samePosition(last.from,home)||!samePosition(last.to,home))return journal;
+  return finishRouteExpedition(journal,journal.active.id);
+}
+
 export function masterRouteSummary(journal) {
   if (!journal) return {};
+  const latest=(journal.active??journal.archive.at(-1))?.turns.at(-1);
   return {
     routeArchiveCount:journal.archive.length,
-    ...(journal.active && {
-      routeExpeditionId:journal.active.id,
-      lastRouteTurn:journal.active.turns.at(-1)
-    })
+    ...(journal.active && {routeExpeditionId:journal.active.id}),
+    ...(latest&&{lastRouteTurn:latest})
   };
 }
 
@@ -46,8 +53,11 @@ export function lastKnownRouteOrder(journal) {
   return (journal?.active ?? journal?.archive.at(-1))?.turns.at(-1)?.order;
 }
 
-export function routeArchivePage(journal, expeditionId, offset, limit = 10) {
-  const archive = journal?.archive ?? [];
+export function routeArchivePage(journal, expeditionId, offset, limit = 10, includeActive = false) {
+  // Existing callers continue to see finished expeditions only. The new
+  // journal UI explicitly requests the ongoing route so Classic never loses it.
+  const active=includeActive?journal?.active:undefined;
+  const archive = [...(journal?.archive ?? []),...(active?[active]:[])];
   if (expeditionId !== null) {
     const expedition = archive.find(item => item.id === expeditionId);
     if (!expedition) return null;
@@ -58,6 +68,7 @@ export function routeArchivePage(journal, expeditionId, offset, limit = 10) {
   const start = Math.max(0, end - limit);
   const expeditions = archive.slice(start, end).map((expedition, index) => ({
     id:expedition.id, number:start + index + 1,
+    ...(active?.id===expedition.id&&{active:true}),
     from:expedition.turns[0].steps[0].from,
     to:expedition.turns.at(-1).steps.at(-1).to,
     stepCount:expedition.turns.reduce((sum, turn) => sum + turn.steps.length, 0)

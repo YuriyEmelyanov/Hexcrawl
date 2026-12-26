@@ -1,3 +1,4 @@
+import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -447,8 +448,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await spending.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
   await ration(guest).waitFor({state:'detached'});
   await tab(master,'settings');
-  const files = master.locator('[data-vtt-section="files"]');
-  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const files = master.locator('[data-vtt-game-files]');
+
   const [download] = await Promise.all([master.waitForEvent('download'),
     files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
   const game = await readFile(await download.path());
@@ -493,9 +494,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
 }
 
 async function selectPoint(master, coordinate) {
-  const toggle = master.locator('[data-vtt-visibility-select]');
-  await master.locator('[data-vtt-visibility-select]:enabled').waitFor();
-  if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.click();
+  await tab(master,'world');
+  await openVisibilityDock(master);
   const glyph = master.locator(`[data-engraved-poi="${coordinate}"] circle`).first();
   await glyph.waitFor();
   const bounds = await glyph.boundingBox();

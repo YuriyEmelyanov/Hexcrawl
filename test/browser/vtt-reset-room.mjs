@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {uploadEditorMap} from './editor-tabs.mjs';
-import {chooseVttStart,waitVttResume,vttSelectedTab} from './vtt-start.mjs';
+import {chooseVttStart,waitVttResume,vttSelectedTab,openVttNewGameControl,clickVttNewGame} from './vtt-start.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -42,7 +42,7 @@ try{
  try{
   await setup(soloContext,solo);
   const old=await snapshotMap(solo), count=await loaded(solo).count();assert.ok(count>0);
-  await button(solo,'Reset map').click(); assert.equal(await loaded(solo).count(),0);
+  await tab(solo,'generation');await button(solo,'Reset map').click(); assert.equal(await loaded(solo).count(),0);
   assert.deepEqual(dialogs,[],'standalone Reset must not add a modal');
   await button(solo,'Undo').click();
   assert.equal(await loaded(solo).count(),count);
@@ -74,7 +74,7 @@ try{
  await tab(gm,'characters');
  await gm.locator('[data-vtt-map-edit]').click();await gm.locator('[data-vtt-map-edit]').waitFor({state:'detached'});
  const originalMap=await snapshotMap(gm), originalCount=await loaded(gm).count();
- await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
+ await tab(gm,'generation');await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
  await button(gm,'Undo').click();assert.equal(await loaded(gm).count(),originalCount);
  assert.deepEqual(await snapshotMap(gm),originalMap,'the full serialized map and generator return on Undo');
  await button(gm,'Redo').click();
@@ -105,12 +105,14 @@ try{
  const visibleMap=()=>guest.locator('#map [data-cell]').evaluateAll(ls=>ls.map(n=>n.getAttribute('data-cell')).sort());
  const oldVisible=await visibleMap();assert.ok(oldVisible.length>0);
  await gm.locator('[data-vtt-map-edit]').click();
- await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
+ await tab(gm,'generation');await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
  await tab(gm,'generation');await gm.locator('polygon.hex.candidate[data-hex-key]').first().click();
  await loaded(gm).first().waitFor();
  const unrelated=await snapshotMap(gm);assert.notDeepEqual(unrelated,originalMap,'a genuinely new authored geography');
  await tab(gm,'hexcrawl');assert.equal(await gm.locator('[data-vtt-enter-game]').isDisabled(),true,'ordinary Play is blocked instead of publishing unrelated geography into the old room');
- assert.equal(await button(gm,'New game').isEnabled(),true,'explicit new-game entry is still available for unrelated geography');
+ assert.equal(await button(gm,'New game').count(),0,'New game is not a map shortcut');
+ assert.equal(await (await openVttNewGameControl(gm)).isEnabled(),true,'explicit new-game entry remains available for unrelated geography');
+ await tab(gm,'generation');
  await guestPosition(guest,'2,-1');assert.deepEqual(await visibleMap(),oldVisible,'old guest retains the original map and party');
  await button(gm,'Undo').click();assert.equal(await loaded(gm).count(),0,'first Undo returns to Reset blank geometry');
  assert.equal(await gm.locator('[data-vtt-enter-game]:enabled').count(),0);
@@ -120,13 +122,13 @@ try{
  await guest.reload();await guestPosition(guest,'2,-1');assert.deepEqual(await visibleMap(),oldVisible);
  await send(guest,'Reset fixture old room resumed after unrelated map');await tab(gm,'chat');await heard(gm,'Reset fixture old room resumed after unrelated map');
  console.log('different region blocks ordinary Play without changing old guest map; two Undos recover original room');
- await gm.locator('[data-vtt-map-edit]').click();await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
+ await gm.locator('[data-vtt-map-edit]').click();await tab(gm,'generation');await button(gm,'Reset map').click();assert.equal(await loaded(gm).count(),0);
  await gm.reload();await loaded(gm).first().waitFor({state:'attached'});
  assert.equal(await gm.locator('[data-vtt-map-edit]').count(),0,'Reset reload does not silently enter play');
  assert.deepEqual(await snapshotMap(gm),originalMap,'unpersisted Reset reload recovers the last confirmed authored map');
  await tab(gm,'hexcrawl');await button(gm,'Play').click();await party(gm,'2,-1');assert.ok(await settingsLink(gm)===originalLink,'room invitation is unchanged');
  console.log('F5 before Undo on the empty unpersisted Reset recovers last confirmed editor map and room');
- await gm.locator('[data-vtt-map-edit]').click();await button(gm,'New game').click();
+ await gm.locator('[data-vtt-map-edit]').click();await clickVttNewGame(gm);
  await gm.locator('[data-vtt-start]').waitFor({state:'attached'});assert.equal(await gm.locator('[data-vtt-party]').count(),0);
  const newLink=await settingsLink(gm);assert.ok(newLink && newLink!==originalLink,'New game must use a distinct invitation');
  await tab(gm,'characters');assert.equal(await picked(gm,hero).count(),0);

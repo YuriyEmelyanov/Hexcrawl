@@ -48,7 +48,20 @@ try {
       {...message,sequence:2,text:'earlier protected message',visibility:'gm'}
     ]}));
   },host);
-  await Promise.all([guest.goto(invite),other.goto(english.href)]);
+  // A second guest's registration redraws the first guest's map. Keyboard
+  // focus must stay on the same authorized marker, not fall back to body.
+  await guest.goto(invite);
+  const firstMarker=guest.locator('[data-poi="0,1"][role=button]');
+  await firstMarker.waitFor();
+  await tab(guest,'chat');
+  await firstMarker.focus();
+  await guest.evaluate(() => {window.firstFocusedPoi=document.activeElement;});
+  await other.goto(english.href);
+  await other.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
+  await guest.waitForFunction(() => !window.firstFocusedPoi.isConnected);
+  assert.equal(await firstMarker.evaluate(element => document.activeElement === element),true);
+  await guest.keyboard.press('Enter');
+  await guest.locator('#personal-note:focus').waitFor();
   assert.equal(await other.locator('html').getAttribute('lang'),'en');
   for (const page of [guest,other]) {
     const marker = page.locator('[data-poi="0,1"][role=button]');
@@ -67,8 +80,8 @@ try {
   }
   for(const page of [guest,other,master]) await tab(page,'chat');
   const chat=guest.locator('.vtt-chat');
-  await chat.locator('[data-profile]').waitFor();
-  await other.locator('.vtt-chat [data-profile]').waitFor();
+  await guest.locator('#vtt-panel-settings [data-profile]:not([hidden])').waitFor({state:'attached'});
+  await other.locator('#vtt-panel-settings [data-profile]:not([hidden])').waitFor({state:'attached'});
   await chat.locator('li').getByText('earlier public message').waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
   await guest.setViewportSize({width:320,height:640});

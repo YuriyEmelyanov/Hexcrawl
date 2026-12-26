@@ -35,7 +35,7 @@ try {
         await add.click();
         await text.waitFor();
         assert.equal(await text.evaluate(el=>document.activeElement===el),true);
-        assert.equal(await heading.getAttribute('aria-label'),labels.edit,'notes do not enter map Edit');
+        assert.equal(await heading.isVisible(),false,'notes open directly without separate Edit mode');
         await text.fill(message);
         await text.press('Escape');
         await text.waitFor({state:'detached'});
@@ -56,12 +56,15 @@ try {
       await page.locator('polygon.start-candidate').click();
       await page.locator('polygon.hex:not(.candidate)[data-hex-key]').first().waitFor();
       await openEditorDetail(page,'world');
-      await write('World note on generated geography');
+      assert.equal(await note.count(),0,'World has only name and description');
+      await openEditorDetail(page,'hex');
+      await write('Hex note on generated geography');
+      await openEditorTab(page,'generation');
       await page.locator('.controls--region-management button').first().click();
       assert.equal(await page.locator('[data-vtt-tab=hexcrawl]').count(),0,'reset returns to import-only startup');
       await page.getByRole('button',{name:labels.undo,exact:true}).click();
-      await openEditorDetail(page,'world');
-      assert.equal(await note.getByRole('button').innerText(),'World note on generated geography');
+      await openEditorDetail(page,'hex');
+      assert.equal(await note.getByRole('button').innerText(),'Hex note on generated geography');
       await uploadEditorMap(page,{name:'notes-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
       await page.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
       await openEditorTab(page,'hexcrawl');
@@ -103,12 +106,12 @@ try {
       await openEditorDetail(page,'poi');
       assert.equal(await note.getByRole('button').innerText(),draft);
       if(evidence){await note.scrollIntoViewIfNeeded();await page.screenshot({path:join(evidence,`point-${width}.png`)});}
-      await openEditorDetail(page,'world');await write('World note');
+      await openEditorDetail(page,'world');assert.equal(await note.count(),0,'World notes intentionally hidden');
       await openEditorDetail(page,'region');await write('Region note');
       assert.equal(await page.locator('[data-editor-detail="realm"]').isDisabled(),true,'no fake realm in Classic');
       const saved=await readNotes(),aliases=saved.gmEntityNotePoiIds;
       const expected={
-        'hex:1,0':ordinary,'hex:2,0':'',world:'World note','region:1':'Region note',
+        'hex:1,0':ordinary,'hex:2,0':'','region:1':'Region note',
         [`poi:${aliases['poi:1:2,0']}`]:draft,[`poi:${aliases['waterPoi:2,0']}`]:waterNote
       };
       assert.notEqual(aliases['poi:1:2,0'],aliases['waterPoi:2,0']);
@@ -120,15 +123,13 @@ try {
         await page.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
         await openEditorDetail(page,'poi');
         await write('Note follows the existing point');
-        await heading.click();
         await page.locator('[data-poi-move]').click();
         await page.getByRole('textbox',{name:'Target hex q',exact:true}).fill('3');
         await page.getByRole('textbox',{name:'Target hex r',exact:true}).fill('0');
-        await heading.click();
+        await page.locator('[data-world-save]').click();
         await page.locator('[data-selected-hex="3,0"]').waitFor({state:'attached'});
         await openEditorDetail(page,'poi');
         assert.equal(await note.getByRole('button').innerText(),'Note follows the existing point');
-        await heading.click();
         await page.getByRole('button',{name:'Edit point of interest',exact:true}).click();
         await page.getByRole('combobox',{name:'Choose a point of interest',exact:true}).selectOption('');
         assert.equal(await note.count(),0,'deleting a point removes its note owner');
@@ -148,7 +149,7 @@ try {
       await openEditorDetail(page,'realm');
       await write('Realm note');
       assert.deepEqual((await readNotes()).gmEntityNotes,{'realm:1':'Realm note'});
-      console.log(`Entity notes ${width} ${locale}: real Hex/Point clicks, distinct paired points, World/Realm/Region, clear/Undo/Redo and JSON passed`);
+      console.log(`Entity notes ${width} ${locale}: real Hex/Point clicks, distinct paired points, Realm/Region, hidden World notes, clear/Undo/Redo and JSON passed`);
     } finally {await context.close();}
   }
 } finally {

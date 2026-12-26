@@ -291,7 +291,7 @@ test('normal Crows creation places all 36 PT3 kits once, with an empty named hom
 });
 
 test('one receipt moves a whole Crows item and its purse contents, without losing either ID',async()=>{
-  const id=crypto.randomUUID(), room=await generate(freshCrowRoom(),id);
+  const id=crypto.randomUUID(), room=await generate({state:{mapMode:'crows',revision:0,position:{q:0,r:0}}},id);
   const purse=room.inventory.entries.find(row=>row.gear?.coinPurse);
   const money=room.inventory.entries.find(row=>row.containedIn===purse.id);
   const home=room.expedition.stores[0].id;
@@ -310,7 +310,7 @@ test('one receipt moves a whole Crows item and its purse contents, without losin
 });
 
 test('partial ration transfer is atomic; a retry cannot mint more food or overwrite an occupied place',async()=>{
-  const id=crypto.randomUUID(), room=await generate(freshCrowRoom(),id);
+  const id=crypto.randomUUID(), room=await generate({state:{mapMode:'crows',revision:0,position:{q:0,r:0}}},id);
   const ration=room.inventory.entries.find(row=>row.quantity===6&&row.name==='Ration');
   assert.ok(ration);
   const home=room.expedition.stores[0].id, requestId=crypto.randomUUID();

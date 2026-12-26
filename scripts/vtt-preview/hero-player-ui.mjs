@@ -1,3 +1,4 @@
+import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,isCrowRestDraftChoice,bindCrowRestDraftChoice,canRetryCrowRestDraftChoice,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,bindLocalStashTransfer,canRetryLocalStashTransfer} from './command-retry.mjs';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from './crow-activation-retry.mjs';
 import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
@@ -154,6 +155,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let busy = false;
   let generation = 0;
   let revision = -1;
+  let displayedWorld;
   const notify = message => {status.textContent = message; status.hidden = !message;};
   const loadingText=()=>tr('Загружаем персонажей…','Loading characters…');
   const inventoryHost = document.createElement('div');
@@ -261,7 +263,7 @@ export function setupHeroAccess(path, headers, fragment, {
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
     const useClassic=Boolean(classicSlots&&classicShell&&classicInventory);
-    classicSlots?.update(useClassic&&currentCard?{hero:currentCard.id,holders:classicInventory,revision,disabled:busy,recipients:[...inventoryRecipients,{id:'shared',name:tr('Общий схрон','Shared stash')}],
+    classicSlots?.update(useClassic&&currentCard?{hero:currentCard.id,holders:classicInventory,revision,disabled:busy,recipients:inventoryRecipients,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru',
       openChat,expedition:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','',true),
       submit:action=>submitAction(action,applyProjection,'','',true)}:undefined);
@@ -269,7 +271,7 @@ export function setupHeroAccess(path, headers, fragment, {
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id} : undefined);
+    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id,campRows:crows?inventoryRows:undefined,campRecipients:crows?inventoryTradeRecipients:undefined} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -569,7 +571,7 @@ export function setupHeroAccess(path, headers, fragment, {
     inline.refresh();
   }
 
-  async function request(access, action) {
+  async function request(access, action, onConflict) {
     const response = await requestRoom('/state?view=heroes', {
       headers:{...headers, 'x-vtt-hero-access':access, ...(action && {'content-type':'application/json'})},
       ...(action && {method:'POST', body:JSON.stringify(action)}),
@@ -577,7 +579,9 @@ export function setupHeroAccess(path, headers, fragment, {
     });
     if (response.status === 404 && !selfRegistration) return {authorized:false, cards:[], revision:0};
     if (response.status === 409 && action) {
-      if (action.kind === 'register-hero-player' && (await response.json()).code === 'room-changed') {
+      const problem=await response.json().catch(()=>null);
+      onConflict?.(problem?.code);
+      if (action.kind === 'register-hero-player' && problem?.code === 'room-changed') {
         throw new Error('Hero registration is waiting for another room update');
       }
       return null;
@@ -961,14 +965,17 @@ export function setupHeroAccess(path, headers, fragment, {
     if (!authorized || !token || busy) return inline?false:undefined;
     const access = token;
     const attempt = ++generation;
+    const beforeExpedition=expedition,beforeCards=cards;
+    action=bindCrowPace(bindLocalStashCreate(bindCrowRestCancel(bindCrowRestRequest(bindCrowRestDraftChoice(action,beforeExpedition),beforeExpedition,displayedWorld),beforeExpedition),beforeExpedition,displayedWorld),beforeExpedition);
+    action=bindLocalStashTransfer(action,beforeExpedition,displayedWorld,inventoryRows);
     const classicInventoryAction=action.kind.startsWith('classic-inventory-')||action.kind==='classic-use-item';
     const inventoryAction = action.kind.startsWith('inventory-');
     const rosterAction = action.kind.startsWith('roster-');
     busy = true;
     renderCards();
     try {
-      let replayedTransport=false;
-      const data = await request(access, action).catch(error => {
+      let replayedTransport=false,conflictCode;
+      const data = await request(access, action,code=>{conflictCode=code;}).catch(error => {
         if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-combat-action' && action.kind!=='crow-play-reference' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
@@ -983,9 +990,20 @@ export function setupHeroAccess(path, headers, fragment, {
       }
       else if (data) applyProjection(data);
       else {
-        notify(conflict);
+        if(!isCrowPace(action)&&!isCrowRestRequest(action)&&!isCrowRestDraftChoice(action)&&!isCrowRoleRoll(action))notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
+        if(fresh?.authorized&&(crowPaceSatisfied(action,beforeExpedition,fresh.expedition)||restRequestSatisfied(action,beforeExpedition,fresh.expedition))){apply(fresh);return true;}
+        if(!replayedTransport&&conflictCode==='room-changed'&&fresh.authorized&&fresh.revision>action.revision&&(canRetryCrowPace(action,beforeExpedition,fresh.expedition)||canRetryCrowRole(action,beforeExpedition,fresh.expedition)||canRetryCrowRoleRoll(action,beforeExpedition,fresh.expedition,beforeCards,fresh.cards)||canRetryCrowRestRequest(action,beforeExpedition,fresh.expedition)||canRetryCrowRestDraftChoice(action,beforeExpedition,fresh.expedition)||canRetryLocalStashCreate(action,beforeExpedition,fresh.expedition)||canRetryCrowRestCancel(action,beforeExpedition,fresh.expedition))){
+          const retried=await request(access,{...action,revision:fresh.revision});
+          if(attempt!==generation||access!==token)return;
+          if(retried?.authorized){notify('');apply(retried);return true;}
+          // A second race or invalid choice is definitive: refresh, don't replay.
+          const latest=await request(access).catch(()=>fresh);
+          if(attempt===generation&&access===token){notify(conflict);applyProjection(latest??fresh);}
+          return inline?false:undefined;
+        }
+        if(isCrowPace(action)||isCrowRestRequest(action)||isCrowRestDraftChoice(action)||isCrowRoleRoll(action))notify(conflict);
         if (!replayedTransport&&fresh.authorized&&fresh.revision>action.revision&&
             (['crow-activate-item','crow-combat-action'].includes(action.kind)&&sameCrowActivationInputs(action.id,cards,inventoryRows,fresh.cards,fresh.inventory)||
              action.kind==='classic-use-item'&&(action.basicActionId? sameClassicBasicInputs(action.heroId,cards,fresh.cards):sameClassicActivationInputs(action.entryId,cards,classicInventory,fresh.cards,fresh.classicInventory)))) {
@@ -995,6 +1013,7 @@ export function setupHeroAccess(path, headers, fragment, {
           applyProjection(retried??fresh);return inline?false:undefined;
         }
         if ((inventoryAction||action.kind.startsWith('classic-inventory-')) && fresh.authorized && fresh.revision > action.revision &&
+            (action.stashBasis===undefined||!replayedTransport&&conflictCode==='room-changed'&&canRetryLocalStashTransfer(action,beforeExpedition,fresh.expedition,inventoryRows,fresh.inventory)) &&
             (inventoryAction?JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows)
               :JSON.stringify(fresh.classicInventory) === JSON.stringify(classicInventory)) &&
             JSON.stringify(fresh.inventoryRecipients) === JSON.stringify(inventoryRecipients)) {
@@ -1027,6 +1046,10 @@ export function setupHeroAccess(path, headers, fragment, {
     } catch {
       // A transport failure is unconfirmed, not a server rejection. The
       // inline editor relies on undefined to retry the same operation ID.
+      if(attempt===generation&&access===token&&isCrowRestRequest(action)){
+        const fresh=await request(access).catch(()=>undefined);
+        if(attempt===generation&&access===token&&fresh?.authorized&&restRequestSatisfied(action,beforeExpedition,fresh.expedition)){apply(fresh);return true;}
+      }
       if (attempt === generation) notify(unavailable);
     } finally {
       busy = false;
@@ -1099,6 +1122,9 @@ export function setupHeroAccess(path, headers, fragment, {
   }
   setTimeout(followAssignments, 700);
   const activeAccess = () => authorized ? token : undefined;
+  // Only a displayed, settled map view binds a camp intent. Nothing here
+  // changes roster ownership, and no private map data is added to the hero view.
+  activeAccess.observeWorld = next => { displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal}; };
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
   activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
   activeAccess.battleHeroAction = command => {

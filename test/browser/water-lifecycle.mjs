@@ -30,7 +30,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   await page.setViewportSize({width:1500,height:1100});await load(data);await select('0,0');
   const before=await snapshot();await closeMenu();const originalPng=await png();await closeMenu();
   const row=page.locator('[data-water-panel] > .direct-line');
-  assert.equal(await row.count(),0,'dry hex does not show a second surface row');
+  assert.equal(await row.count(),1,'dry hex has one direct editable surface row');
   if(mode==='classic')await capture('before-read');await ensureEdit();
   assert.equal(await row.getByRole('combobox',{name:'Поверхность',exact:true}).inputValue(),'land','Edit preserves the existing water-change selector');
   if(mode==='classic')await capture('edit');
@@ -46,21 +46,21 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   await openEditorSetting(page,'.rotate-map-button',()=>button('Повернуть карту на 90 градусов').click());assert.equal(await page.locator('[data-water-draft-cell]').count(),2);await openEditorSetting(page,'.rotate-map-button',()=>button('Вернуть исходный поворот карты').click());
   if(mode==='classic'){await capture('draft');await capture('draft',390);}
   const beforeCommit=await snapshot();assert.deepEqual(beforeCommit.map,before.map);assert.deepEqual(beforeCommit.generation,before.generation);
-  assert.equal(await button('Готово').isEnabled(),true,'common Done completes an active water draft');await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),0);assert.equal(await button('Редактировать').count(),1,'safe Done exits common Edit');const after=await snapshot();assert.ok(after.map.terrainByHexKey['0,0'].lakeId);assert.equal(after.map.terrainByHexKey['0,0'].lakeId,after.map.terrainByHexKey['1,0'].lakeId);assert.deepEqual(after.generation,before.generation);assert.equal(after.map.biomeOverrideByHexKey['0,0'],before.map.biomeOverrideByHexKey['0,0']);assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
+  assert.equal(await page.locator('[data-water-finish]').isEnabled(),true,'finish selection completes a valid water draft');await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-water-draft]').count(),0);assert.equal(await button('Редактировать').count(),0,'no global Edit mode');const after=await snapshot();assert.ok(after.map.terrainByHexKey['0,0'].lakeId);assert.equal(after.map.terrainByHexKey['0,0'].lakeId,after.map.terrainByHexKey['1,0'].lakeId);assert.deepEqual(after.generation,before.generation);assert.equal(after.map.biomeOverrideByHexKey['0,0'],before.map.biomeOverrideByHexKey['0,0']);assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
   const readLake=page.locator('[data-hex-waterline="lake"]');
   await readLake.waitFor({state:'visible'});
-  assert.equal(await readLake.getByRole('combobox').count(),0,'read lake does not show the edit selector');
+  assert.equal(await readLake.getByRole('combobox').count(),1,'one direct editable lake selector');assert.equal(await readLake.getByRole('combobox').inputValue(),'lake');
   assert.match(await readLake.innerText(),/озеро/i,'read water line identifies the lake');
   const readWaterlineHeight=await readLake.evaluate(e=>e.getBoundingClientRect().height);
   const readWaterlineWidth=page.viewportSize().width;
   assert.ok(readWaterlineHeight>0,'visible lake line has a measurable height');
   await button('Отменить').click();assert.deepEqual(await snapshot(),beforeCommit);await button('Повторить').click();assert.deepEqual(await snapshot(),after);await load(after);assert.deepEqual(await snapshot(),after);await ensureEdit();await checkWaterViews(1);
   if(mode==='classic'){await capture('after');await capture('after',390);}
-  await page.locator('[data-water-shore]').click();await page.getByRole('combobox',{name:'Вода в черновике',exact:true}).selectOption('land');await page.locator('[data-water-whole]').click();await button('Готово').click();
+  await page.locator('[data-water-shore]').click();await page.getByRole('combobox',{name:'Вода в черновике',exact:true}).selectOption('land');await page.locator('[data-water-whole]').click();await page.locator('[data-water-finish]').click();
   assert.equal(await page.locator('[data-water-confirm]').isDisabled(),true);assert.deepEqual((await snapshot()).map,after.map);
-  await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.equal(await button('Готово').count(),1);assert.deepEqual(await snapshot(),after,'Done cannot bypass unchecked losses or exit Edit');
+  await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.equal(await page.locator('[data-water-finish]').count(),1);assert.deepEqual(await snapshot(),after,'Done cannot bypass unchecked losses or exit Edit');
   if(mode==='classic'){await capture('preview');await capture('preview',390);}
-  for(const input of await page.locator('[data-water-loss]').all())await input.check();await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.deepEqual(await snapshot(),after,'Done still requires explicit Confirm after every loss answer');await page.locator('[data-water-confirm]').click();const land=await snapshot();assert.equal(land.map.terrainByHexKey['0,0'],undefined);assert.equal(land.map.terrainByHexKey['1,0'],undefined);assert.equal(land.counters.nextLakeId,after.counters.nextLakeId);assert.equal(land.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
+  for(const input of await page.locator('[data-water-loss]').all())await input.check();await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.deepEqual(await snapshot(),after,'Done still requires explicit Confirm after every loss answer');await page.locator('[data-water-confirm]').click();const land=await snapshot();assert.equal(land.map.terrainByHexKey['0,0'],undefined);assert.equal(land.map.terrainByHexKey['1,0'],undefined);assert.equal(land.counters.nextLakeId,after.counters.nextLakeId);assert.equal(land.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
   await button('Отменить').click();assert.deepEqual(await snapshot(),after);await button('Повторить').click();assert.deepEqual(await snapshot(),land);
   await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');await page.keyboard.press('Escape');assert.equal(await page.locator('[data-water-draft]').count(),0);assert.deepEqual(await snapshot(),land);
   for(const width of[1500,390,320]){
@@ -82,7 +82,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
  await closeMenu();await setWorkspaceLanguage(page,'en');assert.ok(await page.getByRole('combobox',{name:'Surface',exact:true}).count());await page.getByRole('combobox',{name:'Surface',exact:true}).selectOption('lake');assert.ok(await page.getByRole('combobox',{name:'Draft water',exact:true}).count());await page.keyboard.press('Escape');await setWorkspaceLanguage(page,'ru');
  // A real road blocks the edit and retains the mask for correction.
  const blocked=structuredClone(fixture);blocked.map.roads=[{id:1,regionId:1,segments:[{from:{q:0,r:0},to:{q:1,r:0},kind:'trail'}]}];blocked.counters.nextRoadId=2;
- await load(blocked);await select('0,0');await ensureEdit();const safe=await snapshot();await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.equal(await button('Готово').count(),1,'invalid Done stays in Edit');assert.match(await page.locator('[data-water-error]').innerText(),/Дорога|Road/);assert.deepEqual(await snapshot(),safe);await capture('error');await capture('error',390);await page.locator('[data-water-reset]').click();
+ await load(blocked);await select('0,0');await ensureEdit();const safe=await snapshot();await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.equal(await page.locator('[data-water-finish]').count(),1,'invalid Done stays in Edit');assert.match(await page.locator('[data-water-error]').innerText(),/Дорога|Road/);assert.deepEqual(await snapshot(),safe);await capture('error');await capture('error',390);await page.locator('[data-water-reset]').click();
  await fs.writeFile(new URL('metrics.json',out),JSON.stringify({kind:'permanent_browser_lifecycle',browser:browser.version(),status:'pass',metrics},null,2));
  console.log('E6 water lifecycle: Classic/Mythic, draft/whole-body/preview/error, notes+biome+RNG, exact history/JSON, PNG mask exclusion, wheel+pan+rotation, 1500/390/320 passed.');
 }

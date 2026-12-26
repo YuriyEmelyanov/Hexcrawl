@@ -123,7 +123,9 @@ test('animal from existing Pets tab retains one expedition identity, portrait, c
  assert.deepEqual(room.battleScene.participants.map(p=>p.position),[{col:6,row:5},{col:6,row:5}]);
  const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(room))),paths);
  assert.equal(restored.expedition.assets[0].id,asset.id);assert.equal(restored.expedition.assets[0].creatureId,'elephant');assert.equal(restored.inventory.entries[0].holder,asset.id);
- const stored=await act(restored,{kind:'expedition',op:'move',asset:asset.id,holder:'shared'},false);assert.ok(stored);
+ const stash=crypto.randomUUID();
+ const local=await act(restored,{kind:'expedition',op:'store',storeId:stash,hero:owner,name:'Загон'},false);assert.ok(local);
+ const stored=await act(local,{kind:'expedition',op:'move',asset:asset.id,holder:stash},false);assert.ok(stored);
  assert.equal(stored.battleScene.participants.length,1);assert.equal(stored.battleScene.participants[0].mountedOn,undefined);
  const changed=await act(stored,{kind:'expedition',op:'pet-profile',asset:asset.id,creatureId:'horse-riding',mountSeats:1},true);assert.ok(changed);
  assert.equal(changed.expedition.assets[0].id,asset.id);assert.equal(changed.inventory.entries[0].holder,asset.id);

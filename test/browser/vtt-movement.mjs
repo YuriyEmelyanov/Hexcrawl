@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
+import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
 
 export async function clickVttNeighbor(page, direction) {
+  if(await page.locator('[data-author-workspace][data-vtt-panel-root]').count())await openHexcrawlTab(page,'movement');
   const movement = page.locator('#movement, [data-vtt-movement]');
-  if (await movement.getAttribute('aria-pressed') !== 'true') await movement.click();
+  if (await movement.getAttribute('aria-pressed') !== 'true') {
+    if(await movement.isVisible())await movement.click();
+    else await page.locator('[data-vtt-tab=hexcrawl]').click();
+  }
   // The guest's movement button is below the board on narrow screens.
   // Playwright scrolls to that button before the coordinate click.
   const guestBoard = page.locator('#map');

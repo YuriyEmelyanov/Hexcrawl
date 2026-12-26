@@ -19,29 +19,25 @@ function fixture(){
   visibilityOverrides:{'hex:0,1':'hide'},pois:new Map(),marks:[],routes:[],history:['0,0']}};
 }
 
-test('Crows stash locations use one store ID, only visible map cells, and existing custody/disclosure',async()=>{
+test('a stash is created at the actual party position, not any selected visible hex',async()=>{
  const {room,at,secret,visible}=fixture(),storeId=uuid();
- const create={op:'store',storeId,hero,name:'Старый мост',location:visible};
+ const create={op:'store',storeId,hero,name:'Старый мост'};
  assert.equal(await action(room,{...create,location:secret}),null);
+ assert.equal(await action(room,{...create,location:visible}),null);
  assert.equal(await action(room,{...create,location:{q:3,r:20}}),null);
  assert.equal(await action(room,{...create,location:{q:'1',r:0}}),null);
  assert.equal(await action(room,create,other),null);
+ assert.equal(await action(room,{...create,hero:''}),null,'only GM creates a communal local stash');
  const created=await action(room,create);
- assert.deepEqual(created.expedition.stores,[{id:storeId,owner:hero,name:create.name,location:visible}]);
+ assert.deepEqual(created.expedition.stores,[{id:storeId,owner:hero,name:create.name,location:at}]);
  assert.equal(created.pois,room.pois,'no additional point or marker');
  assert.equal((await project(created,other)).expedition.stores.some(s=>s.id===storeId),false);
- assert.deepEqual((await project(created)).expedition.stores.find(s=>s.id===storeId).location,visible);
- assert.equal(await action(created,{op:'locate-store',storeId,location:at},other),null);
- assert.equal(await action(created,{op:'locate-store',storeId,location:secret}),null);
- const moved=await action(created,{op:'locate-store',storeId,location:at});
- const restored={...moved,expedition:readExpedition(structuredClone(moved.expedition),moved.heroCards)};
- assert.deepEqual((await project(restored)).expedition.stores.find(s=>s.id===storeId).location,at);
- assert.equal(restored.expedition.stores.length,1);
- const hidden={...moved,visibilityOverrides:{...moved.visibilityOverrides,'hex:0,0':'hide'}};
- assert.equal((await project(hidden)).expedition.stores.find(s=>s.id===storeId).location,undefined);
- assert.equal(await action(moved,{op:'locate-store',storeId:'shared',location:at}),null);
- const master=await nextRoom(moved,{kind:'expedition',op:'locate-store',storeId,location:secret,revision:moved.state.revision},true,opts());
- assert.deepEqual(master.expedition.stores[0].location,secret);
- assert.equal((await project(master)).expedition.stores.find(s=>s.id===storeId).location,undefined);
- assert.equal(await nextRoom(moved,{kind:'expedition',op:'locate-store',storeId,location:{q:20,r:0},revision:moved.state.revision},true,opts()),null);
+ assert.deepEqual((await project(created)).expedition.stores.find(s=>s.id===storeId).location,at);
+ assert.equal((await project(created)).expedition.stores.some(s=>s.id==='shared'),false);
+ assert.equal(await action(created,{op:'locate-store',storeId,location:visible}),null);
+ assert.equal(await nextRoom(created,{kind:'expedition',op:'locate-store',storeId,location:visible,revision:created.state.revision},true,opts()),null);
+ const away={...created,state:{...created.state,position:visible,revision:2}};
+ const saved={...away,expedition:readExpedition(structuredClone(away.expedition),away.heroCards)};
+ assert.equal((await project(saved)).expedition.stores.some(s=>s.id===storeId),false);
+ assert.equal((await project({...saved,state:{...saved.state,position:at}})).expedition.stores[0].id,storeId);
 });

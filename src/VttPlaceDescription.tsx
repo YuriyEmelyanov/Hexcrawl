@@ -11,7 +11,7 @@ export default function VttPlaceDescription({description, language, disabled, sa
   const [draft, setDraft] = useState<string>();
   const ru = language === 'ru';
   if (draft === undefined) {
-    return <button type="button" className="place-edit" aria-label={ru ? "Изменить описание" : "Edit description"} data-vtt-place-description-edit disabled={disabled}
+    return <button type="button" className={'place-edit'+(description?' readable-prose':'')} aria-label={ru ? "Изменить описание" : "Edit description"} data-vtt-place-description-edit disabled={disabled}
       onClick={() => setDraft(description ?? '')}>
       {description || (ru ? 'Добавить описание' : 'Add description')}
     </button>;

@@ -1,3 +1,4 @@
+import {hasMiasma} from './crowsMiasma.ts';
 import {hirelingProfile,hirelingGuardSpec} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {readCrowTraitPurchases} from '../scripts/vtt-preview/crow-traits.mjs';
 import {crowPT3BackgroundForDice} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
@@ -11,7 +12,7 @@ export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:nu
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
 export const crowProgressionFields = ['level','restedXP','spentXP','purchasedTraits'];
-const fields = ['stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
+const fields = ['cruelty','stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
 const conditions = ['Blessed','Grabbed','Prone','Vulnerable','Unconscious','Weakened'];
 export const crowSlotEntry = /^slotEntry(10|[1-9])$/;
 const stockId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -50,6 +51,9 @@ export function readCrow(value:unknown): Crow | null {
       out[k] = v;
       continue;
     }
+    if (k === 'miasmaJealousOf') {
+      if(typeof v!=='string'||!stockId.test(v))return null;out[k]=v;continue;
+    }
     if (k === 'villageId') {
       if (typeof v !== 'string' || !(stockId.test(v) || /^legacy:poi:[\w.,:-]{1,180}$/.test(v))) return null;
       out.villageId = v;
@@ -69,7 +73,7 @@ export function readCrow(value:unknown): Crow | null {
       out[k]=v;continue;
     }
     const max = conditions.includes(k) || /^item(10|[1-9])$/.test(k) ? 1 :
-      /^wound(10|[1-9])$/.test(k) ? 3 : fields.includes(k) || stats.includes(k) ? 9999 : -1;
+      /^wound(10|[1-9])$/.test(k) ? 3 : k==='cruelty'?20:k==='miasmaMask'?63:k==='miasmaEdges'?3:k==='miasmaPermanent'||k==='restEffort'?1: fields.includes(k) || stats.includes(k) ? 9999 : -1;
     if (typeof v !== 'number' || !Number.isInteger(v) || v < (stats.includes(k) ? -1 : 0) || v > max) return null;
     out[k] = v;
   }
@@ -89,6 +93,9 @@ export function readCrow(value:unknown): Crow | null {
   if(out.hirelingProfile){const guard=hirelingGuardSpec(out.hirelingProfile);
     if(guard?(out.maxAd!==guard.max||typeof out.ad!=='number'||out.ad>guard.max):(out.maxAd!==undefined||out.ad!==undefined))return null;}
   if(out.hirelingProfile&&['rolls','generatedText','xp','level','restedXP','spentXP','purchasedTraits','npc','relationship','benefit','background','trait','feature'].some(k=>out[k]!==undefined))return null;
+  if(out.miasmaPermanent===1&&(Number(out.cruelty??0)!==0||Number(out.miasmaMask??0)!==0||Number(out.miasmaEdges??0)!==0||out.miasmaJealousOf!==undefined))return null;
+  if(out.miasmaJealousOf!==undefined&&!hasMiasma(out,4)||hasMiasma(out,4)&&out.miasmaJealousOf===undefined)return null;
+  if((Number(out.miasmaEdges??0)&1)&&!hasMiasma(out,3)||(Number(out.miasmaEdges??0)&2)&&!hasMiasma(out,4))return null;
   if(!readCrowTraitPurchases(out))return null;
   return out;
 }

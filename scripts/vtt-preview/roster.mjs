@@ -1,4 +1,4 @@
-import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType,
+import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType, crowsPetCanRide,
   isCrowsVehicleType, mountedHeroSlots, passengerCapacity, passengerOverload} from '../../src/crowsTransport.ts';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -89,7 +89,7 @@ function cargoWeight(id, base, cargo, inventory) {
 export function battlePetMountCapacity(pet,roster,inventory) {
   if(!pet||pet.vehicleId||pet.stashId||pet.stamina===0)return 0;
   const descriptor=crowsPetCatalog[pet.type];
-  if(!descriptor||descriptor.size==='Medium'||roster.members?.some(m=>m.petId===pet.id&&m.heroId!==pet.heroId))return 0;
+  if(!descriptor||!crowsPetCanRide(pet.type)||roster.members?.some(m=>m.petId===pet.id&&m.heroId!==pet.heroId))return 0;
   const available=BigInt(descriptor.slots)-cargoWeight(pet.id,0,roster.cargo,inventory);
   return available>0n?Number(available/BigInt(mountedHeroSlots)):0;
 }
@@ -124,6 +124,38 @@ const itemSlots = (pet, roster) => {
 function vehicleSpeed(vehicle, roster) {
   const team = (roster.pets ?? []).filter(pet => pet.vehicleId === vehicle.id && pet.stamina > 0);
   return vehicle.stamina === 0 ? undefined : crowsVehicleSpeed(vehicle.type,team.map(pet => crowsPetCatalog[pet.type]));
+}
+
+// PT3 Rules booklet p24: travel uses the slowest creature; a rider uses the
+// mount/vehicle Speed, not their walking Speed. No private carrier IDs or names
+// are needed by public party projections. Unusable assignments need GM review.
+export function crowTravelProjection(roster,activeIds,inventory,legacyAssets=[]){
+  const active=new Set(activeIds);
+  const pets=(roster?.pets??[]).filter(p=>!p.stashId&&active.has(p.heroId));
+  const vehicles=roster?.vehicles??[];
+  if(!pets.length&&!vehicles.length)return undefined; // old untyped-only campaigns retain their established pooled assets
+  const assignments=activeIds.map(id=>{
+    const member=roster.members?.find(m=>m.heroId===id);
+    if(member?.mode==='mount'){
+      const p=pets.find(p=>p.id===member.petId&&p.heroId===id);
+      return {id,mode:'mount',speed:p&&!p.vehicleId&&p.stamina>0?crowsPetCatalog[p.type].speed:null};
+    }
+    if(member?.mode==='driver'||member?.mode==='passenger'){
+      const v=vehicles.find(v=>v.id===member.vehicleId);
+      return {id,mode:'vehicle',speed:v&&vehicleCapacity(v,roster,inventory).overload===0n?vehicleSpeed(v,{...roster,pets})??null:null};
+    }
+    return {id,mode:'foot'};
+  });
+  // Unridden animals still travel with the group and may set its pace.
+  const freePets=pets.filter(p=>!assignments.some(a=>a.mode==='mount'&&a.id===p.heroId&&roster.members.some(m=>m.heroId===a.id&&m.petId===p.id)));
+  const animalSpeed=freePets.some(p=>p.stamina===0)?null:freePets.length?Math.min(...freePets.map(p=>crowsPetCatalog[p.type].speed)):undefined;
+  // Old saves had pooled horses/carts in expedition.assets instead of an
+  // assigned modern roster. These physical assets remain available alongside
+  // typed riders; exclude any same-ID roster animal or vehicle to avoid counting
+  // an already migrated carrier twice. Expose only aggregate capacity/speed.
+  const typedIds=new Set([...(roster?.pets??[]),...vehicles].map(a=>a.id));
+  const legacy=legacyAssets.filter(a=>active.has(a.holder)&&!typedIds.has(a.id)&&!a.typedPet&&a.seats>0&&(a.kind==='horse'||a.kind==='cart'));
+  return {assignments,...(animalSpeed!==undefined&&{animalSpeed}),...(legacy.length&&{legacySeats:legacy.reduce((n,a)=>n+a.seats,0),legacySpeed:Math.min(...legacy.map(a=>a.speed))})};
 }
 
 export function readStoredRoster(value, cards) {
@@ -170,7 +202,7 @@ export function readStoredRoster(value, cards) {
     if (normalized.petId) {
       const pet = pets.find(row => row.id === normalized.petId);
       if (!pet) return {heroId:member.heroId, mode:'unassigned'};
-      if (pet.heroId !== member.heroId || pet.stashId || pet.vehicleId || crowsPetCatalog[pet.type].size === 'Medium') {
+      if (pet.heroId !== member.heroId || pet.stashId || pet.vehicleId || !crowsPetCanRide(pet.type)) {
         throw new Error('Invalid saved rider');
       }
     }
@@ -310,7 +342,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   if (member.petId && current?.petId !== member.petId) {
     const mount = roster.pets?.find(pet => pet.id === member.petId);
     if (!mount || mount.heroId !== target || mount.vehicleId || mount.stamina === 0 ||
-        crowsPetCatalog[mount.type].size === 'Medium' ||
+        !crowsPetCanRide(mount.type) ||
         cargoWeight(mount.id,0,roster.cargo,inventory) + BigInt(mountedHeroSlots) > BigInt(itemSlots(mount,{...roster,members}))) return null;
   }
   if (member.vehicleId && (current?.vehicleId !== vehicleId || current.mode !== mode)) {
@@ -324,17 +356,18 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   return {...next,members:[...members,member]};
 }
 
-export function rosterView(roster = emptyRoster, cards, master = false, inventory, stores = []) {
+export function rosterView(roster = emptyRoster, cards, master = false, inventory, stores = [{id:'shared'}]) {
   const allowed = new Set(cards.map(card => card.id));
-  const stock = (inventory?.entries ?? []).filter(row => (master || row.holder === 'shared' || allowed.has(row.holder)) &&
+  const visibleStores=new Set(stores.map(s=>s.id));
+  const stock = (inventory?.entries ?? []).filter(row => (allowed.has(row.holder) || visibleStores.has(row.holder)) &&
     (row.quantity > 0 || (roster.cargo ?? []).some(load => load.entryId === row.id)));
   const readableStock = new Set(stock.map(row => row.id));
   const cargo = (roster.cargo ?? []).filter(load => readableStock.has(load.entryId) &&
-      (master || !load.petId || roster.pets?.some(pet => pet.id === load.petId && allowed.has(pet.heroId))));
+      (!load.petId || roster.pets?.some(pet => pet.id === load.petId && (master || allowed.has(pet.heroId)) && (!pet.stashId||visibleStores.has(pet.stashId)))));
   const visibleLoadIds = new Set(cargo.map(load=>load.entryId));
   return {
     ...(master && {passengerSlots:roster.passengerSlots}),
-    petSheets:(roster.pets??[]).filter(pet=>allowed.has(pet.heroId)).map(pet=>{
+    petSheets:(roster.pets??[]).filter(pet=>allowed.has(pet.heroId)&&(!pet.stashId||visibleStores.has(pet.stashId))).map(pet=>{
       const {id,heroId,type,label,stamina,stashId,vehicleId}=pet;
       const visibleStash=stashId&&stores.some(store=>store.id===stashId);
       const cargoLoads=(roster.cargo??[]).filter(load=>load.petId===id).flatMap(load=>{
@@ -361,9 +394,11 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
     }),
     ...(roster.pets?.length && {pets:roster.pets.filter(pet => !pet.stashId&&(master || allowed.has(pet.heroId))).map(pet => ({
       ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-visibleCargoSlots(cargoWeight(pet.id,0,roster.cargo,inventory))),
-      mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCatalog[pet.type].size !== 'Medium'
+      mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCanRide(pet.type)
     }))}),
-    cargoStock:stock.map(({id,name,quantity,gear})=>({id,name,quantity,
+    cargoStock:stock.filter(row=>allowed.has(row.holder)||row.holder==='shared').map(({id,name,quantity,gear,holder})=>({id,name,quantity,holder,
+      ...(gear&&{stackSize:gear.stack??1,slotsPerStack:gear.width??1}),
+      ...(gear?.itemId&&{gear:{itemId:gear.itemId}}),
       ...(visibleLoadIds.has(id)&&gear?.catalogue&&{catalogue:gear.catalogue})})),
     cargo,
     vehicles:roster.vehicles.map(vehicle => {

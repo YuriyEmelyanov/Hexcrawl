@@ -113,17 +113,20 @@ test('private inline messages replay only to the same player and master after a 
   const accepted = relay.accept(room, 'player', privateMessage, author, firstGuest);
   assert.equal(accepted.visibility, 'gm');
   assert.equal(accepted.rolls[0].total, 1);
-  assert.equal(relay.accept(room, 'player', {...message('Plain text'), kind:'gm-message'}, author, firstGuest), null);
+  const plain = relay.accept(room, 'player', {...message('Plain text'), kind:'gm-message'}, author, firstGuest);
+  assert.equal(plain.visibility, 'gm');
+  assert.equal(plain.text, 'Plain text');
+  assert.equal(plain.rolls, undefined);
   assert.equal(relay.accept(room, 'player', {...message('Roll 1d17'), visibility:'gm'}, author, firstGuest), null);
 
   const gmOnly = {...message('Скрытый бросок 2d4'), kind:'gm-message'};
   relay.accept(room, 'master', gmOnly, {role:'master'}, master);
   successor.restore(room, relay.snapshot(room));
-  assert.deepEqual(successor.view(room).events.map(({text}) => text), [privateMessage.text, gmOnly.text]);
-  assert.deepEqual(successor.view(room, senderBefore, 'player', firstGuest).events, [accepted]);
+  assert.deepEqual(successor.view(room).events.map(({text}) => text), [privateMessage.text, plain.text, gmOnly.text]);
+  assert.deepEqual(successor.view(room, senderBefore, 'player', firstGuest).events, [accepted, plain]);
   assert.deepEqual(successor.view(room, otherBefore, 'player', secondGuest), {cursor:otherBefore, events:[], gap:false});
   assert.equal(successor.accept(room, 'player', privateMessage, author, firstGuest).sequence, accepted.sequence);
-  assert.equal(successor.view(room, senderBefore, 'player', firstGuest).events.length, 1);
+  assert.equal(successor.view(room, senderBefore, 'player', firstGuest).events.length, 2);
   time = chatRetentionMs;
   assert.deepEqual(successor.view(room, senderBefore, 'player', firstGuest).events, []);
   assert.deepEqual(successor.view(room).events, []);

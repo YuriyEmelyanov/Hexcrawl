@@ -1,3 +1,4 @@
+import {miasmaFields} from './crowsMiasma.ts';
 import {getClassicCreature} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {getHeroAvatarId,isHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
 import {keepCrowProfileSource,readCrowRuleIds,crowRuleFields} from './crowsProfileLocale.ts';
@@ -159,6 +160,9 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
     const key = crowKey.exec(field)?.[1];
     if (!key || (previous.crow?.hirelingProfile&&key==='maxAd') || ['hirelingProfile','version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
     if(!authorizedProgression&&crowProgressionFields.includes(key))return null;
+    // Temporary Effort can only be spent from this exact confirmed card.
+    if(key==='restEffort'&&(previous.crow?.restEffort!==1||value!==0||cardRevision!==previous.revision))return null;
+    if((miasmaFields as readonly string[]).includes(key))return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
     if (value === null) {
@@ -214,7 +218,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     const avatarId = fields.avatarId ?? previous.avatarId;
     const nextFields = {...fields, ...(avatarId && {avatarId}), ...(classicFields && {classicFields})};
     const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
-    if (crow === null || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if (crow === null || crow?.restEffort!==previous.crow?.restEffort || miasmaFields.some(key=>JSON.stringify(crow?.[key])!==JSON.stringify(previous.crow?.[key])) || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
     if(crow && crow!==previous.crow && previous.crow?.armorAutoDecided===1)crow.armorAutoDecided=1;
     if(crow && crow.armorEntry!==previous.crow?.armorEntry)crow.armorAutoDecided=1;
     if(crow && crow !== previous.crow && previous.crow)

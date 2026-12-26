@@ -368,7 +368,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== room.masterKey) return denyRoom(req, res);
       let rejectedCode;
-      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath,digestMap,heroAccessToken:checkingHeroes||checkingBattle ? heroAccessToken : undefined,rejected:code=>{rejectedCode=code;}});
+      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath,digestMap,heroAccessToken:checkingHeroes||checkingBattle||action.kind==='crow-village-service-request' ? heroAccessToken : undefined,rejected:code=>{rejectedCode=code;}});
       if (!next) return json(res, 409, {error: 'Action not applied',...(rejectedCode&&{code:rejectedCode})});
       try {
         await saveRoom(next);

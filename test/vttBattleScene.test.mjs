@@ -108,7 +108,7 @@ test('scene and protected raster round-trip room snapshots and private master ba
 test('static room asset GET requires live room link, active scene and exact asset ID',async()=>{
   const room=await write(await testRoom(),create);
   let row={...room,snapshot:serialiseRoom(room),writeId:0};
-  const store={master:key=>key===roomKey?row:undefined,guest:path=>path===invite?row:undefined,revoked:()=>false,
+  const store={master:key=>key===roomKey?row:undefined,guest:path=>path===row.playerPath?row:undefined,revoked:retired=>row.retiredPlayerKeys.includes(retired),
     update:(previous,next)=>{if(previous.writeId!==row.writeId)return false;row={...next,snapshot:next,writeId:row.writeId+1};return true;}};
   const authority=createLocalVttRoomService({store,poiPaths:pathSet});
   const rq=(query,headers={},data)=>authority.request(new Request('https://battle.example/state'+query,{
@@ -118,7 +118,8 @@ test('static room asset GET requires live room link, active scene and exact asse
   const query='?view=battle-scene-asset&asset='+room.battleScene.mapAsset.id;
   assert.equal((await rq(query)).status,404);
   assert.equal((await rq(query+'x',guest)).status,404);
-  const image=await rq(query,guest);
+  // Shared raster access is scoped to the live room invitation, not hero access.
+  const image=await rq(query,{'x-preview-room':invite});
   assert.equal(image.headers.get('content-type'),asset.mime);
   assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'),asset.data);
   const view=await rq('',guest);
@@ -135,6 +136,26 @@ test('static room asset GET requires live room link, active scene and exact asse
   assert.equal((await rq('?view=battle-scene',master,pause)).status,200);
   assert.equal((await rq(query,guest)).status,404);
   assert.equal((await rq(query,master)).status,200);
+  assert.equal((await rq(query,{'x-preview-room':invite})).status,404);
+  const reopen={kind:'battle-open',sceneId:room.battleScene.id,revision:2};
+  assert.equal((await rq('?view=battle-scene',master,reopen)).status,200);
+  const rotated=await rq('',master,{kind:'rotate-player-link',expectedPlayerPath:invite});
+  assert.equal(rotated.status,200);
+  const nextPath=(await rotated.json()).view.playerPath;
+  assert.notEqual(nextPath,invite);
+  assert.equal((await rq(query,guest)).status,404,'rotated invite does not return asset even with old hero access');
+  const nextImage=await rq(query,{'x-preview-room':nextPath});
+  assert.equal(nextImage.status,200);
+  assert.equal(Buffer.from(await nextImage.arrayBuffer()).toString('base64'),asset.data);
+  assert.equal((await rq('',master,{kind:'close-player-access',expectedPlayerPath:nextPath})).status,200);
+  assert.equal((await rq(query,{'x-preview-room':nextPath})).status,404);
+  const restored=await rq('',master,{kind:'rotate-player-link',expectedPlayerPath:null});
+  assert.equal(restored.status,200);
+  const restoredPath=(await restored.json()).view.playerPath;
+  const restoredImage=await rq(query,{'x-preview-room':restoredPath});
+  assert.equal(restoredImage.status,200);
+  assert.equal(Buffer.from(await restoredImage.arrayBuffer()).toString('base64'),asset.data);
+  assert.equal((await rq(query,{'x-preview-room':nextPath})).status,404,'closed invite never revives with replacement link');
 });
 
 test('battle marks preserve author palette, only owner or GM can remove; paused scene and raster bounds are enforced',async()=>{

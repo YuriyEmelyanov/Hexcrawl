@@ -4,7 +4,7 @@ import {preview} from 'vite';
 import {readFile,mkdir} from 'node:fs/promises';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {openEditorTab} from './editor-tabs.mjs';
-const server=await preview({preview:{host:'127.0.0.1',port:0}}),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}}),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
 const origin=server.resolvedUrls.local[0], fixture=await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url));
 try{
  for(const [width,height,lang] of [[1363,936,'en'],[390,844,'ru'],[320,700,'ru'],[844,390,'en']]){
@@ -43,71 +43,44 @@ try{
   await mainTab('hexcrawl').waitFor();
   await page.locator('[data-selected-hex="-1,-5"]').waitFor({state:'attached'});
   await openEditorTab(page,'hexcrawl');
-  const footerY=(await search.boundingBox()).y;
-  for(const key of ['world','realm','region','hex','poi']) await hit(detail(key),'visible level '+key);
+  assert.equal(await search.isVisible(),false,'removed Search names panel');
+  for(const key of ['world','realm','region','hex','poi','battles']) await hit(detail(key),'visible level '+key);
   const levelRows=await page.locator('.editor-detail-tabs button').evaluateAll(nodes=>[...new Set(nodes.map(button=>button.getBoundingClientRect().top))]);
-  assert.equal(levelRows.length,1,`${width} all five level labels fit the regular dock width`);
+  assert.equal(levelRows.length,1,`${width} all six level labels fit the regular dock width`);
   if(process.env.OWNER_WORKSPACE_EVIDENCE){await mkdir(process.env.OWNER_WORKSPACE_EVIDENCE,{recursive:true});await page.screenshot({path:`${process.env.OWNER_WORKSPACE_EVIDENCE}/details-${width}.png`});}
   await detail('world').click();assert.equal(await page.locator('#editor-detail-world [data-world-info]').isVisible(),true);
-  assert.ok(Math.abs((await search.boundingBox()).y-footerY)<2,'search stays at panel bottom when World is shorter');
+  assert.equal(await search.isVisible(),false,'no search in World after level change');
   await detail('region').click();assert.equal(await page.locator('#editor-detail-region').getAttribute('hidden'),null);
   assert.equal(await detail('realm').isDisabled(),true,'Classic map has no invented Lands entity');
   await detail('hex').click();assert.equal(await page.locator('#editor-detail-hex').getAttribute('hidden'),null);
   await detail('poi').click();assert.equal(await page.locator('#editor-detail-poi .workspace-point-pictogram').first().isVisible(),true);
   assert.equal(await page.locator('[data-selected-hex="-1,-5"]').count(),1);
-  await hit(search,'bottom search');
-  await search.click();assert.equal(await search.getAttribute('aria-expanded'),'true');
-  const popup=await page.locator('#map-names-catalog').boundingBox(),field=await search.boundingBox();
-  assert.ok(popup.y+popup.height<=field.y+2);
-  const firstResult=page.locator('.map-name-result:not([disabled])').first();
-  const query=await firstResult.locator('strong').innerText();
-  await search.fill(query);await hit(firstResult,'result link is visible without scrolling');
-  if(width===844){
-   // Emulate an OS keyboard reducing the visible viewport but not the layout viewport.
-   await page.evaluate(()=>{
-    Object.defineProperty(visualViewport,'height',{configurable:true,value:248});
-    visualViewport.dispatchEvent(new Event('resize'));
-   });
-   await hit(firstResult,'first search result stays above the simulated keyboard');
-   await hit(page.locator('.map-names__close'),'search close stays above the simulated keyboard');
-   await page.evaluate(()=>{
-    delete visualViewport.height;
-    visualViewport.dispatchEvent(new Event('resize'));
-   });
-  }
-  await search.fill('saved query');
-  await page.locator('.map-names__close').click();
-  assert.equal(await search.getAttribute('aria-expanded'),'false');assert.equal(await search.inputValue(),'saved query');
-  assert.equal(await search.evaluate(node=>node===document.activeElement),true);
-  await search.click();await search.press('Escape');
-  assert.equal(await search.getAttribute('aria-expanded'),'false');
+  assert.equal(await search.isVisible(),false);
+  const marker=page.locator('[data-engraved-poi="-1,-5"]');
+  await marker.scrollIntoViewIfNeeded();await marker.press('Enter');
   assert.equal(await detail('poi').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('[data-selected-hex="-1,-5"]').count(),1);
-  await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
   const poiName=page.locator('#editor-detail-poi button[data-name-key]').first();
   await poiName.click();
   const draft=page.getByRole('textbox',{name:lang==='ru'?'Название':'Name',exact:true});
   await draft.fill('Name draft to preserve');
-  await search.click();await search.fill('saved query');
-  await page.locator('#map-names-catalog select').click();
-  await page.locator('#map-names-catalog select').selectOption('all');
-  await page.locator('.map-names__close').click();
-  assert.equal(await draft.inputValue(),'Name draft to preserve','opening and closing Search does not finish a name draft');
+  await openEditorTab(page,'generation');await openEditorTab(page,'hexcrawl');
+  assert.equal(await draft.inputValue(),'Name draft to preserve','main tabs preserve unaccepted name');
   await detail('world').click();await detail('poi').click();
   assert.equal(await draft.inputValue(),'Name draft to preserve','map level tabs do not finish a name draft');
   await draft.press('Escape');
   await detail('world').click();
   await page.locator('.road-map-target').first().press('Enter');
   assert.equal(await detail('hex').getAttribute('aria-selected'),'true','actual map keyboard selection reveals its road controls');
-  await page.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
   if(width===1363||width===320){
    const other=lang==='ru'?'en':'ru';
    await setWorkspaceLanguage(page,other);
-   for(const key of ['world','realm','region','hex','poi']) await hit(detail(key),'visible level '+key+' in '+other);
+   for(const key of ['world','realm','region','hex','poi','battles']) await hit(detail(key),'visible level '+key+' in '+other);
    const otherRows=await page.locator('.editor-detail-tabs button').evaluateAll(nodes=>[...new Set(nodes.map(button=>button.getBoundingClientRect().top))]);
-   assert.equal(otherRows.length,1,`${width} all five level labels fit in ${other}`);
+   assert.equal(otherRows.length,1,`${width} all six level labels fit in ${other}`);
    await setWorkspaceLanguage(page,lang);
   }
+  await openEditorTab(page,'generation');
   if(width>900){
    const rail=await dock.boundingBox();
    await page.mouse.move(rail.x+rail.width/2,rail.y+4);await page.mouse.down();
@@ -118,7 +91,7 @@ try{
   await dock.locator('.side-panel-toggle').click();
   await hit(commands.locator('button').first(),'collapsed commands');
   if(process.env.OWNER_WORKSPACE_EVIDENCE){await mkdir(process.env.OWNER_WORKSPACE_EVIDENCE,{recursive:true});await page.screenshot({path:`${process.env.OWNER_WORKSPACE_EVIDENCE}/workspace-${width}.png`});}
-  await context.close();console.log(width,height,lang,'generation → map → Files → settings; hierarchy, hit targets, close search passed');
+  await context.close();console.log(width,height,lang,'generation → map → Files → settings; hierarchy, direct object selection, hit targets passed');
  }
  const crows=await browser.newPage({viewport:{width:1363,height:936}});
  await crows.goto(origin);
@@ -137,13 +110,12 @@ try{
  assert.equal(await crows.locator('#editor-detail-world details[data-world-info]').count(),0);
  await crows.locator('[data-editor-detail=hex]').click();
  assert.ok(await crows.locator('[data-crows-environment]').isVisible());
- await crows.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
  const checkbox=crows.locator('[data-crows-environment] input[type=checkbox]:enabled:not(:checked)').first();
  const trait=await checkbox.locator('..').innerText();await checkbox.check();
  if(await crows.locator('[data-crows-environment] input[type=checkbox]:disabled:checked').count()) {
    assert.equal(await crows.locator('[data-crows-environment] input[type=checkbox]:disabled:checked').first().isDisabled(),true);
  }
- await crows.locator(':is(.workspace-panel-commands,.workspace-collapsed-controls) .direct-mode').click();
+ await crows.locator('[data-world-save]').click();
  assert.match(await crows.locator('[data-crows-environment]').innerText(),new RegExp(trait.trim()));
  await openEditorTab(crows,'files');
  await crows.locator('details.export-menu summary').click();

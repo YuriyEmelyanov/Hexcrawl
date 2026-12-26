@@ -1,3 +1,5 @@
+import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
@@ -19,8 +21,8 @@ async function verifyRail(page,lang){
  assert.equal(await tab(page,'world').getAttribute('title'),lang==='ru'?'Мир':'World');
  assert.equal(await tab(page,'hexcrawl').getAttribute('title'),lang==='ru'?'Гекскроул':'Hexcrawl');
  assert.notEqual(await icon(page,'world'),await icon(page,'hexcrawl'));
- assert.equal(await rail(page).count(),9);
- assert.deepEqual(await rail(page).evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth+.5&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})),Array(9).fill(true));
+ assert.equal(await rail(page).count(),8);
+ assert.deepEqual(await rail(page).evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth+.5&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})),Array(8).fill(true));
 }
 try{
  for(const mode of ['classic','crows']){
@@ -43,14 +45,17 @@ try{
    const marker=await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party');
    await select(gm,'world');
    assert.equal(await panel(gm,'world').locator('[data-vtt-map-inspector]').isVisible(),true);
-   assert.equal(await panel(gm,'world').locator('[data-vtt-visibility-select]').isVisible(),true);
+   assert.equal(await panel(gm,'world').locator('[data-vtt-visibility-select]').count(),0);
+   assert.ok(await panel(gm,'world').locator('[data-vtt-area-visibility]:visible').count()>0,'World retains direct entity visibility controls');
    assert.equal(await panel(gm,'world').locator('[data-vtt-section=movement]').count(),0);
-   await gm.locator('[data-vtt-map-detail=hex]').click();
+   await gm.locator('[data-vtt-map-detail=battles]').click();
    await panel(gm,'world').locator('[data-battle-world-index] [data-battle-new-scene]').waitFor();
    await select(gm,'battle');
    await panel(gm,'battle').locator('[data-battle-new-scene]').waitFor();
    await select(gm,'hexcrawl');assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-section=movement]').isVisible(),true);
    assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-map-inspector],[data-vtt-visibility-select]').count(),0);
+   await openHexcrawlTab(gm,'visibility');assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-visibility-select]').isVisible(),true);
+   assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-section=movement]').count(),0);await openHexcrawlTab(gm,'movement');
    assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),marker);
    assert.equal(await gm.evaluate(()=>window.worldTestMap===document.querySelector('.map-stage>svg')),true);
    await select(gm,'settings');
@@ -59,7 +64,12 @@ try{
    await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
    await guest.waitForFunction(pos=>document.querySelector('#position')?.value===pos,marker);
    await verifyRail(guest,'en');
-   await select(guest,'hexcrawl');assert.equal(await panel(guest,'hexcrawl').locator('#movement').isVisible(),true);
+   await select(guest,'hexcrawl');assert.equal(await panel(guest,'hexcrawl').locator('#movement').isVisible(),mode==='classic');
+   if(mode==='crows'){
+    // Crows uses direct-map movement rather than a redundant Route button.
+    await select(gm,'hexcrawl');await clickVttNeighbor(guest,0);await gm.locator('[data-vtt-confirm]').waitFor();
+    await gm.getByRole('button',{name:'Отменить ход',exact:true}).click();await gm.locator('[data-vtt-confirm]').waitFor({state:'detached'});
+   }
    assert.equal(await panel(guest,'hexcrawl').locator('#point-card,#personal-notes').count(),0);
    await select(guest,'world');assert.equal(await panel(guest,'world').locator('#movement').count(),0);
    assert.equal(await panel(guest,'world').locator('#point-card,#personal-notes').count(),2);

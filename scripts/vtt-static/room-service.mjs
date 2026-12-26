@@ -280,8 +280,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const version = chat.version(roomKey);
       // Rehydrate recent committed item actions when the relay moved or restarted.
       const cutoff=chat.now()-chatRetentionMs;
-      for(const entry of (room.rollHistory??[]).filter(row=>(row.activation||row.opponentAction)&&row.at>cutoff).sort((a,b)=>a.at-b.at)) {
-        if(entry.opponentAction)chat.battleOpponentAction(roomKey,entry);
+      for(const entry of (room.rollHistory??[]).filter(row=>(row.activation||row.opponentAction||row.restEvent)&&row.at>cutoff).sort((a,b)=>a.at-b.at)) {
+        if(entry.restEvent)chat.crowRestEvent(roomKey,entry);
+        else if(entry.opponentAction)chat.battleOpponentAction(roomKey,entry);
         else chat.itemActivation(roomKey,entry);
       }
       for(const row of (room.inventory?.receipts??[]).filter(row=>row.announcement?.at>cutoff).sort((a,b)=>a.announcement.at-b.announcement.at))
@@ -333,6 +334,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return answer(400, {error:'Invalid chat action'});
     }
     const directRoll = action.kind === 'roll' || action.kind === 'gm-roll';
+    if(action.crowTest!==undefined&&(!directRoll||room.state.mapMode!=='crows'))return answer(400,{error:'Invalid Crows test'});
     const recordsRoll = directRoll || ((action.kind === 'message' || action.kind === 'gm-message') &&
       typeof action.text === 'string' && parseInlineChatDice(action.text.trim()).length > 0);
     let eventId;
@@ -362,7 +364,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return answer(503, {error:'Roll history was not saved'});
       }
     }
-    const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
+    const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total,...(accepted.crowTest&&{crowTest:accepted.crowTest})};
     return answer(200, {ok:true, ...(eventId && {eventId}), ...(roll && {roll})});
   }
 
@@ -431,6 +433,19 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
   }
 
+  // A restored relay may have no chat feed yet. Replay the committed rest
+  // timeline before publishing a continuation, including earlier steps from
+  // the paused rest. Relay receipts deduplicate live events and retries;
+  // the ordinary retention window bounds replay, including remote handoff.
+  function replayRestTimeline(roomKey, room) {
+    const cutoff = chat.now() - chatRetentionMs;
+    const version = chat.version(roomKey);
+    for (const entry of room.rollHistory ?? []) {
+      if (entry.restEvent && entry.at > cutoff) chat.crowRestEvent(roomKey, entry);
+    }
+    if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
+  }
+
   function receiveChatUpdate(roomKey, update) {
     if (!update) return;
     if (update.kind === 'chat-snapshot') {
@@ -441,6 +456,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return;
     }
     if (!ownsChat(roomKey)) return;
+    if (update.kind === 'crow-rest') {
+      // A follower sends only a notification, not individual rows, which
+      // could arrive out of order. Load the latest committed history from
+      // the shared room store. Every notification is independently safe,
+      // including duplicate or delayed notifications on relay handoff.
+      return Promise.resolve(store.master(roomKey)).then(stored).then(room => {
+        if (room && ownsChat(roomKey)) replayRestTimeline(roomKey, room);
+      }).catch(() => { /* Next read rehydrates committed history. */ });
+    }
     if (update.kind === 'battle-opponent') {
       chat.battleOpponentAction(roomKey, update.entry);
       shareChatSnapshot(roomKey);
@@ -492,6 +516,16 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         if(local)receiveChatUpdate(roomKey,update);
         else shareChatUpdate?.(roomKey,update);
       } catch { /* Replay from committed history on next chat read. */ }
+    }
+    // A single rest command may commit start, multiple rolls, and finish.
+    // A continuation after F5 must restore earlier committed rest events
+    // before appending its newly committed ones, not only on a chat GET.
+    if (next.rollHistory !== room.rollHistory) {
+      const previous = new Set((room.rollHistory ?? []).map(row => row.id));
+      if ((next.rollHistory ?? []).some(row => row.restEvent && !previous.has(row.id))) try {
+        if (local) replayRestTimeline(roomKey, next);
+        else shareChatUpdate?.(roomKey, {kind:'crow-rest'});
+      } catch { /* Replay committed history on next chat read. */ }
     }
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
@@ -658,7 +692,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const offset = Number(url.searchParams.get('offset') ?? 0);
       if (!Number.isSafeInteger(offset) || offset < 0) return answer(400, {error:'Invalid archive page'});
       const room = await stored(await lookup());
-      const page = room && routeArchivePage(room.routeJournal, url.searchParams.get('expedition'), offset);
+      const page = room && routeArchivePage(room.routeJournal, url.searchParams.get('expedition'), offset, 10, url.searchParams.get('includeActive')==='1');
       return page ? answer(200, page) : missing();
     }
     const checkingHeroes = !key && mode === 'heroes';
@@ -718,7 +752,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
       let rejectedCode;
       const next = lifecycle?.room&&lifecycle.room!==room?reconcileBattlePetRoster(lifecycle.room):lifecycle?.room??await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle || ['propose','propose-route','cancel'].includes(action.kind) ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle || ['propose','propose-route','cancel','crow-village-service-request'].includes(action.kind) ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
         rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });

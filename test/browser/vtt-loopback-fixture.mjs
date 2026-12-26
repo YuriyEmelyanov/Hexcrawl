@@ -1,12 +1,13 @@
 // Nostr stays local to the test. The browser data channel can run normally on
 // a host with an ICE candidate, or use a deterministic fixture in a namespace
 // where network address enumeration is disabled.
-export function createVttLoopbackFixture() {
+export function createVttLoopbackFixture({traceCommands=false}={}) {
   const relayClients = new Set();
   const pendingRelayWaits = new WeakMap();
   const channelPairs = new Map();
   const published = [];
-  let responseToDrop;
+  let responseToDrop,pairedRequests,requestToHold;
+  const commands=[],observed=new Map();
 
   function attachRelay(socket) {
     const client = {socket, filter: null, subscription: null};
@@ -57,6 +58,33 @@ export function createVttLoopbackFixture() {
             for (const frame of frames) other.send(JSON.stringify(['data',frame]));
           }
         };
+        if(traceCommands||pairedRequests||requestToHold){
+          let packet;try{packet=JSON.parse(frames.map(frame=>frame.slice(1)).join(''));}catch{}
+          if(Array.isArray(packet)){
+            const [type,id,fields]=packet,key=pair.id+':'+id;
+            if(traceCommands&&type==='request'&&fields?.method==='POST'){
+              let a;try{a=JSON.parse(fields.body);}catch{}
+              if(a){const row={kind:a.kind,op:a.op,revision:a.revision,routeBasis:a.routeBasis,hero:a.hero,task:a.task};
+                commands.push(row);observed.set(key,row);}
+            }else if(type==='response'&&observed.has(key)){observed.get(key).status=fields;observed.delete(key);}
+            if(type==='request'&&requestToHold?.matches(fields)){
+              const held=requestToHold;requestToHold=undefined;
+              clearTimeout(held.timeout);held.forward=forward;held.resolve();
+              return;
+            }
+            if(type==='request'&&pairedRequests?.matches(fields)){
+              pairedRequests.pending.push({pair:pair.id,forward});
+              if(pairedRequests.pending.length===2){
+                const queued=pairedRequests;pairedRequests=undefined;
+                clearTimeout(queued.timeout);
+                if(queued.pending[0].pair===queued.pending[1].pair)queued.reject(new Error('Expected two separate guest channels'));
+                else queued.resolve();
+                queued.pending.forEach(x=>x.forward());
+              }
+              return;
+            }
+          }
+        }
         if (responseToDrop && data.startsWith('.') && interceptResponsePacket(pair.id, frames, forward)) return;
         forward();
       }
@@ -213,5 +241,25 @@ export function createVttLoopbackFixture() {
     });
   }
 
-  return {attach, published, waitForRelay, dropNextResponse, holdNextResponse};
+  // Test-only deterministic interleaving: both UI requests leave distinct
+  // clients before either can update the room. No generated game action is
+  // fabricated or replaced; both real requests are delivered unchanged.
+  function pairNextRequests(matches){
+    if(pairedRequests)throw new Error('Already waiting for two requests');
+    return new Promise((resolve,reject)=>{
+      const pending=[];
+      const timeout=setTimeout(()=>{pairedRequests=undefined;pending.forEach(x=>x.forward());reject(new Error('Expected two concurrent guest requests'));},10000);
+      pairedRequests={matches,pending,timeout,resolve,reject};
+    });
+  }
+  function holdNextRequest(matches){
+    if(requestToHold)throw new Error('Already holding an outgoing request');
+    const held={matches};
+    const arrived=new Promise((resolve,reject)=>{
+      held.resolve=resolve;held.timeout=setTimeout(()=>{requestToHold=undefined;reject(new Error('Expected outgoing guest request'));},10000);
+    });
+    requestToHold=held;
+    return {arrived,release(){held.forward?.();held.forward=undefined;}};
+  }
+  return {attach, published, waitForRelay, dropNextResponse, holdNextResponse,commands,pairNextRequests,holdNextRequest};
 }

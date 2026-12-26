@@ -1,5 +1,6 @@
 import type {Asset,Hero,Journey} from './expedition'
 import {pace} from './expedition'
+import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs'
 
 // Ink silhouettes. Cut-outs stay transparent on both the map and the sheet.
 export function Crest({kind,color}:{kind:string,color?:string}){
@@ -14,9 +15,30 @@ export function Crest({kind,color}:{kind:string,color?:string}){
  return <svg aria-hidden="true" style={{color}} viewBox="0 0 24 24"><path fill="currentColor" fillRule="evenodd" d={path}/></svg>
 }
 
+const rolePaths={none:'M12 5v14M5 12h14',support:'M3 11h18M12 2v20M3 7l4 4-4 4M21 7l-4 4 4 4',guide:'M12 2 21 21 12 16 3 21Z M12 2v14',scout:'M2 12Q12 1 22 12Q12 23 2 12ZM12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8',tracker:'M8 3Q4 3 4 9L6 13 10 12 12 7Q12 3 8 3ZM16 11Q12 11 12 17L14 21 18 20 20 15Q20 11 16 11Z'};
+export function roleLabel(hero:Hero,ru:boolean){return ({none:['Без роли','No role'],support:['Помощник','Supporter'],guide:['Проводник','Guide'],scout:['Разведчик','Scout'],tracker:['Следопыт','Tracker']}[hero.roleGroup??'none'])[ru?0:1]}
+export function roleOutcome(hero:Hero,ru:boolean){return hero.roleOutcome==='hidden'?(ru?'проверено':'checked'):hero.roleOutcome==='safe'?(ru?'без броска':'no roll'):typeof hero.roleOutcome==='number'?['','I','II','III'][hero.roleOutcome]:''}
+export function RoleOutcome({hero}:{hero:Hero}){return hero.roleOutcome!==undefined?<span className="jr-role-outcome">{hero.roleOutcome==='safe'||hero.roleOutcome==='hidden'?'✓':roleOutcome(hero,false)}</span>:null}
+export function RoleMark({hero}:{hero:Hero}){return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={rolePaths[hero.roleGroup??'none']} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/></svg>}
+export function Portrait({hero}:{hero:Hero}){return <img className="jr-portrait" src={hero.avatar??heroAvatarSource(hero)} alt="" draggable={false}/>}
+export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,edit,overflow}:{heroes:Hero[],ru:boolean,disabled:boolean,camping:boolean,restActivities?:Record<string,string>,restLabel?:(id:string)=>string,edit:(id:string)=>void,overflow:()=>void}){
+ const limit=heroes.length>4?3:4;
+ const activityMark:Record<string,string>={none:'+',watch:'◉',goodSleep:'☾',repair:'⌁',tend:'✚',seclude:'◇',manual:'·',heal:'·'};
+ return <span className="jr-role-tokens" data-lane="party">{heroes.slice(0,limit).map(hero=>{
+  const ownRest=restActivities&&Object.prototype.hasOwnProperty.call(restActivities,hero.id),activity=restActivities?.[hero.id];
+  const caption=camping||restActivities&&!ownRest?hero.name:restActivities?hero.name+' · '+restLabel?.(hero.id):hero.name+' · '+roleLabel(hero,ru)+(roleOutcome(hero,ru)?' · '+roleOutcome(hero,ru):'');
+  return <button type="button" className="jr-role-token" data-party-role={hero.id} key={hero.id}
+   data-party-rest-activity={ownRest?activity:undefined} title={caption} aria-label={caption}
+   disabled={camping||disabled||!hero.editable||!!restActivities&&!ownRest} onClick={()=>edit(hero.id)}>
+   <Portrait hero={hero}/>
+   {!camping&&(restActivities?ownRest&&<span className="jr-role-badge" aria-hidden="true">{activityMark[activity??'none']??'·'}</span>:<><span className="jr-role-badge"><RoleMark hero={hero}/></span><RoleOutcome hero={hero}/></>)}
+  </button>
+ })}{heroes.length>limit&&<button type="button" className="jr-role-overflow" aria-label={(ru?'Остальные участники: ':'Other members: ')+(heroes.length-limit)} onClick={overflow}>+{heroes.length-limit}</button>}</span>
+}
+export function CampMark(){return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21 12 3 22 21ZM12 3v18M6 21l6-9 6 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/></svg>}
 export function TravelSign({j}:{j:Journey}){
  const s=pace(j)
- const kind=s.mounted?(s.assets.some(a=>a.kind==='cart'&&a.seats)?'cart':'horse'):
+ const kind=s.mounted?(s.vehicleTravel||s.assets.some(a=>a.kind==='cart'&&a.seats)?'cart':'horse'):
   s.walking[0]?.over?'loaded':'walk'
  return <span data-travel-sign={kind}><Crest kind={kind}/></span>
 }

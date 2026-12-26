@@ -39,16 +39,41 @@ export async function chooseVttStart(page) {
   await party(page).and(page.locator(`[data-vtt-party="${key}"]`)).waitFor({state:'attached'});
 }
 
-export async function clickVttEntry(page, trigger, {expectFailure=false, acknowledgedAlert}={}) {
+// Starting a second game deliberately requires Settings, the collapsed game
+// management section, and a native confirmation. Do not bypass these in UI tests.
+export async function openVttNewGameControl(page) {
+  const settings=page.locator('[role=tab][data-vtt-tab=settings]');
+  await settings.waitFor();
+  if(await settings.getAttribute('aria-selected')!=='true')await settings.click();
+  const expand=page.locator('.side-panel-toggle[aria-expanded=false]');
+  if(await expand.isVisible())await expand.click();
+  const management=page.locator('[data-vtt-section=game-management]');
+  await management.waitFor();
+  if(await management.getAttribute('open')===null)await management.locator('summary').click();
+  const action=management.locator('[data-vtt-new-game]');
+  await action.waitFor();
+  return action;
+}
+
+export async function clickVttNewGame(page,{accept=true}={}) {
+  const trigger=await openVttNewGameControl(page);
+  let confirmed=false;
+  const handle=async dialog=>{if(dialog.type()==='confirm')confirmed=true;await (accept?dialog.accept():dialog.dismiss());};
+  page.on('dialog',handle);
+  try {await trigger.click();if(!confirmed)throw Error('Missing New game confirmation');}
+  finally {page.off('dialog',handle);}
+}
+
+export async function clickVttEntry(page, trigger, {expectFailure=false, acknowledgedAlert,newGame=false}={}) {
   const world=page.locator('[data-editor-mode] [data-vtt-tab=hexcrawl]');
-  if(await world.count()&&await world.getAttribute('aria-selected')!=='true')await world.click();
+  if(!newGame&&await world.count()&&await world.getAttribute('aria-selected')!=='true')await world.click();
   const allErrors = launchError(page);
   if (acknowledgedAlert) await allErrors.filter({hasText:acknowledgedAlert}).first().waitFor();
   // A prior rejected import can leave its notice visible while Play returns
   // to the unchanged live room. Ignore only the test's already verified text.
   const errors = acknowledgedAlert ? allErrors.filter({hasNotText:acknowledgedAlert}) : allErrors;
-  const creating = /Новая игра|New game/.test(await trigger.getAttribute('aria-label')||await trigger.textContent());
-  await trigger.click();
+  const creating=newGame;
+  if(newGame)await clickVttNewGame(page);else await trigger.click();
   if (expectFailure) {
     await errors.first().waitFor();
     return;

@@ -1,0 +1,207 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {changeCrowDay,campPreview,validDayProcedure,defaultMiasma} from '../scripts/vtt-preview/crow-day-procedure.mjs';
+import {procedureEffects,emptyProcedure} from '../src/crowsProcedure.ts';
+import {expeditionView,readExpedition,emptyExpedition} from '../scripts/vtt-preview/expedition.mjs';
+import {readStoredHeroCards} from '../src/vttHeroCards.ts';
+import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
+import {dawn} from '../src/crowsDay.ts';
+import {initialVttCalendar} from '../src/vttCalendar.ts';
+const uuid=()=>crypto.randomUUID();
+const setup=()=>{
+ const one=uuid(),two=uuid(),hench=uuid(),ration=uuid(),ration2=uuid(),feed=uuid(),purse=uuid(),money=uuid(),pet=uuid();
+ const base={version:1,edition:'PT3',stamina:3,maxStamina:7,effort:0,maxEffort:2,speed:5,mind:2,agility:1,strength:1};
+ const heroCards=[
+  {id:one,name:'Мира',description:'',revision:0,crow:{...base,xp:100,level:1,restedXP:0,wound1:1,wound2:2,wound3:3,slotEntry4:ration,slotEntry5:feed,slotEntry6:purse}},
+  {id:two,name:'Род',description:'',revision:0,crow:{...base,xp:0,level:1,restedXP:0,slotEntry1:ration2}},
+  {id:hench,name:'Иллюзионист 5',description:'',revision:0,crow:{...base,hirelingProfile:'illusionist-power-5'}}
+ ];
+ const row=(id,holder,itemId,name,quantity,stack)=>({id,holder,name,quantity,gear:{width:1,stack,itemId,catalogue:name,...(itemId.endsWith('coin-purse')&&{coinPurse:true})}});
+ const entries=[row(ration,one,'crow-pt3-item-ration','Ration',4,6),row(ration2,two,'crow-pt3-item-ration','Ration',4,6),row(feed,one,'crow-pt3-item-animal-feed','Animal feed',6,6),row(purse,one,'crow-pt3-item-coin-purse','Coin purse',1,1),{id:money,holder:one,name:'gc',quantity:50,containedIn:purse}];
+ const expedition={...emptyExpedition(),day:{...dawn},profiles:heroCards.map(({id})=>({id,away:false,pace:5,load:0,limit:10,color:'#ff947b'})),assets:[],stores:[]};
+ const room={state:{mapMode:'crows',position:{q:0,r:0},revision:0},heroCards,inventory:{version:1,entries,receipts:[]},expedition,roster:{version:1,pets:[{id:pet,heroId:one,type:'elephant',label:'Слон',stamina:4}],cargo:[],members:[],vehicles:[],receipts:[]},cells:new Map([['0,0',{q:0,r:0,biome:'open_plains',height:1}]]),pois:new Map(),routes:[],marks:[],history:['0,0']};
+ return {room,one,two,hench,ration,ration2,feed,purse,money,pet};
+};
+const proc=r=>expeditionView(r).procedure;
+const action=(r,op,extra={},master=true,controlled=[],random=()=>.9)=>changeCrowDay(r,{kind:'expedition',op,revision:r.state.revision,serial:proc(r).serial,...extra},master,controlled,{random});
+const qty=(r,id)=>r.inventory.entries.find(x=>x.id===id).quantity;
+test('roles respect ownership and unique slots; support resolves before guide; tempo and EN derived, not client-written',()=>{
+ let {room:r,one,two,hench}=setup();
+ assert.equal(action(r,'crow-role',{hero:two,task:'normalRoute'},false,[r.heroCards[0]]),null);
+ r=action(r,'crow-role',{hero:one,task:'supportAll',stat:'mind',targets:[two]});assert.ok(r);
+ r=action(r,'crow-role',{hero:two,task:'shortcut',stat:'agility'});assert.ok(r);
+ assert.equal(action(r,'crow-role',{hero:hench,task:'normalRoute'}),null);
+ assert.equal(action(r,'crow-role-roll',{hero:two}),null);
+ r=action(r,'crow-roles-all');assert.ok(r);
+ assert.equal(proc(r).roles[0].tier,3);assert.equal(proc(r).roles[1].tier,3);
+ assert.equal(expeditionView(r).roleGuide,2);
+ assert.equal(expeditionView(r).roleEncounterDelta,0);
+ const guest=expeditionView(r,[r.heroCards[0]]);
+ assert.equal(guest.procedure,undefined);assert.equal(guest.procedureCamp,undefined);assert.equal(guest.procedureRoles.length,1);assert.equal(guest.procedureRoles[0].tier,3);assert.deepEqual(guest.procedureRoles[0].faces,proc(r).roles[0].faces);const guide=expeditionView(r,[r.heroCards[1]]);assert.equal(guide.procedureRoles[0].tier,undefined);assert.equal(guide.procedureRoles[0].faces,undefined);assert.equal(guide.procedureRoles[0].total,undefined);
+ assert.ok(validDayProcedure(proc(r)));assert.ok(readExpedition(r.expedition,r.heroCards));
+});
+test('R4 camp: personal provisions and pet feed, no automatic wages; one confirmation, recovery and replay',()=>{
+ let {room:r,one,two,hench,ration,ration2,feed,money,pet}=setup();
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});r=action(r,'crow-role',{hero:two,task:'forage'});r=action(r,'crow-roles-all');assert.equal(procedureEffects(proc(r),2).food,1);
+ for(let i=0;i<2;i++)r=action(r,'crow-check',{kindOf:'travel',skip:true});
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:false});r=action(r,'crow-camp-set',{field:'feed',value:'stock'});r=action(r,'crow-camp-set',{field:'wages',hero:hench,value:one});r=action(r,'crow-camp-plan',{key:'all',enabled:false});
+ let p=campPreview(r,proc(r));assert.equal(p.wages[0].amount,20);assert.equal(p.petRows[0].need,4);assert.equal(p.canConfirm,true);
+ const initial=r;assert.equal(qty(r,money),50);assert.equal(qty(r,feed),6);assert.equal(r.heroCards[0].crow.stamina,3);
+ const requestId=uuid(),revision=r.state.revision,serial=proc(r).serial;
+ const done=action(r,'crow-confirm-camp',{requestId});assert.ok(done);
+ assert.equal(qty(done,money),50);assert.equal(qty(done,feed),2);assert.equal(qty(done,ration)+qty(done,ration2),7); // own forage, hench has no food
+ assert.equal(done.heroCards[0].crow.stamina,7);assert.equal(done.heroCards[0].crow.effort,2);assert.equal(done.heroCards[0].crow.wound1,0);assert.equal(done.heroCards[0].crow.wound2,0);assert.equal(done.heroCards[0].crow.wound3,0);
+ assert.equal(done.heroCards[0].crow.restedXP,100);assert.equal(done.heroCards[2].crow.restedXP,undefined);assert.equal(done.roster.pets[0].stamina,25);
+ assert.equal(done.expedition.day.spent,0);assert.equal(proc(done).serial,serial+1);
+ assert.equal(changeCrowDay(done,{kind:'expedition',op:'crow-confirm-camp',revision,serial,requestId},true),done);
+ assert.equal(changeCrowDay(done,{kind:'expedition',op:'crow-confirm-camp',revision:done.state.revision,serial,requestId:uuid()},true),null);
+ const paid=action(done,'crow-wages-pay',{hero:hench,payer:one});assert.equal(qty(paid,money),30);
+ assert.equal(initial.inventory.entries.find(x=>x.id===money).quantity,50);
+ assert.ok(readExpedition(paid.expedition,paid.heroCards));
+});
+test('unresolved travel encounter blocks R4 start; shortages and wages do not block recovery of others',()=>{
+ let {room:r,one,hench}=setup();
+ r=action(r,'crow-check',{kindOf:'travel'},true,[],()=>0);assert.equal(proc(r).checks[0].category,'monster');
+ assert.equal(action(r,'crow-check',{kindOf:'travel'}),null);
+ r=action(r,'crow-camp-request');assert.equal(campPreview(r,proc(r)).canConfirm,false);
+ r=action(r,'crow-check-done',{index:0,detail:'Avoided'});r=action(r,'crow-check',{kindOf:'travel',skip:true});
+ r=action(r,'crow-camp-set',{field:'outdoors',value:false});r=action(r,'crow-camp-set',{field:'miasma',value:false});
+ assert.equal(campPreview(r,proc(r)).canConfirm,true);
+ const done=action(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);assert.equal(proc(done).last.unpaid,1);
+ assert.equal(done.heroCards[0].crow.stamina,7);assert.equal(done.heroCards[2].crow.stamina,3);
+});
+test('encounter table: all habitat and monster outputs reference existing bestiary profiles',async()=>{
+ const {generateTravelEncounter}=await import('../scripts/vtt-preview/crow-travel-encounters.mjs');
+ const {getCrowOpponent}=await import('../scripts/vtt-preview/crow-opponents-catalog.mjs');
+ const {room}=setup();
+ for(const [category,options] of [['animal',['coast','cold','desert','forest','plains','highlands','swamp']],['monster',['angel','blood-creature','demon','plant','undead']]])for(const option of options)for(let i=0;i<100;i++){
+  const result=generateTravelEncounter(room,category,()=>i/100,option);
+  assert.ok(result.ru&&result.en);for(const a of result.actors)assert.ok(getCrowOpponent(a.id),a.id+' / '+option);
+ }
+});
+test('Miasma/clock: camp does not recover Effort in Miasma and simple effect applies automatically after final roll; optional calendar +1',()=>{
+ let {room:r,one}=setup();r.expedition.profiles=r.expedition.profiles.map(p=>p.id!==one?{...p,away:true}:p);
+ r.expedition.clock=true;r.calendar={mode:'date',date:{year:100,month:12,day:31}};
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:true});r=action(r,'crow-camp-plan',{key:'camp:0',enabled:false});
+ assert.equal(action(r,'crow-resist',{hero:one}),null);
+ const done=action(r,'crow-confirm-camp',{requestId:uuid()},true,[],()=>0);assert.ok(done);
+ assert.equal(done.heroCards[0].crow.cruelty,1);assert.equal(done.heroCards[0].crow.effort,0);assert.equal(done.heroCards[0].crow.stamina,7);
+ assert.deepEqual(done.calendar.date,{year:101,month:1,day:1});
+});
+test('corrupt last-day imports are rejected without crashing the master record; legacy omitted arrays still load',()=>{
+ const p=emptyProcedure(2);
+ p.last={serial:1,requestId:uuid(),text:'Camp completed',food:0,feed:0,gold:0,rested:0,unpaid:0};
+ assert.ok(validDayProcedure(p));
+ for(const field of ['roles','checks','resources','wages','miasma','miasmaLog']){
+  assert.equal(validDayProcedure({...p,last:{...p.last,[field]:{}}}),false,field);
+  assert.equal(validDayProcedure({...p,last:{...p.last,[field]:[null]}}),false,field+' null');
+ }
+ assert.equal(validDayProcedure({...p,last:{...p.last,checks:[{kind:'travel',die:1,en:4,done:true,suggestion:{ru:'x',en:'x',actors:[null]}}]}}),false);
+ assert.ok(readExpedition({...emptyExpedition(),procedure:p},[]));
+ assert.throws(()=>readExpedition({...emptyExpedition(),procedure:{...p,last:{...p.last,checks:{}}}},[]),/Invalid expedition/);
+});
+
+test('encounter resolution optional note; explicit sharing commits only selected text once, guest cannot disclose',async()=>{
+ const {readRollHistory,rollHistoryPage}=await import('../scripts/vtt-preview/roll-history.mjs');
+ let {room:r}=setup();
+ r=action(r,'crow-check',{kindOf:'travel'},true,[],()=>0);
+ assert.ok(r);assert.equal(proc(r).checks[0].done,false);
+ const initial=r;
+ assert.equal(action(initial,'crow-check-done',{index:0,detail:'Private monster',share:true},false,[initial.heroCards[0]]),null);
+ assert.equal(action(initial,'crow-check-done',{index:0,detail:'',share:true}),null);
+ const normal=action(initial,'crow-check-done',{index:0,detail:''});
+ assert.equal(proc(normal).checks[0].done,true);
+ const privateNote=action(initial,'crow-check-done',{index:0,detail:'Private monster'});
+ assert.equal(rollHistoryPage(privateNote.rollHistory,null,false).rows.filter(x=>x.restEvent?.kind==='encounter').length,0);
+ const shared=action(initial,'crow-check-done',{index:0,detail:'Passed peacefully',share:true});
+ assert.equal(proc(shared).checks[0].detail,'Passed peacefully');
+ assert.equal(action(shared,'crow-check-done',{index:0,detail:'Passed peacefully',share:true}),null);
+ const events=rollHistoryPage(readRollHistory(shared.rollHistory),null,false).rows.filter(x=>x.restEvent?.kind==='encounter');
+ assert.equal(events.length,1);assert.equal(events[0].restEvent.text.en,'Encounter: Passed peacefully');assert.equal(events[0].rolls.length,0);
+});
+
+test('daily pace locks even on a stationary interrupted camp and resets only after completed rest',async()=>{
+ const {travelPaceLocked,canChooseDailyPace}=await import('../src/expedition.ts');
+ let {room:r,one}=setup();const controlled=[r.heroCards[0]];
+ r=action(r,'crow-pace',{mode:3,pacePrevious:2,paceRequester:one},false,controlled);assert.ok(r);
+ r=action(r,'crow-camp-request');assert.ok(r);assert.equal(canChooseDailyPace(expeditionView(r,controlled)),false);
+ r=action(r,'crow-camp-set',{field:'miasma',value:false});r=action(r,'crow-camp-set',{field:'feed',value:'stock'});
+ r=action(r,'crow-confirm-camp',{requestId:uuid()},true,[],()=>0);assert.ok(r);assert.equal(proc(r).rest.phase,'event');
+ r=action(r,'crow-interrupt');assert.ok(r);assert.equal(r.expedition.day.spent,0);assert.ok(travelPaceLocked(expeditionView(r,controlled)));
+ assert.equal(action(r,'crow-pace',{mode:1,pacePrevious:3,paceRequester:one},false,controlled),null);
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-plan',{key:'all',enabled:false});r=action(r,'crow-confirm-camp',{requestId:uuid()});
+ assert.ok(r);assert.equal(r.expedition.day.mode,2);assert.equal(canChooseDailyPace(expeditionView(r,controlled)),true);
+});
+
+test('weather encounter keeps one result, applies only with GM choice, lasts 24 game hours, can override',async()=>{
+ const {vttCalendarMinute,advanceVttCalendar}=await import('../src/vttCalendar.ts');
+ const {roomView}=await import('../scripts/vtt-preview/room-model.mjs');
+ let {room:r}=setup();
+ r={...r,calendar:{mode:'date-time',date:{year:100,month:1,day:1},time:'12:00'},weather:{enabled:true,current:'clear',format:'icon'}};
+ let count=0;const sequence=[0,.41,0];
+ r=action(r,'crow-check',{kindOf:'travel'},true,[],()=>{if(count>=sequence.length)throw Error('unexpected additional roll');return sequence[count++];});
+ assert.ok(r);assert.equal(count,3);assert.equal(proc(r).checks[0].category,'weather');
+ assert.deepEqual(proc(r).checks[0].suggestion.weatherClimates.map(x=>x.weather),['blizzard','rain','heatWave','heatWave']);
+ assert.equal(r.weather.current,'clear');
+ assert.equal(action(r,'crow-check-suggest',{index:0},true,[],()=>{throw Error('rerolled');}),null);
+ assert.equal(action(r,'crow-check-done',{index:0,detail:'',weather:'blizzard'},false,[r.heroCards[0]]),null);
+ assert.equal(action(r,'crow-check-done',{index:0,detail:'',weather:'invalid'}),null);
+ const cancelled=action(r,'crow-check-done',{index:0,detail:'',cancel:true});
+ assert.equal(cancelled.weather.current,'clear');
+ const applied=action(r,'crow-check-done',{index:0,detail:'',weather:'blizzard'},true,[],()=>{throw Error('rerolled on acceptance');});
+ assert.ok(applied);assert.equal(applied.weather.current,'blizzard');assert.equal(proc(applied).checks[0].weatherApplied,'blizzard');
+ assert.equal(applied.weather.expiresAt,vttCalendarMinute(applied.calendar)+1440);
+ assert.equal(expeditionView(applied).weather,'blizzard');
+ const within={...applied,calendar:advanceVttCalendar(applied.calendar,1439,'minutes')};
+ assert.equal(roomView(within,false).weather,'blizzard');
+ const expired={...applied,calendar:advanceVttCalendar(applied.calendar,24,'hours')};
+ assert.equal(expeditionView(expired).weather,null);assert.equal(roomView(expired,false).weather,undefined);
+ assert.equal(roomView({...expired,calendar:applied.calendar},false).weather,'blizzard');
+ assert.equal(roomView({...applied,calendar:{...applied.calendar,time:'11:00'}},false).weather,undefined);
+ const override=action(r,'crow-check-done',{index:0,detail:'',weather:'coldSnap'},true,[],()=>{throw Error('override rerolled');});
+ assert.equal(override.weather.current,'coldSnap');assert.deepEqual(proc(override).checks[0].suggestion.weatherClimates.map(x=>x.weather),['blizzard','rain','heatWave','heatWave']);
+});
+
+test('configured climate immediately applies same encounter roll once, and leaves explicit weather hiding intact',()=>{
+ let {room:r}=setup();
+ r={...r,calendar:{mode:'date-time',date:{year:100,month:7,day:1},time:'12:00',climate:'winter'},weather:{enabled:false,current:'clear',format:'icon'}};
+ let count=0;const sequence=[0,.41,0];
+ r=action(r,'crow-check',{kindOf:'travel'},true,[],()=>{if(count>=sequence.length)throw Error('unexpected additional roll');return sequence[count++];});
+ assert.ok(r);assert.equal(count,3);assert.equal(proc(r).checks[0].done,true);
+ assert.equal(proc(r).checks[0].weatherApplied,'blizzard');assert.equal(r.weather.current,'blizzard');assert.equal(r.weather.enabled,false);
+ assert.equal(action(r,'crow-check-done',{index:0,detail:'',weather:'blizzard'}),null);
+});
+
+test('active weather supplies only the explicit guide/scout/tracker banes, preserving safe actions and private check results',()=>{
+ for(const [weather,expected] of [['clear',0],['rain',0],['coldSnap',0],['heatWave',0],['sandstorm',0],['thunderstorm',1],['blizzard',2]]){
+  const {room,one,two}=setup();
+  for(const a of [{task:'shortcut',stat:'agility',base:13},{task:'treasure',stat:'mind',base:14},{task:'track',stat:'mind',targetText:'следы',base:14},{task:'supportAll',stat:'mind',targets:[two],base:14},{task:'normalRoute',base:0}]){
+   let r={...room,weather:{enabled:true,current:weather}};const {base,...assignment}=a;
+   r=action(r,'crow-role',{hero:one,...assignment});assert.ok(r,assignment.task);
+   let calls=0;r=action(r,'crow-roles-all',{},true,[],()=>{calls++;return .55;});assert.ok(r);
+   const check=proc(r).roles[0],bane=['shortcut','treasure','track'].includes(a.task)?expected:0;
+   if(a.task==='normalRoute'){assert.equal(calls,0);assert.equal(check.tier,3);assert.equal(check.weatherBanes,undefined);continue;}
+   assert.equal(calls,2);assert.equal(check.weatherBanes,bane||undefined);assert.equal(check.total,base-(bane===1?2:0));
+   assert.equal(check.tier,Math.max(1,(check.total<=11?1:2)-(bane===2?1:0)));
+   assert.ok(validDayProcedure(proc(r)));const own=expeditionView(r,[r.heroCards[0]]).procedureRoles[0];assert.equal(own.weatherBanes,a.task==='shortcut'?undefined:bane||undefined);assert.deepEqual(own.faces,a.task==='shortcut'?undefined:check.faces);assert.equal(own.total,a.task==='shortcut'?undefined:check.total);
+   assert.equal(action({...r,weather:{enabled:true,current:'clear'}},'crow-roles-all',{},true,[],()=>{throw Error('repeated role roll');}).expedition.procedure.roles[0].weatherBanes,bane||undefined);
+  }
+ }
+});
+
+test('weather banes respect calendar bounds and disabled weather, and cancel with separately capped edges',async()=>{
+ const {vttCalendarMinute,advanceVttCalendar}=await import('../src/vttCalendar.ts');
+ const {room,one}=setup();const calendar={mode:'date-time',date:{year:100,month:1,day:1},time:'12:00',climate:'winter'};const start=vttCalendarMinute(calendar);
+ for(const [at,enabled,bane] of [[-1,true,0],[0,true,2],[1439,true,2],[1440,true,0],[0,false,0]]){
+  let r={...room,calendar:at===-1?{...calendar,time:'11:59'}:at===0?calendar:advanceVttCalendar(calendar,at,'minutes'),weather:{enabled,current:'blizzard',startsAt:start,expiresAt:start+1440}};
+  r=action(r,'crow-role',{hero:one,task:'shortcut',stat:'agility'});r=action(r,'crow-role-roll',{hero:one},false,[r.heroCards[0]],()=>.55);assert.ok(r);
+  assert.equal(proc(r).roles[0].weatherBanes,bane||undefined);assert.equal(proc(r).roles[0].tier,bane===2?1:2);
+ }
+ // Manual double edge + cautious pace = three edges; a double bane still
+ // cancels them, because PT3 caps both sides separately before subtraction.
+ let r={...room,calendar,weather:{enabled:true,current:'blizzard'},expedition:{...room.expedition,day:{...room.expedition.day,mode:1}}};
+ r=action(r,'crow-role',{hero:one,task:'shortcut',stat:'agility',edge:2});r=action(r,'crow-roles-all',{},true,[],()=>.55);assert.ok(r);
+ assert.equal(proc(r).roles[0].total,13);assert.equal(proc(r).roles[0].tier,2);assert.equal(proc(r).roles[0].weatherBanes,2);
+ const original=proc(r).roles[0];r=action(r,'crow-role-override',{hero:one,tier:3},true,[],()=>{throw Error('override rerolled');});assert.ok(r);
+ const overridden=proc(r).roles[0];assert.deepEqual(overridden.faces,original.faces);assert.equal(overridden.weatherBanes,2);assert.equal(overridden.tier,3);
+});
