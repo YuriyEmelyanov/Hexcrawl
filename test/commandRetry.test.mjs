@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canRetryCrowRole,canRetryResolveAll,canRetryRoute} from '../scripts/vtt-preview/command-retry.mjs';
+import {canRetryCrowRole,crowRoleSatisfied,canRetryResolveAll,canRetryRoute} from '../scripts/vtt-preview/command-retry.mjs';
 import {nextRoom,roomView,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {expeditionView,emptyExpedition} from '../scripts/vtt-preview/expedition.mjs';
 import {dawn} from '../src/crowsDay.ts';
@@ -42,6 +42,22 @@ test('two simultaneous authorized role submissions are rebased independently, no
  const resolved=await send(both,{kind:'expedition',op:'crow-roles-all',serial:1,revision:both.state.revision});
  assert.ok(resolved);
  assert.equal(canRetryCrowRole(b,after,guest(resolved,two)),false,'resolved roles cannot be changed after a rebase');
+});
+
+test('repeated definitive conflicts keep the original role context and recognize only the exact desired no-op',async()=>{
+ const {room,one,two,t1,t2,send,guest,assign}=fixture();
+ const prior=await send(room,assign(0,one,'scoutDanger'),t1);
+ const a=assign(prior.state.revision,one,'normalRoute'),before=guest(prior,one);
+ const first=await send(prior,{kind:'expedition',op:'crow-adjust',serial:1,revision:prior.state.revision,field:'adjustTravel',value:1});
+ let code;assert.equal(await send(first,a,t1,x=>code=x),null);assert.equal(code,'room-changed');assert.ok(canRetryCrowRole(a,before,guest(first,one)));
+ const second=await send(first,assign(first.state.revision,two,'supportMiasma',{targets:[one]}),t2);
+ code=undefined;assert.equal(await send(second,{...a,revision:first.state.revision},t1,x=>code=x),null);assert.equal(code,'room-changed');assert.ok(canRetryCrowRole(a,before,guest(second,one)));
+ const done=await send(second,{...a,revision:second.state.revision},t1);assert.ok(done);assert.equal(crowRoleSatisfied(a,before,guest(done,one)),true);assert.equal(canRetryCrowRole(a,before,guest(done,one)),false,'no overwrite of newer own assignment');
+ const different=await send(second,assign(second.state.revision,one,'scoutPlaces'),t1);assert.equal(crowRoleSatisfied(a,before,guest(different,one)),false);assert.equal(canRetryCrowRole(a,before,guest(different,one)),false);
+ for(const changed of [{dungeonInside:true},{procedureSerial:2},{procedureRestBasis:99},{procedureLocked:true},{heroes:before.heroes.map(h=>h.id===one?{...h,editable:false}:h)}]){
+  assert.equal(canRetryCrowRole(a,before,{...guest(second,one),...changed}),false);assert.equal(crowRoleSatisfied(a,before,{...guest(done,one),...changed}),false);
+ }
+ assert.equal(crowRoleSatisfied({...a,task:'scoutPlaces'},before,guest(done,one)),false,'different request not incorrectly reported saved');
 });
 
 test('Resolve All includes a new unrolled role, but never a changed/day-advanced/rolled role; stale requests are not committed by the host',async()=>{

@@ -220,13 +220,13 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
             return {...current, entries, draft:next};
           })}/>)}
       </div>
-      {climateEnabled&&editor.part==='date'&&<label className="vtt-calendar-climate">{ru?'Сезон / климат':'Season / climate'}
-        <select data-vtt-climate-control aria-label={ru?'Сезон / климат':'Season / climate'} disabled={disabled} value={editor.climate??''}
-          onChange={event=>{const climate=event.currentTarget.value as VttClimate|'';setEditor(current=>current&&({...current,climate:climate||undefined}));}}>
-          <option value="">{ru?'Не указан':'Not set'}</option>{VTT_CLIMATES.map(id=><option key={id} value={id}>{VTT_CLIMATE_LABELS[id][language]}</option>)}
-        </select></label>}
       {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
       <div className="vtt-calendar-editor__footer">
+        {climateEnabled&&editor.part==='date'&&<select className="vtt-calendar-climate-select" data-vtt-climate-control
+          aria-label={ru?'Сезон / климат':'Season / climate'} title={ru?'Сезон / климат':'Season / climate'} disabled={disabled} value={editor.climate??''}
+          onChange={event=>{const climate=event.currentTarget.value as VttClimate|'';setEditor(current=>current&&({...current,climate:climate||undefined}));}}>
+          <option value="">{ru?'Сезон: —':'Season: —'}</option>{VTT_CLIMATES.map(id=><option key={id} value={id}>{VTT_CLIMATE_LABELS[id][language]}</option>)}
+        </select>}
         {!hasInvalidEntry && currentMinute !== undefined && nextMinute !== undefined &&
           <output className="vtt-calendar-destination">{formatShift(nextMinute - currentMinute, ru)}</output>}
         <div className="vtt-calendar-editor__actions">

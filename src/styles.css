@@ -590,7 +590,10 @@ button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
 [data-vtt-village-cycle-result] summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-vtt-village-cycle-result]>span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 [data-vtt-village-growth] button{text-align:start;white-space:normal}
-.vtt-calendar-editor label.vtt-calendar-climate{display:grid;gap:.2rem;font-size:.85rem}
+.vtt-calendar-climate-select{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;block-size:2.5rem;padding:.2rem;background:var(--ink-surface);color:inherit;border:1px solid var(--ink-border);border-radius:.4rem;font-size:.78rem;color-scheme:dark;cursor:pointer}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select){display:grid;grid-template-columns:7.7rem minmax(0,1fr) auto;gap:.35rem}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select) .vtt-calendar-destination{grid-column:2;overflow-wrap:anywhere;line-height:1.15}
+.vtt-calendar-editor__footer:has(.vtt-calendar-climate-select) .vtt-calendar-editor__actions{grid-column:3}
 .vtt-calendar-control { position:relative; pointer-events:auto; }
 .vtt-calendar-editor {
   position:absolute;

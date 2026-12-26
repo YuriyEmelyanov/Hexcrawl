@@ -1,4 +1,4 @@
-import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,isCrowRestDraftChoice,bindCrowRestDraftChoice,canRetryCrowRestDraftChoice,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,bindLocalStashTransfer,canRetryLocalStashTransfer} from './command-retry.mjs';
+import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,isCrowRoleCommand,canRetryCrowRole,crowRoleSatisfied,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,isCrowRestDraftChoice,bindCrowRestDraftChoice,canRetryCrowRestDraftChoice,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,bindLocalStashTransfer,canRetryLocalStashTransfer} from './command-retry.mjs';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from './crow-activation-retry.mjs';
 import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
@@ -997,7 +997,29 @@ export function setupHeroAccess(path, headers, fragment, {
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
         if(fresh?.authorized&&(crowPaceSatisfied(action,beforeExpedition,fresh.expedition)||restRequestSatisfied(action,beforeExpedition,fresh.expedition))){apply(fresh);return true;}
-        if(!replayedTransport&&conflictCode==='room-changed'&&fresh.authorized&&fresh.revision>action.revision&&(canRetryCrowPace(action,beforeExpedition,fresh.expedition)||canRetryCrowRole(action,beforeExpedition,fresh.expedition)||canRetryCrowRoleRoll(action,beforeExpedition,fresh.expedition,beforeCards,fresh.cards)||canRetryCrowRestRequest(action,beforeExpedition,fresh.expedition)||canRetryCrowRestDraftChoice(action,beforeExpedition,fresh.expedition)||canRetryLocalStashCreate(action,beforeExpedition,fresh.expedition)||canRetryCrowRestCancel(action,beforeExpedition,fresh.expedition))){
+        // Only deterministic role assignments may rebase twice: two distinct
+        // owners can race again between a fresh GET and the first retry.
+        // Recheck the original actor/role, day, targets and context every
+        // time; never retry an uncertain transport or a different rejection.
+        if(!replayedTransport&&conflictCode==='room-changed'&&isCrowRoleCommand(action)){
+          let latest=fresh,previousRevision=action.revision;
+          for(let retries=0;latest?.authorized&&latest.revision>previousRevision;retries++){
+            if(attempt!==generation||access!==token)return;
+            if(crowRoleSatisfied(action,beforeExpedition,latest.expedition)){notify('');apply(latest);return true;}
+            if(retries>=2||!canRetryCrowRole(action,beforeExpedition,latest.expedition))break;
+            previousRevision=latest.revision;
+            let retryCode;
+            const retried=await request(access,{...action,revision:previousRevision},code=>{retryCode=code;});
+            if(attempt!==generation||access!==token)return;
+            if(retried?.authorized){notify('');apply(retried);return true;}
+            latest=await request(access).catch(()=>latest);
+            if(attempt!==generation||access!==token)return;
+            if(retryCode!=='room-changed')break;
+          }
+          if(attempt===generation&&access===token){notify(conflict);applyProjection(latest??fresh);}
+          return inline?false:undefined;
+        }
+        if(!replayedTransport&&conflictCode==='room-changed'&&fresh.authorized&&fresh.revision>action.revision&&(canRetryCrowPace(action,beforeExpedition,fresh.expedition)||canRetryCrowRoleRoll(action,beforeExpedition,fresh.expedition,beforeCards,fresh.cards)||canRetryCrowRestRequest(action,beforeExpedition,fresh.expedition)||canRetryCrowRestDraftChoice(action,beforeExpedition,fresh.expedition)||canRetryLocalStashCreate(action,beforeExpedition,fresh.expedition)||canRetryCrowRestCancel(action,beforeExpedition,fresh.expedition))){
           const retried=await request(access,{...action,revision:fresh.revision});
           if(attempt!==generation||access!==token)return;
           if(retried?.authorized){notify('');apply(retried);return true;}

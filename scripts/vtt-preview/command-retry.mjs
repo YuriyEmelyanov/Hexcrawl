@@ -11,13 +11,26 @@ const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??
 export function isCrowRoleCommand(a){
  return a?.kind==='expedition'&&a.op==='crow-role';
 }
-export function canRetryCrowRole(a,before,after){
+function sameRoleContext(a,before,after){
  if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||locked(before)!==false||locked(after)!==false||
-    !active(before,a.hero)?.editable||!active(after,a.hero)?.editable||
-    !same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero))))return false;
+    before?.master!==after?.master||before?.dungeonInside||after?.dungeonInside||
+    before?.procedureRestBasis!==after?.procedureRestBasis||
+    !same(before?.procedure?.rest??before?.procedureRest,after?.procedure?.rest??after?.procedureRest)||
+    !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
  // An assignment may target other active party members, but never changes
  // the target's sheet. The recipient list must still exist in the new view.
  return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)));
+}
+export function canRetryCrowRole(a,before,after){
+ return sameRoleContext(a,before,after)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));
+}
+// Another authorized tab/controller may already have saved the exact intended
+// assignment. After a definitive stale reply, that is a successful no-op,
+// never a reason to overwrite a different current role or repeat a roll.
+export function crowRoleSatisfied(a,before,after){
+ if(!sameRoleContext(a,before,after))return false;
+ const intended=a.task==='none'?undefined:roleValue({...a,modifier:before.master?a.modifier:0,edge:before.master?a.edge:0});
+ return same(intended,roleValue(role(after,a.hero)));
 }
 
 // A manual check is still the same action if its own pending, eligible role

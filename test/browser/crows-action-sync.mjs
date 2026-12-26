@@ -52,8 +52,28 @@ try{
  const rounds=[['normalRoute','forage'],['scoutDanger','supportAll'],['normalRoute','forage'],['scoutDanger','supportAll'],['normalRoute','supportMiasma']];
  for(const [i,[first,second]] of rounds.entries()){
   await Promise.all([rolePane(p1,[names[0]]),rolePane(p2,[names[1]])]);
-  const paired=relay.pairNextRequests(roleCommand);
-  await Promise.all([selectRole(p1,names[0],first),selectRole(p2,names[1],second),paired]);
+  if(i<rounds.length-1){
+   const paired=relay.pairNextRequests(roleCommand);
+   await Promise.all([selectRole(p1,names[0],first),selectRole(p2,names[1],second),paired]);
+  }else{
+   // Reproduce the actual double-stale ordering seen in CI: the first
+   // accepted rebase snapshot can itself become stale before the retry.
+   // Both writes are the real UI submissions; only delivery is delayed.
+   await roleClose(gm);await dayBtn(gm,'Встречи').click();
+   const firstRole=f=>roleCommand(f)&&JSON.parse(f.body).task===first;
+   const before=relay.commands.length,held=relay.holdNextRequest(firstRole);
+   const selecting=selectRole(p1,names[0],first);selecting.catch(()=>{});
+   await held.arrived;
+   await dayBtn(gm,'Увеличить EN пути').click();await day(gm).getByText('Поправка +1',{exact:true}).waitFor();
+   const retry=relay.holdNextRequest(firstRole);held.release();await retry.arrived;
+   try{await selectRole(p2,names[1],second);}finally{retry.release();}
+   await selecting;
+   const attempt=relay.commands.slice(before).filter(c=>c.op==='crow-role'&&c.task===first);
+   assert.deepEqual(attempt.map(c=>c.status),[409,409,200],'two definitive stale replies then exactly one accepted assignment');
+   assert.ok(attempt[0].revision<attempt[1].revision&&attempt[1].revision<attempt[2].revision);
+   console.log('Forced double stale role:',attempt.map(c=>[c.revision,c.status]));
+   await dayBtn(gm,'Уменьшить EN пути').click();await day(gm).getByText('Поправка +0',{exact:true}).waitFor();
+  }
   await Promise.all([waitSaved(p1),waitSaved(p2)]);
   await waitValue(gm,names[0],first);await waitValue(gm,names[1],second);
   assert.equal(await roleSave(gm).count(),0,'GM is reading authoritative assignments, not a local draft');
