@@ -1,0 +1,35 @@
+{
+  "selection": "Use the pinned Kickstarter original creator pitches and archived Ulule previews because those sources permit row-level campaign judgments now.",
+  "stocked_inputs": {
+    "kickstarter_eligible_long_enough": 174882,
+    "kickstarter_inventory": "ks_inventory.py",
+    "ulule_short_creator_preview_anchor": "agent-work/research/crowdfunding/project-throughput/2026-12-26-173140-crowdfunding-65/ulule_short.py"
+  },
+  "external_candidates": [
+    {
+      "platform":"Boomstarter",
+      "source":"https://take-conference2026.com/wp-content/uploads/2025/11/TAKE-2018-Proceedings.pdf#page=111",
+      "reported_observations":7139,
+      "reported_scope":"Concluded projects September 2012 to March 2018, after selection",
+      "verified_limit":"Paper reports an analytical sample and scrapers. Available paper and publication searches did not yield dated native records. No population or project-verdict credit assigned."
+    },
+    {
+      "platform":"Boomstarter",
+      "tool":"curl",
+      "action":"Fetch public project catalogue",
+      "source":"https://boomstarter.ru/projects",
+      "observed_error":"HTTP 500",
+      "cause_status":"unknown"
+    },
+    {
+      "platform":"Planeta.ru",
+      "tool":"curl",
+      "action":"Fetch public project search",
+      "source":"https://planeta.ru/search/projects",
+      "observed_error":"curl: (28) Operation timed out after 12035 milliseconds with 0 bytes received",
+      "error_code":28,
+      "initial_http_status":307,
+      "cause_status":"unknown"
+    }
+  ]
+}
