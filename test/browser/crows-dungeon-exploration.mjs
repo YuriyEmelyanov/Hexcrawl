@@ -16,8 +16,8 @@ try{
  // Dungeon context removes incompatible overland controls in each actual
  // guest workspace and in the party modal, but the same heroes remain usable.
  for(const [p,own] of [[gm,'Мира'],[a,'Мира'],[b,'Род']]){
-  await p.locator('[data-party-inside]:visible').waitFor();
-  for(const selector of ['.cp-camp-request','[data-hexcrawl-local-tab=camp]','[data-hexcrawl-local-tab=roles]','[data-party-role]','[data-party-decision]','[data-vtt-movement]','[data-vtt-relocate]'])assert.equal(await p.locator(selector+':visible').count(),0,selector);
+  await p.locator('[data-party-inside]:visible').waitFor();await p.locator('[data-dungeon-rest-request]:visible').waitFor();
+  for(const selector of ['[data-hexcrawl-local-tab=camp]','[data-hexcrawl-local-tab=roles]','[data-party-role]','[data-party-decision]','[data-vtt-movement]','[data-vtt-relocate]'])assert.equal(await p.locator(selector+':visible').count(),0,selector);
   await p.locator('[data-party-inside]:visible').click();const party=p.getByRole('dialog',{name:'Отряд',exact:true});await party.waitFor();
   assert.equal(await party.locator('.jr-roster-role, .jr-party-shift, .jr-member-travel').count(),0);await party.getByRole('button',{name:own,exact:true}).click();await party.getByRole('button',{name:'Открыть лист героя',exact:true}).click();await p.locator('[data-crow-hero-tab]').filter({hasText:own}).waitFor();await tab(p,'hexcrawl');
  }

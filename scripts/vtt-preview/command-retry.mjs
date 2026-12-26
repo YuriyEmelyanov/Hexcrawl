@@ -240,6 +240,22 @@ export function canRetryCrowRestConfirm(a,before,after){
 // definitive stale revision. A fresh ID distinguishes cancellation/reopening
 // the same day at the same hex. Never retry a confirm, roll or resource debit.
 const restDraftFields=new Set(['activities','activityTarget','watchHours','lodging']);
+// A dungeon rest draft's GM encounter timing/exposure is independent of
+// guest-owned activity edits, but only within the same dungeon and draft.
+export const isDungeonRestSetting=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&(a.field==='miasma'?typeof a.value==='boolean':a.field==='dungeonCheckMinute'&&Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=1440);
+export function bindDungeonRestSetting(a,view){
+ const p=view?.expedition?.procedure;
+ if(!isDungeonRestSetting(a)||view?.expedition?.master!==true||!uuid(view?.dungeon?.id)||p?.rest?.phase!=='draft'||!uuid(p.rest.draftId)||!Number.isSafeInteger(view.expedition.procedureRestBasis))return a;
+ return {...a,dungeonId:view.dungeon.id,draftId:p.rest.draftId,restBasis:view.expedition.procedureRestBasis};
+}
+const dungeonRestBasis=(a,view)=>view?.expedition?.master===true&&view.dungeon?.id===a.dungeonId&&view.expedition.procedure?.serial===a.serial&&view.expedition.procedure.rest?.phase==='draft'&&view.expedition.procedure.rest.draftId===a.draftId&&view.expedition.procedureRestBasis===a.restBasis;
+export function dungeonRestSettingRebase(a,before,after){
+ if(!isDungeonRestSetting(a)||!uuid(a.dungeonId)||!uuid(a.draftId)||!Number.isSafeInteger(a.restBasis)||!dungeonRestBasis(a,before)||!dungeonRestBasis(a,after))return 'reject';
+ const old=before.expedition.procedure.camp,fresh=after.expedition.procedure.camp;
+ if(old.hours!==fresh.hours||a.field==='dungeonCheckMinute'&&a.value>fresh.hours*60)return 'reject';
+ if(a.field==='miasma'&&fresh.miasmaChosen===true&&fresh.miasma===a.value||a.field==='dungeonCheckMinute'&&fresh.dungeonCheckMinute===a.value)return 'satisfied';
+ return old[a.field]===fresh[a.field]&&(a.field!=='miasma'||old.miasmaChosen===fresh.miasmaChosen)?'retry':'reject';
+}
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 export const isCrowRestDraftChoice=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&restDraftFields.has(a.field)&&uuid(a.hero)&&
  (a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');

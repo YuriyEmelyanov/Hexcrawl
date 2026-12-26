@@ -6,7 +6,7 @@ import {activeHeroCards} from './crow-lifecycle.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from './inventory.mjs';
 import {crowPlacement} from './crow-packing.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
-import {prepareCrowEncounterBattle,openCrowEncounterBattle,changeBattleScene} from './battle-scene.mjs';
+import {prepareCrowEncounterBattle,openCrowEncounterBattle,changeBattleScene,bindDungeonBattleMap} from './battle-scene.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
 const key=p=>p&&`${p.q},${p.r}`;
@@ -37,7 +37,7 @@ function candidates(room,d=room.dungeon){
  });
 }
 export function validDungeonContext(room,d=room.dungeon){
- return !d||(room.state.mapMode==='crows'&&same(room.state.position,d.hex)&&Boolean(pointAt(room,d.pointId,d.hex))&&!!room.dungeonClock&&
+ return !d||(room.state.mapMode==='crows'&&same(room.state.position,d.hex)&&Boolean(pointAt(room,d.pointId,d.hex))&&!!room.dungeonClock&&(!dungeonRestActive(room)||room.dungeonClock.runningSince===null&&room.dungeonClock.elapsedMs===(room.dungeonClock.durationMinutes??DUNGEON_TURN_MINUTES)*60000)&&
   party(room).every(h=>d.party.includes(h.id))&&d.party.every(i=>party(room).some(h=>h.id===i))&&d.lights.every(i=>candidates(room,d).some(c=>c.id===i&&c.remaining>0)));
 }
 export function readDungeon(value){
@@ -47,11 +47,19 @@ export function readDungeon(value){
  if(!value.encounters.every(encounter)||new Set(value.encounters.map(c=>c.id)).size!==value.encounters.length||value.lastCheck!==undefined&&!check(value.lastCheck)||!value.results.every(r=>r&&id(r.id)&&int(r.turn,1,Number.MAX_SAFE_INTEGER)&&typeof r.name==='string'&&r.name.length<=100&&typeof r.hero==='string'&&r.hero.length<=80&&Array.isArray(r.rolls)&&r.rolls.length>=1&&r.rolls.length<=2&&r.rolls.every(n=>int(n,1,6))&&int(r.remaining,0,2)))return;
  return value;
 }
+// Only exact POI ownership (or a legacy encounter still linked in this
+// dungeon) qualifies. The same hex may contain several distinct POIs.
+const dungeonMapRows=(room,d)=>[room.battleScene,...Object.values(room.battleSceneArchive??{})].filter(s=>s&&same(s.hex,d.hex)).sort((a,b)=>(a.name??'').localeCompare(b.name??'')||a.id.localeCompare(b.id));
+const belongsToDungeon=(scene,d)=>scene.dungeonPointId===d.pointId||scene.dungeonPointId===undefined&&d.encounters.some(c=>c.sceneId===scene.id);
+const dungeonMapLabel=(room,d,s)=>({id:s.id,name:s.name??'',current:s.id===room.battleScene?.id,active:s.status==='active',encounterId:d.encounters.find(c=>c.sceneId===s.id)?.id});
+const dungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>belongsToDungeon(s,d));
+const attachableDungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>s.dungeonPointId===undefined&&!belongsToDungeon(s,d));
 export function projectDungeon(room){
  const d=room.dungeon;if(!d)return;
  const point=pointAt(room,d.pointId,d.hex);
  return {...d,label:String(point?.authorFields?.name??point?.label??'').slice(0,120),lightChoices:candidates(room,d).map(({gear,...r})=>({...r,nameEn:crowPT3BaseItemById(gear.itemId).en,nameRu:crowPT3BaseItemById(gear.itemId).ru,canRefuel:lantern(gear)&&r.remaining<2&&Boolean(oil(room,r.holder))})),
-  activeBattle:d.encounters.some(c=>c.sceneId===room.battleScene?.id&&room.battleScene?.status==='active')};
+  maps:dungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),attachableMaps:attachableDungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),
+  resting:dungeonRestActive(room),activeBattle:room.battleScene?.status==='active'&&belongsToDungeon(room.battleScene,d)};
 }
 const oil=(room,hero)=>crowCarriedInventory(room.inventory,room.roster)?.entries.find(r=>r.holder===hero&&r.quantity>0&&r.gear?.itemId==='crow-pt3-item-oil-flask')?.id;
 function rollLights(room,d,ids,random,turn){
@@ -72,8 +80,17 @@ function checkEncounter(room,reason,random){
  if(check.die<=check.en&&d.encounters.length>=100)return null;
  return appendCrowRestEvent({...room,dungeon:{...d,lastCheck:check,encounters:check.die<=check.en?[...d.encounters,check]:d.encounters}},{kind:'roll',visibility:'gm',text:{ru:`Подземелье · ход ${turn} · EN ${d.en} · ${check.die<=check.en?'Встреча':'Нет встречи'}`,en:`Dungeon · turn ${turn} · EN ${d.en} · ${check.die<=check.en?'Encounter':'No encounter'}`},rolls:[{formula:'1d10',faces:[check.die]}]});
 }
+// Rest is a separate procedure, but retains the dungeon identity and turn counter.
+export const dungeonRestActive=room=>!!room.dungeon&&!!room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft';
+export function expireDungeonRestLights(room){
+ const d=room.dungeon;if(!d?.lights.length)return room;
+ const ids=new Set(d.lights);
+ const inventory={...room.inventory,entries:room.inventory.entries.map(e=>!ids.has(e.id)?e:lantern(e.gear)?{...e,gear:{...e.gear,lightDice:0}}:{...e,quantity:0})};
+ return {...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary),dungeon:{...d,lights:[],results:[]}};
+}
+const dungeonRestOps=new Set(['crow-camp-request','crow-camp-cancel','crow-camp-set','crow-camp-plan','crow-confirm-camp','crow-camp-continue','crow-interrupt','crow-check-done','crow-check-battle','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-wages-pay']);
 const blockedMovement=new Set(['place-party','relocate-party','confirm','propose','propose-route','undo','redo','finish-route-expedition','enter-village','leave-village','complete-village-cycle','archive-hero','delete-hero','delete-crow-hero','archive-crow-hero']);
-export const dungeonBlocks=(room,action)=>!!room.dungeon&&(blockedMovement.has(action.kind)||action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op)||String(action.op).startsWith('crow-')));
+export const dungeonBlocks=(room,action)=>!!room.dungeon&&(blockedMovement.has(action.kind)||action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op)||String(action.op).startsWith('crow-')&&!dungeonRestOps.has(action.op)));
 export async function changeDungeon(room,action,master,{now=Date.now,random=Math.random,rejected}={}){
  if(!master||room.state.mapMode!=='crows'||action.revision!==room.state.revision)return null;
  const d=room.dungeon,configured=room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES;
@@ -83,7 +100,8 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
   const dungeonClock={...changeDungeonClock(undefined,'start',now(),configured),shared:false};
   return commit(room,{routeInputRevision:room.state.revision+1,villageVisit:undefined,dungeon:{id:crypto.randomUUID(),pointId:action.pointId,hex:{...room.state.position},party:party(room).map(h=>h.id),en:3,lights:[],encounters:[],results:[]},dungeonClock});
  }
- if(!d||action.dungeonId!==d.id||!validDungeonContext(room))return null;
+ if(!d||action.dungeonId!==d.id||!validDungeonContext(room)||dungeonRestActive(room))return null;
+ if(room.expedition?.procedure?.rest&&action.op==='exit')return null;
  if(action.op==='en')return int(action.en,1,5)?commit(room,{dungeon:{...d,en:action.en}}):null;
  if(action.op==='light'||action.op==='douse'||action.op==='refuel'){
   const row=candidates(room).find(r=>r.id===action.entryId);if(!row)return null;
@@ -108,13 +126,24 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
  }
  if(action.op==='exit'){
   if(room.battleScene?.status==='active'||d.encounters.some(c=>c.sceneId))return null;
-  if(d.lights.length||d.encounters.length)return null; // explicit douse/resolve first; never silently lose due results
+  if(d.lights.length||d.encounters.length||room.battleScene?.status==='active'&&belongsToDungeon(room.battleScene,d))return null; // explicit douse/resolve first; never silently lose due results
   return commit(room,{routeInputRevision:room.state.revision+1,dungeon:undefined,dungeonClock:undefined});
+ }
+ if(action.op==='map-attach'||action.op==='map-open'){
+  const available=action.op==='map-attach'?attachableDungeonMaps(room,d):dungeonMaps(room,d);
+  if(!available.some(s=>s.id===action.sceneId))return null;
+  const bound=bindDungeonBattleMap(room,action.sceneId,d.pointId,d.hex);if(!bound)return null;
+  const next=action.op==='map-open'?openCrowEncounterBattle(bound,action.sceneId):bound;
+  return next?commit(next):null;
  }
  const encounter=d.encounters.find(c=>c.id===action.encounterId);if(!encounter)return null;
  if(action.op==='battle'){
-  const next=encounter.sceneId?openCrowEncounterBattle(room,encounter.sceneId):prepareCrowEncounterBattle(room,[],d.hex,(action.ru?'Подземелье · ход ':'Dungeon · DT ')+encounter.turn,{allowEmpty:true});
+  const selected=action.sceneId;
+  if(selected!==undefined&&(encounter.sceneId!==undefined&&encounter.sceneId!==selected||!dungeonMaps(room,d).some(s=>s.id===selected)||d.encounters.some(c=>c!==encounter&&c.sceneId===selected)))return null;
+  const sceneId=encounter.sceneId??selected;
+  let next=sceneId?openCrowEncounterBattle(room,sceneId):prepareCrowEncounterBattle(room,[],d.hex,(action.ru?'Подземелье · ход ':'Dungeon · DT ')+encounter.turn,{allowEmpty:true});
   if(!next)return null;
+  next=bindDungeonBattleMap(next,next.battleScene.id,d.pointId,d.hex);if(!next)return null;
   return commit(next,{dungeon:{...d,encounters:d.encounters.map(c=>c===encounter?{...c,sceneId:next.battleScene.id}:c)}});
  }
  if(action.op==='resolve'){
@@ -122,6 +151,7 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
   if(encounter.sceneId&&room.battleScene?.id===encounter.sceneId&&room.battleScene.status==='active'){
    next=await changeBattleScene(room,{kind:'battle-pause',sceneId:room.battleScene.id,revision:room.battleScene.revision},true,{rejected});if(!next)return null;
   }
+  if(encounter.sceneId&&dungeonMaps(next,d).some(s=>s.id===encounter.sceneId)){next=bindDungeonBattleMap(next,encounter.sceneId,d.pointId,d.hex);if(!next)return null;}
   return commit(next,{dungeon:{...d,encounters:d.encounters.filter(c=>c!==encounter)}});
  }
  return null;

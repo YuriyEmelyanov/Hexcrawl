@@ -53,12 +53,12 @@ export function setupRoomView({
     // All dynamic values are assigned below via DOM APIs, never HTML.
     node.innerHTML='<div class="vtt-dungeon-readout"><svg viewBox="0 -4 28 38" height="31" width="26" aria-hidden="true"><path d="M3 30H25L22 33H6Z" fill="currentColor"/><rect x="9" width="10" rx="1" stroke="currentColor"/><path data-wick stroke="currentColor" stroke-width="1.2"/><path data-flame fill="#e2aa5d" stroke="#ae7442" stroke-width=".7"/></svg><div><small data-dungeon-number></small><strong data-dungeon-remaining role="timer"></strong><small data-dungeon-paused role="status"></small></div></div>';
   }
-  let dungeonDisplay,dungeonInside=false,dungeonReceipt=0,dungeonInterval;
+  let dungeonDisplay,dungeonInside=false,dungeonResting=false,dungeonReceipt=0,dungeonInterval;
   function paintDungeon(){
     const dt=dungeonTurn(dungeonDisplay,performance.now()-dungeonReceipt);
     for(const node of dungeonSummaries){
       node.hidden=!dt&&!dungeonInside;
-      if(!dt){node.querySelector('[data-dungeon-number]').textContent=language==='ru'?'Подземелье':'Dungeon';node.querySelector('[data-dungeon-remaining]').textContent='';node.querySelector('[data-dungeon-paused]').textContent='';node.querySelector('svg').style.display='none';continue;}
+      if(!dt||dungeonResting){node.querySelector('[data-dungeon-number]').textContent=dungeonResting?(language==='ru'?'Отдых в подземелье':'Dungeon rest'):language==='ru'?'Подземелье':'Dungeon';node.querySelector('[data-dungeon-remaining]').textContent='';node.querySelector('[data-dungeon-paused]').textContent='';node.querySelector('svg').style.display='none';continue;}
       node.querySelector('svg').style.display='';
       node.dataset.dungeonTurn=String(dt.number);node.dataset.dungeonDuration=String(dungeonDisplay.durationMinutes??DUNGEON_TURN_MINUTES);node.dataset.dungeonRunning=String(dt.running);node.dataset.dungeonComplete=String(dt.complete);
       node.querySelector('[data-dungeon-number]').textContent=(language==='ru'?'Ход ':'Turn ')+dt.number;
@@ -70,8 +70,8 @@ export function setupRoomView({
       const flame=node.querySelector('[data-flame]');flame.setAttribute('d',!dt.complete?'M14 '+(top-4)+'c-6 -3 -1 -7 0 -11c1 4 6 8 0 11Z':'');flame.setAttribute('opacity',dt.running?'1':'.6');
     }
   }
-  function updateDungeon(display,inside=false){
-    dungeonInside=inside;dungeonDisplay=display;dungeonReceipt=performance.now();paintDungeon();
+  function updateDungeon(display,inside=false,resting=false){
+    dungeonInside=inside;dungeonResting=resting;dungeonDisplay=display;dungeonReceipt=performance.now();paintDungeon();
     if(dungeonInterval){clearInterval(dungeonInterval);dungeonInterval=undefined;}
     if(display?.running&&dungeonTurn(display))dungeonInterval=setInterval(paintDungeon,200);
   }
@@ -679,7 +679,7 @@ export function setupRoomView({
     if (calendarName) calendarSummary.setAttribute('aria-label', calendarName);
     else calendarSummary.removeAttribute('aria-label');
     calendarSummary.hidden = !calendarName;
-    updateDungeon(next.dungeonClockDisplay,next.dungeonInside);
+    updateDungeon(next.dungeonClockDisplay,next.dungeonInside,next.dungeonResting);
     const effects = master ? [] : next.timedEffects ?? [];
     publicEffects.hidden = !effects.length;
     if (!effects.length) resetPublicEffects();

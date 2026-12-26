@@ -1,8 +1,8 @@
-import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon} from './dungeon-exploration.mjs';
+import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
-import {isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
+import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
 import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
 import {interiorWaterArtwork} from './routes.mjs';
@@ -746,7 +746,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     ...(master&&room.dungeonClock&&{dungeonClock:room.dungeonClock}),
     ...(master&&state.mapMode==='crows'&&{dungeonEntryChoices:dungeonEntryChoices(room)}),
     ...(master&&room.dungeon&&{dungeon:projectDungeon(room)}),
-    ...(room.dungeon&&{dungeonInside:true}),
+    ...(room.dungeon&&{dungeonInside:true,...(dungeonRestActive(room)&&{dungeonResting:true})}),
     ...(master&&room.state.mapMode==='crows'&&{dungeonTurnMinutes:room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES}),
     ...(clockDisplay&&{dungeonClockDisplay:clockDisplay}),
     ...(calendarDisplay && {calendarDisplay}),
@@ -1596,7 +1596,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       if(dungeonTurnMinutes===(room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES))return room;
       return {...room,dungeonTurnMinutes,state:nextPlaybackRevision(room.state)};
     }
-    if(!room.state.position||room.dungeon&&['start','next','end'].includes(action.op))return null;
+    if(!room.state.position||room.dungeon&&(['start','next','end'].includes(action.op)||activeRest&&['pause','resume'].includes(action.op)))return null;
     const dungeonClock=changeDungeonClock(room.dungeonClock,action.op,now(),room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES);
     return dungeonClock===null?null:{...room,dungeonClock,state:nextPlaybackRevision(room.state)};
   }
@@ -1880,6 +1880,9 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       // their exact revision, but cannot take the automatic rebase path.
       if(restChoice&&(action.draftId!==undefined||action.restBasis!==undefined)&&!sameDraft)return null;
       const procedure=room.expedition?.procedure,routeBasis=room.routeInputRevision??0;
+      const dungeonRestBound=isDungeonRestSetting(action)&&(action.dungeonId!==undefined||action.draftId!==undefined||action.restBasis!==undefined);
+      const sameDungeonRest=dungeonRestBound&&master&&room.dungeon?.id===action.dungeonId&&typeof action.dungeonId==='string'&&procedure?.rest?.phase==='draft'&&procedure.rest.draftId===action.draftId&&typeof action.draftId==='string'&&procedure.serial===action.serial&&routeBasis===action.restBasis;
+      if(dungeonRestBound&&!sameDungeonRest)return null;
       const cancelBound=isCrowRestCancel(action)&&(action.draftId!==undefined||action.restBasis!==undefined||action.restRequester!==undefined);
       const sameCancel=cancelBound&&procedure?.rest?.phase==='draft'&&action.draftId===procedure.rest.draftId&&
         typeof action.draftId==='string'&&action.serial===procedure.serial&&Number.isSafeInteger(action.restBasis)&&action.restBasis===routeBasis&&
@@ -1906,9 +1909,10 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
         action.serial===(procedure?.serial??1)&&(master||controlled.some(card=>card.id===action.paceRequester&&card.crow&&card.crow.miasmaPermanent!==1&&!room.expedition?.profiles.find(x=>x.id===card.id)?.away));
       const travelAdjustment=master&&isCrowTravelAdjustment(action)&&action.serial===(procedure?.serial??1)&&
         !procedure?.checks.some(c=>c.kind==='travel')&&!room.dungeon&&(!procedure?.rest||procedure.rest.phase==='draft');
-      if((travelAdjustment||paceChange||roll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
+      if((sameDungeonRest||travelAdjustment||paceChange||roll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
         Number.isSafeInteger(action.revision)&&action.revision<room.state.revision){rejected?.('room-changed');return null;}
-      const next=changeCrowDay(room,action,master,controlled,{random});
+      let next=changeCrowDay(room,action,master,controlled,{random,now});
+      if(room.dungeon&&next?.dungeonClock?.turn===room.dungeonClock.turn+1)next={...next,dungeonClock:{...next.dungeonClock,runningSince:now()}};
       if(!next||next===room)return next;
       const penalty=r=>{const w=weatherAt(r.weather,vttCalendarMinute(r.calendar));return crowsWeatherAdjustment(w?.enabled?w.current:null);};
       return reconcileBattlePetRoster(penalty(next)!==penalty(room)?{...next,routeInputRevision:next.state.revision}:next);

@@ -252,10 +252,22 @@ export function prepareCrowEncounterBattle(room,actors,hex,name,{allowEmpty=fals
   ...opponents.flatMap(({profile,n})=>Array.from({length:n},()=>({...profile,id:crypto.randomUUID(),kind:'opponent',position:null})))
  ];
  const mapAsset=blankAsset(cell,{columns:20,rows:15},crypto.randomUUID()),grid=readGrid(undefined,mapAsset);
- const scene={id:crypto.randomUUID(),revision:0,status:'paused',phase:'setup',hex:location,name,
+ const dungeonPointId=room.dungeon&&coord(room.dungeon.hex)===coord(location)?room.dungeon.pointId:undefined;
+ const scene={id:crypto.randomUUID(),revision:0,status:'paused',phase:'setup',hex:location,name,...(dungeonPointId&&{dungeonPointId}),
   activeParticipantId:null,order:participants.map(p=>p.id),round:0,grid,mapAsset,participants,marks:[]};
  const archive=room.battleSceneArchive??{};
  return modified(room,scene,room.battleScene?{...archive,[room.battleScene.id]:pause(room.battleScene)}:archive);
+}
+// A prepared dungeon map is the existing scene, with one stable POI
+// association. Never duplicate its image, placements, or character state.
+const validDungeonPoint=value=>typeof value==='string'&&value.length>0&&value.length<512;
+export function bindDungeonBattleMap(room,id,pointId,hex){
+ if(room.state.mapMode!=='crows'||!uuid(id)||!validDungeonPoint(pointId))return null;
+ const scene=room.battleScene?.id===id?room.battleScene:room.battleSceneArchive?.[id];
+ if(!scene||coord(scene.hex)!==coord(hex)||!readHex(hex)||scene.dungeonPointId!==undefined&&scene.dungeonPointId!==pointId)return null;
+ if(scene.dungeonPointId===pointId)return room;
+ const bound={...scene,dungeonPointId:pointId,revision:scene.revision+1};
+ return scene===room.battleScene?modified(room,bound):modified(room,room.battleScene,{...room.battleSceneArchive,[id]:bound});
 }
 export function openCrowEncounterBattle(room,id) {
  if(room.state.mapMode!=='crows'||!uuid(id))return null;
@@ -340,8 +352,9 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       }
       return newWorkspace({...scene,name,mapAsset,grid,mapRevision:scene.revision+1,revision:scene.revision+1});
     }
-    const status=action.private!==true && coord(hex)===coord(room.state.position)?'active':'paused';
-    const created={id:crypto.randomUUID(),revision:0,status,phase:'setup',hex,name,
+    const dungeonPointId=room.dungeon&&coord(room.dungeon.hex)===coord(hex)?room.dungeon.pointId:undefined;
+    const status=!dungeonPointId&&action.private!==true && coord(hex)===coord(room.state.position)?'active':'paused';
+    const created={id:crypto.randomUUID(),revision:0,status,phase:'setup',hex,name,...(dungeonPointId&&{dungeonPointId}),
       activeParticipantId:null,order:[],round:0,grid,mapAsset,participants:[],marks:[]};
     return newWorkspace(created,scene?{...archive,[scene.id]:pause(scene)}:archive);
   }
@@ -651,7 +664,8 @@ export function readBattleScene(value) {
   if (!value || !uuid(value.id) || !int(value.revision,0,Number.MAX_SAFE_INTEGER) || !['active','paused'].includes(value.status) ||
       !['setup','turns'].includes(value.phase) || !int(value.round,0,Number.MAX_SAFE_INTEGER) ||
       (value.hex!=null&&!readHex(value.hex)) || (value.name!==undefined&&value.name!==''&&!safeLabel(value.name,100)) ||
-      (value.mapRevision!==undefined&&!int(value.mapRevision,0,value.revision))) return bad();
+      (value.mapRevision!==undefined&&!int(value.mapRevision,0,value.revision)) ||
+      (value.dungeonPointId!==undefined&&(!validDungeonPoint(value.dungeonPointId)||!readHex(value.hex)))) return bad();
   const mapAsset=value.mapAsset?.kind==='blank'?readBlankAsset(value.mapAsset):readAsset(value.mapAsset,value.mapAsset?.id);
   const grid=mapAsset&&readGrid(value.grid,mapAsset);
   const {participants,order,activeParticipantId}=value;

@@ -329,7 +329,7 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
  if(data?.current)for(const a of data.expedition.assets)if(a.holder===data.current&&a.kind!=='pack')shortcut.textContent+=' · '+localCrowStock(a,ru)
  shortcut.onclick=()=>openParty(data?.current)
  const container=target.parentElement;if(container){if(data?.expedition.procedureRest){if(inline.nextElementSibling!==container)container.before(inline)}else if(container.nextElementSibling!==inline)container.after(inline)}
- dayRoot.render(data?.expedition.day&&!data.expedition.dungeonInside?<CrowsDayProcedure j={data.expedition} ru={ru} disabled={data.disabled} send={a=>send({kind:'expedition',...a})} campStock={data.campRows&&{rows:data.campRows,recipients:data.campRecipients??[],send:a=>send(a)}}/>:null);inline.hidden=!data?.expedition.day||Boolean(data.expedition.dungeonInside)
+ dayRoot.render(data?.expedition.day?<CrowsDayProcedure j={data.expedition} ru={ru} disabled={data.disabled} send={a=>send({kind:'expedition',...a})} campStock={data.campRows&&{rows:data.campRows,recipients:data.campRecipients??[],send:a=>send(a)}}/>:null);inline.hidden=!data?.expedition.day
  root.render(data?<><button className="secondary" onClick={()=>openParty()}>{ru?'Отряд':'Party'}</button>{map&&createPortal(<Party disabled={data.disabled} ru={ru} j={data.expedition} send={a=>send({kind:'expedition',...a})} rosterView={data.roster} sendRoster={send}/>,map)}</>:null)
  }
  // Language is personal client state. Re-render the same React roots with
