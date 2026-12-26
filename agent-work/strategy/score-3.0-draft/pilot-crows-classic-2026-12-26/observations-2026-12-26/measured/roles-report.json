@@ -1,0 +1,399 @@
+{
+  "scenario": "roles",
+  "profile": "CROWS",
+  "runtime_commit": "7150e2211935e52858359b657768ed925c68aa48",
+  "merged_commit": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+  "tree": "dbd96cfde2b194e8cec78c66d4452b667f6edf98",
+  "asset": "/assets/editor-B26s6sSE.js",
+  "asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b",
+  "environment": "LOCALHOST controlled loopback peer/relay; test fixture, not native WAN/production/human session",
+  "observations": [
+    {
+      "id": "fixture",
+      "mode": "crows",
+      "position": "2,0",
+      "actors": [
+        "GM desktop",
+        "A 390x844 touch",
+        "B 1100x800 desktop"
+      ],
+      "controlled_loopback": true,
+      "sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+    },
+    {
+      "id": "crows-actors",
+      "ids": {
+        "Aster": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6",
+        "Briar": "07606d07-403a-4efd-acc9-7d84b0d1855d",
+        "Cedar": "e5aec096-c6e9-4a59-a375-5ec0ae5c2218"
+      },
+      "distinct": true,
+      "initial_rations": {
+        "Aster": 3,
+        "Briar": 3,
+        "Cedar": 3
+      }
+    },
+    {
+      "id": "role-token-results",
+      "ids": {
+        "Aster": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6",
+        "Briar": "07606d07-403a-4efd-acc9-7d84b0d1855d",
+        "Cedar": "e5aec096-c6e9-4a59-a375-5ec0ae5c2218"
+      },
+      "labels": {
+        "GM": [
+          "Aster · Проводник · III",
+          "Briar · Разведчик · III",
+          "Cedar · Без роли"
+        ],
+        "A": [
+          "Aster · Проводник · проверено",
+          "Briar · Разведчик",
+          "Cedar · Без роли"
+        ],
+        "B": [
+          "Aster · Проводник",
+          "Briar · Разведчик · III",
+          "Cedar · Без роли"
+        ]
+      },
+      "commands": [
+        {
+          "kind": "expedition",
+          "op": "crow-role",
+          "status": 200,
+          "hero": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6"
+        },
+        {
+          "kind": "expedition",
+          "op": "crow-role",
+          "status": 409,
+          "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d"
+        },
+        {
+          "kind": "expedition",
+          "op": "crow-role",
+          "status": 200,
+          "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d"
+        },
+        {
+          "kind": "expedition",
+          "op": "crow-role-roll",
+          "status": 200,
+          "hero": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6"
+        },
+        {
+          "kind": "expedition",
+          "op": "crow-role-roll",
+          "status": 200,
+          "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d"
+        }
+      ],
+      "controlled_rng": "0.9 during two role rolls only"
+    },
+    {
+      "id": "role-privacy-linked",
+      "gm_rows": 3,
+      "a_rows": 1,
+      "b_rows": 1,
+      "guide_raw_dice_in_A_dom": 0,
+      "foreign_role_edit_disabled": true,
+      "member_count_duplicate": false,
+      "actor_ids_match": true
+    }
+  ],
+  "case_results": [
+    {
+      "case_id": "H01.5",
+      "outcome": "PASS",
+      "reason": "Three separately owned cards (A/B/GM), two independent token-selected/risk-resolved roles, one unassigned, exactly two accepted player rolls; owner-specific result/hidden guide, foreign disabled and raw dice absent from visible guest role projection, no redundant number/membership, same hero ID. No GM role roll or tab action before result.",
+      "evidence": [
+        "crows-actors",
+        "role-token-results",
+        "role-privacy-linked",
+        "roles-role-gm.png",
+        "roles-role-a.png",
+        "roles-role-b.png"
+      ],
+      "scope": "controlled fixed 0.9 dice; visible guest projection, not full network secrecy/security gate",
+      "source_readback": "scripts/vtt-preview/expedition.mjs:147-153 (only editable actor gets outcome; guide is hidden for authorized guest); exact runtime tree, plus observed UI authority"
+    },
+    {
+      "case_id": "H01.3",
+      "outcome": "PARTIAL",
+      "reason": "Two roles and one unassigned tested; complete task repertoire and auto-start day variants not covered."
+    }
+  ],
+  "errors": [],
+  "harness_sha256": "4e056aa63540172eaa438794a320656eb8067c572e933718e58122a40fea028b",
+  "telemetry_sha256": "87a5fe63657ae7fcf31b3aac7e901070b2a63dea625d8b494ae3c2bddf8e7bd9",
+  "status": "SCRIPTED_WORKFLOW_COMPLETE",
+  "measurement": {
+    "method": {
+      "name": "trusted/synthetic browser DOM event observation of Playwright script",
+      "wall_time": "scripted step wall time incl automation/network/storage waits. This is NOT measured human time.",
+      "click_tap_key_counts": "Separate trusted click_mouse, click_touch (tap), click_pen, click_keyboard_or_unknown, keydown and repeat. Pointerdown/drag_start/drop/input/change diagnostics overlap clicks; do not sum all event types into a human action total.",
+      "programmatic": "fill/selectOption/setInputFiles/browser navigation may use synthetic or trusted input/change events without physical clicks/keypresses; scripted operations are separately tagged where directly observed. Do not equate synthetic events to people actions.",
+      "coverage": "Local controlled loopback peer/relay fixture, NOT native transport and NOT production. Explicit fixed RNG only in named roles/camp test phases. Step case IDs are references; case_results holds full/partial outcomes. Verification-only interactions separated.",
+      "privacy": "No key text, input content, selectors, URLs or access data collected by telemetry. Counts may undercount around sudden navigation/close; drain warnings retained."
+    },
+    "total_scripted_wall_seconds": 10.947,
+    "steps": [
+      {
+        "id": "step-001",
+        "profile": "CROWS",
+        "label": "exact artifact readback and fresh room/guest setup",
+        "case_ids": [
+          "G01.1",
+          "G07.1",
+          "P01.4"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_pointer_down_mouse": 4,
+            "trusted_click_mouse": 4
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "navigation.goto": 1,
+            "setInputFiles-map": 1
+          },
+          "A": {
+            "navigation.goto-invite": 1
+          },
+          "B": {
+            "navigation.goto-invite": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 5.63,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-002",
+        "profile": "CROWS",
+        "label": "import owned Crows heroes and choose party",
+        "case_ids": [
+          "P01.1",
+          "H01.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 8,
+            "trusted_click_mouse": 8,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "synthetic_input": 1,
+            "synthetic_change": 1
+          },
+          "A": {
+            "trusted_pointer_down_touch": 2,
+            "trusted_click_touch": 2,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "synthetic_input": 1,
+            "synthetic_change": 1
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "setInputFiles-hero": 1
+          },
+          "A": {
+            "setInputFiles-hero": 1
+          },
+          "B": {
+            "setInputFiles-hero": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.118,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-003",
+        "profile": "CROWS",
+        "label": "two owners at tokens; third owner deliberately unassigned",
+        "case_ids": [
+          "H01.5",
+          "H01.3"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {},
+          "A": {
+            "trusted_pointer_down_touch": 3,
+            "trusted_click_touch": 3,
+            "synthetic_input": 1,
+            "synthetic_change": 1
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3,
+            "synthetic_input": 1,
+            "synthetic_change": 1
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.536,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-004",
+        "profile": "CROWS",
+        "label": "verify role visibility and same ID in sheet, no duplicate membership",
+        "case_ids": [
+          "H01.5",
+          "P01.4"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.398,
+        "status": "SCRIPTED_WORKFLOW_COMPLETE"
+      }
+    ],
+    "notes": [
+      {
+        "step_id": "step-003",
+        "profile": "CROWS",
+        "case_ids": [
+          "H01.5",
+          "H01.3"
+        ],
+        "kind": "legitimate_player_decision",
+        "description": "A chooses risky guide, B risky shelter, GM-owned Cedar no role; ordinary player choice."
+      },
+      {
+        "step_id": "step-004",
+        "profile": "CROWS",
+        "case_ids": [
+          "H01.5",
+          "P01.4"
+        ],
+        "kind": "external_bookkeeping_probe",
+        "description": "No external tool or manual bookkeeping was performed to complete this scripted sequence; evidence exports are verification only. Human real-table frequency/time and external bookkeeping requirement remain unmeasured.",
+        "performed_externally": false,
+        "external_action_count": null,
+        "external_seconds": null
+      }
+    ],
+    "unattributed_events": {
+      "GM": {},
+      "A": {},
+      "B": {}
+    },
+    "drain_warnings": [],
+    "human_effort_seconds": null,
+    "external_bookkeeping_actual_seconds": null,
+    "external_bookkeeping_actual_actions": null
+  },
+  "command_trace": [
+    {
+      "kind": "register-hero-player",
+      "status": 200
+    },
+    {
+      "kind": "register-hero-player",
+      "status": 200
+    },
+    {
+      "kind": "import-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "import-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-role",
+      "revision": 9,
+      "hero": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6",
+      "task": "shortcut",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-role",
+      "revision": 9,
+      "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d",
+      "task": "scoutShelter",
+      "status": 409
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-role",
+      "revision": 10,
+      "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d",
+      "task": "scoutShelter",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-role-roll",
+      "revision": 11,
+      "hero": "c6f75323-e3c7-4ada-89b2-67f231fcb1f6",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-role-roll",
+      "revision": 12,
+      "hero": "07606d07-403a-4efd-acc9-7d84b0d1855d",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "profile": "CROWS",
+  "scope": "exact accepted tree, controlled browser and targeted unit tests; not production or human time",
+  "cases": {
+    "R03.2": {
+      "outcome": "PASS",
+      "observation": "Два места, личные/явные общие схроны, размещение и доступ по ID, уход закрывает доступ даже GM, stale 409, возврат/F5 сохраняют предметы и ID; конкурентное изъятие ровно один раз; unit migration сохраняет старые вещи и адрес.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-stash-location.mjs",
+          "blob_sha": "f19c4478368ae9e46dbf38bcaa2a467a7b68247c",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-stash-location.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "f19c4478368ae9e46dbf38bcaa2a467a7b68247c",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-r6-stash-race.mjs",
+          "blob_sha": "57824aee93346756b76ebed1f292a633f41df571",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "local_exact_artifact_evidence": "stash-race-exact.log"
+        },
+        {
+          "path": "test/localStashAccess.test.mjs",
+          "blob_sha": "7cf8b40334b5bdcbd8c210549889893ed7d25b5a",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit-recheck.log"
+        }
+      ]
+    },
+    "H02.5": {
+      "outcome": "PASS",
+      "observation": "Ранее разрешённая роль остаётся, обычное движение само разрешает другую; Lost удерживает положение, затем допустимое подтверждение меняет его, без crow-roles-all; stale и повтор с тем же результатом без новых RNG по unit. Автоматический порядок и встречи проверены.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-role-widget.mjs",
+          "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-role-widget.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-action-sync.mjs",
+          "blob_sha": "4d65eba5112d1a15ac51e1c4ebcf36e6fec40098",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-action-sync.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "4d65eba5112d1a15ac51e1c4ebcf36e6fec40098",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "blob_sha": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit-recheck.log"
+        }
+      ]
+    },
+    "H04.5": {
+      "outcome": "PASS",
+      "observation": "GM +/- EN пути до начала; обычное движение, автоматические проверки после ролей, модификаторы числа/EN, отсутствие перепроверки, GM-only решения, отмена и фактически достигнутый 0,0; связанная подготовленная встреча/бой и закрытие.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-role-widget.mjs",
+          "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-role-widget.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "blob_sha": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit-recheck.log"
+        }
+      ]
+    },
+    "R05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Доступ к учреждению и запрос услуги подтверждены, реальная оплата и согласованное изменение инвентаря не доказаны; остаток неизменен.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-institution-visit.mjs",
+          "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-institution-visit.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        }
+      ]
+    },
+    "C05.2": {
+      "outcome": "PARTIAL",
+      "observation": "Бой и изменение состояния существуют, но автоматическое атомарное применение принятого результата к правильной цели с защитой и отрицательной проверкой не доказано.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-crow-basic-combat.mjs",
+          "blob_sha": "266d53da787cdb3909087059e2405aa50ff0b8ee",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-basic-combat.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "266d53da787cdb3909087059e2405aa50ff0b8ee",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-battle-conditions.mjs",
+          "blob_sha": "7287ea61c26c3398ea5cea93f3ed62266cdf61a8",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-conditions.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "7287ea61c26c3398ea5cea93f3ed62266cdf61a8",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ]
+    },
+    "D02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Рабочий настраиваемый таймер, но нет доказанного связанного хода DUN→RES с расходом света и проверками.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-dungeon-clock.mjs",
+          "blob_sha": "80c34f3d2ac40f0824fa3656880f0bf6c7421828",
+          "source_commit": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-dungeon-clock.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "80c34f3d2ac40f0824fa3656880f0bf6c7421828",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
