@@ -137,7 +137,7 @@
 @media(max-width:365px){.jr-dialog .jr-many .jr-line{grid-template-columns:1fr}}
 .jr-tally:has(.jr-seat-label){gap:6px;max-width:100%;flex-wrap:wrap;font-size:13px}
 .jr-tally .jr-seat-label{font-size:12px;color:var(--ink-muted);padding-right:1px}
-.jr-widget .jr-reading[data-motion]{font-size:14px;white-space:nowrap;letter-spacing:-.25px}
+.jr-widget .jr-reading[data-motion]{font-size:14px;white-space:normal;overflow-wrap:anywhere;min-width:0;letter-spacing:-.25px}
 .jr-widget .jr-reading[data-pace-unknown]{display:block;max-inline-size:100%;min-width:0;white-space:normal;overflow-wrap:normal;text-align:center}
 .jr-widget .jr-reading[data-pace-unknown] svg{display:inline-block;vertical-align:-2px;margin-inline-end:3px}
 .jr-widget .jr-reading[data-motion="Замедлены"]{font-size:12px;gap:2px}
@@ -198,6 +198,6 @@
 .jr-dialog .jr-group>.jr-line{align-items:flex-start}.jr-widget-riders{display:flex;align-items:center;gap:1px}.jr-widget-riders .jr-portrait{height:11px;width:11px}
 /* Match the compact card height even with an actionable vehicle lane. Keep
    24px portrait/role and 22px vehicle targets intact. */
-.vtt-map-widgets .jr-crows-widget{gap:1px;padding:2px}
+.vtt-map-widgets > .jr-widget.jr-crows-widget{gap:1px;padding:2px}
 .vtt-map-widgets .jr-crows-widget .jr-widget-main{gap:0;line-height:1.1}
 .jr-crows-widget [data-lane=gear]>span{display:flex;align-items:center}
