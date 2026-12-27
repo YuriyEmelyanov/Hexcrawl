@@ -1,3 +1,4 @@
+import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {procedureEffects} from './crowsProcedure';
 import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
@@ -12897,7 +12898,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
-    villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
+    villageNpcs?:VillageNpcView[]; villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
     battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; routeBasis?:number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
@@ -17563,6 +17564,10 @@ export function App() {
               save={description=>sendVttAction('edit-poi-description',{noteId:point.noteId,description})}/>}
           </div>;
         })}
+        {!vttAsPlayer&&vttView?.mapMode==='crows'&&<VttVillageNpcs key={'npcs-'+point.noteId} pointId={point.noteId} rows={vttView.villageNpcs??[]} heroes={vttView.heroCards??[]} language={language} disabled={vttCommandBusy||pointLocked}
+          send={data=>sendVttAction('village-npc',data)}
+          battle={vttView.battleScene?.hex?.q===point.q&&vttView.battleScene?.hex?.r===point.r?vttView.battleScene:undefined}
+          addBattle={id=>sendVttAction('battle-add-opponent',{sceneId:vttView.battleScene?.id,revision:vttView.battleScene?.revision,worldNpcId:id})}/>}
         {!vttAsPlayer&&vttView?.dungeonEntryChoices?.some(c=>c.pointId===point.noteId)&&<button type="button" data-dungeon-enter-point={point.noteId} disabled={pointLocked||vttCommandBusy} onClick={()=>void sendDungeon('enter',{pointId:point.noteId})}>{pointRu?'Войти в подземелье':'Enter dungeon'}</button>}
         {point.referenceCard && vttKey && <div className="place-link">
           <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
@@ -17721,6 +17726,7 @@ export function App() {
                     <p>{language==='ru'?'На гексе нет точки интереса.':'No point of interest on this hex.'}</p>}
                 </>)}
                 {scope==='editor'&&panel('battles',<p>{language==='ru'?'Бои в гексе будут доступны после начала игры.':'Hex battles are available when play starts.'}</p>)}
+                {scope==='vtt'&&!vttAsPlayer&&vttView?.mapMode==='crows'&&<VttVillageNpcs rows={vttView.villageNpcs??[]} heroes={vttView.heroCards??[]} language={language} disabled={vttCommandBusy} send={data=>sendVttAction('village-npc',data)}/>}
                 {entityNoteBlock}
                 <span className="visually-hidden" aria-live="polite">{tagAnnouncement}</span>
                 {editMode&&generationMode==='mythic'&&tagOwners(captureMap()).size>0?<button type="button" className="tag-add" onClick={fillMissingTags}>{language==='ru'?'Заполнить недостающие теги':'Fill missing tags'}</button>:null}

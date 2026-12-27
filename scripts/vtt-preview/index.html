@@ -30,7 +30,7 @@
     </div>
     </section>
     <section id="point-card" aria-label="Карточка точки" hidden>
-      <div class="workspace-point-heading"><img class="workspace-point-pictogram" id="point-pictogram" alt="" hidden><strong id="point-title"></strong></div>
+      <div class="workspace-point-heading"><img class="workspace-point-pictogram" id="point-pictogram" alt="" hidden><div class="workspace-point-identification"><strong id="point-title"></strong><small id="point-type" hidden></small></div></div>
       <p id="point-description" hidden></p>
       <label for="personal-note">Личная заметка</label>
       <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
@@ -61,6 +61,11 @@
       <input id="hero-access-file" hidden type="file" accept="application/json,.json">
       <p id="hero-player-status" role="status" hidden></p>
     </details>
+    <section id="general-note-card" hidden>
+      <label for="general-personal-note">Личные заметки и слухи</label>
+      <textarea id="general-personal-note" rows="5" maxlength="4000"></textarea>
+      <p id="general-note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
+    </section>
     <details id="personal-notes" hidden>
       <summary>Мои заметки</summary>
       <ul id="note-list"></ul>

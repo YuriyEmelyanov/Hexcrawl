@@ -1,0 +1,162 @@
+// Permanent Crows inhabitants. No battle or hero object is a second identity:
+// a registry row owns the name, profession, disclosure and NPC profile.
+import {publicCrowsInstitutionSite,activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
+import {controlsHero} from './hero-access.mjs';
+import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
+import {nextPlaybackRevision} from './room.mjs';
+import {crowConditionIds} from './crow-vitals.mjs';
+const types={smithy:['Кузнец','blacksmith'],crypt:['Смотритель склепа','commoner'],shop:['Торговец','commoner'],inn:['Трактирщик','commoner'],temple:['Жрец','priest-power-2'],alchemyLab:['Алхимик','alchemist'],auctionHouse:['Аукционист','commoner'],barracks:['Старшина наёмников','warrior-sword-power-4'],beacon:['Хранитель маяка','torchbearer'],bookshop:['Книготорговец','sage-power-3'],enchanter:['Зачарователь','enchanter'],stable:['Конюх','commoner'],crowsGuild:['Старшина гильдии','guide']};
+const english={smithy:'Blacksmith',crypt:'Crypt keeper',shop:'Merchant',inn:'Innkeeper',temple:'Priest',alchemyLab:'Alchemist',auctionHouse:'Auctioneer',barracks:'Mercenary captain',beacon:'Beacon keeper',bookshop:'Bookseller',enchanter:'Enchanter',stable:'Stable keeper',crowsGuild:'Guild steward'};
+export const villageNpcTypes=Object.freeze(Object.keys(types));
+const uuid=v=>typeof v==='string'&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
+const pointId=v=>uuid(v)||typeof v==='string'&&/^legacy:poi:[\w.,:-]{1,180}$/.test(v);
+const txt=(v,n)=>typeof v==='string'&&v.length<=n;
+const human=id=>getCrowOpponent(id)?.category==='human'?getCrowOpponent(id):undefined;
+const validPortrait=id=>isHeroAvatarId(id)||!!human(id);
+export const villageNpcPortrait=id=>isHeroAvatarId(id)?'/tokens/heroes/'+id+'.webp':human(id)?.token;
+const idOf=p=>p.noteId??(p.visibilityKey?'legacy:'+p.visibilityKey:undefined);
+const locator=p=>p.visibilityKey?.startsWith('poi:')?p.visibilityKey.slice(4,p.visibilityKey.lastIndexOf(':')):undefined;
+const pointsOf=room=>new Map([...room.pois?.values()??[]].flat().filter(p=>pointId(idOf(p))).map(p=>[idOf(p),p]));
+const locationOf=(room,p)=>publicCrowsInstitutionSite(room.authorSave?.map?.crowsSettlements,locator(p));
+const safeState=(v,depth=0)=>{
+ if(depth>4)return false;
+ if(typeof v==='number')return Number.isFinite(v)&&Math.abs(v)<=1e7;
+ if(typeof v==='string')return v.length<=600;
+ if(v===null||typeof v==='boolean')return true;
+ if(Array.isArray(v))return v.length<=32&&v.every(x=>safeState(x,depth+1));
+ return !!v&&typeof v==='object'&&Object.entries(v).length<=32&&Object.entries(v).every(([k,x])=>/^[a-zA-Z0-9_-]{1,48}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&safeState(x,depth+1));
+};
+const names=['Рен','Ива','Лис','Мира','Тала','Гарт','Нор','Орин','Кира','Вир','Ада','Род','Лана','Сай','Лея','Бран','Нира','Дара','Кель','Рута','Арен','Веста','Сен','Ирис'];
+const namesEn=['Ren','Iva','Lis','Mira','Tala','Gart','Nor','Orin','Kira','Vir','Ada','Rod','Lana','Sai','Lea','Bran','Nira','Dara','Kel','Ruta','Aren','Vesta','Sen','Iris'];
+const freshName=(id,rows)=>{
+ const first=parseInt(id.slice(0,8),16)%names.length;
+ for(let offset=0;offset<names.length;offset++){const i=(first+offset)%names.length;
+  if(!rows.some(r=>r.name===names[i]))return {name:names[i],nameEn:namesEn[i]};}
+ return {name:names[first]+' · '+id.slice(0,4),nameEn:namesEn[first]+' · '+id.slice(0,4)};
+};
+const defaults=(point,rows,type,name)=>{
+ const id=crypto.randomUUID(),templateId=type?types[type][1]:'commoner';
+ const profession=type?types[type][0]:'Житель';
+ return {id,pointId:point,...(type&&{institution:type}),...(name?{name}:freshName(id,rows)),
+  profession,professionEn:type?english[type]:'Resident',portraitId:type?templateId:getHeroAvatarId({id}),templateId,
+  appearance:'',description:'',notes:'',goal:'',open:false,knownBy:[],manual:false};
+};
+// Validate persisted registry strictly, independently of current map points
+// (removed POIs remain detached rather than silently reassigning identities).
+export function readVillageNpcs(value){
+ if(value===undefined)return undefined;
+ if(!value||value.version!==1||!Array.isArray(value.people)||value.people.length>10000||!value.links||typeof value.links!=='object'||Array.isArray(value.links))throw Error('Invalid village NPC registry');
+ const seen=new Set(),roles=new Set();
+ const people=value.people.map(p=>{
+  const role=p?.institution&&p.pointId+'/'+p.institution;
+  if(!p||!uuid(p.id)||seen.has(p.id)||!pointId(p.pointId)||!txt(p.name,80)||!p.name.trim()||!human(p.templateId)||!validPortrait(p.portraitId)||
+   !txt(p.profession,100)||!txt(p.appearance,4000)||!txt(p.description,4000)||!txt(p.notes,4000)||!txt(p.goal,4000)||
+   typeof p.open!=='boolean'||typeof p.manual!=='boolean'||!Array.isArray(p.knownBy)||p.knownBy.length>256||!p.knownBy.every(uuid)||
+   (p.institution!==undefined&&(!Object.hasOwn(types,p.institution)||roles.has(role)))||
+   (p.formerInstitution!==undefined&&!Object.hasOwn(types,p.formerInstitution))||
+   (p.battleState!==undefined&&(!p.battleState||!p.battleState.stats||typeof p.battleState.stats!=='object'||Array.isArray(p.battleState.stats)||!safeState(p.battleState.stats)||JSON.stringify(p.battleState.stats).length>4500||!Array.isArray(p.battleState.conditions)||p.battleState.conditions.length>32||new Set(p.battleState.conditions).size!==p.battleState.conditions.length||!p.battleState.conditions.every(x=>crowConditionIds.includes(x))))||
+   (p.detached!==undefined&&p.detached!==true)||(p.nameEn!==undefined&&!txt(p.nameEn,80))||(p.professionEn!==undefined&&!txt(p.professionEn,100)))throw Error('Invalid village NPC');
+  seen.add(p.id);if(role)roles.add(role);
+  const {id,pointId:point,name,nameEn,profession,professionEn,portraitId,templateId,appearance,description,notes,goal,open,manual,knownBy,institution,formerInstitution,detached,battleState}=p;
+  return {id,pointId:point,name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),portraitId,templateId,appearance,description,notes,goal,open,manual,
+   knownBy:[...new Set(knownBy)],...(battleState&&{battleState}),...(institution&&{institution}),...(formerInstitution&&{formerInstitution}),...(detached&&{detached:true})};
+ });
+ const links=Object.fromEntries(Object.entries(value.links).map(([hero,npc])=>{if(!(uuid(hero)||typeof hero==='string'&&/:\d+$/.test(hero)&&uuid(hero.slice(0,hero.lastIndexOf(':'))))||!seen.has(npc))throw Error('Invalid village NPC link');return [hero,npc];}));
+ return {version:1,people,links};
+}
+// Called on host transitions, including candidate creation, old saves,
+// edits, reloads and hero assignment. Add exactly missing institution roles.
+export function syncVillageNpcs(room){
+ if(room.state?.mapMode!=='crows'||!room.authorSave?.map)return room;
+ const registry=room.villageNpcs??{version:1,people:[],links:{}},points=pointsOf(room);
+ let people=registry.people.map(row=>{
+  const p=points.get(row.pointId),site=p&&locationOf(room,p);
+  const {detached:oldDetached,...base}=row;
+  const detached=!p;
+  const removed=row.institution&&!site?.buildings.some(b=>b.type===row.institution);
+  if(!removed&&Boolean(oldDetached)===detached)return row;
+  const {institution,...former}=base;
+  return removed?{...former,formerInstitution:institution,...(detached&&{detached:true})}:{...base,...(detached&&{detached:true})};
+ });
+ for(const [id,p] of points){
+  const site=locationOf(room,p);
+  for(const building of site?.buildings??[]){
+   if(!Object.hasOwn(types,building.type)||people.some(r=>r.pointId===id&&r.institution===building.type))continue;
+   people.push(defaults(id,people,building.type));
+  }
+ }
+ const links={...registry.links};
+ for(const card of room.heroCards??[]){
+  const home=card.crow?.villageId,legacy=card.crow?.npc;
+  if(links[card.id]||!home||!points.has(home)||!txt(legacy,500)||!legacy.trim()||card.crow?.hirelingProfile)continue;
+  const row=defaults(home,people,undefined,legacy.trim().slice(0,80));
+  people.push(row);links[card.id]=row.id;
+ }
+ // Visit grants knowledge only to owners of heroes actually present; links
+ // disclose the person to the hero owner but not to anyone else.
+ const visit=room.dungeon?undefined:activeCrowVillage(room);
+ people=people.map(row=>{
+  const ids=new Set(row.knownBy);
+  for(const player of room.heroAccess?.players??[]){
+   if((room.heroCards??[]).some(card=>!card.archived&&controlsHero(room.heroAccess,card.id,player.id)&&
+       (links[card.id]===row.id||row.institution&&visit?.noteId===row.pointId&&crowHeroAtInstitution(room,card,visit))))ids.add(player.id);
+  }
+  return ids.size===row.knownBy.length?row:{...row,knownBy:[...ids]};
+ });
+ const next={version:1,people,links};
+ return sameRegistry(registry,next)&&room.villageNpcs?room:{...room,villageNpcs:next};
+}
+const sameRegistry=(a,b)=>a.people.length===b.people.length&&a.people.every((p,i)=>p===b.people[i])&&JSON.stringify(a.links)===JSON.stringify(b.links);
+export function projectVillageNpcs(room,master,playerId){
+ const registry=room.villageNpcs;if(!registry||room.state.mapMode!=='crows')return [];
+ const visit=room.dungeon?undefined:activeCrowVillage(room);
+ return registry.people.filter(row=>master||row.open||playerId&&row.knownBy.includes(playerId)).map(row=>{
+  const relationCards=(room.heroCards??[]).filter(card=>registry.links[card.id]===row.id&&(master||playerId&&controlsHero(room.heroAccess,card.id,playerId)));
+  const relationships=relationCards.map(card=>({heroId:card.id,heroName:card.name,relationship:card.crow?.relationship??'',benefit:card.crow?.benefit??''}));
+  if(master)return {...row,portrait:villageNpcPortrait(row.portraitId),relationships,
+    canInteract:visit?.noteId===row.pointId&&!row.detached};
+  const {id,pointId,name,nameEn,profession,professionEn,appearance,description,institution,detached,portraitId}=row;
+  return {id,pointId,name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),appearance,description,
+   ...(institution&&{institution}),...(detached&&{detached:true}),portrait:villageNpcPortrait(portraitId),
+   relationships,canInteract:!!visit&&visit.noteId===pointId&&!detached&&(room.heroCards??[]).some(card=>playerId&&controlsHero(room.heroAccess,card.id,playerId)&&crowHeroAtInstitution(room,card,visit))};
+ });
+}
+export function villageNpcContact(room,card){
+ const npcId=room.villageNpcs?.links?.[card.id],row=room.villageNpcs?.people.find(p=>p.id===npcId);
+ return row?{id:row.id,name:row.name,pointId:row.pointId,portrait:villageNpcPortrait(row.portraitId)}:undefined;
+}
+export function changeVillageNpc(room,action,master){
+ if(!master||room.state.mapMode!=='crows'||action.revision!==room.state.revision)return null;
+ const synced=syncVillageNpcs(room);if(!synced.villageNpcs)return null;
+ const {people,links}=synced.villageNpcs,points=pointsOf(synced);
+ const commit=(rows,bindings=links)=>syncVillageNpcs({...synced,villageNpcs:{version:1,people:rows,links:bindings},state:nextPlaybackRevision(room.state)});
+ if(action.op==='create'){
+  if(!points.has(action.pointId)||!txt(action.name,80)||!action.name.trim()||!txt(action.profession,100)||!action.profession.trim())return null;
+  const row={...defaults(action.pointId,people,undefined,action.name.trim()),profession:action.profession.trim(),manual:true};
+  delete row.professionEn;
+  return commit([...people,row]);
+ }
+ const row=people.find(p=>p.id===action.npcId);
+ if(!row)return null;
+ if(action.op==='edit'){
+  const changes=action.changes;if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||
+   Object.keys(changes).some(k=>!['name','profession','appearance','description','notes','goal','portraitId','templateId','open'].includes(k)))return null;
+  for(const [k,v] of Object.entries(changes)){
+   if(k==='open'?typeof v!=='boolean':k==='portraitId'?!validPortrait(v):k==='templateId'?!human(v):
+    !txt(v,k==='name'?80:k==='profession'?100:4000)||(['name','profession'].includes(k)&&!v.trim()))return null;
+  }
+  const edited={...row,...changes};
+  if(changes.templateId!==undefined&&changes.templateId!==row.templateId)delete edited.battleState;
+  if(Object.hasOwn(changes,'name'))delete edited.nameEn;
+  if(Object.hasOwn(changes,'profession'))delete edited.professionEn;
+  return commit(people.map(p=>p===row?edited:p));
+ }
+ if(action.op==='link'){
+  const card=(synced.heroCards??[]).find(c=>c.id===action.heroId&&c.crow&&!c.archived&&!c.crow.hirelingProfile);
+  if(!card||card.crow.villageId!==row.pointId||row.detached)return null;
+  if(links[card.id]===row.id)return synced;
+  return commit(people,{...links,[card.id]:row.id});
+ }
+ return null;
+}

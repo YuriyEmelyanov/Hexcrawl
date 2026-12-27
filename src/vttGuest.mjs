@@ -142,7 +142,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
   const worldLevels=document.createElement('div');
   worldLevels.className='editor-detail-tabs';
   worldLevels.setAttribute('role','tablist');
-  const levelKeys=['world','realm','region','hex','poi','battles'];
+  const levelKeys=['world','realm','region','hex','poi','battles','notes'];
   let worldLevel='hex',worldProjection,worldHex;
   const levelEntries=levelKeys.map(key=>{
     const button=document.createElement('button'),panel=document.createElement('div'),summary=document.createElement('p');
@@ -161,12 +161,13 @@ function createPlayerTabs(roomScope, navigationChanged) {
   worldPanel.prepend(worldName,worldDescription);
   const pointPanel=levelEntries.find(e=>e.key==='poi').panel;
   pointPanel.append(worldEmpty,controls.querySelector('#point-card'),controls.querySelector('#personal-notes'));
+  levelEntries.find(e=>e.key==='notes').panel.append(controls.querySelector('#general-note-card'));
   worldDetails.append(worldLevels,...levelEntries.map(e=>e.panel));
   worldLevels.addEventListener('keydown',event=>navigateVttTabs(worldLevels,event));
   const sameHex=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
   const localTerrain=cell=>cell?(terrainNames[cell.water??cell.biome]?.[language]??cell.water??cell.biome??'—'):'—';
   function drawWorldDetails(){
-    const ru=language==='ru',names=ru?['Мир','Земли','Регион','Гекс','Точка','Бои']:['World','Lands','Region','Hex','Point','Battles'];
+    const ru=language==='ru',names=ru?['Мир','Земли','Регион','Гекс','Точка','Бои','Заметки']:['World','Lands','Region','Hex','Point','Battles','Notes'];
     const world=worldProjection?.world;
     worldName.textContent=world?.name??'';worldName.hidden=!world?.name;
     worldDescription.textContent=world?.description??'';worldDescription.hidden=!world?.description;
@@ -179,7 +180,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
       entry.summary.textContent=entry.key==='world'?(ru?'Гексов в видимом фрагменте: ':'Hexes in visible fragment: ')+cells.length:
         entry.key==='hex'?(cell?localTerrain(cell)+(points.length?' · '+(ru?'Точек: ':'Points: ')+points.length:''):(ru?'Выберите видимый гекс.':'Select a visible hex.')):
         entry.key==='battles'?(worldProjection?.battleScene&&sameHex(worldProjection.battleScene.hex,cell)?worldProjection.battleScene.name??(ru?'Текущий бой':'Current battle'):(ru?'Нет доступных боёв в этом гексе.':'No accessible battles in this hex.')):'';
-      entry.summary.hidden=entry.key==='poi';
+      entry.summary.hidden=entry.key==='poi'||entry.key==='notes';
     }
     worldLevels.setAttribute('aria-label',ru?'Уровень карты':'Map detail');
   }

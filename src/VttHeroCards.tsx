@@ -253,6 +253,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);
   useEffect(() => {
+    crowSheet.current?.setNpcContact(cards.find(card=>card.id===draftId)?.villageNpcContact);
+  }, [cards,crows,draftId,ru]);
+  useEffect(() => {
     crowSheet.current?.setVillages(villages ?? [],openVillage);
   }, [villages, openVillage, crows, draftId, crow, ru]);
   useEffect(() => {

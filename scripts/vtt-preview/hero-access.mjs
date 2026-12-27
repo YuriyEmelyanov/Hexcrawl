@@ -1,6 +1,7 @@
 import {classicHolders, classicInventoryProjection} from './classic-inventory.mjs';
 import {lastCrowItemActivations} from './roll-history.mjs';
 import {expeditionView} from './expedition.mjs';
+import {manualHeroUndoRevision} from '../../src/vttHeroCards.ts';
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
 import {inventoryRows,projectCrowCarriedInventory} from './inventory.mjs';
 import {rosterView} from './roster.mjs';
@@ -63,7 +64,9 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const player = await findHeroPlayer(access, token, digestToken);
   const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && card.crow?.miasmaPermanent!==1 && controlsHero(access, card.id, player.id)) : [];
   const villages = player ? villagesForPlayer?.(player.id) : undefined;
-  const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
+  const cards = assigned.map(({crowEdit: _operationReceipt, manualUndo, ...fields}) => {
+    const undoRevision=sharedControl?manualHeroUndoRevision({...fields,manualUndo},player.id):undefined;
+    const card={...fields,...(undoRevision!==undefined&&{manualUndoRevision:undoRevision})};
     if (!card.crow?.villageId) return card;
     const {villageId, village, ...crow} = card.crow;
     const visible = villages?.get(villageId);

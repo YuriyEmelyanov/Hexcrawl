@@ -4,7 +4,7 @@ export type CrowSaveIntent = {key:string; revision:number; id:string};
 export function crowSaveIntent(pending:CrowSaveIntent | undefined,id:string,revision:number,changes:CrowSheetChange): CrowSaveIntent;
 export function bindCrowInline(form:HTMLElement,getModel:()=>undefined|{id:string;revision:number;ru:boolean;value:(path:string)=>unknown;
   personalizable?:(path:string)=>boolean; allowed:(id:string)=>boolean; cancel?:(path:string,value:unknown)=>void; change?:(path:string,value:unknown)=>CrowSheetChange;
-  send:(id:string,intent:CrowSaveIntent,changes:import('../../src/vttHeroCards').CrowSheetChange)=>Promise<boolean|undefined>}):{refresh():void;dispose():void};
+  send:(id:string,intent:CrowSaveIntent,changes:import('../../src/vttHeroCards').CrowSheetChange)=>Promise<boolean|undefined>}):{hasDraft(id:string):boolean;refresh():void;dispose():void};
 export function crowInlinePersonalizable(card:HeroCard,path:string):boolean;
 export function crowInlineValue(card:HeroCard,path:string,ru?:boolean):unknown;
 export function crowInlineChange(card:HeroCard,profile:HeroCard['crow'],path:string,value:unknown):CrowSheetChange;

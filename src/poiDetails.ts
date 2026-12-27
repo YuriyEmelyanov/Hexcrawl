@@ -1,5 +1,6 @@
 import type { CentralPoiKind, PoiKind, WaterPoiKind } from './regionDocument';
 import { MYTHIC_POI } from './modes/pointsOfInterest.ts';
+import { CROWS_BUILDINGS, CROWS_SETTLEMENTS } from './crowsSettlements.ts';
 
 type Language = 'ru' | 'en';
 
@@ -61,6 +62,12 @@ const typeLabels = new Map<string, Record<Language, string>>();
 for (const {label} of [...Object.values(POI_DETAILS), ...Object.values(WATER_POI_DETAILS)]) {
   typeLabels.set(label.ru, label);
   typeLabels.set(label.en, label);
+}
+
+for (const {ru,en} of [...Object.values(CROWS_SETTLEMENTS),...Object.values(CROWS_BUILDINGS)]) {
+  const label={ru,en};
+  typeLabels.set(ru,label);
+  typeLabels.set(en,label);
 }
 
 export function localPoiType(label: string, language: Language) {

@@ -1,3 +1,4 @@
+import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {battlePetMountCapacity} from './roster.mjs';
 import {crowConditionIds,crowActiveConditions} from './crow-vitals.mjs';
 import {changeCrowSheet,readClassicFields} from '../../src/vttHeroCards.ts';
@@ -197,6 +198,19 @@ const profileState=profile=>({size:profile.size,
   actions:profile.actions,traits:profile.traits??[],sizeClass:profile.sizeClass,category:profile.category,source:profile.source});
 
 function addOpponent(room,action) {
+  if(action.worldNpcId!==undefined){
+    if(room.state.mapMode!=='crows'||!uuid(action.worldNpcId)||action.profileId!==undefined||action.templateId!==undefined)return;
+    const npc=room.villageNpcs?.people.find(n=>n.id===action.worldNpcId);
+    if(!npc||npc.detached||room.battleScene?.participants.some(p=>p.worldNpcId===npc.id))return;
+    const point=[...room.pois.values()].flat().find(p=>(p.noteId??('legacy:'+p.visibilityKey))===npc.pointId);
+    if(!point||coord(point)!==coord(room.battleScene?.hex))return;
+    const template=humanTemplate(npc.templateId);if(!template)return;
+    return {worldNpcId:npc.id,name:npc.name,templateId:template.id,token:template.token,...profileState(template),
+      ...(isHeroAvatarId(npc.portraitId)&&{avatarId:npc.portraitId}),
+      npcPortraitId:npc.portraitId,
+      ...(npc.battleState&&{stats:npc.battleState.stats,conditions:npc.battleState.conditions})};
+  }
+
   if (action.profileId !== undefined) {
     if(room.state.mapMode==='classic'){
       const template=getClassicCreature(action.profileId);
@@ -562,6 +576,7 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       if(target?.petId)return null;
       const {name,size,stats,actions,avatarId,templateId,description,classicFields}=action.changes??{};
       const classic=room.state.mapMode==='classic'&&target?.kind==='opponent';
+      if(target?.worldNpcId&&(templateId!==undefined||avatarId!==undefined||size!==undefined||actions!==undefined||typeof name==='string'&&name.trim().length>80))return null;
       if(target?.classicPetId&&(name!==undefined||size!==undefined||avatarId!==undefined||templateId!==undefined))return null;
       if((description!==undefined||classicFields!==undefined)&&(!classic||
         description!==undefined&&(typeof description!=='string'||description.length>4000)||
@@ -645,9 +660,9 @@ export function projectBattleScene(room,master,playerId) {
     const avatarId=card ? (companionToken?undefined:getHeroAvatarId(card)) : p.kind==='opponent'&&!p.profileId ? (p.templateId||p.classicTemplateId?p.avatarId:getHeroAvatarId(p)) : undefined;
     const classicConditions=room.state.mapMode==='classic'&&(master||p.position)?p.classicConditions??[]:undefined;
     const conditions=room.state.mapMode==='crows'&&(card?.crow||p.kind==='opponent')&&(master||p.position)?(card?crowActiveConditions(card.crow):p.conditions??[]):undefined;
-    if (master) return {...p,...petData,...classicMount,...classicAnimal,...(companionToken&&{token:companionToken}),name,...(pet?.label&&{nameI18n:undefined}),canMove,...(conditions!==undefined&&{conditions}),...(classicConditions!==undefined&&{classicConditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
+    if (master) return {...p,...petData,...classicMount,...classicAnimal,...(companionToken&&{token:companionToken}),name,...(pet?.label&&{nameI18n:undefined}),canMove,...(conditions!==undefined&&{conditions}),...(classicConditions!==undefined&&{classicConditions}),...(p.templateId&&{token:p.worldNpcId?villageNpcPortrait(p.npcPortraitId):humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
     const {id,kind,size,position,nameI18n}=p;
-    const token=companionToken??(p.templateId?humanTemplate(p.templateId)?.token:p.token);
+    const token=companionToken??(p.worldNpcId?villageNpcPortrait(p.npcPortraitId):p.templateId?humanTemplate(p.templateId)?.token:p.token);
     return {id,kind,name,size,position,canMove,...petData,...classicMount,...classicAnimal,...(p.mountedOn&&{mountedOn:p.mountedOn}),...(conditions!==undefined&&{conditions}),...(classicConditions!==undefined&&{classicConditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&!pet?.label&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
@@ -673,6 +688,8 @@ export function readBattleScene(value) {
       participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
       (p.kind==='hero'&&typeof p.heroId!=='string')||(p.mountSeats!==undefined&&((p.kind!=='hero'&&!p.classicPetId)||p.size<2||!int(p.mountSeats,1,16)))||
       (p.classicPetId!==undefined&&(p.kind!=='opponent'||!uuid(p.classicPetId)||typeof p.classicPetOwnerId!=='string'||getClassicCreature(p.classicTemplateId)?.category!=='animal'||getClassicCreature(p.classicTemplateId)?.size!==p.size))||(p.petId!==undefined&&(p.kind!=='opponent'||!uuid(p.petId)||(getCrowOpponent(p.profileId)?.category!=='animal'||getCrowOpponent(p.profileId)?.size!==p.size)))||(p.petOwnerId!==undefined&&(!p.petId||typeof p.petOwnerId!=='string'))||(p.mountedOn!==undefined&&!uuid(p.mountedOn))||(p.token&&!catalogToken(p.token,p.profileId??p.templateId??p.classicTemplateId)) ||
+      (p.worldNpcId!==undefined&&(!uuid(p.worldNpcId)||p.kind!=='opponent'||!p.templateId||!villageNpcPortrait(p.npcPortraitId)))||
+      (p.npcPortraitId!==undefined&&!p.worldNpcId)||
       (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
       (p.templateId!==undefined&&(p.kind!=='opponent'||p.profileId||!humanTemplate(p.templateId)))||
       (p.classicTemplateId!==undefined&&(p.kind!=='opponent'||p.profileId||p.templateId||!getClassicCreature(p.classicTemplateId)))||
@@ -683,6 +700,7 @@ export function readBattleScene(value) {
       (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||
       (value.phase==='setup'?(activeParticipantId!==null||value.round!==0):(!order.includes(activeParticipantId)||value.round<1))) return bad();
+  if(new Set(participants.filter(p=>p.worldNpcId).map(p=>p.worldNpcId)).size!==participants.filter(p=>p.worldNpcId).length)return bad();
   const marks=readMarks(value.marks,mapAsset);
   if (!marks||participants.some(m=>m.petId&&participants.filter(r=>r.mountedOn===m.id).length>Math.floor((getCrowOpponent(m.profileId)?.slots??0)/6))) return bad();
   return {...value,mapAsset,grid,...(value.marks!==undefined&&{marks})};
@@ -703,4 +721,45 @@ export function readBattleWorkspace(current,saved,partyPosition) {
   }));
   if (!fitsWorkspace(battleScene,battleSceneArchive))throw new Error('Saved VTT battles exceed capacity');
   return {...(battleScene&&{battleScene}),...(saved!==undefined&&{battleSceneArchive})};
+}
+
+// A loaded battle is not a newer NPC state. Capture real edits exclusively
+// from the previously active scene, then rehydrate every instance from the
+// permanent registry, preserving each scene-local token ID and position.
+export function syncVillageNpcBattles(room,previous){
+ if(!room.villageNpcs||room.state.mapMode!=='crows')return room;
+ const old=previous?.battleScene,current=room.battleScene;
+ let people=room.villageNpcs.people;
+ if(old&&current&&old.id===current.id){
+  for(const p of current.participants.filter(p=>p.worldNpcId)){
+   const prior=old.participants.find(x=>x.id===p.id&&x.worldNpcId===p.worldNpcId);
+   if(!prior)continue;
+   const nameChanged=prior.name!==p.name,resourceChanged=JSON.stringify(prior.stats)!==JSON.stringify(p.stats)||JSON.stringify(prior.conditions??[])!==JSON.stringify(p.conditions??[]);
+   if(!nameChanged&&!resourceChanged)continue;
+   people=people.map(n=>n.id!==p.worldNpcId?n:{...n,...(nameChanged&&{name:p.name,nameEn:undefined}),...(resourceChanged&&{battleState:{stats:p.stats,conditions:p.conditions??[]}})});
+  }
+ }
+ const registry=people===room.villageNpcs.people?room.villageNpcs:{...room.villageNpcs,people};
+ const readNpc=id=>people.find(n=>n.id===id);
+ const sync=scene=>{
+  if(!scene)return scene;
+  let changed=false;
+  const participants=scene.participants.map(p=>{
+   if(!p.worldNpcId)return p;
+   const npc=readNpc(p.worldNpcId),profile=npc&&humanTemplate(npc.templateId);if(!profile)return p;
+   // Human stat-blocks have the same size; placement stays scene-local.
+   const proposed={...p,...profileState(profile),name:npc.name,templateId:profile.id,token:profile.token,npcPortraitId:npc.portraitId,
+    avatarId:isHeroAvatarId(npc.portraitId)?npc.portraitId:undefined,
+    conditions:npc.battleState?.conditions??[],...(npc.battleState&&{stats:npc.battleState.stats})};
+   if(JSON.stringify(p)===JSON.stringify(proposed))return p;
+   changed=true;return proposed;
+  });
+  return changed?{...scene,participants,revision:scene.revision+1}:scene;
+ };
+ const nextCurrent=sync(current);let archive=room.battleSceneArchive;
+ for(const [id,scene] of Object.entries(room.battleSceneArchive??{})){
+  const next=sync(scene);if(next!==scene){if(archive===room.battleSceneArchive)archive={...archive};archive[id]=next;}
+ }
+ return registry===room.villageNpcs&&nextCurrent===current&&archive===room.battleSceneArchive?room:
+   {...room,villageNpcs:registry,...(nextCurrent&&{battleScene:nextCurrent}),...(archive&&{battleSceneArchive:archive})};
 }

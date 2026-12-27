@@ -10,8 +10,15 @@
 [hidden], #progress:empty, #vtt-connection-status:empty { display:none !important; }
 
 #point-card { display:grid; gap:.4rem; padding-block:.5rem; border-block:1px solid var(--ink-border); }
-#point-card textarea { width:100%; max-width:100%; min-height:4.5rem; resize:vertical; font:inherit;
+#general-note-card { display:grid; gap:.3rem; padding:0; }
+#general-note-card label { font-weight:600; }
+#point-card textarea, #general-note-card textarea { width:100%; max-width:100%; min-height:4.5rem; resize:vertical; font:inherit;
   padding:.45rem; color:var(--ink-text); background:var(--ink-surface); border:1px solid var(--ink-border); border-radius:6px; }
+#point-card .workspace-point-identification{display:grid;min-width:0;gap:.12rem;overflow-wrap:anywhere;line-height:1.2}
+#point-type{color:var(--ink-accent);font-size:.76rem}
+#point-services .crow-institution-heading{display:flex;gap:.35rem .7rem;align-items:baseline;flex-wrap:wrap}
+#point-services [data-village-prosperity]{font-size:.78rem;color:var(--ink-accent)}
+#point-services .crow-commerce-availability{display:block;color:var(--ink-accent);font-size:.75rem}
 #point-description { white-space:pre-wrap; overflow-wrap:anywhere; }
 #personal-notes ul { list-style:none; padding:0; margin:.4rem 0; }
 #personal-notes button { max-width:100%; text-align:left; overflow-wrap:anywhere; }
@@ -60,3 +67,13 @@
 .vtt-map-recenter:hover,.vtt-map-recenter:focus-visible{color:var(--ink-panel,#242320);background:var(--ink-accent,#e2cda7)}
 /* The mobile tab rail overlays the bottom of the map; stay above it. */
 @media (max-width:900px){.vtt-map-recenter{bottom:3.75rem}}
+
+/* Player-only projected details, over the map rather than in the left panel. */
+.vtt-room-card .map-viewport:has(.vtt-map-inspector){position:relative}
+.vtt-map-inspector{position:absolute;right:3.75rem;bottom:.55rem;z-index:2;max-width:min(16rem,calc(100% - 4.5rem));padding:.4rem .55rem;border:1px solid var(--ink-border);background:var(--ink-surface,#242320);color:var(--ink-text,#e2cda7);font-size:.84rem;line-height:1.35;pointer-events:none;overflow-wrap:anywhere;box-shadow:0 2px 6px #0008}
+@media (max-width:900px){.vtt-map-inspector{bottom:3.75rem}}
+/* The mobile Crows folio deliberately occupies the entire screen. Map actions
+   are unavailable there, not floating above the sheet. Collapse to the map. */
+@media (max-width:900px){
+ .vtt-room-card:not(.is-panel-collapsed):has(#vtt-panel-characters:not([hidden]) .crow-play-sheet:not([hidden])) :is(.vtt-map-recenter,.vtt-map-inspector){display:none!important}
+}

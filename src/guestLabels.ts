@@ -8,6 +8,8 @@ export function setGuestSharedLabels(doc: Document, language: Language) {
   route.closest('section')!.querySelector('h3')!.textContent = en ? 'Movement' : 'Перемещение';
   const names: Record<string,[string,string]> = {
     'label[for=personal-note]':['Личная заметка','Personal note'],
+    'label[for=general-personal-note]':['Личные заметки и слухи','Personal notes and rumours'],
+    '#general-note-status':['Не удалось сохранить заметку в браузере.','Could not save your note in this browser.'],
     '#delete-note':['Удалить заметку','Delete note'],
     '#cancel':['Отменить ход','Cancel move'],
     '#personal-notes summary':['Мои заметки','My notes'],

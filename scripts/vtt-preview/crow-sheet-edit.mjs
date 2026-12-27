@@ -148,6 +148,7 @@ export function bindCrowInline(form, getModel) {
   };
   for (const [type,handler] of Object.entries(handlers))form.addEventListener(type,handler,true);
   return {
+    hasDraft(id){return [...drafts.keys()].some(key=>key.startsWith(id+'\u0000'));},
     refresh(){
       const m=getModel();if(!m)return;
       for(const el of form.querySelectorAll('[data-crow-field]')){
