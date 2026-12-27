@@ -1,0 +1,155 @@
+{
+  "cutoff_by_snapshot": "UTC start of snapshot date in probe only",
+  "requested_dates": [
+    "2015-12-17",
+    "2016-12-15",
+    "2017-12-15",
+    "2018-05-17",
+    "2019-10-17",
+    "2021-06-17",
+    "2023-08-17",
+    "2024-12-12"
+  ],
+  "decision_ids_replayed": 402175,
+  "comparison_inputs": [
+    "batch70/next8/residual.ndjson",
+    "batch70/restore/web-residual.ndjson",
+    "batch70/last/joined-residual.ndjson",
+    "batch70/next15/variant-screen-input.ndjson",
+    "batch70/next16/variant-screen-input.ndjson",
+    "batch70/next30/archive/variant-screen-input.ndjson",
+    "batch70/next31/archive/variant-screen-input.ndjson",
+    "batch70/next28/guarded-input.ndjson"
+  ],
+  "probe_limit": "Leading compressed range only. Sorted archive prefixes cannot establish full archive yield.",
+  "results": [
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2024-12-12T03_20_04_455Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/268685182",
+      "sample_counts": {
+        "raw_rows": 7243,
+        "distinct_origin": 6833,
+        "same_text": 2255,
+        "insufficient_pitch": 191,
+        "review_already_saved": 4354,
+        "outside_prior_local_text": 31,
+        "alternative_pitch": 2
+      },
+      "seconds": 12.94
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2023-08-17T03_20_11_634Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/20093858",
+      "sample_counts": {
+        "raw_rows": 10113,
+        "distinct_origin": 9595,
+        "review_already_saved": 5885,
+        "insufficient_pitch": 246,
+        "same_text": 3413,
+        "outside_prior_local_text": 45,
+        "alternative_pitch": 6
+      },
+      "seconds": 7.955
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2021-06-17T03_20_03_179Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/27012494",
+      "sample_counts": {
+        "raw_rows": 9697,
+        "distinct_origin": 9421,
+        "outside_prior_local_text": 738,
+        "review_already_saved": 6552,
+        "same_text": 1985,
+        "insufficient_pitch": 144,
+        "alternative_pitch": 2
+      },
+      "seconds": 13.303
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2019-10-17T03_20_19_421Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/172766366",
+      "sample_counts": {
+        "raw_rows": 9974,
+        "distinct_origin": 9902,
+        "same_text": 3214,
+        "review_already_saved": 6517,
+        "insufficient_pitch": 148,
+        "alternative_pitch": 10,
+        "outside_prior_local_text": 13
+      },
+      "seconds": 13.071
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2018-05-17T03_20_08_333Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/155627808",
+      "sample_counts": {
+        "raw_rows": 10753,
+        "distinct_origin": 10584,
+        "same_text": 4926,
+        "review_already_saved": 5548,
+        "insufficient_pitch": 65,
+        "outside_prior_local_text": 44,
+        "alternative_pitch": 1
+      },
+      "seconds": 13.244
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2017-12-15T10_20_51_610Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/150830527",
+      "sample_counts": {
+        "raw_rows": 10961,
+        "distinct_origin": 10452,
+        "review_already_saved": 6041,
+        "same_text": 4236,
+        "outside_prior_local_text": 48,
+        "insufficient_pitch": 126,
+        "alternative_pitch": 1
+      },
+      "seconds": 13.342
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2016-12-15T22_20_52_411Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/134821692",
+      "sample_counts": {
+        "raw_rows": 10637,
+        "distinct_origin": 10596,
+        "same_text": 5774,
+        "review_already_saved": 4648,
+        "outside_prior_local_text": 78,
+        "insufficient_pitch": 93,
+        "alternative_pitch": 3
+      },
+      "seconds": 13.284
+    },
+    {
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2015-12-17T12_09_06_107Z.json.gz",
+      "range": "bytes=0-8388607",
+      "http": 206,
+      "content_range": "bytes 0-8388607/104776302",
+      "sample_counts": {
+        "raw_rows": 11558,
+        "distinct_origin": 11471,
+        "review_already_saved": 6539,
+        "insufficient_pitch": 122,
+        "same_text": 4734,
+        "outside_prior_local_text": 74,
+        "alternative_pitch": 2
+      },
+      "seconds": 7.989
+    }
+  ]
+}
