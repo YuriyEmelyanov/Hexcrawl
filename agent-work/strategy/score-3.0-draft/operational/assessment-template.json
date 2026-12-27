@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-...",
+  "stage": "analysis",
+  "scope_ref": "immutable scope/handoff reference",
+  "baseline": {"channel": "production", "head": null, "evidence_ref": null},
+  "candidate": null,
+  "decision": {"kind": "unknown", "basis": "describe observed problem or why unknown", "roles": [], "work_units": []},
+  "cases": [],
+  "gates": {},
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "If score-neutral, give reason and affected scope; otherwise use affected rows only. A case row: profile, case_id, applicability, before, expected, after (null in analysis), observation, evidence_ref, candidate_head (for after), work_unit_id. Work unit fields: work_unit_id, role, observed_actions, frequency, reference_minutes, application_minutes, target_minutes, measurement_ref; null where unmeasured. Use valid source refs for assumptions and evidence."
+}

@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-099",
+  "stage": "candidate",
+  "scope_ref": "PR583 narrow dungeon journey scope; HX-BL-098 linked map slice, no broad backlog closure; https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/917ab3ae719e6eace398f0d092215a7db6f6eea9/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-remaining-18/REPORT.md"
+  },
+  "candidate": {
+    "channel": "candidate",
+    "head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+    "base": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "tree": "b2e0260d28452285807f4794ab6ea04b4ee5f761",
+    "artifact_sha256": "b5d102159e1e32e2bcd843db6b4df05d847929aafe939f1c4a1e75da423ba518",
+    "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md"
+  },
+  "decision": {
+    "kind": "qualitative",
+    "basis": "Real dungeon procedure removes off-app turn/EN bookkeeping; candidate closes D05.3 and partially D01.1 but remaining limits require separate scope, no calculated weights.",
+    "roles": [
+      "GM",
+      "player"
+    ],
+    "work_units": [
+      {
+        "work_unit_id": "dungeon-turn",
+        "role": "GM",
+        "observed_actions": "One end-turn click performs EN; one explicit without-battle resolution if hit. Navigation and input excluded.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      },
+      {
+        "work_unit_id": "dungeon-entry",
+        "role": "GM",
+        "observed_actions": "Select target POI and enter; context management currently nonobvious (expansion required).",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "D01.1",
+      "applicability": "APPLICABLE",
+      "before": "FAIL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Stable specific POI IDs, same-hex different POI isolation and remote rejection in unit; actual entry bound to selected place, no mandatory map. Two entrances/zones of same POI not established.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": "dungeon-entry"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D01.3",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Actual two distinct hero owners, exact gear, same hero ids, party list persisted and no overland controls; unit explicitly excludes away hero. Pet/cargo and changing admissions inside not verified in same dungeon chain.",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/first-cycle-2026-12-27/candidate-dungeon.log",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D04.4",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "No leak of prepared maps, names or pending encounter to guests, share whole selected scene explicitly; per-room/secret local visibility and reveal/pin not demonstrated.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D05.3",
+      "applicability": "APPLICABLE",
+      "before": "FAIL",
+      "expected": "PASS",
+      "after": "PASS",
+      "observation": "Actual end-turn EN1 roll 10 no encounter, then roll 1 creates private local encounter in turn2; GM resolves without battle, saved turn3 with no encounter or scene and same location after F5. Actual positive hit→linked scene→return separately confirmed in candidate-dungeon.log. No guest control, source tests reject stale/duplicate actions. Crows check required; no invented EN0.",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/first-cycle-2026-12-27/candidate-no-battle.log",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": "dungeon-turn"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D06.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Greed hint/manual adjudication and existing sheet/inventory paths; no persistent origin-bound reward or one-time grant proven. Repeat visit is not automatically credited.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D06.3",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Actual two previously linked floor maps and prepared asset/participant positions/STA persist through F5, reentry and master backup; other POI isolated. Local doors/remaining treasure and history of consumed rewards not shown.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md",
+      "candidate_head": "bf64007ec010033a15baae8a41652ff2ccee46ae",
+      "work_unit_id": null
+    }
+  ],
+  "gates": {
+    "GATE-S": {
+      "outcome": "PARTIAL",
+      "observation": "Controlled privacy, map/reentry exact state plus resource tests, not whole release",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md"
+    },
+    "GATE-P": {
+      "outcome": "PARTIAL",
+      "observation": "Linked journey and no-battle local check proven on exact candidate; entry discoverability needs separate user decision",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md"
+    },
+    "GATE-R": {
+      "outcome": "PARTIAL",
+      "observation": "EN and light actual with unit negatives; reward provenance/staged scope not full",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/first-cycle-2026-12-27/candidate-dungeon.log"
+    },
+    "GATE-A": {
+      "outcome": "PARTIAL",
+      "observation": "Mobile controlled acceptance passed, real WAN/phone not established; not entire gate",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/439d1ee7db2b63b13cfaf4ecdd84db497d2504be/agent-work/evidence/releases/2026-12-26-pr583/private-stand-v36/REPORT.md"
+    }
+  },
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "Candidate only; no publication authorization. Do not copy entire production matrix to candidate without evidence impact check."
+}

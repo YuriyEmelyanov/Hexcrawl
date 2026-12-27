@@ -1,0 +1,90 @@
+{
+  "scope": "active Crows epic HX-BL-080; snapshot 2026-12-27; model3 operational analysis only",
+  "owner_priority_preserved": true,
+  "release_and_owner_gates_preserved": true,
+  "candidate_routes": [
+    {
+      "task_id": "HX-BL-092",
+      "title": "Дорожный день и навигация Crows",
+      "available_stage": "analysis",
+      "direct_dependencies_published": [
+        "HX-BL-088",
+        "HX-BL-089",
+        "HX-BL-090",
+        "HX-BL-091"
+      ],
+      "decision": "Useful; established route/roles support; verify exact approved scope before closure, unlocks 097/099/101. No new development authorization."
+    },
+    {
+      "task_id": "HX-BL-100",
+      "title": "Магия вне боя Crows",
+      "available_stage": "analysis",
+      "direct_dependencies_published": [
+        "HX-BL-088",
+        "HX-BL-094"
+      ],
+      "decision": "Useful; common effects shared with 101, but need source-backed exact adjudication rather than assuming magic implementation."
+    },
+    {
+      "task_id": "HX-BL-102",
+      "title": "Развитие и смена героев Crows",
+      "available_stage": "analysis",
+      "direct_dependencies_published": [
+        "HX-BL-088",
+        "HX-BL-089"
+      ],
+      "decision": "Recommend as first analytical dependency check for service hypothesis: P04.1/P03.4 already PASS on named scope; P05.3 PARTIAL. Determine whether full succession really blocks a repair transaction. Only analysis, not development authorization."
+    }
+  ],
+  "blocked_high_value": [
+    {
+      "task_id": "HX-BL-103",
+      "model_cases": [
+        "R05.1",
+        "R05.2",
+        "W06.3"
+      ],
+      "fact": "Paid lodging works, 13→8 gc; smithy request remains unpaid and selected repair only works during rest. First service hypothesis: exact damaged item, quoted price, accept/decline and one debit/result with F5.",
+      "blocked_by": [
+        "HX-BL-102"
+      ],
+      "next": "Check dependency necessity within 102 analysis; changing scope/gate requires owner decision. Not ready for development."
+    },
+    {
+      "task_id": "HX-BL-101",
+      "model_cases": [
+        "C05.1",
+        "C05.2",
+        "C04.4"
+      ],
+      "fact": "Actual attack roll causes no automatic target update; GM separately enters damage. Free action order exists, explicit manual order UI absent.",
+      "blocked_by": [
+        "HX-BL-092",
+        "HX-BL-098",
+        "HX-BL-100"
+      ],
+      "next": "Resolve dependencies or seek explicit narrow scope. No assumed auto targeting or rule side effects."
+    },
+    {
+      "task_id": "HX-BL-099",
+      "model_cases": [
+        "D01.1",
+        "D05.3"
+      ],
+      "fact": "Production clock-only gaps; staged PR583 exact candidate already demonstrates local encounter and specific POI. See separate candidate assessment.",
+      "blocked_by": [
+        "HX-BL-092",
+        "HX-BL-098"
+      ],
+      "next": "Use candidate evidence now, no prod credit, no duplicate PR or automatic gate bypass."
+    }
+  ],
+  "model_priority": {
+    "kind": "qualitative",
+    "recommended_if_team_runs": "HX-BL-102 analysis",
+    "rationale": "Only open direct dependency of most immediate observed proposed service benefit. No measured claim that its value outweighs all alternatives; owner priorities and current scope remain authoritative. If service is not chosen, normal queue order can pick HX-BL-092 analysis. Do not start team merely from this example."
+  },
+  "numeric_score": null,
+  "weights_status": "uncalibrated",
+  "backlog_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/7cdcd9044d9f9d4e2010434c965f4754f31f04a6/agent-work/backlog.json"
+}

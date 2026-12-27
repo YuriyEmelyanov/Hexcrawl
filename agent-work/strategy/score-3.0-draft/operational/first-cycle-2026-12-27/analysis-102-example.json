@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-102",
+  "stage": "analysis",
+  "scope_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/7cdcd9044d9f9d4e2010434c965f4754f31f04a6/agent-work/backlog.json#HX-BL-102 (task_id HX-BL-102; approved scope and published dependencies); analysis only, not implementation authorization.",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/917ab3ae719e6eace398f0d092215a7db6f6eea9/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-remaining-18/REPORT.md"
+  },
+  "candidate": null,
+  "decision": {
+    "kind": "qualitative",
+    "basis": "HX-BL-102 is analysis-ready and the sole remaining direct dependency of HX-BL-103, whose unpaid smithy service is a demonstrated burden. Verify exact retirement/succession scope separately; recommend narrow service dependency decision only if it is unnecessary for current active character. Do not auto-reorder the owner queue or close 102.",
+    "roles": [
+      "GM",
+      "player"
+    ],
+    "work_units": [
+      {
+        "work_unit_id": "successor-existing-state",
+        "role": "GM",
+        "observed_actions": null,
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "P05.3",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": null,
+      "observation": "Permanent NPC conversion already revokes old permissions and archive restoration exists separately. Verify succession/reassignment with same authorized sheet identity, full private-state readback and ownership; actual requirements must map to original approved scope before implementation.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/917ab3ae719e6eace398f0d092215a7db6f6eea9/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-remaining-18/REPORT.md",
+      "candidate_head": null,
+      "work_unit_id": "successor-existing-state"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P03.4",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "PASS",
+      "after": null,
+      "observation": "Archived hero and permanent Miasma conversion with access revocation already verified; preserve original ID, prior access boundaries and history.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/917ab3ae719e6eace398f0d092215a7db6f6eea9/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-remaining-18/REPORT.md",
+      "candidate_head": null,
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P04.1",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "PASS",
+      "after": null,
+      "observation": "Existing XP threshold, rest gate and trait purchase confirmed; regression only, no duplicate advancement scope.",
+      "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/917ab3ae719e6eace398f0d092215a7db6f6eea9/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-remaining-18/REPORT.md",
+      "candidate_head": null,
+      "work_unit_id": null
+    }
+  ],
+  "gates": {},
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "Analysis intake only. Review exact succession requirements and all applicable source cases before implementation; do not infer service needs succession or assign numeric weight."
+}
