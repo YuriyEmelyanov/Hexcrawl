@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 517787,
-    "new_reviewed_unique": 104,
+    "reviewed_unique": 517914,
+    "new_reviewed_unique": 127,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/summary.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-27T17:48:14Z",
+    "recorded_at": "2026-12-27T18:02:37Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-manifest.json",
@@ -10595,9 +10595,9 @@
         "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json"
       }
     },
-    "run_id": "2026-12-27-173822-crowdfunding-70-early-archives",
-    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/summary.json",
-    "last_run_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/summary.json",
+    "run_id": "2026-12-27-175031-crowdfunding-70-ulule-fulfilment",
+    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
+    "last_run_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
     "scope_denominator_minimum": 763328,
     "available_archive": {
       "platform": "Kickstarter",
@@ -10747,7 +10747,7 @@
       }
     },
     "status": "checkpointed_execution_boundary",
-    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/summary.json",
+    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
     "verified_minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-162109-crowdfunding-independent-text-joins/population-minimum-supplement.json",
     "scope_coverage_status": "in_progress",
     "target_result_status": "waiting_for_coverage",
@@ -10856,13 +10856,13 @@
         "newly_verified_original_offers": 5,
         "latest_publisher_review": "agent-work/research/crowdfunding/project-throughput/2026-12-26-235003-crowdfunding-65/material-checks.json"
       },
-      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives",
+      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment",
       "continue_from": "Continue archived evidence batches towards 70%. Recompute v8 at the threshold.",
       "mandatory_campaign_guard": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/reconcile.py",
       "reconciliation_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/coverage-reconciliation.json",
       "reconciliation_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-26-180512-crowdfunding-65/verify_reconciliation.py",
-      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/reconcile.py",
-      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/verify_iteration.py",
+      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/reconcile.py",
+      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/verify_iteration.py",
       "boomstarter": {
         "source": "agent-work/research/crowdfunding/project-throughput/ulule-boomstarter-early-cards/early-platforms-results.json.gz",
         "latest_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-26-190413-crowdfunding-65/boomstarter-decisions-0.ndjson",
@@ -10931,10 +10931,14 @@
         "archive_resume": "Continue the same normalized source queue past the last archived request position and reconcile already credited and unresolved rows by native ID.",
         "archive_resume_next_position": null,
         "archive_request_queue_size": 8843,
-        "next": "Use the remaining unique full creator descriptions and use-of-funds fields as the next batch; require an explicit financed release or concrete verifiable real-world activity. Reconcile against current native and alias history before saving.",
+        "next": "Continue the frozen original Ulule rewards queue from next_reward_position, filtering historical verdicts before scoring. Relevant text mixed with games remains on primary verification.",
         "queue_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-145237-crowdfunding-70/queue-manifest.json",
         "retrieval_cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/retrieval-summary.json",
-        "verified_primary_scope_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/material-checks.json"
+        "verified_primary_scope_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/material-checks.json",
+        "next_reward_position": 930,
+        "reward_queue_size": 7283,
+        "last_reward_audit_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/reward-read-cursor.json",
+        "reward_queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/reward-read-cursor.json"
       },
       "prior_review_start_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/summary.json"
     },
@@ -11018,10 +11022,10 @@
     "latest_findings": [],
     "known_unique": 773842,
     "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/population-update.json",
-    "known_coverage_percent": 66.91120409592656,
+    "known_coverage_percent": 66.92761571483585,
     "target_percent": 70,
-    "target_remaining": 23903,
-    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/report.md",
+    "target_remaining": 23776,
+    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/report.md",
     "resume_20261225": {
       "coverage_status": "target_reached",
       "ranking_status": "completed_saved",
@@ -11109,15 +11113,15 @@
       {
         "platform": "Ulule",
         "minimum_known": 58440,
-        "reviewed": 44177,
-        "percent_known": 75.59377138945928,
+        "reviewed": 44304,
+        "percent_known": 75.81108829568788,
         "source": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/population-update.json"
       }
     ],
     "other_eight": {
-      "reviewed": 47789,
+      "reviewed": 47916,
       "minimum_known": 76484,
-      "percent_known": 62.48234924951624
+      "percent_known": 62.64839705036348
     },
     "resume_20261226_65": {
       "status": "completed_awaiting_owner_approval",
@@ -11140,14 +11144,14 @@
     "resume_20261227_70": {
       "target_percent": 70,
       "status": "in_progress",
-      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/summary.json",
+      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
       "baseline_rating_ref": "agent-work/research/crowdfunding/final-2026-12-27-v7-65/report.md",
-      "reviewed_unique": 517787,
+      "reviewed_unique": 517914,
       "known_unique": 773842,
       "required": 541690,
-      "remaining": 23903,
-      "recorded_at": "2026-12-27T17:48:14Z",
-      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-173822-crowdfunding-70-early-archives/report.md"
+      "remaining": 23776,
+      "recorded_at": "2026-12-27T18:02:37Z",
+      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/report.md"
     }
   },
   "crowdfunding_final_20261223": {
