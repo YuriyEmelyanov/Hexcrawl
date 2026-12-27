@@ -1,0 +1,111 @@
+{
+  "queues": {
+    "earlier": {
+      "queue_length": 352,
+      "attempted": 352,
+      "next_position": null,
+      "source_snapshot_sha256": "104a41483639fe25aa6f3cf220b8ddad58cf0bd1051ab00bfb5b49cde362e6bf",
+      "dispositions": {
+        "hold_insufficient_or_unresolved_funded_deliverable": 198,
+        "reviewed_new": 127,
+        "hold_possible_tabletop_or_cartographic_scope": 21,
+        "unavailable": 6
+      }
+    },
+    "compact": {
+      "queue_length": 8843,
+      "attempted": 8843,
+      "next_position": null,
+      "dispositions": {
+        "hold_insufficient_or_unresolved_funded_deliverable": 5345,
+        "reviewed_new": 3061,
+        "hold_possible_tabletop_or_cartographic_scope": 390,
+        "unavailable": 47
+      },
+      "interval_dispositions": {
+        "hold_insufficient_or_unresolved_funded_deliverable": 2391,
+        "reviewed_new": 1218,
+        "hold_possible_tabletop_or_cartographic_scope": 193,
+        "unavailable": 1
+      },
+      "interval_start": 5041,
+      "interval_end": 8843,
+      "source_snapshot_sha256": "2c71f2ea51e45faf7d7c89b6c0befd2a40d7655d95798518956b0fcf60e9b88d"
+    }
+  },
+  "request_ledger_chunks": [
+    {
+      "file": "ulule-compact-requests-5041.ndjson.gz",
+      "sha256": "083b2fa04a257ead1b888a3d91b38709540f6cb693c427d156bd7ba1fc20a87a",
+      "first": 5041,
+      "last": 5440
+    },
+    {
+      "file": "ulule-compact-requests-5441.ndjson.gz",
+      "sha256": "4f33b13d16283862719478ca4f264256bd25c2fa60ef360f635973eec457a34a",
+      "first": 5441,
+      "last": 5840
+    },
+    {
+      "file": "ulule-compact-requests-5841.ndjson.gz",
+      "sha256": "849e75b805a84fcc1b6cb54c531293a1aa2c74a0bf3ba12dc16e06a7045311be",
+      "first": 5841,
+      "last": 6240
+    },
+    {
+      "file": "ulule-compact-requests-6241.ndjson.gz",
+      "sha256": "a76ab6f1163d48744e3ab081c2b27874c81e74f4fa2e1b220d0a013eeee9f514",
+      "first": 6241,
+      "last": 6640
+    },
+    {
+      "file": "ulule-compact-requests-6641.ndjson.gz",
+      "sha256": "f3d75ffe6f03589f0c908fb81380e26a079a255ea919382f368c6be994c460d2",
+      "first": 6641,
+      "last": 7040
+    },
+    {
+      "file": "ulule-compact-requests-7041.ndjson.gz",
+      "sha256": "3d3b45d278586c359d85ca503b7a674909f5a2c0c9625bb07ecbeeea4bdc2b5a",
+      "first": 7041,
+      "last": 7440
+    },
+    {
+      "file": "ulule-compact-requests-7441.ndjson.gz",
+      "sha256": "b9121e0d4ba19a008e3b9ca777801aa377dd4343980914e5dbc1b331268af729",
+      "first": 7441,
+      "last": 7840
+    },
+    {
+      "file": "ulule-compact-requests-7841.ndjson.gz",
+      "sha256": "5515a6c9f296a0382991080a2401be1738f8e501f80e08e6ed96f331a6b673f0",
+      "first": 7841,
+      "last": 8240
+    },
+    {
+      "file": "ulule-compact-requests-8241.ndjson.gz",
+      "sha256": "c5e3709f7555f5c3036a649bacd71c08e37a5aef0a6accec4f39682056edc0d1",
+      "first": 8241,
+      "last": 8640
+    },
+    {
+      "file": "ulule-compact-requests-8641.ndjson.gz",
+      "sha256": "a7e17f40f91781ca83edc2b7dbcd1e41b5ab91aa6ce9895ff776eb0af5b23847",
+      "first": 8641,
+      "last": 8843
+    }
+  ],
+  "retry_of_prior_unavailable": {
+    "count": 52,
+    "results": {
+      "retrieved": 52
+    },
+    "decisions": 26,
+    "ref": "ulule-recovered-requests.ndjson.gz",
+    "sha256": "6caffc94eeca836f51e703b33d56ff4cda191b78f029e5303aa49fc081d34f01"
+  },
+  "previously_retrieved_funded_production_resolution": {
+    "decisions": 72,
+    "scope": "Older Ulule holds, read against specific creator funding or budget evidence."
+  }
+}

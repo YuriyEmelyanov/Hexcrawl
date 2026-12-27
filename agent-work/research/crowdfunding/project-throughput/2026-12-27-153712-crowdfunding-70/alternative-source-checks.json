@@ -1,0 +1,28 @@
+{
+  "checked": [
+    {
+      "candidate": "CrowdInsight",
+      "report": "https://wp2024.cs.hku.hk/fyp24073/wp-content/uploads/sites/74/2025/04/FYP24073_Group_Final_Report.pdf",
+      "locator": "3.2 and 3.4",
+      "published_count": 20387,
+      "count_unit": "directly scraped records described in section 3.4",
+      "checked_code": ["https://github.com/angusf777/CrowdInsight-Data", "https://github.com/lkh2/Kickstarter-Scraper"],
+      "disposition": "Data and RawData ignored in preprocessing repository. Neither linked repository currently has a release or campaign data assets. No rows credited."
+    },
+    {
+      "candidate": "NADAC ICPSR 38050 v3",
+      "source": "https://www.icpsr.umich.edu/web/NADAC/studies/38050/summary?archive=nadac&tenant=icpsr",
+      "locator": "Description of Variables, DS1 and DS2",
+      "public_count": 610015,
+      "disposition": "DS1 omits project titles, project text and original project URLs. DS2 contains those fields with just 150-character summaries and has access restrictions. This is not usable as an open text batch."
+    },
+    {
+      "candidate": "Neight Allen",
+      "source": "https://doi.org/10.1371/journal.pone.0192012",
+      "locator": "Data Availability. Points to the same repository checked previously.",
+      "prior_result": "agent-work/research/crowdfunding/project-throughput/2026-12-26-164025-crowdfunding-65/source-audit.json",
+      "disposition": "No new file location."
+    }
+  ],
+  "selection": "Prefer frozen archived source bytes. Available titles and campaign text are identity-checkable in the Common Crawl sample. Existing Ulule producer queue is larger and was processed first."
+}
