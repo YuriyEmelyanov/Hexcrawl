@@ -1,0 +1,27 @@
+{
+  "index_probe": {
+    "source": "https://index.commoncrawl.org/",
+    "locator": "Public wildcard project path, requested page count with archive-index filter status:200.",
+    "observed": {
+      "CC-MAIN-2018-51": "curl (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+      "CC-MAIN-2019-13": "curl (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+      "CC-MAIN-2022-05": "curl (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+      "CC-MAIN-2024-51": "curl (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+      "CC-MAIN-2025-43": "curl (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+      "CC-MAIN-2026-04": "HTTP 503 Service Temporarily Unavailable"
+    },
+    "cause_status": "unknown",
+    "denominator_updates": 0
+  },
+  "next_scope_candidate": {
+    "source": "saved Kickstarter index ranges with a historical creator route different from the current inventory route",
+    "preliminary_maximum": 513,
+    "qualification": "Confirm the same embedded native project ID, exact UTC launch date and original canonical route in the WARC document. Reconcile under existing alias logic. Some candidates are likely duplicates or unavailable.",
+    "alternate": "Author descriptions in 5,908 remaining reachable Ulule holds, after excluding already saved verdicts. The tightly scoped publication and budget probe had low yield.",
+    "unrequested_candidates": 375,
+    "legacy_pledge_markup_candidates": 427,
+    "combined_queue_size": 802,
+    "frozen_queue": "next-warc-queue-manifest.json",
+    "legacy_sample": "Inkwell Ideas uses li.NS-projects-reward, not the current pledge__reward-description class."
+  }
+}
