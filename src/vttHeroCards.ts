@@ -18,7 +18,7 @@ export function readClassicCompanion(value:unknown):ClassicCompanion|null {
     (x.role==='mount'?p.size<2||x.seats<1:x.seats!==0))return null;
   return {role:x.role,templateId:x.templateId,seats:x.seats};
 }
-export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger; manualUndo?:ManualHeroUndo; villageNpcContact?:import('./VttVillageNpcs').VillageNpcContact};
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger; manualUndo?:ManualHeroUndo; villageNpcPortrait?:string; villageNpcContact?:import('./VttVillageNpcs').VillageNpcContact};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
 type ManualHeroUndo = {actor:string; revision:number; before:Record<string,unknown>; after:Record<string,unknown>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};

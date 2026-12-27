@@ -426,7 +426,7 @@ export function setupHeroAccess(path, headers, fragment, {
     undoEditor.hidden=rosterActions.hidden||!undoCard||undoCard.manualUndoRevision!==undoCard.revision;
     undoEditor.disabled=busy;undoEditor.title=tr('Отменить правку','Undo last edit');
     undoEditor.setAttribute('aria-label',undoEditor.title);
-    trash.disabled=archiveButton.disabled=busy;
+    trash.hidden=!!currentCard?.villageNpcPortrait;trash.disabled=archiveButton.disabled=busy;
     trash.setAttribute('aria-label',crows?tr('Управление удалением персонажа','Manage character removal'):tr('Архивировать персонажа','Archive character'));
     trash.title=tr('Архивировать персонажа','Archive character');
     archiveButton.textContent=tr('Убрать в архив','Move to archive');

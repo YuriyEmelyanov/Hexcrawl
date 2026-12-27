@@ -32,3 +32,14 @@ test('connected player archives retain visible shoreline, edge hints and fog wit
  assert.ok(!JSON.stringify(saved).includes('99,99'));assert.deepEqual(readPlayerArchive(JSON.parse(JSON.stringify(saved))),saved);
  assert.throws(()=>readPlayerArchive({...saved,map:{...saved.map,cells:[{...view.cells[0],edgeColors:['#abcdef']}]}}));
 });
+
+test('player archive retains only the public bilingual river name, not route identifiers or extra name fields',()=>{
+ const view={position:{q:0,r:0},rotated:false,proposal:null,mapMode:'classic',cells:[],marks:[],pois:[],routes:[
+  {kind:'river',points:[[0,0],[1,1]],width:3,riverName:{ru:'Тихая',en:'Quiet',private:'PRIVATE'},visibilityKey:'river:99:secret'},
+  {kind:'road',points:[[0,0],[2,2]],width:2,riverName:{en:'NOT_RIVER'}}]};
+ const saved=makePlayerArchive(view,[]);
+ assert.deepEqual(saved.map.routes[0].riverName,{ru:'Тихая',en:'Quiet'});
+ assert.equal(saved.map.routes[1].riverName,undefined);
+ for(const field of ['PRIVATE','river:99:secret','NOT_RIVER'])assert.ok(!JSON.stringify(saved).includes(field));
+ assert.deepEqual(readPlayerArchive(JSON.parse(JSON.stringify(saved))),saved);
+});

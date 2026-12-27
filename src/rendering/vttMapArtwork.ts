@@ -7,7 +7,7 @@ export type RoomArtwork = {
   rememberedKeys?: readonly string[];
   crowRange?: {known:boolean;remaining?:number;blocked?:number[];eligible?:number[]};
   cells: {q: number; r: number; biome?: string | null; water?: string | null; edgeColors?: (string|null)[]}[];
-  routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
+  routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number; riverName?: {ru?:string;en?:string}}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
   pois: {q: number; r: number; icon: string; fill: string; label?: string; noteId?: string; fields?: {name?: string; description?: string}}[];
 };
@@ -41,7 +41,7 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
   // Shore edges are geography/visibility controls, not rivers. The observed
   // lake tile and its terrain blend now describe the bank without a hard blue line.
   const ordered=routes.filter(route=>route.kind!=='shore').sort((a,b)=>paintOrder(a)-paintOrder(b));
-  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of ordered) {
+  for (const {kind, width, faded, solid, points, arrowSize, dashOffset, riverName} of ordered) {
     const marker = kind === 'river-arrow' ? prefix + 'river-arrow-' + arrowSize : null;
     if (marker && !arrowMarkers.has(marker)) {
       arrowMarkers.add(marker);
@@ -50,7 +50,9 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
       head.append(shape('path', {d: 'M 0 0 L 8 4 L 0 8 z', fill: '#8bdbdd'}));
       defs.append(head);
     }
-    group.append(shape('polyline', {
+    const lang=document.documentElement?.lang==='en'?'en':'ru';
+    const titleText=kind==='river'&&(riverName?.[lang]??riverName?.[lang==='ru'?'en':'ru']);
+    const stroke=shape('polyline', {
       points: points.map(([x, y]) => `${x},${y}`).join(' '),
       'data-route-kind': kind,
       class: `route-${kind}${faded ? ' route-faded' : ''}${solid ? ' route-solid' : ''}`,
@@ -60,8 +62,11 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
       ...(kind === 'trail' && !solid ? {'stroke-dasharray': '4.04145 4.04145', 'stroke-dashoffset': 2.02073} : {}),
       ...(Number.isFinite(dashOffset) ? {style: 'stroke-dashoffset:' + dashOffset} : {}),
       ...(marker ? {'marker-end': `url(#${marker})`} : {}),
+      ...(titleText?{'pointer-events':'stroke'}:{}),
       fill: 'none'
-    }));
+    });
+    if(titleText){const title=shape('title',{});title.textContent=titleText;stroke.append(title);}
+    group.append(stroke);
   }
   return group;
 }

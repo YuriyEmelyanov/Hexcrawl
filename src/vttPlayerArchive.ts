@@ -65,7 +65,9 @@ function mapView(raw: unknown): RoomArtwork {
       if (pair.length !== 2) throw new TypeError('Invalid route point');
       return [number(pair[0]), number(pair[1])] as [number, number];
     });
-    return {kind, points, width: number(value.width),
+    const names=kind==='river'&&value.riverName!=null?record(value.riverName):{};
+    const riverName={...(names.ru!=null&&{ru:text(names.ru,80)}),...(names.en!=null&&{en:text(names.en,80)})};
+    return {kind, points, width: number(value.width), ...(Object.keys(riverName).length&&{riverName}),
       ...(value.faded === true && {faded:true}), ...(value.solid === true && {solid:true}),
       ...(value.arrowSize != null && {arrowSize:number(value.arrowSize)}),
       ...(value.dashOffset != null && {dashOffset:number(value.dashOffset)})};

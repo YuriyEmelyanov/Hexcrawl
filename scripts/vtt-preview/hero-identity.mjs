@@ -292,9 +292,9 @@ export function getHeroAvatarId(card){
   return heroAvatarIds[(hash>>>0)%heroAvatarIds.length];
 }
 
-export const heroAvatarSource=card=>typeof card?.classicCompanion?.templateId==='string'&&/^[a-z0-9-]{1,100}$/.test(card.classicCompanion.templateId)
+export const heroAvatarSource=card=>card?.villageNpcPortrait??(typeof card?.classicCompanion?.templateId==='string'&&/^[a-z0-9-]{1,100}$/.test(card.classicCompanion.templateId)
   ? '/crows/opponents/'+card.classicCompanion.templateId+'.webp'
-  : '/tokens/heroes/'+getHeroAvatarId(card)+'.webp';
+  : '/tokens/heroes/'+getHeroAvatarId(card)+'.webp');
 
 export function heroAvatarImage(card){
   const image=document.createElement('img');image.className='hx-hero-avatar';
@@ -313,7 +313,7 @@ export function mountHeroAvatarPicker(host,save,defaultPortrait){
   const selectedId=()=>explicit??(defaultPortrait&&!isHeroAvatarId(card?.avatarId)?'profile':getHeroAvatarId(card));
   const sourceFor=id=>id==='profile'?defaultPortrait:heroAvatarSource({avatarId:id});
   const render=()=>{
-    root.hidden=!card;grid.hidden=!open;trigger.disabled=disabled||pending;
+    root.hidden=!card;grid.hidden=!open||!!card?.villageNpcPortrait;trigger.disabled=disabled||pending||!!card?.villageNpcPortrait;
     trigger.setAttribute('aria-expanded',String(open));
     trigger.setAttribute('aria-label',t('Сменить портрет','Change portrait'));
     grid.setAttribute('aria-label',t('Портреты персонажей','Character portraits'));
@@ -322,7 +322,7 @@ export function mountHeroAvatarPicker(host,save,defaultPortrait){
     const selected=selectedId();
     let image=trigger.querySelector('img');
     if(!image){image=heroAvatarImage({avatarId:selected});trigger.append(image);}
-    const src=sourceFor(selected);if(image.getAttribute('src')!==src)image.src=src;
+    const src=card.villageNpcPortrait??sourceFor(selected);if(image.getAttribute('src')!==src)image.src=src;
     for(const [index,option] of [...grid.children].entries()){
       option.setAttribute('aria-label',option.dataset.avatar==='profile'?t('Портрет профиля','Profile portrait'):t('Портрет ','Portrait ')+(index+(defaultPortrait?0:1)));
       option.setAttribute('aria-pressed',String(option.dataset.avatar===selected));
@@ -331,7 +331,7 @@ export function mountHeroAvatarPicker(host,save,defaultPortrait){
     }
   };
   async function pick(id){
-    if(!card||disabled||pending)return;
+    if(!card||disabled||pending||card.villageNpcPortrait)return;
     if(id===selectedId()){close();return;}
     const ticket=generation;pending=true;failed=false;render();
     let ok=false;

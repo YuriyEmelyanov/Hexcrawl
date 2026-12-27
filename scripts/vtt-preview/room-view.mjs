@@ -433,7 +433,7 @@ export function setupRoomView({
           info.append(flags);header.append(img,info);article.append(header);
           for(const value of [npc.appearance,npc.description])if(value){const p=document.createElement('p');p.textContent=value;article.append(p);}
           for(const r of npc.relationships??[]){const p=document.createElement('p');p.textContent=[r.heroName,r.relationship,r.benefit].filter(Boolean).join(' · ');p.dataset.npcPrivateConnection='';article.append(p);}
-          const status=document.createElement('small');status.textContent=npc.canInteract?(language==='ru'?'Здесь':'Here'):(language==='ru'?'Знакомы · не здесь':'Known · not here');article.append(status);
+          const status=document.createElement('small');status.textContent=npc.hired?(npc.controlled?(language==='ru'?'Ваш наёмник':'Your hireling'):(language==='ru'?'Нанят':'Hired')):npc.canInteract?(language==='ru'?'Здесь':'Here'):(language==='ru'?'Знакомы · не здесь':'Known · not here');article.append(status);
           npcSection.append(article);
         }
       }

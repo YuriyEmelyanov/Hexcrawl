@@ -1,4 +1,5 @@
-import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcContact,changeVillageNpc} from './crow-village-npcs.mjs';
+import {changeVillageEmployment,villageNpcHired} from './crow-village-employment.mjs';
+import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcHeroProjection,changeVillageNpc} from './crow-village-npcs.mjs';
 import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore,playerDungeonLights} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartingCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
@@ -307,6 +308,20 @@ function visibilityTargets(room) {
 
 const stripVisibilityKey = ({visibilityKey, ...publicArtwork}) => publicArtwork;
 
+// A river name belongs to the geographic object, but may be projected only
+// on a stroke that has already passed the guest artwork visibility filter.
+// Never publish river IDs, the toponym registry, or names of other rivers.
+function guestRouteArtwork(route, room) {
+  const artwork=stripVisibilityKey(route);
+  if(route.kind!=='river')return artwork;
+  const root=route.visibilityKey?.match(/^river:\d+(?=:|$)/)?.[0];
+  const names=root&&room.authorSave?.map?.toponyms?.names?.[root];
+  if(!names)return artwork;
+  const riverName=Object.fromEntries(['ru','en'].flatMap(lang=>
+    typeof names[lang]==='string'&&names[lang].trim()&&names[lang].length<=80?[[lang,names[lang]]]:[]));
+  return Object.keys(riverName).length?{...artwork,riverName}:artwork;
+}
+
 function refreshPoiDetails(previous, candidate) {
   let updated;
   for (const [cell, points] of previous) {
@@ -440,7 +455,7 @@ export async function roomHeroView(room, token, digestToken, sharedControl = fal
     playerId=>visibleCrowVillages(room,playerId),
     hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex))||Boolean(room.overview&&overviewCanSeeWorld(room,hex)),publicEdges);
   if(room.overview&&view.expedition)view.expedition={...view.expedition,stores:view.expedition.stores.map(s=>s.location?{...s,location:overviewRelativePosition(room,s.location)}:s)};
-  if(sharedControl&&view.authorized){view.cards=view.cards.map(card=>{const contact=villageNpcContact(room,card);return contact?{...card,villageNpcContact:contact}:card;});const lights=playerDungeonLights(room,new Set(view.cards.map(card=>card.id)));if(lights)view.dungeonLights=lights;}
+  if(sharedControl&&view.authorized){view.cards=view.cards.map(card=>villageNpcHeroProjection(room,card));const lights=playerDungeonLights(room,new Set(view.cards.map(card=>card.id)));if(lights)view.dungeonLights=lights;}
   return view;
 }
 
@@ -777,8 +792,8 @@ export function roomView(room, master, linkOrigin, playerId) {
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
-      expedition,heroCards:active.map(({manualUndo:_undo,...card})=>{const contact=villageNpcContact(room,card);return contact?{...card,villageNpcContact:contact}:card;}), ...(['classic','crows'].includes(state.mapMode)&&{
-        archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
+      expedition,heroCards:active.map(({manualUndo:_undo,...card})=>villageNpcHeroProjection(room,card)), ...(['classic','crows'].includes(state.mapMode)&&{
+        archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived&&!villageNpcHired(room,card.id)).map(({id,name})=>({id,name})),
       }), ...(state.mapMode === 'crows' && {
         crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
         inventoryTradeRecipients:crowTradeRecipients(room),
@@ -801,7 +816,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   for (const group of ['pois', 'marks', 'routes']) {
     const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
     const items = view[group].map(item => {
-      if (!pointsById) return stripVisibilityKey(item);
+      if (!pointsById) return group==='routes'?guestRouteArtwork(item,room):stripVisibilityKey(item);
       return stripVisibilityKey(projectPoint(item, item.noteId && pointsById.get(item.noteId),room,{playerId,visit}));
     });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
@@ -1593,8 +1608,12 @@ export async function nextRoom(room,action,master,options={}) {
   return syncVillageNpcBattles(syncVillageNpcs(action.kind==='place-party'&&normalized.state.position===null?enterStartingCrowVillage(next):next),normalized);
 }
 
-async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now, random=Math.random}) {
-  if(action.kind==='village-npc')return changeVillageNpc(room,action,master);
+async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now, random=Math.random,villageNpcInternal=false}) {
+  if(!villageNpcInternal&&['create-hero','create-player-hero'].includes(action.kind)&&room.villageNpcs?.people.some(n=>n.id===action.id))return null;
+  if(action.kind==='village-npc'){
+    if(['hire','dismiss'].includes(action.op))return changeVillageEmployment(room,action,master,c=>nextRoomAction(room,c,true,{newPlayerPath,digestMap,heroAccessToken,sharedHeroControl,historyActor,rejected,now,random,villageNpcInternal:true}),saveHeroAccess,rejected);
+    return changeVillageNpc(room,action,master);
+  }
   // A started rest fixes the party's actual position, elapsed time and
   // participants. Encounter combat and inventory edits remain available.
   const activeRest=room.state.mapMode==='crows'&&room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft';
@@ -1673,6 +1692,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now,rejected});
   if(isBattleSceneWrite(action.kind)) return changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected});
   if(isCrowLifecycle(action.kind)){
+    if(villageNpcHired(room,action.id))return null;
     if(!sharedHeroControl)return null;
     if(!master){
       if(action.kind==='delete-crow-hero')return null;
@@ -2177,6 +2197,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       ? {...room, routeJournal, state:nextPlaybackRevision(room.state)} : null;
   }
   if (['add-hero-player', 'assign-hero', 'set-hero-access'].includes(action.kind)) {
+    if(action.kind==='assign-hero'&&villageNpcHired(room,action.id))return null;
     const revision = room.heroAccess?.revision ?? 0;
     // Older clients still send the room revision. Current clients compare
     // assignment and invitation changes independently of map and card edits.

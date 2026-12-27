@@ -6,6 +6,7 @@ import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {crowConditionIds} from './crow-vitals.mjs';
+import {villageHireChoices,syncEmployedVillageNpcs} from './crow-village-employment.mjs';
 const types={smithy:['Кузнец','blacksmith'],crypt:['Смотритель склепа','commoner'],shop:['Торговец','commoner'],inn:['Трактирщик','commoner'],temple:['Жрец','priest-power-2'],alchemyLab:['Алхимик','alchemist'],auctionHouse:['Аукционист','commoner'],barracks:['Старшина наёмников','warrior-sword-power-4'],beacon:['Хранитель маяка','torchbearer'],bookshop:['Книготорговец','sage-power-3'],enchanter:['Зачарователь','enchanter'],stable:['Конюх','commoner'],crowsGuild:['Старшина гильдии','guide']};
 const english={smithy:'Blacksmith',crypt:'Crypt keeper',shop:'Merchant',inn:'Innkeeper',temple:'Priest',alchemyLab:'Alchemist',auctionHouse:'Auctioneer',barracks:'Mercenary captain',beacon:'Beacon keeper',bookshop:'Bookseller',enchanter:'Enchanter',stable:'Stable keeper',crowsGuild:'Guild steward'};
 export const villageNpcTypes=Object.freeze(Object.keys(types));
@@ -56,11 +57,12 @@ export function readVillageNpcs(value){
    (p.institution!==undefined&&(!Object.hasOwn(types,p.institution)||roles.has(role)))||
    (p.formerInstitution!==undefined&&!Object.hasOwn(types,p.formerInstitution))||
    (p.battleState!==undefined&&(!p.battleState||!p.battleState.stats||typeof p.battleState.stats!=='object'||Array.isArray(p.battleState.stats)||!safeState(p.battleState.stats)||JSON.stringify(p.battleState.stats).length>4500||!Array.isArray(p.battleState.conditions)||p.battleState.conditions.length>32||new Set(p.battleState.conditions).size!==p.battleState.conditions.length||!p.battleState.conditions.every(x=>crowConditionIds.includes(x))))||
+   (p.hiredOnce!==undefined&&p.hiredOnce!==true)||(p.prepaid!==undefined&&typeof p.prepaid!=='boolean')||(p.employment!==undefined&&(!p.hiredOnce||!p.employment||!uuid(p.employment.playerId)||!uuid(p.employment.payerId)||p.employment.requestId!==undefined&&!uuid(p.employment.requestId)))||
    (p.detached!==undefined&&p.detached!==true)||(p.nameEn!==undefined&&!txt(p.nameEn,80))||(p.professionEn!==undefined&&!txt(p.professionEn,100)))throw Error('Invalid village NPC');
   seen.add(p.id);if(role)roles.add(role);
-  const {id,pointId:point,name,nameEn,profession,professionEn,portraitId,templateId,appearance,description,notes,goal,open,manual,knownBy,institution,formerInstitution,detached,battleState}=p;
+  const {id,pointId:point,name,nameEn,profession,professionEn,portraitId,templateId,appearance,description,notes,goal,open,manual,knownBy,institution,formerInstitution,detached,battleState,hiredOnce,prepaid,employment}=p;
   return {id,pointId:point,name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),portraitId,templateId,appearance,description,notes,goal,open,manual,
-   knownBy:[...new Set(knownBy)],...(battleState&&{battleState}),...(institution&&{institution}),...(formerInstitution&&{formerInstitution}),...(detached&&{detached:true})};
+   knownBy:[...new Set(knownBy)],...(hiredOnce&&{hiredOnce:true}),...(prepaid!==undefined&&{prepaid}),...(employment&&{employment:{playerId:employment.playerId,payerId:employment.payerId,...(employment.requestId&&{requestId:employment.requestId})}}),...(battleState&&{battleState}),...(institution&&{institution}),...(formerInstitution&&{formerInstitution}),...(detached&&{detached:true})};
  });
  const links=Object.fromEntries(Object.entries(value.links).map(([hero,npc])=>{if(!(uuid(hero)||typeof hero==='string'&&/:\d+$/.test(hero)&&uuid(hero.slice(0,hero.lastIndexOf(':'))))||!seen.has(npc))throw Error('Invalid village NPC link');return [hero,npc];}));
  return {version:1,people,links};
@@ -105,7 +107,7 @@ export function syncVillageNpcs(room){
   return ids.size===row.knownBy.length?row:{...row,knownBy:[...ids]};
  });
  const next={version:1,people,links};
- return sameRegistry(registry,next)&&room.villageNpcs?room:{...room,villageNpcs:next};
+ return syncEmployedVillageNpcs(sameRegistry(registry,next)&&room.villageNpcs?room:{...room,villageNpcs:next});
 }
 const sameRegistry=(a,b)=>a.people.length===b.people.length&&a.people.every((p,i)=>p===b.people[i])&&JSON.stringify(a.links)===JSON.stringify(b.links);
 export function projectVillageNpcs(room,master,playerId){
@@ -114,12 +116,12 @@ export function projectVillageNpcs(room,master,playerId){
  return registry.people.filter(row=>master||row.open||playerId&&row.knownBy.includes(playerId)).map(row=>{
   const relationCards=(room.heroCards??[]).filter(card=>registry.links[card.id]===row.id&&(master||playerId&&controlsHero(room.heroAccess,card.id,playerId)));
   const relationships=relationCards.map(card=>({heroId:card.id,heroName:card.name,relationship:card.crow?.relationship??'',benefit:card.crow?.benefit??''}));
-  if(master)return {...row,portrait:villageNpcPortrait(row.portraitId),relationships,
+  if(master)return {...row,hired:!!row.employment,hireChoices:villageHireChoices(room,row),canDismiss:!!row.employment&&!room.dungeon&&visit?.noteId===row.pointId,visitBasis:visit?.id,portrait:villageNpcPortrait(row.portraitId),relationships,
     canInteract:visit?.noteId===row.pointId&&!row.detached};
   const {id,pointId,name,nameEn,profession,professionEn,appearance,description,institution,detached,portraitId}=row;
   return {id,pointId,name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),appearance,description,
    ...(institution&&{institution}),...(detached&&{detached:true}),portrait:villageNpcPortrait(portraitId),
-   relationships,canInteract:!!visit&&visit.noteId===pointId&&!detached&&(room.heroCards??[]).some(card=>playerId&&controlsHero(room.heroAccess,card.id,playerId)&&crowHeroAtInstitution(room,card,visit))};
+   relationships,hired:!!row.employment,controlled:!!row.employment&&row.employment.playerId===playerId,canInteract:!row.employment&&!!visit&&visit.noteId===pointId&&!detached&&(room.heroCards??[]).some(card=>playerId&&controlsHero(room.heroAccess,card.id,playerId)&&crowHeroAtInstitution(room,card,visit))};
  });
 }
 export function villageNpcContact(room,card){
@@ -146,11 +148,13 @@ export function changeVillageNpc(room,action,master){
    if(k==='open'?typeof v!=='boolean':k==='portraitId'?!validPortrait(v):k==='templateId'?!human(v):
     !txt(v,k==='name'?80:k==='profession'?100:4000)||(['name','profession'].includes(k)&&!v.trim()))return null;
   }
+  if(row.hiredOnce&&changes.templateId!==undefined&&changes.templateId!==row.templateId)return null;
   const edited={...row,...changes};
   if(changes.templateId!==undefined&&changes.templateId!==row.templateId)delete edited.battleState;
   if(Object.hasOwn(changes,'name'))delete edited.nameEn;
   if(Object.hasOwn(changes,'profession'))delete edited.professionEn;
-  return commit(people.map(p=>p===row?edited:p));
+  const renamed=row.employment&&changes.name!==undefined?{...synced,heroCards:synced.heroCards.map(c=>c.id===row.id?{...c,name:changes.name,revision:c.revision+1}:c)}:synced;
+  return syncVillageNpcs({...renamed,villageNpcs:{version:1,people:people.map(p=>p===row?edited:p),links},state:nextPlaybackRevision(room.state)});
  }
  if(action.op==='link'){
   const card=(synced.heroCards??[]).find(c=>c.id===action.heroId&&c.crow&&!c.archived&&!c.crow.hirelingProfile);
@@ -160,3 +164,5 @@ export function changeVillageNpc(room,action,master){
  }
  return null;
 }
+
+export function villageNpcHeroProjection(room,card){const row=room.villageNpcs?.people.find(n=>n.id===card.id&&n.employment);const contact=villageNpcContact(room,card);return {...card,...(contact&&{villageNpcContact:contact}),...(row&&{villageNpcPortrait:villageNpcPortrait(row.portraitId)})};}

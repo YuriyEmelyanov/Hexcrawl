@@ -346,3 +346,28 @@ test('auto preserves naturally observed terrain now outside current sight while 
  r=await act(r,'set-object-visibility',{visibility:'pin',targets:[id]});assert.ok(!roomView(r,false).rememberedKeys.includes('0,0'));
  r=await act(r,'set-object-visibility',{visibility:'auto',targets:[id]});assert.ok(roomView(r,false).rememberedKeys.includes('0,0'));
 });
+
+test('guest receives only names of authorized river strokes, including connected memory, never the hidden registry', async()=>{
+ let r=await waterBendFixture({boat:false,chain:true});
+ const {getHexEdgesAsVertexPairs}=await import('../src/riverModel/regionGeometry.ts');
+ const edge=getHexEdgesAsVertexPairs({q:5,r:0}).find(e=>e.neighborHex.q===6&&e.neighborHex.r===0);
+ const hidden={kind:'river',width:4,visibilityKey:'river:2:'+edge.edgeKey.replaceAll('.','d').replaceAll('|','_'),points:[edge.from,edge.to].map(p=>p.key.split(',').map(Number))};
+ const localName={ru:'Серебряная река',en:'Silver River'},hiddenName={ru:'Тайная река',en:'HIDDEN_RIVER_NAME'};
+ const name=(pair)=>({...pair,kind:'river',model:'germanic',revision:1});
+ r={...r,routes:[...r.routes,hidden],authorSave:{...r.authorSave,map:{...r.authorSave.map,toponyms:{...r.authorSave.map.toponyms,names:{'river:1':name(localName),'river:2':name(hiddenName)}}}}};
+ const publicView=()=>roomView(r,false);
+ const privateKeys=['HIDDEN_RIVER_NAME','Тайная река','toponyms','visibilityKey'];
+ const checkPrivate=()=>privateKeys.forEach(k=>assert.ok(!JSON.stringify(publicView()).includes(k),k));
+ assert.ok(publicView().routes.some(route=>route.kind==='river'));
+ assert.ok(publicView().routes.filter(route=>route.kind==='river').every(route=>JSON.stringify(route.riverName)===JSON.stringify(localName)));
+ checkPrivate();
+ r=await east(r);r=await east(r);
+ const rivers=publicView().routes.filter(route=>route.kind==='river');assert.equal(rivers.length,4,'connected remembered segments plus the current river');
+ assert.ok(rivers.every(route=>JSON.stringify(route.riverName)===JSON.stringify(localName)));checkPrivate();
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:[hidden.visibilityKey]});
+ assert.ok(publicView().routes.some(route=>route.riverName?.en===hiddenName.en));
+ r=await act(r,'set-object-visibility',{visibility:'hide',targets:[hidden.visibilityKey]});checkPrivate();
+ const archive=makePlayerArchive({...publicView(),mapMode:'crows'},[]);
+ assert.ok(archive.map.routes.some(route=>route.riverName?.ru===localName.ru));
+ assert.ok(!JSON.stringify(archive).includes(hiddenName.en));
+});

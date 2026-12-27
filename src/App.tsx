@@ -1,6 +1,6 @@
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {procedureEffects} from './crowsProcedure';
-import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
+import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
@@ -13514,8 +13514,9 @@ export function App() {
       const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const villageVisit=isVillageVisitCommand(action);
+      const villageNpcDismiss=isVillageNpcDismiss(action);
       const dungeonDuration=kind==='dungeon-clock'&&'op' in options&&options.op==='duration'&&'minutes' in options;
-      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||villageNpcDismiss||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
       // A settings checkbox is a change to the current calendar display,
       // not a timed editor draft. Registration or chat can change only the
       // room revision. Rebase once on a definitive rejection if the entire
@@ -13550,14 +13551,14 @@ export function App() {
       // Only a definitive stale-revision rejection may be rebased. An
       // uncertain POST, a different day/assignment, or a changed position/
       // proposal is never repeated. The host still applies the current revision.
-      if(!replayedTransport&&reply.status===409&&problem?.code==='room-changed'&&(recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||villageVisit)&&activeVttKey.current===vttKey){
+      if(!replayedTransport&&reply.status===409&&problem?.code==='room-changed'&&(recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||villageVisit||villageNpcDismiss)&&activeVttKey.current===vttKey){
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&
             vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision) {
           acceptVttView(vttKey,fresh);
           if(dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition))return true;
-          if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
+          if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryVillageNpcDismiss(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
              canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;

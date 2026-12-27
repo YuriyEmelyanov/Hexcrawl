@@ -52,3 +52,6 @@ export function canRetryVillageVisit(a:unknown,before:unknown,after:unknown,mast
 export function isDungeonRestSetting(a:unknown):boolean;
 export function bindDungeonRestSetting<T>(a:T,view:unknown):T;
 export function dungeonRestSettingRebase(a:unknown,before:unknown,after:unknown):'reject'|'retry'|'satisfied';
+
+export function isVillageNpcDismiss(a:unknown):boolean;
+export function canRetryVillageNpcDismiss(a:unknown,before:unknown,after:unknown,master:boolean):boolean;

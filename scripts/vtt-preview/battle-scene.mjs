@@ -201,7 +201,7 @@ function addOpponent(room,action) {
   if(action.worldNpcId!==undefined){
     if(room.state.mapMode!=='crows'||!uuid(action.worldNpcId)||action.profileId!==undefined||action.templateId!==undefined)return;
     const npc=room.villageNpcs?.people.find(n=>n.id===action.worldNpcId);
-    if(!npc||npc.detached||room.battleScene?.participants.some(p=>p.worldNpcId===npc.id))return;
+    if(!npc||npc.detached||npc.employment||room.battleScene?.participants.some(p=>p.worldNpcId===npc.id||p.heroId===npc.id))return;
     const point=[...room.pois.values()].flat().find(p=>(p.noteId??('legacy:'+p.visibilityKey))===npc.pointId);
     if(!point||coord(point)!==coord(room.battleScene?.hex))return;
     const template=humanTemplate(npc.templateId);if(!template)return;
@@ -653,7 +653,8 @@ export function projectBattleScene(room,master,playerId) {
     const canCommand=!!(ownerConscious&&pet?.stamina>0&&!p.conditions?.includes('Unconscious'));
     const classicMount=room.state.mapMode==='classic'&&p.mountSeats&&(card?.classicCompanion?.role==='mount'||animal)?{mountSeats:p.mountSeats,canDrive:canMove,canMount:riders.length<p.mountSeats&&(master||canMove||riders.some(r=>controlsHero(room.heroAccess,r.heroId,playerId)))}:{};
     const classicAnimal=animal?{classicAnimal:true,canDrive:canMove,...(canMove&&{classicPetId:animal.id,ownerHeroId:animal.holder,classicFields:p.classicFields??[],actions:p.actions})}:{};
-    const companionToken=room.state.mapMode==='classic'&&card?.classicCompanion?getClassicCreature(card.classicCompanion.templateId)?.token:undefined;
+    const resident=card&&room.villageNpcs?.people.find(n=>n.id===card.id&&n.employment);
+    const companionToken=resident?villageNpcPortrait(resident.portraitId):room.state.mapMode==='classic'&&card?.classicCompanion?getClassicCreature(card.classicCompanion.templateId)?.token:undefined;
     const petData=pet?{pet:true,canMount,canDrive,canCommand,...(owned&&{petId:pet.id,ownerHeroId:pet.heroId,profileId:p.profileId,stats:{...p.stats,stamina:pet.stamina},actions:p.actions,petSpeed,petMaxStamina:crowsPetCatalog[pet.type].stamina,mountCapacity:capacity})}:{};
     // Older custom NPC saves had no avatar. Their UUID provides the same
     // stable default on every projection without mutating the saved room.
@@ -735,7 +736,7 @@ export function syncVillageNpcBattles(room,previous){
    const prior=old.participants.find(x=>x.id===p.id&&x.worldNpcId===p.worldNpcId);
    if(!prior)continue;
    const nameChanged=prior.name!==p.name,resourceChanged=JSON.stringify(prior.stats)!==JSON.stringify(p.stats)||JSON.stringify(prior.conditions??[])!==JSON.stringify(p.conditions??[]);
-   if(!nameChanged&&!resourceChanged)continue;
+   if(!nameChanged&&!resourceChanged||people.some(n=>n.id===p.worldNpcId&&n.employment))continue;
    people=people.map(n=>n.id!==p.worldNpcId?n:{...n,...(nameChanged&&{name:p.name,nameEn:undefined}),...(resourceChanged&&{battleState:{stats:p.stats,conditions:p.conditions??[]}})});
   }
  }
@@ -745,10 +746,16 @@ export function syncVillageNpcBattles(room,previous){
   if(!scene)return scene;
   let changed=false;
   const participants=scene.participants.map(p=>{
-   if(!p.worldNpcId)return p;
-   const npc=readNpc(p.worldNpcId),profile=npc&&humanTemplate(npc.templateId);if(!profile)return p;
+   if(!p.worldNpcId&&!p.heroId)return p;
+   const npc=readNpc(p.worldNpcId??p.heroId),profile=npc&&humanTemplate(npc.templateId);if(!profile)return p;
+   if(npc.employment){
+    if(p.kind==='hero')return p;
+    changed=true;return {id:p.id,kind:'hero',heroId:npc.id,name:npc.name,size:p.size,position:p.position};
+   }
+   if(p.kind==='hero'&&!npc.hiredOnce)return p;
    // Human stat-blocks have the same size; placement stays scene-local.
-   const proposed={...p,...profileState(profile),name:npc.name,templateId:profile.id,token:profile.token,npcPortraitId:npc.portraitId,
+   const base=p.kind==='hero'?{id:p.id,kind:'opponent',worldNpcId:npc.id,position:p.position}:p;
+   const proposed={...base,...profileState(profile),name:npc.name,templateId:profile.id,token:profile.token,npcPortraitId:npc.portraitId,
     avatarId:isHeroAvatarId(npc.portraitId)?npc.portraitId:undefined,
     conditions:npc.battleState?.conditions??[],...(npc.battleState&&{stats:npc.battleState.stats})};
    if(JSON.stringify(p)===JSON.stringify(proposed))return p;

@@ -123,6 +123,25 @@ export function canRetryVillageVisit(a,before,after,master){
  if(a.kind==='leave-village')return typeof before.villageVisitBasis==='string'&&typeof before.villageVisitNoteId==='string'&&choices.some(c=>c.noteId===before.villageVisitNoteId);
  return typeof a.noteId==='string'&&choices.some(c=>c.noteId===a.noteId)&&before.villageVisitNoteId!==a.noteId;
 }
+// A dismissal must target one tenure, not only an NPC id. A guest may
+// update health/gear while the same hire is being dismissed. Only that
+// unchanged tenure in the same visit can be retried after a definitive 409.
+export const isVillageNpcDismiss=a=>a?.kind==='village-npc'&&a.op==='dismiss';
+export function canRetryVillageNpcDismiss(a,before,after,master){
+ if(!isVillageNpcDismiss(a)||!master||before?.mapMode!=='crows'||after?.mapMode!=='crows'||
+    typeof before.mapVersion!=='string'||before.mapVersion!==after.mapVersion||
+    !sameHex(before.position,after.position)||before.routeBasis!==after.routeBasis||
+    before.dungeonInside||after.dungeonInside||activeRest(before)||activeRest(after)||
+    typeof a.expectedHire!=='string'||typeof a.visitBasis!=='string'||
+    before.villageVisitBasis!==a.visitBasis||after.villageVisitBasis!==a.visitBasis||
+    before.villageVisitNoteId!==after.villageVisitNoteId)return false;
+ const prev=before.villageNpcs?.find(n=>n.id===a.npcId),next=after.villageNpcs?.find(n=>n.id===a.npcId);
+ return !!prev?.hired&&!!next?.hired&&prev.canDismiss===true&&next.canDismiss===true&&
+    prev.pointId===next.pointId&&prev.pointId===before.villageVisitNoteId&&
+    prev.employment?.requestId===a.expectedHire&&next.employment?.requestId===a.expectedHire&&
+    typeof prev.employment.playerId==='string'&&typeof prev.employment.payerId==='string'&&
+    prev.employment.playerId===next.employment.playerId&&prev.employment.payerId===next.employment.payerId;
+}
 export function captureRelocation(position,view){
  const selected={position:{q:position.q,r:position.r},revision:view.revision};
  // Keep legacy initial placement and older views on their exact revision.
