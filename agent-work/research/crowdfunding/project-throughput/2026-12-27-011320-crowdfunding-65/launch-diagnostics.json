@@ -1,0 +1,15 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-011320-crowdfunding-65",
+  "stage": "crowdfunding_known_coverage",
+  "last_successful_step": "Recorded all accepted archival verdicts through eligible early Kickstarter rows and Ulule row 3950; see summary.json and replay-audit.json.",
+  "failed_operation": "GitHub connector, creation of a scoped release tree on agent-operations during the first stage of this launch",
+  "observed_error": "GitHub commit metadata did not expose a usable base tree SHA in the field read by the initial release fallback. The generated tree omitted paths from the previous complete tree.",
+  "cause_status": "confirmed",
+  "repair_sha": "3eb20aa7891e4cd5d43952c21ca8c1ced82f7669",
+  "verification": "The repaired tree compared with 92966f399a98fab97899f1ffd222aed02d837a4e changes exactly two scoped claim files, research README and state, and latest.json with zero deleted paths. Later release writes require an explicit base tree SHA and parent CAS.",
+  "stop_reason": "Launch handoff after completed stage and insufficient remaining time to open a further contract stage.",
+  "saved_results": "summary.json, linked native ledgers, hold ledgers, selection and source checks",
+  "continuation": "Resume the short-preview Ulule cohort at row 3951. Apply the same coverage criteria to remaining alternative Kickstarter profiles, short descriptions and other sourced native rows.",
+  "needs_owner_action": false
+}
