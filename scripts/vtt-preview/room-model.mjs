@@ -2,6 +2,7 @@ import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dunge
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
+import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
 import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
 import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
@@ -348,7 +349,7 @@ function projectPoint(point, source, room, {master = false, playerId, visit} = {
   // to read the card. Place disclosure cannot widen that separate policy.
   const card = master && noteId && room.referenceLibrary?.cards.find(entry => entry.id === room.placeReferences?.[noteId]);
   const site=visit?.noteId===noteId?visit?.site:undefined;
-  return {...point, ...(noteId && {noteId}), ...(site&&{buildings:site.buildings,institutionSite:site.kind,villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(site)}), ...(Object.keys(fields).length && {fields}),
+  return {...point, ...(noteId && {noteId}), ...(site&&{buildings:site.buildings,institutionSite:site.kind,villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(site),merchandise:projectCrowMerchandise(room,visit)}), ...(Object.keys(fields).length && {fields}),
     ...(master && {discovery:effectivePointDiscovery(source,room.authorSave?.map)}), ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
     ...(card && {referenceCard:{id:card.id,title:card.title}})};
 }
@@ -740,7 +741,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
   const battleScene=projectBattleScene(room,master,playerId);
   const visit=activeCrowVillage(room);
-  const view = {...viewOf(cells, state, master), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>c.crow&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away&&controlsHero(room.heroAccess,c.id,playerId)).map(({id,name})=>({id,name}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
+  const view = {...viewOf(cells, state, master), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>c.crow&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
     ...(battleScene && {battleScene}),
     ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
@@ -1626,6 +1627,13 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     if(!choice)return null;
     if(activeCrowVillage(room)?.noteId===action.noteId)return room;
     return {...room,villageVisit:{id:crypto.randomUUID(),locator:choice.locator,noteId:choice.noteId,position:{...room.state.position}},state:nextPlaybackRevision(room.state)};
+  }
+  if(['crow-institution-purchase','crow-institution-sale'].includes(action.kind)){
+    if(!sharedHeroControl&&!master)return null;
+    const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if(!master&&!player)return null;
+    const controlled=master?[]:(room.heroCards??[]).filter(c=>controlsHero(room.heroAccess,c.id,player.id));
+    return (action.kind==='crow-institution-sale'?sellCrowInstitutionItem:buyCrowInstitutionItem)(room,action,master?'master':player.id,controlled,{random,rejected});
   }
   if(action.kind==='crow-village-service-request'){
     if(action.revision!==room.state.revision)return null;

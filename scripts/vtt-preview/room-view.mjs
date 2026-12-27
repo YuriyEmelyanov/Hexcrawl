@@ -357,39 +357,100 @@ export function setupRoomView({
     get('point-description').hidden = !description;
     let services=get('point-services');
     if(!services){services=document.createElement('section');services.id='point-services';get('point-description').after(services);}
-    const ru=language==='ru',options=selected?.villageServiceOptions??[];
+    const ru=language==='ru',options=selected?.villageServiceOptions??[],merchandise=selected?.merchandise??[];
     const heroes=view?.villageServiceHeroes??[];
-    const entered=selected?.villageVisitBasis&&selected.villageVisitBasis===view?.villageVisitBasis&&selectedNote===view?.villageVisitNoteId;
+    const entered=selected?.villageVisitBasis&&selected.villageVisitBasis===view?.villageVisitBasis&&selectedNote===view?.villageVisitNoteId&&!view?.dungeonInside;
     services.hidden=!entered;
-    const signature=JSON.stringify([language,selectedNote,entered,selected?.buildings,options,heroes.map(h=>[h.id,h.name]),view?.routeBasis,selected?.villageVisitBasis]);
-    if(services.dataset.signature!==signature){services.dataset.signature=signature;services.replaceChildren();
-    if(entered){
-      const label=document.createElement('strong');label.textContent=ru?'Учреждения и услуги':'Institutions and services';services.append(label);
-      for(const b of selected.buildings??[]){
-        const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=(ru?b.ru:b.en)+' · '+b.level;details.append(summary);
-        for(const row of options.filter(o=>o.type===b.type)){
-          const item=document.createElement('div'),name=document.createElement('strong'),hint=document.createElement('small');
-          name.textContent=ru?row.ru:row.en;hint.textContent=ru?row.hintRu:row.hintEn;
-          item.append(name,document.createElement('br'),hint);
-          if(heroes.length){
-            const form=document.createElement('form'),who=document.createElement('select'),note=document.createElement('input'),send=document.createElement('button'),status=document.createElement('small');
-            for(const h of heroes){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;who.append(opt);}
-            who.hidden=heroes.length===1;who.setAttribute('aria-label',ru?'Герой':'Hero');
-            note.maxLength=250;note.placeholder=ru?'Что именно (необязательно)':'Details (optional)';
-            send.type='submit';send.textContent=ru?'Запросить':'Request';status.setAttribute('role','status');
-            form.append(who,note,send,status);item.append(form);
-            const context={village:selectedNote,building:row.type,level:row.level,service:row.id,routeBasis:view.routeBasis,villageVisitBasis:selected.villageVisitBasis};
-            form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled)return;send.disabled=true;
-              const ok=await action('crow-village-service-request',{...context,id:who.value,detail:note.value.trim(),requestId:crypto.randomUUID()});
-              status.textContent=ok?(ru?'Запрос передан мастеру':'Request sent to GM'):(ru?'Запрос не отправлен':'Request not sent');send.disabled=false;
-            });
+    const signature=JSON.stringify([language,selectedNote,entered,selected?.buildings,options,merchandise,heroes,view?.routeBasis,selected?.villageVisitBasis]);
+    if(services.dataset.signature!==signature){
+      const sameVisit=services.dataset.visit===selected?.villageVisitBasis;
+      const openTypes=new Set(sameVisit?[...services.querySelectorAll('details[open]')].map(d=>d.dataset.institution):[]);
+      let chosen=services.querySelector('[data-commerce-buyer]')?.value;
+      const previousFeedback=sameVisit?services.querySelector('[data-commerce-feedback]')?.textContent:'';
+      services.dataset.visit=selected?.villageVisitBasis??'';services.dataset.signature=signature;services.replaceChildren();
+      if(entered){
+        const heading=document.createElement('strong');heading.textContent=ru?'Учреждения и услуги':'Institutions and services';services.append(heading);
+        const buyer=document.createElement('select');buyer.dataset.commerceBuyer='';buyer.setAttribute('aria-label',ru?'Покупатель':'Buyer');
+        for(const h of heroes){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;buyer.append(opt);}
+        if(heroes.some(h=>h.id===chosen))buyer.value=chosen;
+        buyer.hidden=heroes.length<2;
+        const wallet=document.createElement('div');wallet.className='crow-commerce-wallet';
+        const balance=document.createElement('strong');balance.dataset.commerceGold='';
+        wallet.append(buyer,balance);services.append(wallet);
+        const feedback=document.createElement('small');feedback.setAttribute('role','status');feedback.dataset.commerceFeedback='';feedback.textContent=previousFeedback??'';services.append(feedback);
+        const getBuyer=()=>heroes.find(h=>h.id===buyer.value);
+        const money=n=>String(n)+(ru?' зм':' gc');
+        const syncWallet=()=>{const h=getBuyer();balance.textContent=h?(ru?'Золото: ':'Gold: ')+money(h.gold??0)+(h.foreign?(ru?' · чужое поселение +20%':' · other village +20%'):''):(ru?'Нет доступного героя':'No available character');};
+        const context=(b,row)=>({village:selectedNote,building:b.type,level:b.level,routeBasis:view.routeBasis,villageVisitBasis:selected.villageVisitBasis});
+        const status=text=>{const target=services.querySelector('[data-commerce-feedback]');if(target)target.textContent=text;};
+        const quantity=(maximum,label)=>{const input=document.createElement('input');input.type='number';input.min='1';input.max=String(maximum);input.step='1';input.value='1';input.setAttribute('aria-label',label);input.hidden=maximum<=1;return input;};
+        const mountTrade=(parent,b,row,sale=false)=>{
+          const item=document.createElement('div');item.className='crow-commerce-row';item.dataset[sale?'saleEntry':'merchandiseId']=sale?row.entryId:row.id;
+          const label=document.createElement('span');label.className='crow-commerce-item';label.textContent=ru?row.ru:row.en;
+          const price=document.createElement('span');price.className='crow-commerce-price';const controls=document.createElement('span');controls.className='crow-commerce-controls';
+          const qty=quantity(row.maxQuantity??1,(ru?'Количество: ':'Quantity: ')+label.textContent);
+          const send=document.createElement('button');send.type='button';send.textContent=row.mode==='direct'?(sale?(ru?'Продать':'Sell'):(ru?'Купить':'Buy')):(ru?'Запросить':'Request');
+          if(row.hintRu||row.hintEn)item.title=ru?row.hintRu:row.hintEn;
+          const total=()=>{const h=getBuyer(),n=qty.valueAsNumber;
+            return Number.isInteger(n)&&n>=1&&n<=(row.maxQuantity??1)&&Number.isFinite(row.price)?Math.floor(row.price*n*(sale?row.percent:h?.foreign?120:100)/100):undefined;};
+          const refresh=()=>{const h=getBuyer(),amount=total(),available=row.remaining!=='soldout';
+            price.textContent=row.mode==='request'?(Number.isFinite(row.price)?(ru?'от ':'base ')+money(row.price):ru?'По решению мастера':'GM valuation'):
+              !available?(ru?'Нет в наличии':'Out of stock'):amount===undefined?'—':money(amount);
+            send.disabled=!h||!available||row.mode==='direct'&&(amount===undefined||amount<=0||!sale&&amount>h.gold);
+            send.title=!h?(ru?'Выберите героя':'Choose a character'):!available?(ru?'До следующего цикла':'Until the next cycle'):!sale&&row.mode==='direct'&&Number.isFinite(amount)&&amount>h.gold?(ru?'Не хватает золота':'Insufficient gold'):'';
+            if(!sale&&row.mode==='direct'&&row.remaining==='roll'&&available)send.textContent=ru?'Проверить и купить':'Check & buy';
+            if(sale&&row.mode==='direct'&&amount===0)price.textContent=ru?'Меньше 1 зм':'Under 1 gc';
+          };
+          qty.addEventListener('input',refresh);if(!sale)buyer.addEventListener('change',refresh);refresh();
+          if(row.mode==='request')qty.hidden=true;
+          send.onclick=async()=>{if(send.disabled||pendingActions)return;const h=getBuyer();if(!h)return;send.disabled=true;const amount=total();
+            const command=row.mode==='direct'?(sale?'crow-institution-sale':'crow-institution-purchase'):'crow-village-service-request';
+            const detail=(sale?(ru?'Продажа: ':'Sell: '):'')+label.textContent;
+            const payload={...context(b,row),id:h.id,requestId:crypto.randomUUID(),...(row.mode==='direct'?{...(sale?{entryId:row.entryId}:{offer:row.id}),quantity:qty.valueAsNumber,price:amount}:{service:row.service,detail})};
+            const ok=await action(command,payload);
+            if(ok&&row.mode==='direct'&&!sale){const outcome=view?.villageServiceHeroes?.find(x=>x.id===h.id)?.lastPurchase;status(outcome?.id===payload.requestId&&outcome.outcome==='unavailable'?(ru?'Нет в наличии; золото не списано':'Out of stock; no gold spent'):(ru?'Куплено: ':'Purchased: ')+label.textContent);}
+            else if(ok)status(row.mode==='direct'?(ru?'Продано: ':'Sold: ')+label.textContent:(ru?'Запрос передан мастеру':'Request sent to GM'));
+            else status(commandError||(ru?'Действие не выполнено':'Action not applied'));refresh();
+          };
+          controls.append(qty,send);item.append(label,price,controls);parent.append(item);
+        };
+        const saleContainers=[];
+        for(const [index,b] of (selected.buildings??[]).entries()){
+          const details=document.createElement('details'),summary=document.createElement('summary');details.dataset.institution=b.type;summary.textContent=(ru?b.ru:b.en)+' · '+b.level;details.append(summary);
+          details.open=sameVisit?openTypes.has(b.type):index===0;
+          const sell=document.createElement('div');saleContainers.push({sell,b});details.append(sell);
+          const rows=options.filter(o=>o.type===b.type);
+          const stock=merchandise.filter(o=>o.type===b.type);
+          if(rows.length){const title=document.createElement('small');title.className='crow-commerce-subtitle';title.textContent=ru?'Услуги':'Services';details.append(title);}
+          for(const row of rows){
+            const item=document.createElement('div'),name=document.createElement('strong'),hint=document.createElement('small');item.className='crow-commerce-service';
+            name.textContent=ru?row.ru:row.en;hint.textContent=ru?row.hintRu:row.hintEn;
+            item.append(name,document.createElement('br'),hint);
+            if(heroes.length&&(!stock.some(o=>o.service===row.id)||['buy','sell','travellingMerchant'].includes(row.id))){
+              const form=document.createElement('form'),note=document.createElement('input'),send=document.createElement('button'),result=document.createElement('small');
+              note.maxLength=250;note.placeholder=ru?'Что именно (необязательно)':'Details (optional)';
+              send.type='submit';send.textContent=ru?'Запросить':'Request';result.setAttribute('role','status');
+              form.append(note,send,result);item.append(form);
+              form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled||pendingActions)return;const h=getBuyer();if(!h)return;send.disabled=true;
+                const ok=await action('crow-village-service-request',{...context(b,row),service:row.id,id:h.id,detail:note.value.trim(),requestId:crypto.randomUUID()});
+                result.textContent=ok?(ru?'Запрос передан мастеру':'Request sent to GM'):(ru?'Запрос не отправлен':'Request not sent');send.disabled=false;
+              });
+            }
+            details.append(item);
           }
-          details.append(item);
+          if(stock.length){const header=document.createElement('small');header.className='crow-commerce-subtitle';header.textContent=ru?'Купить':'Buy';details.append(header);
+            // Standard items first, then distinctly identified variants. No hidden game rules or generic purchase wizard.
+            const list=document.createElement('div');list.className='crow-commerce-list';
+            for(const row of stock)mountTrade(list,b,row);details.append(list);
+          }
+          services.append(details);
         }
-        services.append(details);
+        const syncSales=()=>{for(const {sell,b} of saleContainers){sell.replaceChildren();const stock=(getBuyer()?.sales??[]).filter(o=>o.type===b.type);sell.hidden=!stock.length;if(!stock.length)continue;
+          const header=document.createElement('small');header.className='crow-commerce-subtitle';header.textContent=ru?'Продать из инвентаря':'Sell from inventory';sell.append(header);
+          const list=document.createElement('div');list.className='crow-commerce-list';for(const row of stock)mountTrade(list,b,row,true);sell.append(list);
+        }};
+        buyer.addEventListener('change',()=>{syncWallet();syncSales();});syncWallet();syncSales();
       }
-    }
-
     }
     if (loadText) noteInput.value = stored.find(note => note.id === selectedNote)?.text ?? '';
     get('delete-note').hidden = !noteInput.value;
@@ -1089,6 +1150,23 @@ export function setupRoomView({
           }
         }
       }
+      if(problem?.code==='room-changed'&&['crow-institution-purchase','crow-institution-sale'].includes(kind)){
+        const freshResponse=await request('/state',{headers:withPersonalAccess(access)});
+        if(await isRevoked(freshResponse))return showRevoked();
+        if(freshResponse.ok&&access===personalAccess()&&!revoked){
+          const fresh=await freshResponse.json(),pick=(v)=>{
+            const h=v?.villageServiceHeroes?.find(h=>h.id===command.id);
+            const visit=v?.pois?.find(p=>p.noteId===command.village);
+            const row=kind==='crow-institution-sale'?h?.sales?.find(x=>x.type===command.building&&x.entryId===command.entryId):visit?.merchandise?.find(x=>x.type===command.building&&x.id===command.offer);
+            return h&&row?{row,foreign:h.foreign,gold:h.gold}:undefined;
+          };
+          const was=pick(before),is=pick(fresh),same=was&&is&&JSON.stringify(was.row)===JSON.stringify(is.row)&&was.foreign===is.foreign&&(kind==='crow-institution-sale'||is.gold>=command.price);
+          if(fresh.revision>=lastAppliedRevision){const changed=lastViewAccess!==access;lastViewAccess=access;await applyRoomView(fresh,changed);}
+          if(same&&fresh.revision>command.revision&&fresh.villageVisitBasis===command.villageVisitBasis&&fresh.routeBasis===command.routeBasis&&!fresh.dungeonInside&&connected&&!revoked){
+            response=await post({...command,revision:fresh.revision});if(await isRevoked(response))return showRevoked();problem=response.status===409?await response.json().catch(()=>null):undefined;
+          }
+        }
+      }
       if(response.ok){
         const {view:updated}=await response.json();
         if(updated&&access===personalAccess()&&updated.revision>=lastAppliedRevision){
@@ -1103,7 +1181,7 @@ export function setupRoomView({
         ?(ru?'Не удалось сохранить состояние комнаты':'Could not save room state')
         :isRouteCommand(command)&&['room-changed','route-changed'].includes(problem?.code)
           ?(ru?'Маршрут изменился. Проверьте карту и предложите ход снова.':'The route changed. Check the map and propose again.')
-          :(ru?'Действие не применено':'Action not applied');
+          :({'crow-purchase-funds':ru?'Недостаточно золота':'Insufficient gold','crow-purchase-space':ru?'Нет места в инвентаре':'No inventory space','crow-purchase-stock':ru?'Товара нет в наличии':'Out of stock','crow-sale-purse':ru?'Недостаточно места в кошеле':'Not enough purse capacity','crow-purchase-offer':ru?'Цена или предложение изменились':'Offer or price changed','crow-purchase-visit':ru?'Вы больше не в учреждении':'No longer visiting this institution','room-changed':ru?'Состояние изменилось, повторите действие':'State changed, try again'})[problem?.code]??(ru?'Действие не применено':'Action not applied');
       await refresh(true);
     } catch {
       commandError = 'Связь с комнатой потеряна';

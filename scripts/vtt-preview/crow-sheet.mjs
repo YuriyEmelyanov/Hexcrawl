@@ -1208,7 +1208,7 @@ export function createCrowSheet(host, ru) {
     function description(row,place){
       const coins=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0):0;
       const footprint=place?crowFootprint(place,row):[];
-      return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(coins?' · '+coins+' gc':'')+
+      return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(row.gear?.coinPurse?' · '+coins+' gc':'')+
         (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'')+(row.gear?.lightDice!==undefined?' · '+row.gear.lightDice+'d6':'');
     }
     function activationBlock(row,weapon,spell){
@@ -1435,9 +1435,9 @@ export function createCrowSheet(host, ru) {
       const isWorn=row.holder===id&&confirmed?.armorEntry===row.id;
       const wornUnits=row.holder===id?(confirmed?.wornItems?.[row.id]??0):0;
       const worn=isWorn?tr('Надето','Worn'):wornUnits?tr('Надето: ','Worn: ')+wornUnits+' / '+row.quantity:'';
-      const detail=protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
+      const detail=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0)+' / 500 '+tr('зм','gc'):protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
       const found=foundLabel(row);
-      paintItemPosition(button,{label,value,view,worn,detail:[detail,found].filter(Boolean).join(' · ')});
+      paintItemPosition(button,{label,value:row.gear?.coinPurse?localCrowStock(row,ru):value,view,worn,detail:[detail,found].filter(Boolean).join(' · ')});
       if(found)button.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
     }
     const sendCargo=async action=>{

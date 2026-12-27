@@ -31,8 +31,8 @@ test('visit is explicit, current, master-only, exact and revocable without revea
  assert.doesNotMatch(JSON.stringify(guest),/PRIVATE|prosperity|locator/);
  const actor=crypto.randomUUID(),other=crypto.randomUUID(),mine=crypto.randomUUID(),theirs=crypto.randomUUID(),away=crypto.randomUUID();
  const actors={...entered,heroAccess:{players:[{id:actor},{id:other}],assignments:{[mine]:actor,[theirs]:other,[away]:actor}},heroCards:[{id:mine,name:'Mine',crow:{}},{id:theirs,name:'Theirs',crow:{}},{id:away,name:'Away',crow:{},archived:true}]};
- assert.deepEqual(roomView(actors,false,undefined,actor).villageServiceHeroes,[{id:mine,name:'Mine'}]);
- assert.deepEqual(roomView(actors,false,undefined,other).villageServiceHeroes,[{id:theirs,name:'Theirs'}]);
+ assert.deepEqual(roomView(actors,false,undefined,actor).villageServiceHeroes,[{id:mine,name:'Mine',gold:0,lastPurchase:undefined,foreign:false,sales:[]}]);
+ assert.deepEqual(roomView(actors,false,undefined,other).villageServiceHeroes,[{id:theirs,name:'Theirs',gold:0,lastPurchase:undefined,foreign:false,sales:[]}]);
  assert.equal(roomView(actors,false).villageServiceHeroes,undefined);
  const restored=restoreRoom(serialiseRoom(entered),new Set([p.icon]));
  assert.equal(activeCrowVillage(restored)?.id,entered.villageVisit.id);
