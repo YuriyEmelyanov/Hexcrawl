@@ -1,0 +1,76 @@
+{
+  "W01.3": {
+    "outcome": "PARTIAL",
+    "observation": "Crows-classified two-row GM-authored theme table: actual roll selected a card, result preserved exact tableId/version/rowId/cardId; manually linked same card to POI 2,0; survives F5; other POI 5,0 remains unlinked. Multiple alternatives existed and no automatic source fiction. Official PT3 feature/recipe table not demonstrated.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-cards.mjs",
+        "local_exact_recheck": "cards.log"
+      }
+    ]
+  },
+  "W03.1": {
+    "outcome": "PARTIAL",
+    "observation": "GM authored two named co-present factions and separately stated controller, unknown population, local trigger and unresolved relation in a private hex note at 1,0. Guest archive excludes faction texts, persisted after reentry/F5. This is free prose, not separate presence/controller/faction IDs or structured nulls.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-factions.mjs",
+        "local_exact_recheck": "factions.log"
+      }
+    ]
+  },
+  "W03.2": {
+    "outcome": "PARTIAL",
+    "observation": "GM authored a separate boundary/territory note in region 1, later explicitly changed control at hex 1,0 from Moss Wardens to Ash Bargainers; region boundary note, biome overrides, terrain and all regions exactly unchanged; retained after F5. No structured polygon/political layer or POI-control field.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-factions.mjs",
+        "local_exact_recheck": "factions.log"
+      }
+    ]
+  },
+  "W03.3": {
+    "outcome": "PARTIAL",
+    "observation": "GM stored motives/trigger/open toll conflict at 1,0; actual linked random encounter and battle at 1,0 did not silently close note. GM explicitly accepted outcome, then updated local free-text conflict to preserve unresolved continuation; F5 retains. Actual encounter had two Angels A, not campaign faction actors; no structured conflict->encounter key or automatic faction-conditioned encounter.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-factions.mjs",
+        "local_exact_recheck": "factions.log"
+      }
+    ]
+  },
+  "W04.1": {
+    "outcome": "PARTIAL",
+    "observation": "Actual Crows rumors table with two factual alternatives and a false clue; false row selected, linked truth card to hidden POI 5,0, result preserved source table/row/card IDs. GM released only selected rumor; both guest chat/exports show no private truth or hidden location, no other rumor, reloaded guest receives same single result. Need separate linked travel/scouting proof. Separate actual scout journey: both guests received compass-free clue (east), player assigned Scout for places, proposed east from 2,0 and GM confirmed 3,0; GM showed exactly one eligible hidden-place finding at 3,0 and guest marker absent before explicit release. GM clicked release and finding count reduced to 0; guest map displayed neither marker at absolute 3,0, and guest export had only a point at local 0,0. Stable POI ID was not captured to disambiguate connected-map projection versus missing reveal; no full end-to-end pass or confirmed product failure. Keep PARTIAL.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-cards.mjs",
+        "local_exact_recheck": "cards.log"
+      },
+      {
+        "path": "model3-remaining-world-rumor-scout.mjs",
+        "local_exact_recheck": "rumor-scout.log"
+      }
+    ]
+  },
+  "W06.1": {
+    "outcome": "PARTIAL",
+    "observation": "Two independently identifiable Compendium creature cards named Mira; exact ferrymaster card linked to selected POI 2,0, only public body opened to both players while secret motivation and second NPC excluded. Different IDs verified in master state; exact link restored by F5. No proven link from contact card to same actor in character/relationship domain.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-cards.mjs",
+        "local_exact_recheck": "cards.log"
+      }
+    ]
+  },
+  "W06.4": {
+    "outcome": "PARTIAL",
+    "observation": "GM resolved actual battle-linked encounter at hex 1,0 with chosen narrative faction agreement, retained same scene/party position and no implicit relationship effect. Explicit later edit to local note changed controller/relation, left unresolved rival, preserved region/terrain and persisted after F5. No structured quest/reputation/relation or actual selected faction service/action.",
+    "evidence": [
+      {
+        "path": "model3-remaining-world-factions.mjs",
+        "local_exact_recheck": "factions.log"
+      }
+    ]
+  }
+}

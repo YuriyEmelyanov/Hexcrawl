@@ -1,0 +1,17 @@
+{
+  "G01.1": {
+    "outcome": "PARTIAL",
+    "observation": "Imported native authored Crows fixture, created game; persisted mapMode=crows and ui.crowsEnabled=true. Player proposed adjacent move, GM confirmed; UI 1 гекс · 5 миль, route q3,0→q4,0, destination preserved in map region #2, journal same ID/step after F5. Native export has no physicalGrid physical convention; 5 miles inferred from profile and no negative invalid physical-scale rejection proved (UI mapScale is camera zoom).",
+    "evidence": ["zone-verified.log", "model3-remaining-geo-zone.mjs", "route-readback.json", "route-before-confirm.png", "unit.log"]
+  },
+  "G03.4": {
+    "outcome": "PARTIAL",
+    "observation": "Two overlapping beacon sources q0 L1 and q2 L2; one UI edit q2 L2→L1 changes only q3,1/q4,0 clear→present among six surveyed cells; source A and all regions unchanged. Export/import same coverage. Actual camp q3,0: Вне Миазмы, 0 miasma checks; GM cancels draft, one guest proposal and one GM confirm q3→q4, guest requests camp again, result Миазма, 1 check, checkbox checked. No structured food/water yield zones or location-tied resource gathering rule proved; forage operates separately.",
+    "evidence": ["zone-verified.log", "model3-remaining-geo-zone.mjs", "edited-map.json", "unit.log"]
+  },
+  "G06.3": {
+    "outcome": "PARTIAL",
+    "observation": "Fixed authored lair q1,0, note and region points/toponyms persist unchanged through actual nearby encounter d10 3/d100 26 planned q2,0 and party move q1,0. GM family selection changes 2×Angel B→2×Undead B; prepared private scene at q1,0 with exact two undead+hero, check links battleSceneId; F5 retains same scene and participant IDs, guest cannot view. Scene poiId absent; no explicit POI-address link or persistent lair occupancy/landmark/danger-zone relation proven. No automatic nearest-lair search claimed.",
+    "evidence": ["lair-proof.log", "model3-remaining-geo-lair.mjs", "lair-scene.png", "unit.log"]
+  }
+}

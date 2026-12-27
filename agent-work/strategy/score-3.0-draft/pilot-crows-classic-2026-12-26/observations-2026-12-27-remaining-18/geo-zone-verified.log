@@ -1,0 +1,80 @@
+INITIAL {
+  '0,0': 'clear',
+  '1,0': 'clear',
+  '2,0': 'clear',
+  '3,0': 'clear',
+  '3,1': 'clear',
+  '4,0': 'clear'
+}
+NARROWED {
+  '0,0': 'clear',
+  '1,0': 'clear',
+  '2,0': 'clear',
+  '3,0': 'clear',
+  '3,1': 'present',
+  '4,0': 'present'
+}
+PASS editor union and unchanged region/source with rollback-independent native export/import; errors []
+start keys [
+  'schema',       'position',
+  'revision',     'rotated',
+  'mapMode',      'history',
+  'mapVersion',   'visibilityMode',
+  'calendar',     'weather',
+  'timedEffects', 'recovery',
+  'backupSeal'
+] [
+  'schema',
+  'generation',
+  'version',
+  'savedAt',
+  'map',
+  'counters',
+  'ui',
+  'vttMaster'
+]
+Camp at 3,0 6 ч отдыха · 4 ч сна
+Рационы 1 · Корм 0
+Дикая местность · Вне Миазмы
+План: встречи 1 · Миазма 0 · условные 2
+Аудитория: мастер 3 · общий чат 0
+cancel options 1
+PREVIEW Создание карты
+↑ +1
+Кубики
+Пешком
+Ост. 1/2
+2 гекса/день
+Ada
+✓
+30 апр.
+Цикл деревни
+0/20
+Роли
+Встречи
+Перемещение •
+Видимость
+Лагерь
+Отряд
+Маршрут
+Перенести отряд
+1 гекс · 5 миль · останется 1
+Подтвердить ход
+Отменить ход
+Последний ход
+Архив
+
+Ходов пока нет
+
+Разбить лагерь
+guest markers [ [ '<output id="position" hidden="">0,0</output>' ] ]
+physical convention null
+turn {"id":"23b63315-2111-4b36-ac09-a6f8b80cefb8","order":1,"lineageId":"a9afd94ed4ffed8dc823558e538bba4d8f177e16c81e5b8f5f8217236f086fe2","revision":11,"steps":[{"from":{"q":3,"r":0},"to":{"q":4,"r":0},"direction":0}],"at":1798371411478,"context":{"calendar":{"mode":"date-time","date":{"year":608,"month":4,"day":30},"time":"04:00","parts":["date"]},"actor":{"role":"player","number":2},"places":[{"q":3,"r":0,"guest":true,"names":[]},{"q":4,"r":0,"guest":true,"names":[]}]},"visibleSteps":[0]}
+ROUTE {"journal":{"version":1,"campaignId":"8e655775-57e8-4850-b3d6-83d731f3d77e","archive":[],"active":{"id":"1be04566-c32a-45f7-b4b4-45c7f8ab33df","turns":[{"id":"23b63315-2111-4b36-ac09-a6f8b80cefb8","order":1,"lineageId":"a9afd94ed4ffed8dc823558e538bba4d8f177e16c81e5b8f5f8217236f086fe2","revision":11,"steps":[{"from":{"q":3,"r":0},"to":{"q":4,"r":0},"direction":0}],"at":1798371411478,"context":{"calendar":{"mode":"date-time","date":{"year":608,"month":4,"day":30},"time":"04:00","parts":["date"]},"actor":{"role":"player","number":2},"places":[{"q":3,"r":0,"guest":true,"names":[]},{"q":4,"r":0,"guest":true,"names":[]}]},"visibleSteps":[0]}]},"revisionLimits":{"a9afd94ed4ffed8dc823558e538bba4d8f177e16c81e5b8f5f8217236f086fe2":11}},"boundary":{"revision":11,"position":{"q":4,"r":0},"lineageId":"a9afd94ed4ffed8dc823558e538bba4d8f177e16c81e5b8f5f8217236f086fe2"},"partial":false}
+Camp at 4,0 6 ч отдыха · 4 ч сна
+Рационы 0 · Корм 0
+Дикая местность · Миазма
+План: встречи 1 · Миазма 1 · условные 4
+Аудитория: мастер 5 · общий чат 0
+G03.4 local protection changes camp default, forage remains separate from protection
+PASS room route/camp F5 [{"kind":"register-hero-player","status":200},{"kind":"import-crow-hero","status":200},{"kind":"expedition","op":"crow-role","revision":4,"hero":"f4526076-27f1-4a6a-8244-adf2753fc3c1","task":"forage","status":200},{"kind":"expedition","op":"crow-camp-request","revision":5,"status":200},{"kind":"propose-route","revision":9,"routeBasis":1,"status":200},{"kind":"expedition","op":"crow-camp-request","revision":11,"status":200}]

@@ -1,0 +1,25 @@
+Initial hex without POI, adjacent ruins/cave: { q: 1, r: 0 } hero card IDs [
+  [ 'Ada', '4471e781-0416-4e8d-bf75-6dd75715089e' ],
+  [ 'Bert', '1bfbca9b-59a8-4203-a724-262701468eec' ]
+]
+After exclude Bert undefined
+D01.1/D01.3 clock starts without POI selection; keys [ 'turn', 'elapsedMs', 'runningSince', 'shared', 'durationMinutes' ] same hero/inventory/expedition state, no dungeon roster
+D04.4 clock hide/share works, no local location
+D05.3/D06.1 advancing turn changes candle only, no linked encounter/reward, expedition/hero/inventory unchanged
+D04.4 independent prepared scene hidden then explicitly shared; actor 123ff80a-12bb-44d5-9381-999cbba583c6 scene 11ee20c7-2967-49d0-b65c-36ea470d8033 scene keys [
+  'id',
+  'revision',
+  'status',
+  'phase',
+  'hex',
+  'name',
+  'activeParticipantId',
+  'order',
+  'round',
+  'grid',
+  'mapAsset',
+  'participants',
+  'marks'
+]
+D06.3 restart candle starts fresh turn 1; independent scene persists after end/F5/start, same actor; no linked POI-specific resume
+PASS targeted PR582 candle and independent battle observations, not the full six procedure criteria; transport controlled, zero JS errors.

@@ -1,0 +1,119 @@
+{
+  "outcomes": {
+    "C04.4": {
+      "outcome": "PARTIAL",
+      "detail": "Free action by Ren before Mira accepted. Manual mechanical order UI absent. No side-effect resources, phase setup/round 0, same scene, pause and F5 exact state survive.",
+      "original": {
+        "id": "82e81172-b6d4-426b-9039-9f5ff24d2d7e",
+        "hex": {
+          "q": 2,
+          "r": 0
+        },
+        "status": "paused",
+        "phase": "setup",
+        "round": 0,
+        "activeParticipantId": null,
+        "order": [
+          "04e3010b-a2a1-4934-b064-0af0f8f87d92",
+          "c137008c-015f-405a-9fe9-a4012b954029"
+        ],
+        "participants": [
+          {
+            "id": "04e3010b-a2a1-4934-b064-0af0f8f87d92",
+            "name": "Мира",
+            "heroId": "207b2a23-8391-4ff7-9054-875605026552",
+            "position": {
+              "col": 2,
+              "row": 2
+            }
+          },
+          {
+            "id": "c137008c-015f-405a-9fe9-a4012b954029",
+            "name": "Рен",
+            "heroId": "d2da0444-4640-4bff-bdbe-c67be2e8a4b4",
+            "position": {
+              "col": 5,
+              "row": 5
+            }
+          }
+        ]
+      },
+      "halted": {
+        "id": "82e81172-b6d4-426b-9039-9f5ff24d2d7e",
+        "hex": {
+          "q": 2,
+          "r": 0
+        },
+        "status": "paused",
+        "phase": "setup",
+        "round": 0,
+        "activeParticipantId": null,
+        "order": [
+          "04e3010b-a2a1-4934-b064-0af0f8f87d92",
+          "c137008c-015f-405a-9fe9-a4012b954029"
+        ],
+        "participants": [
+          {
+            "id": "04e3010b-a2a1-4934-b064-0af0f8f87d92",
+            "name": "Мира",
+            "heroId": "207b2a23-8391-4ff7-9054-875605026552",
+            "position": {
+              "col": 2,
+              "row": 2
+            }
+          },
+          {
+            "id": "c137008c-015f-405a-9fe9-a4012b954029",
+            "name": "Рен",
+            "heroId": "d2da0444-4640-4bff-bdbe-c67be2e8a4b4",
+            "position": {
+              "col": 5,
+              "row": 5
+            }
+          }
+        ]
+      },
+      "actualActionRows": [
+        "Рен: Рукопашная атака · Промах; цель может контратаковать · Дальность: Вблизи · 1 кл. · Ступень 1 · 2d10+2: 3, 4 = 9",
+        "Мира: Рукопашная атака · Урон: 4 · Дальность: Вблизи · 1 кл. · Ступень 3 · 2d10+2: 10, 6 = 18"
+      ],
+      "orderControlsFound": []
+    },
+    "R04.4": {
+      "outcome": "PARTIAL",
+      "detail": "GM creates locally shared stash and manually names loot, one item exact ID received once by Ren; rival Mira rejected 409, no duplicate; F5 retains. No structured originating scene ID in item or receipt, no automatic source-bound award or reward grant/unlock; cannot claim full.",
+      "sourceSceneId": "82e81172-b6d4-426b-9039-9f5ff24d2d7e",
+      "stock": {
+        "id": "ff4dfb3b-a9c9-436f-8446-0c7dcadb5494",
+        "holder": "54ce32a7-a490-4008-9d7c-cc67f93341f5",
+        "name": "Трофей · Костяной ключ",
+        "quantity": 1
+      },
+      "received": {
+        "id": "ff4dfb3b-a9c9-436f-8446-0c7dcadb5494",
+        "holder": "d2da0444-4640-4bff-bdbe-c67be2e8a4b4",
+        "name": "Трофей · Костяной ключ",
+        "quantity": 1
+      },
+      "receipt": {
+        "id": "0f4a4a11-67e1-4b0e-acba-a37565549bfc",
+        "actor": "66abce9e-34bd-4d5b-b70c-d84dbcc0e3a6",
+        "source": "54ce32a7-a490-4008-9d7c-cc67f93341f5",
+        "change": "[\"inventory-transfer\",\"ff4dfb3b-a9c9-436f-8446-0c7dcadb5494\",\"d2da0444-4640-4bff-bdbe-c67be2e8a4b4\",1,\"pack:2\"]"
+      },
+      "commands": [
+        {
+          "kind": "inventory-transfer",
+          "revision": 16,
+          "status": 409
+        },
+        {
+          "kind": "inventory-transfer",
+          "revision": 16,
+          "status": 200
+        }
+      ]
+    }
+  },
+  "errors": []
+}

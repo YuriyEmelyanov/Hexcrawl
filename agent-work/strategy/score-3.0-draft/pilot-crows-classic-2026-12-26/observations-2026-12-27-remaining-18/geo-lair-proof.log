@@ -1,0 +1,64 @@
+fixed POI { '2,0': 'village', '1,0': 'lair' } {
+  'region:1': {
+    en: 'Ulvdal',
+    ru: 'Ульвдаль',
+    kind: 'region',
+    model: 'germanic',
+    revision: 0
+  },
+  'region:2': {
+    en: 'Lindengrund',
+    ru: 'Линденгрунд',
+    kind: 'region',
+    model: 'germanic',
+    revision: 0
+  },
+  'settlement:1:2,0': {
+    en: 'Eikby',
+    ru: 'Эйкбю',
+    kind: 'settlement',
+    model: 'germanic',
+    revision: 0
+  }
+} {
+  '2,0': 'Заметка мастера 🧭\nExact note',
+  '1,0': 'fixed location, black stone'
+}
+first Признак → встреча · Из ближайшего логова
+d10 3 / 4 · 40% · d100 26
+Запланировано на сегодня. Мастер решает, где и когда произойдёт встреча.
+
+2 × Ангел B · Охраняют · Затопленный участок, 8 кл.
+
+Выберите логово
+Ангелы
+Кровяные
+Демоны
+Растения
+Нежить
+Подготовить бой
+Существа и отряд в резерве. Поле видит только мастер.
+Отменить встречу
+Встреча разыграна
+Записать исход
+firstCheck {"kind":"travel","die":3,"en":4,"done":false,"typeRoll":26,"category":"nearby","suggestion":{"ru":"2 × Ангел B · Охраняют · Затопленный участок, 8 кл.","en":"2 × Angel B · Guarding · Flooded, 8 sq.","actors":[{"id":"angel-b","n":2}]},"plannedFrom":{"q":2,"r":0}}
+second Признак → встреча · Из ближайшего логова
+d10 3 / 4 · 40% · d100 26
+Запланировано на сегодня. Мастер решает, где и когда произойдёт встреча.
+
+2 × Нежить B · Охраняют · Затопленный участок, 8 кл.
+
+Выберите логово
+Ангелы
+Кровяные
+Демоны
+Растения
+Нежить
+Подготовить бой
+Существа и отряд в резерве. Поле видит только мастер.
+Отменить встречу
+Встреча разыграна
+Записать исход
+secondCheck {"kind":"travel","die":3,"en":4,"done":false,"typeRoll":26,"category":"nearby","suggestion":{"ru":"2 × Нежить B · Охраняют · Затопленный участок, 8 кл.","en":"2 × Undead B · Guarding · Flooded, 8 sq.","actors":[{"id":"undead-b","n":2}]},"plannedFrom":{"q":2,"r":0}}
+goe {"fixed":{"poi":"poi:1:1,0","kind":"lair","note":"fixed location, black stone"},"first":[{"id":"angel-b","n":2}],"second":[{"id":"undead-b","n":2}],"scene":{"id":"cd0dd1d6-730c-480e-92f3-188ff3114842","hex":{"q":1,"r":0},"participants":[{"id":"25cca390-0f9e-4857-b718-605889a13e38","kind":"hero"},{"id":"a62e4d81-8f08-431d-b86b-397de7d6f8f3","profileId":"undead-b","kind":"opponent"},{"id":"20b8fa96-f259-4a49-8f9c-2b34c46262f7","profileId":"undead-b","kind":"opponent"}]},"check":{"kind":"travel","die":3,"en":4,"done":false,"typeRoll":26,"category":"nearby","suggestion":{"ru":"2 × Нежить B · Охраняют · Затопленный участок, 8 кл.","en":"2 × Undead B · Guarding · Flooded, 8 sq.","actors":[{"id":"undead-b","n":2}]},"plannedFrom":{"q":2,"r":0},"hex":{"q":1,"r":0},"battleSceneId":"cd0dd1d6-730c-480e-92f3-188ff3114842"}}
+PASS stable authored lair through encounter override and linked-scene reload; scene hex address, no explicit POI identity; no separate persistent lair actor relation asserted.
