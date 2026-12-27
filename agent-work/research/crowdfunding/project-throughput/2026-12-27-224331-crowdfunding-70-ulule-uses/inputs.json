@@ -1,0 +1,75 @@
+{
+  "sources": [
+    {
+      "path": "batch70/next12/ulule-restored-bodies.ndjson",
+      "sha256": "dcafcfbeff10e94fa42bd665f946293748f193ca554ffb3c4f65c0a9df276dff",
+      "rows": 9247,
+      "saved_prior_stage": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
+      "public_native_endpoint": "https://api.ulule.com/v1/projects/{native_id}"
+    },
+    {
+      "path": "batch70/next18/ulule-structured-rewards.ndjson",
+      "sha256": "4c2aabd83a61c9060cdc1c31178c7c972f0efc803c8a2517acdf0c8080b52535",
+      "rows": 930,
+      "saved_prior_stage": "agent-work/research/crowdfunding/project-throughput/2026-12-27-175031-crowdfunding-70-ulule-fulfilment/summary.json",
+      "public_native_endpoint": "https://api.ulule.com/v1/projects/{native_id}"
+    },
+    {
+      "path": "batch70/next19/ulule-structured-rewards.ndjson",
+      "sha256": "2f6c009c9adbdf8575666e06ef8c8f1ca58e7a1085dbb4a03c4109aae7365065",
+      "rows": 1344,
+      "saved_prior_stage": "agent-work/research/crowdfunding/project-throughput/2026-12-27-180543-crowdfunding-70-ulule-reward-bulk/summary.json",
+      "public_native_endpoint": "https://api.ulule.com/v1/projects/{native_id}"
+    },
+    {
+      "path": "batch70/next20/ulule-structured-rewards.ndjson",
+      "sha256": "188bfe825ad45bcf37f1e4f19a974bee28e3acb24db9239d92a1fe726d6670c2",
+      "rows": 3640,
+      "saved_prior_stage": "agent-work/research/crowdfunding/project-throughput/2026-12-27-181647-crowdfunding-70-ulule-reward-bulk/summary.json",
+      "public_native_endpoint": "https://api.ulule.com/v1/projects/{native_id}"
+    },
+    {
+      "path": "batch70/next22/ulule-structured-rewards.ndjson",
+      "sha256": "13a14ba5971947a22b0353a48946f90c063231fa8b675fd2f87592921631eee3",
+      "rows": 1369,
+      "saved_prior_stage": "agent-work/research/crowdfunding/project-throughput/2026-12-27-192922-crowdfunding-70-ulule-tail/summary.json",
+      "public_native_endpoint": "https://api.ulule.com/v1/projects/{native_id}"
+    }
+  ],
+  "locators": [
+    "Exact native ID, canonical project URL and date",
+    "Original French description and use-of-funds HTML keyed by source row and preserved body hash",
+    "Text of the concrete expenditure and independent deliverable wording"
+  ],
+  "counting": "Read each variant for risk; count one case only after old native and verified route replay.",
+  "coverage_selection": {
+    "rows": 16530,
+    "unreviewed_exact_campaigns": 6890,
+    "why": "Original about, dedicated purpose and rewards are materially richer than stocked brief Kickstarter pitches. Earlier adjudicated projects are replayed and skipped."
+  },
+  "parallel_source_comparison": [
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9325613/",
+      "rows_reported": 41894,
+      "limitation": "The research methods describe an Ulule investor-project graph. No row-level release with sufficient project text is linked."
+    },
+    {
+      "url": "https://zenodo.org/records/3252670",
+      "limitation": "The downloadable 2018 CSV is the previously used Kickstarter projects snapshot, with titles and funding fields."
+    },
+    {
+      "url": "https://cyberleninka.ru/article/n/kraudfinansy-sostoyanie-i-perspektivy-razvitiya-na-sovremennom-etape",
+      "limitation": "The report shows one combined Startmen count for two Russian platforms, with no row-level read-through or overlap proof."
+    },
+    {
+      "url": "https://sih.berkeley.edu/wp-content/uploads/2018/06/CrowdBerkeley_database.pdf",
+      "limitation": "The 2017 data paper describes signed-in export with a Gmail account. The linked companion research describes its own augmentation of campaign text. No public text file was verified."
+    },
+    {
+      "url": "https://osf.io/download/dk2na/",
+      "rows": 37432,
+      "sha256": "2729a0544c3aa0d6e5038f5606bc831c0151f9a364d239d48cbfa7f0261e4b61",
+      "limitation": "Short blurb, title and launch date are present. No native Kickstarter project ID or original scope/reward field. Exact join to a native stock would be necessary before any decisions, and the frame lacks full stories."
+    }
+  ]
+}
