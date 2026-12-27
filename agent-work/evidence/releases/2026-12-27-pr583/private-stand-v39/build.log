@@ -1,0 +1,34 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 build
+> node scripts/verify-engraving-catalog.mjs && vite build --outDir dist-v39-accept
+
+Verified 36 engraving PNGs against the catalog.
+vite v5.4.21 building for production...
+transforming...
+✓ 335 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-v39-accept/vtt-play.html                                      0.73 kB │ gzip:   0.42 kB
+dist-v39-accept/index.html                                         1.44 kB │ gzip:   0.81 kB
+dist-v39-accept/assets/automaticOneMile.worker-B27VBrLB.js       228.76 kB
+dist-v39-accept/assets/pdf.worker.min-B5Yc7dP4.mjs             1,327.59 kB
+dist-v39-accept/assets/player--gBc7YKW.css                         3.72 kB │ gzip:   1.19 kB
+dist-v39-accept/assets/crows-folio-6zyQltn0.css                  265.35 kB │ gzip:  45.58 kB
+dist-v39-accept/assets/pdf.worker.min-BOrSNwfp.js                  0.07 kB │ gzip:   0.09 kB
+dist-v39-accept/assets/bridgeJourney-Ctp11yOj.js                   1.96 kB │ gzip:   1.18 kB
+dist-v39-accept/assets/chat-relay-g9jYxGZ4.js                      7.75 kB │ gzip:   2.97 kB
+dist-v39-accept/assets/classic-six-regions-seed42-BaFUvk4h.js     16.03 kB │ gzip:   3.78 kB
+dist-v39-accept/assets/vttPeerTransport-nEsdyoZv.js               43.76 kB │ gzip:  16.43 kB
+dist-v39-accept/assets/player-N4RlbvMI.js                        104.50 kB │ gzip:  36.70 kB
+dist-v39-accept/assets/room-service-BF_SIGXn.js                  200.91 kB │ gzip:  68.03 kB
+dist-v39-accept/assets/mythMaterialData-CYKefgRu.js              279.70 kB │ gzip: 109.54 kB
+dist-v39-accept/assets/pdf.min-DkxsKcTY.js                       554.54 kB │ gzip: 169.25 kB
+dist-v39-accept/assets/crows-folio-Dngy-GMk.js                 1,176.76 kB │ gzip: 388.74 kB
+dist-v39-accept/assets/editor-Wa20AEky.js                      1,714.65 kB │ gzip: 541.98 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 10.59s

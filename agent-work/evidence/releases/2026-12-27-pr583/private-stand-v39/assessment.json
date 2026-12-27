@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-099-followup-institution-commerce",
+  "stage": "candidate",
+  "scope_ref": "Owner feedback Dec 27 21:31–21:39 MSK, private stand only",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b"
+  },
+  "candidate": {
+    "channel": "candidate",
+    "head": "464875a6836c65f8b2b308d253a1f86f697afd0e",
+    "tree": "5acede911fb5b2eb6a55506053cc8d6f738bc4aa",
+    "artifact_sha256": "1c060634664ff290f8b3347922fe4ad4bf5a3334753a352b2ee660f95200b3df",
+    "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/REPORT.md"
+  },
+  "decision": {
+    "kind": "qualitative",
+    "basis": "Two actual guest owners, canonical goods and real money, exact zero purse reload and sale; no manual labor weight",
+    "roles": [
+      "GM",
+      "player"
+    ],
+    "work_units": [
+      {
+        "work_unit_id": "ordinary-trade",
+        "role": "player",
+        "observed_actions": "Select entered institution; one buy/sell with optional quantity. Zero GM transaction clicks; host validates and books actual coin rows/physical item. Conditional exceptions remain manual.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "R05.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "expected": "PASS",
+      "observation": "Concrete ordinary purchase and sale of canonical item; two owner contexts, 50→38→44 / 5→3→0→1 including F5; actual nested purse and item, correct vendor, no funds/space/soldout/purse overflow/replay in host unit. Special variants and auction requests are not auto-granted.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/browser.log",
+      "candidate_head": "464875a6836c65f8b2b308d253a1f86f697afd0e",
+      "work_unit_id": "ordinary-trade"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.4",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "after": "PASS",
+      "expected": "PASS",
+      "observation": "Applicable merchant level, known availability, visit-only projection and explicit manual exceptions; existing two visit/rest regressions still pass.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/unit.log",
+      "candidate_head": "464875a6836c65f8b2b308d253a1f86f697afd0e"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "expected": "PASS",
+      "observation": "Specific site institutions + inventory-linked goods; no full territory/resource chain.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/browser.log",
+      "candidate_head": "464875a6836c65f8b2b308d253a1f86f697afd0e"
+    }
+  ],
+  "gates": {
+    "GATE-S": {
+      "outcome": "PARTIAL",
+      "observation": "Own guest scopes, two actual local guests; WAN unverified",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/REPORT.md"
+    },
+    "GATE-P": {
+      "outcome": "PARTIAL",
+      "observation": "Ordinary transaction and purse UI tested; complete readiness not assessed",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/REPORT.md"
+    },
+    "GATE-R": {
+      "outcome": "PARTIAL",
+      "observation": "Actual PT3 prices and constraints, manual exceptions; full rules not assessed",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/SOURCE.md"
+    },
+    "GATE-A": {
+      "outcome": "PARTIAL",
+      "observation": "Exact mobile guest, desktop master, no JS errors; full CI pending",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v39/REPORT.md"
+    }
+  },
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "Matched 119 rows: 72→75 PASS with unmodified candidate cases carried forward; D04.2 newly confirmed applicability separately. No production or calibrated score change."
+}

@@ -1,0 +1,23 @@
+✔ canonical standard gear is explicit; fine and masterwork are distinct request-only entries (1.027658ms)
+✔ smith complexity includes standard armor/weapons, improved variants and specialist tools (0.290618ms)
+✔ alchemy and enchantment complexity follow their respective tables (0.257698ms)
+✔ bookshop ranks and lore quality thresholds, stable animal power, hireling daily price (1.929398ms)
+✔ auction and travelling merchant expose possible not guaranteed stock; cap gated (0.270298ms)
+✔ invalid site fails closed and all direct offers have a unique canonical identity (1.567874ms)
+✔ merchant purchases stock without the merchant sell-level cap (0.660455ms)
+✔ unpriced treasure/materials and auctions are appraisal only; canonical base price consistent (0.53748ms)
+✔ canonical purchase and sale are atomic, correct vendor, money and idempotent (6.174377ms)
+✔ no gold, no slot, stale/foreign/away/forged price are rejected with no partial state write (1.699111ms)
+✔ merchant stock checks repeated expensive purchase once; no charge on failed stock roll, no repeat reroll (2.363102ms)
+✔ capstone buy 3 get 1: one atomic order grants separate valid stacks (0.740996ms)
+✔ purse capacity denies sale atomically (0.789299ms)
+✔ explicit arbitrary sites override legacy building and retain neutral legacy prosperity (1.367781ms)
+✔ visit is explicit, current, master-only, exact and revocable without revealing private fields (14.111221ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.697347
