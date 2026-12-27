@@ -158,7 +158,7 @@ async function run(english) {
     const hand=document.querySelector('[data-crow-place="hand:1"]');
     return hand?.isConnected && getComputedStyle(hand).cursor === 'pointer';
   });
-  const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
+  const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true][data-crow-item-kind=money]');
   const iconShare=async(page,card,label)=>{
     await card.locator('.crow-item-icon').waitFor();
     // Resizing can briefly detach the selected hero folio; measure the
@@ -204,12 +204,12 @@ async function run(english) {
   await sharedGuides(guest);
   await iconShare(guest,purse,'pack player');
   await guest.setViewportSize({width:390,height:844});
-  // Read the balance from the item label, not concatenated slot and rule text.
+  // Read the current balance from the visible purse detail, not the item name.
   const purseId=await purse.getAttribute('data-inventory-entry');
   assert.ok(purseId);
-  const purseLabel=page=>sheet(page).locator('[data-inventory-entry="'+purseId+'"][data-crow-anchor=true] .crow-position-item');
+  const purseLabel=page=>sheet(page).locator('[data-inventory-entry="'+purseId+'"][data-crow-anchor=true] .crow-item-meaning');
   const balance=await purseLabel(guest).textContent();
-  const amount=balance.match(/ · (\d+) gc$/);
+  const amount=balance.match(/^(\d+) \/ 500 (?:gc|зм)(?: · |$)/);
   assert.ok(amount, 'generated purse shows its exact balance: '+balance);
   const coins=Number(amount[1]);
   assert.ok(coins>=2);
@@ -231,8 +231,8 @@ async function run(english) {
     // Each viewer may have a different locale for the same purse.
     await page.waitForFunction(({id,balance,packSelector})=>[...document.querySelectorAll(packSelector+' [data-inventory-entry][data-crow-anchor=true]')].some(card=>{
       if(card.dataset.inventoryEntry!==id)return false;
-      const title=card.querySelector('.crow-position-item')?.textContent;
-      return Boolean(title)&&Number(title.match(/ · (\d+) gc$/)?.[1]??0)===balance;
+      const title=card.querySelector('.crow-item-meaning')?.textContent;
+      return Boolean(title)&&Number(title.match(/^(\d+) \/ 500 (?:gc|зм)(?: · |$)/)?.[1]??NaN)===balance;
     }),{id:purseId,balance:expectedBalance,packSelector:crowsPackSelector}).catch(async error=>{
       console.error('Crows money readback',expectedBalance,await label.allTextContents(),await page.locator('.crow-move-status').allTextContents());
       throw error;
