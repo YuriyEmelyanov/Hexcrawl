@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 511030,
-    "new_reviewed_unique": 62,
+    "reviewed_unique": 513097,
+    "new_reviewed_unique": 2067,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/summary.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-27T13:08:48Z",
+    "recorded_at": "2026-12-27T13:27:14Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-manifest.json",
@@ -10856,13 +10856,13 @@
         "newly_verified_original_offers": 5,
         "latest_publisher_review": "agent-work/research/crowdfunding/project-throughput/2026-12-26-235003-crowdfunding-65/material-checks.json"
       },
-      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70",
+      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70",
       "continue_from": "Continue archived evidence batches towards 70%. Recompute v8 at the threshold.",
       "mandatory_campaign_guard": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/reconcile.py",
       "reconciliation_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/coverage-reconciliation.json",
       "reconciliation_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-26-180512-crowdfunding-65/verify_reconciliation.py",
-      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/reconcile.py",
-      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/verify_iteration.py",
+      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/reconcile.py",
+      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/verify_iteration.py",
       "boomstarter": {
         "source": "agent-work/research/crowdfunding/project-throughput/ulule-boomstarter-early-cards/early-platforms-results.json.gz",
         "latest_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-26-190413-crowdfunding-65/boomstarter-decisions-0.ndjson",
@@ -10887,9 +10887,11 @@
           "agent-work/research/crowdfunding/project-throughput/2026-12-27-121107-crowdfunding-70/material-checks.json",
           "agent-work/research/crowdfunding/project-throughput/2026-12-27-124613-crowdfunding-70/material-checks.json",
           "agent-work/research/crowdfunding/project-throughput/2026-12-27-125151-crowdfunding-70/material-checks.json",
-          "agent-work/research/crowdfunding/project-throughput/2026-12-27-130017-crowdfunding-70/material-checks.json"
+          "agent-work/research/crowdfunding/project-throughput/2026-12-27-130017-crowdfunding-70/material-checks.json",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/material-checks.json"
         ],
-        "rule": "After verified integer 70% coverage, use the v7 calibration and compare candidate four scenarios to v7. Keep separately attributable and mixed pledge pools distinct, and preserve the Beyond the Woods supplement case."
+        "rule": "After verified integer 70% coverage, use the v7 calibration and compare candidate four scenarios to v7. Keep separately attributable and mixed pledge pools distinct, and preserve the Beyond the Woods supplement case.",
+        "scope_mapping_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/v8-evidence-mapping.json"
       },
       "BackerKit": {
         "last_batch": "Verified funded 2025 and 2026 Pintopia campaigns from official sort pages and original project rewards. The next batch returns to the larger saved Kickstarter archive.",
@@ -10897,16 +10899,19 @@
       },
       "Kickstarter": {
         "archive_source_index": "2026-12-27-123241-crowdfunding-70/inventory.json",
-        "next": "Sample additional saved native title, pitch and creator-profile speech. Independently validate any additional dated backlog that can yield sizeable decisions."
+        "next": "Reconcile the remaining grouped source rows in the most productive archived batches. The earlier merged archive index identifies the original row sources and excludes previously reviewed native identities."
       },
       "Ulule": {
         "batch_pool": 2088,
         "pool_locator": "agent-work/research/crowdfunding/project-throughput/2026-12-27-121107-crowdfunding-70/ulule-offer-index.json",
         "full_detail_source": "https://api.ulule.com/v1/projects/{native_id}",
-        "last_archive_request_position": 294,
+        "last_archive_request_position": 1885,
         "archive_resume_queue": "agent-work/research/crowdfunding/project-throughput/2026-12-27-121107-crowdfunding-70/ulule-offer-index.json",
         "newly_known": 29,
-        "archive_resume": "Continue the same normalized source queue past the last archived request position and reconcile already credited and unresolved rows by native ID."
+        "archive_resume": "Continue the same normalized source queue past the last archived request position and reconcile already credited and unresolved rows by native ID.",
+        "archive_resume_next_position": null,
+        "archive_request_queue_size": 1885,
+        "next": "Retain the existing sorted native request stream and start at the next position. Revisit transient failures separately. Previously held thematic cases can be credited only after stronger funding and offer evidence."
       }
     },
     "next_accessible": {
@@ -10989,9 +10994,9 @@
     "latest_findings": [],
     "known_unique": 773842,
     "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/population-update.json",
-    "known_coverage_percent": 66.03802843474507,
+    "known_coverage_percent": 66.30513722439464,
     "target_percent": 70,
-    "target_remaining": 30660,
+    "target_remaining": 28593,
     "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/report.md",
     "resume_20261225": {
       "coverage_status": "target_reached",
@@ -11024,8 +11029,8 @@
       {
         "platform": "Kickstarter",
         "minimum_known": 697358,
-        "reviewed": 466963,
-        "percent_known": 66.96173271117561,
+        "reviewed": 468672,
+        "percent_known": 67.20680052426444,
         "source": "agent-work/research/crowdfunding/project-throughput/2026-12-27-115105-crowdfunding-70/population-update.json"
       },
       {
@@ -11080,15 +11085,15 @@
       {
         "platform": "Ulule",
         "minimum_known": 58440,
-        "reviewed": 40455,
-        "percent_known": 69.22484599589322,
+        "reviewed": 40813,
+        "percent_known": 69.83744010951403,
         "source": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/population-update.json"
       }
     ],
     "other_eight": {
-      "reviewed": 44067,
+      "reviewed": 44425,
       "minimum_known": 76484,
-      "percent_known": 57.6159719679933
+      "percent_known": 58.08404372156268
     },
     "resume_20261226_65": {
       "status": "completed_awaiting_owner_approval",
@@ -11111,13 +11116,13 @@
     "resume_20261227_70": {
       "target_percent": 70,
       "status": "in_progress",
-      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/summary.json",
+      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/summary.json",
       "baseline_rating_ref": "agent-work/research/crowdfunding/final-2026-12-27-v7-65/report.md",
-      "reviewed_unique": 511030,
+      "reviewed_unique": 513097,
       "known_unique": 773842,
       "required": 541690,
-      "remaining": 30660,
-      "recorded_at": "2026-12-27T13:08:48Z"
+      "remaining": 28593,
+      "recorded_at": "2026-12-27T13:27:14Z"
     }
   },
   "crowdfunding_final_20261223": {
