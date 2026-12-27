@@ -1,0 +1,74 @@
+{
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-01-reddit-dnd-archive-183451",
+  "claim_ref": "agent-work/research/automation-health/2026-12-01-reddit-dnd-archive-183451-started.json",
+  "generation": 1286,
+  "branch": "agent-operations",
+  "base_sha": "9003cd96477b279aab7fe58d1250a1293fb46195",
+  "started_at": "2026-12-01T18:34:51.017Z",
+  "acquired_at": "2026-12-01T18:34:51.017Z",
+  "heartbeat_at": "2026-12-01T18:34:51.017Z",
+  "lease_expires_at": "2026-12-01T19:34:51.017Z",
+  "state": "active",
+  "status": "active",
+  "stage": "recover_november_dnd_comments",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/latest.json#research_agent",
+    "agent-work/research/automation-health/2026-12-01-reddit-dnd-archive-183451-started.json",
+    "agent-work/research/runs/2026-12-01-reddit-dnd-archive-183451.json",
+    "agent-work/research/competitors/registry.json"
+  ],
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+  "first_target": {
+    "start_inclusive": "2026-11-03T17:22:19Z",
+    "end_exclusive": "2026-11-03T17:35:44Z",
+    "window_start": "2026-11-03T12:00:00Z",
+    "window_end_exclusive": "2026-11-03T18:00:00Z",
+    "kind": "comments",
+    "resume_after_utc": "2026-11-03T17:22:18Z",
+    "resume_overlap_ids": [
+      "19s36ynp42jyc"
+    ],
+    "reverse_overlap_ids": [
+      "19s37k663h400"
+    ],
+    "reuse_manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json"
+  },
+  "automation_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "7a7522dc-566c-8331-b24e-9d36d7a19ac3",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T18:30:00Z",
+        "started_at": "2026-12-01T18:33:58.862440Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T18:34:37.464Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "32d05bf9-9124-8329-93f7-fc835012cbb1",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T18:00:00Z",
+        "started_at": "2026-12-01T17:56:58.013809Z",
+        "completed_at": "2026-12-01T18:04:03.045248Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T18:34:37.775Z"
+    }
+  ]
+}

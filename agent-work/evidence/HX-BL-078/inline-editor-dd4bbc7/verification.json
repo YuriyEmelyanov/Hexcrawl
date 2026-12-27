@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-01-programmer-HX078-editor-minimum",
+  "role_selection_reason": "Готово утверждённое замечание владельца о работе на той же карте; владелец направил ближайший минимальный выпуск, слот свободен.",
+  "pr": 522,
+  "head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+  "base_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "status": "implementation_checkpoint_inline_editor_classic_verified",
+  "execution_state": "implementation_checkpoint_inline_editor_classic_verified",
+  "review_ready": false,
+  "review_completed": false,
+  "review_status": "programmer_checks_pending",
+  "review_verdict": "pending",
+  "next_role": "programmer",
+  "next_step": "Программисту перенести действующие браузерные сценарии VTT с ожидания отдельной вкладки на штатную панель и проверить точный интегрированный пакет. Затем передать проверяющему минимальный сценарий на Classic 5–6 миль и проверить фактическую HTTPS-площадку. Приёмка и разрешение публикации конкретного пакета обязательны.",
+  "checks_status": "legacy_harness_requires_migration",
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_review_score_assessment_status": "pending_independent_acceptance",
+  "release_approved": false,
+  "publication_authorized": false,
+  "completion": "В Classic мастер включает игру в существующей карте, возвращает штатные инструменты и добавляет регион и точку интереса. Оба гостя остаются по прежней ссылке, получают доступную правку и подтверждённый ход. Продолжение после перезагрузки и импорта приватного JSON остаётся в той же вкладке с той же комнатой.",
+  "package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+    "source_tree_sha": "971c36ab6196adb059c84ac31c171aa8ae286249",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "08750145e89994e9d4ee0cbf9d7838645c3ccfeb",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46588261870"
+  },
+  "checks": {
+    "typescript": "success",
+    "build_vtt_sites": "success",
+    "node_vtt": {
+      "executed": 3,
+      "passed": 3,
+      "skipped": 0
+    },
+    "browser_inline_dev": "success",
+    "browser_inline_built_worker_https": "success",
+    "legacy_browser": {
+      "status": "failed",
+      "expected_event": "popup",
+      "actual": "Переход в игру происходит в той же странице",
+      "source": "test/browser/vtt-room-preview.mjs:114"
+    },
+    "ci_jobs_at_save": [
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json",
+  "previous_review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-editor-minimum.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/score-evidence.json",
+  "test_change_summary": {
+    "base_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suites": [
+      {
+        "suite": "Node test/vttRoutes.test.mjs",
+        "added": 1,
+        "executed": 3,
+        "passed": 3,
+        "skipped": 0,
+        "scenario": "Правка карты сохраняет предложение, подтверждённую позицию и ссылку комнаты, проекция отфильтровывает гостевые данные, устаревшая ревизия и удаление текущего гекса отклоняются."
+      },
+      {
+        "suite": "Chromium test/browser/vtt-editor-inline.mjs",
+        "added": 1,
+        "executed": 1,
+        "passed": 1,
+        "skipped": 0,
+        "scenario": "Тот же SVG карты, штатные изменения региона и POI, два гостя, ход и восстановление в прежней комнате. Повторён на собранных клиенте и Worker по HTTPS."
+      }
+    ],
+    "reuse_or_new_reason": "Сценарий покрывает новый режим без окна, старые браузерные сценарии адресованы отдельному игровому окну.",
+    "count_source": "git diff 96e32f537ae2dede0fc84b95b63ed07a069f0539..dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577 -- test/"
+  },
+  "open_review_findings": [
+    "HX078-AC01-EDITOR-MODE",
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "addressed_findings_pending_review": [
+    "HX078-AC01-EDITOR-MODE"
+  ],
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T05:58:18.403Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T06:11:37.582Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-editor-minimum.json",
+  "claim_generation": 1194,
+  "limitations": [
+    "Доказан первый сквозной сценарий на Classic. Полный перечень режимов, отдельные ветви восстановления старых карт и совпадение гостевого оформления с редактором остаются в родительском объёме.",
+    "Два старых VTT браузерных сценария используют popup и /master. Локальный vtt-room-preview остановился на ожидании popup; новый целевой сценарий прошёл. Полный CI начат и требует переноса старого сценария.",
+    "HTTPS-проверка использовала собранный Worker с локальной SQLite-реализацией контрактов D1. Реальный публичный HTTPS-адрес, задержка на нём и выпуск ещё требуют подтверждения."
+  ],
+  "completed_at": "2026-12-01T06:11:37.582Z",
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/play.jpg",
+    "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/edit.jpg"
+  ],
+  "tested": "Classic six regions, main Editor unchanged DOM identity, added neighboring region and an unoccupied point at party position, two guests see a projected point, one proposal/confirm, same player link and updated game on reload and private JSON import",
+  "method": "Node 24; Chromium local integrated editor + room preview; packaged Sites Worker on loopback HTTPS with SQLite schema; exact source tree matches the GitHub PR head."
+}

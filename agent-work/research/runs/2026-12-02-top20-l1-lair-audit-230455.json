@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-lair-audit-230455",
+  "started_at": "2026-12-02T22:28:14.301517Z",
+  "first_utc_measurement": "2026-12-02T22:29:34.142Z",
+  "stage_started_at": "2026-12-02T23:04:55.096Z",
+  "completed_at": "2026-12-02T23:08:53.371Z",
+  "status": "completed",
+  "stage": "Top20 L1 stale-reserve reconciliation",
+  "objective": "Avoid duplicating a closed lair audit and select the exact next unresolved L1 verification from the current top20 frontier.",
+  "completion_condition": "Fresh index reconciled against current coverage; duplicate candidate closed; one bounded next operation specified with deterministic expected output.",
+  "result": {
+    "stale_candidate_closed": true,
+    "latest_lair_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+    "current_frontier_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "selected_next_operation": "AWN-REGION-L1-004",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json"
+  },
+  "new_knowledge": "The addressed-lair audit suggested by the older handoff was already completed. The next evidence-bearing L1 check is AWN selective player export, not another lair pass.",
+  "scope_effects": {
+    "rating": false,
+    "method": false,
+    "score": false,
+    "registry": false,
+    "backlog": false
+  },
+  "alternatives": [
+    {
+      "operation_id": "AWN-obs-02",
+      "reason_not_first": "Structural links to a specific water/resource object remain valuable but have no equally fresh product-change signal."
+    },
+    {
+      "operation_id": "AWN-obs-01",
+      "reason_not_first": "Exact metric 23×28/20×30 storage is already known unsupported by the checked fixed scale selector; recheck requires a relevant product change."
+    }
+  ],
+  "owner_action": {
+    "needed": false,
+    "action": null
+  },
+  "continuation": "Return to Reddit first. If Reddit remains source-blocked and reserve time is available, audit AWN-REGION-L1-004 on the latest published SHA.",
+  "refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
+    "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+    "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json"
+  ]
+}

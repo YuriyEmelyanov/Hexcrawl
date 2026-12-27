@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "scope": "Размещение подтверждённого пакета в существующем закрытом пилоте и проверка его first-party HTTPS.",
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-pilot-a8fa77f.json",
+  "deployment": {
+    "status": "succeeded",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
+    "version_number": 2,
+    "deployment_id": "appgdep_6b0ea16c94dc8191898edbd52d836b4a",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+    "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
+    "accepted_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "accepted_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "site_access_mode": "custom",
+    "access_policy_revision_before": 19,
+    "access_policy_revision_after": 19,
+    "owner_only": true,
+    "acceptance_scope": "existing_pilot"
+  },
+  "packaging": {
+    "reviewed_integration_tree": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "site_source_changes": [
+      "Только project_id в .openai/hosting.json"
+    ],
+    "build": "npm run build:vtt-sites succeeded on Node 24",
+    "local_archive_sha256": "832c21ababf1d89273eb7b10eca3bff0fa972cda8bba5bde33b6c55d30aac201",
+    "sites_archive_content_hash": "sha256:188f3aab36bcbac435e04dfd9d818cb8e70504dcc985f24f1c7f6d1ab87f4034",
+    "worker": "dist/server/index.js",
+    "client": "dist/client/index.html",
+    "d1_binding": "DB",
+    "d1_tables": [
+      "vtt_room_launches",
+      "vtt_rooms"
+    ],
+    "client_bundle_verified_byte_for_byte": true
+  },
+  "hosted_http": {
+    "anonymous_root_status": 401,
+    "service_root_status": 200,
+    "bundle_status": 200,
+    "bundle_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99",
+    "open_status": 200,
+    "reservation_head": 202,
+    "activation_status": 204,
+    "master_state_status": 200,
+    "anonymous_guest_room_statuses": [
+      401,
+      401
+    ],
+    "service_room_asset_status": 200,
+    "master_proposal_status": 200,
+    "master_confirm_status": 200,
+    "master_readback_status": 200,
+    "readback_position": {
+      "q": 0,
+      "r": 0
+    },
+    "same_invitation_on_readback": true,
+    "test_invitation_closed_status": 200,
+    "method": "Официальный сервисный доступ Sites только к тому же HTTPS-origin без JS. Два обращения к действующей ссылке гостей без авторизации, cookies или сервисного заголовка; данные доступа и ссылка тестовой комнаты исключены из журнала."
+  },
+  "browser_smoke": "pending_anonymous_access",
+  "blocker": {
+    "id": "HX078-SITES-ANON-GUEST-ACCESS",
+    "type": "host_access_policy",
+    "status": "confirmed",
+    "http_statuses": [
+      401,
+      401
+    ],
+    "cause": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
+    "impact": "На размещённой сборке недоступен вход двух браузеров без аккаунта и следующий сквозной проход. Сервисная проверка не заменяет вход гостя или работу интерфейса в браузере.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+  }
+}

@@ -1,0 +1,471 @@
+{
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "task_id": "HX-BL-194",
+  "criterion": "B01.5",
+  "source_matrix": {
+    "maps": 20,
+    "usableMaps": 20,
+    "regionCount": 240,
+    "pairCount": 479,
+    "flaggedMaps": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      11,
+      13,
+      16,
+      17,
+      18,
+      19
+    ],
+    "compatibilityFlags": 31,
+    "heightJumpFlags": 17,
+    "catalogHeightMismatches": 0,
+    "topLabels": [
+      [
+        "deciduous_forested_hills / open_plains",
+        2
+      ],
+      [
+        "mixed_woodland / mountains",
+        2
+      ],
+      [
+        "mountains / plain_deciduous_forest",
+        2
+      ],
+      [
+        "deciduous_woodland / mountains",
+        2
+      ],
+      [
+        "dead_mountain_forest / open_plains",
+        2
+      ]
+    ]
+  },
+  "overlap": {
+    "compatibility_only": 14,
+    "both": 17,
+    "height_only": 0
+  },
+  "diagnostic": [
+    {
+      "seed": 2,
+      "matches": true,
+      "commands": []
+    },
+    {
+      "seed": 9,
+      "matches": true,
+      "commands": [
+        {
+          "region": 5,
+          "biome": "deciduous_forested_hills",
+          "height": 2,
+          "landType": "settled",
+          "anchor": {
+            "q": 0,
+            "r": 2
+          },
+          "selected": [
+            [
+              [
+                4,
+                5
+              ],
+              [
+                "1,2",
+                "1,3"
+              ],
+              8,
+              1
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              5,
+              null,
+              [
+                "swamp_forest",
+                "plain_deciduous_forest",
+                "hilly_woodland"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "matches": true,
+      "commands": [
+        {
+          "region": 3,
+          "biome": "open_hills",
+          "height": 2,
+          "landType": "wild",
+          "anchor": {
+            "q": 0,
+            "r": -1
+          },
+          "selected": [],
+          "attempt": 2,
+          "relaxed": [
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              3,
+              3,
+              [
+                "open_plains",
+                "open_hills"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 4,
+          "biome": "dead_mountain_forest",
+          "height": 3,
+          "landType": "wild",
+          "anchor": {
+            "q": -1,
+            "r": -1
+          },
+          "selected": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                "-1,0",
+                "-1,-1"
+              ],
+              1,
+              2
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              4,
+              3,
+              [
+                "open_hills",
+                "open_plains"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 7,
+          "biome": "coniferous_mountain_forest",
+          "height": 3,
+          "landType": "wild",
+          "anchor": {
+            "q": 2,
+            "r": -1
+          },
+          "selected": [
+            [
+              [
+                1,
+                7
+              ],
+              [
+                "1,-1",
+                "2,-1"
+              ],
+              1,
+              2
+            ]
+          ],
+          "attempt": 2,
+          "relaxed": [
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              7,
+              3,
+              [
+                "open_hills",
+                "open_plains"
+              ]
+            ],
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              7,
+              3,
+              [
+                "open_hills",
+                "open_plains"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 10,
+          "biome": "coniferous_forested_hills",
+          "height": 2,
+          "landType": "settled",
+          "anchor": {
+            "q": 4,
+            "r": -4
+          },
+          "selected": [
+            [
+              [
+                3,
+                10
+              ],
+              [
+                "3,-3",
+                "4,-4"
+              ],
+              5,
+              0
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              10,
+              null,
+              [
+                "coniferous_mountain_forest",
+                "open_hills"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 11,
+          "biome": "open_plains",
+          "height": 1,
+          "landType": "settled",
+          "anchor": {
+            "q": 2,
+            "r": -5
+          },
+          "selected": [
+            [
+              [
+                4,
+                11
+              ],
+              [
+                "1,-4",
+                "1,-5"
+              ],
+              6,
+              2
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              11,
+              null,
+              [
+                "coniferous_forested_hills",
+                "dead_mountain_forest",
+                "open_hills"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 16,
+      "matches": true,
+      "commands": [
+        {
+          "region": 4,
+          "biome": "mountain_woodland",
+          "height": 3,
+          "landType": "wild",
+          "anchor": {
+            "q": -2,
+            "r": 2
+          },
+          "selected": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                "0,1",
+                "0,2"
+              ],
+              4,
+              2
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              4,
+              3,
+              [
+                "plain_deciduous_forest",
+                "deciduous_forested_hills"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 5,
+          "biome": "plain_mixed_forest",
+          "height": 1,
+          "landType": "wild",
+          "anchor": {
+            "q": 1,
+            "r": 1
+          },
+          "selected": [
+            [
+              [
+                4,
+                5
+              ],
+              [
+                "0,2",
+                "1,1"
+              ],
+              2,
+              2
+            ]
+          ],
+          "attempt": 2,
+          "relaxed": [
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              5,
+              null,
+              [
+                "plain_deciduous_forest",
+                "mountain_woodland"
+              ]
+            ],
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              5,
+              null,
+              [
+                "plain_deciduous_forest",
+                "mountain_woodland"
+              ]
+            ],
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              5,
+              null,
+              [
+                "plain_deciduous_forest",
+                "mountain_woodland",
+                "dead_forest"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 11,
+          "biome": "open_plains",
+          "height": 1,
+          "landType": "settled",
+          "anchor": {
+            "q": -5,
+            "r": 3
+          },
+          "selected": [
+            [
+              [
+                3,
+                11
+              ],
+              [
+                "-5,2",
+                "-5,3"
+              ],
+              6,
+              1
+            ],
+            [
+              [
+                4,
+                11
+              ],
+              [
+                "-3,4",
+                "-4,4"
+              ],
+              2,
+              2
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome strict filter had no available weights; restored incompatible biome weights",
+              11,
+              null,
+              [
+                "deciduous_forested_hills",
+                "deciduous_woodland",
+                "mountain_woodland"
+              ]
+            ]
+          ]
+        },
+        {
+          "region": 12,
+          "biome": "dead_mountain_forest",
+          "height": 3,
+          "landType": "wild",
+          "anchor": {
+            "q": -1,
+            "r": 3
+          },
+          "selected": [
+            [
+              [
+                5,
+                12
+              ],
+              [
+                "3,2",
+                "3,3"
+              ],
+              6,
+              2
+            ]
+          ],
+          "attempt": 1,
+          "relaxed": [
+            [
+              "Biome height filter restored adjacent/incompatible biome weights",
+              12,
+              3,
+              [
+                "mountain_woodland",
+                "plain_mixed_forest"
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

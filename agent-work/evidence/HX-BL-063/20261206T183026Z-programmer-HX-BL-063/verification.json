@@ -1,0 +1,41 @@
+{
+  "pr": 542,
+  "head_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_tree_sha": "8a87982728081313c805cdef1bbbfd7c091a609f",
+  "previous_head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "browser_capture": {
+    "sha256": "c6311caf724a02e1816a3c71772d1e51c1bac77dcb52707f2daf715cb61452cf",
+    "dimensions": [
+      1883,
+      1152
+    ],
+    "road_stroke_count": 47,
+    "trail_stroke_count": 19,
+    "labels_present_once": [
+      "Road",
+      "Trail"
+    ]
+  },
+  "checks": {
+    "production_build": "passed",
+    "real_one_mile_png": "passed",
+    "guest_title_ford_hidden_routes_memory_and_recovery": "passed",
+    "full_local_node": "parallel run reported multiple file failures and was stopped; required GitHub run covers the full set on the exact head",
+    "full_local_one_mile_runner": "terminated locally with exit 137; required GitHub browser check running"
+  },
+  "test_change_summary": {
+    "base_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+    "head_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "one-mile browser",
+    "risk": "Existing actual download check now asserts the visible road and trail legend classes are present exactly once."
+  },
+  "notes": [
+    "Route kind attached to both native and refined drawn segments, including paths and lines.",
+    "Actual styles and geometry are retained."
+  ]
+}

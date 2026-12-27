@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-090",
+  "stage_id": "VTT-TIME-ADVANCE",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Universal time advancement approved; mode change and timed statuses need behavior decisions.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/decisions/owner-2026-12-04-HX082-vtt-start-date-time.json",
+    "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+  ],
+  "questions": [
+    {
+      "question_id": "TIME-Q01",
+      "topic": "Продвижение в режимах без часов",
+      "scenario": "Мастер ранее включил короткий эффект и переключился на «Только дата», либо отключил учёт даты и времени.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "В «Только дата» сдвиг по дням и сроки по датам, а часовые сроки приостановлены. При полном отключении продвижение и отсчёт недоступны."
+        },
+        {
+          "id": "B",
+          "effect": "Разрешить поддерживать скрытый часовой отсчёт для сроков, потребуется отдельное управление."
+        }
+      ],
+      "requirement_refs": [
+        "TIME-R01",
+        "TIME-R04",
+        "TIME-AC02"
+      ],
+      "owner_answer": "Отсчёт продолжается в фоне при выключенном отображении. При повторном включении показать актуальное состояние.",
+      "owner_answer_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "decision": "При скрытии уже включённого календаря его состояние и сроки продолжают меняться с подтверждёнными продвижениями игрового времени."
+    },
+    {
+      "question_id": "TIME-Q02",
+      "topic": "Ручная коррекция времени назад после истечения",
+      "scenario": "При 00:30 эффект со сроком 00:15 истёк. Мастер исправляет часы на 00:00.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Статус заново следует времени; до 00:15 эффект опять активен."
+        },
+        {
+          "id": "B",
+          "effect": "Истёкший эффект остаётся завершённым, вернуть его может мастер."
+        }
+      ],
+      "requirement_refs": [
+        "TIME-R03",
+        "TIME-R05",
+        "TIME-AC03"
+      ],
+      "owner_answer": "B. Перевод времени назад автоматически не восстанавливает истёкший эффект.",
+      "owner_answer_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "decision": "Отметка об истечении сохраняется при ручной корректировке времени назад."
+    },
+    {
+      "question_id": "TIME-Q03",
+      "topic": "Видимость списка сроков",
+      "scenario": "Мастер ведёт длительность света группы и скрытого эффекта NPC.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Сроки ведёт и видит мастер. Игрокам доступен календарь по действующим настройкам."
+        },
+        {
+          "id": "B",
+          "effect": "Мастер публикует выбранные эффекты, потребуется поштучное управление доступом."
+        }
+      ],
+      "requirement_refs": [
+        "TIME-R04",
+        "TIME-AC04"
+      ],
+      "owner_answer": "B. Мастер может открывать игрокам отдельные эффекты.",
+      "owner_answer_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "decision": "Мастер отдельно выдаёт и отзывает игрокам видимость эффекта. Скрытые записи исключаются из гостевых данных."
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [
+    {
+      "question_id": "TIME-Q01",
+      "answer": "Отсчёт продолжается в фоне при выключенном отображении. При повторном включении показать актуальное состояние.",
+      "decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "TIME-Q02",
+      "answer": "B. Перевод времени назад автоматически не восстанавливает истёкший эффект.",
+      "decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "TIME-Q03",
+      "answer": "B. Мастер может открывать игрокам отдельные эффекты.",
+      "decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    }
+  ],
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "status": "resolved_by_owner",
+  "next_role": "programmer",
+  "next_step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
+  "created_at": "2026-12-06T13:29:39Z",
+  "previous_round_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "final_spec_version": "F1",
+  "resolved_at": "2026-12-06T19:33:54Z"
+}

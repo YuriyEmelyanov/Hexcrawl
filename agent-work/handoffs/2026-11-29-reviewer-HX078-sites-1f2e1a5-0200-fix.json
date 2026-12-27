@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "parent_pr": 519,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-28T23:02:37.689Z",
+  "from_role": "reviewer",
+  "authorization": "approved_existing_HX078_local_review_fixes",
+  "owner_decision_required_for_next_step": false,
+  "next_step": "Сохранить рабочую карту и выбранное начальное состояние при переходе ко входу, затем различить недоступную конфигурацию мастера и отсутствующую комнату. После исправления передать новый SHA с проверками новой карты, ранее открытой комнаты и штатного восстановления.",
+  "findings": [
+    {
+      "id": "F521-SITES-SIGNIN-DRAFT-001",
+      "status": "open",
+      "severity": "blocking",
+      "acceptance": [
+        "VTT-AC01",
+        "VTT-AC08"
+      ],
+      "code_refs": [
+        "src/App.tsx:16038",
+        "src/App.tsx:16071",
+        "src/App.tsx:16202",
+        "src/App.tsx:18563"
+      ],
+      "observation": "На Classic seed 44 повернуть уже открытую карту, нажать «Гекскроул» без активного входа и перейти по ссылке входа. После локальной имитации возврата на / редактор восстановил прежний снимок карты в исходной ориентации. Рабочая правка пропала.",
+      "expected": "После штатного возврата со входа остаются текущая рабочая карта, ориентация и выбранный стартовый гекс. На новой карте без старого снимка черновик должен пережить тот же переход.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json"
+    },
+    {
+      "id": "F521-SITES-MASTER-SETUP-002",
+      "status": "open",
+      "severity": "blocking",
+      "acceptance": [
+        "VTT-AC08"
+      ],
+      "code_refs": [
+        "scripts/vtt-sites/worker.mjs:53",
+        "scripts/vtt-sites/worker.mjs:92",
+        "scripts/vtt-sites/worker.mjs:185",
+        "src/App.tsx:16058"
+      ],
+      "observation": "При незаданном ID мастера и наличии кэша комнаты кнопка «Гекскроул» отправляет пользователя во вкладку /master с JSON Room unavailable. В редакторе сообщение о причине не появляется.",
+      "expected": "Неполная конфигурация остаётся в редакторе и объясняет пользователю, почему комната недоступна. Путь к подтверждённому локальному снимку при действительно отсутствующей комнате продолжает работать.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json"
+    }
+  ],
+  "done_when": [
+    "В локальном браузере новая карта и рабочие изменения ранее открытой карты переживают штатный возврат со входа, включая выбранный стартовый гекс.",
+    "При отсутствии настройки видна причина в редакторе. Штатная потеря записи комнаты по-прежнему открывает подтверждённый снимок.",
+    "Права мастера и игроков, подтверждение хода, D1 после перезапуска и отзыв ссылки проходят на новом SHA."
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json",
+  "result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200.json",
+  "expected_reviewer_role": "reviewer",
+  "forecast": {
+    "fix_and_independent_review_cycles": [
+      2,
+      3
+    ],
+    "hosted_verification_after_site_ready": [
+      1,
+      2
+    ]
+  },
+  "limitations": [
+    "Фактический вход через платформу, привязки DB/ASSETS на размещённом сайте и гостевая аудитория требуют отдельной проверки целевого закрытого проекта. Локальное перенаправление воспроизводит навигацию без входа в реальный аккаунт. Для проверки разграничения локального кэша использовать раздельные профили, поскольку общий кэш существовал до этого изменения и разделение по учётным записям пока не подтверждено."
+  ]
+}

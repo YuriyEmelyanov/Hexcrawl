@@ -1,0 +1,68 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "previous_head_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
+  "head_tree_sha": "f5530c02089d14dde471e1587ab83abd672011c6",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "finding": "HX079-REV-09",
+  "design": "For comparable same-stream cursors prove the entire new range from the merged history, including holes inside a feed, even if the relay only flagged a prefix gap. On unrelated or invalid cursors trust the relay's explicit gap value.",
+  "proof": {
+    "partial_cache_A": {
+      "rawFeed": [
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "relayGap": true,
+      "warning": true
+    },
+    "partial_cache_B": {
+      "rawFeed": [
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "relayGap": false,
+      "warning": true
+    },
+    "complete_recovery": {
+      "visible": [
+        1,
+        2,
+        3
+      ],
+      "warning": false
+    },
+    "changed_stream_actual_miss": {
+      "warning": true,
+      "ordering": "preserved"
+    }
+  },
+  "test_change_summary": {
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "path": "test/vttChatTransport.test.mjs",
+    "rationale": "Regression covers interior loss with both relay flags, full cache recovery, duplicate sequences and wrong-stream entries."
+  },
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648216428",
+    "status": "in_progress",
+    "local_npm_check": "started",
+    "typescript": "passed",
+    "transport": "4 passed",
+    "compiled_sites_build": "passed",
+    "classic_browser": "local Chromium renderer crashed, hosted run requested; focused real browser scenarios completed"
+  }
+}

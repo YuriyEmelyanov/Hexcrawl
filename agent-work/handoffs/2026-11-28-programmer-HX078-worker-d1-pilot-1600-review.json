@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-28-programmer-HX078-worker-d1-pilot-1600",
+  "role": "programmer",
+  "stage_id": "VTT-FIRST",
+  "implementation_slice_id": "VTT-RELEASE-1",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "head_tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+  "draft_integration_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "claim_ref": "agent-work/claims/2026-11-28-programmer-HX078-worker-d1-pilot-1600.json",
+  "generation": 1018,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/worker-d1-smoke.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-worker-d1-pilot-1600-review.json",
+  "prior_review_ref": "agent-work/results/2026-11-28-reviewer-HX078-ferry-1512a15-1400.json",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "guest_audience_authorized": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46148461809",
+  "browser_evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/browser-walkthrough.json",
+  "player_screenshot_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/player-after-step.jpg",
+  "status": "review_ready",
+  "recorded_at": "2026-11-28T13:27:13.266Z",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить локальный Worker/D1 на точном SHA черновика PR №521 и штатный сценарий PR №519. Повторить создание из редактора, ход двух игроков, повторное открытие с той же базой и отзыв приглашения. Отдельный следующий этап — подключение DB и ASSETS, вход мастера и гостевая проверка на ChatGPT Сайтах в пределах согласованной аудитории.",
+  "current_pilot_scope": [
+    "Два локальных прогона Classic 5–6 миль. Браузер: карта из редактора, две вкладки игрока, ход, перезагрузка и отзыв. Miniflare: гонка подтверждения между двумя экземплярами Worker, пересоздание с той же D1 и сохранение отзыва."
+  ],
+  "review_commands": [
+    "npm run build:vtt-sites",
+    "Temporary Miniflare 4.20260730.0 diagnostic next to an installed miniflare module. Pass absolute checkout path."
+  ],
+  "diagnostic_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/miniflare-d1-diagnostic.mjs",
+  "check_results": {
+    "source": "GitHub Actions Check for exact draft merge plus separate local scenarios",
+    "run_id": 46148461809,
+    "ci_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+    "ci_node": {
+      "job_id": 140989556984,
+      "conclusion": "success",
+      "tests": 460,
+      "passed": 460,
+      "failed": 0,
+      "skipped": 0,
+      "checkout_verified": true,
+      "built": true
+    },
+    "ci_legacy_vtt_browser": {
+      "job_id": 140989556925,
+      "exact_merge_seen": true,
+      "checkout_matches": 1,
+      "local_https_count": 1,
+      "legacy_room_cases": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ],
+      "checks_status": "success"
+    },
+    "general_browser_suite": "success",
+    "world_rng_suite": "success",
+    "engraved_map_comparison": "skipped_by_workflow_condition",
+    "pilot_browser": {
+      "schema_version": 1,
+      "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+      "worker_sha256": "b976fa86561684cee125a0188b864dd183307cd63d67891b9014a6dab38940c1",
+      "medium": "Browser over the local managed preview",
+      "mode": "Classic",
+      "seed": 42,
+      "map_origin": "generated from the existing editor",
+      "from": "3,-2",
+      "to": "4,-2",
+      "views_after_step": {
+        "master": 29,
+        "player_tabs": [
+          5,
+          5
+        ]
+      },
+      "local_worker_d1": true,
+      "editor_started_room": true,
+      "two_player_tabs_same_invite": true,
+      "player_action_proposed_and_master_confirmed": true,
+      "all_three_tabs_updated": true,
+      "master_and_player_reloads_restored_position": true,
+      "master_reloaded_same_invite": true,
+      "revoked_open_player_tabs": 2,
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/player-after-step.jpg",
+      "screenshot_scope": "Player after the confirmed move and reload, before link revocation",
+      "hosted_sites_validated": false,
+      "recorded_at": "2026-11-28T13:20:31.136Z"
+    },
+    "local_api": {
+      "worker_d1": {
+        "fixture": "classic-six-regions-seed42.json",
+        "masterCells": 52,
+        "playerCells": [
+          7,
+          6
+        ],
+        "twoIndependentPlayerRequests": true,
+        "from": "0,1",
+        "to": "0,0",
+        "confirmedExactlyOnce": true,
+        "twoWorkerInstances": true,
+        "confirmedStatuses": [
+          200,
+          409
+        ],
+        "workerRecreated": true,
+        "editorReopenedSameRoom": true,
+        "originalInviteSurvived": true,
+        "revocationSurvived": true,
+        "hostedModeCreationDisabled": true,
+        "roomAndEditorAssetsServed": true
+      },
+      "node_compat": {
+        "fileSnapshotCompatible": true,
+        "oldNodeServer": true,
+        "from": "0,1",
+        "to": "0,0",
+        "samePathAfterRestart": true,
+        "limitedPlayerProjection": true,
+        "revocation": true
+      }
+    },
+    "local_integrated_preflight": {
+      "tree": "fba3c41736aab904a8b5a38993113d127f0eaf2a",
+      "parent_reference": "627fa5a499ff33f73c6486034412c170232bc699",
+      "scope": "local merge preflight of the accepted PR519/main tree with the DR521 delta",
+      "build": true,
+      "checks": {
+        "fixture": "classic-six-regions-seed42.json",
+        "masterCells": 52,
+        "playerCells": [
+          7,
+          6
+        ],
+        "twoIndependentPlayerRequests": true,
+        "from": "0,1",
+        "to": "0,0",
+        "confirmedExactlyOnce": true,
+        "twoWorkerInstances": true,
+        "confirmedStatuses": [
+          200,
+          409
+        ],
+        "workerRecreated": true,
+        "editorReopenedSameRoom": true,
+        "originalInviteSurvived": true,
+        "revocationSurvived": true,
+        "hostedModeCreationDisabled": true,
+        "roomAndEditorAssetsServed": true
+      }
+    },
+    "local_type_check_and_stock_build": "success",
+    "worker_bundle": "success"
+  },
+  "score_assessment_required": true,
+  "next_after_review": "Проверить привязки DB/ASSETS и авторизацию мастера на Sites. Согласованное отдельно размещение и аудитория нужны для подтверждения гостевого входа.",
+  "result_ref": "agent-work/results/2026-11-28-programmer-HX078-worker-d1-pilot-1600.json"
+}

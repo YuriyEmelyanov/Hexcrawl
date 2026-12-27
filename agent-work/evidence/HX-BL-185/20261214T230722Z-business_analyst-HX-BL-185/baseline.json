@@ -1,0 +1,65 @@
+{
+  "task_id": "HX-BL-185",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "browserProcesses": 2,
+    "version": "158.0.8127.0",
+    "dataChannel": "simulated",
+    "duplicateSpendReceipts": 0,
+    "cases": [
+      {
+        "id": "cb703b7e-e3bd-4c91-aae7-48db302bcc83",
+        "firstScheduled": "guest1",
+        "gestureIntervalMs": 120,
+        "observedMs": 387.25070199999936,
+        "responses": [
+          200,
+          409
+        ],
+        "winningRequest": "e40be9ce-e895-4abc-85fc-e1340a3c7036"
+      },
+      {
+        "id": "3e1a9279-40b7-4ebf-b508-3cff3da4cdee",
+        "firstScheduled": "guest2",
+        "gestureIntervalMs": 120,
+        "observedMs": 488.21347499999956,
+        "responses": [
+          200,
+          409
+        ],
+        "winningRequest": "5a7acb42-1590-4294-a360-658677a8d624"
+      },
+      {
+        "id": "364989c7-cfa2-4283-ab0b-d68ac337a600",
+        "firstScheduled": "guest1",
+        "gestureIntervalMs": 120,
+        "observedMs": 482.12171300000045,
+        "responses": [
+          200,
+          409
+        ],
+        "winningRequest": "a06ea646-6771-4439-80b4-a6ab99deda52"
+      },
+      {
+        "id": "85c6a99d-bf37-4702-9a35-ee47c14e00be",
+        "firstScheduled": "guest2",
+        "gestureIntervalMs": 120,
+        "observedMs": 463.97947900000145,
+        "responses": [
+          200,
+          409
+        ],
+        "winningRequest": "6e53fdc9-3da3-41f8-bc0a-54b7efb61c39"
+      }
+    ],
+    "verifiedSharedRemainder": 0,
+    "limitations": [
+      "gesture order is scheduled, actual winning peer was not resolved from request ID",
+      "drop/transfer/revoke cases are outside this browser run",
+      "two initial setup attempts timed out before both contenders were active"
+    ]
+  },
+  "summary": "В четырёх гонках за последнюю единицу из двух процессов Chromium результат 200/409, остаток 0, по одной квитанции. Очерёдность запуска кликов чередовалась.",
+  "condition_to_continue": "Два независимых браузера с реальным RTC и контролем порядка фиксации двух команд; базовая гонка двух расходов в имитаторе пройдена.",
+  "score_delta": 0
+}

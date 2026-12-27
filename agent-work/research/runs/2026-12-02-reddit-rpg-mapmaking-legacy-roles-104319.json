@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319",
+  "status": "completed_bounded_legacy_role_confirmation",
+  "stage": "Сверить исходные свидетельства r/rpg и r/mapmaking по действиям авторов",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:43:19.291Z",
+  "generated_at": "2026-12-02T10:45:05.248Z",
+  "base_sha": "6332478cf65455d39cd79a32ab86c405b2ebdf57",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-started.json",
+  "selection_rationale": "Первые сообщества уже имеют архивные первоисточники с разной степенью подтверждения. Их точечная разметка восстанавливает независимый срез и при недоступности API даёт больше результата, чем повтор обычного запроса или анализ менее приоритетных игр.",
+  "completion_condition": "Сверены 73 исторические строки двух сообществ, сохранены подтверждённые действия и причины неопределённости. Год и месяцы повторно рассчитаны.",
+  "last_successful_step": "Подтверждена 31 строка независимого картографирования в r/rpg и r/mapmaking, после общего дедупа добавилось 24 пары к типизированному минимуму.",
+  "failed_operation": null,
+  "observed_error": null,
+  "stop_reason": "Ограниченный срез источников завершён; неатрибутированные строки остаются в очереди.",
+  "cause_status": "confirmed",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-policy.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Продолжать разметку сохранённых строк r/osr по архивным первоисточникам и исправить два нетипизированных ноябрьских свидетельства r/mapmaking. Целые архивы r/rpg и r/mapmaking повторно не выгружать без нового основания.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "totals": {
+    "prior": 130,
+    "confirmed_minimum": 154,
+    "net": 24,
+    "november": 16,
+    "owner_product": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      1,
+      25,
+      44
+    ],
+    "leaders": [
+      [
+        "inkarnate",
+        "Inkarnate",
+        23,
+        1,
+        2
+      ],
+      [
+        "worldographer",
+        "Worldographer",
+        23,
+        1,
+        2
+      ],
+      [
+        "hex-kit",
+        "Hex Kit",
+        12,
+        3,
+        3
+      ],
+      [
+        "wonderdraft",
+        "Wonderdraft",
+        9,
+        4,
+        4
+      ],
+      [
+        "dungeondraft",
+        "Dungeondraft",
+        8,
+        5,
+        5
+      ]
+    ]
+  }
+}

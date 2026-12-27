@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX070-region-trials-outside-editor",
+  "status": "implementation_checkpoint",
+  "result": "Единая последовательность запуска обычной попытки и восстановления побережья работает в Node.js 24 из одного модуля. Редактор пользуется этой последовательностью. Сравнены результаты реальных карт с предыдущей сборкой.",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "d68876f16bcdc5ebbddfe16a1196bfd21261876e",
+  "head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
+  "baseline_ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47011878681",
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47018212613",
+  "ci_head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
+  "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "test_change_summary": {
+    "base_sha": "d68876f16bcdc5ebbddfe16a1196bfd21261876e",
+    "head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node seaRecovery/generationDiagnostics",
+    "scenario_risk": "Отдельный запуск повторяет упорядоченный перебор морских гексов редактора на принятой карте, исходная карта остаётся неизменной.",
+    "reuse_or_new_reason": "Существующие проверки повторяют генерацию через App; новый контроль проверяет исключительно прямой путь выполнения и совпадение последовательности попыток.",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/ab812230972472e5aee74f83e09469a96c7df93e"
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/ab81223/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/ab81223/README.md",
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После CI ab81223 вернуть подготовленный регион или урочище из общей команды вместе с точным документом и RNG. Сверить AC01–AC05; в App оставить применение, историю и сообщения.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-trials-outside-editor-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:12:08.587Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:15:47.390Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "limitations": [
+    "Итоговый документ для обычного региона или урочища пока проходит через адаптер App; прямой вызов всей команды CORE-02 остаётся следующим этапом."
+  ],
+  "saved_at": "2026-12-03T02:15:49.128Z",
+  "browser": {
+    "coast": {
+      "before": 15,
+      "after": 16,
+      "anchor": "3,-3",
+      "preferences": "mainland",
+      "releasedSea": [
+        "4,-4",
+        "3,-4",
+        "3,-5"
+      ],
+      "previousRegionsPreserved": true,
+      "undoRedoExact": true,
+      "canonicalSha256": "8ced95d1af75486129fa2b89bfffc1ca06778078a5c2fb71f8d57293afc1d2ac",
+      "exactPriorComparison": true
+    },
+    "seed42": {
+      "moves": [
+        "-1,0",
+        "1,3"
+      ],
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidates": [
+        42,
+        46,
+        58
+      ],
+      "undoRedoExact": true,
+      "canonicalSha256": "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30",
+      "exactPriorComparison": true
+    }
+  },
+  "checks_local": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 13,
+      "total": 13,
+      "files": [
+        "test/seaRecovery.test.mjs",
+        "test/generationDiagnostics.test.mjs"
+      ]
+    }
+  },
+  "blobs": {
+    "src/App.tsx": "7f3849db9b7e7052fbdf9a9a24f3b8b3becd8ea5",
+    "src/regionGrowth.ts": "5dbe18938ebddaf40c25294301d62ffdbed6b28d",
+    "src/regionTrials.ts": "46be40f1163544f8023a3e5074979163f94909ac",
+    "test/seaRecovery.test.mjs": "44415911ec9bc29be4e85e233fd956f244145d40"
+  }
+}

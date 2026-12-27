@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-inline-minimum",
+  "pr": 522,
+  "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "reviewed_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "reviewed_head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "status": "review_changes_requested_inline_edit_recovery",
+  "execution_state": "review_changes_requested_inline_edit_recovery",
+  "review_ready": false,
+  "review_completed": true,
+  "review_status": "changes_requested",
+  "review_verdict": "changes_requested",
+  "next_role": "programmer",
+  "next_step": "Программисту устранить HX078-RV-EDIT-ACK-LOSS в PR №522. Восстановление должно различать принятую и непринятую правку после обрыва ответа. На новом SHA проверить обе развилки и тот же код комнаты, приглашение и подтверждённый ход двух гостей. Затем повторить независимую приёмку.",
+  "next_step_authorization": "approved_existing_HX078_review_fixes",
+  "review_ready_sha": null,
+  "release_approved": false,
+  "release_authorized": false,
+  "publication_authorized": false,
+  "published": false,
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-inline-minimum.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-inline-minimum-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/score-assessment.json",
+  "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/score-assessment.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_status": "standard_checks_passed_blocking_regression_reproduced",
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_review_score_assessment_status": "insufficient_evidence_for_numeric_delta",
+  "current_review_package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "source_tree_sha": "4a7e16237db9f31572252cfdb0f486284bc749d0",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "0b3732d7dacccb11c7147cbd027736f0b47ae95f",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "13888f4ee30fea27b1c55ba8bfecfb64819a7ddc",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510"
+  },
+  "reviewed_at": "2026-12-01T08:04:40.456Z",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "branch": "agent/hx078-f11-resume",
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json",
+  "findings": [
+    {
+      "id": "HX078-RV-EDIT-ACK-LOSS",
+      "severity": "release_blocker",
+      "status": "confirmed",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-UI-AC01"
+      ],
+      "title": "Потеря ответа после принятой правки блокирует возврат мастера в живую комнату",
+      "trigger": "Сервер сохраняет отредактированную карту, но его ответ на POST /open с editRevision не доходит до мастера. Затем мастер обновляет страницу.",
+      "observed": "В комнате гости продолжают по прежней ссылке и получают правку. Браузер мастера восстанавливает старую карту из кэша, затем штатный вход получает HTTP 409 different-map. Мастер не может продолжить эту комнату через автосохранение.",
+      "expected": "Мастер открывает ту же комнату с подтверждённой картой и позицией. Если сервер не успел принять правку, мастер безопасно восстанавливает прежнее подтверждённое состояние и может повторить свою правку.",
+      "sources": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/src/App.tsx#L16227",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/scripts/vtt-sites/worker.mjs#L125"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json"
+    }
+  ],
+  "scope": "Восстановление после потери ответа при отправке штатной правки уже связанной комнаты. Действующий контракт сверки карты, полномочий мастера и гостевой проекции обязателен.",
+  "acceptance": [
+    "Отправить правку, дождаться реальной записи комнаты и подавить ответ только для мастера. После перезагрузки мастер восстанавливает новую карту и ту же комнату, ранее подтверждённый ход, ссылку и двух гостей.",
+    "Отклонить запрос до записи. Браузер сохраняет прежнюю подтверждённую карту и позволяет безопасный повтор. Другую карту нельзя привязать к комнате через обход сверки.",
+    "Проверить повтор, конфликт с параллельным ходом или предложением и отсутствие перестановки/отката текущего положения гостя.",
+    "Добавить этот сценарий к существующей проверке восстановления, предъявить точный SHA и запустить независимое ревью."
+  ],
+  "hosted": {
+    "target": "ChatGPT Sites",
+    "hosted_exact_build_status": "not_available",
+    "listed_source_shas": [
+      "5763480d41091f9eb7831be8cf7386186fade1ef"
+    ],
+    "prior_pilot_authority": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "observation": "Доступная версия Sites собрана из другого коммита. Для проверки нового принятого кандидата потребуется отдельное разрешение разместить его на целевой площадке. Текущий дефект воспроизведён на собранном Worker и не зависит от удалённого доступа."
+  }
+}

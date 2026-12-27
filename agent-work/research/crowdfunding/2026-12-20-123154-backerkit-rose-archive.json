@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-backerkit-rose-archive",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:37:39Z",
+  "base_sha": "c16afaa999374a458914691730a8bdbf343675df",
+  "stage": "backerkit_catalog_and_blue_rose_qualification",
+  "proposal_id": "HX-RSR-CF-WARDENS-OF-THE-BLUE-ROSE-v1",
+  "status": "saved_qualitative_new_standalone_candidate",
+  "new_standalone_games": [
+    "Wardens of the Blue Rose"
+  ],
+  "catalogue_control": {
+    "platform": "BackerKit",
+    "chronological_listing": "https://www.backerkit.com/c/feeds/all_time/projects?page=1&sort_by=recently_launched",
+    "web_result": "Нативная выдача с видимой сортировкой Recently Launched доступна через веб-поиск. Прямой GET вернул 403. В открытом формате первой страницы у карточек отсутствуют даты исходных запусков и общий годовой счётчик.",
+    "prior_2022_recovery": "agent-work/research/crowdfunding/2026-12-20-042702-bk2022-catalog-boundaries.json",
+    "known_limit": "Предыдущие 45 адресов и 42 партнёрских кампании по декабрьскому обзору расходятся по определению множества. Новых данных для закрытия 2022 не найдено."
+  },
+  "candidate": {
+    "id": "WARDENS-BLUE-ROSE-SAGE",
+    "title": "Wardens of the Blue Rose",
+    "kind": "standalone_ttrpg_sage_derived_from_age",
+    "publisher": "Green Ronin Publishing",
+    "catalogue_check": {
+      "research_index": "agent-work/research/games-index.json",
+      "active_ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "research_proposals": "agent-work/research/proposals.json",
+      "result": "Полное имя Wardens of the Blue Rose и название Blue Rose не обнаружены. Отличается от Blue Rose AGE 2017, объединять размер аудиторий нельзя."
+    },
+    "campaign": {
+      "dedup_key": "backerkit:green-ronin-publishing/simple-age-presents",
+      "locator": "funding statistics; Solo Ready Games dates; campaign story",
+      "source": "https://www.backerkit.com/c/projects/green-ronin-publishing/simple-age-presents",
+      "opening_date": "2026-05-07",
+      "closing_utc": "2026-05-28T20:00:00Z",
+      "currency": "USD",
+      "pledged": 33245,
+      "goal": 4500,
+      "backers": 618,
+      "delivery_estimated": "2027-04-15",
+      "unit": "спонсоры конкретного сбора, без объединения с Blue Rose AGE и другими сборами Pocketopia"
+    },
+    "sources": [
+      {
+        "url": "https://www.backerkit.com/c/projects/green-ronin-publishing/simple-age-presents/updates/43291",
+        "locator": "Solo? Hexcrawl? Arc Meters? What?, developer description and map caption",
+        "access": "public",
+        "fact": "При переходе в новый гекс Aldis система выдаёт рельеф, возможную дорожную встречу и места интереса. После рассказа фиксируются изменения для области."
+      },
+      {
+        "url": "https://images.backerkit.com/active_storage/backerkit_production/blob/12x5fxyyoy0z24cu54992r54q18i?auto=compress%2Cformat&cs=srgb&fit=max&ixlib=rails-4.3.1&q=80&w=1600",
+        "locator": "Нативное изображение в update, 1600×903",
+        "access": "public, direct GET and visual review",
+        "fact": "Региональная сетка с гексами поверх рельефа Aldis, реки, берег, именованные поселения. Автор отмечает черновой статус. Масштаб не виден."
+      },
+      {
+        "url": "https://freeronin.com/sage-rpg/SAGE-Wardens-Blue-Rose-Quickstart.zip",
+        "locator": "Wardens_Quickstart.pdf, 37 PDF страниц. Печатные с. 1 и 7–8",
+        "access": "public publisher ZIP; read text",
+        "fact": "Отдельно дан пример работы оракула 3d6. Правила Wardway Journeys и таблицы наполнения новой клетки в опубликованном примере не раскрыты."
+      },
+      {
+        "url": "https://www.backerkit.com/c/projects/green-ronin-publishing/simple-age-presents/updates/47683",
+        "locator": "Wardens of the Keyboard Grind",
+        "access": "public",
+        "fact": "Разработчик прямо характеризует пример оракула в Slice как предварительный."
+      },
+      {
+        "url": "https://www.backerkit.com/c/projects/green-ronin-publishing/simple-age-presents/pledge_levels",
+        "locator": "печатная книга с картой Aldis и файлом для печати",
+        "access": "public",
+        "fact": "Карта входит в уровни наград. Финальная геометрия и точный формат цифровой карты не подтверждены."
+      }
+    ],
+    "operational_requirement": {
+      "source_rule_ref": "https://www.backerkit.com/c/projects/green-ronin-publishing/simple-age-presents/updates/43291",
+      "disposition": "keep_L1",
+      "layer": "L1",
+      "trigger_or_user_action": "При подготовке карты мастер выбирает новый гекс Aldis и сохраняет результаты таблицы похода.",
+      "inputs_and_units": {
+        "hex_id": "идентификатор клетки региональной карты",
+        "terrain": "проверенный результат таблицы",
+        "location": "точка интереса, если сгенерирована",
+        "road_encounter": "необязательная встреча во время перехода"
+      },
+      "expected_output": "К гексу привязаны рельеф и отмеченная точка. Встреча по дороге относится к переходу и не становится постоянной точкой сама собой.",
+      "constraints": [
+        "Масштаб и вероятности ожидают полного текста. Источник описывает выход процедуры, а не форматы данных HexCrawl."
+      ],
+      "acceptance_cases": [
+        {
+          "given": "В соседний гекс B внесён итог тестового броска «лес и руины», встреча отсутствует.",
+          "when": "Сохранить карту и открыть её повторно.",
+          "expected": "У гекса B есть рельеф «лес» и точка «руины». Исходная клетка A прежняя, запись о встрече отсутствует."
+        }
+      ],
+      "implementation_evidence": "unknown"
+    },
+    "potential": {
+      "before": "Игра отсутствует в проверенных активных входах",
+      "proposed": "Внести в исследовательский список как приоритетного кандидата на наполнение готовой карты во время сольного или группового похода. До выхода полного Wardway Journeys числовой потенциал unknown.",
+      "closest_comparison": "Morkin (651 спонсор одного Kickstarter, опубликованная карта и точное правило путешествия). Сопоставим порядок величины счётчиков сборов, готовность источников различается. GLIDE Part Two подтверждает другой, научно-фантастический сценарий сольного наполнения.",
+      "sensitivity": "Если релиз подтвердит пошаговые таблицы, отдельно сравнить их покрытие с Morkin и GLIDE 2. Пока 618 — сигнал интереса к пакету в целом, масштабы аудитории и веса неизвестны.",
+      "ranking_effect": "Кандидат без баллов и места, числовой пересмотр и добавление в активную когорту требуют проверенного пакета и явного согласования."
+    }
+  },
+  "last_successful_step": "Нативное финансирование подтверждено, PDF скачан и локализован, черновая региональная карта проверена визуально.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "get chronological archive",
+    "locator": "BackerKit /c/feeds/all_time/projects?sort_by=recently_launched"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Доступна карточка и черновые правила. Полный каталог года и окончательный Wardway Journeys отсутствуют.",
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить нативные карты ещё не учтённых Wilderlands Silver Edition и A Fistful of Iridoss из открытой ленты BackerKit. К каталогу вернуться при доступной выгрузке с первичными датами и полным годовым списком."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступна карточка и черновые правила. Полный каталог года и окончательный Wardway Journeys отсутствуют.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-backerkit-rose-archive.json",
+      "next": "Проверить нативные карты ещё не учтённых Wilderlands Silver Edition и A Fistful of Iridoss из открытой ленты BackerKit. К каталогу вернуться при доступной выгрузке с первичными датами и полным годовым списком.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}

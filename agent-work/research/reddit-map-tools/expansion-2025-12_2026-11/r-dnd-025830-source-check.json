@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-dnd-gap19-025830",
+  "subreddit": "DnD",
+  "generated_at": "2026-12-03T03:00:06.984Z",
+  "status": "partial_source_blocked",
+  "window": {
+    "start_inclusive": "2026-11-19T10:37:12Z",
+    "end_exclusive": "2026-11-19T12:00:00Z",
+    "after_exclusive_epoch": 1795084631,
+    "before_exclusive_epoch": 1795089600
+  },
+  "source": {
+    "route": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "access": "public"
+  },
+  "attempts": [
+    {
+      "query": "after=1795084631 before=1795089600 limit=5 sort=asc",
+      "result": "Timeout. Maybe slow down a bit",
+      "http_status": 422
+    },
+    {
+      "query": "after=1795084631 before=1795089600 limit=1 sort=asc",
+      "result": "1 row",
+      "rows": 1
+    },
+    {
+      "query": "after=1795084631 limit=100 sort=asc",
+      "result": "Timeout. Maybe slow down a bit"
+    }
+  ],
+  "saved_boundary_row": {
+    "id": "19sv8jf3snznk",
+    "author": "SlicingTheCloud",
+    "created_utc": 1795084632,
+    "url": "https://www.reddit.com/r/DnD/comments/1y05ebq/how_do_i_stop_my_newbie_roleplayanxious_players/19sv8jf3snznk/",
+    "candidate": false,
+    "reason": "ordinary roleplay advice; no map or creation tool"
+  },
+  "paging_safety": {
+    "resume_after_epoch": 1795084631,
+    "forward_overlap_ids": [
+      "19sv8jf3snznk"
+    ],
+    "reason": "Do not advance a timestamp-only cursor from a single-row page; same-second siblings could be skipped."
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "browsing_issue_id": "97827aed-44c1-4628-9442-055f9a4c6c10"
+}

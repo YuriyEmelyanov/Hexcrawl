@@ -1,0 +1,181 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+  "verdict": "changes_requested",
+  "checks": {
+    "actions": {
+      "id": 47075845693,
+      "conclusion": "success",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47075845693"
+    },
+    "source_blobs": {
+      "docs/region-generation.md": "652be115e115c26b7ae45c75091c853378f513e8",
+      "src/App.tsx": "63aa3afdd17d2b8ed3e80473bf579a63adbf6452",
+      "src/rendering/terrainStyle.ts": "ab12f433f391fb71acdaa0ab0065f848d6877e00",
+      "src/styles.css": "5ae9ee3b61ea972643dd7776fb93c37d8fe52f52",
+      "test/browser/generation.smoke.mjs": "47d5a8ea3269e6a744285fd85108952343ff672e",
+      "test/fixtures/classic-coastal-seed42.json": "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999"
+    },
+    "browser_generation": {
+      "clicks": 18,
+      "completed": [
+        {
+          "mode": "coast",
+          "regions": 5
+        },
+        {
+          "mode": "auto",
+          "regions": 6
+        },
+        {
+          "mode": "mainland",
+          "regions": 6
+        }
+      ],
+      "regeneration": true,
+      "undo": true,
+      "jsonReload": true,
+      "errorRecovery": true,
+      "pageErrors": []
+    },
+    "normal_authoring": [
+      {
+        "width": 1440,
+        "size": 57,
+        "edges": 76,
+        "holes": [],
+        "roadIdentity": 1,
+        "destination": "0,3",
+        "savedSeaId": 12,
+        "oldPoiNameAndNote": true,
+        "undoRedo": true,
+        "import": true,
+        "pngBytes": 674489
+      },
+      {
+        "width": 390,
+        "size": 57,
+        "edges": 76,
+        "holes": [],
+        "roadIdentity": 1,
+        "destination": "0,3",
+        "savedSeaId": 12,
+        "oldPoiNameAndNote": true,
+        "undoRedo": true,
+        "import": true,
+        "pngBytes": 674489
+      }
+    ],
+    "compact_and_island": {
+      "owner": {
+        "stream": 1429274099,
+        "area": 53,
+        "perimeter": 74,
+        "pockets": 0,
+        "newPoi": [
+          "4,1"
+        ],
+        "regions": 3
+      },
+      "tracked": {
+        "stream": 1760048358,
+        "area": 56,
+        "perimeter": 74,
+        "pockets": 0,
+        "newPoi": [],
+        "regions": 4
+      },
+      "island": {
+        "stream": 1816551016,
+        "area": 59,
+        "perimeter": 74,
+        "pockets": 0,
+        "newPoi": [],
+        "regions": 4
+      },
+      "manual": {
+        "stream": 1429274099,
+        "area": 7,
+        "perimeter": 22,
+        "pockets": 0,
+        "newPoi": [],
+        "regions": 3
+      }
+    },
+    "permuted_parent": {
+      "tiles_added": 57,
+      "perimeter": 84,
+      "holes": 0,
+      "destination_built": false,
+      "road_unchanged": true
+    },
+    "permuted_independent": {
+      "array_order_reversed": true,
+      "one_segment_direction_reversed": true,
+      "whole_traversal_reversed_control": true,
+      "existing_destination_control": true
+    }
+  },
+  "findings": [
+    {
+      "id": "HX064-REV-ROAD-ORDER",
+      "severity": "P2",
+      "criterion": "COAST-AC02b",
+      "sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+      "location": "src/App.tsx:3173–3189",
+      "expected": "Сегменты одной и той же геометрии независимо от сохранённого порядка и ориентации дают тот же сухой гекс (0,3), POI и ровно один новый сегмент дороги.",
+      "observed": "При обратном порядке двух сегментов или развороте единственного крайнего сегмента морской ход успешно создаёт 57 гексов, но в (0,3) остаётся кандидат, дорога не продлевается. Нормальная запись даёт сухой гекс и POI.",
+      "reproduce": [
+        "Взять classic-coastal-seed42.json; geography=1; два сегмента road, POI в (-1,3) снята.",
+        "Переставить две записи map.roads[0].segments или развернуть только последний сегмент. Импортировать и сделать морской ход (2,3) в Авто.",
+        "Сравнить точку (0,3), прежние сегменты и ходы Undo/Redo с прямым порядком."
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-coastal-road-100154/permuted-input.json",
+      "second_observer": "Separate independent Chromium review and parent Chromium reproduction with authored sea name, POI and note.",
+      "completion": "На обоих вариантах добавить один гекс суши с POI и продолжение к тому же геометрическому концу, сохранив исходные рёбра. Повторить контроли покета и переполнения."
+    }
+  ],
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L1",
+    "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "status": "insufficient_evidence_for_release",
+    "considered": [
+      {
+        "criterion_id": "REG-06",
+        "grade_before": 0,
+        "points_before": 0,
+        "grade_after": null,
+        "points_after": null,
+        "delta": null,
+        "measured_island": true
+      },
+      {
+        "criterion_id": "WAT-02",
+        "grade_before": 0.25,
+        "points_before": 0.6535947712418301,
+        "grade_after": null,
+        "points_after": null,
+        "delta": null,
+        "measured_coastal_island": true
+      }
+    ],
+    "applied_points_delta": 0,
+    "method": "Check exact SHA, independently reproduce variant and compare with rc8 rules.",
+    "limits": "COAST-AC02b fails for an accepted save. Preliminary grade for release requires a fresh independent review after correction. Archipelago and open sea start are separate scenarios."
+  },
+  "test_change_summary": {
+    "suite": "generation.smoke",
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "added": 4,
+    "removed": 0,
+    "modified": 0,
+    "scenario": "Compact growth and POI, island and replay, road exit, counter overflow.",
+    "reuse_or_new_reason": "Each uses the same coastal fixture for distinct geometry, preservation or rollback contracts. Permutation is temporary reviewer evidence.",
+    "source": "GitHub PR files diff for base and exact head."
+  }
+}

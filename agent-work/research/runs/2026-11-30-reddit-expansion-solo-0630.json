@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-0630",
+  "status": "checkpoint_march_2026_comments_completed",
+  "source_sha": "1adc08380e4f770ba292799b818b6936dbc22c49",
+  "started_from_sha": "874b5e8137281ea7ccd90644945dcc5acbe5bc2c",
+  "recorded_at": "2026-11-30T03:42:15.241Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-0630.json",
+  "selected_task": "Закрыть март 2026 в комментариях r/Solo_Roleplaying",
+  "selection_basis": "Март — первый открытый интервал действующей контрольной точки расширения Reddit. Следующие сообщества и формализация топ-20 продолжаются по установленному порядку.",
+  "stage": "Мартовский корпус завершён. Годовой срез сообщества продолжается.",
+  "last_successful_step": "Закрыты архивные окна марта. Проверены кандидаты, подтверждён случай генерации карты FORGE, выполнен пересчёт годового и помесячного сравнения, подтверждён Solo Surveyor.",
+  "recovered_operations": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Загрузка окон",
+      "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Solo_Roleplaying",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "cause_status": "unknown",
+      "resolution": "Каждое проблемное окно успешно заменено тремя часами на запрос."
+    }
+  ],
+  "stop_reason": "Завершён выбранный мартовский срез. В апреле–октябре остались отдельные интервалы.",
+  "exact_continuation": "Восстановить комментарии r/Solo_Roleplaying за апрель 2026 с 2026-04-11T22:50:26Z включительно до 2026-05-01T00:00:00Z исключительно. Переиспользовать закрытые помесячные окна и посты. Выполнить тематический и реестровый проходы. При 422 или таймауте дробить шестичасовые окна, при 429 сохранить точный остаток.",
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Восстановить комментарии r/Solo_Roleplaying за апрель 2026 с 2026-04-11T22:50:26Z включительно до 2026-05-01T00:00:00Z исключительно. Переиспользовать закрытые помесячные окна и посты. Выполнить тематический и реестровый проходы. При 422 или таймауте дробить шестичасовые окна, при 429 сохранить точный остаток."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0630.json"
+  ],
+  "observations": {
+    "restored_comments": 2895,
+    "march_comments": 4484,
+    "all_comments_screened": 30212,
+    "total_posts_screened": 5347,
+    "topic_or_registry_candidates": 186,
+    "new_evidence_rows": 18,
+    "remaining_comment_months": 7,
+    "new_exact_hexcrawl_ru_hits": 0,
+    "examples": [
+      "obgepak",
+      "1ri85c2",
+      "odisepn"
+    ]
+  },
+  "research_impact": {
+    "new_author_tool_pairs": 1,
+    "cumulative_added_pairs": 66,
+    "added_registry_tools": 1,
+    "new_registry_ids": [
+      "monkeyslunch-solo-surveyor"
+    ],
+    "registry_size": 277,
+    "registry_original_target": 200,
+    "remaining_to_original_target": 0,
+    "period_hexcrawl_ru_unique_authors": 2,
+    "period_hexcrawl_ru_place": "24–31",
+    "changes": [
+      {
+        "tool_id": "hexroll",
+        "before": {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "baseline_place": "3",
+          "baseline_authors": 11,
+          "added": 4,
+          "total": 15,
+          "preparation_cases_expansion": 1,
+          "played_cases_expansion": 2,
+          "trial_cases_expansion": 1,
+          "expanded_place": "4"
+        },
+        "after": {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "baseline_place": "3",
+          "baseline_authors": 11,
+          "added": 5,
+          "total": 16,
+          "preparation_cases_expansion": 2,
+          "played_cases_expansion": 2,
+          "trial_cases_expansion": 1,
+          "expanded_place": "3–4"
+        },
+        "march": {
+          "period_utc": "2026-03",
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "baseline_place": "",
+          "baseline_authors": 0,
+          "added": 2,
+          "total": 2,
+          "preparation_cases_expansion": 2,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 0,
+          "expanded_place": "3–7"
+        }
+      },
+      {
+        "tool_id": "inkarnate",
+        "before": {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "baseline_place": "5–6",
+          "baseline_authors": 8,
+          "added": 8,
+          "total": 16,
+          "preparation_cases_expansion": 7,
+          "played_cases_expansion": 1,
+          "trial_cases_expansion": 0,
+          "expanded_place": "3"
+        },
+        "after": {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "baseline_place": "5–6",
+          "baseline_authors": 8,
+          "added": 8,
+          "total": 16,
+          "preparation_cases_expansion": 7,
+          "played_cases_expansion": 1,
+          "trial_cases_expansion": 0,
+          "expanded_place": "3–4"
+        },
+        "march": {
+          "period_utc": "2026-03",
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "baseline_place": "3–17",
+          "baseline_authors": 1,
+          "added": 0,
+          "total": 1,
+          "preparation_cases_expansion": 0,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 0,
+          "expanded_place": "8–22"
+        }
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "before": {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 0,
+          "total": 2,
+          "preparation_cases_expansion": 0,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 0,
+          "expanded_place": "24–31"
+        },
+        "after": {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 0,
+          "total": 2,
+          "preparation_cases_expansion": 0,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 0,
+          "expanded_place": "24–31"
+        },
+        "march": {
+          "period_utc": "2026-03",
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "baseline_place": "",
+          "baseline_authors": 0,
+          "added": 0,
+          "total": 0,
+          "preparation_cases_expansion": 0,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 0,
+          "expanded_place": ""
+        }
+      }
+    ]
+  },
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "verification": {
+    "prior_archive_matches_all_24_repo_bucket_hashes": true,
+    "march_no_gaps_by_cursor": true,
+    "prior_annual_and_monthly_reproduced_byte_for_byte": true,
+    "active_game_rating_or_queue_changed": false
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T03:35:04.899Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T03:35:04.763Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T03:41:18.254Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T03:41:18.221Z"
+      }
+    ]
+  }
+}

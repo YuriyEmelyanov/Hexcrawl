@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-segmentation-vtt-session-evidence-062538",
+  "checked_at": "2026-12-03T06:40:53Z",
+  "segmentation_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+  "segmentation_blob": "21a10bef2f9d5765a74bc91c7b2c316fc83a1d83",
+  "status": "full_own_session_primary_documentation_audit",
+  "coverage": {
+    "own_session_labels": 13,
+    "closed_alpha_separate": 1,
+    "rows_verified_in_documentation": 14,
+    "runtime_connections_tested": 0,
+    "deployment_counts": {
+      "browser_service": 4,
+      "desktop_cloud_lobby_or_lan": 1,
+      "desktop_steam_multiplayer": 1,
+      "self_hosted": 4,
+      "lan_host": 1,
+      "source_deployment_hosted_availability_unknown": 2,
+      "closed_alpha": 1
+    }
+  },
+  "classification_note": "Own session means the product handles the session. Deployment is a distinct axis; browser service, desktop lobby, LAN, self-host and code evidence alone are not interchangeable. Regional hex-play and generic multiplayer are reported separately per tool.",
+  "rows": [
+    {
+      "tool_id": "hexroll",
+      "deployment": "browser_service",
+      "play_scope": "regional_hex_play",
+      "operation": "Ведущий открывает Share, передаёт ссылку. Игрок двигает свой жетон, ведущий открывает гексы.",
+      "sources": [
+        "https://docs.hexroll.app/playing-with-hexroll/vtt-projection/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Документированы подключение и права. Живой тест не проводился."
+    },
+    {
+      "tool_id": "hexer",
+      "deployment": "browser_service",
+      "play_scope": "regional_hex_play",
+      "operation": "Игрок входит по ссылке сохранённой карты. Ведущий и игроки видят курсоры и чат, ведущий раскрывает гексы.",
+      "sources": [
+        "https://hexermap.com/help/running-a-session-in-play-mode"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Маршрут и тепловая карта доступны ведущему. Часть функций оплачивается."
+    },
+    {
+      "tool_id": "hextml",
+      "deployment": "browser_service",
+      "play_scope": "regional_hex_play",
+      "operation": "Ведущий включает совместный режим карты и делится ею в реальном времени с туманом по выбору.",
+      "sources": [
+        "https://hextml.playest.net/tutorial.html"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Ручное подключение второго участника не проверено."
+    },
+    {
+      "tool_id": "roll20-vtt",
+      "deployment": "browser_service",
+      "play_scope": "general_vtt_applied_to_regional_hexes",
+      "operation": "Ведущий приглашает игрока и запускает игру. На импортированной региональной карте задаёт гекс-сетку и права доступа к жетонам и их сведениям.",
+      "sources": [
+        "https://help.roll20.net/hc/en-us/articles/29620515876375-Invite-Promote-and-Manage-Players",
+        "https://blog.roll20.net/posts/tutorial-hex-maps-and-hidden-information-on-roll20/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Картографический пример использует отдельную подложку из Inkarnate."
+    },
+    {
+      "tool_id": "fantasy-grounds",
+      "deployment": "desktop_cloud_lobby_or_lan",
+      "play_scope": "general_vtt_applied_to_regional_hexes",
+      "operation": "Игрок открывает Join Cloud Game, выбирает игру мастера и при необходимости вводит пароль. Поддерживается отдельный LAN-вход.",
+      "sources": [
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/996639939/",
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/996640166/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Cloud lobby не утверждает, что вся игровая симуляция размещается у поставщика."
+    },
+    {
+      "tool_id": "tabletop-simulator",
+      "deployment": "desktop_steam_multiplayer",
+      "play_scope": "general_multiplayer_table",
+      "operation": "Игрок входит в публичную или приватную игру в настольном клиенте и выбирает место, если хост разрешил.",
+      "sources": [
+        "https://kb.tabletopsimulator.com/getting-started/player-roles/",
+        "https://kb.tabletopsimulator.com/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Общая сетевая игра подтверждена документацией. Специализированный гекскроул этой проверкой не подтверждён."
+    },
+    {
+      "tool_id": "foundry-vtt",
+      "deployment": "self_hosted",
+      "play_scope": "general_vtt_applied_to_regional_hexes",
+      "operation": "Ведущий запускает игровой сервер. Игрок соединяется с ним через браузер. На сцену можно добавить набор гекс-тайлов.",
+      "sources": [
+        "https://foundryvtt.com/",
+        "https://foundryvtt.com/packages/hexcrawl-hex-tiles"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Самостоятельная сессия платформы. Модуль использует сессию Foundry."
+    },
+    {
+      "tool_id": "rp-tools-maptool",
+      "deployment": "self_hosted",
+      "play_scope": "general_multiplayer_table",
+      "operation": "Ведущий запускает встроенный сервер. Игрок подключается через настольный клиент. Мастер управляет топологией и видимостью.",
+      "sources": [
+        "https://www.rptools.net/toolbox/maptool/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Общий VTT. Специализированная региональная автоматизация не подтверждалась в этой проверке."
+    },
+    {
+      "tool_id": "jayrfink-wayworlds-vtt",
+      "deployment": "self_hosted",
+      "play_scope": "system_regional_atlas_and_multiplayer_vtt",
+      "operation": "Запустить Docker-контейнер, первый пользователь получает роль GameMaster, последующие входят как игроки. Есть региональный гекс-атлас и многопользовательский VTT.",
+      "sources": [
+        "https://github.com/jayrfink/wayworlds-vtt/blob/HEAD/README.md"
+      ],
+      "source_blob_sha": "c1d3cdc8a1cbebfc6530d45f517b074f09711697",
+      "boundary": "Доступный рабочий сервер и синхронизация региональных маркеров отдельно не проверены."
+    },
+    {
+      "tool_id": "wvaske-hexcrawl-vtt",
+      "deployment": "self_hosted",
+      "play_scope": "regional_hex_play",
+      "operation": "Запустить контейнер, создать кампанию, передать игроку ссылку. Игрок выбирает персонажа, путешествие раскрывает гексы.",
+      "sources": [
+        "https://github.com/wvaske/hex-crawl-app/blob/HEAD/README.md"
+      ],
+      "source_blob_sha": "f5b68c57fce265514608fc9f0d0c1e263350692f",
+      "boundary": "Сценарий и демо описаны автором. Собственный публичный хост не подтверждён."
+    },
+    {
+      "tool_id": "cartovox",
+      "deployment": "lan_host",
+      "play_scope": "regional_campaign_with_tabletop",
+      "operation": "Ведущий выдаёт приглашение. Игрок входит с устройства в локальной сети, двигает свой жетон и может предложить путь. Для игры через интернет документация предлагает VPN.",
+      "sources": [
+        "https://cartovox.org/guide/play/",
+        "https://cartovox.org/releases/v1.1/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Требование VPN относится к удалённому использованию описанного режима. Региональный гекс-редактор подтверждён релизом 1.1."
+    },
+    {
+      "tool_id": "inkdrifter",
+      "deployment": "source_deployment_hosted_availability_unknown",
+      "play_scope": "regional_hex_play",
+      "operation": "Ведущий генерирует карту и выдаёт пятизначный код комнаты. Игрок предлагает следующий гекс, ведущий перемещает маркер.",
+      "sources": [
+        "https://github.com/ProgrammingAce/inkdrifter/blob/HEAD/README.md"
+      ],
+      "source_blob_sha": "76f7399d5a896ef6b4307ee9994c20707bd25050",
+      "boundary": "Документация описывает локальный сервер и схему Cloudflare Worker. Рабочий публичный хост не подтверждён."
+    },
+    {
+      "tool_id": "rstevenson1237-osr-vtt",
+      "deployment": "source_deployment_hosted_availability_unknown",
+      "play_scope": "general_osr_vtt_with_hex_tools",
+      "operation": "README описывает браузерное приложение с комнатами ведущего и участников, серверную конфигурацию Firebase и инструменты гекс-сетки.",
+      "sources": [
+        "https://github.com/rstevenson1237/osr-vtt/blob/HEAD/README.md"
+      ],
+      "source_blob_sha": "994733539d749cc1dbe494921295e6c7618232ed",
+      "boundary": "Рабочий публичный вход и связка региональной карты с игровой сессией не перепроверены. Это документированный проект, а не подтверждённая рабочая публичная комната."
+    },
+    {
+      "tool_id": "argo-games-vtt",
+      "deployment": "closed_alpha",
+      "play_scope": "announced_tabletop",
+      "operation": "Разработчик описывает настольную часть с картой, туманом, голосом и видео как закрытую альфу. Веб-менеджер кампании доступен отдельно.",
+      "sources": [
+        "https://argo.games/"
+      ],
+      "source_blob_sha": null,
+      "boundary": "Игровая сессия в общедоступном выпуске не подтверждена. В тринадцать строк не входит."
+    }
+  ]
+}

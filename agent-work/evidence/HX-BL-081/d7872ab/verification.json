@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "head_sha": "d7872ab77854f625aba1ebff32eaad9e6d710525",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "pr": 533,
+  "recorded_at": "2026-12-04T06:26:51Z",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "covered": [
+    "POS-AC01",
+    "POS-AC02",
+    "POS-AC03",
+    "POS-AC04"
+  ],
+  "environment": "Node.js 24.22.3, production Sites build with real Worker routes against local in-memory SQLite plus four independent Chromium profiles",
+  "browser": {
+    "runtime": "compiled Sites Worker in local environment",
+    "fixture": "classic-six-regions-seed42.json",
+    "explicit_start": true,
+    "two_guests_relocation": true,
+    "master_mobile_animation": [
+      "0,1",
+      "1,1",
+      "1,0"
+    ],
+    "master_standalone_animation": [
+      "0,1",
+      "1,1",
+      "1,0"
+    ],
+    "two_guests_animation": [
+      "0,1",
+      "1,1",
+      "1,0"
+    ],
+    "guests_default_projection_has_no_playback_payload": true,
+    "reload_no_replay": true
+  },
+  "timed_projection": {
+    "modes": [
+      "current",
+      "remembered"
+    ],
+    "future_landmark": "absent before matching step",
+    "explicit_hide": "preserved",
+    "authorization_revocation": "stream stops before next frame",
+    "reload": "settled position only"
+  },
+  "same_map_visuals": {
+    "start": "agent-work/evidence/HX-BL-081/e466ec2/start.webp",
+    "relocation": "agent-work/evidence/HX-BL-081/e466ec2/relocate.webp",
+    "guest_fog": "agent-work/evidence/HX-BL-081/e466ec2/guest.webp",
+    "comment": "Actual UX capture for startup and relocation on the preceding checkpoint of the same PR; controls are unchanged in this head."
+  },
+  "checks": {
+    "typecheck": "passed",
+    "sites_build": "passed",
+    "targeted_node_command": "node --test test/vttRoutes.test.mjs test/vttPartyPlacement.test.mjs test/vttSitesSnapshot.test.mjs test/vttSitesMasterStorage.test.mjs",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47281313139",
+    "full_check_status": "queued",
+    "browser_suite": "A launch in the older recovery fixture now explicitly confirms the selected start hex; rerun in progress."
+  },
+  "test_change_summary": {
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "head_sha": "d7872ab77854f625aba1ebff32eaad9e6d710525",
+    "logical_node_cases_added": 4,
+    "logical_node_cases_removed": 0,
+    "logical_node_cases_modified": 1,
+    "browser_coverage": "Edited existing room launch, recovery and route scenarios. A confirmed loop asserts all intermediate marker positions with master and two guests, without reintroducing a prior route after reload.",
+    "risk": "Wrong hex or room authority, missing retained visibility, showing future data early, duplicated route playback or loss of position on reentry."
+  },
+  "limits": [
+    "Hosted Sites streaming not yet independently checked.",
+    "When the existing room row cannot fit even after normal compression and overflow handling, the authoritative move is preserved and guest playback is omitted."
+  ],
+  "operations_correction_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/aa7c53a137d6c0fd82bbc03f963c97bf91c65593",
+  "publication_authorized": false
+}

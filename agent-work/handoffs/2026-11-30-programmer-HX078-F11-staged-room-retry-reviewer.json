@@ -1,0 +1,48 @@
+{
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-F11-staged-room-retry",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "tree_sha": "291d022c2e9f90beb76dc07717ffa097838da756",
+  "status": "awaiting_exact_ci",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-staged-room-retry.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-staged-room-retry-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-staged-room-26e3c2a/verification.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46409487113",
+  "next_role": "reviewer",
+  "next_step": "После прохождения полного CI. Независимая проверка на 26e3c2a: повторить 503 во время обновления редактора с первой и уже заменённой комнатой. Сверить приглашение, подтверждённый ход и число комнат после повторной попытки, отдельно проверить отказ активации и подтверждённое истечение резерва.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T11:22:35.203Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T11:31:55.450Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "source_role": "programmer",
+  "authorization": "approved_F11_independent_review",
+  "acceptance": [
+    "Уже открытая первая комната, последний ход, временный 503 после перезагрузки и после локального истечения срока. Повторить при вернувшейся связи. Приглашение и позиция прежние, в базе одна активная комната.",
+    "При наличии старой игры и новой активной комнаты задержать проверку до обновления редактора. Временная недоступность сохраняет запись. Повтор подключает новую активную комнату с её приглашением, обе старые игры не меняются и дубль не появляется.",
+    "При реальной незавершённой активации прежняя комната доступна, новая запись сохранена. После подтверждённого истечения временной записи первая новая игра запускается штатно. Повторить F522-F11-006/007 и немедленное обновление редактора."
+  ],
+  "checks_status": "in_progress",
+  "limitations": [
+    "Сценарии браузера и миграции проверены на локальном Worker с Miniflare D1. Хостинг и публичный доступ уточняются в отдельной приёмке выпуска."
+  ]
+}

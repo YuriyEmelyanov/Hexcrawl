@@ -1,0 +1,220 @@
+{
+  "notes": [
+    {
+      "name": "quiet first visit",
+      "hint": "Первая вылазка: добыча, найденная в этом ходу, +30% (мастер подтверждает условие).",
+      "dungeonClearedOnExit": true,
+      "sameHex": {
+        "q": 2,
+        "r": 0
+      }
+    },
+    {
+      "name": "revisit first-only hint",
+      "firstHint": "Первая вылазка: добыча, найденная в этом ходу, +30% (мастер подтверждает условие).",
+      "repeatHint": "Первая вылазка: добыча, найденная в этом ходу, +30% (мастер подтверждает условие).",
+      "samePOI": true,
+      "sameParty": true,
+      "eligibility": "Displayed again; conditional Ref confirmation text, no automatic award"
+    },
+    {
+      "name": "natural expiry",
+      "configuredMin": 1,
+      "initialReadout": "01:00",
+      "actualWaitMs": 60348,
+      "after": "00:00 turn1 all three",
+      "torchQuantity": 1,
+      "checks": 0,
+      "nextTurnNotStarted": true
+    },
+    {
+      "name": "manual next after expiry",
+      "turn": 2,
+      "lastCheck": "10/3",
+      "lightResult": "Мира · Torch: 6 → 1d6",
+      "encounter": false,
+      "controllledDice": ".999 d6=6 and d10=10"
+    },
+    {
+      "name": "nonbattle encounter and exit",
+      "noBattleSceneCreated": true,
+      "calendarUnchanged": true,
+      "sameHex": {
+        "q": 2,
+        "r": 0
+      }
+    }
+  ],
+  "measurement": {
+    "method": {
+      "name": "trusted/synthetic browser DOM event observation of Playwright script",
+      "wall_time": "scripted step wall time incl automation/network/storage waits. This is NOT measured human time.",
+      "click_tap_key_counts": "Separate trusted click_mouse, click_touch (tap), click_pen, click_keyboard_or_unknown, keydown and repeat. Pointerdown/drag_start/drop/input/change diagnostics overlap clicks; do not sum all event types into a human action total.",
+      "programmatic": "fill/selectOption/setInputFiles/browser navigation may use synthetic or trusted input/change events without physical clicks/keypresses; scripted operations are separately tagged where directly observed. Do not equate synthetic events to people actions.",
+      "coverage": "Step case IDs are component references, not full passed cases. Evidence_only steps not ordinary play. Native transport first, no relay mock/fake clock/RNG replacement.",
+      "privacy": "No key text, input content, selectors, URLs or access data collected by telemetry. Counts may undercount around sudden navigation/close; drain warnings retained."
+    },
+    "total_scripted_wall_seconds": 63.445,
+    "steps": [
+      {
+        "id": "step-001",
+        "profile": "CROWS",
+        "label": "set one-minute real clock for natural expiry",
+        "case_ids": [
+          "D02.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "trusted_input": 1,
+            "trusted_change": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {
+            "fill-duration": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.153,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-002",
+        "profile": "CROWS",
+        "label": "first same-POI quiet visit and exit",
+        "case_ids": [
+          "D01.1",
+          "D01.3"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 7,
+            "trusted_click_mouse": 7,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.981,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-003",
+        "profile": "CROWS",
+        "label": "same party same POI revisit; first-visit hint remains",
+        "case_ids": [
+          "D01.1",
+          "D02.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6
+          },
+          "A": {},
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.733,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-004",
+        "profile": "CROWS",
+        "label": "wait real one-minute expiry, no synthetic clock",
+        "case_ids": [
+          "D02.1",
+          "D03.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {},
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 60.348,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-005",
+        "profile": "CROWS",
+        "label": "manual next after expiry; light & EN then nonbattle encounter",
+        "case_ids": [
+          "D02.1",
+          "D03.1",
+          "D04.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 7,
+            "trusted_click_mouse": 7,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.946,
+        "status": "SCRIPTED_WORKFLOW_COMPLETE"
+      }
+    ],
+    "notes": [],
+    "unattributed_events": {
+      "GM": {},
+      "A": {},
+      "B": {}
+    },
+    "drain_warnings": [],
+    "human_effort_seconds": null,
+    "external_bookkeeping_actual_seconds": null,
+    "external_bookkeeping_actual_actions": null
+  },
+  "errors": [],
+  "transport": "local exact artifact loopback; real 1-minute clock, controlled post-expiry rule dice"
+}

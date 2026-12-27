@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "sha": "33200307dc420073663916f02db59dd684916fb8",
+  "recorded_at": "2026-12-04T05:59:24Z",
+  "environment": "Exact GitHub main archive, Node 24.22.3, actual VTT Sites worker bundle, Node SQLite with all repository D1 migrations, three room clients plus reconnect",
+  "scope": "Baseline route inventory and storage contract; no hosted prototype deployed.",
+  "sources": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/33200307dc420073663916f02db59dd684916fb8/.openai/hosting.json",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/33200307dc420073663916f02db59dd684916fb8/scripts/vtt-sites/worker.mjs#L286",
+    "https://developers.cloudflare.com/durable-objects/reference/in-memory-state/"
+  ],
+  "probe_ref": "agent-work/evidence/HX-BL-079/chat-transport/probe.mjs",
+  "reproduction": "From a clean archive of the pinned SHA, copy probe.mjs to repository root, npm ci, npm run build:vtt-sites, node probe.mjs.",
+  "outcomes": {
+    "build": "passed",
+    "baseline_room": {
+      "master_and_guests": [
+        200,
+        200,
+        200
+      ],
+      "position": [
+        0,
+        1
+      ]
+    },
+    "chat_dedicated_route": {
+      "master_send": 404,
+      "guest_a": 404,
+      "guest_b": 404,
+      "reconnect": 404
+    },
+    "chat_action_on_existing_state": 409,
+    "sqlite_snapshot_unchanged": true,
+    "manifest": {
+      "d1": "DB",
+      "r2": null
+    },
+    "room_ephemeral_coordinator": "No configured binding found",
+    "existing_stand_check": "Private sites for PR522, PR531 and PR532 are assigned to their acceptance; no isolated chat destination is configured."
+  },
+  "blocked": "Published worker routing and its D1 binding do not provide a shared volatile room buffer. A process-global buffer would not reliably bridge independent Worker isolates. A room-keyed volatile coordinator might satisfy the requirements, but it is not configured or proven on this Site; durable payload storage violates F1.",
+  "limitations": "The 404 and 409 demonstrate current endpoint behavior only. The probe does not establish that no supported future transport exists, and does not verify a hosted reconnect channel."
+}

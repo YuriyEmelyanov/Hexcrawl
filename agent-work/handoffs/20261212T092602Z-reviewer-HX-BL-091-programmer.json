@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "reviewer",
+  "to": "programmer",
+  "next_role": "programmer",
+  "status": "independent_accepted",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+  "result_ref": "agent-work/results/20261212T092602Z-reviewer-HX-BL-091.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/verification.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
+  "release_authorized": false,
+  "next_step": "Сверить актуальный main и голову PR #550 с принятыми SHA. При совпадении выложить проверенный пакет на свободный общий приватный стенд, записать номер версии и передать владельцу сценарий восстановления маршрута. Если база или head изменились, обновить пакет и получить новую проверку точной сборки.",
+  "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+  "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+  "pr": {
+    "number": 550,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+    "draft": true
+  },
+  "check": {
+    "id": 48956057582,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "verified_at": "2026-12-12T09:23:45Z"
+  },
+  "independent_accepted": true,
+  "reviewer": "review_550_r4",
+  "stand_ready": false,
+  "ready_for_private_stand": true,
+  "resolved_findings": [
+    "HX091-R3-01"
+  ],
+  "findings": [],
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence_for_numeric_grade_pending_confirmed_release",
+    "applied_delta": 0,
+    "source_ref": "agent-work/score/current-score.json",
+    "sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "coverage": "UI route journal, archive, guest rights and chat projection evidence",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "edit-visibility-ui-final.log",
+          "visibility-ui-clock.log",
+          "visibility-ui-remaining.log",
+          "handover-expiry.log"
+        ],
+        "limitation": "No numeric assessment of all visual layers, fog, display modes and guest export across the complete corpus."
+      },
+      {
+        "criterion_id": "S04-C04",
+        "coverage": "Confirmed private route archive round-trip, recovery source validation and published legacy fallback",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "strict-legacy-controls-final.log",
+          "browser-07.log",
+          "model.log"
+        ],
+        "limitation": "No numeric assessment of all formats, roles, and the complete approved round-trip corpus."
+      }
+    ]
+  },
+  "acceptance_summary_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/acceptance.md",
+  "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "visual_demonstration_shown_in_chat": true,
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json"
+}

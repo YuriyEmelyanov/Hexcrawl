@@ -1,0 +1,66 @@
+{
+  "task_id": "HX-BL-085",
+  "role": "programmer",
+  "stage": "implement_card_r07_private_backup_and_lost_room_recovery",
+  "run_id": "20261207T141007Z-programmer-HX-BL-085",
+  "launch_started_at": "2026-12-07T13:55:42Z",
+  "completed_at": "2026-12-07T14:24:30Z",
+  "branch": "codex/hx085-vtt-hero-cards",
+  "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "status": "completed",
+  "pr": 545,
+  "head_tree_sha": "3eca6d030ec52dbf3032b1c3f6be054ad3921405",
+  "summary": "Приватный резерв восстанавливает потерянную комнату с картой, карточками и назначениями, после чего мастер выдаёт новые личные ссылки.",
+  "verification_ref": "agent-work/evidence/HX-BL-085/20261207T141007Z-programmer-HX-BL-085/verification.json",
+  "checks": {
+    "required_ci": {
+      "id": 47841067444,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 787,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/logs",
+      "workflow_id": 363737317
+    },
+    "local_npm_check": {
+      "status": "pass",
+      "passed": 563,
+      "local_head": "eddfd1793567ba1f4d618121757cccb5316e9eb3"
+    },
+    "exact_vtt_unit": 46,
+    "exact_production_https": "pass",
+    "sites_worker_d1_adapter": "pass",
+    "compatibility_delta": "Optionally absent detached records in an older sealed backup and browser fixture validation were checked separately on the final tree.",
+    "digest": "d02023d097002109a83cf927241f0c92e764426652503361e7b212ab019786ed"
+  },
+  "release_authorized": false,
+  "result_ref": "agent-work/results/20261207T141007Z-programmer-HX-BL-085.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T14:10:05Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T14:24:31Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "После GitHub Check независимо проверить CARD-R07, CARD-AC04 и CARD-AC07 на точном SHA PR №545. После технической приёмки поставить пакет в очередь общего приватного стенда.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T141007Z-programmer-HX-BL-085-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
+  "criteria": [
+    "CARD-R07",
+    "CARD-AC04",
+    "CARD-AC07"
+  ],
+  "followup": "After independent review queue for the shared private acceptance site."
+}

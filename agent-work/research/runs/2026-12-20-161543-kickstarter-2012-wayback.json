@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-161543-kickstarter-2012-wayback",
+  "stage": "Kickstarter × 2012 — непересекающиеся маршруты Wayback по календарным окнам",
+  "status": "checkpoint_saved_wayback_reconciliation",
+  "started_at": "2026-12-20T16:15:43Z",
+  "completed_at": "2026-12-20T16:52:40Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2012-wayback.json",
+  "last_successful_step": "Matched 12,203 normalized exact historical project routes against existing campaign-level source data. Checked all 42 remaining known sample routes with primary archive captures; restored three original starts with canonical ID and UTC in 2011.",
+  "failed_operation": "Wayback CDX bulk numeric prefixes across Jan 2012 to March 2013, older open source route inventory",
+  "observed_error": "13 `The read operation timed out`, 8 `HTTP Error 503: Service Unavailable` and 1 `IncompleteRead(512167 bytes read)`. Four successful queries reached the 12,000-row cap. Numeric prefix 1 for 2013-01-01–2013-03-31 had no completed response at checkpoint.",
+  "cause_status": "confirmed",
+  "stop_reason": "По новому архивному списку добавлены три исходных запуска 2011. За 2012 год остаются 140 записей до заявленного итога. Часть запросов индекса ограничена или не вернула целый ответ. Снимки без одновременно подтверждённых публичных ID и исходных дат в число запусков не включены.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "По новому архивному списку добавлены три исходных запуска 2011. За 2012 год остаются 140 записей до заявленного итога. Часть запросов индекса ограничена или не вернула целый ответ. Снимки без одновременно подтверждённых публичных ID и исходных дат в число запусков не включены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-2012-wayback.json",
+      "next": "Переключиться на независимые снимки каталога Game On Tabletop × 2019–2020. К Wayback для Kickstarter вернуться только при доступной выгрузке пропущенных префиксов с оригинальными датами или новом источнике для 38 известных маршрутов без подтверждённого запуска. Точный незаписанный префикс 1, январь–март 2013, и ошибки остальных окон перечислены.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2012-wayback.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Переключиться на независимые снимки каталога Game On Tabletop × 2019–2020. К Wayback для Kickstarter вернуться только при доступной выгрузке пропущенных префиксов с оригинальными датами или новом источнике для 38 известных маршрутов без подтверждённого запуска. Точный незаписанный префикс 1, январь–март 2013, и ошибки остальных окон перечислены."
+    }
+  }
+}

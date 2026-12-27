@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-pf1-evidence-consolidation-072653",
+  "status": "research_handoff_ready_for_model_review",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-evidence-consolidation-072653.json",
+  "requirements_matrix_ref": "agent-work/research/top20-l1/games/PF1.json",
+  "summary": {
+    "operations": 13,
+    "current_implementation_counts": {
+      "partial": 11,
+      "not_implemented": 2
+    },
+    "requirements_ready_for_review": 13,
+    "documented_acceptance_cases": 67,
+    "complete_end_to_end_operations": 0
+  },
+  "grouped_remaining": [
+    {
+      "theme": "Геометрия и создание следующего гекса",
+      "operations": [
+        "001",
+        "002"
+      ],
+      "dependency": "Размер PF1 между вершинами и явное добавление одного гекса. Начальная площадь и адекватное преобразование при сохранении."
+    },
+    {
+      "theme": "Таблицы типа и особого элемента",
+      "operations": [
+        "003",
+        "004"
+      ],
+      "dependency": "Два независимых входа d20, явный предыдущий тип и сохранение исходных бросков до применения редакторских сценариев."
+    },
+    {
+      "theme": "Рельеф и климат внутри и вокруг гекса",
+      "operations": [
+        "005",
+        "006",
+        "008",
+        "013"
+      ],
+      "dependency": "Разграничить преобладающий тип, локальную особенность, ледяную или болотную трактовку и отдельное сезонное состояние."
+    },
+    {
+      "theme": "География мест, берегов и скрытых входов",
+      "operations": [
+        "009",
+        "011",
+        "012",
+        "014",
+        "015"
+      ],
+      "dependency": "Связать отдельные объекты со своими адресами, поддержать разные режимы обнаружения и сохранить тип берега независимо от воды, если принята продуктовая задача."
+    }
+  ],
+  "development_authorization": "owner_decision_required_for_product_scope"
+}

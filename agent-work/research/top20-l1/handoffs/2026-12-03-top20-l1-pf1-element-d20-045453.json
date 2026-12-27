@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-pf1-element-d20-045453",
+  "game_id": "PF1",
+  "operation_id": "PF1-UC-004-L1",
+  "status": "research_complete_no_backlog_mutation",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-pf1-element-d20-045453.json",
+  "implementation_status": "not_implemented",
+  "decision_for_owner": "Do not count generic biome/POI persistence as PF1 independent Terrain Element support.",
+  "acceptance_cases": [
+    {
+      "id": "AC01",
+      "input": "terrain=1, element=13",
+      "expected": "forest+secret",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC02",
+      "input": "terrain=14, element=20",
+      "expected": "settlement+standard",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC03",
+      "input": "terrain=17, previous_type=water, element=4",
+      "expected": "water+feature",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC04",
+      "input": "valid first roll, element=0",
+      "expected": "reject pair without map mutation",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC05",
+      "input": "20×20 pairs with explicit previous_type",
+      "expected": "400 unambiguous pairs with separate provenance",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC06",
+      "input": "forest hex with river+village, element=20",
+      "expected": "standard; preserve terrain/river/village; create no special element",
+      "status": "not_implemented"
+    }
+  ],
+  "needs_owner_decision": "Whether to implement a second PF1 d20 with exact categories, Standard, validation and separate provenance."
+}

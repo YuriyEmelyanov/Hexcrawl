@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "reviewer",
+  "stage": "independent_v42_feedback_f12_acceptance",
+  "run_id": "20261207T133832Z-reviewer-HX-BL-090",
+  "launch_started_at": "2026-12-07T13:00:20Z",
+  "completed_at": "2026-12-07T13:44:48Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "status": "changes_requested",
+  "pr": 544,
+  "head_tree_sha": "32863f410b914444d1947173258c86a31ecf966c",
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/score-assessment.json",
+  "summary": "TIME-AC11–13 подтверждены. TIME-AC14 требует исправить сброс прокрутки списка после отмены редактирования.",
+  "review_findings": [
+    {
+      "id": "TIME-AC14-effects-list-scroll-on-cancel",
+      "severity": "P3",
+      "status": "open",
+      "criterion": "TIME-AC14",
+      "file": "src/VttTimeControls.tsx",
+      "line": 157,
+      "summary": "Отмена редактирования эффекта в конце прокрученного списка возвращает список вверх, и мастер теряет выбранную строку.",
+      "reproduction": [
+        "В Classic при 390 × 844 открыть список эффектов и прокрутить к длинной записи внизу.",
+        "Нажать «Редактировать», изменить название и нажать «Отмена».",
+        "До правки scrollTop 1309, строка видима. После возврата scrollTop 0, строка вне видимой области."
+      ],
+      "expected": "После отмены список остаётся в прежней видимой области, выбранная запись доступна, данные эффекта сохранены.",
+      "measurement": {
+        "scroll_top_before": 1309,
+        "scroll_top_after": 0,
+        "row_visible_before": true,
+        "row_visible_after": false,
+        "calendar_width": 104,
+        "weather_width": 104
+      },
+      "screenshots": [
+        {
+          "path": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/classic-mobile-before-edit.jpg",
+          "sha256": "a3819a7335fd6704cfe0b411209d616e2b298051bd77297051856695343d4878"
+        },
+        {
+          "path": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/classic-mobile-after-cancel.jpg",
+          "sha256": "efd0d41f4b5d71535730238b0ee79d759ecfa86fc47434587b86afb970138f0c"
+        }
+      ]
+    }
+  ],
+  "release_authorized": false,
+  "result_ref": "agent-work/results/20261207T133832Z-reviewer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T13:38:31Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T12:22:05.298920+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T13:44:50Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T12:22:05.298920+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "programmer",
+  "next_step": "В PR №544 исправить TIME-AC14: после отмены редактирования эффекта восстановить прежнюю позицию списка и видимость строки. Повторить мобильный сценарий, пройти независимую проверку, затем обновить общий приватный стенд.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T133832Z-reviewer-HX-BL-090-programmer.json"
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-29-reddit-expansion-2230",
+  "status": "completed_bounded_community",
+  "recorded_at": "2026-11-29T19:39:51.926Z",
+  "source_sha": "5763fb174070be70d8767b1a1e3ae63b8c28b836",
+  "claim_ref": "agent-work/claims/2026-11-29-reddit-expansion-2230.json",
+  "selected_task": "r/Dolmentown за 12 месяцев, с тематическим и инструментальным проходами, классификацией и дедупликацией.",
+  "selection_basis": "Указанный владельцем порядок и checkpoint требуют после Forbidden Lands проверить Dolmentown. Shadowdark следует за ним. Оба направления формализации правил и YouTube уступают этому срезу по текущему приоритету.",
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dolmentown-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dolmentown-evidence.json",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "new_author_tool_pairs": 3,
+  "cumulative_added_pairs": 45,
+  "new_registry_tools": [],
+  "registry_total": 273,
+  "registry_target": 200,
+  "remaining_to_old_registry_target": 0,
+  "impact": {
+    "rank": [
+      {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 42,
+        "added": 4,
+        "total": 46,
+        "preparation_cases_expansion": 4,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "1"
+      },
+      {
+        "tool_id": "hexfriend",
+        "tool": "Hexfriend",
+        "baseline_place": "5–6",
+        "baseline_authors": 8,
+        "added": 1,
+        "total": 9,
+        "preparation_cases_expansion": 1,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "7–8"
+      },
+      {
+        "tool_id": "procreate",
+        "tool": "Procreate",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 3,
+        "total": 5,
+        "preparation_cases_expansion": 2,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "13–14"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "20–30"
+      }
+    ],
+    "active_game_rating_changed": false,
+    "score_changed": false,
+    "queue_changed": false
+  },
+  "verification": {
+    "archive_buckets": 24,
+    "archive_remaining": 0,
+    "filtered_records_all_in_utc_window": true,
+    "monthly_rows": 816,
+    "baseline_counts_match": true,
+    "previous_ranks_reproduced": true,
+    "annual_dedup_reconciled": true
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "no_update"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "no_update"
+      }
+    ]
+  },
+  "next": {
+    "queue": 2,
+    "subreddit": "shadowdark",
+    "procedure": "Выгрузить посты и комментарии за 12 месяцев UTC, выполнить тематический проход и поиск названий/доменов из реестра. Отдельно проверять региональные карты, карты подземелий и использование VTT для ведения. Сверить найденных авторов с исходной базой и четырьмя новыми сообществами."
+  },
+  "needs_owner_action": false
+}

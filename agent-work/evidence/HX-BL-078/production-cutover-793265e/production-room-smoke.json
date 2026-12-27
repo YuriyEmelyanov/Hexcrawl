@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-programmer-HX078-production-room-smoke",
+  "completed_at": "2026-12-01T17:04:25.223Z",
+  "package": {
+    "pr": 522,
+    "accepted_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "release_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+    "merge_sha": null,
+    "branch": "agent/hx078-f11-resume",
+    "git_pr_state": "open",
+    "app_url": "https://app.hexcrawl.ru/",
+    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+    "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json"
+  },
+  "sites_domain": {
+    "status": "active",
+    "tls": "active",
+    "hostname": "app.hexcrawl.ru",
+    "checked_at": "2026-12-01T16:58:07.195487+00:00"
+  },
+  "sites_deployment": {
+    "status": "succeeded",
+    "type": "publish",
+    "id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b"
+  },
+  "browser_smoke": {
+    "map": "Classic 5–6 miles, synthetic seed 42",
+    "browser": "Cloud Chrome, one master tab and two guest tabs in same test profile, no account step and no reuse of real room",
+    "index_asset": "/assets/index-CoqWiqho.js",
+    "accepted_asset_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99",
+    "initial": {
+      "position": "3,-2",
+      "each_guest_visible_cells": 7
+    },
+    "move": {
+      "guest_selected_direction": 0,
+      "visible_arrow_both_guests_and_master": true,
+      "master_confirmations": 1,
+      "both_guest_positions": "4,-2",
+      "master_position": "4,-2",
+      "each_guest_visible_cells": 5
+    },
+    "live_map_edit": {
+      "new_region_includes_hex": "5,-2",
+      "modified_poi_hex": "4,-2",
+      "poi_icon": "/poi/v2/land/dungeon.svg",
+      "both_guests_saw_region_and_poi": true
+    },
+    "recovery": {
+      "master_reloaded": true,
+      "guest_tabs_reloaded": 2,
+      "original_invite_preserved": true,
+      "position": "4,-2",
+      "region_and_poi_preserved": true
+    },
+    "cleanup": {
+      "test_invitation_revoked": true,
+      "open_guest_tabs_cleared": 2,
+      "guest_status": "Доступ по этой ссылке закрыт"
+    },
+    "limitations": [
+      "Checks standard URL in Cloud Chrome. At start terminal default asset path returned an old GitHub Pages 404 through one route. Same-host asset with fresh cache key served the verified bytes over HTTPS.",
+      "Separate isolated browser profiles were validated in preproduction for this accepted build. This production run used three tabs in one test profile.",
+      "Private JSON, latency, post-revocation HTTP status, PNG and other modes were not rechecked in this production smoke.",
+      "Standalone Chromium had an environment proxy trust issue; Cloud Chrome verified standard HTTPS without disabling validation."
+    ]
+  },
+  "prior_independent_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
+  "checked_criteria": [
+    "VTT-UI-AC01 (edit and shared turn)",
+    "VTT-AC01 (two guests and revocation)",
+    "VTT-AC08 (reload and prior invitation)"
+  ],
+  "test_change_summary": {
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "source": "production verification changes operational records only"
+  }
+}

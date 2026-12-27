@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-098",
+  "stage_id": "LOCAL",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-098-concept-v1.md",
+  "draft_spec_version": "concept-v1",
+  "trigger": "Согласование первого объёма локальной сцены после проверки макета",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+  ],
+  "questions": [
+    {
+      "question_id": "LOCAL-Q01",
+      "topic": "Первый формат карты и сцены без POI",
+      "requirement_refs": [
+        "LOCAL-R01",
+        "LOCAL-AC01"
+      ],
+      "situation": "Назначить готовую карту мельнице и расставить героев по сторонам двери.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Свободная расстановка; отдельно указать, нужны ли сцены в гексах без точки интереса."
+        },
+        {
+          "id": "B",
+          "effect": "Настраиваемая сетка и привязка. Потребуется калибровка масштаба и обработка разных карт."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Достаточно для сценария мельницы и быстрее готовится."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_question_ids": []
+    },
+    {
+      "question_id": "LOCAL-Q02",
+      "topic": "Передвижение токенов",
+      "requirement_refs": [
+        "LOCAL-R02, LOCAL-R05",
+        "LOCAL-AC04"
+      ],
+      "situation": "Мастер видит два доступных героя и скрытую засаду.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер двигает токены, гости смотрят."
+        },
+        {
+          "id": "B",
+          "effect": "Назначенный игрок двигает своего токена, мастер может исправить; проверяем смену доступа в ходе перемещения."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "В первом объёме проще проверить просмотр и восстановление."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_question_ids": []
+    },
+    {
+      "question_id": "LOCAL-Q03",
+      "topic": "Выход из локальной сцены",
+      "requirement_refs": [
+        "LOCAL-R07",
+        "LOCAL-AC09"
+      ],
+      "situation": "Встреча закончилась или гость хочет свериться с регионом.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер возвращает всех в регион, сцена сохраняется."
+        },
+        {
+          "id": "B",
+          "effect": "Игрок может переключить свой вид, остальные остаются; требуется правило позднего входа."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Один общий статус во время первой версии."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_question_ids": []
+    },
+    {
+      "question_id": "LOCAL-Q04",
+      "topic": "Удаление активного",
+      "requirement_refs": [
+        "LOCAL-AC05"
+      ],
+      "situation": "Активный участник исключён из ручного порядка.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Пауза до ручного выбора мастером."
+        },
+        {
+          "id": "B",
+          "effect": "Немедленно активировать следующего согласно порядку; нужно правило конца цикла и скрытых участников."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Мастер контролирует порядок, гостевой экран не раскрывает закрытого участника."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_question_ids": []
+    },
+    {
+      "question_id": "LOCAL-Q05",
+      "topic": "Продолжение после обрыва",
+      "requirement_refs": [
+        "LOCAL-AC09, LOCAL-AC16"
+      ],
+      "situation": "Закрылась вкладка или импортируется приватный JSON после паузы.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Восстановить регион и открыть сцену заново."
+        },
+        {
+          "id": "B",
+          "effect": "Восстановить подтверждённые позиции, текущий ход и права видимости; временное перетаскивание не переносится."
+        }
+      ],
+      "recommendation": {
+        "id": "B",
+        "reason": "Продолжение не требует повторять уже сделанные действия."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_question_ids": []
+    }
+  ],
+  "presented_in_chat_at": "2026-12-17T11:23:29.994Z",
+  "presented_in_chat_ref": null,
+  "presented_in_chat_note": "Вопросы отправлены через форму в текущем чате. ID сообщения не предоставлен.",
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "LOCAL-Q01",
+    "LOCAL-Q02",
+    "LOCAL-Q03",
+    "LOCAL-Q04",
+    "LOCAL-Q05"
+  ],
+  "new_question_ids": [
+    "LOCAL-Q01",
+    "LOCAL-Q02",
+    "LOCAL-Q03",
+    "LOCAL-Q04",
+    "LOCAL-Q05"
+  ],
+  "status": "presented",
+  "next_role": "interviewer",
+  "next_step": "Дождаться ответов LOCAL-Q01–Q05, решения о сцене без POI и явного допуска реализации; затем оформить чистовую спецификацию.",
+  "implementation_authorized": false
+}

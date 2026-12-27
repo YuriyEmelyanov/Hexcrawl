@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-decision-2026-11-29-team-hourly",
+  "status": "active",
+  "decided_at": "2026-11-29T19:11:22.329Z",
+  "effective_at": "2026-11-29T19:11:22.329Z",
+  "owner_quote": "Запускай команду раз в час",
+  "target": {
+    "title": "Команда HexCrawl",
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9"
+  },
+  "schedule": {
+    "timezone": "Europe/Moscow",
+    "cadence": "every_hour",
+    "minutes": [
+      0
+    ],
+    "hours": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "ical": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+    "next_run_time": "2026-11-29T23:00:00+03:00",
+    "timing_mode": "exact_schedule"
+  },
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-11-29T19:09:45.206Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+    },
+    "end": {
+      "checked_at": "2026-11-29T19:11:22.329Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "next_run_time": "2026-11-29T23:00:00+03:00"
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "supersedes": "agent-work/decisions/owner-decision-2026-11-27-team-every-two-hours.json",
+  "preserves": [
+    "Постоянная команда включена.",
+    "Остальные полномочия, единый исполнитель, интервью и отдельное согласование публикации сохраняются.",
+    "Расписание исследователя не меняется."
+  ]
+}

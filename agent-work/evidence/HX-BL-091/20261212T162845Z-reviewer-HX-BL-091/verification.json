@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "run_id": "20261212T162845Z-reviewer-HX-BL-091",
+  "status": "independent_accepted",
+  "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+  "pr": {
+    "number": 551,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/551",
+    "draft": true
+  },
+  "check": {
+    "id": 48996109615,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48996109615",
+    "status": "completed",
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "conclusion": "success",
+    "verified_at": "2026-12-12T16:28:00Z"
+  },
+  "independent": true,
+  "independent_accepted": true,
+  "reviewer": "review_pr551",
+  "verdict": "accepted",
+  "resolved_findings": [
+    "HX091-R5-01"
+  ],
+  "findings": [],
+  "stand_ready": false,
+  "ready_for_private_stand": true,
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "release_authorized": false,
+  "published_release_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "confirmed_increment": 0,
+    "assessment_status": "no_new_numeric_grade_before_publication"
+  },
+  "independent_checkout": true,
+  "synthetic_merge_sha": "19ec69ace772d62cc5a2a58cf9d0d0581cecaf22",
+  "tree_sha": "9d360e5aa11a06156adb7ea86d2383e66266da11",
+  "independent_browser_invocation": "Fresh standalone Vite build of exact PR head; Chromium with local loopback signaling fixture",
+  "exact_browser_passed": 7,
+  "scenario_results": [
+    "confirmed weather formatting without movement; recovery preserves position/turn/new key",
+    "failed full-backup write with more recent light snapshot falls back offline",
+    "cache-only recovery",
+    "import older compatible JSON",
+    "empty journal after rollback",
+    "selected divergent branch preserved",
+    "retry following aborted IndexedDB write"
+  ],
+  "ci_jobs": [
+    {
+      "id": 150701581058,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture HX-BL-062 Classic and Knave discovery",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Compare river 1 and road 1 on the same map",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify static VTT with two players",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701581317,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check Classic core dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701581347,
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run test:browser:rng",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701582955,
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "primary_check": "Accepted revision drives full backup refresh; pause or failure in full writes cannot make automatic loss recovery run on a known older full backup.",
+  "limitations": [
+    "No use of real player rooms or real authorization credentials. Existing code paths for calendar, effects and field-sharing advance the revision and were read independently; the new isolated end-to-end coverage used weather settings.",
+    "One secondary run timed out in an old compatible import scenario. The clean independently rebuilt full suite passed 7/7. Native RTC and HTTPS checks passed in GitHub CI."
+  ]
+}

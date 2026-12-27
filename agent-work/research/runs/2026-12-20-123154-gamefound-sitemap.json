@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-gamefound-sitemap",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:42:44Z",
+  "base_sha": "9124f2529be9462f61c1356170db1321aecc38e6",
+  "stage": "gamefound_early_public_sitemap_launch_coverage",
+  "status": "completed_source_check_annual_coverage_blocked",
+  "last_successful_step": "Проверены документация публичного API, ограничения BoardGameGeek и нативный локатор первого RPG-запуска.",
+  "failed_operation": {
+    "tool": "Python urllib",
+    "action": "GET нативных точек входа",
+    "locators": [
+      "https://gamefound.com/robots.txt",
+      "https://gamefound.com/sitemap.xml",
+      "https://gamefound.com/en/projects/search"
+    ]
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Gamefound × 2021 остаётся открытой. Публичный API перечисляет активные проекты. Независимый каталог RPG не включает неуспешные и отменённые проекты до 3 июля 2025 года. Годовой знаменатель запусков не подтверждён.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Gamefound × 2021 остаётся открытой. Публичный API перечисляет активные проекты. Независимый каталог RPG не включает неуспешные и отменённые проекты до 3 июля 2025 года. Годовой знаменатель запусков не подтверждён.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gamefound-sitemap.json",
+      "next": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные."
+    }
+  },
+  "needs_owner_action": false,
+  "prior_results": [
+    "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json"
+  ]
+}

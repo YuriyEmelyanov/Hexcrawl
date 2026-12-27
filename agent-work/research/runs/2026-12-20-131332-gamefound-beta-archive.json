@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-gamefound-beta-archive",
+  "stage": "Gamefound × 2021: архив ограниченной беты и контроль первичных запусков",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "7cd057c0934f7ee02b55c8945cdea51a53e89732",
+  "completed_at": "2026-12-20T13:49:02Z",
+  "status": "candidate_saved_annual_catalogue_open",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
+      "next": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Recovered the original search result payloads and 27 dated native campaigns directly observed in their crowdfunding phase. Verified a new map-creation game and two original historical funding totals from campaign-specific archived counters.",
+  "failed_operation": {
+    "tool": "Wayback CDX and archived HTML",
+    "action": "Recover all result pages in the original RPG category",
+    "locator": "https://web.archive.org/cdx/search/cdx?url=gamefound.com%2Fprojects%2Fsearch%2Frpg&from=2021&to=20220215&output=json"
+  },
+  "observed_error": "Accessible search captures return the first page of 8–11 pages; no full all-status year inventory was recovered.",
+  "cause_status": "confirmed",
+  "stop_reason": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
+  "next": {
+    "crowdfunding": {
+      "step": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass."
+    }
+  },
+  "needs_owner_action": false
+}

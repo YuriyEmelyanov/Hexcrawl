@@ -1,0 +1,63 @@
+{
+  "run_id": "2026-12-05-133431-crowdfunding-catalog-calibration",
+  "status": "completed_verified_candidate_screening",
+  "started_at": "2026-12-05T13:34:31.612157Z",
+  "completed_at": "2026-12-05T13:40:43.614860Z",
+  "stage": "crowdfunding_catalog_calibration",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-133431-crowdfunding-catalog-calibration.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "У Kickstarter за 2021 год проверены отдельные проекты. Полный годовой список первичных запусков не установлен.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-05-133431-crowdfunding-catalog-calibration.json",
+      "next": "Выбрать открытый год после появления годового списка первоначальных запусков. Для Cloudbreaker Alliance следить за выпуском Revised Hexcrawl Rule и отдельным сбором на Citadel of the Winged Sun; проверить, вошла ли процедура создания собственной карты. Для Boomstarter использовать только источник с датой старта. Повторно не обходить закрытую ячейку CrowdRepublic × 2016.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-133431-crowdfunding-catalog-calibration.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": "Выбрать открытый год после появления годового списка первоначальных запусков. Для Cloudbreaker Alliance следить за выпуском Revised Hexcrawl Rule и отдельным сбором на Citadel of the Winged Sun; проверить, вошла ли процедура создания собственной карты. Для Boomstarter использовать только источник с датой старта. Повторно не обходить закрытую ячейку CrowdRepublic × 2016.",
+  "outcome": "Cloudbreaker Alliance — новая самостоятельная НРИ для наблюдения. Открытый плейтест подтверждает наполнение 10‑км гексов объектами и их открытие во время игры. Сбор на основную игру дал 968 спонсоров. Кампания по гекскроулу имеет отдельный статус и ещё не дала проверенного краудфандингового показателя.",
+  "needs_owner_action": false,
+  "coverage_blockers": [
+    {
+      "platform": "Kickstarter",
+      "years": "2010–2023, включая 2023 с Cloudbreaker Alliance",
+      "catalog_ref": "https://doi.org/10.3886/ICPSR38050.v3",
+      "locator": "ICPSR 38050 v3, Summary / Restrictions / Description of Variables",
+      "observed": "610015 записей в публичном DS1 включают даты и финансовые поля. Поимённые данные с описанием и URL находятся в restricted DS2. Доступ требует Restricted Data Use Agreement и IRB approval или exemption.",
+      "source_role": "Официальный источник для сверки численности, доступный корпус не воспроизводит поимённый скрининг.",
+      "previous_ref": "agent-work/research/crowdfunding/2026-12-05-093333-kickstarter-2010.json",
+      "next": "Сверить датированный поимённый архив сторонней выгрузки с сопоставимым числом запусков из DS1 и проверочным списком отменённых сборов. Без доступного поимённого набора ячейку не засчитывать."
+    },
+    {
+      "platform": "Kickstarter / Gamefound / BackerKit",
+      "years": "Публичный архив в текущем виде",
+      "catalog_ref": "https://www.tabletopanalytics.com/topgrossingarchive",
+      "locator": "Публичная HTML-форма #edYearFilter и #edAmountFilter",
+      "observed": "Архив предлагает годы окончания, показывает сортировку по общему сбору или спонсорам и фильтр Funded. Проверенная страница About заявляет текущее наблюдение live и 5+ лет исторических данных, но не публикует контрольные числа по годам стартов, включая отменённые и скрытые.",
+      "source_role": "Дополнительное подтверждение по наименованиям, недостаточное для закрытия годовых ячеек.",
+      "next": "При появлении выгрузки с датами запуска и контрольным числом кампаний сопоставить её с нативными архивами. Платформы и фазы учитывать раздельно."
+    },
+    {
+      "platform": "Boomstarter",
+      "years": "2012–2018",
+      "catalog_ref": "https://take-conference2026.com/wp-content/uploads/2025/11/TAKE-2018-Proceedings.pdf#page=111",
+      "locator": "Kiprin et al. TAKE 2018 pp. 110–111, Methods/Samples",
+      "observed": "Выборка 7139 завершившихся проектов за сентябрь 2012 — март 2018. Авторы подтверждают около 70% генеральной совокупности и отсутствие возможности получить длительность кампаний с сайта.",
+      "source_role": "Историческая проверка ограничений нативного каталога, а не полный датированный перечень запусков.",
+      "previous_ref": "agent-work/research/crowdfunding/2026-12-05-103032-boomstarter-order.json",
+      "next": "Искать архив с датами первоначального старта и проверяемым охватом; таблицы по завершениям оставить контрольным источником."
+    }
+  ]
+}

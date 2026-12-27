@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-085",
+  "pr": 545,
+  "reviewer": "Независимый проверяющий команды HexCrawl",
+  "reviewed_head_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
+  "reviewed_tree_sha": "dd93c61368eb3e9ef0c960f17db1a26eb0251287",
+  "review_worktree_sha": "f196b8fb95a4006fef30c9fe8d2da0fdd0b12144",
+  "parents": [
+    "76883cd4505cafda55ab361e0ff181365cdc4062",
+    "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec"
+  ],
+  "status": "accepted_scoped_private_stand",
+  "scope": [
+    "Совместимость PR №545 с актуальным main",
+    "Легенда PNG редактора",
+    "Часы и эффекты VTT",
+    "Карточки, назначения и восстановление VTT"
+  ],
+  "checks": [
+    {
+      "name": "Node VTT suite",
+      "result": "53/53 passed"
+    },
+    {
+      "name": "Vite production build",
+      "result": "passed"
+    },
+    {
+      "name": "Chromium editor PNG smoke",
+      "result": "passed",
+      "coverage": [
+        "легенда RU/EN",
+        "экспорт фактических пикселей",
+        "совместимость со старой картой"
+      ]
+    },
+    {
+      "name": "Source review",
+      "result": "passed",
+      "coverage": [
+        "совпадение дерева и обоих родителей",
+        "восстановление календаря и эффектов вместе с назначениями в локальном сервере и Worker",
+        "сохранение компонентов родительских веток"
+      ]
+    }
+  ],
+  "blocking_findings": [],
+  "score_assessment": {
+    "level": "L1",
+    "model_version": "1.3-rc8",
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "reviewed_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
+    "prior_evidence_ref": "agent-work/results/20261207T152503Z-reviewer-HX-BL-085.json",
+    "l2": "S06-C04 подтверждается как кандидат на учёт после подтверждённого выпуска"
+  },
+  "integration_https_check": "Отдельный прогон программиста сохраняется в результате выкладки.",
+  "recorded_at": "2026-12-08T06:22:50.233Z"
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-planeta-dataset",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:45:34Z",
+  "base_sha": "e5fa8c832a34a12f2dca7639154210aa6356ffd4",
+  "stage": "planeta_annual_replicable_dataset_screen",
+  "status": "verified_independent_annual_controls_catalog_unavailable",
+  "new_standalone_games": [],
+  "last_successful_step": "Получен и прочитан оригинал рисунка 2, сверена сумма 13 годовых значений с таблицей 3. Сверена ранняя граница бета-теста площадки.",
+  "failed_operation": {
+    "tool": "Python urllib",
+    "action": "GET нативного каталога и sitemap",
+    "locators": [
+      "https://planeta.ru/campaigns",
+      "https://planeta.ru/sitemap.xml"
+    ]
+  },
+  "observed_error": "HTTP Error 307: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nTemporary Redirect",
+  "error_code": 307,
+  "cause_status": "unknown",
+  "stop_reason": "Planeta.ru: доступный источник содержит годовые агрегаты, поимённые строки отсутствуют. Для 2012 есть контроль 44 в исследовательском корпусе и более 40 проектов уже к 1 октября по сообщению того времени. Сопоставимость чисел и охват удалённых и отменённых кампаний не установлены.",
+  "annual_controls": {
+    "source": "https://1economic.ru/lib/124701",
+    "author": "С. С. Будяковский",
+    "locator": "Рисунок 2, таблицы 3 и 4",
+    "chart": "https://1economic.ru/html/00125000/00124701/files/image002.gif",
+    "verified_visual_labels": {
+      "2012": 44,
+      "2013": 217,
+      "2014": 493,
+      "2015": 820,
+      "2016": 1044,
+      "2017": 992,
+      "2018": 889,
+      "2019": 874,
+      "2020": 879,
+      "2021": 958,
+      "2022": 773,
+      "2023": 842,
+      "2024": 748
+    },
+    "total_check": 9573,
+    "category_games_all_years": 77,
+    "results_counts": {
+      "below_target": 4777,
+      "above_target": 4305,
+      "successful_other": 389,
+      "unknown_as_classified_by_author": 102
+    },
+    "limits": [
+      "Данные получены автором скрейпингом. Публикация даёт агрегаты, без строк проектов и контроля исторических удалений.",
+      "Категория «Игры» объединяет форматы. Ролевые книги могут быть описаны в иных категориях."
+    ]
+  },
+  "historical_controls": [
+    {
+      "source": "https://medium.com/@planetaru/как-это-было-приключения-краудфандинга-в-россии-8b07fbdf9ef6",
+      "access": "public_first_party",
+      "locator": "Вступление",
+      "finding": "Бета-тест январь 2012. Дата публичного запуска 7 июня 2012. При проверке года искать ранние запуски с января."
+    },
+    {
+      "source": "https://publishernews.ru/PressRelease/PressReleaseShow.asp?id=149655",
+      "access": "public_contemporary_press_release",
+      "locator": "15.06.2012",
+      "finding": "Около 20 действующих проектов в июне, перечислены отдельные музыка и фильм-концерт."
+    },
+    {
+      "source": "https://www.kommersant.ru/doc/2019996",
+      "access": "public_contemporary_press",
+      "locator": "01.10.2012, описание Planeta.ru",
+      "finding": "Сообщает о более чем 40 проектах к октябрю. Указанные рядом 15 успешных и 35 неуспешных относятся к Смирупонитке, их нельзя смешивать."
+    },
+    {
+      "source": "https://promo.planeta.ru/chronicles",
+      "access": "inaccessible_in_current_run",
+      "finding": "Прямой запрос завершился с '<urlopen error timed out>'; материал о спецпроекте описывает агрегаты."
+    }
+  ],
+  "next": {
+    "crowdfunding": {
+      "step": "Если появится выгрузка Planeta.ru, взять 2012 с января. Сверить уникальные ID и даты с 44 проектами исследования, октября — с сообщением о более чем 40 к этой дате. Для остальных лет использовать опубликованные числа только как независимый контроль сопоставимого корпуса. До появления поимённой выдачи переключаться на доступный полный каталог."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Planeta.ru: доступный источник содержит годовые агрегаты, поимённые строки отсутствуют. Для 2012 есть контроль 44 в исследовательском корпусе и более 40 проектов уже к 1 октября по сообщению того времени. Сопоставимость чисел и охват удалённых и отменённых кампаний не установлены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-planeta-dataset.json",
+      "next": "Если появится выгрузка Planeta.ru, взять 2012 с января. Сверить уникальные ID и даты с 44 проектами исследования, октября — с сообщением о более чем 40 к этой дате. Для остальных лет использовать опубликованные числа только как независимый контроль сопоставимого корпуса. До появления поимённой выдачи переключаться на доступный полный каталог.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-planeta-dataset.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}

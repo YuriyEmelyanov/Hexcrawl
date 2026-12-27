@@ -1,0 +1,279 @@
+{
+  "task_id": "HX-BL-069",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "seed": 42,
+  "size_category": "locality",
+  "other_options": "auto",
+  "grows": [
+    {
+      "anchor": {
+        "q": 0,
+        "r": 0
+      },
+      "id": 1,
+      "center": {
+        "q": 0,
+        "r": 0
+      },
+      "count": 9,
+      "streams": {
+        "geography": 2200060437,
+        "poi": 1958658864
+      },
+      "on_boundary": 0
+    },
+    {
+      "anchor": {
+        "q": 0,
+        "r": 2
+      },
+      "id": 2,
+      "center": {
+        "q": 0,
+        "r": 2
+      },
+      "count": 7,
+      "streams": {
+        "geography": 808506703,
+        "poi": 3726283480
+      },
+      "on_boundary": 1
+    },
+    {
+      "anchor": {
+        "q": 3,
+        "r": -2
+      },
+      "id": 3,
+      "center": {
+        "q": 3,
+        "r": -2
+      },
+      "count": 10,
+      "streams": {
+        "geography": 360918324,
+        "poi": 2398670943
+      },
+      "on_boundary": 1
+    },
+    {
+      "anchor": {
+        "q": 3,
+        "r": -3
+      },
+      "id": 4,
+      "center": {
+        "q": 3,
+        "r": -4
+      },
+      "count": 6,
+      "streams": {
+        "geography": 3704343965,
+        "poi": 2334729746
+      },
+      "on_boundary": 1
+    },
+    {
+      "anchor": {
+        "q": 2,
+        "r": -4
+      },
+      "id": 5,
+      "center": {
+        "q": 1,
+        "r": -5
+      },
+      "count": 10,
+      "streams": {
+        "geography": 2681284813,
+        "poi": 1007117209
+      },
+      "on_boundary": 1
+    },
+    {
+      "anchor": {
+        "q": 0,
+        "r": -4
+      },
+      "id": 6,
+      "center": {
+        "q": -1,
+        "r": -5
+      },
+      "count": 10,
+      "streams": {
+        "geography": 3497367774,
+        "poi": 2142906155
+      },
+      "on_boundary": 1
+    }
+  ],
+  "before_sha256": "bfbbd07bd9a83476a2c0d8c16487f9865e8050a94aac38603850820c5f942328",
+  "last_region_id": 6,
+  "actual_seams": [
+    {
+      "river_id": 1,
+      "seam_vertex": "-72.746,-182",
+      "direction": "replacement_to_protected",
+      "protected": {
+        "id": "1:sector:2",
+        "riverId": 1,
+        "sectorIndex": 2,
+        "vertexPath": [
+          {
+            "key": "-72.746,-182",
+            "x": -72.74613391789285,
+            "y": -182
+          },
+          {
+            "key": "-48.497,-196",
+            "x": -48.49742261192857,
+            "y": -196
+          },
+          {
+            "key": "-24.249,-182",
+            "x": -24.24871130596428,
+            "y": -182
+          },
+          {
+            "key": "0,-196",
+            "x": -5.143516556418883e-15,
+            "y": -196
+          },
+          {
+            "key": "24.249,-182",
+            "x": 24.248711305964285,
+            "y": -182
+          },
+          {
+            "key": "24.249,-154",
+            "x": 24.248711305964278,
+            "y": -154
+          }
+        ],
+        "edgeKeys": [
+          "-48.497,-196|-72.746,-182",
+          "-24.249,-182|-48.497,-196",
+          "-24.249,-182|0,-196",
+          "0,-196|24.249,-182",
+          "24.249,-154|24.249,-182"
+        ],
+        "startVertexKey": "-72.746,-182",
+        "endVertexKey": "24.249,-154",
+        "startReason": "region_boundary",
+        "endReason": "region_boundary",
+        "fullness": 2,
+        "assignedRegionId": 5
+      },
+      "replaced": {
+        "id": "1:sector:1",
+        "riverId": 1,
+        "sectorIndex": 1,
+        "vertexPath": [
+          {
+            "key": "-169.741,-154",
+            "x": -169.74097914175,
+            "y": -154
+          },
+          {
+            "key": "-169.741,-182",
+            "x": -169.74097914175,
+            "y": -182
+          },
+          {
+            "key": "-145.492,-196",
+            "x": -145.4922678357857,
+            "y": -196
+          },
+          {
+            "key": "-121.244,-182",
+            "x": -121.2435565298214,
+            "y": -182
+          },
+          {
+            "key": "-96.995,-196",
+            "x": -96.99484522385713,
+            "y": -196
+          },
+          {
+            "key": "-72.746,-182",
+            "x": -72.74613391789285,
+            "y": -182
+          }
+        ],
+        "edgeKeys": [
+          "-169.741,-154|-169.741,-182",
+          "-145.492,-196|-169.741,-182",
+          "-121.244,-182|-145.492,-196",
+          "-121.244,-182|-96.995,-196",
+          "-72.746,-182|-96.995,-196"
+        ],
+        "startVertexKey": "-169.741,-154",
+        "endVertexKey": "-72.746,-182",
+        "startReason": "river_start",
+        "endReason": "region_boundary",
+        "fullness": 2,
+        "assignedRegionId": 6
+      }
+    }
+  ],
+  "rerolls": [
+    {
+      "attempt": 1,
+      "result_sha256": "d3cc03a4113e9098ef7dcb571808d169ce234dd2474ce299e34c4364465f386c",
+      "failure": null,
+      "new_boundaries": [
+        [
+          1,
+          "-72.746,-182",
+          5
+        ]
+      ],
+      "checks": [
+        {
+          "river_id": 1,
+          "seam_vertex": "-72.746,-182",
+          "protected_region_id": 5,
+          "original_link_survives": true,
+          "protected_edges_survive": [
+            "-48.497,-196|-72.746,-182",
+            "-24.249,-182|-48.497,-196",
+            "-24.249,-182|0,-196",
+            "0,-196|24.249,-182",
+            "24.249,-154|24.249,-182"
+          ],
+          "replaced_edge_count_remaining": 1
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "result_sha256": "5501efe592bd18d678e49245a97abdf82301e6832b490337e7c68e6c01bb5fe3",
+      "failure": null,
+      "new_boundaries": [
+        [
+          1,
+          "-72.746,-182",
+          5
+        ]
+      ],
+      "checks": [
+        {
+          "river_id": 1,
+          "seam_vertex": "-72.746,-182",
+          "protected_region_id": 5,
+          "original_link_survives": true,
+          "protected_edges_survive": [
+            "-48.497,-196|-72.746,-182",
+            "-24.249,-182|-48.497,-196",
+            "-24.249,-182|0,-196",
+            "0,-196|24.249,-182",
+            "24.249,-154|24.249,-182"
+          ],
+          "replaced_edge_count_remaining": 0
+        }
+      ]
+    }
+  ]
+}

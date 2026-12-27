@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "reviewer",
+  "to": "programmer",
+  "next_role": "programmer",
+  "status": "changes_required",
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "head_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
+  "tree_sha": "6551f187fb7b51dfd0ce47053223723d536fef2b",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "parent_sha": "96d6b10f9fd5cfbbc87f71537eb5eda53449e3d5",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "result_ref": "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261211T222335Z-programmer-HX-BL-091-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261211T224440Z-reviewer-HX-BL-091/verification.json",
+  "findings": [
+    {
+      "severity": "P1",
+      "criterion": "ROUTE-AC12",
+      "ref": "src/App.tsx:12862",
+      "actual": "После явного отката рев.4 позиция 0,1 и журнал пуст, кэш остаётся на рев.3 с ходом через мост. После потери комнаты возвращаются отменённый ход и 0,0.",
+      "expected": "Кэш восстанавливает подтверждённое состояние после отката, в том числе пустой журнал."
+    },
+    {
+      "severity": "P1",
+      "criterion": "ROUTE-AC12",
+      "ref": "src/vttRouteRecovery.ts:24",
+      "actual": "Файл рев.4 после переноса указывает 0,1. Откат создал кэш рев.5 с тем же рядом ID и позицией 0,0. При импорте файла выбрана другая ветвь.",
+      "expected": "Кэш замещает выбранную копию только внутри подтверждённой линии истории."
+    },
+    {
+      "severity": "P1",
+      "criterion": "ROUTE-AC15",
+      "ref": "scripts/vtt-preview/room-model.mjs:258",
+      "actual": "Скрытый до хода промежуточный гекс 0,0 отсутствует в гостевой карте, но две соседние записи движения в свежем гостевом чате выдают его координаты.",
+      "expected": "Свежий гостевой чат исключает закрытые координаты. Мастер сохраняет полный ход."
+    },
+    {
+      "severity": "P2",
+      "criterion": "ROUTE-AC12",
+      "ref": "scripts/vtt-preview/confirmed-route.mjs:83",
+      "actual": "В запечатанной синтетической копии ход с ревизией 1000000 при подтверждённом рубеже 2 восстановился как полный.",
+      "expected": "Восстанавливаются только ходы в проверенном рубеже их линии истории. Валидные ходы прошлой комнаты остаются."
+    }
+  ],
+  "next_step": "Исправить четыре замечания независимой проверки. Обновлять кэш после отката, сравнивать линии восстановления, исключать скрытые координаты из чата игрока и проверять рубежи ревизий. Передать новый точный SHA на повторную независимую проверку.",
+  "implementation_authorized": true,
+  "release_authorized": false
+}

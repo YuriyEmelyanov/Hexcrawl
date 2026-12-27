@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-resume12-211004",
+  "status": "checkpoint",
+  "stage": "retry_r_dndnext_comments",
+  "run_actual_start_utc": "2026-12-02T20:33:20.975Z",
+  "started_at": "2026-12-02T21:10:04.970Z",
+  "completed_at": "2026-12-02T21:10:58.330Z",
+  "objective": "Continue r/dndnext comments from the exact cursor.",
+  "completion_condition": "Archive returns a screenable slice or an exact persistent external blocker is recorded.",
+  "completion_condition_met": false,
+  "last_successful_step": "Preserved the existing 7,630-comment coverage and exact cursor.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "fetch first comments page twice",
+    "safe_locator": "r/dndnext comments before=1795020244"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Two consecutive timeout responses before the first page; exact cursor preserved and queue moved to another permitted slice.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume12-211004-source-check.json",
+    "agent-work/research/runs/2026-12-02-reddit-dndnext-resume12-211004.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 0,
+    "candidates_reviewed": 0,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Continue r/DungeonMasters comments before=1794922355; dndnext remains at comments before=1795020244 and posts before=1795462350; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-resume12-211004.json"
+}

@@ -1,0 +1,184 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-closed-tab-recovery",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+  "status": "awaiting_exact_ci",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-closed-tab-recovery.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-closed-tab-recovery-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/reopened-master.jpg",
+  "observations_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/observations.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1500.json",
+  "prior_observations_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/observations.json",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T12:12:10.279Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T12:30:03.044Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "reviewer",
+  "next_step": "После прохождения полного CI на 9ab1555. Проверяющему независимо подтвердить сохранение комнаты, приглашения и последнего хода после закрытия вкладок при первой и второй игре, а также изоляцию копии вкладки при импорте и запуске другой комнаты.",
+  "checked_at": "2026-11-30T12:30:03.044Z",
+  "method": "Chromium, Node 24, Sites Worker + Miniflare D1 и реальный браузерный вход. Три изменённых файла сверены с удалённым Git tree. До исправления наблюдения закреплены проверяющим на 26e3c2a.",
+  "scope": {
+    "addressed_finding": "F522-F11-009",
+    "verified_contract": [
+      "VTT-R02",
+      "VTT-R07",
+      "VTT-AC08",
+      "VTT-AC12"
+    ],
+    "first_game": {
+      "before": "Новый редактор терял карту и привязку, в игре оставались два игрока.",
+      "after": "Та же карта и ссылка, ход 0,0, одна активная комната."
+    },
+    "existing_game": {
+      "before": "Мастер открывал более раннюю комнату в клетке 0,1, игроки были в новой на 0,0.",
+      "after": "Мастер и игроки в новой комнате на 0,0 с тем же приглашением; две исходные комнаты, без дубликата."
+    },
+    "changes": "Список ключей отложенных запусков и записи карт сохраняются до перехода в комнату. Новый редактор проверяет недавно запущенные комнаты, существующие вкладки читают собственную привязку. Ошибка сервиса сохраняет возможность повтора, резерв без активации не замещает подтверждённую игру. Копия вкладки не удаляет запись активируемой игры, пока нет подтверждённой карты для восстановления."
+  },
+  "test_change_summary": {
+    "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "logical_scenario": "Classic · запуск из сохранённой карты, восстановление нативного вида и комнаты",
+        "risk": "Потеря действующей комнаты после выхода из вкладки во время 503 либо при повторном обновлении нового редактора."
+      }
+    ],
+    "reuse_or_new_reason": "Расширен уже существующий сквозной Classic-сценарий F522-F11-008. Новая ветка отличает закрытие вкладки и повторное открытие браузерного кэша от обычной перезагрузки; отдельный постоянный тест не добавлен.",
+    "count_source": "diff 26e3c2a..9ab1555; один логический браузерный сценарий Classic из списка verifyRoom."
+  },
+  "checks": {
+    "node_24_typescript": "passed",
+    "sites_worker_build": "passed",
+    "room_preview_browser": {
+      "passed": 8,
+      "modes": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ]
+    },
+    "production_https": {
+      "passed": 1,
+      "isolated_tabs": true,
+      "old_master_file_restore": true
+    },
+    "exact_worker_diagnostics": {
+      "browser_runs_passed": 5,
+      "names": [
+        "first game after both tabs close",
+        "second game after both tabs close",
+        "newer reserved launch does not hide prior active room",
+        "copied tab imports map",
+        "copied tab begins another game"
+      ],
+      "method": "same-origin worker, independent browser player contexts; F522-F11-008 covered by permanent Classic browser case"
+    },
+    "intermediate_candidate_diagnostics": {
+      "head_sha": "c2f4243463cc8b3c88883ea2b5333cc345d3a677",
+      "browser_runs_passed": 15,
+      "api_runs_passed": 1,
+      "limits": "Промежуточный SHA. Ключевые пять браузерных сценариев, модифицированный постоянный набор и HTTPS повторены на итоговом SHA."
+    },
+    "local_full_check": {
+      "status": "interrupted",
+      "sha": "c2f4243463cc8b3c88883ea2b5333cc345d3a677",
+      "detail": "Полный локальный npm run check прерван после завершения сбоем двух параллельных воркеров общего Node-набора, без финальной сводки. Компиляция и профильные браузерные проверки прошли на итоговом SHA, полный набор обслуживает связанный Check."
+    },
+    "github_check": {
+      "run_id": 46418311502,
+      "source_head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+      "status": "in_progress",
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "step": "Run npm run check"
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "step": "Run npm run test:browser:rng"
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "step": "Run npm run test:browser"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "step": null
+        }
+      ]
+    },
+    "integration": {
+      "baseline_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "merge_tree_sha": "a1266c5604bc0f9e956a91687873c3b7c38246a6",
+      "merge_tree": "clean",
+      "acceptance": "pending_on_integrated_package"
+    }
+  },
+  "score_status": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criteria": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "assessment": "pending_independent_review",
+    "publication_accounting": "not_due_unpublished"
+  },
+  "limits": [
+    "Локальные результаты Worker/D1 не подтверждают размещённую сборку.",
+    "Независимая приёмка и согласование выпуска отдельны."
+  ],
+  "reproducible_side_case": {
+    "ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/copied-tab-recovery.mjs",
+    "modes": [
+      "import",
+      "newgame"
+    ]
+  },
+  "screenshot": {
+    "sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/reopened-master.jpg",
+    "what": "Мастер после восстановления VTT на последнем подтверждённом гексе 0,0. Worker Miniflare D1, desktop 1120×720."
+  }
+}

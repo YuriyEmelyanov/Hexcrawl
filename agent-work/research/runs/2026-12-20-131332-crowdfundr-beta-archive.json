@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-crowdfundr-beta-archive",
+  "stage": "Crowdfundr × 2022: датированный архив каталога периода запуска",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "bdf76753c0f696120b7062eff7240c3213bad74d",
+  "completed_at": "2026-12-20T13:52:24Z",
+  "status": "checkpoint_saved",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The 2022 archived discovery and current find catalogue have different memberships. Archive has dated snapshots but lacks a calendar-year catalogue covering launch dates and withdrawn or hidden projects. For the individual 2024 comparison, a rules preview remains inaccessible.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-crowdfundr-beta-archive.json",
+      "next": "Reuse the saved launch archives. For potential closure, find all-status native launch counts or date-indexed native campaigns. Best concrete continuation is Gamefound 2021 original /projects/search/rpg, where the 2022-01-21 archived JSON gives 11 pages. Check saved URLs for pageIndex values 1–10 and any 2021 crowdfunding-phase records missed on page one. Reconcile positive records, date and status for each and require comparable annual closure control.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Recovered platform-native 2022 Find snapshots and verified the known missing RPG campaign in the older general catalogue. Confirmed and separately quantified the original live crowdfunding and later sales phases.",
+  "failed_operation": {
+    "tool": "HTTP GET via curl",
+    "action": "Open official product preview for the outstanding 2024 Wicked Dungeons comparison",
+    "locator": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/498048-sample.pdf"
+  },
+  "observed_error": "curl: (22) The requested URL returned error: 403",
+  "cause_status": "unknown",
+  "stop_reason": "The 2022 archived discovery and current find catalogue have different memberships. Archive has dated snapshots but lacks a calendar-year catalogue covering launch dates and withdrawn or hidden projects. For the individual 2024 comparison, a rules preview remains inaccessible.",
+  "next": {
+    "crowdfunding": {
+      "step": "Reuse the saved launch archives. For potential closure, find all-status native launch counts or date-indexed native campaigns. Best concrete continuation is Gamefound 2021 original /projects/search/rpg, where the 2022-01-21 archived JSON gives 11 pages. Check saved URLs for pageIndex values 1–10 and any 2021 crowdfunding-phase records missed on page one. Reconcile positive records, date and status for each and require comparable annual closure control."
+    }
+  },
+  "needs_owner_action": false
+}

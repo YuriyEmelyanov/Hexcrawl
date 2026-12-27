@@ -1,0 +1,75 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "reviewer",
+  "run_id": "20261203T203704Z-reviewer-HX070-ce87d85-accepted",
+  "status": "accepted_technical_pending_linked_review",
+  "completed_at": "2026-12-03T21:03:02Z",
+  "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "execution_running": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T21:02:31Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-03T21:03:02Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "pr": 529,
+  "linked_pr": 530,
+  "linked_task_id": "HX-BL-071",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "previous_head_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+  "combined_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "tree_sha": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "linked_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "prior_review_ref": "agent-work/results/20261203T200414Z-reviewer-HX070-noted-sea-loss.json",
+  "linked_review_ref": "agent-work/results/20261203T200414Z-reviewer-HX071-combined-7a1ccde.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/technical-acceptance.json",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+  "next_role": "reviewer",
+  "next_step": "Сверить гидрологию CORE-03 на ce87d85 с исходным PR530. После совмещённой технической приёмки подготовить личную проверку пакета на приватном стенде.",
+  "publication_authorized": false,
+  "result_ref": "agent-work/results/20261203T200414Z-programmer-HX070-noted-sea-loss.json",
+  "ready_when": "Exact Check for ce87d85 succeeds; then independent CORE02/03.",
+  "technical_acceptance_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/score-assessment.json",
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+    "run_attempt": 2,
+    "conclusion": "success",
+    "jobs": [
+      [
+        "browser",
+        144589037210,
+        "success"
+      ],
+      [
+        "check",
+        144589041139,
+        "success"
+      ],
+      [
+        "world-random",
+        144589120588,
+        "success"
+      ]
+    ],
+    "node": {
+      "executed": 514,
+      "passed": 514,
+      "failed": 0
+    }
+  },
+  "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX070-ce87d85-accepted-combined.json",
+  "findings_verified_fixed": [
+    "HX070-F1-R5-NOTES-SEA-RECOVERY"
+  ]
+}

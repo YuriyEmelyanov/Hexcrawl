@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-19-232612-regional-campaign-source-review",
+  "checked_at": "2026-12-19T23:29:00Z",
+  "status": "saved_verified_campaign_and_product_signals",
+  "base_sha": "5dc498dd30e1b7b66c9d39b7714a62a61dd6b5a2",
+  "new_standalone_games": [],
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "closed_cells": [],
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "blocker": "Выгрузка завершений Kickstarter неполная для всех запусков. В сентябре 88 строк и 87 уникальных URL, неуспешные запуски в выгрузке не представлены."
+  },
+  "argosa": {
+    "game_id": "ARGOSA",
+    "kind": "boxed_regional_setting_and_adventure_supplement",
+    "dedup_key": "kickstarter:lowfantasygaming/argosa-boxed-set",
+    "primary_campaign": {
+      "source": "https://www.kickstarter.com/projects/lowfantasygaming/argosa-boxed-set",
+      "locator": "Campaign heading, funding period and counters",
+      "access_level": "public",
+      "campaign_start": "2026-11-24",
+      "campaign_end": "2026-12-15",
+      "backers": 1675,
+      "pledged": 342144,
+      "currency": "AUD"
+    },
+    "alternate_snapshot": {
+      "source": "https://www.kickstarter.com/projects/lowfantasygaming/argosa-boxed-set?category_id=Q2F0ZWdvcnktMzQ%3D",
+      "backers": 1674,
+      "pledged": 341886,
+      "currency": "AUD",
+      "note": "Earlier rendering of the same campaign, canonical direct campaign read is preferred."
+    },
+    "core_campaign": {
+      "source": "https://www.kickstarter.com/projects/lowfantasygaming/tales-of-argosa/",
+      "locator": "Campaign summary",
+      "dedup_key": "kickstarter:lowfantasygaming/tales-of-argosa",
+      "year": 2024,
+      "backers": 667,
+      "pledged": 71640,
+      "currency": "AUD"
+    },
+    "comparison": {
+      "prior_box_backers": 1282,
+      "prior_box_pledged_aud": 263202,
+      "delta_backers_range": [
+        392,
+        393
+      ],
+      "core_backer_multiple_rounded": 2.51,
+      "cross_campaign_backer_overlap": "unknown"
+    },
+    "sources": [
+      {
+        "source": "https://lowfantasygaming.com/2026/11/20/kickstarter-24-nov/",
+        "access": "public publisher",
+        "locator": "What’s in the box; Extras",
+        "fact": "A1 and A3 hex maps, versioned GM/player adventure maps, a physical hex drop table, boxed setting, and optional second printing of the core hardcover."
+      },
+      {
+        "source": "https://lowfantasygaming.com/2026/01/14/argosa-hex-map/",
+        "access": "public first-party map reveal",
+        "locator": "January 14 2026, A1 announced as six miles per hex",
+        "fact": "Published design target: 6 mi/hex. No geometry definition stated."
+      },
+      {
+        "source": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/479871-sample.pdf#page=5",
+        "access": "publisher’s public playtest v10 preview",
+        "locator": "Hexploration table of contents pp. 134–140",
+        "fact": "Core has a prior hexploration chapter. Preview does not establish exact travel or optional drop-table procedure for the 2026 box."
+      }
+    ],
+    "operational_requirements": [
+      {
+        "source_rule_ref": "https://lowfantasygaming.com/2026/01/14/argosa-hex-map/#A1-map-announced",
+        "normative_kind": "publisher_map_specification",
+        "applicability": "Published design for A1 Argosa map; inputs for optional prepared-map scenario",
+        "layer": "L1",
+        "trigger_or_user_action": "Prepare a digital working copy of the published A1 Argosa regional map.",
+        "inputs_and_units": {
+          "map_edition": "Argosa boxed region A1",
+          "scale_miles_per_hex": 6,
+          "artifact_state": "publisher preview"
+        },
+        "product_operation": "Set the regional grid scale metadata and place existing locations at their matching hex positions.",
+        "expected_output": "Prepared regional view with retained 6-mile scale and stable locations on reload.",
+        "constraints_and_exceptions": [
+          "Map dimensions are print format; the six-mile scale is in-world. Printed rule for corner-to-corner or face-to-face remains unknown.",
+          "Specific need for hidden GM secrets on the A1 region itself is unconfirmed; publisher confirmed GM/player variants for adventure maps."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "The region is configured to 6 mi/hex and a test location is placed in a known cell.",
+            "when": "Export and reopen the prepared regional map.",
+            "expected": "The map shows 6 mi/hex and the location remains in the same cell."
+          }
+        ],
+        "source_vs_product_interpretation": "Scale is publisher-confirmed; export and reload are test operations for HexCrawl. No product implementation asserted.",
+        "canonical_rule_refs": [
+          "map.physical_hex_scale",
+          "S06-C04"
+        ],
+        "unresolved_parameters": [
+          "Hex size geometry",
+          "Tables and final procedure of Bronze Book of Yeg",
+          "Exact locality and key mappings for final box",
+          "Product implementation on current release"
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    ],
+    "proposal": {
+      "proposal_id": "HX-RSR-ARGOSA-BOX",
+      "version": "0.2",
+      "status": "candidate",
+      "baseline_proposal_ref": "agent-work/research/proposals/2026-12-05-103032-argosa-box-argosa-v0.1.md",
+      "ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "prior": "Предварительный сигнал спроса от текущего сбора.",
+      "proposed": "Усилить качественное основание для сценариев наполнения и готовой игры на региональной 6-мильной карте.",
+      "impact": "Создание региона с нуля, числовые баллы, общий рейтинг, состав и когорты не пересчитывались.",
+      "sensitivity": "Оба счётчика дают 2,51× от кампании ядра. Неизвестны доля заявок на дополнительный тираж ядра, пересечение кампаний и число действующих мастеров.",
+      "unresolved": [
+        "финальная процедура наполнения из Bronze Book of Yeg",
+        "независимое использование карты за столом"
+      ]
+    }
+  },
+  "flail": {
+    "kind": "digital_regional_mapping_companion",
+    "dedup_key": "backerkit:games-omnivorous/flail-an-old-school-fantasy-brawler",
+    "prior_proposal_ref": "agent-work/research/proposals/2026-12-05-103032-flail-support-v0.1.md",
+    "sources": [
+      {
+        "url": "https://hexcrawl-toolbox.gamesomnivorous.com/",
+        "access_level": "public",
+        "locator": "Toolbar, Tables and Region Name",
+        "fact": "Publisher tool exposes New, Save, Load, Export and Tables."
+      },
+      {
+        "url": "https://www.backerkit.com/c/projects/games-omnivorous/flail-an-old-school-fantasy-brawler/updates/57195",
+        "access_level": "public",
+        "locator": "Mass production and Hexcrawl Toolbox",
+        "fact": "Creator reported physical production and 12 extra illustrated unusual hexes. Same campaign."
+      }
+    ],
+    "effect": "Открытый редактор усиливает подтверждение цифрового сценария подготовки региональной карты и служит образцом для сравнения. Функциональный цикл и аудитория редактора требуют проверки."
+  },
+  "next": "Взять первую открытую ячейку с полным каталогом первоначальных запусков. Для Kickstarter × 2026 нужен полный список запусков двух категорий, включая неуспешные и отменённые. Для Argosa сверить Bronze Book of Yeg по финальному экземпляру, для FLAIL проверить создание–сохранение–повторное открытие карты в официальном редакторе и найти независимый пример использования."
+}

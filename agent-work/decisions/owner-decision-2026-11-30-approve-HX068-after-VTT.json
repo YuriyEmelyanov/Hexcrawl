@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-decision-2026-11-30-approve-HX068-after-VTT",
+  "status": "active",
+  "recorded_at": "2026-11-30T12:41:40.140Z",
+  "date_local": "2026-11-30",
+  "owner_quote": "HX-BL-068 утверждаю старт. Но все остальные задачи после задачи по VTT.",
+  "source": "Прямое сообщение владельца в чате команды HexCrawl",
+  "previous_priority_ref": "agent-work/decisions/owner-decision-2026-11-29-vtt-development-priority.json",
+  "product_priority": {
+    "task_id": "HX-BL-078",
+    "priority": 1,
+    "mode": "exclusive_until_task_completed",
+    "scope": "Все остальные продуктовые задачи, включая интервью, подготовку спецификаций, разработку и приёмку, выполняются после завершения HX-BL-078 в утверждённых границах либо по отдельному новому указанию владельца."
+  },
+  "approval": {
+    "task_id": "HX-BL-068",
+    "type": "owner_task_start_approval",
+    "status": "approved",
+    "proposal_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json",
+    "approved_scope": [
+      "Classic, базовый масштаб 5–6 миль, существующий путь создания региона одним кликом. Первый выпуск не меняет другие режимы.",
+      "Успешный результат содержит одно связное озеро, не соединённое с морем, и не менее одного связного компонента суши внутри его границы. Внешняя граница острова соприкасается только с тем же озером.",
+      "Остров использует существующие биомы и данные региона. Новые таблицы контента, отдельные правила поселений и новые типы POI не входят в выпуск.",
+      "Результат отображается на карте и в PNG, сохраняется и открывается из JSON. Добавление откатывается и повторяется одной парой Undo/Redo.",
+      "Если выбранные параметры и занятая карта не допускают корректную геометрию, действие отказывается атомарно с понятным сообщением и без изменения карты, RNG и истории."
+    ],
+    "execution_gate": {
+      "task_id": "HX-BL-078",
+      "condition": "completed",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+    },
+    "first_role_after_gate": "business_analyst",
+    "release_authorized": false
+  },
+  "execution": "Сохраняются уже выданные разрешения и зафиксированные ответы. HX-BL-064 и HX-BL-069 отложены вместе с HX-BL-068; исследовательская программа ведётся по отдельному договору.",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо проверить точный SHA 9ab1555 в черновике PR №522 после успешного полного CI. Проверить повторный вход мастера в первую и вторую комнаты и изоляцию вкладок. Затем двигаться по утверждённому VTT.",
+  "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-closed-tab-recovery-reviewer.json",
+  "release_authorized": false
+}

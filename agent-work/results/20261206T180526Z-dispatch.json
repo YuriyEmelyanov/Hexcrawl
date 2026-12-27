@@ -1,0 +1,164 @@
+{
+  "launch_started_at": "2026-12-06T18:05:26Z",
+  "completed_at": "2026-12-06T18:39:31Z",
+  "automation": {
+    "start": {
+      "checked_at": "2026-12-06T18:06:17Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T18:39:15Z",
+      "is_enabled": true
+    }
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-064",
+      "role": "programmer",
+      "stage": "repair_manual_ocean_bridge",
+      "status": "review_defect_fixed_required_ci_running",
+      "pr": 543,
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "result_ref": "agent-work/results/20261206T180651Z-programmer-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T180651Z-programmer-HX-BL-064-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "reviewer",
+      "stage": "recheck_compact_png_and_ford",
+      "status": "accepted_scoped_private_stand_next",
+      "pr": 542,
+      "head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+      "result_ref": "agent-work/results/20261206T182414Z-reviewer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T182414Z-reviewer-HX-BL-063-programmer.json",
+      "superseded_by": "agent-work/results/20261206T182931Z-reviewer-HX-BL-063.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "reviewer",
+      "stage": "record_one_mile_png_route_regression",
+      "status": "changes_required_one_mile_png",
+      "pr": 542,
+      "head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+      "result_ref": "agent-work/results/20261206T182931Z-reviewer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T182931Z-reviewer-HX-BL-063-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "repair_one_mile_route_labels",
+      "status": "one_mile_route_labels_fixed_ci_running",
+      "pr": 542,
+      "head_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
+      "result_ref": "agent-work/results/20261206T183026Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T183026Z-programmer-HX-BL-063-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-064",
+      "role": "reviewer",
+      "stage": "recheck_manual_ocean_bridge",
+      "status": "accepted_scoped_private_stand_next",
+      "pr": 543,
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "result_ref": "agent-work/results/20261206T183450Z-reviewer-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T183450Z-reviewer-HX-BL-064-programmer.json"
+    }
+  ],
+  "checks": [
+    {
+      "pr": 542,
+      "run_id": 47685874946,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 543,
+      "run_id": 47683545411,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 540,
+      "run_id": 47679310439,
+      "jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "active_project_claims": [],
+  "stop_reason": "next_role_time_threshold",
+  "next": {
+    "task_id": "HX-BL-064",
+    "pr": 543,
+    "role": "programmer",
+    "step": "Выложить принятую сборку PR №543 на общий приватный стенд. Проверить точную версию 6204a546 и передать владельцу сценарий личной приёмки ручного объединения и роста побережья.",
+    "handoff_ref": "agent-work/handoffs/20261206T183450Z-reviewer-HX-BL-064-programmer.json",
+    "min_remaining_seconds_exclusive": 1800,
+    "observed_remaining_seconds": 1555
+  },
+  "queued_after": {
+    "pr_542": "Required CI then independent exact-head PNG review.",
+    "pr_540": "Exact-head CI green; reviewer stage and host-side unattended expiry proof pending."
+  },
+  "site_changes": [],
+  "score_changes": []
+}

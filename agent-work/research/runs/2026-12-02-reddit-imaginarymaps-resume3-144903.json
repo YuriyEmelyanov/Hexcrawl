@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume3-144903",
+  "status": "checkpoint",
+  "stage": "resume3_r_imaginarymaps_archive",
+  "started_at": "2026-12-02T14:49:03.372Z",
+  "completed_at": "2026-12-02T14:50:34.850Z",
+  "objective": "Close the remaining November 2026 r/imaginarymaps post window and retry the exact comment cursor.",
+  "completion_condition": "Screen all returned pages and preserve any remaining exact cursor.",
+  "last_successful_step": "Closed and screened the available November post window (288 returned records); comment continuation returned no page.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "continue comment pagination",
+    "safe_locator": "comments before=1796052247"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "post window completed; comment source timeout before first page; checkpoint saved and queue advances per contract",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 288,
+    "posts_status": "complete",
+    "comments_status": "partial_source_timeout",
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 203,
+    "confirmed_november_pairs": 18
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "r/DMAcademy next; retain r/imaginarymaps comments cursor 1796052247; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-imaginarymaps-resume3-144903.json"
+}

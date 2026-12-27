@@ -1,0 +1,2725 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-reddit-pathfinder-012619",
+  "generated_at": "2026-12-01T01:33:25.915Z",
+  "subreddit": "Pathfinder2e",
+  "interval": {
+    "start_inclusive_utc": "2025-11-01T00:00:00Z",
+    "end_exclusive_utc": "2026-11-01T00:00:00Z"
+  },
+  "status": "annual_post_index_complete_comments_partial",
+  "prior_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+  "source": "Arctic Shift",
+  "endpoints": {
+    "comments": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "thread": "https://arctic-shift.photon-reddit.com/api/comments/tree"
+  },
+  "coverage": {
+    "subreddit": "Pathfinder2e",
+    "status": "annual_post_index_complete_comments_partial",
+    "posts": 15677,
+    "post_months": 12,
+    "comments_page_pass": 7823,
+    "comment_months_complete": 0,
+    "previous_targeted_comments": 1109,
+    "matched_older_cached_tree_ids": 57,
+    "registry_names_domains_screened": 288,
+    "hexcrawl_ru_hits": 0,
+    "new_confirmed_pairs": 0,
+    "prior_confirmed_pairs_for_ordered_merge": 7,
+    "registry_delta": 1
+  },
+  "resume_cursors": [
+    {
+      "month": "2025-11",
+      "after_utc": "2025-11-04T20:26:14Z",
+      "dedup_ids_at_boundary": [
+        "nn487oh"
+      ],
+      "rows": 4060,
+      "pages": 41,
+      "started": true
+    },
+    {
+      "month": "2025-12",
+      "after_utc": "2025-12-04T03:12:48Z",
+      "dedup_ids_at_boundary": [
+        "ns6nvki"
+      ],
+      "rows": 3763,
+      "pages": 38,
+      "started": true
+    },
+    {
+      "month": "2026-01",
+      "after_utc": "2025-12-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-02",
+      "after_utc": "2026-01-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-03",
+      "after_utc": "2026-02-28T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-04",
+      "after_utc": "2026-03-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-05",
+      "after_utc": "2026-04-30T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-06",
+      "after_utc": "2026-05-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-07",
+      "after_utc": "2026-06-30T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-08",
+      "after_utc": "2026-07-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-09",
+      "after_utc": "2026-08-31T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    },
+    {
+      "month": "2026-10",
+      "after_utc": "2026-09-30T23:59:59Z",
+      "dedup_ids_at_boundary": [],
+      "rows": 0,
+      "pages": 0,
+      "started": false
+    }
+  ],
+  "note": "Проверен полный сохранённый годовой индекс постов и постраничные окна комментариев. Открытые месяцы показаны с точной границей. Совпадения по словам Hex, hex crawl и готовым сценариям тематические, пока источник не докажет действие с цифровой гекс-картой. Сверка с локальными копиями деревьев выявила пересечение ID, поэтому объёмы разных способов выгрузки показываются отдельно. UTC — по created_utc конкретной записи.",
+  "screen": {
+    "posts": {
+      "months": {
+        "2025-11": {
+          "page_count": 15,
+          "rows": 1430,
+          "first_after_utc": "2025-10-31T23:59:59Z",
+          "resume_after_utc": "2025-11-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "4a9ebaf6bc914f4ca9003147bfecc4e1a1e9765c9dcf629797160ceffeb53f30",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1762171613,
+              "before": 1764547200,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            },
+            {
+              "after": 1762499996,
+              "before": 1763104797,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2025-12": {
+          "page_count": 14,
+          "rows": 1289,
+          "first_after_utc": "2025-11-30T23:59:59Z",
+          "resume_after_utc": "2025-12-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "3650246e0d91650cb5c14b11c2aaccb21061f879d51ca5c96417a9bd17cacbe9",
+          "complete": true,
+          "errors": []
+        },
+        "2026-01": {
+          "page_count": 15,
+          "rows": 1480,
+          "first_after_utc": "2025-12-31T23:59:59Z",
+          "resume_after_utc": "2026-01-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "7086012c43969e666ccc6b5da4d4d52f685d812230b84db2880c452bb4e3441a",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1767225599,
+              "before": 1769904000,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-02": {
+          "page_count": 15,
+          "rows": 1431,
+          "first_after_utc": "2026-01-31T23:59:59Z",
+          "resume_after_utc": "2026-02-28T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "dbe9ec0c273844cec053c0dac6fed777cbed6e16e93cfae517b7b38a67452953",
+          "complete": true,
+          "errors": []
+        },
+        "2026-03": {
+          "page_count": 14,
+          "rows": 1314,
+          "first_after_utc": "2026-02-28T23:59:59Z",
+          "resume_after_utc": "2026-03-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "c1426e54a2648a3826fcb0a07fd58be6ac6150f3233ccf8b2fe191abe23b4203",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1772920637,
+              "before": 1775001600,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-04": {
+          "page_count": 13,
+          "rows": 1202,
+          "first_after_utc": "2026-03-31T23:59:59Z",
+          "resume_after_utc": "2026-04-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "9d01145674892b20737142ff9953d7b4ae251b63e22f0adb1708f6c394fadbb7",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1775204596,
+              "before": 1777593600,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-05": {
+          "page_count": 14,
+          "rows": 1271,
+          "first_after_utc": "2026-04-30T23:59:59Z",
+          "resume_after_utc": "2026-05-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "0a8f8b76f5cbb284121029cfce1ab134352771ffade51aca7be82c8682fbb45a",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1777887724,
+              "before": 1780272000,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-06": {
+          "page_count": 15,
+          "rows": 1302,
+          "first_after_utc": "2026-05-31T23:59:59Z",
+          "resume_after_utc": "2026-06-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "983700a08ccaddea4161526b1ac24e50c23322e00309d77e46b4d04637f2d086",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1780271999,
+              "before": 1782864000,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-07": {
+          "page_count": 17,
+          "rows": 1559,
+          "first_after_utc": "2026-06-30T23:59:59Z",
+          "resume_after_utc": "2026-07-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "6a7d3702d8ede07d7a440dd4b7a35c95cb6151e4010cf001973333dc92587419",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1782863999,
+              "before": 1785542400,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-08": {
+          "page_count": 15,
+          "rows": 1326,
+          "first_after_utc": "2026-07-31T23:59:59Z",
+          "resume_after_utc": "2026-08-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "b6a477bea6c4362b318c6f7b6431f7fa237efc1b327fb2d6db18c504d4489580",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1785542399,
+              "before": 1788220800,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-09": {
+          "page_count": 11,
+          "rows": 1054,
+          "first_after_utc": "2026-08-31T23:59:59Z",
+          "resume_after_utc": "2026-09-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "8f2e13f66ba35c81f1a05a1722caa226e23bc19c3757f437d69fed243e7d319e",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1788718060,
+              "before": 1790812800,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        },
+        "2026-10": {
+          "page_count": 12,
+          "rows": 1019,
+          "first_after_utc": "2026-09-30T23:59:59Z",
+          "resume_after_utc": "2026-10-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": "a53a063284f746089159de0422a0f3472268b25f408ac0746733637812b265dc",
+          "complete": true,
+          "errors": [
+            {
+              "after": 1791041807,
+              "before": 1793491200,
+              "status": "422",
+              "error": "Timeout. Maybe slow down a bit"
+            }
+          ]
+        }
+      },
+      "screened": 15677,
+      "theme_hits": 163,
+      "registry_hits": 462,
+      "dictionary_tool_counts": {
+        "procreate": 5,
+        "roll20-vtt": 44,
+        "foundry-vtt": 311,
+        "google-sheets": 3,
+        "inkarnate": 10,
+        "dungeondraft": 5,
+        "fantasy-grounds": 10,
+        "illustrator": 1,
+        "indesign": 2,
+        "photoshop": 1,
+        "phairos-studio": 12,
+        "doodeman-hexmap": 4,
+        "willgabrielpereira-hexmap": 4,
+        "mapeditor-tiled": 1,
+        "legendkeeper": 5,
+        "latex-wargame": 2,
+        "anthropic-claude": 4,
+        "cartomancer-dimitroff": 2,
+        "grass-gis": 5,
+        "hexroll": 1,
+        "wirehallmedic-hexcrawler": 1,
+        "donjon": 1,
+        "hexatlas-nerdygm": 1,
+        "gimp": 5,
+        "rspatial-terra": 4,
+        "google-slides": 2,
+        "fracterra-wilbur": 1,
+        "jzahn-gygax": 3,
+        "teranya-hexcrawling": 1,
+        "dungeon-scrawl": 1,
+        "ms-paint": 2,
+        "affinity-family": 7,
+        "tydirium7-great-kingdom": 2,
+        "canva": 2,
+        "hexer": 1,
+        "hexer-jonaspeheim": 1,
+        "tabletop-simulator": 1,
+        "google-gemini-image-generation": 1,
+        "escaladedev-hexcrawl": 1,
+        "clip-studio-paint": 4,
+        "ialdabaoth-hexmarch": 1,
+        "fantasy-world-generator-windmill": 3,
+        "augur-hexlands": 2,
+        "wonderdraft": 3,
+        "krita": 5,
+        "foundry-pf2e-kingmaker-hex-exploration": 1,
+        "world-anvil": 2,
+        "aseprite": 2,
+        "lindsaykwardell-obsidian-mausritter": 1,
+        "hexagons-luan": 2,
+        "prof958-kingmakertools": 1
+      },
+      "owner_domain_hits": [],
+      "candidate_count": 174,
+      "high_priority_count": 48,
+      "candidate_locators": [
+        {
+          "id": "1onuuta",
+          "author": "hollander93",
+          "created_utc": 1762220891,
+          "title": "Kingmaker GM question.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1onuuta/kingmaker_gm_question/"
+        },
+        {
+          "id": "1ooceyq",
+          "author": "DnDPhD",
+          "created_utc": 1762275157,
+          "title": "Hexploration Map...with Stickers! (QFF Spoilers for Book 1, Chapter 3)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ooceyq/hexploration_mapwith_stickers_qff_spoilers_for/"
+        },
+        {
+          "id": "1orcqs9",
+          "author": "Fa6ade",
+          "created_utc": 1762566031,
+          "title": "Using daggerheart for Kingmaker Kingdom Building",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1orcqs9/using_daggerheart_for_kingmaker_kingdom_building/"
+        },
+        {
+          "id": "1orjasu",
+          "author": "Technocrat1011",
+          "created_utc": 1762586980,
+          "title": "Calendar App??",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1orjasu/calendar_app/"
+        },
+        {
+          "id": "1orpjcb",
+          "author": "Seravajan",
+          "created_utc": 1762608844,
+          "title": "Remaster Witch level 1 (first time PF2)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1orpjcb/remaster_witch_level_1_first_time_pf2/"
+        },
+        {
+          "id": "1os7k1i",
+          "author": "_DiamondBack_",
+          "created_utc": 1762655006,
+          "title": "Just finished creating my world map for my first campaign. It's far from amazing, but I had fun making it.",
+          "tools": [
+            "inkarnate"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/w1m46bkb450g1.jpeg"
+        },
+        {
+          "id": "1osufd7",
+          "author": "Seravajan",
+          "created_utc": 1762721555,
+          "title": "[Updated version] Level 1 Human Witch",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1osufd7/updated_version_level_1_human_witch/"
+        },
+        {
+          "id": "1oupco1",
+          "author": "Beador",
+          "created_utc": 1762904225,
+          "title": "Thirst for Blood Battle Map Help",
+          "tools": [
+            "roll20-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://i.redd.it/9knuv91drp0g1.png"
+        },
+        {
+          "id": "1oussjc",
+          "author": "Ruddie",
+          "created_utc": 1762913404,
+          "title": "Hexploration sandbox game",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1oussjc/hexploration_sandbox_game/"
+        },
+        {
+          "id": "1oxvnbk",
+          "author": "Cyclops61",
+          "created_utc": 1763223314,
+          "title": "I created a map for the Temple of Irori in Ruby Phoenix in Dungeon Alchemist",
+          "tools": [
+            "dungeondraft"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/73e561mh3g1g1.jpeg"
+        },
+        {
+          "id": "1p3ah2q",
+          "author": "Turevaryar",
+          "created_utc": 1763759446,
+          "title": "Which AP has the toughest/easiest combats?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1p3ah2q/which_ap_has_the_toughesteasiest_combats/"
+        },
+        {
+          "id": "1p6otzu",
+          "author": "DukeDoozy",
+          "created_utc": 1764105502,
+          "title": "Learning While Doing, or, The Tale of the Invisible Gorilla",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1p6otzu/learning_while_doing_or_the_tale_of_the_invisible/"
+        },
+        {
+          "id": "1p93ig0",
+          "author": "Agreeable_Bee_7763",
+          "created_utc": 1764357514,
+          "title": "About Resentment Witches",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1p93ig0/about_resentment_witches/"
+        },
+        {
+          "id": "1p9b7za",
+          "author": "PrinceCaffeine",
+          "created_utc": 1764377380,
+          "title": "Advice on Knowledge, Stealth focused Cobyslarni Witch",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1p9b7za/advice_on_knowledge_stealth_focused_cobyslarni/"
+        },
+        {
+          "id": "1pbcxxd",
+          "author": "ManectricBound",
+          "created_utc": 1764596166,
+          "title": "Best/Easiest ways to make a good Blood in the Water build for a Witch?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pbcxxd/besteasiest_ways_to_make_a_good_blood_in_the/"
+        },
+        {
+          "id": "1pbohyj",
+          "author": "SurrealSage",
+          "created_utc": 1764622380,
+          "title": "Hex Map of The Immortal Principality of Ustalav and the Surrounding Regions",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/ox82kfbvnn4g1.jpeg"
+        },
+        {
+          "id": "1pdv05y",
+          "author": "PlonixMCMXCVI",
+          "created_utc": 1764837692,
+          "title": "Good subsystem to try?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pdv05y/good_subsystem_to_try/"
+        },
+        {
+          "id": "1pdxymd",
+          "author": "D16_Nichevo",
+          "created_utc": 1764848770,
+          "title": "Outlaws of Alkenstar: Review and Campaign Retrospective",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/feqdo4r4b65g1.png"
+        },
+        {
+          "id": "1pe4in8",
+          "author": "ImaginaryLaugh8305",
+          "created_utc": 1764865881,
+          "title": "RAW Hexploration doesn't make any sense, any suggestions to fix?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pe4in8/raw_hexploration_doesnt_make_any_sense_any/"
+        },
+        {
+          "id": "1pessri",
+          "author": "Reasonable_Bug_6151",
+          "created_utc": 1764934474,
+          "title": "Kingmaker 2e hex map",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pessri/kingmaker_2e_hex_map/"
+        },
+        {
+          "id": "1pf3e6v",
+          "author": "blindsailer",
+          "created_utc": 1764960927,
+          "title": "Vehicles and Hexploration (Forced March)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pf3e6v/vehicles_and_hexploration_forced_march/"
+        },
+        {
+          "id": "1pfai0e",
+          "author": "froggedface",
+          "created_utc": 1764978351,
+          "title": "PF2e's worst adventures?? (probably not). Fall of Plaguestone -> Wardens of Wildwood full campaign debrief, plus random thoughts!",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pfai0e/pf2es_worst_adventures_probably_not_fall_of/"
+        },
+        {
+          "id": "1pg23iz",
+          "author": "perryhopeless",
+          "created_utc": 1765060632,
+          "title": "Island Hopping or Seafaring Hexcrawl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pg23iz/island_hopping_or_seafaring_hexcrawl/"
+        },
+        {
+          "id": "1pghsyr",
+          "author": "D16_Nichevo",
+          "created_utc": 1765112424,
+          "title": "Outlaws of Alkenstar: Review and Campaign Retrospective",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pghsyr/outlaws_of_alkenstar_review_and_campaign/"
+        },
+        {
+          "id": "1pimhg4",
+          "author": "FloralSkyes",
+          "created_utc": 1765322064,
+          "title": "Positive Caster Discussion: What is your favourite low level focus spell?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pimhg4/positive_caster_discussion_what_is_your_favourite/"
+        },
+        {
+          "id": "1pjayq1",
+          "author": "WonderfulSize8455",
+          "created_utc": 1765392637,
+          "title": "After 62 sessions (almost 1.5 years) we ended the Stolen Fate Campaign!",
+          "tools": [
+            "doodeman-hexmap",
+            "willgabrielpereira-hexmap"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pjayq1/after_62_sessions_almost_15_years_we_ended_the/"
+        },
+        {
+          "id": "1pjpg7d",
+          "author": "Lucentfir",
+          "created_utc": 1765430528,
+          "title": "Witch Hexes and Lessons",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pjpg7d/witch_hexes_and_lessons/"
+        },
+        {
+          "id": "1pltyyh",
+          "author": "Lossts_guided_tours",
+          "created_utc": 1765654611,
+          "title": "Survey results: what is your interest in certain aspects of playing TTRPGs",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pltyyh/survey_results_what_is_your_interest_in_certain/"
+        },
+        {
+          "id": "1psr3o4",
+          "author": "logAnomaly",
+          "created_utc": 1766379830,
+          "title": "Organized Play Hexploration/Overland Travel Build Advice",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1psr3o4/organized_play_hexplorationoverland_travel_build/"
+        },
+        {
+          "id": "1ptdbcn",
+          "author": "Ruddie",
+          "created_utc": 1766443436,
+          "title": "Advice on running survival and exploration in difficult terrain",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ptdbcn/advice_on_running_survival_and_exploration_in/"
+        },
+        {
+          "id": "1puvuxp",
+          "author": "Lawrencelot",
+          "created_utc": 1766606081,
+          "title": "Hex isometric battlemaps are perfect for dynamic PF2e combat: why are they so rare?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/35qyh0q6h79g1.png"
+        },
+        {
+          "id": "1pzh94j",
+          "author": "Dreyfus2006",
+          "created_utc": 1767098834,
+          "title": "Are there any \"out  of the box\" campaigns for DMs without disposable time?",
+          "tools": [
+            "roll20-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1pzh94j/are_there_any_out_of_the_box_campaigns_for_dms/"
+        },
+        {
+          "id": "1q1uv44",
+          "author": "J4szczur3141",
+          "created_utc": 1767348231,
+          "title": "Age of Ashes Book 2 hexploration advice",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1q1uv44/age_of_ashes_book_2_hexploration_advice/"
+        },
+        {
+          "id": "1q6fdb5",
+          "author": "Cool-Noise2192",
+          "created_utc": 1767792555,
+          "title": "Dual Class synergies that are NOT 2 martials",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1q6fdb5/dual_class_synergies_that_are_not_2_martials/"
+        },
+        {
+          "id": "1q88dwj",
+          "author": "perryphery",
+          "created_utc": 1767965692,
+          "title": "Lair of the Lizard Queen painted by me",
+          "tools": [
+            "procreate"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1q88dwj"
+        },
+        {
+          "id": "1qaua4a",
+          "author": "ingomon",
+          "created_utc": 1768222928,
+          "title": "Stolen Fate - Harrow Court Map (base)",
+          "tools": [
+            "inkarnate"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qaua4a/stolen_fate_harrow_court_map_base/"
+        },
+        {
+          "id": "1qd075r",
+          "author": "Slaagwyn",
+          "created_utc": 1768426518,
+          "title": "To the players and GMs who use FG",
+          "tools": [
+            "fantasy-grounds"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qd075r/to_the_players_and_gms_who_use_fg/"
+        },
+        {
+          "id": "1qgxycx",
+          "author": "decPL",
+          "created_utc": 1768808539,
+          "title": "[Noob question] Explosion of Power + multiple spells",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qgxycx/noob_question_explosion_of_power_multiple_spells/"
+        },
+        {
+          "id": "1qh0q1p",
+          "author": "VicenarySolid",
+          "created_utc": 1768818682,
+          "title": "Revenge of the Runelords Token Rings pack for FoundryVTT (or any other virtual table)",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1qh0q1p"
+        },
+        {
+          "id": "1qhes1e",
+          "author": "nisviik",
+          "created_utc": 1768852511,
+          "title": "The Psychic has no right being a 2 spell slot caster",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/do3uelxyuceg1.jpeg"
+        },
+        {
+          "id": "1qjmyhb",
+          "author": "HelixWalk",
+          "created_utc": 1769062710,
+          "title": "Why does Manifest Will have a basic saving throw?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qjmyhb/why_does_manifest_will_have_a_basic_saving_throw/"
+        },
+        {
+          "id": "1qkx84v",
+          "author": "Rewton1",
+          "created_utc": 1769189633,
+          "title": "Sub system use advice (Leadership, exploration, victory points and reputation) for node war like campaign",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qkx84v/sub_system_use_advice_leadership_exploration/"
+        },
+        {
+          "id": "1ql6bl4",
+          "author": "ctwalkup",
+          "created_utc": 1769210324,
+          "title": "Breakdown of Stream+ January Roundup",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ql6bl4/breakdown_of_stream_january_roundup/"
+        },
+        {
+          "id": "1qmi34e",
+          "author": "Mikaelious",
+          "created_utc": 1769344833,
+          "title": "Multiclass archetypes ranked based on their subclass availability",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/dzs5fctclhfg1.png"
+        },
+        {
+          "id": "1qmo9ou",
+          "author": "Knightedangel01",
+          "created_utc": 1769359714,
+          "title": "I built a hexmap tool for sandbox play — PF2e GMs, would this help with hexploration?",
+          "tools": [
+            "doodeman-hexmap",
+            "hexatlas-nerdygm",
+            "willgabrielpereira-hexmap"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/7yistb0uyifg1.png"
+        },
+        {
+          "id": "1qrb71i",
+          "author": "Ok_Survey_2027",
+          "created_utc": 1769792610,
+          "title": "Thoughts on this creature table for my Dragon of Icespire Peak conversion",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/0fp59m1xoigg1.png"
+        },
+        {
+          "id": "1qt8uek",
+          "author": "Advanced_Humor_9744",
+          "created_utc": 1769975717,
+          "title": "How do I slow down my pace in the campaign?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qt8uek/how_do_i_slow_down_my_pace_in_the_campaign/"
+        },
+        {
+          "id": "1qu0e9q",
+          "author": "SirSpritely",
+          "created_utc": 1770051046,
+          "title": "Confused about the Witch and Hexes!",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qu0e9q/confused_about_the_witch_and_hexes/"
+        },
+        {
+          "id": "1qw3f60",
+          "author": "Bayuo_ElephantHunter",
+          "created_utc": 1770244663,
+          "title": "Running Kingmaker, a little confused in Book 1",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qw3f60/running_kingmaker_a_little_confused_in_book_1/"
+        },
+        {
+          "id": "1qwn1fc",
+          "author": "Ruddie",
+          "created_utc": 1770302471,
+          "title": "Adventure Path Recommendations",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1qwn1fc/adventure_path_recommendations/"
+        },
+        {
+          "id": "1qx15fl",
+          "author": "MM_InfamousSky",
+          "created_utc": 1770333767,
+          "title": "The most popular Pf2e Adventure Path returns as a Hardcover Compilation! Pathfinder Adventure Path: Season of Ghosts is available on FoundryVTT!",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/swikzn56erhg1.jpeg"
+        },
+        {
+          "id": "1qxndzi",
+          "author": "AAABattery03",
+          "created_utc": 1770397650,
+          "title": "Pathfinder Spring Errata is Up!",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://paizo.com/pathfinder/faq"
+        },
+        {
+          "id": "1r0cavl",
+          "author": "Chubby_Cherub7",
+          "created_utc": 1770661978,
+          "title": "How do I learn a ritual?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1r0cavl/how_do_i_learn_a_ritual/"
+        },
+        {
+          "id": "1r0w7nq",
+          "author": "VicenarySolid",
+          "created_utc": 1770715501,
+          "title": "Spore War Token Rings pack for FoundryVTT (or any other virtual table)",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://www.reddit.com/gallery/1r0w7nq"
+        },
+        {
+          "id": "1r3ki80",
+          "author": "Theaitetos",
+          "created_utc": 1770973803,
+          "title": "The \"Weakness Gap\": Why Casters are falling behind in the \"Weakness\" meta (and how to fix it)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1r3ki80/the_weakness_gap_why_casters_are_falling_behind/"
+        },
+        {
+          "id": "1ravh3u",
+          "author": "Educational_Bet_5067",
+          "created_utc": 1771691440,
+          "title": "How to adjust for too many players.",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ravh3u/how_to_adjust_for_too_many_players/"
+        },
+        {
+          "id": "1rd7bx2",
+          "author": "Butwaidoe",
+          "created_utc": 1771910088,
+          "title": "Resentment witch debuffs",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rd7bx2/resentment_witch_debuffs/"
+        },
+        {
+          "id": "1rflb5z",
+          "author": "itastelikelove",
+          "created_utc": 1772137493,
+          "title": "Homebrew Witch feat idea",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rflb5z/homebrew_witch_feat_idea/"
+        },
+        {
+          "id": "1rkhcaw",
+          "author": "eCyanic",
+          "created_utc": 1772617720,
+          "title": "Is an Object Familiar an Object, a Creature, or both?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rkhcaw/is_an_object_familiar_an_object_a_creature_or_both/"
+        },
+        {
+          "id": "1rkxtol",
+          "author": "MM_InfamousSky",
+          "created_utc": 1772658922,
+          "title": "The first single-book Adventure Path is here! Pathfinder Adventure Path: Hellbreakers is available on FoundryVTT!",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/zb8u88sqg3ng1.jpeg"
+        },
+        {
+          "id": "1rn6e0v",
+          "author": "Horophim",
+          "created_utc": 1772878190,
+          "title": "Hexcrawl \"short rest\"",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rn6e0v/hexcrawl_short_rest/"
+        },
+        {
+          "id": "1rncndj",
+          "author": "Sgt__Koolaid",
+          "created_utc": 1772897084,
+          "title": "Is free hand build viable for a Str Fighter?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rncndj/is_free_hand_build_viable_for_a_str_fighter/"
+        },
+        {
+          "id": "1rnmi3s",
+          "author": "Arkhalliz",
+          "created_utc": 1772920310,
+          "title": "Witch Question",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rnmi3s/witch_question/"
+        },
+        {
+          "id": "1rp0s3n",
+          "author": "NestroyAM",
+          "created_utc": 1773064349,
+          "title": "Elemental Betrayal Advice",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rp0s3n/elemental_betrayal_advice/"
+        },
+        {
+          "id": "1rpvi6i",
+          "author": "DnDPhD",
+          "created_utc": 1773145529,
+          "title": "Best/Favorite BOOK of an AP (Use Spoiler Tags!)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rpvi6i/bestfavorite_book_of_an_ap_use_spoiler_tags/"
+        },
+        {
+          "id": "1rq8db4",
+          "author": "AvtrSpirit",
+          "created_utc": 1773174376,
+          "title": "How Pathfinder's excellent Exploration Activity design can be folded into the Hexploration Subsystem",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://youtu.be/qUA7o_VlD9U"
+        },
+        {
+          "id": "1rs7ta7",
+          "author": "erakusa",
+          "created_utc": 1773360126,
+          "title": "Better rules for pack animals?",
+          "tools": [
+            "teranya-hexcrawling"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rs7ta7/better_rules_for_pack_animals/"
+        },
+        {
+          "id": "1rt7d8d",
+          "author": "Hazzyan",
+          "created_utc": 1773454925,
+          "title": "Willowshore Hinterlands Travel Times (Because Why Not)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rt7d8d/willowshore_hinterlands_travel_times_because_why/"
+        },
+        {
+          "id": "1rtw1tf",
+          "author": "-LaughingJackal-",
+          "created_utc": 1773525107,
+          "title": "Does the 'Life Boost' hex affect undead?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rtw1tf/does_the_life_boost_hex_affect_undead/"
+        },
+        {
+          "id": "1rvob7v",
+          "author": "viktorius_rex",
+          "created_utc": 1773699668,
+          "title": "Whats your favorite hex cantrip for witch?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rvob7v/whats_your_favorite_hex_cantrip_for_witch/"
+        },
+        {
+          "id": "1rw2u2j",
+          "author": "gauss7651",
+          "created_utc": 1773743548,
+          "title": "Variant Rule: solving one-fight-per-day on Hexploration",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rw2u2j/variant_rule_solving_onefightperday_on/"
+        },
+        {
+          "id": "1rzdf99",
+          "author": "mrnevada117",
+          "created_utc": 1774053371,
+          "title": "Pathfinder 2e on a Hex Grid",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rzdf99/pathfinder_2e_on_a_hex_grid/"
+        },
+        {
+          "id": "1rzqsdh",
+          "author": "CarefulRevolution184",
+          "created_utc": 1774097792,
+          "title": "Slayer w/Triggerbrand or Explosive Dogslicer?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1rzqsdh/slayer_wtriggerbrand_or_explosive_dogslicer/"
+        },
+        {
+          "id": "1s25kil",
+          "author": "LikeASquirrelOnCrack",
+          "created_utc": 1774331668,
+          "title": "Tyranny of Harmony - a small campaign level 1-6 (Act I)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1s25kil/tyranny_of_harmony_a_small_campaign_level_16_act_i/"
+        },
+        {
+          "id": "1s3e68c",
+          "author": "EreckShun",
+          "created_utc": 1774452974,
+          "title": "Free Archetype choices for a Mounted Commander",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/v5e8wze6n7rg1.jpeg"
+        },
+        {
+          "id": "1s3nmu6",
+          "author": "some_weird_air",
+          "created_utc": 1774473392,
+          "title": "Remade Hexploration Map - Quest for the Frozen Flame, Book 2 - Lost Mammoth Valley",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/1o72f2q299rg1.jpeg"
+        },
+        {
+          "id": "1s68vmw",
+          "author": "DamyCraft_",
+          "created_utc": 1774724445,
+          "title": "Help me find ways to temporarily increase speed",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1s68vmw/help_me_find_ways_to_temporarily_increase_speed/"
+        },
+        {
+          "id": "1s6fx8d",
+          "author": "mrnevada117",
+          "created_utc": 1774741931,
+          "title": "Pathfinder 2e Remastered Hex Grid Rules",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1s6fx8d/pathfinder_2e_remastered_hex_grid_rules/"
+        },
+        {
+          "id": "1s6htqf",
+          "author": "mrnevada117",
+          "created_utc": 1774747164,
+          "title": "Pathfinder 2e Remastered Hex Rules",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1s6htqf/pathfinder_2e_remastered_hex_rules/"
+        },
+        {
+          "id": "1s8uczn",
+          "author": "PartyMartyMike",
+          "created_utc": 1774978835,
+          "title": "What do the arrow symbols on this hex map mean? (Spoilers for Fists of the Ruby Phoenix)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/ybm7k3wu2fsg1.png"
+        },
+        {
+          "id": "1s9r1gk",
+          "author": "Best-King-5958",
+          "created_utc": 1775064133,
+          "title": "Starting rules for new players",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1s9r1gk/starting_rules_for_new_players/"
+        },
+        {
+          "id": "1sb7fsy",
+          "author": "mrnevada117",
+          "created_utc": 1775203424,
+          "title": "Pathfinder 2e Hex Grid Rules V3",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1sb7fsy/pathfinder_2e_hex_grid_rules_v3/"
+        },
+        {
+          "id": "1sgc870",
+          "author": "Warpspeednyancat",
+          "created_utc": 1775699362,
+          "title": "I have been running a homebrewed tian xia campaign for 2 years now in isometric, and my 6th group begins next week. I run exclusively on isometric maps like this ( art by me ) ask me anything !",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://v.redd.it/rijvmaqph2ug1"
+        },
+        {
+          "id": "1shhwhf",
+          "author": "gauss7651",
+          "created_utc": 1775814304,
+          "title": "[FoundryVTT] Official AP Foundry modules, duplicating size of maps without breaking regions",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1shhwhf/foundryvtt_official_ap_foundry_modules/"
+        },
+        {
+          "id": "1sj2kw1",
+          "author": "lightningstrxu",
+          "created_utc": 1775962223,
+          "title": "Fists of the Ruby Phoenix Help",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1sj2kw1/fists_of_the_ruby_phoenix_help/"
+        },
+        {
+          "id": "1sr6fmx",
+          "author": "xXKauan7Xx",
+          "created_utc": 1776727106,
+          "title": "Witch Class Discussion",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1sr6fmx/witch_class_discussion/"
+        },
+        {
+          "id": "1ssq3cp",
+          "author": "kcunning",
+          "created_utc": 1776874417,
+          "title": "Reusing APs for your home game: Frozen Flame",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ssq3cp/reusing_aps_for_your_home_game_frozen_flame/"
+        },
+        {
+          "id": "1stdqil",
+          "author": "ArdenGraye",
+          "created_utc": 1776936311,
+          "title": "How deep to make a mercenary company system.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1stdqil/how_deep_to_make_a_mercenary_company_system/"
+        },
+        {
+          "id": "1sthgez",
+          "author": "enemykite",
+          "created_utc": 1776947613,
+          "title": "Looking for a more stream-lined AP to run campaign after Kingmaker",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1sthgez/looking_for_a_more_streamlined_ap_to_run_campaign/"
+        },
+        {
+          "id": "1svopwp",
+          "author": "aebsolem",
+          "created_utc": 1777153024,
+          "title": "Introducing Woven Threads Presents!",
+          "tools": [
+            "canva"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1svopwp"
+        },
+        {
+          "id": "1sws4ny",
+          "author": "Teshthesleepymage",
+          "created_utc": 1777260451,
+          "title": "Favorite spells and moments?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1sws4ny/favorite_spells_and_moments/"
+        },
+        {
+          "id": "1t0f3og",
+          "author": "xXKauan7Xx",
+          "created_utc": 1777598522,
+          "title": "Hex Focus & Divine Inspiration",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1t0f3og/hex_focus_divine_inspiration/"
+        },
+        {
+          "id": "1t2x60t",
+          "author": "Prior_Guava2212",
+          "created_utc": 1777841438,
+          "title": "Hexcrawl chase on Quest for the frozen flame",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1t2x60t/hexcrawl_chase_on_quest_for_the_frozen_flame/"
+        },
+        {
+          "id": "1t5gjbc",
+          "author": "Demi_Mere",
+          "created_utc": 1778081954,
+          "title": "May Paizo Party Releases! Now Available on Pathfinder & Starfinder NEXUS!",
+          "tools": [
+            "roll20-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://i.redd.it/ve1bxx19ejzg1.png"
+        },
+        {
+          "id": "1tat0m5",
+          "author": "ItIsNotAUsername",
+          "created_utc": 1778566723,
+          "title": "Hi. Need some input about my first campaign.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tat0m5/hi_need_some_input_about_my_first_campaign/"
+        },
+        {
+          "id": "1tcrooc",
+          "author": "ninjalamp-",
+          "created_utc": 1778746582,
+          "title": "Kingmaker on Foundry: Favored land on river",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tcrooc/kingmaker_on_foundry_favored_land_on_river/"
+        },
+        {
+          "id": "1tdy66q",
+          "author": "nisviik",
+          "created_utc": 1778855645,
+          "title": "Delve deeper into the power of hexes with Way of the Hexer! NOW AVAILABLE on Pathfinder Infinite!",
+          "tools": [
+            "foundry-vtt",
+            "hexer",
+            "hexer-jonaspeheim"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/9dderl0s7b1h1.png"
+        },
+        {
+          "id": "1tetjht",
+          "author": "Count_Kingpen",
+          "created_utc": 1778937649,
+          "title": "Build your Perfect Hunting Ground: Plains/Steppe",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "/r/MonsterHunter/comments/1tesxh0/build_your_perfect_hunting_ground_plainssteppe/"
+        },
+        {
+          "id": "1tg0cnu",
+          "author": "ItIsNotAUsername",
+          "created_utc": 1779048599,
+          "title": "Just looking for some advice for my first game of Pathfinder.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tg0cnu/just_looking_for_some_advice_for_my_first_game_of/"
+        },
+        {
+          "id": "1tii92q",
+          "author": "Senpaiman",
+          "created_utc": 1779274911,
+          "title": "Advice with campaign; session had a pvp moment and left players unhappy",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tii92q/advice_with_campaign_session_had_a_pvp_moment_and/"
+        },
+        {
+          "id": "1to6d73",
+          "author": "ryudlight",
+          "created_utc": 1779800716,
+          "title": "Geomancer and attunement shift interactions",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1to6d73/geomancer_and_attunement_shift_interactions/"
+        },
+        {
+          "id": "1tppoi9",
+          "author": "Killchrono",
+          "created_utc": 1779933259,
+          "title": "I've been testing standard play creature adjustments/encounter building in Proficiency Without Level. Here's some analysis and guidelines for people who want to try it themselves.",
+          "tools": [
+            "escaladedev-hexcrawl",
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tppoi9/ive_been_testing_standard_play_creature/"
+        },
+        {
+          "id": "1ts8gcc",
+          "author": "DnDPhD",
+          "created_utc": 1780167911,
+          "title": "Triumph of the Tusk Book 3 - A Comprehensive GM Playthrough Account (GM-focused and Extremely Spoilery)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ts8gcc/triumph_of_the_tusk_book_3_a_comprehensive_gm/"
+        },
+        {
+          "id": "1tskdbo",
+          "author": "Prototype1342",
+          "created_utc": 1780199401,
+          "title": "Need advice for my chaos magic campaign.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1tskdbo/need_advice_for_my_chaos_magic_campaign/"
+        },
+        {
+          "id": "1tuombg",
+          "author": "enemykite",
+          "created_utc": 1780401159,
+          "title": "How common are large, hex-crawl world maps needed in your games?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "/r/rpg/comments/1tuoldw/how_common_are_large_hexcrawl_world_maps_needed/"
+        },
+        {
+          "id": "1twf5iy",
+          "author": "MizukiQuest",
+          "created_utc": 1780553716,
+          "title": "Necromancer Witch Advice",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1twf5iy/necromancer_witch_advice/"
+        },
+        {
+          "id": "1twy3ox",
+          "author": "pondrthis",
+          "created_utc": 1780601737,
+          "title": "Recommendations for an Adventure Path",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1twy3ox/recommendations_for_an_adventure_path/"
+        },
+        {
+          "id": "1u2w7dh",
+          "author": "tetral",
+          "created_utc": 1781176752,
+          "title": "My Numerian hexcrawl party [level 8] has a floating Winnebago that *now* travels at 30mph...how to set up encounters?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u2w7dh/my_numerian_hexcrawl_party_level_8_has_a_floating/"
+        },
+        {
+          "id": "1u3radx",
+          "author": "Furyoku00",
+          "created_utc": 1781259433,
+          "title": "Feeling useless as a Support Witch (A.V.)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u3radx/feeling_useless_as_a_support_witch_av/"
+        },
+        {
+          "id": "1u4w0gc",
+          "author": "ItIsNotAUsername",
+          "created_utc": 1781369750,
+          "title": "Going to be a first time player in Pathfinder game, after starting one 3 sessions ago, and here are things i noticed from the players side.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u4w0gc/going_to_be_a_first_time_player_in_pathfinder/"
+        },
+        {
+          "id": "1u4zkks",
+          "author": "ItIsNotAUsername",
+          "created_utc": 1781378253,
+          "title": "Since i already translated in here are my expanded rules for Hexcrawl Survival. Even tho i started Gming like a month ago.",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u4zkks/since_i_already_translated_in_here_are_my/"
+        },
+        {
+          "id": "1u5nuqy",
+          "author": "VerdigrisX",
+          "created_utc": 1781450281,
+          "title": "Finished two APs this weekend",
+          "tools": [
+            "fantasy-grounds"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u5nuqy/finished_two_aps_this_weekend/"
+        },
+        {
+          "id": "1u6hfbo",
+          "author": "avatonqp",
+          "created_utc": 1781531960,
+          "title": "Fantasy World Generator: a free, offline, no-AI toolkit for GMs, solo players, and worldbuilders",
+          "tools": [
+            "fantasy-world-generator-windmill"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1u6hfbo"
+        },
+        {
+          "id": "1u7cgb4",
+          "author": "DnDPhD",
+          "created_utc": 1781613772,
+          "title": "Hexploration Map With Stickers 2 - QFF Spoilers (Book 3, Chapter 2)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/gallery/1u7cgb4"
+        },
+        {
+          "id": "1u7d0ry",
+          "author": "ResponsibleArt9426",
+          "created_utc": 1781615178,
+          "title": "The Fall of Plaguestone - new sidequests, NPC tokens, epic finale and more!",
+          "tools": [
+            "dungeondraft",
+            "gimp"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1u7d0ry"
+        },
+        {
+          "id": "1u9wlqo",
+          "author": "_Lung_Bean_",
+          "created_utc": 1781858804,
+          "title": "Making a melee witch",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1u9wlqo/making_a_melee_witch/"
+        },
+        {
+          "id": "1uajjp1",
+          "author": "Bootwacker",
+          "created_utc": 1781918858,
+          "title": "Duel caster build feedback",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1uajjp1/duel_caster_build_feedback/"
+        },
+        {
+          "id": "1ub5e2t",
+          "author": "Narsiph",
+          "created_utc": 1781984100,
+          "title": "PF2e Golarion - Empty Hexmap of a big part of Golarion",
+          "tools": [
+            "augur-hexlands",
+            "doodeman-hexmap",
+            "willgabrielpereira-hexmap",
+            "wonderdraft"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/vv89y0b8oh8h1"
+        },
+        {
+          "id": "1ubaqal",
+          "author": "Strahd_Von_Zarovich_",
+          "created_utc": 1781998199,
+          "title": "Elemental Betrayal and the Flaming Rune Question",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ubaqal/elemental_betrayal_and_the_flaming_rune_question/"
+        },
+        {
+          "id": "1ud5m40",
+          "author": "Narsiph",
+          "created_utc": 1782184480,
+          "title": "Hexploration | Golarion, Inner Sea | TileSize 64 |  HexToHex 12mi",
+          "tools": [
+            "wonderdraft"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/0aplid7i6y8h1.jpeg"
+        },
+        {
+          "id": "1ue7u5y",
+          "author": "_Lung_Bean_",
+          "created_utc": 1782290238,
+          "title": "Deciding on a witch patron",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ue7u5y/deciding_on_a_witch_patron/"
+        },
+        {
+          "id": "1ug4tmm",
+          "author": "thebrokenhaiku",
+          "created_utc": 1782475244,
+          "title": "How to make best use of Vindicator + SoG advice - no spoilers",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ug4tmm/how_to_make_best_use_of_vindicator_sog_advice_no/"
+        },
+        {
+          "id": "1ugjaz6",
+          "author": "dawnsbury",
+          "created_utc": 1782508564,
+          "title": "Dawnsbury Days development update (June): Performance, Fifteen Obelisks, armor property runes, ...",
+          "tools": [
+            "phairos-studio"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ugjaz6/dawnsbury_days_development_update_june/"
+        },
+        {
+          "id": "1uhevws",
+          "author": "Cartoncast",
+          "created_utc": 1782596721,
+          "title": "Primary Attribute 0 Challenge - Witch",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1uhevws/primary_attribute_0_challenge_witch/"
+        },
+        {
+          "id": "1ui60if",
+          "author": "Narsiph",
+          "created_utc": 1782674181,
+          "title": "Hexmap | Absalom | Districts Colored | Empty & No (placed) Design",
+          "tools": [
+            "doodeman-hexmap",
+            "gimp",
+            "willgabrielpereira-hexmap",
+            "wonderdraft"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/q8jbzfwbn2ah1.jpeg"
+        },
+        {
+          "id": "1ujv2nn",
+          "author": "Snowystar122",
+          "created_utc": 1782839234,
+          "title": "Live today: Tome of Monsters: Galactic Edition - a PF/SF2e first sci-fi bestiary! With free preview monsters :)",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1ujv2nn"
+        },
+        {
+          "id": "1umfsv6",
+          "author": "Realistic-Steak-1680",
+          "created_utc": 1783088490,
+          "title": "What APs would you classify as \"Hexcrawl adventures\"?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1umfsv6/what_aps_would_you_classify_as_hexcrawl_adventures/"
+        },
+        {
+          "id": "1uno1mb",
+          "author": "Kosen_",
+          "created_utc": 1783210367,
+          "title": "Hexploration Maps of the Inner Sea Region (incl. Darklands) - 12mi per Hex - [FVTT Module: GMK - PF2e: Golarion]",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1uno1mb/hexploration_maps_of_the_inner_sea_region_incl/"
+        },
+        {
+          "id": "1upey25",
+          "author": "Skald21",
+          "created_utc": 1783382927,
+          "title": "Pathfinder 2e Kingmaker Module not showing hex resources on Forge",
+          "tools": [
+            "foundry-pf2e-kingmaker-hex-exploration",
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "/r/FoundryVTT/comments/1upewus/pathfinder_2e_kingmaker_module_not_showing_hex/"
+        },
+        {
+          "id": "1ur5swc",
+          "author": "MM_InfamousSky",
+          "created_utc": 1783545046,
+          "title": "Pathfinder Adventure Path: Hell's Destiny is available on FoundryVTT!",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1ur5swc"
+        },
+        {
+          "id": "1urkh22",
+          "author": "ItIsNotAUsername",
+          "created_utc": 1783586652,
+          "title": "Hwat are some cool monsters i could use on a far-away tropical island? Lvl 1-7",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1urkh22/hwat_are_some_cool_monsters_i_could_use_on_a/"
+        },
+        {
+          "id": "1uwezqu",
+          "author": "Lunarthrope",
+          "created_utc": 1784049454,
+          "title": "Combat Lite Kingmaker Campaign? What should I expect?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1uwezqu/combat_lite_kingmaker_campaign_what_should_i/"
+        },
+        {
+          "id": "1v33s1k",
+          "author": "Greytyphoon",
+          "created_utc": 1784689264,
+          "title": "Runesmith's new healing capabilities",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1v33s1k/runesmiths_new_healing_capabilities/"
+        },
+        {
+          "id": "1vbq5ja",
+          "author": "GeriksAdventureGuild",
+          "created_utc": 1785502467,
+          "title": "With the recent announcement of a new AP set in Numeria, I'd like to let people know that I have a 2e Foundry Conversion Module of Iron Gods available on Pathfinder Infinite!",
+          "tools": [
+            "foundry-vtt",
+            "inkarnate"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.pathfinderinfinite.com//product/573429/iron-gods-pf2e-conversion-foundry-vtt-module?affiliate_id=4708196"
+        },
+        {
+          "id": "1vfar7v",
+          "author": "Dimglow",
+          "created_utc": 1785851012,
+          "title": "Runesmith: Enhanced Glyph Familiar Combination",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vfar7v/runesmith_enhanced_glyph_familiar_combination/"
+        },
+        {
+          "id": "1vg1eja",
+          "author": "Kallikrate",
+          "created_utc": 1785918462,
+          "title": "The implications of the spell Paranoia",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://2e.aonprd.com/Spells.aspx?ID=1623"
+        },
+        {
+          "id": "1vgmgow",
+          "author": "Snowystar122",
+          "created_utc": 1785969678,
+          "title": "7 Free No-Prep PF2e Oneshots with FVTT + Free Trial for 3 Higher Level Ones",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1vgmgow"
+        },
+        {
+          "id": "1vi8rhx",
+          "author": "mythosaddict",
+          "created_utc": 1786127549,
+          "title": "Kingmaker chapter 4 advice (spoilers)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vi8rhx/kingmaker_chapter_4_advice_spoilers/"
+        },
+        {
+          "id": "1vigogo",
+          "author": "bom_dia_beba_agua",
+          "created_utc": 1786146686,
+          "title": "EXP in kingmaker (Slight spoilers for early chapters)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vigogo/exp_in_kingmaker_slight_spoilers_for_early/"
+        },
+        {
+          "id": "1vsngyg",
+          "author": "Bobalo126",
+          "created_utc": 1787148451,
+          "title": "Pathfinder Quest as a Rules light Pf2e System",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vsngyg/pathfinder_quest_as_a_rules_light_pf2e_system/"
+        },
+        {
+          "id": "1vt2yg6",
+          "author": "Bitter-Spirit-3913",
+          "created_utc": 1787182598,
+          "title": "Scout the map tactic (Summon Undead choose incorporeal creature)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vt2yg6/scout_the_map_tactic_summon_undead_choose/"
+        },
+        {
+          "id": "1vwzev1",
+          "author": "willsongr",
+          "created_utc": 1787568778,
+          "title": "Mounted chase",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vwzev1/mounted_chase/"
+        },
+        {
+          "id": "1vyepnb",
+          "author": "Yourlocalshitpost",
+          "created_utc": 1787696920,
+          "title": "Making a hex dungeon",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vyepnb/making_a_hex_dungeon/"
+        },
+        {
+          "id": "1vyro96",
+          "author": "Blitz_-main-_Krieg",
+          "created_utc": 1787734890,
+          "title": "Help with starting out as a GM",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vyro96/help_with_starting_out_as_a_gm/"
+        },
+        {
+          "id": "1vyxve3",
+          "author": "authorus",
+          "created_utc": 1787752670,
+          "title": "Running a Pay-What-You-Want Sale (including free) on my first adventure",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.drivethrurpg.com/en/product/557513/breath-of-the-jotunlord"
+        },
+        {
+          "id": "1vz5aua",
+          "author": "MrNectarian",
+          "created_utc": 1787768735,
+          "title": "Is Trip considedered forced Movement?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1vz5aua/is_trip_considedered_forced_movement/"
+        },
+        {
+          "id": "1w0pqvs",
+          "author": "HaCatfi",
+          "created_utc": 1787921531,
+          "title": "I am looking for advice running a slightly different type of dungeon than I am used to, and looking for mechanical/rules advice",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1w0pqvs/i_am_looking_for_advice_running_a_slightly/"
+        },
+        {
+          "id": "1w3zf5q",
+          "author": "UnknownSolder",
+          "created_utc": 1788230851,
+          "title": "What do we know about Vaultlines?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1w3zf5q/what_do_we_know_about_vaultlines/"
+        },
+        {
+          "id": "1w5jqew",
+          "author": "MM_InfamousSky",
+          "created_utc": 1788375829,
+          "title": "The Starfinder Adventure Path: Secrets of the Swarm is available on FoundryVTT!",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://v.redd.it/mc2z9m26n5nh1"
+        },
+        {
+          "id": "1wcq534",
+          "author": "WilhelmTheGroovy",
+          "created_utc": 1789062110,
+          "title": "Kingmaker GM well-traveled hex management",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wcq534/kingmaker_gm_welltraveled_hex_management/"
+        },
+        {
+          "id": "1whnjte",
+          "author": "Projekt_Spark",
+          "created_utc": 1789534668,
+          "title": "Inspirations for an adventure against a druid lich / sentient forest",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1whnjte/inspirations_for_an_adventure_against_a_druid/"
+        },
+        {
+          "id": "1wi2jdv",
+          "author": "iamzsdawgy",
+          "created_utc": 1789577027,
+          "title": "Underground campaigns and Hexploration",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wi2jdv/underground_campaigns_and_hexploration/"
+        },
+        {
+          "id": "1wimq1a",
+          "author": "Humble_Conference899",
+          "created_utc": 1789628606,
+          "title": "Getting Witch hex cantrips?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wimq1a/getting_witch_hex_cantrips/"
+        },
+        {
+          "id": "1wozsie",
+          "author": "MundaneOne5000",
+          "created_utc": 1790251404,
+          "title": "What's the best way to convert square grid maps into hex grid maps? (yes, can't draw perfect rectangles and whatnot, the post isn't about that)",
+          "tools": [
+            "gimp",
+            "hexagons-luan"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wozsie/whats_the_best_way_to_convert_square_grid_maps/"
+        },
+        {
+          "id": "1wp0e8p",
+          "author": "MundaneOne5000",
+          "created_utc": 1790253147,
+          "title": "What free software do you recommend for (re?)making hexagonal combat maps? (yes rooms wont be perfectly rectangular the post isn't about that)",
+          "tools": [
+            "gimp",
+            "hexagons-luan"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wp0e8p/what_free_software_do_you_recommend_for_remaking/"
+        },
+        {
+          "id": "1wvbwh6",
+          "author": "MrDeadlock_",
+          "created_utc": 1790890247,
+          "title": "I made a free, self-hosted companion app for running Kingmaker",
+          "tools": [
+            "prof958-kingmakertools"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wvbwh6/i_made_a_free_selfhosted_companion_app_for/"
+        },
+        {
+          "id": "1wvqlwj",
+          "author": "waldhengst",
+          "created_utc": 1790938006,
+          "title": "Stag’s Rest — our Kingmaker metropolis, mapped in Inkarnate [8K]",
+          "tools": [
+            "inkarnate"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://www.reddit.com/gallery/1wvqlwj"
+        },
+        {
+          "id": "1ww3458",
+          "author": "DemiurgeMCK",
+          "created_utc": 1790969983,
+          "title": "Adapting Kingmaker's kingdom-building rules for shorter/smaller campaigns?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1ww3458/adapting_kingmakers_kingdombuilding_rules_for/"
+        },
+        {
+          "id": "1wwf23h",
+          "author": "aersult",
+          "created_utc": 1791005028,
+          "title": "Starting Campaign 2 after year or so hiatus. Advice?",
+          "tools": [
+            "fantasy-world-generator-windmill"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wwf23h/starting_campaign_2_after_year_or_so_hiatus_advice/"
+        },
+        {
+          "id": "1wwwamg",
+          "author": "Jadewe_",
+          "created_utc": 1791057145,
+          "title": "Looking for advice on my WIP region map for my next campaign (Both mechanically and narratively)",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://i.redd.it/8gyfnkm84bth1.png"
+        },
+        {
+          "id": "1wwwoxl",
+          "author": "Vavv_one",
+          "created_utc": 1791058131,
+          "title": "First time DMing a 6-player group — looking for advice and AP recommendations",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wwwoxl/first_time_dming_a_6player_group_looking_for/"
+        },
+        {
+          "id": "1wxm6vh",
+          "author": "JazzyFingerGuns",
+          "created_utc": 1791137069,
+          "title": "Ways to increase travel speed",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wxm6vh/ways_to_increase_travel_speed/"
+        },
+        {
+          "id": "1wyxrz1",
+          "author": "PixelPox11",
+          "created_utc": 1791277380,
+          "title": "I’ve spent a year building a deterministic combat engine for PF2e Remaster",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1wyxrz1/ive_spent_a_year_building_a_deterministic_combat/"
+        },
+        {
+          "id": "1x02krc",
+          "author": "Demi_Mere",
+          "created_utc": 1791393870,
+          "title": "October Paizo Party on Demiplane!",
+          "tools": [
+            "roll20-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1x02krc"
+        },
+        {
+          "id": "1x0b7rr",
+          "author": "anon_browser_lurker",
+          "created_utc": 1791414363,
+          "title": "Kingmaker 2e Stolen Lands Map Question",
+          "tools": [
+            "fantasy-grounds"
+          ],
+          "strong_topic": false,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x0b7rr/kingmaker_2e_stolen_lands_map_question/"
+        },
+        {
+          "id": "1x1h6xz",
+          "author": "mythosaddict",
+          "created_utc": 1791539454,
+          "title": "Kingmaker: kingdom in the background help",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x1h6xz/kingmaker_kingdom_in_the_background_help/"
+        },
+        {
+          "id": "1x1oq13",
+          "author": "DeeDeeEx",
+          "created_utc": 1791560591,
+          "title": "Just Finished GM'ing all 3 Parts of Claws of the Tyrant Review/AMA",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x1oq13/just_finished_gming_all_3_parts_of_claws_of_the/"
+        },
+        {
+          "id": "1x1ugzz",
+          "author": "MrCatling",
+          "created_utc": 1791573871,
+          "title": "Elemental Betrayal Hex and non-elemental damage",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x1ugzz/elemental_betrayal_hex_and_nonelemental_damage/"
+        },
+        {
+          "id": "1x32che",
+          "author": "chaoticnote",
+          "created_utc": 1791705385,
+          "title": "PF2easy's Bonmu Hexploration Map not working? Solutions?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x32che/pf2easys_bonmu_hexploration_map_not_working/"
+        },
+        {
+          "id": "1x3ma76",
+          "author": "PioVIII",
+          "created_utc": 1791760191,
+          "title": "Resource hexes in kingmaker, do they actually exist?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1x3ma76/resource_hexes_in_kingmaker_do_they_actually_exist/"
+        },
+        {
+          "id": "1xfzmax",
+          "author": "Snowystar122",
+          "created_utc": 1793027693,
+          "title": "7+ Free No-Prep PF2e Oneshots with FVTT + Free Trial for 3 Others",
+          "tools": [
+            "foundry-vtt"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://i.redd.it/6i78qxp6vtxh1.jpeg"
+        },
+        {
+          "id": "1xgqj0q",
+          "author": "ErikT738",
+          "created_utc": 1793102234,
+          "title": "[PF2e] How to effectively use a Witch's Starless Shadow Familiar?",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1xgqj0q/pf2e_how_to_effectively_use_a_witchs_starless/"
+        },
+        {
+          "id": "1xgy1co",
+          "author": "Ports_VGC",
+          "created_utc": 1793120223,
+          "title": "GM Preparation Tools - Turning PDFs into usable notes",
+          "tools": [
+            "dungeondraft",
+            "foundry-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high",
+          "url": "https://www.reddit.com/r/Pathfinder2e/comments/1xgy1co/gm_preparation_tools_turning_pdfs_into_usable/"
+        },
+        {
+          "id": "1xi3y5j",
+          "author": "avatonqp",
+          "created_utc": 1793229808,
+          "title": "Fantasy World Generator, five months worth of updates: battle maps for your VTT, whole taverns, solvable mysteries, and more (free, offline)",
+          "tools": [
+            "fantasy-world-generator-windmill"
+          ],
+          "strong_topic": true,
+          "priority": "high",
+          "url": "https://www.reddit.com/gallery/1xi3y5j"
+        }
+      ]
+    },
+    "comments": {
+      "months": {
+        "2025-11": {
+          "page_count": 41,
+          "rows": 4060,
+          "first_after_utc": "2025-10-31T23:59:59Z",
+          "resume_after_utc": "2025-11-04T20:26:14Z",
+          "resumption_overlap_ids": [
+            "nn487oh"
+          ],
+          "id_sha256": "47e87cdfdbb8d009b7acd86057a9b42ce1cd963fe66f2dc50dfd3210ad1e884b",
+          "complete": false,
+          "errors": []
+        },
+        "2025-12": {
+          "page_count": 38,
+          "rows": 3763,
+          "first_after_utc": "2025-11-30T23:59:59Z",
+          "resume_after_utc": "2025-12-04T03:12:48Z",
+          "resumption_overlap_ids": [
+            "ns6nvki"
+          ],
+          "id_sha256": "cbca67c10296b1616a0a75f0a182c495cc8b3c9590ea2f77d998702e6a46bc47",
+          "complete": false,
+          "errors": []
+        },
+        "2026-01": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2025-12-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-02": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-01-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-03": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-02-28T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-04": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-03-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-05": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-04-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-06": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-05-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-07": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-06-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-08": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-07-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-09": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-08-31T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        },
+        "2026-10": {
+          "page_count": 0,
+          "rows": 0,
+          "first_after_utc": null,
+          "resume_after_utc": "2026-09-30T23:59:59Z",
+          "resumption_overlap_ids": [],
+          "id_sha256": null,
+          "complete": false,
+          "errors": []
+        }
+      },
+      "screened": 7823,
+      "theme_hits": 31,
+      "registry_hits": 51,
+      "dictionary_tool_counts": {
+        "procreate": 2,
+        "roll20-vtt": 26,
+        "krita": 2,
+        "rspatial-terra": 1,
+        "anthropic-claude": 1,
+        "hexagons-luan": 1,
+        "grass-gis": 3,
+        "foundry-vtt": 9,
+        "latex-wargame": 1,
+        "tabletop-simulator": 1,
+        "worldographer": 1,
+        "dungeondraft": 1,
+        "escaladedev-hexcrawl": 1,
+        "gimp": 1,
+        "fantasy-grounds": 2
+      },
+      "owner_domain_hits": [],
+      "candidate_count": 30,
+      "high_priority_count": 3,
+      "candidate_locators": [
+        {
+          "id": "nmij04e",
+          "author": "TitaniumDragon",
+          "created_utc": 1761994113,
+          "link_id": "t3_1okx1zj",
+          "parent_id": "t1_nmiizwc",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nms6km2",
+          "author": "gunnervi",
+          "created_utc": 1762122343,
+          "link_id": "t3_1omsu95",
+          "parent_id": "t1_nmrzutl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmtfeeu",
+          "author": "foldingballoons",
+          "created_utc": 1762137996,
+          "link_id": "t3_1omsu95",
+          "parent_id": "t3_1omsu95",
+          "tools": [
+            "hexagons-luan"
+          ],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmtgkf6",
+          "author": "gunnervi",
+          "created_utc": 1762138442,
+          "link_id": "t3_1on04sx",
+          "parent_id": "t3_1on04sx",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmts434",
+          "author": "AAABattery03",
+          "created_utc": 1762143128,
+          "link_id": "t3_1on04sx",
+          "parent_id": "t1_nmtow0j",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmwjjuk",
+          "author": "gunnervi",
+          "created_utc": 1762187727,
+          "link_id": "t3_1ogqssm",
+          "parent_id": "t3_1ogqssm",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmwznjn",
+          "author": "LightsaberThrowAway",
+          "created_utc": 1762192305,
+          "link_id": "t3_1onegnz",
+          "parent_id": "t1_nmwskiz",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmxpdbq",
+          "author": "RisingStarPF2E",
+          "created_utc": 1762199796,
+          "link_id": "t3_1ongzn5",
+          "parent_id": "t3_1ongzn5",
+          "tools": [
+            "roll20-vtt"
+          ],
+          "strong_topic": false,
+          "priority": "high"
+        },
+        {
+          "id": "nmyfknj",
+          "author": "zebraguf",
+          "created_utc": 1762207441,
+          "link_id": "t3_1onpakd",
+          "parent_id": "t3_1onpakd",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmz264v",
+          "author": "AAABattery03",
+          "created_utc": 1762214833,
+          "link_id": "t3_1on04sx",
+          "parent_id": "t1_nmyd9b2",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmz84x2",
+          "author": "Spare-Leather1230",
+          "created_utc": 1762216916,
+          "link_id": "t3_1onqpbz",
+          "parent_id": "t3_1onqpbz",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmzdrg2",
+          "author": "GwenGunn",
+          "created_utc": 1762218889,
+          "link_id": "t3_1onoz47",
+          "parent_id": "t1_nmyqidz",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmzmug0",
+          "author": "unpampered-anus",
+          "created_utc": 1762222073,
+          "link_id": "t3_1onuuta",
+          "parent_id": "t3_1onuuta",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nmzp9r8",
+          "author": "spitoon-lagoon",
+          "created_utc": 1762222916,
+          "link_id": "t3_1onuuta",
+          "parent_id": "t3_1onuuta",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nn1g4il",
+          "author": "Kalaam_Nozalys",
+          "created_utc": 1762254403,
+          "link_id": "t3_1onuuta",
+          "parent_id": "t3_1onuuta",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nn1mr9f",
+          "author": "ColdBrewedPanacea",
+          "created_utc": 1762257652,
+          "link_id": "t3_1onuuta",
+          "parent_id": "t3_1onuuta",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nn3tqdo",
+          "author": "Killchrono",
+          "created_utc": 1762283817,
+          "link_id": "t3_1ooes4e",
+          "parent_id": "t3_1ooes4e",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nrpjbgs",
+          "author": "Sezneg",
+          "created_utc": 1764596893,
+          "link_id": "t3_1pbcxxd",
+          "parent_id": "t3_1pbcxxd",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nrqld9v",
+          "author": "JazzyFingerGuns",
+          "created_utc": 1764609057,
+          "link_id": "t3_1pbi5si",
+          "parent_id": "t3_1pbi5si",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nrrw47f",
+          "author": "SurrealSage",
+          "created_utc": 1764623077,
+          "link_id": "t3_1pbohyj",
+          "parent_id": "t3_1pbohyj",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nrs1z6p",
+          "author": "SurrealSage",
+          "created_utc": 1764624858,
+          "link_id": "t3_1pbohyj",
+          "parent_id": "t1_nrrzksc",
+          "tools": [
+            "worldographer"
+          ],
+          "strong_topic": true,
+          "priority": "high"
+        },
+        {
+          "id": "nrw88jy",
+          "author": "SurrealSage",
+          "created_utc": 1764687911,
+          "link_id": "t3_1pbohyj",
+          "parent_id": "t1_nrvoq44",
+          "tools": [
+            "escaladedev-hexcrawl"
+          ],
+          "strong_topic": true,
+          "priority": "high"
+        },
+        {
+          "id": "nrwo7f0",
+          "author": "DnDPhD",
+          "created_utc": 1764692645,
+          "link_id": "t3_1pbrpii",
+          "parent_id": "t1_nrvohni",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "nrydw8o",
+          "author": "Machinimix",
+          "created_utc": 1764710436,
+          "link_id": "t3_1pchrr2",
+          "parent_id": "t1_nrycgqv",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns1sbl8",
+          "author": "MonkeyCube",
+          "created_utc": 1764761228,
+          "link_id": "t3_1pcdy71",
+          "parent_id": "t1_nrx5yzs",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns2dtd5",
+          "author": "KragBrightscale",
+          "created_utc": 1764770033,
+          "link_id": "t3_1pcvdwl",
+          "parent_id": "t1_ns0osro",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns2hmwe",
+          "author": "authorus",
+          "created_utc": 1764771339,
+          "link_id": "t3_1pcvdwl",
+          "parent_id": "t1_ns0unxl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns2tbvj",
+          "author": "Jolly-Property-9793",
+          "created_utc": 1764775062,
+          "link_id": "t3_1pcvdwl",
+          "parent_id": "t3_1pcvdwl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns2tovn",
+          "author": "Jolly-Property-9793",
+          "created_utc": 1764775168,
+          "link_id": "t3_1pcvdwl",
+          "parent_id": "t3_1pcvdwl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        },
+        {
+          "id": "ns3g9k8",
+          "author": "No_Ambassador_5629",
+          "created_utc": 1764781642,
+          "link_id": "t3_1pcvdwl",
+          "parent_id": "t3_1pcvdwl",
+          "tools": [],
+          "strong_topic": true,
+          "priority": "context"
+        }
+      ]
+    }
+  }
+}

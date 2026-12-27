@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-003234-flail-map-roundtrip",
+  "checked_at": "2026-12-20T00:38:32Z",
+  "base_sha": "851f86b22a51471a6a503f8a2300354790302d46",
+  "stage": "flail_map_roundtrip",
+  "status": "verified_generation_save_load_unconfirmed",
+  "parent_result_ref": "agent-work/research/crowdfunding/2026-12-20-003234-catalog-controls.json",
+  "prior_flail_evidence_ref": "agent-work/research/crowdfunding/2026-12-19-232612-regional-campaign-source-review.json",
+  "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-flail-support-v0.1.md",
+  "game": "FLAIL",
+  "application": "Hexcrawl Toolbox",
+  "source": {
+    "url": "https://hexcrawl-toolbox.gamesomnivorous.com/",
+    "access": "public browser without authentication",
+    "publisher_product": "https://gamesomnivorous.com/products/hexcrawl-toolbox",
+    "campaign": "https://www.backerkit.com/c/projects/games-omnivorous/flail-an-old-school-fantasy-brawler/",
+    "dedup_key": "backerkit:games-omnivorous/flail-an-old-school-fantasy-brawler"
+  },
+  "checks": [
+    {
+      "action": "New → Medium → Create",
+      "expected": "пустая сетка 6×6",
+      "observed": "пустая сетка из 36 гексов",
+      "status": "pass"
+    },
+    {
+      "action": "New → Medium → Start with random map? → Pastoral → Create",
+      "expected": "появляется участок карты, подобранный из палитры Pastoral",
+      "observed": "16 иллюстрированных тайлов внутри поля 6×6, часть с жетонами сокровищ, остальные клетки пусты",
+      "status": "pass"
+    },
+    {
+      "action": "Перенести или поставить первый тайл палитры на пустую ячейку",
+      "expected": "В ячейке виден выбранный тайл.",
+      "observed": "Выполнены drag и последовательные клики; видимая ячейка не изменилась.",
+      "status": "unconfirmed"
+    },
+    {
+      "action": "Save → Load",
+      "expected": "Редактируемое состояние восстанавливается.",
+      "observed": "В панели видимы New и Export. Элементы Save и Load есть в HTML, но не отображаются в публичной сессии.",
+      "status": "blocked_public_controls_hidden"
+    },
+    {
+      "action": "Export",
+      "expected": "Браузер подтверждает скачивание.",
+      "observed": "Кнопка нажата. Браузер не вернул событие скачивания и не показал диалог.",
+      "status": "unconfirmed"
+    }
+  ],
+  "diagnostic": {
+    "last_successful_step": "Random Pastoral test map generated",
+    "failed_operation": "Cloud browser download event after clicking Export, public URL",
+    "observed_error": "Error: Timed out after 3500ms waiting for download.",
+    "cause_status": "unknown",
+    "stop_reason": "No visible Save/Load in public session; no observable download event.",
+    "needs_owner_action": false
+  },
+  "effect": "Конкретно подтверждена генерация региональной карты и иллюстрированное наполнение в браузере. Это качественное подтверждение сценария create. Общий спрос BackerKit относится к физическому и цифровому предложению на уровне кампании; аудитория веб-генератора, сохранение, импорт, экспорт и совместная сессия требуют отдельных свидетельств.",
+  "next": "Открытые CrowdRepublic × 2016 и Game On Tabletop × 2019 требуют полного списка первичных запусков. При появлении полного каталога пройти ячейку с соседними датированными границами и сверкой всех статусов. Для Residue проверить финальный текст о соседях, для FLAIL проверить редакцию веб-инструмента и наличие общедоступного сохранения с загрузкой."
+}

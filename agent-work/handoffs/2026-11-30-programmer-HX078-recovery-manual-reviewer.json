@@ -1,0 +1,174 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-recovery-manual",
+  "generation": 1107,
+  "status": "ready_for_independent_review",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "tree_sha": "d39e772a300333d12a20216ff7501e9b3e697a2c",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-recovery-manual.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-recovery-manual-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-fix-3637af5/verification.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "review_input_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46440442132",
+  "test_change_summary": {
+    "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "suite": "test:browser:vtt-production",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "scenario": "После неактивированного первого резерва две новые вкладки восстанавливают карту. Повторный старт открывает новую комнату без просроченного резерва.",
+    "risk": "Обычный вход терял карту после прекращения действия первой комнаты.",
+    "reuse_or_new_reason": "Расширен существующий HTTPS-набор и использована его обычная выгрузка карты. Новый локальный контекст проверяет самостоятельный регрессионный сценарий, которого не было в наборе.",
+    "count_source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/c1784f9838a03d16ab9ed4f798daf630e8b97057...3637af57097ffe4bd8d0e577c219af2e060bd340 (new independently set-up testExpiredFirstReservation case)",
+    "temporary_diagnostic_browser_cases": 6
+  },
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо принять PR №522 на 3637af5: повторить три сбоя F522-F11-010/012 и три контрольных сценария, сверить объединённый пакет и зафиксировать предварительную оценку по 1.3-rc8.",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "published": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T14:23:07.037Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true,
+      "next_run": "2026-11-30T18:00:00+03:00"
+    },
+    "end": {
+      "at": "2026-11-30T14:46:49.662Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "checks": {
+    "status": "passed",
+    "github_actions": {
+      "run_id": 46440442132,
+      "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+      "jobs": [
+        {
+          "name": "world-random",
+          "id": 141923936094,
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "id": 141923936374,
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "id": 141923936756,
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141923937976,
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "node": "24.22.3",
+    "typecheck": "passed",
+    "local_affected_node": {
+      "executed": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0
+    },
+    "worker_build": "passed",
+    "local_chromium_worker_cases": {
+      "executed": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "local_production_https": "passed",
+    "local_room_modes": {
+      "executed": 8,
+      "passed": 8,
+      "cases": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ]
+    },
+    "combined_preflight": {
+      "status": "passed",
+      "main": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "8827156e00c4daa78ef3a694c3ee5c9cd5620fbb",
+      "production_https": "passed"
+    }
+  },
+  "source_role": "programmer",
+  "review_ready": true,
+  "review_ready_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "criteria": [
+    "VTT-R07",
+    "VTT-AC08",
+    "VTT-R02",
+    "VTT-AC12"
+  ],
+  "addressed_findings_pending_review": [
+    "F522-F11-010",
+    "F522-F11-012"
+  ],
+  "scope": "Проверить текущий точный SHA PR №522, шесть воспроизведений и совместимость с текущим main. Выдать заключение либо конкретные воспроизведения и предварительный score_assessment.",
+  "required_cases": [
+    {
+      "finding": "F522-F11-010",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/pending-after-503.mjs",
+      "expected": "Обе вкладки выбирают действующую игру на 0,0. Обычный повтор не создаёт комнату."
+    },
+    {
+      "finding": "F522-F11-012",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/fresh-expired-first-room.mjs",
+      "expected": "Свежий редактор возвращает карту. Обычный старт на 0,1 создаёт одну активную комнату и удаляет просроченный резерв."
+    },
+    {
+      "finding": "F522-F11-012",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/different-map-retry.mjs",
+      "expected": "После временной ошибки запасного подключения сохраняются игра на 0,1 и прежняя ссылка. Активна одна комната."
+    },
+    {
+      "finding": "F522-F11-010 control",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/explicit-resume.mjs",
+      "expected": "Явно выбранный приватным JSON файл восстанавливает правильную игру и сохраняет приглашение при последующем входе."
+    },
+    {
+      "finding": "F522-F11-010 control",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/expired-head-fallback.mjs",
+      "expected": "После истечения более новой попытки старая и свежая вкладки выбирают ту же активную игру на 0,0."
+    },
+    {
+      "finding": "F522-F11-011 control",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/copied-private.mjs",
+      "expected": "Обычный импорт в копии вкладки оставляет карту и возможность повтора приватного импорта в исходной."
+    }
+  ],
+  "controls": [
+    "Явное начало новой игры остаётся отдельным действием.",
+    "Сверить прежнюю ссылку и позицию в двух вкладках.",
+    "Сверить отсутствие доступа мастера в обычном JSON."
+  ],
+  "score_model_version": "1.3-rc8"
+}

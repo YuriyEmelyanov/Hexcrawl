@@ -1,0 +1,64 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "reviewer",
+  "stage": "independent_vtt_time_and_effects_acceptance",
+  "run_id": "20261206T203320Z-reviewer-HX-BL-090",
+  "launch_started_at": "2026-12-06T20:04:46Z",
+  "completed_at": "2026-12-06T20:36:17Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "status": "changes_required_uninitialized_calendar",
+  "pr_number": 544,
+  "head_tree_sha": "389ee87cc02704cae2f5926d23b2dac398dd6793",
+  "workflow_run_id": 47696721933,
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/score-assessment.json",
+  "review_findings": [
+    {
+      "id": "TIME-AC02-clock-initialized-by-display-toggle",
+      "criteria": [
+        "TIME-R01",
+        "TIME-AC02"
+      ],
+      "title": "Переключатель показа времени сам запускает игровые часы в комнате без заданного времени",
+      "actual": "В новой комнате «Только дата» переключатель «Время» записывает 12:00 и сразу разрешает эффект в минутах. В новой комнате «Без даты и времени» тот же переключатель создаёт случайную дату и час и также разрешает минутный эффект.",
+      "expected": "Настройки показа используют уже заданные часы. Если мастер отказался от начальных часов, минутное продвижение и минутный эффект становятся доступны после задания времени в редакторе. Ранее заданное и скрытое время восстанавливается без переинициализации.",
+      "reproduction": [
+        "Открыть новую комнату на карте Classic и разместить отряд с «Только дата» или «Без даты и времени».",
+        "Открыть «Виджеты → Дата и время» и включить «Время», не открывая редактор игрового времени.",
+        "Проверить, что POST set-calendar возвращает 200 с mode date-time и значением часов; затем добавить эффект на 45 минут и получить 200."
+      ],
+      "locations": [
+        "src/vttCalendar.ts:92",
+        "src/App.tsx:16271"
+      ],
+      "recheck": [
+        "Проверить оба начальных режима: переключатель показа не придумывает время. Задать время в действующем редакторе, проверить доступность минутных операций.",
+        "Установить и скрыть ранее выбранные часы, продвинуть время через полночь, включить показ и сверить часы, истечение и гостевую проекцию."
+      ]
+    }
+  ],
+  "result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T20:33:13Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T20:36:18Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "programmer",
+  "next_step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+  "from": "reviewer",
+  "to": "programmer",
+  "exact_pr": 544,
+  "spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "spec_version": "F1",
+  "first_recheck": "TIME-AC02 date-only and fully disabled new-room modes"
+}

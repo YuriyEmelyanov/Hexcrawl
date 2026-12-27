@@ -1,0 +1,82 @@
+{
+  "task_id": "HX-BL-079",
+  "run_id": "20261206T112255Z-programmer-HX-BL-079",
+  "pr": 540,
+  "baseline_head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "feedback_ref": "agent-work/evidence/HX-BL-079/20261206T111802Z-reviewer-HX-BL-079/independent-review.json",
+  "finding": "HX079-REV-05",
+  "implementation": "Tag received history items with the relay stream from the response cursor. Merge each stream by sequence, preserve earlier stream ordering, keep old entries readable and deduplicate overlaps. Retain room-local draft and reset isolation.",
+  "reproduction": {
+    "baseline_live": [
+      2,
+      1
+    ],
+    "baseline_after_reload": [
+      2,
+      1
+    ],
+    "current_live": [
+      1,
+      2
+    ],
+    "current_after_reload": [
+      1,
+      2
+    ],
+    "time_difference_ms": 1397,
+    "restart_case": "Actual Chromium with a compiled Worker and reset local SQLite transport state after observing the first two items; both streams accepted 1 then 2 and four events remained in the expected order after reload."
+  },
+  "checks": {
+    "sites_build": "passed",
+    "typescript": "passed",
+    "transport_tests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "classic_browser": "passed on existing room fixture with updated assertion",
+    "compiled_worker_clock_skew": "passed in current browser and after reload",
+    "compiled_worker_delayed_sibling_poll": "passed in both tabs and after reload",
+    "compiled_worker_legacy_draft_and_late_post": "passed",
+    "compiled_worker_stream_reset": "passed with reused sequence and inverted wall-clock times",
+    "hosted_status": "in_progress",
+    "hosted_jobs": [
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run test:browser"
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run check"
+      },
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run test:browser:rng"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901"
+  },
+  "test_change_summary": {
+    "base_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+    "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-room-preview.mjs / existing Classic browser case",
+    "scenario": "The next event is received with an earlier wall-clock timestamp but later server sequence. Chat rows remain in relay order immediately and after reload, and the earlier cross-tab draft/history regression stays covered.",
+    "reuse_or_new_reason": "Extends the shared-room browser case for a separately reproduced ordering failure. Prior implementation sorted by timestamp; the independent actual Worker clock probe confirmed the reversal."
+  }
+}

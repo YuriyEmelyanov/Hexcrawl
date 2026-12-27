@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "role": "reviewer",
+  "stage": "technical_review",
+  "run_id": "20261217T164205Z-reviewer-HX-BL-159",
+  "claim_ref": "agent-work/claims/20261217T164205Z-reviewer-HX-BL-159.json",
+  "branch": "feature/hx-bl-159-consistent-controls",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "head_sha": "01a653167b8a8e7cbef4622014c95a349fb12d1e",
+  "tree_sha": "51d4227aa906508a3288282fbeff16978244fea3",
+  "launch_started_at": "2026-12-17T15:02:46.273642Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+  "acquired_at": "2026-12-17T16:42:05.079Z",
+  "heartbeat_at": "2026-12-17T16:42:05.079Z",
+  "generation": 4694,
+  "status": "changes_requested",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": "agent-work/handoffs/20261217T162612Z-programmer-HX-BL-159-reviewer.json",
+  "start_remaining_ms": 1241194.642,
+  "completed_at": "2026-12-17T16:45:14.093Z",
+  "pr": 557,
+  "result_ref": "agent-work/results/20261217T164205Z-reviewer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T164205Z-reviewer-HX-BL-159-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Исправить портретную раскладку 320×568 при активном чате с реальным составом. Проверять центры и края вкладок и кубиков, календарь и погоду после смены вкладки и поворота, также исправить перехват нижней кромки ручкой изменения высоты при подтверждении. Не ломать ширину отряда и альбомные сценарии. Тот же PR #557, Check и обе независимые приёмки на новой версии.",
+  "condition_to_continue": "Согласованная F2.0, текущая передача на исправление дефекта 01a6531.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/hc15-stress.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/stress-results.log",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/stress-crossing320.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/stress-caravan320.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/stress-crossing599.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/hc15-tap.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/tap-main.log",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/tap-new.log",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/log",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/repro.cjs",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/crossing-button-before.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/crossing-button-after.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T164205Z-reviewer-HX-BL-159/caravan-tab-after.jpg.svg"
+  ],
+  "release_authorized": false,
+  "summary": "320×568, активен чат, отряд 4 либо 11 героев, виджеты перекрывают центры Кубиков (290,260) и Настроек (246,260). Нажатие вызывает календарь или погоду, команда не активируется. Дополнительный touch также на main, контроль 375×667 проходит.",
+  "verdict": "changes_requested",
+  "independent": true,
+  "reviewer": "tech557_01a",
+  "merge_sha": "ecf77ccb8459d822a2772fbbe72d8b1a3bae4038",
+  "merge_tree_sha": "51d4227aa906508a3288282fbeff16978244fea3",
+  "score_assessment": {
+    "model": "2.0",
+    "criteria": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "delta": 0,
+    "sha": "01a653167b8a8e7cbef4622014c95a349fb12d1e",
+    "method": "Проверка фактического попадания по центру видимой кнопки, отчёт в evidence_refs. Совместные критерии без самостоятельного начисления. Остальная приёмка прервана после дефекта."
+  }
+}

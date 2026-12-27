@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-onednd-resume2-162619",
+  "subreddit": "onednd",
+  "kind": "comments",
+  "endpoint": "https://arctic-shift.photon-reddit.com/api/comments/search",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "start_before_epoch": 1795533110,
+  "chunks": [
+    {
+      "before_epoch": 1795533110,
+      "pages": 9,
+      "raw_rows": 900,
+      "unique_rows_within_chunk": 892,
+      "min_created_utc": 1795240708,
+      "max_created_utc": 1795533109,
+      "sorted_ids_sha256": "038188f86d78ce5ee749948c45567972ddd848c0656e9f7a2c4b87f45e78aea3"
+    },
+    {
+      "before_epoch": 1795240709,
+      "pages": 5,
+      "raw_rows": 500,
+      "unique_rows_within_chunk": 496,
+      "min_created_utc": 1795115355,
+      "max_created_utc": 1795240708,
+      "sorted_ids_sha256": "4a45a8c986e801ee2ac0d29c561d47a6d292586587d3c4abd1b30ccbe7243ed8"
+    },
+    {
+      "before_epoch": 1795115356,
+      "pages": 0,
+      "raw_rows": 0,
+      "unique_rows_within_chunk": 0,
+      "observed_error": "Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cross_chunk_boundary_duplicates": 1,
+  "additional_unique_rows": 1387,
+  "resume_before_epoch": 1795115356,
+  "complete": false,
+  "collector_diagnosis": {
+    "initial_local_bug": "Outdated singular endpoint /api/comment/search returned HTTP 404 Cannot GET /api/comment/search.",
+    "correction": "Changed transient collector to /api/comments/search; repository code was not modified.",
+    "effect": "After correction the archive returned 14 pages before its own timeout."
+  },
+  "generated_at": "2026-12-02T16:37:39.447Z"
+}

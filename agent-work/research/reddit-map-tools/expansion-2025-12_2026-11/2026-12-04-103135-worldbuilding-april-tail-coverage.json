@@ -1,0 +1,4143 @@
+{
+  "schema_version": 1,
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-04-103135-worldbuilding-april-tail",
+  "stage": "reddit_worldbuilding_april_comments_apr15_apr30",
+  "launch_started_at": "2026-12-04T10:31:35.363935Z",
+  "started_at": "2026-12-04T11:01:12.579Z",
+  "recorded_at": "2026-12-04T11:18:52.511Z",
+  "base_sha": "cb1f4982c21680282a5353969528f11b19f757b2",
+  "last_successful_step": "Bounded April archive enumeration and context decisions from the canonical registry.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "ascending/descending archive searches",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 12002 milliseconds",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Limited date interval completed. Source gaps and remaining UTC date range are preserved.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-103135-worldbuilding-april-tail.json"
+  ],
+  "stats": {
+    "previous_records": 21098,
+    "distinct_ids_added": 24255,
+    "records": 45353,
+    "verified_seconds": 2107800,
+    "verified_seconds_added": 1117800,
+    "verified_records_added": 18785,
+    "windows_attempted": 384,
+    "windows_expected": 384,
+    "verified_windows": 427,
+    "unattempted": 0,
+    "remaining_intervals": 269,
+    "remaining_unverified_seconds": 484200,
+    "text_unavailable_in_replay": 202,
+    "candidates": 135,
+    "unresolved_context_cases": 2,
+    "rank_events": 0,
+    "new_ranked_pairs": 0
+  },
+  "rank_update_ref": null,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-04",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1775005200,
+      "to_epoch_exclusive": 1775007000
+    },
+    "open_intervals": 269,
+    "untraversed_from_epoch": null,
+    "preferred_after_this_stage": "Continue available r/worldbuilding May comments 1–7 May UTC from 1777593600. Retry April exact gaps individually after a source change or when those intervals respond; do not repeat confirmed windows.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-05",
+      "kind": "comments",
+      "from_inclusive_epoch": 1777593600,
+      "to_exclusive_epoch": 1778198400
+    }
+  },
+  "needs_owner_action": false,
+  "scope": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-04",
+    "kind": "comments",
+    "from_inclusive_epoch": 1776211200,
+    "to_exclusive_epoch": 1777593600,
+    "source": "Arctic Shift public API"
+  },
+  "selection": {
+    "chosen": "Traverse the remaining April comments in the current priority community up to the exact May UTC boundary.",
+    "alternatives": [
+      "April prior gaps are retained for targeted comparison when archive windows become reliable; fresh intervals add more covered time first.",
+      "May is the next fresh open monthly cell; r/DnD retains its distinct source recovery cursor."
+    ],
+    "cross_slice_id_dedup": {
+      "first": 11243,
+      "second": 9855,
+      "tail": 24255,
+      "distinct_union": 45353,
+      "overlap": 0
+    }
+  },
+  "prior_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-coverage.json",
+  "archive_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-archive-ledger.json",
+  "archive_id_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-id-ledger.json",
+  "month_earlier_id_ledgers": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-first-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-id-ledger.json"
+  ],
+  "method": "Bidirectional agreement below the source 100-row cap by hour, with half-hour subdivision for capped or unsuccessful requests. All returned IDs screened thematically and against current registry aliases and domains; exact context decides evidence eligibility.",
+  "exact_open": [
+    {
+      "from_epoch": 1775005200,
+      "to_epoch_exclusive": 1775007000
+    },
+    {
+      "from_epoch": 1775007000,
+      "to_epoch_exclusive": 1775008800
+    },
+    {
+      "from_epoch": 1775012400,
+      "to_epoch_exclusive": 1775014200
+    },
+    {
+      "from_epoch": 1775016000,
+      "to_epoch_exclusive": 1775017800
+    },
+    {
+      "from_epoch": 1775023200,
+      "to_epoch_exclusive": 1775025000
+    },
+    {
+      "from_epoch": 1775025000,
+      "to_epoch_exclusive": 1775026800
+    },
+    {
+      "from_epoch": 1775026800,
+      "to_epoch_exclusive": 1775028600
+    },
+    {
+      "from_epoch": 1775028600,
+      "to_epoch_exclusive": 1775030400
+    },
+    {
+      "from_epoch": 1775030400,
+      "to_epoch_exclusive": 1775032200
+    },
+    {
+      "from_epoch": 1775035800,
+      "to_epoch_exclusive": 1775037600
+    },
+    {
+      "from_epoch": 1775037600,
+      "to_epoch_exclusive": 1775039400
+    },
+    {
+      "from_epoch": 1775039400,
+      "to_epoch_exclusive": 1775041200
+    },
+    {
+      "from_epoch": 1775041200,
+      "to_epoch_exclusive": 1775043000
+    },
+    {
+      "from_epoch": 1775043000,
+      "to_epoch_exclusive": 1775044800
+    },
+    {
+      "from_epoch": 1775044800,
+      "to_epoch_exclusive": 1775046600
+    },
+    {
+      "from_epoch": 1775050200,
+      "to_epoch_exclusive": 1775052000
+    },
+    {
+      "from_epoch": 1775052000,
+      "to_epoch_exclusive": 1775053800
+    },
+    {
+      "from_epoch": 1775055600,
+      "to_epoch_exclusive": 1775057400
+    },
+    {
+      "from_epoch": 1775057400,
+      "to_epoch_exclusive": 1775059200
+    },
+    {
+      "from_epoch": 1775059200,
+      "to_epoch_exclusive": 1775061000
+    },
+    {
+      "from_epoch": 1775061000,
+      "to_epoch_exclusive": 1775062800
+    },
+    {
+      "from_epoch": 1775062800,
+      "to_epoch_exclusive": 1775064600
+    },
+    {
+      "from_epoch": 1775064600,
+      "to_epoch_exclusive": 1775066400
+    },
+    {
+      "from_epoch": 1775066400,
+      "to_epoch_exclusive": 1775068200
+    },
+    {
+      "from_epoch": 1775068200,
+      "to_epoch_exclusive": 1775070000
+    },
+    {
+      "from_epoch": 1775071800,
+      "to_epoch_exclusive": 1775073600
+    },
+    {
+      "from_epoch": 1775075400,
+      "to_epoch_exclusive": 1775077200
+    },
+    {
+      "from_epoch": 1775079000,
+      "to_epoch_exclusive": 1775080800
+    },
+    {
+      "from_epoch": 1775111400,
+      "to_epoch_exclusive": 1775113200
+    },
+    {
+      "from_epoch": 1775147400,
+      "to_epoch_exclusive": 1775149200
+    },
+    {
+      "from_epoch": 1775149200,
+      "to_epoch_exclusive": 1775151000
+    },
+    {
+      "from_epoch": 1775151000,
+      "to_epoch_exclusive": 1775152800
+    },
+    {
+      "from_epoch": 1775152800,
+      "to_epoch_exclusive": 1775154600
+    },
+    {
+      "from_epoch": 1775154600,
+      "to_epoch_exclusive": 1775156400
+    },
+    {
+      "from_epoch": 1775156400,
+      "to_epoch_exclusive": 1775158200
+    },
+    {
+      "from_epoch": 1775158200,
+      "to_epoch_exclusive": 1775160000
+    },
+    {
+      "from_epoch": 1775160000,
+      "to_epoch_exclusive": 1775161800
+    },
+    {
+      "from_epoch": 1775161800,
+      "to_epoch_exclusive": 1775163600
+    },
+    {
+      "from_epoch": 1775163600,
+      "to_epoch_exclusive": 1775165400
+    },
+    {
+      "from_epoch": 1775165400,
+      "to_epoch_exclusive": 1775167200
+    },
+    {
+      "from_epoch": 1775167200,
+      "to_epoch_exclusive": 1775169000
+    },
+    {
+      "from_epoch": 1775169000,
+      "to_epoch_exclusive": 1775170800
+    },
+    {
+      "from_epoch": 1775170800,
+      "to_epoch_exclusive": 1775172600
+    },
+    {
+      "from_epoch": 1775172600,
+      "to_epoch_exclusive": 1775174400
+    },
+    {
+      "from_epoch": 1775176200,
+      "to_epoch_exclusive": 1775178000
+    },
+    {
+      "from_epoch": 1775179800,
+      "to_epoch_exclusive": 1775181600
+    },
+    {
+      "from_epoch": 1775181600,
+      "to_epoch_exclusive": 1775183400
+    },
+    {
+      "from_epoch": 1775266200,
+      "to_epoch_exclusive": 1775268000
+    },
+    {
+      "from_epoch": 1775278800,
+      "to_epoch_exclusive": 1775280600
+    },
+    {
+      "from_epoch": 1775316600,
+      "to_epoch_exclusive": 1775318400
+    },
+    {
+      "from_epoch": 1775320200,
+      "to_epoch_exclusive": 1775322000
+    },
+    {
+      "from_epoch": 1775323800,
+      "to_epoch_exclusive": 1775325600
+    },
+    {
+      "from_epoch": 1775325600,
+      "to_epoch_exclusive": 1775327400
+    },
+    {
+      "from_epoch": 1775331000,
+      "to_epoch_exclusive": 1775332800
+    },
+    {
+      "from_epoch": 1775338200,
+      "to_epoch_exclusive": 1775340000
+    },
+    {
+      "from_epoch": 1775340000,
+      "to_epoch_exclusive": 1775341800
+    },
+    {
+      "from_epoch": 1775341800,
+      "to_epoch_exclusive": 1775343600
+    },
+    {
+      "from_epoch": 1775397600,
+      "to_epoch_exclusive": 1775399400
+    },
+    {
+      "from_epoch": 1775404800,
+      "to_epoch_exclusive": 1775406600
+    },
+    {
+      "from_epoch": 1775419200,
+      "to_epoch_exclusive": 1775421000
+    },
+    {
+      "from_epoch": 1775421000,
+      "to_epoch_exclusive": 1775422800
+    },
+    {
+      "from_epoch": 1775422800,
+      "to_epoch_exclusive": 1775424600
+    },
+    {
+      "from_epoch": 1775424600,
+      "to_epoch_exclusive": 1775426400
+    },
+    {
+      "from_epoch": 1775439000,
+      "to_epoch_exclusive": 1775440800
+    },
+    {
+      "from_epoch": 1775442600,
+      "to_epoch_exclusive": 1775444400
+    },
+    {
+      "from_epoch": 1775444400,
+      "to_epoch_exclusive": 1775446200
+    },
+    {
+      "from_epoch": 1775448000,
+      "to_epoch_exclusive": 1775449800
+    },
+    {
+      "from_epoch": 1775449800,
+      "to_epoch_exclusive": 1775451600
+    },
+    {
+      "from_epoch": 1775457000,
+      "to_epoch_exclusive": 1775458800
+    },
+    {
+      "from_epoch": 1775471400,
+      "to_epoch_exclusive": 1775473200
+    },
+    {
+      "from_epoch": 1775478600,
+      "to_epoch_exclusive": 1775480400
+    },
+    {
+      "from_epoch": 1775491200,
+      "to_epoch_exclusive": 1775493000
+    },
+    {
+      "from_epoch": 1775493000,
+      "to_epoch_exclusive": 1775494800
+    },
+    {
+      "from_epoch": 1775498400,
+      "to_epoch_exclusive": 1775500200
+    },
+    {
+      "from_epoch": 1775500200,
+      "to_epoch_exclusive": 1775502000
+    },
+    {
+      "from_epoch": 1775502000,
+      "to_epoch_exclusive": 1775503800
+    },
+    {
+      "from_epoch": 1775503800,
+      "to_epoch_exclusive": 1775505600
+    },
+    {
+      "from_epoch": 1775505600,
+      "to_epoch_exclusive": 1775507400
+    },
+    {
+      "from_epoch": 1775507400,
+      "to_epoch_exclusive": 1775509200
+    },
+    {
+      "from_epoch": 1775509200,
+      "to_epoch_exclusive": 1775511000
+    },
+    {
+      "from_epoch": 1775511000,
+      "to_epoch_exclusive": 1775512800
+    },
+    {
+      "from_epoch": 1775514600,
+      "to_epoch_exclusive": 1775516400
+    },
+    {
+      "from_epoch": 1775516400,
+      "to_epoch_exclusive": 1775518200
+    },
+    {
+      "from_epoch": 1775520000,
+      "to_epoch_exclusive": 1775521800
+    },
+    {
+      "from_epoch": 1775667600,
+      "to_epoch_exclusive": 1775669400
+    },
+    {
+      "from_epoch": 1775671200,
+      "to_epoch_exclusive": 1775673000
+    },
+    {
+      "from_epoch": 1775746800,
+      "to_epoch_exclusive": 1775748600
+    },
+    {
+      "from_epoch": 1775759400,
+      "to_epoch_exclusive": 1775761200
+    },
+    {
+      "from_epoch": 1775795400,
+      "to_epoch_exclusive": 1775797200
+    },
+    {
+      "from_epoch": 1775802600,
+      "to_epoch_exclusive": 1775804400
+    },
+    {
+      "from_epoch": 1775806200,
+      "to_epoch_exclusive": 1775808000
+    },
+    {
+      "from_epoch": 1775809800,
+      "to_epoch_exclusive": 1775811600
+    },
+    {
+      "from_epoch": 1775826000,
+      "to_epoch_exclusive": 1775827800
+    },
+    {
+      "from_epoch": 1775827800,
+      "to_epoch_exclusive": 1775829600
+    },
+    {
+      "from_epoch": 1775831400,
+      "to_epoch_exclusive": 1775833200
+    },
+    {
+      "from_epoch": 1775835000,
+      "to_epoch_exclusive": 1775836800
+    },
+    {
+      "from_epoch": 1775845800,
+      "to_epoch_exclusive": 1775847600
+    },
+    {
+      "from_epoch": 1775880000,
+      "to_epoch_exclusive": 1775881800
+    },
+    {
+      "from_epoch": 1775887200,
+      "to_epoch_exclusive": 1775889000
+    },
+    {
+      "from_epoch": 1775889000,
+      "to_epoch_exclusive": 1775890800
+    },
+    {
+      "from_epoch": 1776011400,
+      "to_epoch_exclusive": 1776013200
+    },
+    {
+      "from_epoch": 1776034800,
+      "to_epoch_exclusive": 1776036600
+    },
+    {
+      "from_epoch": 1776072600,
+      "to_epoch_exclusive": 1776074400
+    },
+    {
+      "from_epoch": 1776101400,
+      "to_epoch_exclusive": 1776103200
+    },
+    {
+      "from_epoch": 1776103200,
+      "to_epoch_exclusive": 1776105000
+    },
+    {
+      "from_epoch": 1776106800,
+      "to_epoch_exclusive": 1776108600
+    },
+    {
+      "from_epoch": 1776114000,
+      "to_epoch_exclusive": 1776115800
+    },
+    {
+      "from_epoch": 1776117600,
+      "to_epoch_exclusive": 1776119400
+    },
+    {
+      "from_epoch": 1776124800,
+      "to_epoch_exclusive": 1776126600
+    },
+    {
+      "from_epoch": 1776171600,
+      "to_epoch_exclusive": 1776173400
+    },
+    {
+      "from_epoch": 1776173400,
+      "to_epoch_exclusive": 1776175200
+    },
+    {
+      "from_epoch": 1776182400,
+      "to_epoch_exclusive": 1776184200
+    },
+    {
+      "from_epoch": 1776184200,
+      "to_epoch_exclusive": 1776186000
+    },
+    {
+      "from_epoch": 1776187800,
+      "to_epoch_exclusive": 1776189600
+    },
+    {
+      "from_epoch": 1776189600,
+      "to_epoch_exclusive": 1776191400
+    },
+    {
+      "from_epoch": 1776193200,
+      "to_epoch_exclusive": 1776195000
+    },
+    {
+      "from_epoch": 1776195000,
+      "to_epoch_exclusive": 1776196800
+    },
+    {
+      "from_epoch": 1776196800,
+      "to_epoch_exclusive": 1776198600
+    },
+    {
+      "from_epoch": 1776200400,
+      "to_epoch_exclusive": 1776202200
+    },
+    {
+      "from_epoch": 1776202200,
+      "to_epoch_exclusive": 1776204000
+    },
+    {
+      "from_epoch": 1776204000,
+      "to_epoch_exclusive": 1776205800
+    },
+    {
+      "from_epoch": 1776205800,
+      "to_epoch_exclusive": 1776207600
+    },
+    {
+      "from_epoch": 1776211200,
+      "to_epoch_exclusive": 1776213000
+    },
+    {
+      "from_epoch": 1776214800,
+      "to_epoch_exclusive": 1776216600
+    },
+    {
+      "from_epoch": 1776222000,
+      "to_epoch_exclusive": 1776223800
+    },
+    {
+      "from_epoch": 1776223800,
+      "to_epoch_exclusive": 1776225600
+    },
+    {
+      "from_epoch": 1776229200,
+      "to_epoch_exclusive": 1776231000
+    },
+    {
+      "from_epoch": 1776231000,
+      "to_epoch_exclusive": 1776232800
+    },
+    {
+      "from_epoch": 1776240000,
+      "to_epoch_exclusive": 1776241800
+    },
+    {
+      "from_epoch": 1776241800,
+      "to_epoch_exclusive": 1776243600
+    },
+    {
+      "from_epoch": 1776243600,
+      "to_epoch_exclusive": 1776245400
+    },
+    {
+      "from_epoch": 1776245400,
+      "to_epoch_exclusive": 1776247200
+    },
+    {
+      "from_epoch": 1776247200,
+      "to_epoch_exclusive": 1776249000
+    },
+    {
+      "from_epoch": 1776250800,
+      "to_epoch_exclusive": 1776252600
+    },
+    {
+      "from_epoch": 1776254400,
+      "to_epoch_exclusive": 1776256200
+    },
+    {
+      "from_epoch": 1776272400,
+      "to_epoch_exclusive": 1776274200
+    },
+    {
+      "from_epoch": 1776274200,
+      "to_epoch_exclusive": 1776276000
+    },
+    {
+      "from_epoch": 1776276000,
+      "to_epoch_exclusive": 1776277800
+    },
+    {
+      "from_epoch": 1776290400,
+      "to_epoch_exclusive": 1776292200
+    },
+    {
+      "from_epoch": 1776294000,
+      "to_epoch_exclusive": 1776295800
+    },
+    {
+      "from_epoch": 1776315600,
+      "to_epoch_exclusive": 1776317400
+    },
+    {
+      "from_epoch": 1776317400,
+      "to_epoch_exclusive": 1776319200
+    },
+    {
+      "from_epoch": 1776321000,
+      "to_epoch_exclusive": 1776322800
+    },
+    {
+      "from_epoch": 1776328200,
+      "to_epoch_exclusive": 1776330000
+    },
+    {
+      "from_epoch": 1776348000,
+      "to_epoch_exclusive": 1776349800
+    },
+    {
+      "from_epoch": 1776355200,
+      "to_epoch_exclusive": 1776357000
+    },
+    {
+      "from_epoch": 1776360600,
+      "to_epoch_exclusive": 1776362400
+    },
+    {
+      "from_epoch": 1776364200,
+      "to_epoch_exclusive": 1776366000
+    },
+    {
+      "from_epoch": 1776366000,
+      "to_epoch_exclusive": 1776367800
+    },
+    {
+      "from_epoch": 1776367800,
+      "to_epoch_exclusive": 1776369600
+    },
+    {
+      "from_epoch": 1776387600,
+      "to_epoch_exclusive": 1776389400
+    },
+    {
+      "from_epoch": 1776391200,
+      "to_epoch_exclusive": 1776393000
+    },
+    {
+      "from_epoch": 1776394800,
+      "to_epoch_exclusive": 1776396600
+    },
+    {
+      "from_epoch": 1776396600,
+      "to_epoch_exclusive": 1776398400
+    },
+    {
+      "from_epoch": 1776398400,
+      "to_epoch_exclusive": 1776400200
+    },
+    {
+      "from_epoch": 1776402000,
+      "to_epoch_exclusive": 1776403800
+    },
+    {
+      "from_epoch": 1776457800,
+      "to_epoch_exclusive": 1776459600
+    },
+    {
+      "from_epoch": 1776459600,
+      "to_epoch_exclusive": 1776461400
+    },
+    {
+      "from_epoch": 1776483000,
+      "to_epoch_exclusive": 1776484800
+    },
+    {
+      "from_epoch": 1776486600,
+      "to_epoch_exclusive": 1776488400
+    },
+    {
+      "from_epoch": 1776490200,
+      "to_epoch_exclusive": 1776492000
+    },
+    {
+      "from_epoch": 1776529800,
+      "to_epoch_exclusive": 1776531600
+    },
+    {
+      "from_epoch": 1776531600,
+      "to_epoch_exclusive": 1776533400
+    },
+    {
+      "from_epoch": 1776533400,
+      "to_epoch_exclusive": 1776535200
+    },
+    {
+      "from_epoch": 1776535200,
+      "to_epoch_exclusive": 1776537000
+    },
+    {
+      "from_epoch": 1776537000,
+      "to_epoch_exclusive": 1776538800
+    },
+    {
+      "from_epoch": 1776544200,
+      "to_epoch_exclusive": 1776546000
+    },
+    {
+      "from_epoch": 1776547800,
+      "to_epoch_exclusive": 1776549600
+    },
+    {
+      "from_epoch": 1776551400,
+      "to_epoch_exclusive": 1776553200
+    },
+    {
+      "from_epoch": 1776555000,
+      "to_epoch_exclusive": 1776556800
+    },
+    {
+      "from_epoch": 1776564000,
+      "to_epoch_exclusive": 1776565800
+    },
+    {
+      "from_epoch": 1776582000,
+      "to_epoch_exclusive": 1776583800
+    },
+    {
+      "from_epoch": 1776587400,
+      "to_epoch_exclusive": 1776589200
+    },
+    {
+      "from_epoch": 1776591000,
+      "to_epoch_exclusive": 1776592800
+    },
+    {
+      "from_epoch": 1776594600,
+      "to_epoch_exclusive": 1776596400
+    },
+    {
+      "from_epoch": 1776598200,
+      "to_epoch_exclusive": 1776600000
+    },
+    {
+      "from_epoch": 1776603600,
+      "to_epoch_exclusive": 1776605400
+    },
+    {
+      "from_epoch": 1776605400,
+      "to_epoch_exclusive": 1776607200
+    },
+    {
+      "from_epoch": 1776607200,
+      "to_epoch_exclusive": 1776609000
+    },
+    {
+      "from_epoch": 1776609000,
+      "to_epoch_exclusive": 1776610800
+    },
+    {
+      "from_epoch": 1776614400,
+      "to_epoch_exclusive": 1776616200
+    },
+    {
+      "from_epoch": 1776618000,
+      "to_epoch_exclusive": 1776619800
+    },
+    {
+      "from_epoch": 1776621600,
+      "to_epoch_exclusive": 1776623400
+    },
+    {
+      "from_epoch": 1776625200,
+      "to_epoch_exclusive": 1776627000
+    },
+    {
+      "from_epoch": 1776673800,
+      "to_epoch_exclusive": 1776675600
+    },
+    {
+      "from_epoch": 1776675600,
+      "to_epoch_exclusive": 1776677400
+    },
+    {
+      "from_epoch": 1776688200,
+      "to_epoch_exclusive": 1776690000
+    },
+    {
+      "from_epoch": 1776702600,
+      "to_epoch_exclusive": 1776704400
+    },
+    {
+      "from_epoch": 1776706200,
+      "to_epoch_exclusive": 1776708000
+    },
+    {
+      "from_epoch": 1776736800,
+      "to_epoch_exclusive": 1776738600
+    },
+    {
+      "from_epoch": 1776798000,
+      "to_epoch_exclusive": 1776799800
+    },
+    {
+      "from_epoch": 1776817800,
+      "to_epoch_exclusive": 1776819600
+    },
+    {
+      "from_epoch": 1776819600,
+      "to_epoch_exclusive": 1776821400
+    },
+    {
+      "from_epoch": 1776834000,
+      "to_epoch_exclusive": 1776835800
+    },
+    {
+      "from_epoch": 1776841200,
+      "to_epoch_exclusive": 1776843000
+    },
+    {
+      "from_epoch": 1776879000,
+      "to_epoch_exclusive": 1776880800
+    },
+    {
+      "from_epoch": 1776882600,
+      "to_epoch_exclusive": 1776884400
+    },
+    {
+      "from_epoch": 1776886200,
+      "to_epoch_exclusive": 1776888000
+    },
+    {
+      "from_epoch": 1776893400,
+      "to_epoch_exclusive": 1776895200
+    },
+    {
+      "from_epoch": 1776897000,
+      "to_epoch_exclusive": 1776898800
+    },
+    {
+      "from_epoch": 1776900600,
+      "to_epoch_exclusive": 1776902400
+    },
+    {
+      "from_epoch": 1776909600,
+      "to_epoch_exclusive": 1776911400
+    },
+    {
+      "from_epoch": 1776911400,
+      "to_epoch_exclusive": 1776913200
+    },
+    {
+      "from_epoch": 1776918600,
+      "to_epoch_exclusive": 1776920400
+    },
+    {
+      "from_epoch": 1776920400,
+      "to_epoch_exclusive": 1776922200
+    },
+    {
+      "from_epoch": 1776963600,
+      "to_epoch_exclusive": 1776965400
+    },
+    {
+      "from_epoch": 1777080600,
+      "to_epoch_exclusive": 1777082400
+    },
+    {
+      "from_epoch": 1777082400,
+      "to_epoch_exclusive": 1777084200
+    },
+    {
+      "from_epoch": 1777096800,
+      "to_epoch_exclusive": 1777098600
+    },
+    {
+      "from_epoch": 1777102200,
+      "to_epoch_exclusive": 1777104000
+    },
+    {
+      "from_epoch": 1777109400,
+      "to_epoch_exclusive": 1777111200
+    },
+    {
+      "from_epoch": 1777118400,
+      "to_epoch_exclusive": 1777120200
+    },
+    {
+      "from_epoch": 1777120200,
+      "to_epoch_exclusive": 1777122000
+    },
+    {
+      "from_epoch": 1777129200,
+      "to_epoch_exclusive": 1777131000
+    },
+    {
+      "from_epoch": 1777131000,
+      "to_epoch_exclusive": 1777132800
+    },
+    {
+      "from_epoch": 1777136400,
+      "to_epoch_exclusive": 1777138200
+    },
+    {
+      "from_epoch": 1777143600,
+      "to_epoch_exclusive": 1777145400
+    },
+    {
+      "from_epoch": 1777147200,
+      "to_epoch_exclusive": 1777149000
+    },
+    {
+      "from_epoch": 1777154400,
+      "to_epoch_exclusive": 1777156200
+    },
+    {
+      "from_epoch": 1777158000,
+      "to_epoch_exclusive": 1777159800
+    },
+    {
+      "from_epoch": 1777159800,
+      "to_epoch_exclusive": 1777161600
+    },
+    {
+      "from_epoch": 1777165200,
+      "to_epoch_exclusive": 1777167000
+    },
+    {
+      "from_epoch": 1777179600,
+      "to_epoch_exclusive": 1777181400
+    },
+    {
+      "from_epoch": 1777185000,
+      "to_epoch_exclusive": 1777186800
+    },
+    {
+      "from_epoch": 1777194000,
+      "to_epoch_exclusive": 1777195800
+    },
+    {
+      "from_epoch": 1777201200,
+      "to_epoch_exclusive": 1777203000
+    },
+    {
+      "from_epoch": 1777215600,
+      "to_epoch_exclusive": 1777217400
+    },
+    {
+      "from_epoch": 1777217400,
+      "to_epoch_exclusive": 1777219200
+    },
+    {
+      "from_epoch": 1777219200,
+      "to_epoch_exclusive": 1777221000
+    },
+    {
+      "from_epoch": 1777226400,
+      "to_epoch_exclusive": 1777228200
+    },
+    {
+      "from_epoch": 1777237200,
+      "to_epoch_exclusive": 1777239000
+    },
+    {
+      "from_epoch": 1777296600,
+      "to_epoch_exclusive": 1777298400
+    },
+    {
+      "from_epoch": 1777316400,
+      "to_epoch_exclusive": 1777318200
+    },
+    {
+      "from_epoch": 1777327200,
+      "to_epoch_exclusive": 1777329000
+    },
+    {
+      "from_epoch": 1777329000,
+      "to_epoch_exclusive": 1777330800
+    },
+    {
+      "from_epoch": 1777332600,
+      "to_epoch_exclusive": 1777334400
+    },
+    {
+      "from_epoch": 1777334400,
+      "to_epoch_exclusive": 1777336200
+    },
+    {
+      "from_epoch": 1777339800,
+      "to_epoch_exclusive": 1777341600
+    },
+    {
+      "from_epoch": 1777341600,
+      "to_epoch_exclusive": 1777343400
+    },
+    {
+      "from_epoch": 1777347000,
+      "to_epoch_exclusive": 1777348800
+    },
+    {
+      "from_epoch": 1777354200,
+      "to_epoch_exclusive": 1777356000
+    },
+    {
+      "from_epoch": 1777356000,
+      "to_epoch_exclusive": 1777357800
+    },
+    {
+      "from_epoch": 1777379400,
+      "to_epoch_exclusive": 1777381200
+    },
+    {
+      "from_epoch": 1777410000,
+      "to_epoch_exclusive": 1777411800
+    },
+    {
+      "from_epoch": 1777413600,
+      "to_epoch_exclusive": 1777415400
+    },
+    {
+      "from_epoch": 1777417200,
+      "to_epoch_exclusive": 1777419000
+    },
+    {
+      "from_epoch": 1777424400,
+      "to_epoch_exclusive": 1777426200
+    },
+    {
+      "from_epoch": 1777431600,
+      "to_epoch_exclusive": 1777433400
+    },
+    {
+      "from_epoch": 1777433400,
+      "to_epoch_exclusive": 1777435200
+    },
+    {
+      "from_epoch": 1777444200,
+      "to_epoch_exclusive": 1777446000
+    },
+    {
+      "from_epoch": 1777453200,
+      "to_epoch_exclusive": 1777455000
+    },
+    {
+      "from_epoch": 1777455000,
+      "to_epoch_exclusive": 1777456800
+    },
+    {
+      "from_epoch": 1777460400,
+      "to_epoch_exclusive": 1777462200
+    },
+    {
+      "from_epoch": 1777478400,
+      "to_epoch_exclusive": 1777480200
+    },
+    {
+      "from_epoch": 1777480200,
+      "to_epoch_exclusive": 1777482000
+    },
+    {
+      "from_epoch": 1777485600,
+      "to_epoch_exclusive": 1777487400
+    },
+    {
+      "from_epoch": 1777487400,
+      "to_epoch_exclusive": 1777489200
+    },
+    {
+      "from_epoch": 1777489200,
+      "to_epoch_exclusive": 1777491000
+    },
+    {
+      "from_epoch": 1777491000,
+      "to_epoch_exclusive": 1777492800
+    },
+    {
+      "from_epoch": 1777496400,
+      "to_epoch_exclusive": 1777498200
+    },
+    {
+      "from_epoch": 1777501800,
+      "to_epoch_exclusive": 1777503600
+    },
+    {
+      "from_epoch": 1777510800,
+      "to_epoch_exclusive": 1777512600
+    },
+    {
+      "from_epoch": 1777512600,
+      "to_epoch_exclusive": 1777514400
+    },
+    {
+      "from_epoch": 1777516200,
+      "to_epoch_exclusive": 1777518000
+    },
+    {
+      "from_epoch": 1777523400,
+      "to_epoch_exclusive": 1777525200
+    },
+    {
+      "from_epoch": 1777543200,
+      "to_epoch_exclusive": 1777545000
+    },
+    {
+      "from_epoch": 1777546800,
+      "to_epoch_exclusive": 1777548600
+    },
+    {
+      "from_epoch": 1777561200,
+      "to_epoch_exclusive": 1777563000
+    },
+    {
+      "from_epoch": 1777575600,
+      "to_epoch_exclusive": 1777577400
+    }
+  ],
+  "observed_errors_by_response": {
+    "HTTP 422: Timeout. Maybe slow down a bit": 146,
+    "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received": 3,
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received": 7,
+    "curl: (28) Connection timed out after 12002 milliseconds": 6,
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 1
+  },
+  "candidate_review": [
+    {
+      "id": "og9hwf8",
+      "author": "Existing-Climate2539",
+      "utc": "2026-04-15T03:41:09.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sluenv/_/og9hwf8/",
+      "thread_id": "1sluenv",
+      "thematic": false,
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Azgaar reply in a whole-planet cartography discussion. No first-person regional RPG hex operation established.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sluenv/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oganane",
+      "author": "Greemlock_ytb",
+      "utc": "2026-04-15T09:19:24.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/_/oganane/",
+      "thread_id": "1sm0m8z",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "General personal Inkarnate fantasy maps in a worldbuilding organisation thread, without a visible or described regional RPG hex scenario.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogbhb84",
+      "author": "Retro1988",
+      "utc": "2026-04-15T12:48:52.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/_/ogbhb84/",
+      "thread_id": "1sm0m8z",
+      "thematic": false,
+      "tools": [
+        "indesign"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Switches world notes to a D&D-style campaign book and uses InDesign for book layout; no map construction described for this tool.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogbzh80",
+      "author": "jagnew78",
+      "utc": "2026-04-15T14:20:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm773u/_/ogbzh80/",
+      "thread_id": "1sm773u",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogc7ayu",
+      "author": "SpeedBorn",
+      "utc": "2026-04-15T14:55:51.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm14k6/_/ogc7ayu/",
+      "thread_id": "1sm14k6",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogcuojn",
+      "author": "Lessthanaskull",
+      "utc": "2026-04-15T16:39:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm9y5c/_/ogcuojn/",
+      "thread_id": "1sm9y5c",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Second-hand attribution to an illustrator using Illustrator and Photoshop for a mythology fiction-series map. The specified scenario is literary cartography.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sm9y5c/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogdxh7q",
+      "author": "_Zephirr",
+      "utc": "2026-04-15T19:32:34.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/_/ogdxh7q/",
+      "thread_id": "1sm0m8z",
+      "thematic": false,
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oge7nm7",
+      "author": "Nearby_Initial2409",
+      "utc": "2026-04-15T20:18:07.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smgy0e/_/oge7nm7/",
+      "thread_id": "1smgy0e",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogeqzt8",
+      "author": "Attlai",
+      "utc": "2026-04-15T21:46:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm0ufw/_/ogeqzt8/",
+      "thread_id": "1sm0ufw",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogf9s6z",
+      "author": "Featherman13",
+      "utc": "2026-04-15T23:28:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sml37w/_/ogf9s6z/",
+      "thread_id": "1sml37w",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hex refers to a witch's spell in a fictional setting, with no link to a map.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sml37w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogfhteg",
+      "author": "ThatVarkYouKnow",
+      "utc": "2026-04-16T00:13:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smgy0e/_/ogfhteg/",
+      "thread_id": "1smgy0e",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogfkzg0",
+      "author": "Organic_Panic8341",
+      "utc": "2026-04-16T00:31:51.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smgp1s/_/ogfkzg0/",
+      "thread_id": "1smgp1s",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Second-hand attribution to GIMP for an illustrated period map. Its checked image has conventional cartography and no visible hex operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1smgp1s/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oghhiy2",
+      "author": "Imoldok",
+      "utc": "2026-04-16T08:38:17.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smgy0e/_/oghhiy2/",
+      "thread_id": "1smgy0e",
+      "thematic": false,
+      "tools": [
+        "legendkeeper"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oghe0s0",
+      "author": "Mestaro",
+      "utc": "2026-04-16T08:06:16.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm2qr0/_/oghe0s0/",
+      "thread_id": "1sm2qr0",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "The author corrects guessed Inkarnate to Clip Studio. They drew a planetary world with Köppen climate and biome layers, with no regional NRI hex method described.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sm2qr0/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oghos4f",
+      "author": "Western_Bear",
+      "utc": "2026-04-16T09:44:04.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm773u/_/oghos4f/",
+      "thread_id": "1sm773u",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oghscrk",
+      "author": "OuroborosEatsHisTail",
+      "utc": "2026-04-16T10:13:53.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smyumb/_/oghscrk/",
+      "thread_id": "1smyumb",
+      "thematic": false,
+      "tools": [
+        "krita",
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogibslv",
+      "author": "BlackShogun27",
+      "utc": "2026-04-16T12:24:39.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smptaf/_/ogibslv/",
+      "thread_id": "1smptaf",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogip43b",
+      "author": "Sufficient-Ad-6046",
+      "utc": "2026-04-16T13:35:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sn3lno/_/ogip43b/",
+      "thread_id": "1sn3lno",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Author used Procreate on iPad for a kingdom map. Retrieved image shows ungridded relief and named landscapes, with no RPG hex operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sn3lno/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oglpm9x",
+      "author": "UsualMix9062",
+      "utc": "2026-04-16T21:49:53.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smzz82/_/oglpm9x/",
+      "thread_id": "1smzz82",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogm69ek",
+      "author": "Previous-Regret9949",
+      "utc": "2026-04-16T23:20:13.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm2qr0/_/ogm69ek/",
+      "thread_id": "1sm2qr0",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogoxwi4",
+      "author": "ladycainmy",
+      "utc": "2026-04-17T11:20:20.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sm0m8z/_/ogoxwi4/",
+      "thread_id": "1sm0m8z",
+      "thematic": false,
+      "tools": [
+        "google-sheets"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogp4hno",
+      "author": "Aranea101",
+      "utc": "2026-04-17T12:02:04.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1snmfn5/_/ogp4hno/",
+      "thread_id": "1snmfn5",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogqf4kk",
+      "author": "solkyoshiro",
+      "utc": "2026-04-17T15:50:48.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1so4vcj/_/ogqf4kk/",
+      "thread_id": "1so4vcj",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "registry_candidate_unconfirmed",
+      "reason": "Creator introduces Ishvana as a writing and lore studio. Vendor confirms pins, polygons, route-like polylines and scale on interactive maps; no native regional hex operation or primary actual RPG regional hex example found in the reviewed material. World Anvil reference is a writing workflow.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1so4vcj/",
+        "https://ishvana.com/pricing/",
+        "https://ishvana.com/releases"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogse71j",
+      "author": "Natehz",
+      "utc": "2026-04-17T21:24:19.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogse71j/",
+      "thread_id": "1socriy",
+      "thematic": true,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Author reports Azgaar landmasses and Photoshop edits for book maps. Past D&D resource use is separate and does not identify a regional hex creation operation for either tool.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1socriy/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogsiczx",
+      "author": "FentonTheIIV",
+      "utc": "2026-04-17T21:46:12.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogsiczx/",
+      "thread_id": "1socriy",
+      "thematic": true,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "GIMP is used for making planets for a video-game mod, outside tabletop regional hex scope.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1socriy/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogsw1uu",
+      "author": "MicrobialMachines",
+      "utc": "2026-04-17T23:03:14.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogsw1uu/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "dungeondraft",
+        "wonderdraft"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogt3uyw",
+      "author": "Because_Skyrim",
+      "utc": "2026-04-17T23:48:21.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogt3uyw/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "clip-studio-paint"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Author painted biome and country maps in Clip Studio Paint. Recovered the linked landmass and biome image; no regional hex layer or tabletop use is evidenced.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1socriy/",
+        "https://imgur.com/XJV0KwO",
+        "https://imgur.com/4wOjYQA"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogtn42s",
+      "author": "Plenty-Climate2272",
+      "utc": "2026-04-18T01:45:01.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogtn42s/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oguahr6",
+      "author": "goldenskies_x",
+      "utc": "2026-04-18T04:20:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/oguahr6/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Procreate and paper were used to develop cartography for rewriting scenes, with no regional tabletop hex operation stated.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1socriy/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogul0p0",
+      "author": "Ahastabel",
+      "utc": "2026-04-18T05:42:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogul0p0/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "azgaar",
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogv0leq",
+      "author": "SilvStar1",
+      "utc": "2026-04-18T07:57:41.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1socriy/_/ogv0leq/",
+      "thread_id": "1socriy",
+      "thematic": false,
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogvvrx5",
+      "author": "viaJormungandr",
+      "utc": "2026-04-18T12:19:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sov4t1/_/ogvvrx5/",
+      "thread_id": "1sov4t1",
+      "thematic": false,
+      "tools": [
+        "goblins-henchman-hexcel-crawler"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Mentions Pokethulhu as a game; no named digital hex mapping tool.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sov4t1/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogwtl63",
+      "author": "TinyForestLabs",
+      "utc": "2026-04-18T15:24:44.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sdgy47/_/ogwtl63/",
+      "thread_id": "1sdgy47",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogxf5ti",
+      "author": "Peter34cph",
+      "utc": "2026-04-18T17:11:21.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sorta0/_/ogxf5ti/",
+      "thread_id": "1sorta0",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogxgwbn",
+      "author": "OlafSvenison",
+      "utc": "2026-04-18T17:19:34.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sp326k/_/ogxgwbn/",
+      "thread_id": "1sp326k",
+      "thematic": false,
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogy4pmu",
+      "author": "aucupator_zero",
+      "utc": "2026-04-18T19:16:53.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sp3h2w/_/ogy4pmu/",
+      "thread_id": "1sp3h2w",
+      "thematic": false,
+      "tools": [
+        "google-sheets"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogylt40",
+      "author": "Astalux_",
+      "utc": "2026-04-18T20:43:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sp8u3v/_/ogylt40/",
+      "thread_id": "1sp8u3v",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hexagonal geometry refers to a science-fiction research station, not regional tabletop hex cartography.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sp8u3v/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ogz77y9",
+      "author": "ez_pz14",
+      "utc": "2026-04-18T22:38:22.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sp3xpa/_/ogz77y9/",
+      "thread_id": "1sp3xpa",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh0cma0",
+      "author": "KarlKaosMusic",
+      "utc": "2026-04-19T02:48:00.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spchcl/_/oh0cma0/",
+      "thread_id": "1spchcl",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "recommendation_only",
+      "reason": "Recommends particular Inkarnate mountain transforms in OP's campaign continent. Two retrieved maps are a terrain atlas and a political layer without verified hex cells. No actual use by the commenter.",
+      "activity": "recommendation",
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1spchcl/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh1jp1p",
+      "author": "Nevaroth021",
+      "utc": "2026-04-19T08:33:46.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spmreu/_/oh1jp1p/",
+      "thread_id": "1spmreu",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "recommendation_only",
+      "reason": "Recommends Photoshop tracing of real-world coastlines for a map improvement thread with no target grid.",
+      "activity": "recommendation",
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1spmreu/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh2fu2v",
+      "author": "_Rosseau_",
+      "utc": "2026-04-19T12:51:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spa813/_/oh2fu2v/",
+      "thread_id": "1spa813",
+      "thematic": false,
+      "tools": [
+        "paint-net",
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh39b2t",
+      "author": "No-Passenger-1658",
+      "utc": "2026-04-19T15:23:29.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spfvsd/_/oh39b2t/",
+      "thread_id": "1spfvsd",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh3bw2s",
+      "author": "ChrisNewmann",
+      "utc": "2026-04-19T15:35:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spv6nh/_/oh3bw2s/",
+      "thread_id": "1spv6nh",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh4kfdv",
+      "author": "TatsuDragunov",
+      "utc": "2026-04-19T19:00:34.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smovig/_/oh4kfdv/",
+      "thread_id": "1smovig",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh4qyj2",
+      "author": "jadedflames",
+      "utc": "2026-04-19T19:32:16.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spo05r/_/oh4qyj2/",
+      "thread_id": "1spo05r",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh4vbnq",
+      "author": "HallucinatedLottoNos",
+      "utc": "2026-04-19T19:53:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1smovig/_/oh4vbnq/",
+      "thread_id": "1smovig",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh67p6o",
+      "author": "green_meklar",
+      "utc": "2026-04-20T00:08:44.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sq6p5d/_/oh67p6o/",
+      "thread_id": "1sq6p5d",
+      "thematic": false,
+      "tools": [
+        "gimp",
+        "krita"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh7uxch",
+      "author": "WraithicArtistry",
+      "utc": "2026-04-20T07:01:24.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sq1rxi/_/oh7uxch/",
+      "thread_id": "1sq1rxi",
+      "thematic": false,
+      "tools": [
+        "affinity-family"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oh9t1tf",
+      "author": "SecretlyAPug",
+      "utc": "2026-04-20T15:06:53.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqrua9/_/oh9t1tf/",
+      "thread_id": "1sqrua9",
+      "thematic": false,
+      "tools": [
+        "krita",
+        "ms-paint",
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohadb2u",
+      "author": "Agericus",
+      "utc": "2026-04-20T16:41:47.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqrua9/_/ohadb2u/",
+      "thread_id": "1sqrua9",
+      "thematic": false,
+      "tools": [
+        "inkscape",
+        "krita"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Inkscape/Krita are used to draw religious symbols rather than maps.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sqrua9/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oha7pq9",
+      "author": "Useful-Towel5978",
+      "utc": "2026-04-20T16:15:35.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqp1h9/_/oha7pq9/",
+      "thread_id": "1sqp1h9",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohatzsv",
+      "author": "v_creates_26",
+      "utc": "2026-04-20T17:57:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqvjx3/_/ohatzsv/",
+      "thread_id": "1sqvjx3",
+      "thematic": true,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person Inkarnate sketch and outsourcing workflow. The attached screenshot shows an ordinary map editor and ungridded continent art. No tabletop regional hex map evident.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sqvjx3/",
+        "https://i.redd.it/9apo56pkwdwg1.png"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohatpvp",
+      "author": "Kats41",
+      "utc": "2026-04-20T17:56:11.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqvjx3/_/ohatpvp/",
+      "thread_id": "1sqvjx3",
+      "thematic": false,
+      "tools": [
+        "fracterra-wilbur"
+      ],
+      "disposition": "recommendation_only",
+      "reason": "Recommends the Wilbur erosion simulation, then illustration/vector export for a fantasy atlas; no confirmed personal RPG regional hex use.",
+      "activity": "recommendation",
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sqvjx3/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oharsim",
+      "author": "Silent-Ad-1870",
+      "utc": "2026-04-20T17:47:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1spv6nh/_/oharsim/",
+      "thread_id": "1spv6nh",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohb4zmg",
+      "author": "khornz",
+      "utc": "2026-04-20T18:49:36.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sqvjx3/_/ohb4zmg/",
+      "thread_id": "1sqvjx3",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohbgsfv",
+      "author": "TheRpgBard",
+      "utc": "2026-04-20T19:46:45.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sr0bdz/_/ohbgsfv/",
+      "thread_id": "1sr0bdz",
+      "thematic": false,
+      "tools": [
+        "goblins-henchman-hexcel-crawler"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Reference to a DriveThru listing in a conversation with no evidence of personal regional hex map creation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sr0bdz/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohe2u36",
+      "author": "wilburwalnut",
+      "utc": "2026-04-21T04:54:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/_/ohe2u36/",
+      "thread_id": "1srb9eg",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person Inkarnate draft for a shared tabletop and short-story setting. Parent image is a detailed ungridded continent and islands with mileage scale. No hex procedure established.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/",
+        "https://i.redd.it/1v3w2quzigwg1.jpeg"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohfg9fs",
+      "author": "LagTheKiller",
+      "utc": "2026-04-21T11:59:24.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/_/ohfg9fs/",
+      "thread_id": "1srb9eg",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohiv9ij",
+      "author": "Eviles_da_demonic",
+      "utc": "2026-04-21T22:02:21.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ss1nbu/_/ohiv9ij/",
+      "thread_id": "1ss1nbu",
+      "thematic": false,
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohjkfzg",
+      "author": "wilburwalnut",
+      "utc": "2026-04-22T00:24:04.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/_/ohjkfzg/",
+      "thread_id": "1srb9eg",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person Inkarnate draft for a shared tabletop and short-story setting. Parent image is a detailed ungridded continent and islands with mileage scale. No hex procedure established.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": "ohe2u36",
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/",
+        "https://i.redd.it/1v3w2quzigwg1.jpeg"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohklu4e",
+      "author": "Urg_burgman",
+      "utc": "2026-04-22T04:05:59.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ss0i28/_/ohklu4e/",
+      "thread_id": "1ss0i28",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohlx7zm",
+      "author": "RevolutionaryPen6247",
+      "utc": "2026-04-22T10:49:02.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ss12ra/_/ohlx7zm/",
+      "thread_id": "1ss12ra",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Reader guesses Inkarnate; the uploaded fantasy world map was visually checked. Use by the reader and regional RPG hex operation are unsubstantiated.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ss12ra/",
+        "https://i.redd.it/yflejp4j0mwg1.jpeg"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohn7h6q",
+      "author": "goodlittlesquid",
+      "utc": "2026-04-22T15:06:19.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sslms8/_/ohn7h6q/",
+      "thread_id": "1sslms8",
+      "thematic": false,
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohpefe0",
+      "author": "Junior_Mix_312",
+      "utc": "2026-04-22T21:17:01.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sss4ld/_/ohpefe0/",
+      "thread_id": "1sss4ld",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "registry_candidate_unconfirmed",
+      "reason": "Recommends Gateway Forge to a worldbuilding software list. Vendor demonstrates recent 2D map drawing/annotation and real-time collaboration on worldbuilding projects; target regional RPG hex use and a native shared VTT play session are unconfirmed. No first-person target evidence.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sss4ld/",
+        "https://gatewayforge.com/roadmap",
+        "https://gatewayforge.com/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohqyv0x",
+      "author": "virago-viridis",
+      "utc": "2026-04-23T02:36:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ssyt3w/_/ohqyv0x/",
+      "thread_id": "1ssyt3w",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohrkxf3",
+      "author": "FrabjousFantasia7",
+      "utc": "2026-04-23T05:03:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1st8th5/_/ohrkxf3/",
+      "thread_id": "1st8th5",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohsajsc",
+      "author": "ZanesTheArgent",
+      "utc": "2026-04-23T08:46:43.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1st9ias/_/ohsajsc/",
+      "thread_id": "1st9ias",
+      "thematic": false,
+      "tools": [
+        "world-weave"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "World weave is the name of an in-fiction magic concept, not the WorldWeave tool.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1st9ias/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohsltri",
+      "author": "Shaedeelady",
+      "utc": "2026-04-23T10:26:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1stdtha/_/ohsltri/",
+      "thread_id": "1stdtha",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohsn7ds",
+      "author": "dino_momma",
+      "utc": "2026-04-23T10:36:57.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1steza7/_/ohsn7ds/",
+      "thread_id": "1steza7",
+      "thematic": false,
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Author used Azgaar for a world and Clip Studio Paint to draw over and edit its design. Parent describes 15 civil regions and merely considering a future game. No regional tabletop hex operation confirmed.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1steza7/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohuap0z",
+      "author": "toygungothic",
+      "utc": "2026-04-23T15:53:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1stmpgo/_/ohuap0z/",
+      "thread_id": "1stmpgo",
+      "thematic": false,
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "registry_candidate_unconfirmed",
+      "reason": "Creator publishes an HTML fantasy globe generator: procedural continents, climates, civil regions and equirectangular minimap with geographic coordinates. The disclosed feature list provides neither a regional hex export nor an RPG hex example, so the prototype remains outside the confirmed registry.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1stmpgo/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohxdhyi",
+      "author": "wilburwalnut",
+      "utc": "2026-04-24T00:55:21.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/_/ohxdhyi/",
+      "thread_id": "1srb9eg",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person Inkarnate draft for a shared tabletop and short-story setting. Parent image is a detailed ungridded continent and islands with mileage scale. No hex procedure established.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": "ohe2u36",
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1srb9eg/",
+        "https://i.redd.it/1v3w2quzigwg1.jpeg"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohxgp3g",
+      "author": "EfficientRise9809",
+      "utc": "2026-04-24T01:12:49.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ssyikc/_/ohxgp3g/",
+      "thread_id": "1ssyikc",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "The author's title and post explicitly identify this Inkarnate map as cartography for a book series.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ssyikc/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ohyxwf1",
+      "author": "Lumpy_Conference6640",
+      "utc": "2026-04-24T07:12:55.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1su7ar0/_/ohyxwf1/",
+      "thread_id": "1su7ar0",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hexagons are mentioned as a generic geometric comparison to a compass illustration, with no regional map operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1su7ar0/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi1v69j",
+      "author": "Kerzizi",
+      "utc": "2026-04-24T17:34:47.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sbcj7h/_/oi1v69j/",
+      "thread_id": "1sbcj7h",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi6pwf1",
+      "author": "SphericalCrawfish",
+      "utc": "2026-04-25T12:15:54.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sv2xdl/_/oi6pwf1/",
+      "thread_id": "1sv2xdl",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hex discussion concerns the scale of interstellar sectors and station/world placement, outside regional terrain maps. No digital mapping tool identified.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sv2xdl/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi96l9j",
+      "author": "ForsakenBowl8516",
+      "utc": "2026-04-25T19:48:46.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1svlehg/_/oi96l9j/",
+      "thread_id": "1svlehg",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi90kfp",
+      "author": "Bill-hyphens-fren",
+      "utc": "2026-04-25T19:17:46.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ssy2qo/_/oi90kfp/",
+      "thread_id": "1ssy2qo",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hexagonal bars are a fictional currency standard, not maps.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ssy2qo/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi8yipl",
+      "author": "LivinAWestLife",
+      "utc": "2026-04-25T19:07:36.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1svks9x/_/oi8yipl/",
+      "thread_id": "1svks9x",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "GIMP map made for an author's fantasy series. Retrieved image shows coloured world coastlines, symbols and labels without a target hex map.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1svks9x/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi8y2e0",
+      "author": "Bill-hyphens-fren",
+      "utc": "2026-04-25T19:05:19.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ep9wez/_/oi8y2e0/",
+      "thread_id": "1ep9wez",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hexagonal ingots are currencies with a material value, outside cartography.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ep9wez/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oi9hngq",
+      "author": "mrki_medo_ivo",
+      "utc": "2026-04-25T20:44:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1svhgak/_/oi9hngq/",
+      "thread_id": "1svhgak",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "Hexes are magic spells in a fictional rules discussion, not grid cells.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1svhgak/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oic1njq",
+      "author": "LommytheUnyielding",
+      "utc": "2026-04-26T06:39:42.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1svz9ii/_/oic1njq/",
+      "thread_id": "1svz9ii",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiccnkx",
+      "author": "No-Transportation843",
+      "utc": "2026-04-26T08:17:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1rpe38z/_/oiccnkx/",
+      "thread_id": "1rpe38z",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "registry_candidate_unconfirmed",
+      "reason": "Creator describes Loreum as organizing worldbuilding. Publisher documents database records, graphs and timelines and does not show a geographical map editor or regional RPG hex operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1rpe38z/",
+        "https://loreum.app/",
+        "https://loreum.app/docs"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oidekmg",
+      "author": "Wonderful_Spend6833",
+      "utc": "2026-04-26T13:15:42.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sw797k/_/oidekmg/",
+      "thread_id": "1sw797k",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oidft4v",
+      "author": "LivinAWestLife",
+      "utc": "2026-04-26T13:22:54.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1svks9x/_/oidft4v/",
+      "thread_id": "1svks9x",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "GIMP attribution from the same author and map as oi8yipl. Ordinary rendering of literary coastlines excludes it from the RPG hex corpus.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": "oi8yipl",
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1svks9x/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oidtsnl",
+      "author": "StrictAbalone3991",
+      "utc": "2026-04-26T14:37:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sw3ybr/_/oidtsnl/",
+      "thread_id": "1sw3ybr",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oif2dxv",
+      "author": "Popeipopet",
+      "utc": "2026-04-26T18:14:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sw4hgg/_/oif2dxv/",
+      "thread_id": "1sw4hgg",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Author does create and run a region map for tabletop use, drawing it in GIMP. Visual and specific process show physical relief, meridians and labels without a hex layer.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sw4hgg/",
+        "https://i.redd.it/w3k0socmjixg1.jpeg"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oih6i6c",
+      "author": "ipsum629",
+      "utc": "2026-04-27T01:04:20.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1swlwr8/_/oih6i6c/",
+      "thread_id": "1swlwr8",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oihl35p",
+      "author": "Padiddle",
+      "utc": "2026-04-27T02:33:33.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1swigw5/_/oihl35p/",
+      "thread_id": "1swigw5",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiijoeb",
+      "author": "wrgrant",
+      "utc": "2026-04-27T06:57:35.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1swmp12/_/oiijoeb/",
+      "thread_id": "1swmp12",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oikhzvz",
+      "author": "Zarpaulus",
+      "utc": "2026-04-27T15:00:17.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1swmp12/_/oikhzvz/",
+      "thread_id": "1swmp12",
+      "thematic": false,
+      "tools": [
+        "goblins-henchman-hexcel-crawler"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "The author identifies a Cepheus-derived RPG publication. Marketplace link does not license an attribution of digital cartography tooling to the author.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1swmp12/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oikr91k",
+      "author": "Arkanteseu",
+      "utc": "2026-04-27T15:42:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sx6eku/_/oikr91k/",
+      "thread_id": "1sx6eku",
+      "thematic": false,
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "The original author identifies Wonderdraft. Inspected linked map image showed irregular borders and site markers, no target grid or hex operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sx6eku/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiln8mf",
+      "author": "Murdoc_2",
+      "utc": "2026-04-27T18:07:30.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oiln8mf/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "cc3"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "General first-person Campaign Cartographer experience in a city-map software thread, with no regional tabletop hex operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oilo5ub",
+      "author": "RENEGANCE2121",
+      "utc": "2026-04-27T18:11:45.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oilo5ub/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "illustrator"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Uses Adobe Illustrator to lay out a city map; local urban scale.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oilq7o1",
+      "author": "ApophisInc",
+      "utc": "2026-04-27T18:21:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oilq7o1/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "cc3",
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "City-map workflow discussion names CC3+ and Inkarnate, with no separate regional hex map evidence.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oilqi6r",
+      "author": "Ok-Pomegranate-9481",
+      "utc": "2026-04-27T18:22:40.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oilqi6r/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Draws city streets and building footprints in Photoshop, a local mapping operation.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oimj2uz",
+      "author": "Streetsign10",
+      "utc": "2026-04-27T20:36:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oimj2uz/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "gimp",
+        "krita"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Krita/GIMP response to city maps, without a regional tabletop hex case.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oimokf1",
+      "author": "ChickenManB",
+      "utc": "2026-04-27T21:02:16.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/_/oimokf1/",
+      "thread_id": "1sxbh9w",
+      "thematic": false,
+      "tools": [
+        "gimp",
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Image-asset gathering for city art in GIMP/Inkarnate, outside regional hex mapping.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxbh9w/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oin7kfh",
+      "author": "NemertesMeros",
+      "utc": "2026-04-27T22:42:16.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxi509/_/oin7kfh/",
+      "thread_id": "1sxi509",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Grass and hexapedal animals describe a fictional species, not map tooling.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxi509/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oioqy31",
+      "author": "Brettinabox",
+      "utc": "2026-04-28T04:13:32.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxqabo/_/oioqy31/",
+      "thread_id": "1sxqabo",
+      "thematic": false,
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oipveq4",
+      "author": "Nevaroth021",
+      "utc": "2026-04-28T09:59:22.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxw6ha/_/oipveq4/",
+      "thread_id": "1sxw6ha",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Uses Photoshop to trace and combine real-world coastlines into fictional continents; no tabletop regional hex use established.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sxw6ha/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oipxt46",
+      "author": "_Ceaseless_Watcher_",
+      "utc": "2026-04-28T10:19:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxhfei/_/oipxt46/",
+      "thread_id": "1sxhfei",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiq5u5m",
+      "author": "TalespinnerEU",
+      "utc": "2026-04-28T11:19:16.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxxqkf/_/oiq5u5m/",
+      "thread_id": "1sxxqkf",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiqi4n4",
+      "author": "Web-That-Binds",
+      "utc": "2026-04-28T12:35:11.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxw6ha/_/oiqi4n4/",
+      "thread_id": "1sxw6ha",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiqn8c9",
+      "author": "Arkanteseu",
+      "utc": "2026-04-28T13:02:48.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sx6eku/_/oiqn8c9/",
+      "thread_id": "1sx6eku",
+      "thematic": false,
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Second attribution of Wonderdraft for the same map as oikr91k; visual regional hex operation unconfirmed.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": "oikr91k",
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sx6eku/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiqq3x8",
+      "author": "Leather-Lab2875",
+      "utc": "2026-04-28T13:17:48.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxqabo/_/oiqq3x8/",
+      "thread_id": "1sxqabo",
+      "thematic": false,
+      "tools": [
+        "gimp",
+        "krita"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiw6ho5",
+      "author": "Mapthusiast2",
+      "utc": "2026-04-29T06:38:14.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1eh63xq/_/oiw6ho5/",
+      "thread_id": "1eh63xq",
+      "thematic": false,
+      "tools": [
+        "phairos-studio"
+      ],
+      "disposition": "recommendation_only",
+      "reason": "Suggests the already-registered Phairos Studio to a novelist mapping locations; no first-person target use.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1eh63xq/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oix4qpx",
+      "author": "Moggar2001",
+      "utc": "2026-04-29T11:28:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytptu/_/oix4qpx/",
+      "thread_id": "1sytptu",
+      "thematic": false,
+      "tools": [
+        "inkarnate",
+        "wonderdraft"
+      ],
+      "disposition": "context_pending",
+      "reason": "Reports Wonderdraft for D&D world maps, but no regional hex layer or operation is shown or specified. Inkarnate mention is not first-person use.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sytptu/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oixassz",
+      "author": "Nelphaell",
+      "utc": "2026-04-29T12:06:28.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytptu/_/oixassz/",
+      "thread_id": "1sytptu",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oixrfoz",
+      "author": "Peter34cph",
+      "utc": "2026-04-29T13:36:34.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sywwuk/_/oixrfoz/",
+      "thread_id": "1sywwuk",
+      "thematic": false,
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oixthq7",
+      "author": "Incognito-Shape",
+      "utc": "2026-04-29T13:46:52.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytptu/_/oixthq7/",
+      "thread_id": "1sytptu",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "Enthusiastic first-person Inkarnate use in a general world map thread, unclear RPG hex scale and layout.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sytptu/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiy3qey",
+      "author": "Random",
+      "utc": "2026-04-29T14:35:30.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1swigw5/_/oiy3qey/",
+      "thread_id": "1swigw5",
+      "thematic": false,
+      "tools": [
+        "qgis"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiym6z9",
+      "author": "DungeonsDeepAI",
+      "utc": "2026-04-29T15:58:10.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sxwaz8/_/oiym6z9/",
+      "thread_id": "1sxwaz8",
+      "thematic": false,
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oiyxa6d",
+      "author": "Lorelei_Ravenhill",
+      "utc": "2026-04-29T16:48:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytqhz/_/oiyxa6d/",
+      "thread_id": "1sytqhz",
+      "thematic": false,
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oizqcrw",
+      "author": "pStriata",
+      "utc": "2026-04-29T18:57:11.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytptu/_/oizqcrw/",
+      "thread_id": "1sytptu",
+      "thematic": false,
+      "tools": [
+        "inkarnate",
+        "wonderdraft"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person use of Inkarnate/Wonderdraft on initial world maps has no confirmed RPG regional hex scenario.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sytptu/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oizxty2",
+      "author": "Specialist-Prior-213",
+      "utc": "2026-04-29T19:31:10.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sz51bz/_/oizxty2/",
+      "thread_id": "1sz51bz",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "context_pending",
+      "reason": "Writer describes a small-world Inkarnate sketch and detail work. No publicly provided regional hex map operation in this exchange.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sz51bz/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj09gxf",
+      "author": "WizardCamden",
+      "utc": "2026-04-29T20:23:02.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sydcgr/_/oj09gxf/",
+      "thread_id": "1sydcgr",
+      "thematic": false,
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj06abd",
+      "author": "TheFoolman",
+      "utc": "2026-04-29T20:09:11.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sydcgr/_/oj06abd/",
+      "thread_id": "1sydcgr",
+      "thematic": false,
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "out_of_scope",
+      "reason": "First-person MS Paint for a tabletop RPG solar system. Interplanetary depiction is outside geographic regional hex mapping.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1sydcgr/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj13itu",
+      "author": "erick_diego",
+      "utc": "2026-04-29T22:52:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1syweuz/_/oj13itu/",
+      "thread_id": "1syweuz",
+      "thematic": false,
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj157ev",
+      "author": "el_butt",
+      "utc": "2026-04-29T23:01:40.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytqhz/_/oj157ev/",
+      "thread_id": "1sytqhz",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj5bbi1",
+      "author": "Noccam_Davis",
+      "utc": "2026-04-30T15:24:59.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1szsp2j/_/oj5bbi1/",
+      "thread_id": "1szsp2j",
+      "thematic": true,
+      "tools": [],
+      "disposition": "out_of_scope",
+      "reason": "The example describes a fictional fortified city with hexagonal districts. There is no digital tool use and the operation is a local city layout.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1szsp2j/"
+      ],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj5lw3d",
+      "author": "Icy-Negotiation4252",
+      "utc": "2026-04-30T16:15:24.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1sytptu/_/oj5lw3d/",
+      "thread_id": "1sytptu",
+      "thematic": false,
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj60pjp",
+      "author": "XreaperDK",
+      "utc": "2026-04-30T17:23:39.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1szwfc1/_/oj60pjp/",
+      "thread_id": "1szwfc1",
+      "thematic": false,
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6axj0",
+      "author": "Vamaslzr",
+      "utc": "2026-04-30T18:10:10.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6axj0/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6bh7e",
+      "author": "CoffeeGoblynn",
+      "utc": "2026-04-30T18:12:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6bh7e/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6cmf3",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T18:17:51.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6cmf3/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6cor4",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T18:18:08.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6cor4/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6fkl5",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T18:31:08.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6fkl5/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6fujz",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T18:32:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6fujz/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6x3h7",
+      "author": "The-Novel-Novelist",
+      "utc": "2026-04-30T19:52:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1szesam/_/oj6x3h7/",
+      "thread_id": "1szesam",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6wzpu",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T19:52:09.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6wzpu/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6twhp",
+      "author": "Aromatic_File_5256",
+      "utc": "2026-04-30T19:37:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6twhp/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6sfgd",
+      "author": "RinellaWasHere",
+      "utc": "2026-04-30T19:30:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6sfgd/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate",
+        "wonderdraft"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj6olas",
+      "author": "Aromatic_File_5256",
+      "utc": "2026-04-30T19:12:30.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj6olas/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj771t5",
+      "author": "The-Novel-Novelist",
+      "utc": "2026-04-30T20:39:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t07llf/_/oj771t5/",
+      "thread_id": "1t07llf",
+      "thematic": true,
+      "tools": [],
+      "disposition": "thematic_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oj7j27u",
+      "author": "FlorianHerlan",
+      "utc": "2026-04-30T21:40:31.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t03r6m/_/oj7j27u/",
+      "thread_id": "1t03r6m",
+      "thematic": false,
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "tool_match_without_eligible_operation",
+      "reason": "В архивном тексте нет достаточной связи действия, региональной гекс-карты НРИ и названного инструмента.",
+      "activity": null,
+      "tool_id": null,
+      "role": null,
+      "duplicate_of": null,
+      "l1_qualifying": false,
+      "already_ranked": false,
+      "context_sources": [],
+      "access_level": "public_archive"
+    }
+  ],
+  "segmentation_validation": {
+    "external": 313,
+    "segmented": 313,
+    "distinct": 313,
+    "missing": [],
+    "extra": [],
+    "registry_blob": "3060f4d30e76387cba125248ac9c39e9d58f5a9a",
+    "segmentation_blob": "47d8fce9d70fb0b4492b916f623dbdf7d686206c"
+  },
+  "sources": {
+    "preceding_matrix_blob": "bea32fd92d20a6b4fd762df106baa370ece66443",
+    "evidence_blob_at_start": "b190ba4e8739c404d1a8af9244e08af6fe3addca",
+    "november_reused": true,
+    "dnd_cursor_unchanged": true,
+    "pilot_reuse": {
+      "docket": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-other-eleven-dec25-archive-pilot.json",
+      "applied_source_ids": [
+        "1pd7biv|ggarulli|perilous-shores",
+        "1pd7biv|ggarulli|owlbear-rodeo",
+        "ns4k6n2|professor_grimm|owlbear-rodeo"
+      ],
+      "annual_cells_already_verified": [
+        "OwlbearRodeo",
+        "FantasyGrounds"
+      ]
+    }
+  }
+}

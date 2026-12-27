@@ -1,0 +1,126 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1500",
+  "status": "changes_requested",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "tree_sha": "291d022c2e9f90beb76dc07717ffa097838da756",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1500.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1500-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/score-assessment.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
+  "programmer_result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-staged-room-retry.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46409487113",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T11:59:36.597Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T12:07:46.964Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-009: после временного сбоя проверки уже активной игры обычное открытие редактора в новой вкладке того же браузера возвращает в неё с тем же приглашением и последним подтверждённым ходом. Сохранить изоляцию комнат между открытыми вкладками. Проверить первую игру и вторую при наличии прежней, затем передать точный SHA на независимую проверку.",
+  "generation": 1092,
+  "claim_ref": "agent-work/claims/2026-11-30-reviewer-HX078-F11-1500.json",
+  "completed_at": "2026-11-30T12:07:46.964Z",
+  "role_selection_reason": "На одобренной HX-BL-078 был готов точный SHA с обязательным CI, без другого владельца задачи. Проверка приоритетнее новых кандидатов; исследователь работал над независимой задачей.",
+  "result": "F522-F11-008 закрыт. Перезагрузка той же вкладки при 503 сохраняет приглашение, ход и число комнат. Отдельный F522-F11-009 воспроизведён на 26e3c2a и предшествующем ad0bd23: закрытие вкладок до подтверждения редактором теряет доступ к активной комнате из браузерного кэша.",
+  "findings_open": [
+    "F522-F11-009"
+  ],
+  "findings_closed": [
+    "F522-F11-008"
+  ],
+  "review_completed": true,
+  "local_review_accepted": false,
+  "verified_previous": [
+    "F522-F11-006",
+    "F522-F11-007"
+  ],
+  "score_assessment": {
+    "schema_version": 1,
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "model_version": "1.3-rc8",
+    "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "tree_sha": "291d022c2e9f90beb76dc07717ffa097838da756",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Сверка утверждённой формулы L2, действующего среза, критериев и независимых сценариев на точном SHA. Веса и достижения L1 не перенесены в L2.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_ref": "agent-work/score/current-score.json",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46409487113",
+          "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/verification.json"
+        ],
+        "limit": "Права и базовый вид проверены локально. Нет подтверждения на выбранной площадке, оценка L2 не установлена."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/verification.json"
+        ],
+        "limit": "F522-F11-009 нарушает автономное восстановление мастера; отсутствует основание для перехода критерия."
+      }
+    ],
+    "prior_pr511_ref": "agent-work/results/2026-11-21T1658-reviewer-PR511-closure.json"
+  },
+  "test_change_summary": {
+    "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "scenario": "Classic: обновление той же вкладки после выдачи приглашения при 503, после срока временного резерва. Сохранились нативная камера, приглашение и последний ход."
+      }
+    ],
+    "reuse_or_new_reason": "Повторно использован существующий Classic-сценарий восстановления после немедленного обновления. Нужен для различения временной ошибки и отсутствия комнаты. Новый независимый сценарий с закрытием вкладки проверен отдельно; в постоянный набор не включён в этом запуске.",
+    "count_source": "diff ad0bd23..26e3c2a, 1 существующий логический Classic-сценарий"
+  },
+  "authorization": "approved_existing_HX078_F11_restoration",
+  "forecast": "Один пакет исправления и один независимый проход до локальной приёмки при сохранении остальных сценариев. Проверка размещения и решение о выпуске отдельно."
+}

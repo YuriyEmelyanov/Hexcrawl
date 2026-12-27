@@ -1,0 +1,44 @@
+{
+  "task_id": "HX-BL-071",
+  "pr": 530,
+  "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+  "previous_check": {
+    "run_id": 47078573476,
+    "job_id": 144156393325,
+    "failed_test": "programming error at getCoastalRiverEndpointHexes preserves map/history and permits recovery",
+    "observed": "ReferenceError: getCoastalRiverEndpointHexes is not defined in App test VM after extraction",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47078573476/job/144156393325"
+  },
+  "verified_source_blob": "c0a3167b5fb2486f18eecc04db5badf2a42bb129",
+  "local": {
+    "targeted_case": "passed",
+    "affected_node_suites": [
+      "regionGeneration",
+      "riverEndpoints",
+      "riverIntegration",
+      "generationDiagnostics",
+      "saveSafety"
+    ],
+    "passed": 142,
+    "failed": 0
+  },
+  "new_check": {
+    "id": 47083836964,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47083836964",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "test_change_summary": {
+    "base_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+    "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+    "suite": "regionGeneration",
+    "source": "Single test helper diff used by the existing failure-injection case",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "scenario": "Fault inside extracted coastal routing must roll back map/history and permit retry.",
+    "reuse_or_new_reason": "Retain the existing case and inject at the same function in its new module."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "status": "implementation_checkpoint",
+  "stage_id": "CORE03-connection",
+  "pr": 530,
+  "branch": "agent/hx071-classic-biome-river-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+  "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX071-new-channel-050133.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-new-channel-050133.json",
+  "checks": {
+    "node": "24.22.3",
+    "tsc": "passed",
+    "build": "passed",
+    "node_focused": {
+      "suites": [
+        "riverIntegration",
+        "riverEndpoints",
+        "biomeHeight",
+        "generationDiagnostics",
+        "seaRecovery"
+      ],
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": "passed 3 scenarios on separate and combined build",
+    "github_workflow": {
+      "workflow": "Check",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47041326798",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "next_step": "После CI на 4cf74d8 вынести оркестрацию присоединения прежних русел к новому региону и подтвердить её прямой вызов. Затем повторно сверить интеграцию с №529.",
+  "release_authorized": false,
+  "run_id": "2026-12-03-programmer-HX071-new-channel-050133",
+  "dispatch_started_at": "2026-12-03T05:01:33Z",
+  "finished_at": "2026-12-03T05:17:24.886Z",
+  "result": "Материковое, прибрежное и горное новые русла строятся в общем модуле regionSource. Участки с существующими окончаниями продолжают через прежний отдельный путь.",
+  "test_change_summary": {
+    "base_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+    "head_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "source": "exact two-file production-only diff; temporary direct witness excluded"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T05:12:19.893Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T05:17:18.488Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "published": false
+}

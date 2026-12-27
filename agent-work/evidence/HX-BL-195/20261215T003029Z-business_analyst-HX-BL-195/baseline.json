@@ -1,0 +1,25 @@
+{
+  "task_id": "HX-BL-195",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "regions": 3,
+    "gap": "0,0",
+    "levels": [
+      1,
+      2
+    ],
+    "gapTransfer": "hex_owner",
+    "protectedCenter": "protected_center",
+    "permittedTransfer": "-1,1",
+    "changedRegionIds": [
+      1,
+      3
+    ],
+    "appImportMerged": false,
+    "appImportUndoExact": true,
+    "terrainCompatibilitySubtest": "transfer scope only; production checks biome compatibility"
+  },
+  "summary": "Передача существующей пограничной клетки между двумя регионами работает. Пустой стык трёх областей отклонён как клетка без владельца. Импорт отдельного авторского фрагмента заменяет карту, Undo возвращает исходник.",
+  "condition_to_continue": "Согласован старт сценария слияния и правила конфликтов высоты и авторских границ. После согласования пройти концепцию и сверку с интервьюером.",
+  "score_delta": 0
+}

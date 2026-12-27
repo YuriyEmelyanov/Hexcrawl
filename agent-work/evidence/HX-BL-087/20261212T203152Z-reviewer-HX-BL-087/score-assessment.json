@@ -1,0 +1,32 @@
+{
+  "model_version": "1.3-rc8",
+  "task_id": "HX-BL-087",
+  "pr": 552,
+  "candidate_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+  "reviewed_sha": "75821208cbc9565a302385a395ddae6f71a80320",
+  "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+  "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
+  "source_ref": "agent-work/score/current-score.json",
+  "evidence_ref": "verification.md",
+  "levels": {
+    "L1": {
+      "criterion_ids": [],
+      "points_before": 236.8245900781324,
+      "points_after": 236.8245900781324,
+      "delta": 0,
+      "reason": "Проверка касается запасов игровой комнаты, а не подготовки карты."
+    },
+    "L2": {
+      "criterion_ids": [
+        "S06-C04"
+      ],
+      "points_before": null,
+      "points_after": null,
+      "delta": null,
+      "implementation": "Подтверждена часть цикла ведения, включающая подготовку ресурсов, передачу и расход; обязательная приёмка пакета не завершена.",
+      "method": "Независимо собранная версия, два гостевых профиля, две мастерские вкладки и чистые профили восстановления; локальная управляемая петля транспорта.",
+      "restriction": "Не пройден пользовательский повтор расхода после потери ответа по STOCK-AC03. Полный цикл экспедиции и численная оценка L2 не проверялись."
+    }
+  },
+  "release_approved": false
+}

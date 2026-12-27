@@ -1,0 +1,80 @@
+{
+  "task_id": "HX-BL-085",
+  "pr": 545,
+  "head_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
+  "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
+  "pr_tree_sha": "dd93c61368eb3e9ef0c960f17db1a26eb0251287",
+  "checked_at": "2026-12-08T06:25:50.628Z",
+  "prior_stand_version": 51,
+  "prior_stand_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+  "sites_project": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "site_source_sha": "35197ce3e870bd14a204d68dc94829b37d364f79",
+  "site_source_tree_sha": "e95f30a6b78e9a6ea456f36f909d1f81b5bd4728",
+  "version": 52,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_af3b2e21b4208191b56ec123ef94f4af",
+  "deployment_id": "appgdep_6b17a268447c8191993a829b96462e7d",
+  "deploy_status": "succeeded",
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "access_mode": "custom",
+  "provider_archive_hash": "sha256:64428997bc55337c6e1205b5076150f1c89296d31e2663ab257f4bd1f172703d",
+  "local_archive_sha256": "3453072a966553fb8edb943af70fb9fc15d6e655f4f7ea86bef068859af61c99",
+  "hosting_only_differences": [
+    ".openai/hosting.json",
+    "drizzle/0004_vtt_chat.sql",
+    "drizzle/meta/_journal.json"
+  ],
+  "published_base_features": [
+    {
+      "pr": 542,
+      "feature": "Легенда PNG редактора и VTT"
+    },
+    {
+      "pr": 544,
+      "feature": "Календарь, архив эффектов и их возврат при откате"
+    }
+  ],
+  "checks": {
+    "independent_review_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/independent-review.json",
+    "combined_chromium_https_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/production-https.json",
+    "hosted_http": {
+      "/": {
+        "status": 200,
+        "expected_entry": true
+      },
+      "/master": {
+        "status": 200
+      },
+      "/state": {
+        "status": 404
+      },
+      "/assets/index-rJH31-Ew.js": {
+        "status": 200,
+        "sha256": "5f03cdf71beb1d45e797f1c910a3c2c71e516ebc7978dfc94e26b432581aecf7",
+        "bundle_match": true
+      },
+      "/hero-player-ui.mjs": {
+        "status": 200,
+        "sha256": "cb64b1d71aa90ef91be633f6b37beec9da94f675898384fc91721f13ceb638cf",
+        "bundle_match": true
+      },
+      "/map-png.mjs": {
+        "status": 200,
+        "sha256": "198206919cc4a4fa9e7d7fce15f6cd69bffe87d4d900fd02b980ec9fda3ece9b",
+        "bundle_match": true
+      },
+      "/vtt-calendar.mjs": {
+        "status": 200,
+        "sha256": "466fe5fbc969d7775f8b43a55e586844a80fffa8d01c9a219aa2ba0e031ea342",
+        "bundle_match": true
+      },
+      "/vtt-effect-resize.mjs": {
+        "status": 200,
+        "sha256": "4e8c6ede5103875832a821746c2d9e303922d62930774aee6f81fd9d8698da1b",
+        "bundle_match": true
+      }
+    },
+    "ci_run_id": 48001403302
+  },
+  "policy_ref": "agent-work/decisions/owner-2026-12-08-private-stand-current-main.json",
+  "publication_authorized": false
+}

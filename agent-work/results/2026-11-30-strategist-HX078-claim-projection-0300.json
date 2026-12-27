@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-30-strategist-HX078-claim-projection-0300",
+  "role": "strategist-manager",
+  "task_id": "HX-BL-078",
+  "date": "2026-11-30",
+  "recorded_at": "2026-11-29T23:59:43.422Z",
+  "status": "stale_projection_corrected_claim_preserved",
+  "role_selection_reason": "Текущий исполнитель не передал PR №521. Независимое операционное исправление — убрать ложную отметку завершения с текущего указателя.",
+  "result": "Прослежено происхождение поля completed_released от завершённого запуска проверяющего, и поле claim_status синхронизировано с активным владением текущего программиста. Claim, реестр и ветка не изменены.",
+  "before": {
+    "run": "2026-11-29-reviewer-HX078-sites-6fbec19-1400",
+    "claim": "agent-work/claims/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
+    "status": "changes_requested",
+    "claim_status": "completed_released",
+    "claim_generation": 1032,
+    "registry_revision": 1033,
+    "active_claim": null
+  },
+  "at_claim_creation": {
+    "run": "2026-11-29-programmer-HX078-signin-lifetime-1600",
+    "claim": "agent-work/claims/2026-11-29-programmer-HX078-signin-lifetime-1600.json",
+    "status": "implementation_in_progress",
+    "claim_status": "completed_released",
+    "claim_generation": 1034,
+    "registry_revision": 1033,
+    "active_claim": null
+  },
+  "precedent_commits": {
+    "prior": "b31feadfd4fa6d807fe16f2a3c50eb284d7d9cab",
+    "acquisition_projection": "8b3d294343537434b193c2ce76ca2763b637f9c1"
+  },
+  "observation": {
+    "claim_ref": "agent-work/claims/2026-11-29-programmer-HX078-signin-lifetime-1600.json",
+    "run_id": "2026-11-29-programmer-HX078-signin-lifetime-1600",
+    "generation": 1034,
+    "registry_revision": 1044,
+    "registry_truth": "active",
+    "writer_process_state": "not_independently_confirmed",
+    "prior_result_absent": true,
+    "pr": 521,
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "new_check_ready": false
+  },
+  "other_ready_paths": {
+    "HX064": {
+      "state": "awaiting_owner_answers",
+      "open": [
+        "MARINE-Q01",
+        "MARINE-Q02",
+        "MARINE-Q03",
+        "MARINE-Q04",
+        "MARINE-Q05",
+        "MARINE-Q06"
+      ]
+    },
+    "HX069": {
+      "state": "awaiting_owner_answers",
+      "open": [
+        "RR-Q01",
+        "RR-Q02",
+        "RR-Q03"
+      ]
+    },
+    "HX068": {
+      "state": "existing_proposal_awaiting_owner_approval",
+      "ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json"
+    },
+    "post_release_score": {
+      "PR511": "completed",
+      "PR520": "completed"
+    }
+  },
+  "authorization": "operational_projection_only",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-HX078-F11-reuse-map.md",
+  "next_role": "programmer",
+  "next_step": "После подтверждения завершения прежнего исполнителя и остановки его пишущих процессов оформить передачу по протоколу и взять F1.1. Первый результат — возобновление одной комнаты из файла и из кэша с прежней ссылкой двух игроков.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-29T23:58:29.702Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-29T23:59:43.422Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

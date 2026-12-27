@@ -1,0 +1,66 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "programmer",
+  "to": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "previous_head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "result_ref": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112255Z-programmer-HX-BL-079/relay-order-regression.json",
+  "next_step": "Независимо проверить PR №540 aec3061: порядок по sequence при разном времени выдачи, перезагрузка, смена потока и ранее исправленные черновики и очистка между вкладками. Сверить CI и передать оставшуюся развилку очистки аналитику при успешной проверке.",
+  "checks": {
+    "sites_build": "passed",
+    "typescript": "passed",
+    "transport_tests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "classic_browser": "passed on existing room fixture with updated assertion",
+    "compiled_worker_clock_skew": "passed in current browser and after reload",
+    "compiled_worker_delayed_sibling_poll": "passed in both tabs and after reload",
+    "compiled_worker_legacy_draft_and_late_post": "passed",
+    "compiled_worker_stream_reset": "passed with reused sequence and inverted wall-clock times",
+    "hosted_status": "in_progress",
+    "hosted_jobs": [
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run test:browser"
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run check"
+      },
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Run npm run test:browser:rng"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901"
+  },
+  "acceptance_scope": [
+    "HX079-REV-05 skewed event timestamps vs monotonic sequence, live and reloaded",
+    "Both streams retained and ordered when relay generation changes and sequences repeat",
+    "Draft, delayed two-tab polling, no restoration of cleared events; other browser untouched"
+  ],
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false
+}

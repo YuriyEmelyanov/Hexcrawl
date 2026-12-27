@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "pr": 555,
+  "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "merge_sha": "b484dbd95c7bca26c71c4b4f48542184c207958c",
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "check": {
+    "id": 49260515122,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49260515122"
+  },
+  "former_check": 49252260583,
+  "cause": "GET /crow-sheet.mjs returned JS with a transitive import /src/crowsHero.ts; both legacy preview origins returned HTTP 404 JSON for that module, stopping all page module execution.",
+  "proof_before": {
+    "master": 404,
+    "player": 404
+  },
+  "proof_after": {
+    "master": 200,
+    "player": 200,
+    "content_type": "text/javascript; charset=utf-8",
+    "wearable_limit_cases": [
+      3,
+      4
+    ]
+  },
+  "browser": {
+    "production_https": {
+      "old_checkpoint": "starting position reached, overlap passed",
+      "subsequent_failure": "Chromium page crashed awaiting a download at line 1429"
+    },
+    "room_modes": {
+      "old_checkpoint": "master invite reached; Classic, Knave and Crows passed",
+      "subsequent_failure": "Chromium target crashed in Mythic icon comparison at line 235"
+    },
+    "rerun": "Remote Check on changed SHA, unchanged local workload not repeated"
+  },
+  "local_check": "677:ℹ tests 625\n679:ℹ pass 625\n680:ℹ fail 0\n714:✓ built in 15.44s"
+}

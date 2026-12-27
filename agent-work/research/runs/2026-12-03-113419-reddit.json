@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-113419-reddit",
+  "stage": "Reddit r/DnD и годовые пропуски",
+  "base_sha": "7265a4e6e652f677223639dffa188dbbf2aaec36",
+  "started_at": "2026-12-03T11:34:19.191698Z",
+  "completed_at": "2026-12-03T11:36:49Z",
+  "status": "checkpoint_no_public_exact_source",
+  "last_successful_step": "Сверены свежий курсор, матрица 37×12×2 и три новых пути доступа, отличены опубликованные файлы от планов карточки архива.",
+  "failed_operation": {
+    "tool": "web open + проверка нативного дерева",
+    "action": "Найти опубликованные январские parquet-комментарии",
+    "locator": "https://huggingface.co/datasets/Dk587/arctic/tree/main/data/comments/2026/01"
+  },
+  "observed_error": "URL https://huggingface.co/datasets/Dk587/arctic/tree/main/data/comments/2026/01 is not accessible via this tool.",
+  "cause_status": "confirmed",
+  "cause_scope": "Публичное корневое дерево данной копии перечисляет годы комментариев только 2005–2012; опубликованная карточка и файл состояния отделены от фактических данных. Причина ограничения самого веб-инструмента неизвестна.",
+  "sources": [
+    {
+      "url": "https://huggingface.co/datasets/Dk587/arctic/tree/main/data/comments",
+      "role": "первичное дерево копии",
+      "observation": "Доступны папки 2005–2012; заявленные январь и февраль 2026 в карточке не подтверждены опубликованными комментариями."
+    },
+    {
+      "url": "https://www.redlisten.com/docs#previews-without-a-key",
+      "role": "независимый источник, текущие 30 дней",
+      "observation": "Без ключа выдаётся сводка и примеры топовых веток. Поток требует ключ; действующий доступ к нему в этом запуске не найден."
+    },
+    {
+      "url": "https://www.pipeworx.io/docs/reference/reddit-archive/reddit_history_comments/",
+      "role": "клиент существующего источника",
+      "observation": "Запросы идут в Arctic Shift. Это не независимое покрытие; доступ через посредника после предыдущего отказа не использован."
+    },
+    {
+      "url": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+      "role": "официальный публичный каталог",
+      "observation": "Есть октябрь 2026; опубликованная позиция ноября 2026 в списке не найдена."
+    }
+  ],
+  "stop_reason": "Нет источника, который в этом запуске выдаёт точные множества ID для сверки открытых минут и следующего ноябрьского окна, а также для январского исторического остатка.",
+  "previous_archive_rejection_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json",
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "matrix": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+    "communities": 37,
+    "cells": 888,
+    "november_enumerated": 36,
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "DnDBehindTheScreen",
+      "dndnext",
+      "DungeonMasters",
+      "FantasyGrounds",
+      "FoundryVTT",
+      "onednd",
+      "OwlbearRodeo",
+      "Roll20",
+      "DnD"
+    ],
+    "cell_counts": {
+      "available_archive_enumerated": 608,
+      "available_archive_counter_or_text_residual": 5,
+      "no_monthly_archive_traversal_verified": 228,
+      "partially_enumerated": 4,
+      "archive_listing_empty": 24,
+      "archive_ids_enumerated_some_text_unavailable": 1,
+      "targeted_only_archive_not_verified": 18
+    }
+  },
+  "strict_annual": 204,
+  "conditional_annual": 212,
+  "new_archive_rows": 0,
+  "new_pairs": 0,
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-113419-reddit.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ]
+}

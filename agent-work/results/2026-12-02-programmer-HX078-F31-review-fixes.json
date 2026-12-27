@@ -1,0 +1,107 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/verification.json",
+  "publication_authorized": false,
+  "published": false,
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-F31-review-fixes",
+  "run_started_at": "2026-12-02T16:57:29.000Z",
+  "stage_started_at": "2026-12-02T17:02:05.323Z",
+  "completed_at": "2026-12-02T17:19:02.145Z",
+  "status": "vtt_release_3_review_ready",
+  "review_ready": true,
+  "reason": "Prior independent review returned two confirmed acceptance blockers.",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-review-fixes.json",
+  "next_role": "reviewer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-recheck-8b90fdd.json",
+  "next_step": "Независимая приёмка F3.1 на 8b90fdd. Повторить две ошибки восстановления, закрытие полей и обе политики на штатной карте, сверить полный пакет и зафиксировать предварительную оценку.",
+  "previous_head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+  "findings_addressed_pending_review": [
+    "F31-REV-01",
+    "F31-REV-02"
+  ],
+  "checks": {
+    "full_check": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": 24,
+      "total": 483,
+      "passed": 483,
+      "failed": 0,
+      "skipped": 0
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed"
+    },
+    "vtt_room_preview": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "status": "passed",
+      "scenarios": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "paired-pois",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy",
+        "ford-legacy-reversed-copy"
+      ],
+      "initial_retry": "Concurrent Chromium run crashed; serial retry passed."
+    },
+    "packaged_worker": {
+      "command": "npm run build:vtt-sites + scripted native Classic scenario",
+      "status": "passed"
+    },
+    "github_actions": {
+      "status": "no_exact_run_observed_at_handoff",
+      "note": "Exact branch content verified. Required project commands passed locally on Node 24."
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+    "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "suite": "Node.js",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "source": "test/vttMasterBackup.test.mjs",
+    "scenarios": [
+      {
+        "requirement": "F3-R05",
+        "risk": "New road name detached, name of same moved POI detached",
+        "reuse_or_new_reason": "Existing restore case covers edits at the same base location; new case covers first name, movement and unmatched road."
+      },
+      {
+        "requirement": "F3-R03–R05",
+        "risk": "Room capacity and closed point description disclosed or lost",
+        "reuse_or_new_reason": "Existing detached-record storage tests do not traverse the POI projection and signed restore path."
+      }
+    ]
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T16:59:59.721Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T17:19:02.113Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "release_preview_pending": true
+}

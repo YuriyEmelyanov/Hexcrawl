@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-planeta-archive",
+  "stage": "planeta_2012_original_campaign_archival_reconciliation",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "987304de1824eef7bcfffd14069116ec5f7fb6d9",
+  "completed_at": "2026-12-20T13:29:05Z",
+  "status": "verified_archival_catalog_and_missing_campaigns",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-planeta-archive.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Planeta.ru × 2012 остаётся открытой. Нативные снимки восстанавливают 81 карточку, но подтверждён как минимум пробел для трёх датированных запусков. Число 44 относится к независимому более позднему набору и не согласуется с числом карточек, видимых уже в декабре 2012.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-planeta-archive.json",
+      "next": "Для Planeta.ru нужен поимённый первичный журнал старта или проверяемый архив всех статусов. Пять снимков и 81 карточка сохранены, повтор тех же запросов не требуется. Переключиться на отдельный архив Boomstarter × 2012 и сопоставить с опубликованными числами первого периода.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-planeta-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Получены и прочитаны 81 архивная карточка и 5 нативных разворотов 2012 года; альтернативная выгрузка 2 031 благотворительной кампании дала три проверяемых отсутствующих ID.",
+  "failed_operation": {
+    "tool": "Archive CDX и публичный архив Planeta.ru",
+    "action": "Восстановить полный список первичных запусков 2012 года",
+    "locators": [
+      "http://start.planeta.ru/campaigns/all",
+      "https://web.archive.org/cdx/search/cdx"
+    ]
+  },
+  "observed_error": "Снимки нативного каталога не содержат заявленного годового числа. Подтверждённые в другом открытом корпусе проекты 161, 163 и 164 отсутствуют среди 81 восстановленной карточки.",
+  "cause_status": "confirmed",
+  "stop_reason": "Planeta.ru × 2012 остаётся открытой. Нативные снимки восстанавливают 81 карточку, но подтверждён как минимум пробел для трёх датированных запусков. Число 44 относится к независимому более позднему набору и не согласуется с числом карточек, видимых уже в декабре 2012.",
+  "next": {
+    "crowdfunding": {
+      "step": "Для Planeta.ru нужен поимённый первичный журнал старта или проверяемый архив всех статусов. Пять снимков и 81 карточка сохранены, повтор тех же запросов не требуется. Переключиться на отдельный архив Boomstarter × 2012 и сопоставить с опубликованными числами первого периода."
+    }
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,74 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-closed-tab-recovery",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+  "status": "awaiting_exact_ci",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-closed-tab-recovery.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-closed-tab-recovery-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/reopened-master.jpg",
+  "observations_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/observations.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1500.json",
+  "prior_observations_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/observations.json",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T12:12:10.279Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T12:30:03.044Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "reviewer",
+  "next_step": "После прохождения полного CI на 9ab1555. Проверяющему независимо подтвердить сохранение комнаты, приглашения и последнего хода после закрытия вкладок при первой и второй игре, а также изоляцию копии вкладки при импорте и запуске другой комнаты.",
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-closed-tab-recovery.json",
+  "generation": 1095,
+  "completed_at": "2026-11-30T12:30:03.044Z",
+  "role_selection_reason": "Проверяющий вернул конкретный F522-F11-009 по утверждённой HX-BL-078. Реестр свободен, 12 исторических меток сверены с решениями или результатами. Исправление в пределах F1.1 можно завершить независимо от согласования выпуска.",
+  "result": "Исправлен F522-F11-009. После закрытия связанных вкладок и повторного входа в том же браузере мастер снова видит первое или последнее действующее игровое состояние с тем же приглашением и подтверждённым ходом. Соседняя явно привязанная вкладка остаётся в своей комнате.",
+  "handled_findings": [
+    "F522-F11-009"
+  ],
+  "test_change_summary": {
+    "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "logical_scenario": "Classic · запуск из сохранённой карты, восстановление нативного вида и комнаты",
+        "risk": "Потеря действующей комнаты после выхода из вкладки во время 503 либо при повторном обновлении нового редактора."
+      }
+    ],
+    "reuse_or_new_reason": "Расширен уже существующий сквозной Classic-сценарий F522-F11-008. Новая ветка отличает закрытие вкладки и повторное открытие браузерного кэша от обычной перезагрузки; отдельный постоянный тест не добавлен.",
+    "count_source": "diff 26e3c2a..9ab1555; один логический браузерный сценарий Classic из списка verifyRoom."
+  },
+  "checked_previous": [
+    "F522-F11-008",
+    "F522-F11-006",
+    "F522-F11-007"
+  ],
+  "source_verified": true,
+  "review_ready": false,
+  "review_submission": "pending_exact_ci",
+  "forecast": "Следующий пользовательский результат — независимое подтверждение возврата мастера в комнату после закрытия вкладок. Ориентир один проход после зелёного CI, затем связная проверка перед запросом разрешения на выпуск."
+}

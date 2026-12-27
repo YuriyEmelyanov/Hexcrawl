@@ -1,0 +1,63 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "head_sha": "2d33e6edf039f6df6a9107e8e476d55bd796c4f1",
+  "head_tree_sha": "acef21614bdc8dfba94710d7cde3f68fb2bd66a3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "independent": true,
+  "runtime": "Fresh compiled Sites Worker with SQLite D1 adapter and Chromium in multiple browser contexts",
+  "prior_fix_ref": "agent-work/evidence/HX-BL-079/20261206T102859Z-programmer-HX-BL-079/browser-clear-regressions.json",
+  "confirmed_fixed": [
+    "Delayed cursor-bearing request does not restore the earlier event; new message after confirmed new cursor persists on reload.",
+    "A sibling's stale history does not reappear after it saves input, even when the shared-storage event was deliberately held. Independent browser retains its history."
+  ],
+  "findings": [
+    {
+      "id": "HX079-REV-04",
+      "role": "programmer",
+      "contract": [
+        "CHAT-R04",
+        "CHAT-R05"
+      ],
+      "observed": "После очистки вкладка Б сохраняет набранный черновик. Новое сообщение приходит в обе вкладки. Опрос вкладки А сохраняет свой старый ввод поверх черновика Б, и после обновления черновик пуст.",
+      "expected": "Приём нового сообщения не меняет черновик, сохранённый другой вкладкой. Обе вкладки получают новое сообщение, черновик можно открыть после обновления, очищенное событие не возвращается."
+    },
+    {
+      "id": "HX079-CLEAR-BOUNDARY",
+      "role": "business_analyst",
+      "observed": "Если начальный запрос после «Очистить» ещё не обработан и другой клиент успевает отправить новое сообщение, это сообщение отсутствует у очистившего историю. Сообщения после ответа на начальный запрос приходят штатно.",
+      "remaining": "Уточнить границу операции при задержке, сохранив отсутствие ранее очищенных сообщений и явно различая нажатие и завершение получения нового курсора."
+    }
+  ],
+  "idle_retention_decision_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
+  "hosted_check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47638956315",
+  "hosted": [
+    {
+      "name": "world-random",
+      "status": "in_progress",
+      "conclusion": null,
+      "in_progress": "Run npm run test:browser:rng",
+      "failed": []
+    },
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null,
+      "in_progress": "Run npm run check",
+      "failed": []
+    },
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null,
+      "in_progress": "Run npm run test:browser",
+      "failed": []
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "release_authorized": false
+}

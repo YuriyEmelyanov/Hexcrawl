@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+  "status": "checkpoint_source_blocked",
+  "stage": "r/DnD gap19 exact archive recovery resume",
+  "started_at": "2026-12-03T03:27:38.120Z",
+  "completed_at": "2026-12-03T03:29:38.780Z",
+  "branch": "agent-operations",
+  "result_condition": "Fully bounded same-second-safe bidirectional closure and thematic/registry screen, or exact source checkpoint without unsafe cursor advance.",
+  "last_successful_step": "Verified saved checkpoint and attempted every five-minute partition without moving the cursor.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments API via browser",
+    "action": "17 bounded five-minute forward slices",
+    "safe_locator": "r/DnD comments 1795084632≤created_utc<1795089600"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": null,
+  "request_id": null,
+  "trace_id": null,
+  "cause_status": "unknown",
+  "stop_reason": "Unchanged archive-source timeout across all partitions; repeated same-path retries stopped.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json"
+  ],
+  "result": {
+    "fully_closed": false,
+    "new_rows": 0,
+    "accepted_pairs": 0,
+    "totals_changed": false,
+    "cursor_advanced": false
+  },
+  "exact_continuation": {
+    "resume_after_epoch": 1795084631,
+    "overlap_id": "19sv8jf3snznk",
+    "saved_fragment": {
+      "start_inclusive_epoch": 1795088232,
+      "end_exclusive_epoch": 1795088832,
+      "rows": 14,
+      "reverse_confirmed": false
+    },
+    "rule": "Do not advance until every partition and same-second boundary is recovered bidirectionally."
+  },
+  "needs_owner_action": false
+}

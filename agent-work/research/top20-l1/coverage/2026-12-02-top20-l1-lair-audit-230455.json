@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-lair-audit-230455",
+  "task_id": "HX-RSR-001",
+  "created_at": "2026-12-02T23:08:53.371Z",
+  "base_sha": "b5a2b1d1fb4a4dee96b7675616ec80f6f8ce1490",
+  "status": "closed_stale_reserve_reconciled_next_operation_selected",
+  "scope": "Top20 L1 continuation reconciliation after Reddit stages",
+  "finding": {
+    "stale_candidate": "DND5/OSE addressed-lair implementation audit",
+    "disposition": "do_not_repeat",
+    "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+    "evidence_status": "published_tree_classic_browser_lair_checks",
+    "reason": "Fresh top20 index already points to a later completed addressed-lair browser audit."
+  },
+  "current_frontier": {
+    "latest_verified_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "latest_verified_status": "seven_awn_l1_operations_observed_in_published_code",
+    "verified_product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "rows_total": 7,
+    "rows_partial": 7,
+    "excluded": [
+      "AWN-obs-03"
+    ]
+  },
+  "selected_next": {
+    "operation_id": "AWN-REGION-L1-004",
+    "disposition": "keep_L1",
+    "criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "action": "From the master map, export a player-facing map containing only the explicitly known places while preserving the full master key.",
+    "inputs": "Master map with known city E, known ruin R and unknown base B; allowlist E,R; player audience.",
+    "expected_output": "Player export marks E and R but not B; reopened master data still contains E,R,B.",
+    "current_status": "partial",
+    "observed": "Published UI exported PNG and full master JSON; no audience selector was present in the checked PNG menu.",
+    "gap": "Selective player export remains unknown on the latest product version; the newer player-view/VTT work creates a concrete reason to recheck on a fresh published SHA.",
+    "completion_condition": "Record exact published SHA and source pins, run the deterministic E/R/B scenario, save output evidence, and distinguish export support from live-session projection."
+  },
+  "alternatives": [
+    {
+      "operation_id": "AWN-obs-02",
+      "reason_not_first": "Structural links to a specific water/resource object remain valuable but have no equally fresh product-change signal."
+    },
+    {
+      "operation_id": "AWN-obs-01",
+      "reason_not_first": "Exact metric 23×28/20×30 storage is already known unsupported by the checked fixed scale selector; recheck requires a relevant product change."
+    }
+  ],
+  "effects": {
+    "rating_changed": false,
+    "score_changed": false,
+    "registry_changed": false,
+    "product_queue_changed": false,
+    "duplicated_closed_work_avoided": true,
+    "owner_decision_required": false
+  },
+  "sources": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+    "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "agent-work/research/top20-l1/index.json"
+  ]
+}

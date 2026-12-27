@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-03-102932-summary",
+  "status": "completed_bounded_stages_reddit_archive_checkpoint",
+  "started_at": "2026-12-03T10:29:32.365752Z",
+  "first_clock_observed_utc": "2026-12-03T10:29:49Z",
+  "base_sha": "ae9044b7258b87582c6d9771dc97703a5b13076b",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-03-102932-reddit-started.json",
+  "work_completed_at": "2026-12-03T11:11:36Z",
+  "stage_count": 14,
+  "stages": [
+    {
+      "run_id": "2026-12-03-102932-reddit",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-reddit.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-kickstarter-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-kickstarter-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-backerkit-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-backerkit-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-gamefound-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-gamefound-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-crowdfundr-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-crowdfundr-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-gameontabletop-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-gameontabletop-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-crowdrepublic-2025",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-crowdrepublic-2025.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-competitor-segmentation",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-competitor-segmentation.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-wwn-l1-reconcile",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-wwn-l1-reconcile.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-kickstarter-2024",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-kickstarter-2024.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-backerkit-2024",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-backerkit-2024.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-painted-pair",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-painted-pair.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-gamefound-2024",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-gamefound-2024.json"
+    },
+    {
+      "run_id": "2026-12-03-102932-crowdfundr-2024",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-crowdfundr-2024.json"
+    }
+  ],
+  "reddit": {
+    "status": "checkpoint_exact_interval_unavailable",
+    "last_successful_step": "Сверены действующая контрольная точка, 37 сообществ и 888 ячеек матрицы. Документация Reddit Archive подтверждает, что фильтр даты действует только внутри уже загруженных результатов.",
+    "failed_operation": {
+      "tool": "Публичный веб-поиск и документация",
+      "action": "Найти исчерпываемую выгрузку комментариев двух точных UTC-окон",
+      "locator": "https://redditarchive.org/about"
+    },
+    "observed_error": "No technical error returned by the documentation page. Date and keyword filters on a user or subreddit list only check results you have already loaded.",
+    "cause_status": "confirmed",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "matrix": {
+      "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+      "communities": 37,
+      "cells": 888,
+      "november_enumerated": 36,
+      "annual_unclosed": [
+        "worldbuilding",
+        "imaginarymaps",
+        "DMAcademy",
+        "DnDBehindTheScreen",
+        "dndnext",
+        "DungeonMasters",
+        "FantasyGrounds",
+        "FoundryVTT",
+        "onednd",
+        "OwlbearRodeo",
+        "Roll20",
+        "DnD"
+      ],
+      "cell_counts": {
+        "available_archive_enumerated": 608,
+        "available_archive_counter_or_text_residual": 5,
+        "no_monthly_archive_traversal_verified": 228,
+        "partially_enumerated": 4,
+        "archive_listing_empty": 24,
+        "archive_ids_enumerated_some_text_unavailable": 1,
+        "targeted_only_archive_not_verified": 18
+      }
+    },
+    "strict_annual": 204,
+    "conditional_annual": 212,
+    "exact_continuation": {
+      "subreddit": "DnD",
+      "kind": "comments",
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "resume_after_epoch": 1795092862,
+      "open_minute_starts": [
+        1795092863,
+        1795093283,
+        1795093343,
+        1795093463,
+        1795093523,
+        1795093583,
+        1795093883,
+        1795093943,
+        1795094003,
+        1795094123,
+        1795094183,
+        1795094363,
+        1795094423,
+        1795094483
+      ],
+      "minute_length_seconds": 60,
+      "overlap_id": "19svenolrspr5",
+      "historical_resume": {
+        "kind": "comments",
+        "status": "partial",
+        "window_start": "2026-01-15T18:00:00Z",
+        "window_end_exclusive": "2026-01-16T00:00:00Z",
+        "start_inclusive": "2026-01-15T22:20:09Z",
+        "end_exclusive": "2026-01-15T23:26:37Z",
+        "resume_after_utc": "2026-01-15T22:20:08Z",
+        "forward_overlap_ids": [
+          "nzt92f8"
+        ],
+        "reverse_overlap_ids": [
+          "nztm1zq"
+        ]
+      },
+      "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+    },
+    "previous_archive_rejection_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json"
+  },
+  "competitors": {
+    "registry_ref": "agent-work/research/competitors/registry.json",
+    "segmentation_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+    "coverage_ref": "agent-work/research/competitors/segmentation-2026-12-03-coverage.json",
+    "new_external": 1,
+    "total_external": 300,
+    "original_target": 200,
+    "remaining_to_target": 0,
+    "native_vtt": 13,
+    "strict_generation_edit_vtt": 2
+  },
+  "l1": {
+    "game": "WWN",
+    "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-102932-wwn-l1-reconcile.json",
+    "implementation": {
+      "implemented": 1,
+      "not_implemented": 2,
+      "partial": 7
+    },
+    "next": {
+      "game_id": "WWN",
+      "operation_id": "WWN-RU-KNG-001-L1",
+      "completion": "Одна штатная фикстура проходит регион → выбранная детализация K → локальное озеро L → JSON → повторное открытие. Внутренние фрагменты R и B сохраняют связь, L остаётся только в детализации."
+    }
+  },
+  "crowdfunding": {
+    "matrix_ref": "agent-work/research/crowdfunding/progress.json",
+    "proposal_ref": "agent-work/research/proposals/2026-12-03-crowdfunding-support-priority.md",
+    "paired_comparison_ref": "agent-work/research/crowdfunding/painted-wastelands-paired-editions-v1.json",
+    "closed_limited_cells": [
+      [
+        "Kickstarter",
+        2025
+      ],
+      [
+        "BackerKit",
+        2025
+      ],
+      [
+        "Gamefound",
+        2025
+      ],
+      [
+        "Crowdfundr",
+        2025
+      ],
+      [
+        "Game On Tabletop",
+        2025
+      ],
+      [
+        "CrowdRepublic",
+        2025
+      ],
+      [
+        "Kickstarter",
+        2024
+      ],
+      [
+        "BackerKit",
+        2024
+      ],
+      [
+        "Gamefound",
+        2024
+      ],
+      [
+        "Crowdfundr",
+        2024
+      ]
+    ],
+    "next": {
+      "platform": "Game On Tabletop",
+      "year": 2024,
+      "step": "Проверить оригинальный этап Parias по языковым карточкам и обновлениям автора, диапазон 13.11.2024–07.01.2025 и конфликт с датой 2023. Затем сверить издательские каталоги и региональные дополнения 2024."
+    }
+  },
+  "automation_end_check": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_status": "in_progress",
+      "started_at": "2026-12-03T11:02:03.400289Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_status": "in_progress",
+      "started_at": "2026-12-03T11:04:41.770711Z"
+    }
+  ],
+  "stop_reason": "При повторной проверке после освобождения последнего предметного claim до следующего запуска по бюджету контракта оставалось 19.22 минуты. Следующий предметный этап не взят.",
+  "needs_owner_action": false
+}

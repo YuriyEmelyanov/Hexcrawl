@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-scale-axis-091719",
+  "base_sha": "f30c5c3569ea4a8e119e976409603515439061a2",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-scale-axis-091719-started.json",
+  "status": "completed_bounded_scale_recheck",
+  "generated_at": "2026-12-02T09:19:56Z",
+  "selected_task": "L1: сверить физический масштаб D&D 5e и Pathfinder 1e по оси измерения на опубликованном SHA",
+  "selection_rationale": {
+    "selected": "Ожидаемые DND5/PF1 масштабы отличаются по оси, а текущий опубликованный SHA ещё не был проверен этим совместным UI-сценарием.",
+    "alternatives": [
+      "Архив Reddit не ответил.",
+      "Перенос описания логова закрыт отдельным прогоном."
+    ]
+  },
+  "completion_condition": "Подтвердить реальный зум, сохранение, отказ несовместимого импорта и точную разницу 12 миль по осям.",
+  "result": {
+    "cases": 2,
+    "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "unknown_axis_retained": true,
+    "rejected_inputs": 3,
+    "pf1_geometry_mismatch": true,
+    "new_score_credit": 0
+  },
+  "saved_result_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-scale-axis-091719.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Резерв L1 — раздельная видимость признаков DND5, Shadowdark и Knave 2e.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "failed"
+      }
+    ],
+    "changes_made": false
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-wwn-large-water-082555",
+  "status": "completed_bounded_water_profile_comparison",
+  "game": "WWN",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "checked_at": "2026-12-03T09:04:03Z",
+  "selection": "Завершить известные правила шага 3 о необязательных озёрах после четырёх речных операций. Береговые стороны региона требуют отдельной пространственной проверки.",
+  "related_task_refs": [
+    "agent-work/backlog.json#HX-BL-068",
+    "agent-work/archive/backlog-before-owner-reset-2026-11-15.json#HX-BL-005"
+  ],
+  "relationship": "HX-BL-068 посвящён генерации формы и размеров великого озера. Количество запланированных водоёмов и отдельная диагностика WWN не выводятся из него. HX-BL-005 — исторический контекст ядра гидрологии.",
+  "code_refs": [
+    "src/riverModel/core.ts#L33",
+    "src/riverModel/core.ts#L84",
+    "src/manualRiverGeometry.ts#L53",
+    "test/manualWater.test.mjs#L20",
+    "test/mapTransactions.test.mjs#L928",
+    "test/mapTransactions.test.mjs#L1022"
+  ],
+  "results": [
+    {
+      "id": "WWN-RU-REG-006-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "locator": [
+          121
+        ],
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "verification": "direct_en_and_preserved_bilingual_collation",
+        "recorded_facts": "По желанию добавить 1–3 значимых озера или внутренних моря.",
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, крупные водоёмы",
+          "pdf_page": [
+            124
+          ],
+          "mirror_line_locator": [
+            3922,
+            3922
+          ]
+        },
+        "parallel_deluxe_ru": {
+          "source_id": "WWN-RU-DELUXE-SUPPLIED-20261106",
+          "edition": "Worlds Without Number Deluxe, 2021, перевод Lock-key",
+          "locator": 121,
+          "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-006-L1"
+        },
+        "collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json#WWN-COLL-06",
+        "collation_finding": "Добавление 1–3 значимых озёр/внутренних морей опционально в обоих текстах.",
+        "edition_collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json#WWN-COLL-06",
+        "printed_page": 121,
+        "pdf_page": 124,
+        "source_locator": "Making the Regional Map → regional step 3 → optional lakes and inland seas"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/WWN-Deluxe-RU.json#WWN-RU-REG-006",
+        "normative_kind": "optional_guidance",
+        "applicability": "Opt-in WWN regional map preparation, step3; not automatic transfer to kingdom/local maps or every existing waterbody.",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер включает или пропускает optional regional large-waterbody step.",
+        "inputs_and_units": {
+          "enabled": "boolean",
+          "count": "GM integer1..3 only when enabled",
+          "unit": "large regional waterbody identity; not hex count"
+        },
+        "product_operation": "При выключенном шаге оставить0planned bodies; при включённом принять ручное число1..3и показать столько planned bodies. Не выдумывать1d3или вероятность появления.",
+        "expected_output": "Off даёт0безошибки;on c1или3даёт1или3identities.4не принимается этим profile step.",
+        "constraints_and_exceptions": [
+          "Optional step не делает озёра обязательными во всех картах.",
+          "Число относится к крупным озёрам/внутренним морям этого регионального шага, не ко всем локальным озёрным гексам.",
+          "Source не задаёт площадь, форму, солёность, distribution и mapping large to hexes."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "enabled=false;existing map неизменна.",
+            "when": "Пропустить шаг.",
+            "expected": "0planned new large bodies;validation does not require at least1.",
+            "id": "WWN-RU-REG-006-L1-AC01"
+          },
+          {
+            "given": "enabled=true;count=3.",
+            "when": "Принять число.",
+            "expected": "3planned body identities;число occupied water hexes не фиксируется.",
+            "id": "WWN-RU-REG-006-L1-AC02"
+          },
+          {
+            "given": "enabled=true;count=4.",
+            "when": "Проверить число.",
+            "expected": "Отклонить как вне profile range;plan unchanged.",
+            "id": "WWN-RU-REG-006-L1-AC03"
+          }
+        ],
+        "source_vs_product_interpretation": "Source is GM worldbuilding guidance. The opt-in plan/diagnostic UI, explicit metadata and non-destructive validation below are proposed product interpretations; no new generator or RIV change is authorized.",
+        "canonical_rule_refs": [
+          "map.land_water_shapes"
+        ],
+        "unresolved_parameters": [
+          "Product area threshold for large waterbody; source supplies none."
+        ]
+      },
+      "common_rule_ids": [
+        "map.land_water_shapes"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-006-L1",
+      "criterion_ids": [
+        "S01-C03"
+      ],
+      "implementation_status": "not_implemented",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-006-L1",
+        "method": "Topology fixtures, shipped water identity tests and the published source contract",
+        "finding": "Базовый редактор умеет вручную создавать, расширять, разделять, объединять и восстанавливать водоёмы с устойчивыми ID. Отдельная заготовка WWN с выбором 0/1–3 на уровне карты региона отсутствует.",
+        "remaining": "Адресованный план необязательного шага и проверка 1–3 при включении. Заданные число и форма водных гексов из источника не следуют."
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "acceptance_results": [
+        {
+          "given": "enabled=false;existing map неизменна.",
+          "when": "Пропустить шаг.",
+          "expected": "0planned new large bodies;validation does not require at least1.",
+          "id": "WWN-RU-REG-006-L1-AC01",
+          "observed": "Обычная сухопутная карта допустима. Отдельного переключателя или пустого черновика в этом профиле нет."
+        },
+        {
+          "given": "enabled=true;count=3.",
+          "when": "Принять число.",
+          "expected": "3planned body identities;число occupied water hexes не фиксируется.",
+          "id": "WWN-RU-REG-006-L1-AC02",
+          "observed": "Три озера можно разместить обычным редактором, но команда, выдающая три объекта плана до редактирования, не найдена."
+        },
+        {
+          "given": "enabled=true;count=4.",
+          "when": "Проверить число.",
+          "expected": "Отклонить как вне profile range;plan unchanged.",
+          "id": "WWN-RU-REG-006-L1-AC03",
+          "observed": "Нет избирательного ограничения 1–3 для запланированных крупных водоёмов WWN. Правку уже существующего четвёртого водоёма это правило не ограничивает."
+        }
+      ]
+    },
+    {
+      "id": "WWN-RU-REG-007-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "locator": [
+          121
+        ],
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "verification": "direct_en_and_preserved_bilingual_collation",
+        "recorded_facts": "Каждому крупному водоёму этого шага нужен хотя бы один приток, допускается 0 или 1 сток.",
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, связи крупного водоёма",
+          "pdf_page": [
+            124
+          ],
+          "mirror_line_locator": [
+            3922,
+            3922
+          ]
+        },
+        "parallel_deluxe_ru": {
+          "source_id": "WWN-RU-DELUXE-SUPPLIED-20261106",
+          "edition": "Worlds Without Number Deluxe, 2021, перевод Lock-key",
+          "locator": 121,
+          "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-007-L1"
+        },
+        "collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json#WWN-COLL-07",
+        "collation_finding": "Оба текста задают минимум1 вход и максимум1 выход для водоёмов непосредственно предшествующего optional шага.",
+        "edition_collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json#WWN-COLL-07",
+        "printed_page": 121,
+        "pdf_page": 124,
+        "source_locator": "Making the Regional Map → regional step 3 → optional lakes and inland seas"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/WWN-Deluxe-RU.json#WWN-RU-REG-007",
+        "normative_kind": "constraint_within_optional_regional_step",
+        "applicability": "Opt-in WWN regional map preparation, step3; not automatic transfer to kingdom/local maps or every existing waterbody.",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер подтверждает planned large lake/inland sea или запускает проверку его связей.",
+        "inputs_and_units": {
+          "waterbody_id": "stable selected body ID",
+          "incoming_channel_connections": "directed river connections from outside this body",
+          "outgoing_channel_connections": "directed river connections leaving body",
+          "internal_water_strokes": "excluded from boundary connection count"
+        },
+        "product_operation": "Посчитать внешние входы/выходы для выбранного body identity; вывести требуемые/фактические числа и ссылку на нарушающие connections. Не удалять лишние выходы и не создавать приток автоматически.",
+        "expected_output": "in≥1andout≤1даётpass для этой clause;0inили2outдаётprofile diagnostic.0out допустимо.",
+        "constraints_and_exceptions": [
+          "Проверяется выбранный крупный водоём optional regional step,не любое существующее lakeId продукта.",
+          "Число входов/выходов не F,не площадь и не физический расход.",
+          "Source не устанавливает баланс, evaporation, автоматически создаваемые dams или lake extent."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Selected body L;two distinct external incoming rivers;0outgoing.",
+            "when": "Проверить connections.",
+            "expected": "pass;0outgoing допустимо.",
+            "id": "WWN-RU-REG-007-L1-AC01"
+          },
+          {
+            "given": "Selected body L;1incoming;1outgoing.",
+            "when": "Проверить connections.",
+            "expected": "pass для WWN basin-degree clause;не утверждает выполнения RIV capacity.",
+            "id": "WWN-RU-REG-007-L1-AC02"
+          },
+          {
+            "given": "Selected body L;0incoming;1outgoing.",
+            "when": "Проверить connections.",
+            "expected": "missing_inflow;план не исправлен автоматически.",
+            "id": "WWN-RU-REG-007-L1-AC03"
+          },
+          {
+            "given": "Selected body L;2incoming;2outgoing.",
+            "when": "Проверить connections.",
+            "expected": "too_many_outflows;обаoutgoing ID перечислены;current RIV validity не подменяет WWN profile.",
+            "id": "WWN-RU-REG-007-L1-AC04"
+          },
+          {
+            "given": "Существующиймалый lake X вне optional regional step;имеет2outgoing.",
+            "when": "Проверить только selected regional bodies.",
+            "expected": "X не изменён и не объявлен WWN defect;scope exclusion явно записан.",
+            "id": "WWN-RU-REG-007-L1-AC05"
+          }
+        ],
+        "source_vs_product_interpretation": "Source is GM worldbuilding guidance. The opt-in plan/diagnostic UI, explicit metadata and non-destructive validation below are proposed product interpretations; no new generator or RIV change is authorized.",
+        "canonical_rule_refs": [
+          "map.river_network"
+        ],
+        "unresolved_parameters": [
+          "Stable mapping of logical external river connections to product lake ports across regions and duplicated route segments.",
+          "Compatibility with current RIV multiple-outflow and source-lake rules needs exact-profile review."
+        ]
+      },
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-007-L1",
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-007-L1",
+        "method": "Topology fixtures, shipped water identity tests and the published source contract",
+        "finding": "Направленные внешние порты и баланс полноводности реализованы для ядра. Озеро без притока с одним стоком и озеро с двумя стоками проходят общую проверку при достаточной площади. Целевая диагностика WWN не показана ни в UI, ни в схеме.",
+        "remaining": "Проверка для явно выбранного крупного водоёма WWN. Указать защёлку области действия, перечислить внешние ID и сохранить карту при диагностике. Другие озёра используют общую гидрологию."
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "acceptance_results": [
+        {
+          "given": "Selected body L;two distinct external incoming rivers;0outgoing.",
+          "when": "Проверить connections.",
+          "expected": "pass;0outgoing допустимо.",
+          "id": "WWN-RU-REG-007-L1-AC01",
+          "observed": "Граф с двумя входами, нулём выходов и площадью в две клетки прошёл. Продукт не даёт отдельный WWN pass."
+        },
+        {
+          "given": "Selected body L;1incoming;1outgoing.",
+          "when": "Проверить connections.",
+          "expected": "pass для WWN basin-degree clause;не утверждает выполнения RIV capacity.",
+          "id": "WWN-RU-REG-007-L1-AC02",
+          "observed": "Граф 1→1 прошёл с достаточной площадью. Доказана общая проверка."
+        },
+        {
+          "given": "Selected body L;0incoming;1outgoing.",
+          "when": "Проверить connections.",
+          "expected": "missing_inflow;план не исправлен автоматически.",
+          "id": "WWN-RU-REG-007-L1-AC03",
+          "observed": "Граф 0→1 площадью одна клетка прошёл. Ожидаемый missing_inflow относится к WWN, не к общему ядру."
+        },
+        {
+          "given": "Selected body L;2incoming;2outgoing.",
+          "when": "Проверить connections.",
+          "expected": "too_many_outflows;обаoutgoing ID перечислены;current RIV validity не подменяет WWN profile.",
+          "id": "WWN-RU-REG-007-L1-AC04",
+          "observed": "Граф 2→2 площадью две клетки прошёл. При площади одна клетка общая проверка дала FLOW, не too_many_outflows."
+        },
+        {
+          "given": "Существующиймалый lake X вне optional regional step;имеет2outgoing.",
+          "when": "Проверить только selected regional bodies.",
+          "expected": "X не изменён и не объявлен WWN defect;scope exclusion явно записан.",
+          "id": "WWN-RU-REG-007-L1-AC05",
+          "observed": "Во всех пяти тестах входная схема осталась прежней. Отдельного фильтра selected regional bodies нет."
+        }
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "id": "two-in-zero-out",
+      "incoming": [
+        "in0",
+        "in1"
+      ],
+      "outgoing": [],
+      "actualArea": 2,
+      "minimumAreaByRiv": 2,
+      "rivValid": true,
+      "rivIssues": [],
+      "expectationFromWwnSource": "pass"
+    },
+    {
+      "id": "one-in-one-out",
+      "incoming": [
+        "in0"
+      ],
+      "outgoing": [
+        "out0"
+      ],
+      "actualArea": 1,
+      "minimumAreaByRiv": 1,
+      "rivValid": true,
+      "rivIssues": [],
+      "expectationFromWwnSource": "pass"
+    },
+    {
+      "id": "zero-in-one-out",
+      "incoming": [],
+      "outgoing": [
+        "out0"
+      ],
+      "actualArea": 1,
+      "minimumAreaByRiv": 1,
+      "rivValid": true,
+      "rivIssues": [],
+      "expectationFromWwnSource": "missing_inflow"
+    },
+    {
+      "id": "two-in-two-out",
+      "incoming": [
+        "in0",
+        "in1"
+      ],
+      "outgoing": [
+        "out0",
+        "out1"
+      ],
+      "actualArea": 2,
+      "minimumAreaByRiv": 2,
+      "rivValid": true,
+      "rivIssues": [],
+      "expectationFromWwnSource": "too_many_outflows"
+    },
+    {
+      "id": "two-in-two-out-small-area",
+      "incoming": [
+        "in0",
+        "in1"
+      ],
+      "outgoing": [
+        "out0",
+        "out1"
+      ],
+      "actualArea": 1,
+      "minimumAreaByRiv": 2,
+      "rivValid": false,
+      "rivIssues": [
+        {
+          "rule": "RIV-009/RIV-018",
+          "code": "FLOW"
+        }
+      ],
+      "expectationFromWwnSource": "too_many_outflows"
+    }
+  ],
+  "probe_ref": "agent-work/research/top20-l1/coverage/2026-12-03-wwn-large-water-082555.probe.mjs",
+  "summary": {
+    "operations": 2,
+    "acceptance_cases": 8,
+    "partial": 1,
+    "not_implemented": 1,
+    "default_water_regressions": 7,
+    "graph_examples": 5
+  },
+  "next": "WWN-EN-REG-COAST-L1. Связать выбранные стороны моря, отдельное озеро и южный выход суши с повторным открытием на свежем SHA, если r/DnD остаётся заблокирован."
+}

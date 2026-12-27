@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "Classic reroll F1 river junction",
+  "run_id": "2026-12-02-programmer-HX069-reroll-river-junction",
+  "handoff": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-exterior-rivers-mixed-seam-continuation.json",
+  "base_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-river-junction.json",
+  "acquired_at": "2026-12-02T23:06:26.269Z",
+  "heartbeat_at": "2026-12-02T23:06:26.269Z",
+  "dispatch_started_at": "2026-12-02T23:04:51Z",
+  "generation": 1638,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "outcome": "В реальной карте из шести регионов переброс заменяет последний регион с 10 на 6 гексов без прежнего речного стыка. Внешнее русло получает исток, выбранный мастером паром сохранён, переправа на исчезнувшем внутреннем ребре удалена. Ручной перенос устья притока сохранён с корректной отметкой слияния. Найден независимый дефект возврата удалённой тропы.",
+  "head_sha": "1d9a6b86801090d22e161d23fefd9998429df627",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "nodeExact": {
+      "suite": "mapTransactions",
+      "passed": 1,
+      "log": "✔ Classic reroll keeps an edited confluence when the old regional connection disappears (18966.061949ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22504.772269"
+    },
+    "additionalTargeted": {
+      "passed": 12,
+      "limitation": "Исходник до эквивалентной замены Array.at индексом для целевой TS-библиотеки."
+    },
+    "browser": [
+      {
+        "seed": 42,
+        "indices": [
+          "0,0",
+          "0,2",
+          "3,-2",
+          "3,-3",
+          "2,-4",
+          "0,-4"
+        ],
+        "seam": "-72.746,-182",
+        "oldRegionSize": 10,
+        "newRegionSize": 6,
+        "endedAtOldJunction": true,
+        "exteriorCrossing": "1:0,0|0,1:1",
+        "oldInteriorCrossingRemoved": true,
+        "history": true,
+        "json": true,
+        "prompts": [
+          "Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\n«Отменить» восстановит прежнюю карту. Продолжить?"
+        ]
+      }
+    ],
+    "github": [
+      {
+        "id": 46992715647,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46992715647",
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46992715516,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46992715516",
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "previousCI": {
+      "id": 46982016783,
+      "node": "passed",
+      "browser_smoke": "passed",
+      "vtt_production_https": "passed",
+      "world_random": "passed",
+      "vtt_recovery": "cancelled_at_job_timeout"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+    "head_sha": "1d9a6b86801090d22e161d23fefd9998429df627",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Сохранить перенесённое вручную устье, внешнее русло и паром после исчезновения стыка с последним регионом. Удалить внутреннюю переправу на исчезнувшем ребре; проверить валидность, историю и JSON.",
+        "reuse_or_new_reason": "Прежний случай проверяет неизменённое слияние при редактировании внешнего русла."
+      }
+    ],
+    "count_source": "Логические test() в diff. Изменён существующий адаптер UI-настройки биома, сценарии в нём не добавлялись."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/1d9a6b8/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/1d9a6b8/README.md",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "В PR №528 исправить восстановление вручную удалённой внешней тропы и зависимых данных. Воспроизведение seed 1 на e6-water-editor: после удаления тропы 0,-1|1,-1 переброс возвращает её; отдельно проверить обычное удаление последнего региона.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-river-junction-deleted-trail.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T23:05:05Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T23:16:04Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T23:16:10.107Z"
+}

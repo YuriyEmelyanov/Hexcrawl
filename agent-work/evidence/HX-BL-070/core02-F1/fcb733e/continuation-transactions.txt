@@ -1,0 +1,112 @@
+(node:13) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ import is one exact transaction; invalid and preparation failure preserve both stacks (5576.867321ms)
+✔ all existing manual families, import, reset, and 100 exact undo/redo snapshots (17142.327407ms)
+✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (11007.330753ms)
+✔ pending file read serializes imports and blocks edits, generation and reset (272.141442ms)
+✔ all manifest saves round-trip unchanged entities, names and can continue then undo (16885.406578ms)
+✔ v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic (11024.683466ms)
+✔ no-op and failed imports preserve redo; fresh edit clears it; reset on empty is a no-op (570.481463ms)
+✔ notes autosave coalesces a series, preserves redo on no-op, and commits before other operations (673.555481ms)
+✔ import replaces notes exactly and legacy imports clear them; malformed notes preserve full history (453.915985ms)
+✔ deleting a real region removes unsupported small lakes and undo restores all of them (3541.583537ms)
+✔ a new trail crossing a retained small lake is rejected before save and history (1738.691763ms)
+✔ regeneration confirms checkpoint and replacement losses together (10593.216123ms)
+✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (3237.976675ms)
+✔ removing a neighbouring lake preserves a legacy shoreline across deletion, water editing and reload (2501.967295ms)
+✔ expanding into a dry neighbour keeps the accepted manual shore, including legacy saves (10104.369006ms)
+✔ delete retains latest surviving notes, confirms loss, undo restores; generation conflict is rejected before commit (23806.698165ms)
+✔ direct names change only the captured locale; exact history, validation, legacy other locale and stale fault guards (39635.100436ms)
+✔ region biome respects stored height and canonical neighbors, keeps all overrides and exact metadata/history (7327.643331ms)
+✔ manual road command commits exactly once and stale callback cannot write after import (373.800992ms)
+✔ road draft is ephemeral, blocks other writes, commits once and stale finish is inert (3502.426821ms)
+✔ E5 native v7 feature intentions and counter survive real import, edits, history and rejected files (741.629007ms)
+✔ E5 real river transaction resolves deep ford once and preserves no-op, failure and exact undo redo (86.983762ms)
+✔ E5 real feature and E3 crossing resolution share one accepted transaction with exact reload (72.001045ms)
+✔ E5 river draft guards writes, preserves invalid and cancelled work and commits one exact document (111.287589ms)
+✔ source water edit removes unsupported lakes in one action with exact undo and redo (3232.272413ms)
+✔ E6 real water transaction preserves dormant biome, notes, RNG, exact history and v7 roundtrip (138.148541ms)
+✔ E6 real POI/name/tag losses require every explicit answer and Undo restores authored content (220.668016ms)
+✔ E6 water cancel/no-op/stale callbacks and snapshot failure preserve map and both history branches (663.854666ms)
+✔ E6 real water dependencies block roads and require explicit barrier/water-POI loss without deleting notes (387.2439ms)
+✔ E6 real water feature conflict requires Off/Auto together with the accepted geography (321.100078ms)
+✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (176.27141ms)
+✔ SEA App named split/merge is one explicit atomic water transaction classic (382.96296ms)
+✔ SEA App named split/merge is one explicit atomic water transaction mythic (342.330846ms)
+✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (214.65549ms)
+✔ G208-AUTO failed scale preparation is localized and preserves the document and redo (243.598209ms)
+✔ G208-AUTO actual ordinary river edit atomically updates physical4, preserves unrelated choices, roundtrips16 and restores in one undo redo (5516.840055ms)
+✔ GEO2 actual connected land-only generation retains old refinement and leaves new domain unrefined in one history action (1533.618492ms)
+✔ GEO2 actual scoped road and crossing-part removal preserve surviving geometry and one undo redo (3893.553379ms)
+✔ G208-AUTO actual closure failure and invalid16 import preserve source, refinement and the available redo branch (647.096572ms)
+✔ G208-AUTO actual missing required river dependency rejects the source edit without changing map or redo (748.688405ms)
+✔ GEO2 actual mixed river continuation retains scoped crossings, identities and one undo redo (1220.67995ms)
+✔ GEO2 actual mixed dry road approach preserves existing typed crossing and history (820.531036ms)
+✔ GEO2 scoped lake growth across empty support replans shoreline in one actual water transaction (6445.535ms)
+(node:14) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+fixture continuation test/fixtures/lake-reentry-map.json/classic: committed
+fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.
+fixture continuation test/fixtures/sea-pocket-map.json/classic: committed
+fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.
+fixture continuation test/fixtures/terrain-display-map.json/classic: committed
+fixture continuation test/fixtures/terrain-display-map.json/mythic: committed
+fixture continuation test/fixtures/road-entry-zigzags.json/classic: committed
+fixture continuation test/fixtures/road-entry-zigzags.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-empty.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-empty.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-classic.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-classic.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-mythic.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-mythic.json/mythic: committed
+fixture continuation test/fixtures/import-v2/legacy-optionals.json/classic: committed
+fixture continuation test/fixtures/import-v2/legacy-optionals.json/mythic: committed
+fixture continuation test/fixtures/lake-reentry-map.json/classic: committed
+fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.
+fixture continuation test/fixtures/sea-pocket-map.json/classic: committed
+fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.
+fixture continuation test/fixtures/terrain-display-map.json/classic: committed
+fixture continuation test/fixtures/terrain-display-map.json/mythic: committed
+fixture continuation test/fixtures/road-entry-zigzags.json/classic: committed
+fixture continuation test/fixtures/road-entry-zigzags.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-empty.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-empty.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-classic.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-classic.json/mythic: committed
+fixture continuation test/fixtures/import-v2/baseline-mythic.json/classic: committed
+fixture continuation test/fixtures/import-v2/baseline-mythic.json/mythic: committed
+fixture continuation test/fixtures/import-v2/legacy-optionals.json/classic: committed
+fixture continuation test/fixtures/import-v2/legacy-optionals.json/mythic: committed
+fixture continuation test/fixtures/rng-v3/empty.json/classic: committed
+fixture continuation test/fixtures/rng-v3/empty.json/mythic: committed
+fixture continuation test/fixtures/rng-v3/classic.json/classic: committed
+fixture continuation test/fixtures/rng-v3/classic.json/mythic: committed
+fixture continuation test/fixtures/rng-v3/mythic.json/classic: committed
+fixture continuation test/fixtures/rng-v3/mythic.json/mythic: committed
+✔ production document exports RNG and undo restores continuation (2911.068919ms)
+✔ generated Classic POIs match the final surface and existing points survive map growth (12812.508828ms)
+✔ production streams/continuation/undo classic/0 (3502.676685ms)
+✔ production streams/continuation/undo mythic/0 (107903.939979ms)
+✔ production streams/continuation/undo classic/1 (3145.547025ms)
+✔ production streams/continuation/undo mythic/1 (89967.658703ms)
+✔ production streams/continuation/undo classic/123456789 (2513.507902ms)
+✔ production streams/continuation/undo mythic/123456789 (137576.728315ms)
+✔ production streams/continuation/undo classic/4294967295 (2952.690975ms)
+✔ production streams/continuation/undo mythic/4294967295 (198776.162421ms)
+✔ classic and late Mythic failures restore RNG and both histories (12264.138098ms)
+✔ v2 migration and v3 validation are deterministic and atomic with redo (1734.946945ms)
+✔ regenerate uses current RNG and undo/repeat restores same variant (1021.89637ms)
+✔ seed validation, repeated renders, pre-options exception and duplicate pending callback (334.548234ms)
+✔ Mythic regenerate and delete checkpoints restore exact RNG (8664.317855ms)
+✔ R1 stale classic callbacks cannot draw or append a transaction, before or after a render (758.81789ms)
+✔ R2 Mythic regenerate ignores hidden classic size controls and checkpoints pre-action RNG (12058.019975ms)
+✔ entire v2 and rng-v3 fixture manifests roundtrip and continue in both modes (242978.040811ms)
+✔ complete malformed RNG value classes reject atomically with redo (7178.529019ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 853900.148277

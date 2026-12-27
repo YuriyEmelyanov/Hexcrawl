@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-worldbuilding-september-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — первая выгрузка сентябрьских постов",
+  "base_sha": "b1193de8b27e0b0638bcc4aeb726d3f2090ac5f3",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T19:20:00Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-september-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-worldbuilding-september-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 3146,
+      "new_ids": 3146,
+      "open_epochs": [
+        {
+          "from_epoch": 1788609600,
+          "to_epoch_exclusive": 1788631200
+        },
+        {
+          "from_epoch": 1788652800,
+          "to_epoch_exclusive": 1788674400
+        },
+        {
+          "from_epoch": 1788760800,
+          "to_epoch_exclusive": 1788782400
+        },
+        {
+          "from_epoch": 1788998400,
+          "to_epoch_exclusive": 1789020000
+        },
+        {
+          "from_epoch": 1789041600,
+          "to_epoch_exclusive": 1789063200
+        },
+        {
+          "from_epoch": 1789214400,
+          "to_epoch_exclusive": 1789236000
+        },
+        {
+          "from_epoch": 1789603200,
+          "to_epoch_exclusive": 1789624800
+        },
+        {
+          "from_epoch": 1789970400,
+          "to_epoch_exclusive": 1789992000
+        },
+        {
+          "from_epoch": 1790056800,
+          "to_epoch_exclusive": 1790078400
+        },
+        {
+          "from_epoch": 1790121600,
+          "to_epoch_exclusive": 1790143200
+        },
+        {
+          "from_epoch": 1790143200,
+          "to_epoch_exclusive": 1790164800
+        },
+        {
+          "from_epoch": 1790208000,
+          "to_epoch_exclusive": 1790229600
+        },
+        {
+          "from_epoch": 1790229600,
+          "to_epoch_exclusive": 1790251200
+        },
+        {
+          "from_epoch": 1790251200,
+          "to_epoch_exclusive": 1790272800
+        },
+        {
+          "from_epoch": 1790272800,
+          "to_epoch_exclusive": 1790294400
+        },
+        {
+          "from_epoch": 1790294400,
+          "to_epoch_exclusive": 1790316000
+        },
+        {
+          "from_epoch": 1790316000,
+          "to_epoch_exclusive": 1790337600
+        },
+        {
+          "from_epoch": 1790337600,
+          "to_epoch_exclusive": 1790359200
+        },
+        {
+          "from_epoch": 1790661600,
+          "to_epoch_exclusive": 1790683200
+        },
+        {
+          "from_epoch": 1790769600,
+          "to_epoch_exclusive": 1790791200
+        },
+        {
+          "from_epoch": 1790791200,
+          "to_epoch_exclusive": 1790812800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 1,
+    "annual_tools": 67,
+    "annual_before": 222,
+    "annual_conditional": 231,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 309,
+    "rows_added": 3,
+    "tool_changes": [
+      {
+        "tool_id": "hexer",
+        "before": [
+          4,
+          12,
+          15
+        ],
+        "after": [
+          5,
+          10,
+          12
+        ]
+      }
+    ]
+  },
+  "next": {
+    "subreddit": "DMAcademy",
+    "selection": "Five short stored gaps covering August–October posts, starting with [2026-08-15T11:30:00Z, 2026-08-15T12:00:00Z). Then continue exact August/September post gaps in worldbuilding and available October traversal."
+  },
+  "needs_owner_action": false
+}

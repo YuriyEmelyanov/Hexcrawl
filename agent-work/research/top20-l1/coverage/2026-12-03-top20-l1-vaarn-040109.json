@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-vaarn-040109",
+  "status": "completed_whole_corpus_reconciliation",
+  "started_at": "2026-12-03T04:01:56.990Z",
+  "completed_at": "2026-12-03T04:02:48.180Z",
+  "game_id": "VAARN",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "source": {
+    "edition": "Vaults of Vaarn author Hexfill, 2024-04-11, EN",
+    "primary_url": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/",
+    "access_level": "public_author_primary",
+    "corpus": "six already-formalized L1 operations; no source rescan"
+  },
+  "selection": {
+    "chosen": "All six VAARN Hexfill2024 keep_L1 operations",
+    "why": "Every row was unknown and shares one source-specific resolver/schema boundary; inspecting the complete registry is more conclusive than six micro-runs.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Same archive Timeout; cursor protected."
+      },
+      {
+        "task": "Only VAARN base d6",
+        "not_chosen": "Would leave five rows unknown despite the same confirmed absence boundary."
+      }
+    ]
+  },
+  "operational_results": [
+    {
+      "operation_id": "VAARN-HF2024-001-L1",
+      "status": "partial",
+      "action": "d6 category nothing/inhabited/hazardous/special on selected hex",
+      "components": {
+        "selected_hex_address": "implemented",
+        "existing_content_non_destructive_manual_workflow": "implemented",
+        "vaarn_d6_mapping": "not_implemented",
+        "content_category_field": "not_implemented",
+        "roll_provenance": "not_implemented",
+        "invalid_0_7_fraction_rejection": "not_implemented_as_profile"
+      },
+      "expected": "1–3 nothing, 4 inhabited, 5 hazardous, 6 special; persisted outcome and roll.",
+      "reason": "Addressed editing exists, but the base Hexfill category/resolver/provenance does not."
+    },
+    {
+      "operation_id": "VAARN-HF2024-002-L1",
+      "status": "partial",
+      "action": "inhabited d10 1–10 exact subtype",
+      "components": {
+        "addressed_named_poi": "implemented",
+        "subset_product_poi_types": "implemented",
+        "vaarn_inhabited_d10_mapping": "not_implemented",
+        "exact_ten_subtype_vocabulary": "not_implemented",
+        "roll_provenance": "not_implemented",
+        "category_gate_inhabited": "not_implemented"
+      },
+      "expected": "Exact ordered subtype 1–10 with accepted roll and preserved geography.",
+      "reason": "Generic POI can represent some sites, but not the source-specific d10 profile."
+    },
+    {
+      "operation_id": "VAARN-HF2024-003-L1",
+      "status": "partial",
+      "action": "hazardous d8 1–8 type in chosen hex",
+      "components": {
+        "addressed_poi_or_hazard": "implemented",
+        "subset_product_types_ruins_lair_hazard": "implemented",
+        "vaarn_hazardous_d8_mapping": "not_implemented",
+        "exact_eight_type_vocabulary": "not_implemented",
+        "roll_provenance": "not_implemented",
+        "persistent_lair_resident_field": "not_implemented"
+      },
+      "expected": "Exact d8 type and address persist without changing terrain/traversal.",
+      "reason": "Generic hazard/POI types overlap, but no VAARN d8 resolver or provenance."
+    },
+    {
+      "operation_id": "VAARN-HF2024-004-L1",
+      "status": "partial",
+      "action": "special d10 1–7 type/opportunity in chosen hex",
+      "components": {
+        "addressed_named_landmark": "implemented",
+        "generic_location_note": "implemented_not_structural_profile",
+        "vaarn_special_d10_1_7_mapping": "not_implemented",
+        "opportunity_type_field": "not_implemented",
+        "roll_provenance": "not_implemented"
+      },
+      "expected": "Exact special type/opportunity and table provenance persist.",
+      "reason": "A landmark/name or note can approximate output; source-specific type and roll are absent, and note is not counted as profile."
+    },
+    {
+      "operation_id": "VAARN-HF2024-005-L1",
+      "status": "not_implemented",
+      "action": "special 8/9 typed directed link to inhabited/hazardous target",
+      "components": {
+        "origin_and_destination_hexes": "implemented_as_independent_addresses_only",
+        "typed_directed_site_link": "not_implemented",
+        "target_category_constraint": "not_implemented",
+        "nullable_unresolved_destination": "not_implemented",
+        "roll_provenance": "not_implemented"
+      },
+      "expected": "C2→B2/D2 stable typed link, or unresolved typed target without generated hex.",
+      "reason": "No structured POI-to-POI directed relation; independent notes/addresses do not satisfy it."
+    },
+    {
+      "operation_id": "VAARN-HF2024-006-L1",
+      "status": "not_implemented",
+      "action": "special 10 two additional d10 rolls combined at one hex",
+      "components": {
+        "addressed_description": "implemented_generic_only",
+        "two_roll_compound_state": "not_implemented",
+        "combined_result_profile": "not_implemented",
+        "recursive_10_unresolved_state": "not_implemented",
+        "preserved_site_link_in_combination": "not_implemented"
+      },
+      "expected": "Both rolls, combined description and any target link persist; repeated 10 stays explicit unresolved state.",
+      "reason": "Generic text is not a compound roll state; no resolver, pair provenance or linked result exists."
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "imports/domain declarations and POI registries inspected; 0 VAARN/Hexfill identifiers",
+      "finding": "No VAARN or Hexfill adapter/profile is registered on published main."
+    },
+    {
+      "ref": "src/tags/knave.ts",
+      "sha": "b56e7fd3a5c9ea3943b7c3e35a525f17f40cd01a",
+      "lines": "1–45 and catalog validator",
+      "finding": "The available source-specific roll-table adapter is explicitly Knave-only, versioned by source/catalog; it is not a fallback for VAARN."
+    },
+    {
+      "ref": "src/tags/engine.ts",
+      "sha": "8d2a207bfddb24c41e8e7d6dafc315ddf9684838",
+      "lines": "1–65",
+      "finding": "Generic tag engine can persist rolls only when a TagDefinition exists; no VAARN definition/profile is present."
+    },
+    {
+      "ref": "src/modes/pointsOfInterest.ts",
+      "sha": "0d125cc1fef244c980d502d15c32d0e6e60d97f4",
+      "lines": "1–52",
+      "finding": "Finite Mythic POI vocabulary has some semantic overlap but no VAARN table mapping or provenance."
+    },
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "7–10, 39–71, 80–149",
+      "finding": "Generic addressed POI/name editing exists; no typed directed site relation or compound-roll state."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "59–80, 107–163, 218–219; 0 VAARN/Hexfill identifiers",
+      "finding": "Save schema persists generic POI/tags/notes but contains no VAARN category, table result, provenance or site-link contract."
+    }
+  ],
+  "counts": {
+    "keep_L1_operations": 6,
+    "partial": 4,
+    "not_implemented": 2,
+    "implemented": 0,
+    "unknown": 0
+  },
+  "matrix": [
+    {
+      "operation_id": "VAARN-HF2024-001-L1",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Addressed editing exists, but the base Hexfill category/resolver/provenance does not.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    },
+    {
+      "operation_id": "VAARN-HF2024-002-L1",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Generic POI can represent some sites, but not the source-specific d10 profile.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    },
+    {
+      "operation_id": "VAARN-HF2024-003-L1",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Generic hazard/POI types overlap, but no VAARN d8 resolver or provenance.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    },
+    {
+      "operation_id": "VAARN-HF2024-004-L1",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "A landmark/name or note can approximate output; source-specific type and roll are absent, and note is not counted as profile.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    },
+    {
+      "operation_id": "VAARN-HF2024-005-L1",
+      "status": "not_implemented",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "No structured POI-to-POI directed relation; independent notes/addresses do not satisfy it.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    },
+    {
+      "operation_id": "VAARN-HF2024-006-L1",
+      "status": "not_implemented",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Generic text is not a compound roll state; no resolver, pair provenance or linked result exists.",
+      "recheck_trigger": "Published VAARN Hexfill2024 definition/adapter and corresponding save schema; generic notes are insufficient."
+    }
+  ],
+  "conclusions": [
+    "VAARN Hexfill2024 has no registered source-specific adapter/profile on current main.",
+    "Generic POI/tag/notes components provide partial spatial primitives only; notes do not prove table support.",
+    "Directed hint links and compound roll pairs are not implemented."
+  ],
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

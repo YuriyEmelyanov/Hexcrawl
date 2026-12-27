@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume7-144141",
+  "status": "checkpoint",
+  "stage": "resume7_r_worldbuilding_archive",
+  "started_at": "2026-12-02T14:41:41.974Z",
+  "completed_at": "2026-12-02T14:42:57.743Z",
+  "objective": "Retry exact r/worldbuilding cursors without a client-side timeout.",
+  "completion_condition": "Obtain at least one new page or record a precise persistent source blocker.",
+  "last_successful_step": "Retained the verified resume6 checkpoint and exact cursors.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "fetch first posts/comments pages",
+    "safe_locator": "posts before=1793967354; comments before=1795942245"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "persistent source blocker; switch to next permitted community",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume7-144141-source-check.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume7-144141.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Posts before=1793967354; comments before=1795942245; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-resume7-144141.json"
+}

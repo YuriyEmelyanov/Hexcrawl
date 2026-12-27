@@ -1,0 +1,210 @@
+{
+  "head_sha": "fcb733e9d37e9e9b2c2cfcbea4c3c47242bbebc1",
+  "standalone_tree_sha": "be55c1538bd88f797d4287951f3c0f597b9bc65c",
+  "comparison_base_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+  "base_ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47032660060",
+  "combined_with_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+  "browser": {
+    "seed": 42,
+    "first_size": 9,
+    "first_undo_redo": true,
+    "continued_regions": [
+      6,
+      7,
+      8
+    ],
+    "candidates": [
+      42,
+      46,
+      58
+    ],
+    "semantic_sha256": [
+      "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+      "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30"
+    ],
+    "coastal_recovery": {
+      "previous": 15,
+      "after": 16,
+      "reclaimed": [
+        "4,-4",
+        "3,-4",
+        "3,-5"
+      ],
+      "undoRedo": true
+    },
+    "coastal_probe_note": "Initial browser run hit a 30s Playwright scroll timeout before export; rerun on the same build completed and matched expected map data.",
+    "joint_lake_semantic_sha256": "444912e210f40b5b367bf84dd2f9b2ea9bc7f48da4a3cf243abe43aafb91d457",
+    "joint_app_blob_sha": "ed79feb7962a553aeee4ff76bdda513d9e4d9cf3",
+    "joint_harness_blob_sha": "888a843d48ef4c793bb572f47255cec8cfa8a056"
+  },
+  "node_proposals": [
+    {
+      "scenario": "first",
+      "kind": "region",
+      "previous": 0,
+      "next": 1,
+      "acceptedInputUnchanged": true,
+      "poiAndGeography": {
+        "geography": 2200060437,
+        "poi": 1958658864
+      },
+      "entireProposalEqual": true
+    },
+    {
+      "scenario": "continuation",
+      "kind": "region",
+      "previous": 6,
+      "next": 7,
+      "acceptedInputUnchanged": true,
+      "poiAndGeography": {
+        "geography": 3090076986,
+        "poi": 2327153446
+      },
+      "entireProposalEqual": true
+    },
+    {
+      "scenario": "continuation",
+      "kind": "region",
+      "previous": 7,
+      "next": 8,
+      "acceptedInputUnchanged": true,
+      "poiAndGeography": {
+        "geography": 611522903,
+        "poi": 2703224328
+      },
+      "entireProposalEqual": true
+    },
+    {
+      "scenario": "tract",
+      "kind": "tract",
+      "previous": 0,
+      "next": 1,
+      "acceptedInputUnchanged": true,
+      "poiAndGeography": {
+        "geography": 1767624618,
+        "poi": 1958658904
+      },
+      "entireProposalEqual": true
+    },
+    {
+      "scenario": "tract",
+      "kind": "tract",
+      "previous": 1,
+      "next": 2,
+      "acceptedInputUnchanged": true,
+      "poiAndGeography": {
+        "geography": 2560978679,
+        "poi": 1198940840
+      },
+      "entireProposalEqual": true
+    }
+  ],
+  "first_and_tract": [
+    {
+      "mode": "ordinary",
+      "hash": "c29506508f1661fedb69eb4eebbf4de3cda0df51ef78626d0c38a4156c4918a6",
+      "regionSizes": [
+        9
+      ],
+      "undoRedo": true,
+      "rng": {
+        "geography": 2200060437,
+        "poi": 1958658864
+      }
+    },
+    {
+      "mode": "tract",
+      "hash": "d221c6c4258522552362fe3710db2436fd5df1c0ae018ce79ea50640a058505e",
+      "regionSizes": [
+        7,
+        6
+      ],
+      "undoRedo": true,
+      "rng": {
+        "geography": 2560978679,
+        "poi": 1198940840
+      }
+    }
+  ],
+  "validation": "Read-only fixed accepted document for both attempts. Classic's accepted geographic and POI stream values stay unchanged until apply; failing control on predecessor reproduces early drift.",
+  "limitation": "Pure preparation starts from geometry and asserts full result/checkpoint. The App still builds the candidate geometry. Scope of complete headless generation remains open.",
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47035523611",
+    "status": "in_progress",
+    "head_sha": "fcb733e9d37e9e9b2c2cfcbea4c3c47242bbebc1",
+    "conclusion": null,
+    "jobs": [
+      [
+        "world-random",
+        "completed",
+        "success"
+      ],
+      [
+        "check",
+        "completed",
+        "success"
+      ],
+      [
+        "browser",
+        "in_progress",
+        null
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T04:22:10.492Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T04:40:22.717Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "full_local": {
+    "scope": "generation diagnostics, region generation, sea recovery; AC05; continuation and map transactions",
+    "continued_cases": 62,
+    "result": "passed",
+    "logs": [
+      "agent-work/evidence/HX-BL-070/core02-F1/fcb733e/targeted.txt",
+      "agent-work/evidence/HX-BL-070/core02-F1/fcb733e/continuation-transactions.txt"
+    ],
+    "source_control_ref": "agent-work/evidence/HX-BL-070/core02-F1/fcb733e/predecessor-negative.txt"
+  },
+  "test_change_summary": {
+    "base_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "head_sha": "fcb733e9d37e9e9b2c2cfcbea4c3c47242bbebc1",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node worldAcceptance",
+    "scenario": "AC05 classic/programming: размер и география не расходуют принятые потоки в процессе подготовки. Отказ сохраняет карту и обе ветки истории, следующий ход совпадает с контролем.",
+    "reuse_or_new_reason": "Расширение существующего Classic-сценария, старое поведение воспроизводимо на 6737680; Mythic и соседние варианты сохраняют действующий контракт.",
+    "source": "Exact PR SHA diff in test/worldAcceptance.test.mjs",
+    "ran": {
+      "ac05": 5,
+      "generation_and_sea": 59,
+      "continuation_and_transactions": 62,
+      "core_document_proposals": 5,
+      "typescript": "passed",
+      "production_bundle": "passed",
+      "chromium": {
+        "first": true,
+        "two_continuations": true,
+        "sea_recovery": true,
+        "combined_land_and_lake": true
+      }
+    }
+  }
+}

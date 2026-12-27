@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "previous_head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+  "tree_sha": "7f2a45a8cabc78ca334391447cc73882e142fe57",
+  "environment": "Local Chromium over HTTPS against production entrypoints with separate roles and synthetic Classic seed 42 room; build:vtt-sites ran separately",
+  "source_blob_shas": {
+    "scripts/vtt-preview/room-model.mjs": "cadbc35bcb4d2bed1bd13770b53af08dc12a8bbc",
+    "scripts/vtt-preview/routes.mjs": "72bce142e35f4848fc4e42da66f7ca36a29de344",
+    "scripts/vtt-preview/server.mjs": "0ed246a07f444a209bc729d6d327d46282eb9246",
+    "scripts/vtt-sites/worker.mjs": "acc7b2e4258c2ebe2fa0024b26406a41508e5a44",
+    "src/App.tsx": "80a7e840614a9ebe0f096ca8d7a18201ae805723",
+    "test/browser/vtt-production-preview.mjs": "29c5119468c2c4e5926f4ab53906b5f696f6b823",
+    "test/vttRoutes.test.mjs": "1894e2a7a0ba3c708832762f0b01f782a4db45c1"
+  },
+  "checks": [
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "executed": 1,
+      "passed": 1,
+      "skipped": 0,
+      "assertions": [
+        "Разнородный выбор на существующем полотне",
+        "Показ и скрытие четырёх типов одним изменением ревизии, в обеих гостевых вкладках",
+        "Гостевой ответ без ключей выбора, позиция отряда без изменений",
+        "Авто возвращает проекцию к стандартной видимости",
+        "Существующие проверки продового входа, восстановления и редактирования комнаты прошли"
+      ]
+    },
+    {
+      "command": "node --test test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 5,
+      "passed": 5,
+      "skipped": 0
+    },
+    {
+      "command": "tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+    "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node VTT routes",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Атомарность, полномочия мастера, сохранение overrides и отсутствие внутренних ключей в гостевых данных",
+        "reuse_or_new_reason": "Отдельный контракт групповой команды; существующие тесты перемещения и восстановления проверяют другие операции"
+      },
+      {
+        "suite": "production HTTPS browser",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Общий сеанс мастера и двух гостей на существующей карте",
+        "reuse_or_new_reason": "Расширен существующий сквозной сценарий комнаты"
+      }
+    ],
+    "count_source": "Сравнение 499a184..85619e7 по логическим Node cases и верхнеуровневому сквозному сценарию HTTPS"
+  },
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/85619e7/mixed-selection-master.jpg",
+      "blob_sha": "f7267e7c4375697fb5f4a7fad6e1555895e0efb2"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/85619e7/mixed-selection-player.jpg",
+      "blob_sha": "f842d4932a36242603bd2ae68f18e12aebe0de96"
+    }
+  ],
+  "limitations": [
+    "Групповой показ и скрытие прошли в локальной HTTPS-комнате. PR открыт в статусе draft.",
+    "Память последнего наблюдения, выбор режима её отображения и гостевой режим мастера остаются в работе.",
+    "Промежуточный рельеф зависит от VTT2-Q02. Подтверждение выкладки этого пакета отсутствует."
+  ]
+}

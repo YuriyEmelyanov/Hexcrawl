@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "role": "reviewer",
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "run_id": "20261204T104916Z-reviewer-HX070-HX071-b5035f9",
+  "claim_ref": "agent-work/claims/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
+  "claim_generation": 2780,
+  "started_at": "2026-12-04T10:49:16Z",
+  "completed_at": "2026-12-04T10:53:14Z",
+  "status": "technical_acceptance_completed_private_stand_ready",
+  "verdict": "accepted_technical",
+  "pr": 529,
+  "covered_pr": 530,
+  "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "tree_sha": "c28c65b32b6fd0f28e86535c61c69bcfc659494e",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/technical-acceptance.json",
+  "evidence_commit": "ca3237fa7c06429a52b37cb44b5f9074a868a96a",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/score-assessment.json",
+  "preliminary_l1_delta": 6.172839506172839,
+  "score_applied": false,
+  "ci": {
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "run_id": 47318031239,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+    "jobs": [
+      {
+        "id": 144990131219,
+        "name": "world-random",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990131406,
+        "name": "check",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990131824,
+        "name": "browser",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990133140,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped"
+      }
+    ],
+    "node_tests": {
+      "passed": 518,
+      "failed": 0,
+      "skipped": 0
+    },
+    "vtt_http_and_room_coverage": [
+      "Verify VTT production build over HTTPS",
+      "Verify VTT room recovery and supported map modes"
+    ],
+    "checked_at": "2026-12-04T10:53:09Z"
+  },
+  "private_stand": {
+    "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "slug": "hexcrawl-vtt-pilot-522",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "visibility": "custom",
+    "owner_only_verified": true,
+    "latest_version_number": 2
+  },
+  "private_deployment_authorized": true,
+  "private_deployed": false,
+  "publication_authorized": false,
+  "published": false,
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
+  "prior_result_ref": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
+  "next_role": "programmer",
+  "next_step": "Выложить b5035f9 на разрешённый приватный VTT-стенд PR №522, сверить опубликованные файлы с принятой сборкой и дать владельцу прямую ссылку с шагами приёмки. Публичный выпуск — после личной приёмки и отдельного разрешения.",
+  "next_handoff_ref": "agent-work/handoffs/20261204T104916Z-reviewer-HX070-HX071-b5035f9-private-stand.json",
+  "time_gate": {
+    "checked_at": "2026-12-04T10:53:12Z",
+    "remaining_ms": 1049000,
+    "required_more_than_minutes": 30,
+    "outcome": "deferred_insufficient_time",
+    "next_role": "programmer"
+  },
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T10:49:14Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T10:53:13Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

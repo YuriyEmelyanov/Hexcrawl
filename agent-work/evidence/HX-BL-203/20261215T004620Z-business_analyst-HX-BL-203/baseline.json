@@ -1,0 +1,94 @@
+{
+  "task_id": "HX-BL-203",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "rulePair": "river exposure and adverse current",
+    "cases": [
+      {
+        "againstCurrent": true,
+        "exposed": false,
+        "spent": 1,
+        "total": 1,
+        "left": 0,
+        "projectionAfterSpent": 2
+      },
+      {
+        "againstCurrent": true,
+        "exposed": true,
+        "spent": 1,
+        "total": 1,
+        "left": 0,
+        "projectionAfterSpent": 2
+      },
+      {
+        "againstCurrent": false,
+        "exposed": false,
+        "spent": 1,
+        "total": 2,
+        "left": 1,
+        "projectionAfterSpent": 2
+      },
+      {
+        "againstCurrent": false,
+        "exposed": true,
+        "spent": 1,
+        "total": 1,
+        "left": 0,
+        "projectionAfterSpent": 2
+      }
+    ],
+    "alternatives": [
+      {
+        "boat": false,
+        "outputs": [
+          {
+            "id": "roadAndFord",
+            "left": 1,
+            "excess": 1,
+            "total": 2
+          },
+          {
+            "id": "dryOffRoad",
+            "left": 1,
+            "excess": 1,
+            "total": 2
+          }
+        ]
+      },
+      {
+        "boat": true,
+        "outputs": [
+          {
+            "id": "roadAndFord",
+            "left": 2,
+            "excess": 0,
+            "total": 3
+          },
+          {
+            "id": "dryOffRoad",
+            "left": 1,
+            "excess": 1,
+            "total": 2
+          }
+        ]
+      }
+    ],
+    "isolatedChange": [
+      {
+        "boat": false,
+        "crossing": 2,
+        "bypass": 2
+      },
+      {
+        "boat": true,
+        "crossing": 3,
+        "bypass": 2
+      }
+    ],
+    "originalStateUnchanged": true,
+    "limits": "A one-condition production range comparison gave a tie-to-win, not a strict inversion of risk/time."
+  },
+  "summary": "Движение Crows при встречном течении и открытой переправе получает один штраф, даже если действуют оба фактора. Лодка сделала двухгексовый маршрут достижимым. Полное сравнение риска и времени двух планов требует отдельной процедуры.",
+  "condition_to_continue": "Подтверждена постановка сравнения двух планов и способ учитывать достижимость, риск и время. Матрица фактических правил сохранена.",
+  "score_delta": 0
+}

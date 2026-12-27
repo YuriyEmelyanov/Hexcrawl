@@ -1,0 +1,104 @@
+{
+  "run_id": "2026-12-03-162510-imaginarymaps-december-10-13",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/imaginarymaps — декабрьские комментарии до 13 декабря",
+  "base_sha": "63c29882e36987cd71d1b638f79107de18e45a7e",
+  "completed_at": "2026-12-03T16:52:40Z",
+  "last_successful_step": "Checked date bounds, archive ID sets, thematic and registry matches and context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm remaining UTC intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "imaginarymaps",
+        "month_utc": "2025-12",
+        "kind": "comments",
+        "from_epoch": 1765240425,
+        "to_epoch_exclusive": 1765240605,
+        "asc": 0,
+        "desc": null,
+        "errors": {
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "imaginarymaps",
+        "month_utc": "2025-12",
+        "kind": "comments",
+        "from_epoch": 1765240605,
+        "to_epoch_exclusive": 1765240762,
+        "asc": 1,
+        "desc": null,
+        "errors": {
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder remains open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-imaginarymaps-december-10-13-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-imaginarymaps-december-10-13.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-imaginarymaps-december-10-13-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-imaginarymaps-december-10-13.json",
+  "cell_changes": [
+    {
+      "community": "imaginarymaps",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 7108,
+      "new_ids": 1835,
+      "open_epochs": [
+        {
+          "from_epoch": 1765240425,
+          "to_epoch_exclusive": 1765240605
+        },
+        {
+          "from_epoch": 1765240605,
+          "to_epoch_exclusive": 1765240762
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 221,
+    "annual_confirmed": 221,
+    "annual_conditional": 229,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 67,
+    "registry_plus_owner_rows": 308,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": {
+    "subreddit": "imaginarymaps",
+    "month_utc": "2025-12",
+    "kind": "comments",
+    "verified_contiguous_through_epoch": 1765240425,
+    "exact_open": [
+      [
+        1765240425,
+        1765240605
+      ],
+      [
+        1765240605,
+        1765240762
+      ]
+    ],
+    "new_tail_next_from_epoch": 1765584000,
+    "month_end_exclusive_epoch": 1767225600
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,23 @@
+2026-12-13T03:09:15.3971381Z > node test/browser/engraved-map.smoke.mjs && node test/browser/one-mile.smoke.mjs && node test/browser/generation.smoke.mjs && node test/browser/poi-display.smoke.mjs && node test/browser/terrain-color.smoke.mjs && node test/browser/forest-display.smoke.mjs && node test/browser/navigation.smoke.mjs && node test/browser/large-navigation.smoke.mjs && node test/browser/save-history.smoke.mjs && node test/browser/tags.smoke.mjs && node test/browser/map-export.mjs && node test/browser/vtt-inventory.mjs && node test/browser/workspace-panel.mjs
+2026-12-13T03:09:15.3972380Z 
+2026-12-13T03:09:19.5930798Z HX-BL-060 published Classic fixture refuses 1-mile: 1-мильная карта не открылась. Причина — геометрия исходной карты несовместима с одномильной сеткой. Исходная карта сохранена.
+2026-12-13T03:09:29.5112509Z HX-BL-060 Classic 1-mile · road-entry-zigzags · 3471 cells · 0,6 deciduous_woodland → mountains · PNG 1014038 bytes · undo/redo/JSON
+2026-12-13T03:09:29.5113667Z HX-BL-060 Classic 6-mile · 0,1 deciduous_woodland → open_plains · PNG 719371 bytes · undo/redo/JSON
+2026-12-13T03:09:59.7626849Z node:internal/modules/run_main:107
+2026-12-13T03:09:59.7627482Z     triggerUncaughtException(
+2026-12-13T03:09:59.7627817Z     ^
+2026-12-13T03:09:59.7650775Z 
+2026-12-13T03:09:59.7651076Z locator.waitFor: Timeout 30000ms exceeded.
+2026-12-13T03:09:59.7651377Z Call log:
+2026-12-13T03:09:59.7651766Z   - waiting for locator('[data-fine-step]:enabled') to be visible
+2026-12-13T03:09:59.7652024Z 
+2026-12-13T03:09:59.7652425Z     at openRecoveredFine (/home/runner/work/Hexcrawl/Hexcrawl/test/browser/engraved-map.smoke.mjs:238:25)
+2026-12-13T03:09:59.7653026Z     at /home/runner/work/Hexcrawl/Hexcrawl/test/browser/engraved-map.smoke.mjs:245:5 {
+2026-12-13T03:09:59.7664034Z   log: [
+2026-12-13T03:09:59.7664405Z     "  - waiting for locator('[data-fine-step]:enabled') to be visible"
+2026-12-13T03:09:59.7665128Z   ],
+2026-12-13T03:09:59.7665325Z   name: 'TimeoutError'
+2026-12-13T03:09:59.7665544Z }
+2026-12-13T03:09:59.7665643Z 
+2026-12-13T03:09:59.7665737Z Node.js v24.22.3
+2026-12-13T03:09:59.7884383Z ##[error]Process completed with exit code 1.

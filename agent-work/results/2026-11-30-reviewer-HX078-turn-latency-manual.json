@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-reviewer-HX078-turn-latency-manual",
+  "pr": 522,
+  "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+  "tree_sha": "3157bf6e9a55eb163d4ab0c8f8ac93e4079b3e05",
+  "base_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "verdict": "accepted_locally_turn_latency_only",
+  "status": "turn_latency_locally_accepted_hosted_measurement_pending",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-turn-latency-manual.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-review-010fe41/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-turn-latency-manual-programmer.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46473513196",
+  "next_role": "programmer",
+  "next_step": "Программисту продолжить уже утверждённый AC03: сравнить карту комнаты с редактором на одном масштабе и повороте, добавить отсутствующие разрешённые подписи POI, не раскрывая игрокам скрытые поля. Отдельно предложить владельцу обновить закрытый пилот Sites точным принятым SHA; после разрешения измерить открытие, ход и отклик двух гостей и проверить восстановление по прежней ссылке.",
+  "release_authorized": false,
+  "pilot": {
+    "status": "awaiting_explicit_test_deployment_approval",
+    "candidate_head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+    "prior_pilot_approved_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "prior_pilot_approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "bounded_proposal": "Refresh the existing private pilot with exact candidate; use a synthetic map, origin-only browser, two anonymous guests only in a temporary approved guest trial, browser timing, and confirm private closure. Product deployment remains separately gated."
+  },
+  "score_assessment_status": "insufficient_evidence",
+  "role": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "scope": "Независимая проверка отклика хода и изоляции ролей по F1.1 AC02/AC06/AC08/AC12 на неизменённом SHA. Остаток приёмки первого выпуска отдельно.",
+  "claim_ref": "agent-work/claims/2026-11-30-reviewer-HX078-turn-latency-manual.json",
+  "execution_running": false,
+  "result": "Immediate pending indication, direct committed state, monotonic drawing, restricted role projection and local recovery confirmed. General CI closed. Hosted measurement and other approved features remain open.",
+  "observations": [
+    {
+      "severity": "nonblocking",
+      "scope": "master pending label",
+      "source": "scripts/vtt-preview/ui.mjs:354–369,411–421",
+      "note": "The new authoritative map draws first, but the master's pending label may remain during IndexedDB snapshot storage. Keep separate from network latency; no measured hosted impact for this candidate."
+    },
+    {
+      "severity": "known_scope_gap",
+      "scope": "release 1 AC03",
+      "source": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "note": "Room map/editor parity remains open, e.g. POI labels. The locally accepted change is limited to latency."
+    },
+    {
+      "severity": "delivery_gate",
+      "scope": "hosted pilot",
+      "source": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+      "note": "Existing Sites build is the prior SHA. No hosted ms improvement or restored hosted browser on the new SHA established."
+    }
+  ],
+  "checks": {
+    "ci": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46473513196",
+      "status": "success",
+      "check_jobs": [
+        {
+          "name": "browser",
+          "id": 142041404220,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "id": 142041404602,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "id": 142041404665,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 142041407035,
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "covers": "candidate PR workflow; check includes npm run check, browser VTT production and supported modes, RNG browser"
+    },
+    "browser_https": {
+      "status": "passed",
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "worker_local_d1": {
+      "status": "passed",
+      "result": {
+        "candidate": true,
+        "proposalReply": "committed filtered player view",
+        "confirmReply": "committed master view",
+        "guestCannotConfirm": true,
+        "staleConfirmationRejected": true,
+        "gamePosition": "0,0",
+        "invitationRevoked": true,
+        "requiresSecondRequest": false
+      }
+    },
+    "controlled_browser": {
+      "status": "passed",
+      "result": {
+        "classification": "controlled loopback browser; not hosted wall time",
+        "scenarios": [
+          {
+            "name": "0b2081b",
+            "imposedPostDelayMs": 550,
+            "postCommitted": true,
+            "immediateFeedbackMs": null,
+            "proposalShownWhilePollStale": false,
+            "staleResponsesStarted": 2,
+            "proposalShownMs": 926,
+            "twoAnonymousGuests": true,
+            "confirmedPosition": "0,0",
+            "oldLinkReload": true
+          },
+          {
+            "name": "010fe41",
+            "imposedPostDelayMs": 550,
+            "postCommitted": true,
+            "immediateFeedbackMs": 1,
+            "proposalShownWhilePollStale": true,
+            "staleResponsesStarted": 2,
+            "proposalShownMs": 559,
+            "twoAnonymousGuests": true,
+            "confirmedPosition": "0,0",
+            "oldLinkReload": true
+          }
+        ]
+      }
+    }
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+    "scope": "Turn latency change and retained S02-C05/S04-C03 behavior; full publication acceptance remains open.",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "criteria": [
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      },
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      }
+    ],
+    "evidence": [
+      "agent-work/evidence/HX-BL-078/turn-latency-review-010fe41/verification.json",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46473513196"
+    ],
+    "method": "Exact SHA functional review on local browser/D1 and successful CI. Current model has no accepted L2 grades for these rows, and actual hosted latency/recovery on this candidate are not yet verified.",
+    "publication_accounting": "not_due_unpublished"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T17:39:59.436Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T17:44:45.727Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  }
+}

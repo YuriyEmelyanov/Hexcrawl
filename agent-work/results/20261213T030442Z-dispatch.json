@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "run_id": "20261213T030442Z-dispatch",
+  "status": "completed",
+  "started_at": "2026-12-13T03:04:42Z",
+  "completed_at": "2026-12-13T03:49:01Z",
+  "deadline_at": "2026-12-13T04:04:42Z",
+  "dispatcher_ref": "agent-work/team/dispatch.md",
+  "dispatcher_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "authoritative_branch": "agent-operations",
+  "stages": [
+    {
+      "task_id": "HX-BL-158",
+      "role": "programmer",
+      "stage": "correct_panel_camera_and_calendar",
+      "run_id": "20261213T030532Z-programmer-HX-BL-158",
+      "status": "panel_corrections_passed_local_ci_followup",
+      "head_sha": "4f87df4559e686a79b238021d4e134e75f852e04",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 554,
+      "check_status": "failure",
+      "acquired_at": "2026-12-13T03:05:32Z",
+      "remaining_at_start_ms": 3550000,
+      "finished_at": "2026-12-13T03:24:04Z",
+      "result_ref": "agent-work/results/20261213T030532Z-programmer-HX-BL-158.json",
+      "result_commit": "40a1828ba2e9f45e50b1a66a5f49259bfd2eaac1",
+      "handoff_ref": "agent-work/handoffs/20261213T030532Z-programmer-HX-BL-158-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-158",
+      "role": "programmer",
+      "stage": "synchronize_existing_browser_smoke_import",
+      "run_id": "20261213T032431Z-programmer-HX-BL-158",
+      "status": "corrected_draft_check_passed",
+      "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 554,
+      "check_status": "success",
+      "acquired_at": "2026-12-13T03:24:31Z",
+      "remaining_at_start_ms": 2411000,
+      "finished_at": "2026-12-13T03:43:12Z",
+      "result_ref": "agent-work/results/20261213T032431Z-programmer-HX-BL-158.json",
+      "result_commit": "79443ffd174af6948c8a0c9178ac73b7ba5b489a",
+      "handoff_ref": "agent-work/handoffs/20261213T032431Z-programmer-HX-BL-158-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-158",
+      "role": "reviewer",
+      "stage": "independent_pr554_panel_correction_recheck",
+      "run_id": "20261213T034331Z-reviewer-HX-BL-158",
+      "status": "independent_changes_requested_effect_width",
+      "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 554,
+      "check_status": "success",
+      "acquired_at": "2026-12-13T03:43:31Z",
+      "remaining_at_start_ms": 1271000,
+      "finished_at": "2026-12-13T03:48:13Z",
+      "result_ref": "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json",
+      "result_commit": "c94037ad2d0aeb8060a9ff45a978d6f0c42e0f93",
+      "handoff_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json"
+    }
+  ],
+  "next": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+  "queue": {
+    "selected_task_id": "HX-BL-158",
+    "next_role": "programmer",
+    "next_step": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+    "next_handoff_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json",
+    "owner_approval": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+    "owner_priority": {
+      "active_task_id": null,
+      "mode": "standard_queue",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "completed_task_id": "HX-BL-078",
+      "completed_at": "2026-12-02T21:05:55.386Z",
+      "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+    },
+    "owners_for_hx_bl_158": 0,
+    "programmer_slot": null,
+    "team_active_stage": null,
+    "ready_routes": [
+      [
+        "HX-BL-158",
+        "programmer"
+      ],
+      [
+        "HX-BL-159",
+        "business_analyst"
+      ]
+    ],
+    "approvals_blob": "652cd07a338d964164467e30c0065dcdbf948f4e",
+    "gate_checked_at": "2026-12-13T03:48:52Z",
+    "remaining_ms": 950000,
+    "threshold_ms": 1800000,
+    "waiting_hx_bl_093": {
+      "status": "waiting",
+      "kind": "owner_answer",
+      "ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json",
+      "question_id": "PLACE-Q04"
+    },
+    "draft_check_audit": {
+      "approved_open_tasks_with_head": [
+        [
+          "HX-BL-093",
+          553,
+          "success"
+        ],
+        [
+          "HX-BL-158",
+          554,
+          "success"
+        ]
+      ],
+      "remaining_approved_scope_is_specification_only": true
+    }
+  },
+  "blockers": [
+    {
+      "criterion": "PANEL-R03",
+      "observed": "При правой основной панели мастер не может расширить окно «Эффекты» клавиатурой или мышью. При 1363×936 ArrowLeft сохраняет 374 px, после сужения ArrowRight до 362 px перетаскивание не увеличивает ширину. Высота при жесте растёт 168→208 px.",
+      "expected": "Изменение ширины доступно на обеих сторонах, клавиатура и перетаскивание расширяют и сужают окно, ручка и содержимое остаются в пределах окна.",
+      "evidence": [
+        "effects-candidate.log",
+        "effects-base.log",
+        "candidate-effect-resize-right.png"
+      ],
+      "cause": "При привязке поповера слева x=16 формула bounds.right-16 в src/vttEffectResize.ts использует текущую ширину в качестве максимума."
+    }
+  ],
+  "stop_reason": "При повторной сверке очереди оставалось 15 минут 50 секунд. Для старта исправления в роли программиста требуется строго больше 30 минут.",
+  "private_stand": {
+    "current_owner_acceptance_pending": false,
+    "latest_queue": null,
+    "owner_pause_active": false,
+    "pause_performed": false,
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "readback_version": 66,
+    "readback_source_sha": "efa9593e917a62086cca42fd25016ee945fd69da",
+    "readback_deployment_id": "appgdep_6b1dbd3be4148191923885ca7a872fb5",
+    "archived_pr_number": 552,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "snapshot_observed_at": "2026-12-13T03:48:52Z",
+    "status": "active"
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "is_enabled": true,
+      "status": "active",
+      "observed_after": "2026-12-13T03:04:42Z",
+      "observed_before": "2026-12-13T03:05:32Z"
+    },
+    "end": {
+      "is_enabled": true,
+      "schedule_status": "active",
+      "observed_at": "2026-12-13T03:48:52Z"
+    },
+    "pause_performed": false
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+  "merged_or_released_in_this_run": false
+}

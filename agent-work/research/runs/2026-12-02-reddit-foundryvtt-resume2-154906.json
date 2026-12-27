@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-foundryvtt-resume2-154906",
+  "status": "checkpoint_posts_complete_comments_partial_material_delta",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T15:49:06.557Z",
+  "completed_at": "2026-12-02T15:52:46.275Z",
+  "objective": "Resume FoundryVTT archives, apply independent author-tool dedup, and verify any newly discovered L1 product before registry inclusion.",
+  "result": {
+    "records_screened": 443,
+    "posts_complete": true,
+    "comments_pages_completed": 4,
+    "qualified_independent_pairs": 1,
+    "new_registry_tools": 1,
+    "confirmed_annual_pairs_after": 204,
+    "confirmed_november_pairs_after": 19,
+    "registry_after": 297
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-comparison.json",
+    "annual_ranking": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
+    "monthly_ranking": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-monthly.csv",
+    "ranking_summary": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-summary.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-foundryvtt-resume2-154906.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Completed remaining posts and screened 397 comments.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "fetch next comments page",
+      "safe_locator": "subreddit=FoundryVTT kind=comments before=1795620626"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "client_timeout": null
+  },
+  "continuation": {
+    "subreddit": "FoundryVTT",
+    "posts_before_epoch": null,
+    "comments_before_epoch": 1795620626,
+    "procedure": "Continue comments only. Keep r/DnD last."
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "head_sha": "487bbbaa657d7569c83c588a1d24c7589ddee351",
+  "tree_sha": "0ada8ad87eeeb1b5828f0e1eb6cfa0f7b3c91e32",
+  "observed_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "reviewed_intermediate_sha": "562ab9d6ef8e363c88449bf3b88cbb0bd6907221",
+  "pr": 529,
+  "covered_pr": 530,
+  "feedback_id": "HX-FB-029",
+  "recorded_at": "2026-12-04T11:21:05Z",
+  "disposition": "include",
+  "root_cause": "The old confirmation treated all changed routes as if author data were at risk.",
+  "fix": "Rollback of a surviving river's geometry applies immediately and exact Undo/Redo restores it. If even one river identity affecting retained regions disappears, the original consent remains; the independent reproduction showed real names and tags at risk. Water, manual river features, other existing author guards and validation remain in force.",
+  "independence_source": "Separate reviewer reproduced author data cases on 562ab9d and reran both plus ordinary rollback on the exact new SHA.",
+  "checks": {
+    "regression_reproduced_on": "b5035f9 and independent author-data cases on 562ab9d",
+    "targeted": {
+      "passed": 5,
+      "failed": 0,
+      "suites": [
+        "coastalRetries",
+        "mapTransactions"
+      ],
+      "includes": "ordinary delete and exact Undo/Redo, RU/EN named disappearing river, notes, lake/sea checkpoint"
+    },
+    "independent_exact": {
+      "head_sha": "487bbbaa657d7569c83c588a1d24c7589ddee351",
+      "ordinary_river_rollback": "pass",
+      "authored_name_guard": "pass",
+      "authored_tag_guard": "pass",
+      "manual_marker_guard": "pass",
+      "production_build": "pass"
+    },
+    "local_browser_generation": {
+      "passed": true,
+      "clicks": 18,
+      "page_errors": 0
+    },
+    "site_build": {
+      "checkout_sha": "487bbbaa657d7569c83c588a1d24c7589ddee351",
+      "artifacts_sha256": {
+        "dist/client/index.html": "b903c1e47a5aca375b289b7f410c61a53cc8bbac46c0b9c33514289e8fc6a58b",
+        "dist/client/assets/index-BFtv3bz0.js": "67d996631b682773bd48a4061d0bab1252fd2e12ca323f8e6d56256da98c2862",
+        "dist/client/assets/index-BQhMCFwm.css": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+        "dist/server/index.js": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686"
+      }
+    },
+    "github_ci": {
+      "id": 47324143871,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324143871",
+      "head_sha": "487bbbaa657d7569c83c588a1d24c7589ddee351",
+      "status": "in_progress"
+    }
+  },
+  "prior_evidence": "agent-work/evidence/HX-BL-070/2026-12-04-562ab9d-delete-confirmation.json",
+  "stand_live_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "private_deployed": false,
+  "public_publication_authorized": false
+}

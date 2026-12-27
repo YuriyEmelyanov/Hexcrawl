@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-102932-competitor-segmentation",
+  "product_id": "madhatta-shadowdark-solo-dashboard",
+  "name": "Shadowdark Solo Dashboard",
+  "checked_at": "2026-12-03T10:55:51Z",
+  "research_access": "public no account",
+  "author_project_dedup_key": "madhatta.nekoweb.org/dashboards/shadowdark",
+  "sources": [
+    {
+      "url": "https://madhatta.nekoweb.org/dashboards/shadowdark/",
+      "locators": [
+        "Travel › Hex map / Overland travel & the hex map",
+        "Save & Data › Whole save / Hex map",
+        "title and footer"
+      ]
+    },
+    {
+      "url": "https://madhatta.nekoweb.org/fanlistings/shadowdark/index.html",
+      "locator": "Author links to own Shadowdark solo dashboard"
+    }
+  ],
+  "generation": {
+    "status": "verified_incremental_regional_hex_growth",
+    "operation": "В Travel выбрать Quick roll (weighted to region), начать игровой день и пройти один гекс к северу. Из исходного 1010 (1 исследован) появился 1009, в этом прогоне Forest, 2 исследованных. Розыгрыш определяет рельеф нового гекса в региональной карте на 6 миль; карта наращивается клетками по мере путешествия.",
+    "boundary": "Полная генерация региона одним запуском, отдельная от путешествия, по этим действиям не подтверждена. Случайный Forest — наблюдение, не ожидаемый детерминированный исход."
+  },
+  "editing": {
+    "status": "runtime_verified",
+    "operation": "Открыт SVG-гекс 1009 с координатой (0,-1); установлен Grassland вместо Forest, изменено название, отмечен Point of interest. После закрытия и повторного открытия название, биом и галочка сохранились. Save & Data показал 2 исследованных гекса и 1 POI.",
+    "bounds": "Меню показывает заметки, поле Feature, экспорт JSON/PNG и импорт; передачу файла во внешнюю программу и восстановление на другом устройстве отдельно не исполняли."
+  },
+  "network_vtt": {
+    "status": "unconfirmed",
+    "operation_verified": "В локальном режиме Solo Crawler’s Table передвинуть отряд, отследить остаток путешествия и привязать к гексу запись. Save & Data описывает автосохранение в этом браузере, файловый перенос JSON и PNG.",
+    "boundary": "Собственная совместная сессия, ссылка игроку, подключение клиента и внешняя интеграция не подтверждены. Проект сам назван неофициальным личным инструментом."
+  },
+  "ranked_reddit": {
+    "delta": 0,
+    "reason": "Первичный случай проверен исследователем; подтверждённые независимые пары Reddit отсутствуют в проверенных материалах."
+  }
+}

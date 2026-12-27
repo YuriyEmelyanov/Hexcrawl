@@ -1,0 +1,40 @@
+{
+  "head_sha": "4b4a89cb82e9bfd4169a34d1c03257ee0420014f",
+  "tree_sha": "1e1c4e6128417227b90ae284ebff18b2ca2ff640",
+  "previous_head_sha": "ea76df68db51c7b470384faaf1250ae598ebb795",
+  "checks": [
+    {
+      "name": "production HTTPS браузерный сценарий",
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed",
+      "coverage": [
+        "на настоящей карте Classic пробел тропы выбирает только гекс",
+        "клик по штриху выбирает тропу",
+        "затемнение и выделение используют её пунктир",
+        "сценарии смешанного выбора, гостевой камеры, прежних комнат и ссылок"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "command": "tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "name": "GitHub Check",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46859412693"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "ea76df68db51c7b470384faaf1250ae598ebb795",
+    "head_sha": "4b4a89cb82e9bfd4169a34d1c03257ee0420014f",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "production HTTPS Chromium",
+    "scenario_or_risk": "Расширен один существующий сквозной сценарий смешанного выбора",
+    "reuse_or_new_reason": "В этом же режиме и карте проверяются нажатия на штрих и в просвет",
+    "source": "diff test/browser/vtt-production-preview.mjs"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2",
+  "role": "programmer",
+  "pr": 531,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/531",
+  "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+  "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+  "tree_sha": "24294b66db0cc71fbe12eeb3718a825d7a107695",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.md",
+  "publication_authorized": false,
+  "recorded_at": "2026-12-03T13:46:58Z",
+  "implementation": {
+    "algorithm": [
+      "Each eligible water hex except the clicked anchor and water touching prior land gets one independent 2% seed roll.",
+      "Each not-selected eligible hex touching a first-pass seed gets exactly one 10% expansion roll; shared neighbors roll once and expansion does not cascade.",
+      "Selected cells are grouped by side connectivity into independent islands.",
+      "Groups that would split the generated sea or disconnect its anchor are rejected independently; other groups remain.",
+      "Every accepted island is prepared independently under Classic rules, including biome, central POI and eligible lakes, rivers and roads based on its own dry area."
+    ],
+    "files": [
+      "src/App.tsx",
+      "docs/region-generation.md",
+      "test/coastalRetries.test.mjs",
+      "test/browser/generation.smoke.mjs",
+      "src/testHarness.ts"
+    ]
+  },
+  "verification": {
+    "github_check": {
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47114899891",
+      "sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c"
+    },
+    "local": [
+      {
+        "command": "node --test test/coastalRetries.test.mjs",
+        "result": "passed",
+        "executed": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "command": "npx tsc --noEmit",
+        "result": "passed"
+      },
+      {
+        "command": "npm run build",
+        "result": "passed"
+      },
+      {
+        "command": "node test/browser/generation.smoke.mjs",
+        "result": "passed",
+        "observations": {
+          "clicks": 18,
+          "regeneration": true,
+          "undo": true,
+          "jsonReload": true,
+          "errorRecovery": true,
+          "pageErrors": []
+        }
+      },
+      {
+        "command": "browser regression suite",
+        "result": "passed in two consecutive invocations after local Chromium path repair",
+        "scope": [
+          "engraved",
+          "one-mile",
+          "generation",
+          "POI",
+          "terrain",
+          "forest",
+          "navigation",
+          "large-navigation",
+          "save-history",
+          "tags"
+        ]
+      }
+    ],
+    "limitations": [
+      "A local monolithic npm run check attempt exhausted/stalled under default parallel test-file concurrency and was stopped; no failing assertion was identified. The exact GitHub SHA subsequently passed the repository Check workflow.",
+      "Private stand is acceptance evidence only and is not a public release."
+    ]
+  },
+  "scenarios": {
+    "zero_island": "Fixed geography state 52 generates 53 new sea cells and a coastal underwater cave at 4,0 without forcing land.",
+    "multiple_islands": "Fixed geography state 4 generates two separated two-hex islands with independent Classic content, including a village and a cursed place; the road remains inside its island.",
+    "state_roundtrip": "Undo, Redo and JSON reload reproduce exact sea, islands, objects and candidate frontier."
+  },
+  "test_change_summary": {
+    "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+    "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node coastalRetries",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "per-hex seed and one non-cascading expansion roll, including separated islands and shared-neighbor single roll",
+        "risk": "one global roll, cascaded growth or double rolling changes the specified probability model",
+        "reuse_or_new_reason": "Existing retry helper test could not represent per-cell seeds and a single expansion pass."
+      },
+      {
+        "suite": "Browser generation smoke",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "zero-island and deterministic two-island full Classic map with state history and candidate frontier",
+        "risk": "islands absent, merged, detached content, or state not reproducible",
+        "reuse_or_new_reason": "Extended the existing coastal end-to-end case instead of adding another browser file."
+      }
+    ],
+    "count_source": "Logical test cases by repository runner and base-to-head diff."
+  },
+  "private_acceptance_site": {
+    "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+    "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+    "site_version_number": 5,
+    "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_b82319e134d4819190b1a539193de70e",
+    "deployment_id": "appgdep_6b117286443481918c8ef09f07520774",
+    "provider_deployment_id": "release---6b1157fa59588191a8f8f681cb79de87",
+    "site_source_commit": "b955e437796778f97f6873da16847c2dcafd7f9b",
+    "source_head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "status": "succeeded",
+    "access": "owner-only",
+    "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json",
+    "known_island_fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json"
+  }
+}

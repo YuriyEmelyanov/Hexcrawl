@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-041",
+  "stage_id": "NATURE-2",
+  "status": "independently_accepted_local_public_source_transfer_blocked",
+  "next_role": "programmer",
+  "owner_role": "programmer",
+  "head_sha": "b5ad475f8eb877b90e9ff6c1f394b8abde2a371e",
+  "base_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+  "tree_sha": "3b879efebd892984ed1ecb43e2b19e0f882443b2",
+  "head_storage": "local_only; no public remote commit/PR",
+  "local_worktree": "/workspace/scratch/fb5036e89339/nature2-development",
+  "branch": "agent/hx041-nature2-local",
+  "pr": null,
+  "spec_ref": "agent-work/specs/HX-BL-041-NATURE2.md",
+  "spec_version": "NATURE2-1.0",
+  "approval_ref": "owner-decision-2026-10-28-editor-and-MB-content-before-outreach",
+  "developer_result_ref": "agent-work/results/2026-11-06T2000-developer-HX-BL-041-NATURE2.json",
+  "local_verification": "/workspace/scratch/fb5036e89339/nature2-analysis/verification.json",
+  "local_source_audit": "/workspace/scratch/fb5036e89339/nature2-analysis/audit.json",
+  "checks": {
+    "node": {
+      "executed": 347,
+      "passed": 347,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typescript": "passed",
+    "build": "passed",
+    "browser": {
+      "scripts": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rng": {
+      "workflows": 1,
+      "passed": 1,
+      "failed": 0,
+      "seed_scenarios": 8
+    },
+    "public_CI": "not_run; no source push"
+  },
+  "independence_required": "Use a fresh independent agent/context; separate detached worktree at exact local SHA. Reproduce relevant checks/source/actual UI; do not trust developer totals as full acceptance.",
+  "required_outcome": "Independent N2-01..N2-08 verdict and score_assessment1.2 for S08-C04,S03-C05,S09-C04 with quality,breadth and limits. Changed SHA needs new review.",
+  "score_model_version": "1.2",
+  "criterion_ids": [
+    "S08-C04",
+    "S03-C05",
+    "S09-C04"
+  ],
+  "score_status": "model1.2 insufficient_evidence; no award; product score unchanged",
+  "user_walkthrough": {
+    "package_sha": "b5ad475f8eb877b90e9ff6c1f394b8abde2a371e",
+    "before_release_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+    "version": "NATURE2-ACTUAL1",
+    "local_manifest": "/workspace/scratch/fb5036e89339/nature2-analysis/actual-ui/manifest.json",
+    "local_guide": "/workspace/scratch/fb5036e89339/nature2-analysis/walkthrough.html",
+    "desktop_narrow": true,
+    "shown_in_chat": true,
+    "shown_states": [
+      "beforeRU1500",
+      "beforeRU390",
+      "afterRU1500",
+      "afterRU390"
+    ],
+    "scenarios": [
+      "Explicit optional creation and separate reroll",
+      "Exact undo/redo/reload and mode/locale preservation",
+      "No-op/edit/cancel/long text",
+      "Busy import and capacity error"
+    ],
+    "reviewer_verification": "Exact-SHA fresh build assets match developer manifest; runtime independently reproduced; root confirms actual before/after shown in existing parent chat",
+    "known_limitations": [
+      "Finite local verification, no public CI for candidate",
+      "Physical touch/AT/fullWCAG not verified",
+      "EN editorial localization; prior MB content may use RU fallback",
+      "Source-bearing public transfer blocked; exact SHA exists only in retained local Git"
+    ]
+  },
+  "public_source_payload_allowed": false,
+  "public_push_or_pr_allowed": false,
+  "source_publication_gate": "Actual automatic-review rejection of full source-derived48-cell table remains. Do not upload the same corpus as code/JSON/images/patch or via another route. Local independent review is allowed; public transfer needs concrete permission accepted by control.",
+  "release_approved": false,
+  "published": false,
+  "main_changed": false,
+  "next_step": "After concrete public source-transfer permission accepted by control, prepare PR for this exact accepted b5ad475 package. Preserve separate owner release gate; any changed SHA requires renewed independent review.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-11-06T19:58:37Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "recovery_performed": false,
+    "errors": [],
+    "end": {
+      "checked_at": "2026-11-06T20:21:53Z",
+      "status": "checked",
+      "is_enabled": true
+    }
+  },
+  "review_execution_allowed": false,
+  "review_scope": "local exactSHA only; no source-bearing public upload",
+  "review_completed": true,
+  "reviewed_sha": "b5ad475f8eb877b90e9ff6c1f394b8abde2a371e",
+  "review_result_ref": "agent-work/results/2026-11-06T2100-reviewer-HX-BL-041-NATURE2-b5ad475.json",
+  "score_assessment_ref": {
+    "path": "agent-work/results/2026-11-06T2100-reviewer-HX-BL-041-NATURE2-b5ad475.json",
+    "property": "score_assessment"
+  },
+  "authority_status": "Task start approved; local review complete; public source transfer blocked pending concrete owner permission/control; release not approved",
+  "last_review_run": "2026-11-06T2100-reviewer-HX-BL-041-NATURE2-b5ad475",
+  "last_review_completed_at": "2026-11-06 21:08:59 UTC",
+  "review_automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-11-06T20:57:03Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "recovery_performed": false,
+    "errors": [],
+    "end": {
+      "checked_at": "2026-11-06 21:08:59 UTC",
+      "status": "checked",
+      "is_enabled": true
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+  "status": "research_complete_no_development_started",
+  "game_id": "SI",
+  "operation_id": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+  "criterion_ids": [
+    "S01-C04",
+    "S04-C04"
+  ],
+  "disposition": "keep_L1",
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104, Add Notable Locations, Location Details d100=16–19; с. 105, размещение известных/неизвестных результатов",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+    "locator": "с. 104, Location Details d100=16–19; с. 105, known/unknown placement",
+    "trigger_or_user_action": "Нанести известный торговый маршрут по выбранным водным участкам W1→W2→W3, дать ему имя и сохранить карту.",
+    "inputs_and_units": {
+      "oracle": "d100=16–19 или прямой выбор",
+      "positions": "три упорядоченных адреса водных гексов",
+      "name": "строка",
+      "uncertain": "нет адресов — результат остаётся слухом без линии"
+    },
+    "constraints": [
+      "Не считать наземную дорогу морским маршрутом.",
+      "Торговля, блокада, патрули и время перехода вне L1.",
+      "Свободная заметка не доказывает типизированный маршрут."
+    ],
+    "exact_output": "После сохранения/открытия одна именованная линия хранит W1→W2→W3 в исходном порядке; для слуха без адресов линия или точка не создаётся.",
+    "acceptance": [
+      {
+        "case": "known_route",
+        "given": "W1,W2,W3 — существующие водные гексы; имя «Киноварный путь».",
+        "when": "Создать маршрут W1→W2→W3, сохранить и открыть.",
+        "expected": "Одна линия «Киноварный путь» с теми же тремя адресами и порядком."
+      },
+      {
+        "case": "rumor_only",
+        "given": "Результат известен как слух, адреса не выбраны.",
+        "when": "Сохранить карту.",
+        "expected": "Новая линия или точка с вымышленными координатами отсутствует."
+      }
+    ]
+  },
+  "implementation": {
+    "status": "not_implemented_on_verified_sha",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "positive_case": "failed_by_contract",
+    "negative_rumor_case": "no_geometry_is_consistent_but_not_sufficient_for_operation",
+    "requirement_readiness": "ready",
+    "implementation_readiness": "not_implemented",
+    "reason": "Положительный сценарий невозможен: редактор отклоняет воду, сериализуемая модель не содержит имени морского маршрута. Отсутствие автоматически созданной линии для слуха не компенсирует провал положительного сценария.",
+    "recheck_trigger": "Новый опубликованный SHA с отдельным водным route schema/editor и именем; после этого выполнить оба детерминированных случая."
+  },
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+  "owner_impact": "Требование готово и проверяемо, но на SHA e8aa93e910e1d32c7e7902338956e34d4b4cbf0b не реализовано. Это не изменение рейтинга и не автоматическое добавление в продуктовый бэклог.",
+  "next_research_operation": {
+    "operation_id": "SI-CYC-KNOWN-RIVER-L1",
+    "focus": "типизированная судоходность участка реки, а не заметка",
+    "completion_condition": "На точном опубликованном SHA установить наличие/отсутствие поля судоходности участка и прогнать сохранение R1→R2→M без создания места выше по течению."
+  }
+}

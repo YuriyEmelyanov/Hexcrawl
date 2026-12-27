@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "game_id": "PIRATE",
+  "research_sha": "f1171afb87ada1e372fb15812746aac73dec5cb7",
+  "game_matrix_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json",
+  "rows": [
+    {
+      "id": "PIRATE-obs-01",
+      "game_id": "PIRATE",
+      "disposition": "out_of_scope",
+      "source": {
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Treasure Maps → Type of map, d4=1 (Simple)",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "recorded_facts": "Карта области с одной целью, отмеченной знаком X.",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "publisher_url": "https://www.limithron.com/pirateborg"
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": "PIRATE-obs-01",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-01",
+        "related_common_criterion_ids": [],
+        "legacy_related_common_criterion_ids": [
+          "S04-C03"
+        ],
+        "criterion_fit": {
+          "status": "not_applicable_to_regional_hex_L1",
+          "basis": "Правило задаёт условный знак на карте сокровищ. Размер области и гекс-сетка не установлены. Если мастер сам переносит цель на региональную карту, она остаётся обычным маркером.",
+          "model_operation_id": "PIRATE-obs-01"
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.reference_labels"
+        ],
+        "candidate_binding": false,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "source_reviewed_excluded_from_L1",
+      "operational_requirement": null,
+      "model_fixture": {
+        "user_action": "На простой карте сокровищ отметить единственную цель знаком X.",
+        "expected_output": "После открытия X указывает на прежнее место, мастер может найти его.",
+        "previous_checks": null
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "historical_evidence": {
+          "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-004-L1-v2",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Типизированному объекту можно дать имя X и найти его. Вывод отдельного X на изображении выдаваемой карты не проверен.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": "PF2-RM-004-L1-v2"
+        }
+      },
+      "open_checks": [],
+      "disposition_reason": "Правило задаёт условный знак на карте сокровищ. Размер области и гекс-сетка не установлены. Если мастер сам переносит цель на региональную карту, она остаётся обычным маркером.",
+      "scope_review_case": {
+        "given": "Мастер выбрал Simple и точку X на карте-подсказке.",
+        "when": "Применить критерий тематической пригодности L1.",
+        "expected": "Остаётся одна цель в подсказке; из таблицы не следует создание или изменение регионального гекса."
+      }
+    },
+    {
+      "id": "PIRATE-obs-02",
+      "game_id": "PIRATE",
+      "disposition": "out_of_scope",
+      "source": {
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Type of map, d4=2 (Point Crawl); с. 120, Icons",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "recorded_facts": "Несколько ориентиров нужно проходить в заданной последовательности, чтобы добраться до следующего.",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "publisher_url": "https://www.limithron.com/pirateborg"
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": "PIRATE-obs-02",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-02",
+        "related_common_criterion_ids": [],
+        "legacy_related_common_criterion_ids": [],
+        "criterion_fit": {
+          "status": "not_applicable_to_regional_hex_L1",
+          "basis": "Последовательность подсказок относится к поиску клада; не задаёт дорогу, географическую связность или маршрут по гексам.",
+          "model_operation_id": "PIRATE-obs-02"
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "content.site_links"
+        ],
+        "candidate_binding": false,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "source_reviewed_excluded_from_L1",
+      "operational_requirement": null,
+      "model_fixture": {
+        "user_action": "Подготовить маршрут из нескольких значков в установленном порядке.",
+        "expected_output": "Для A→B→C сохраняется именно эта последовательность.",
+        "previous_checks": null
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "historical_evidence": {
+          "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-004-L1-v2",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Места и их координаты сохраняются. Порядок посещения как свойство маршрута не подтверждён.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": "PF2-RM-004-L1-v2"
+        }
+      },
+      "open_checks": [],
+      "disposition_reason": "Последовательность подсказок относится к поиску клада; не задаёт дорогу, географическую связность или маршрут по гексам.",
+      "scope_review_case": {
+        "given": "Ориентиры A, B, C заданы в порядке поиска.",
+        "when": "Применить критерий тематической пригодности L1.",
+        "expected": "Порядок подсказок A→B→C не создаёт рёбер маршрута или дорог на региональной гекс-карте."
+      }
+    },
+    {
+      "id": "PIRATE-obs-03",
+      "game_id": "PIRATE",
+      "disposition": "out_of_scope",
+      "source": {
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Type of map, d4=3–4 (Scavenger Hunt / Arcane); с. 120–121, Clue Container, Riddles",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "recorded_facts": "Один объект/указание ведёт к следующим картам или подсказкам; арканная карта показывает следующий шаг после выполнения предыдущего.",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "publisher_url": "https://www.limithron.com/pirateborg"
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": "PIRATE-obs-03",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-03",
+        "related_common_criterion_ids": [],
+        "legacy_related_common_criterion_ids": [
+          "S05-C03"
+        ],
+        "criterion_fit": {
+          "status": "not_applicable_to_regional_hex_L1",
+          "basis": "Это раскрытие последовательных подсказок, а не правило видимости региональной карты или уровня обнаружения POI.",
+          "model_operation_id": "PIRATE-obs-03"
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.audience_views"
+        ],
+        "candidate_binding": false,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "source_reviewed_excluded_from_L1",
+      "operational_requirement": null,
+      "model_fixture": {
+        "user_action": "Подготовить карту-подсказку и скрыть следующие места до её раскрытия, включая арканный вариант.",
+        "expected_output": "На первой карте видна только первая подсказка. Следующая существует у мастера.",
+        "previous_checks": null
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "historical_evidence": {
+          "ref": "src/App.tsx:createExportSvgClone, handleExportPng, createSaveData; score13-surface.mjs",
+          "sha": null,
+          "model_reported_status": "absent",
+          "finding": "PNG выводит вид мастера, а JSON содержит весь документ. Проверка разделения выдачи провалена. Событие раскрытия за столом относится к L2.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": "PF2-RM-005-L1-v2"
+        }
+      },
+      "open_checks": [],
+      "disposition_reason": "Это раскрытие последовательных подсказок, а не правило видимости региональной карты или уровня обнаружения POI.",
+      "scope_review_case": {
+        "given": "У ведущего есть первая и последующая подсказки.",
+        "when": "Применить критерий тематической пригодности L1.",
+        "expected": "Правило не меняет видимость гексов, не скрывает региональные объекты и не формирует представление карты игрока."
+      }
+    },
+    {
+      "id": "PIRATE-CORE-L1-001",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Результат создаёт или изменяет географию, адресуемое содержимое либо представление региональной карты.",
+      "source": {
+        "edition": "Pirate Borg Core, Limithron / Free League, ©2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 122, Uncharted Islands: Size, Terrain, Vegetation, Prominent Natural Feature",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "publisher_url": "https://www.limithron.com/pirateborg",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Jacob Hurst задаёт качественный размер, общий рельеф, растительность и природный ориентир отдельными таблицами. Один результат рельефа создаёт две суши, другой задаёт атолл."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S01-C03",
+          "S01-C05",
+          "S05-C01"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Размещение результатов на гексах — способ применения в HexCrawl. Книга задаёт признаки острова, не алгоритм разбивки на гексы."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.land_water_shapes",
+          "map.terrain_zones",
+          "content.landmarks"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/ — с. 122, Uncharted Islands: Size, Terrain, Vegetation, Prominent Natural Feature",
+        "normative_kind": "optional_generation",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "По результатам таблиц нанести остров или группу островов в выбранной акватории и сохранить физические признаки.",
+        "inputs_and_units": {
+          "size": "d6",
+          "terrain": "2d6",
+          "vegetation": "2d6",
+          "feature": "2d6",
+          "geometry": "гексы, границы и масштаб выбирает мастер"
+        },
+        "product_operation": "По результатам таблиц нанести остров или группу островов в выбранной акватории и сохранить физические признаки.",
+        "expected_output": "Остров либо группа островов с сохранёнными контурами, рельефом, растительностью и адресуемым ориентиром.",
+        "constraints_and_exceptions": [
+          "В книге размер качественный.",
+          "Лагуну, берега и расстояние между островами размещает мастер."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Размер 2, рельеф 3, растительность 12, ориентир 8.",
+            "when": "Мастер применяет результаты и сохраняет карту.",
+            "expected": "Две отдельные суши в указанной акватории, размер категории small, тропическая растительность и нанесённый водопад."
+          }
+        ],
+        "source_vs_product_interpretation": "Размещение результатов на гексах — способ применения в HexCrawl. Книга задаёт признаки острова, не алгоритм разбивки на гексы.",
+        "canonical_rule_refs": [
+          "map.land_water_shapes",
+          "map.terrain_zones",
+          "content.landmarks"
+        ],
+        "unresolved_parameters": []
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "verified_sha": null
+      },
+      "open_checks": [
+        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+      ]
+    },
+    {
+      "id": "PIRATE-CORE-L1-002",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Результат создаёт или изменяет географию, адресуемое содержимое либо представление региональной карты.",
+      "source": {
+        "edition": "Pirate Borg Core, Limithron / Free League, ©2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 122–123, Uncharted Islands: Inhabitants, treasure sites, notable resources, Natural Hazards",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "publisher_url": "https://www.limithron.com/pirateborg",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Таблицы дают постоянные объекты острова: поселения, места клада, гавани, подводные и береговые препятствия. В таблице опасностей есть пустой результат. При Anything here worth a fortune?=8 торговый путь существует неподалёку без заданных координат. При 6 источник предлагает построить город у гавани. Это предложение мастеру."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Типизированные места отображают географические результаты таблиц. Место клада и видимость объектов задаёт мастер."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "content.place_description",
+          "content.landmarks",
+          "content.static_hazard"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/ — с. 122–123, Uncharted Islands: Inhabitants, treasure sites, notable resources, Natural Hazards",
+        "normative_kind": "optional_generation",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "Нанести постоянные места и опасности на выбранные адреса острова и соседних вод.",
+        "inputs_and_units": {
+          "inhabitants": "2d6",
+          "treasure_site": "2d6",
+          "resource": "2d6",
+          "natural_hazard": "2d6",
+          "placement": "мастер указывает адрес"
+        },
+        "product_operation": "Нанести постоянные места и опасности на выбранные адреса острова и соседних вод.",
+        "expected_output": "Каждое принятое постоянное место связано с конкретным гексом или участком побережья и сохраняет тип и название.",
+        "constraints_and_exceptions": [
+          "Учитываются пространственные результаты.",
+          "Результат 7 в Natural Hazards не создаёт опасность.",
+          "Текущие конфликты, реакции и разрешение угроз вне этой операции.",
+          "Результат 8 говорит о соседстве торгового маршрута. Если геометрия неизвестна, мастер может указать только известную связь; линии и конечные точки из текста не выводятся.",
+          "Наличие природной гавани не размещает поселение без решения мастера."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "На карте есть остров. Броски: жители 12, место клада 2, интересная находка 6, опасность 7.",
+            "when": "Разместить выбранные постоянные объекты и повторно открыть карту.",
+            "expected": "Три позиции сохраняют свои адреса: скрытый пиратский город, древние руины и природная гавань. Маркер опасности отсутствует."
+          },
+          {
+            "given": "Мастер разместил природную гавань H (результат 6) у выбранного берега, оставил остров без города и не указал морских маршрутов.",
+            "when": "Сохранить и открыть карту.",
+            "expected": "H сохранена в указанном месте. На острове нет нового города, у гавани нет дорисованной линии торгового пути."
+          },
+          {
+            "given": "На карте существует трасса T возле острова, для острова подтверждён результат 8. Мастер не вводит новых маршрутов.",
+            "when": "Повторно открыть карту после подготовки острова.",
+            "expected": "Единственная трасса T сохраняет исходные координаты и концы; новые маршруты не создаются."
+          }
+        ],
+        "source_vs_product_interpretation": "Типизированные места отображают географические результаты таблиц. Место клада и видимость объектов задаёт мастер.",
+        "canonical_rule_refs": [
+          "content.place_description",
+          "content.landmarks",
+          "content.static_hazard"
+        ],
+        "unresolved_parameters": []
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "verified_sha": null
+      },
+      "open_checks": [
+        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+      ]
+    },
+    {
+      "id": "PIRATE-DATD-L1-001",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Результат создаёт или изменяет географию, адресуемое содержимое либо представление региональной карты.",
+      "source": {
+        "edition": "Down Among the Dead, Limithron / Free League, ©2025, ISBN 978-91-90079-03-4, EN",
+        "locator": "с. 26–27, Dark Caribbean Island Generator",
+        "source_ref": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025",
+        "primary_url": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025",
+        "publisher_url": "https://freeleaguepublishing.com/shop/pirate-borg/down-among-the-dead/",
+        "author_project_key": "limithron:pirate-borg:down-among-the-dead-isbn-9789190079034",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Бросок семи разных кубов задаёт положение объектов. Ведущий очерчивает от одной до семи суш. На каждом кубе различаются результат для острова и локальный результат."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S01-C03",
+          "S05-C01",
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Цифровой перенос авторского картографического приёма. Не устанавливает автоматическую группировку или особый масштаб."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.land_water_shapes",
+          "content.feature_distribution",
+          "content.landmarks"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025 — с. 26–27, Dark Caribbean Island Generator",
+        "normative_kind": "optional_generation",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "Перенести положения кубов и очертания суши на выбранную гекс-акваторию, нанести локальные результаты и сохранить карту.",
+        "inputs_and_units": {
+          "dice": "7 стандартных кубов; дополнительные и перебросы разрешены",
+          "position": "геометрия наброска; отображение в адреса гексов — выбор мастера",
+          "landmasses": "1–7 в исходной процедуре"
+        },
+        "product_operation": "Перенести положения кубов и очертания суши на выбранную гекс-акваторию, нанести локальные результаты и сохранить карту.",
+        "expected_output": "Сохранены отдельные суши, общее название и локальные объекты на адресах из наброска.",
+        "constraints_and_exceptions": [
+          "Погода и общее имя не порождают локальных POI.",
+          "Граница и размер гекса — решение мастера.",
+          "Применение на гексах показано независимым автором, порт в его примере добавлен отдельно."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Один контур, d4=1 в гексе A, d20=8 в соседнем водном гексе B.",
+            "when": "Мастер переносит результаты и сохраняет карту.",
+            "expected": "В A записан небольшой холм, в B — коралловый риф. После повторного открытия адреса различаются."
+          }
+        ],
+        "source_vs_product_interpretation": "Цифровой перенос авторского картографического приёма. Не устанавливает автоматическую группировку или особый масштаб.",
+        "canonical_rule_refs": [
+          "map.land_water_shapes",
+          "content.feature_distribution",
+          "content.landmarks"
+        ],
+        "unresolved_parameters": []
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "verified_sha": null
+      },
+      "open_checks": [
+        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+      ]
+    },
+    {
+      "id": "PIRATE-DATD-L1-002",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Результат создаёт или изменяет географию, адресуемое содержимое либо представление региональной карты.",
+      "source": {
+        "edition": "Down Among the Dead, Limithron / Free League, ©2025, ISBN 978-91-90079-03-4, EN",
+        "locator": "с. 28–29, Coral Reef Generator, шаги 1–5",
+        "source_ref": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025",
+        "primary_url": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025",
+        "publisher_url": "https://freeleaguepublishing.com/shop/pirate-borg/down-among-the-dead/",
+        "author_project_key": "limithron:pirate-borg:down-among-the-dead-isbn-9789190079034",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Кубы располагают элементы. Общая география зависит от d4. Контуры рисуются вокруг групп по одному–три куба. Дополнительные d6 добавляют рифы, d20 — точки интереса."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S01-C03",
+          "S05-C01",
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Подготовка препятствия и географии. Обход, столкновение и проверка судна относятся к ведению."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.land_water_shapes",
+          "content.static_hazard",
+          "content.feature_distribution"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://www.scribd.com/document/1054098270/Pirate-Borg-MORK-BORG-Limithron-Down-Among-the-Dead-OEF-2025 — с. 28–29, Coral Reef Generator, шаги 1–5",
+        "normative_kind": "optional_generation",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "Подготовить региональный риф на морских и береговых гексах, выбрав его форму, глубину и места объектов.",
+        "inputs_and_units": {
+          "geography": "d4",
+          "cluster": "1–3 куба",
+          "extra_reefs": "d6 на элемент",
+          "extra_poi": "d20 на объект"
+        },
+        "product_operation": "Подготовить региональный риф на морских и береговых гексах, выбрав его форму, глубину и места объектов.",
+        "expected_output": "Контуры рифа, географический тип и адреса локальных элементов сохранены.",
+        "constraints_and_exceptions": [
+          "Применяется к рифу как части региональной карты.",
+          "Глубина относительная, без придуманной длины или численного порога.",
+          "Обитатели и эффекты опасностей не разыгрываются."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "d4=3, дополнительный d6=2 задан в группе морских гексов вдали от берега.",
+            "when": "Мастер строит географию и переносит элемент на карту.",
+            "expected": "Между сушей и удалённым барьерным рифом остаётся полоса воды; вытянутый элемент рифа сохраняется в выбранной группе."
+          }
+        ],
+        "source_vs_product_interpretation": "Подготовка препятствия и географии. Обход, столкновение и проверка судна относятся к ведению.",
+        "canonical_rule_refs": [
+          "map.land_water_shapes",
+          "content.static_hazard",
+          "content.feature_distribution"
+        ],
+        "unresolved_parameters": []
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "verified_sha": null
+      },
+      "open_checks": [
+        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+      ]
+    },
+    {
+      "id": "PIRATE-CORE-L1-003",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Размер морского гекса — сохраняемый физический параметр региональной карты. Критерий S04-C04 связан с сохранением и переносом этого параметра.",
+      "source": {
+        "edition": "Pirate Borg Core, Limithron / Free League, ©2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 76, Maritime Travel; с. 74, Naval Combat / Movement для границы применения",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "publisher_url": "https://www.limithron.com/pirateborg",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Морские переходы считают в гексах по 50 миль. Поправка на три восточных направления в Dark Caribbean относится к перемещению за день. В разделе морского боя используется отдельная тактическая сетка примерно 50 футов на дюйм."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Размер морского гекса — сохраняемый физический параметр региональной карты. Критерий S04-C04 связан с сохранением и переносом этого параметра."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "map.physical_hex_scale"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/ (с. 76, Maritime Travel; с. 74, Naval Combat / Movement для границы применения)",
+        "normative_kind": "fixed_regional_scale",
+        "applicability": "Мастер готовит региональную морскую гекс-карту Pirate Borg.",
+        "layer": "L1",
+        "trigger_or_user_action": "Создать или открыть региональную морскую карту и установить физический шаг 50 миль на гекс.",
+        "inputs_and_units": {
+          "hex_length": 50,
+          "unit": "мили на морской гекс",
+          "hex_address": "q/r",
+          "orientation": "выбор мастера или приложения; раздел не задаёт обязательную ориентацию"
+        },
+        "product_operation": "Сохранить физический масштаб вместе с географией и адресами. Считать зум независимым от масштаба.",
+        "expected_output": "После экспорта и повторного открытия у той же карты сохраняются размер гекса 50 миль, его единица и нанесённые адреса.",
+        "constraints_and_exceptions": [
+          "Раздел не уточняет геометрическую ось измерения. 50 миль остаётся номинальной длиной до определения формата геометрии.",
+          "Общая карта острова, сетка морского боя, скорость корабля и поправки направления не наследуют это требование."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Море с двумя различимыми адресами A (0/0) и B (1/0), в настройках выбрано 50 миль на гекс.",
+            "when": "Экспортировать JSON, открыть его заново и изменить зум.",
+            "expected": "Адреса A и B прежние, единица «миля» и число 50 сохранены. Изменился только визуальный зум."
+          },
+          {
+            "given": "Сохранение другого региона имеет собственный масштаб 5–6 миль.",
+            "when": "Открыть его после карты Pirate Borg.",
+            "expected": "Открытая карта сохраняет собственный масштаб; 50 миль не применяется глобально."
+          }
+        ],
+        "source_vs_product_interpretation": "Число и единица взяты из правила плавания. Задание, сохранение и проверка параметра — форма реализации для картографического этапа. Новая кнопка режима или обязательная геометрическая конвенция не следуют из книги.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.physical_hex_scale"
+        ],
+        "unresolved_parameters": [
+          "В книге не установлено, измеряются ли 50 миль между центрами, гранями или вершинами. Проверка не требует расстояния между геометрическими координатами до выбора конвенции."
+        ]
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "evidence_sha": null,
+        "adjacent_evidence": [
+          {
+            "sha": "6a1bebc61fbb401c5491bea98c6471486a7bbc47",
+            "scope": "main_static_controls_and_executed_detail_grid_component_only",
+            "refs": [
+              "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6a1bebc61fbb401c5491bea98c6471486a7bbc47/src/App.tsx#L17624",
+              "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6a1bebc61fbb401c5491bea98c6471486a7bbc47/src/detailGrid.ts#L4"
+            ],
+            "method": "Исходник селектора и вызов createDetailGrid из файла, извлечённого на этом SHA.",
+            "finding": "В селекторе 1 и 5–6 миль. Вызов createDetailGrid(24) сохраняет шаг 24, createDetailGrid(50) отвергнут с ошибкой «Unknown detail grid». Полный сценарий импорта/экспорта или работа опубликованного сайта не проверялись."
+          }
+        ]
+      },
+      "open_checks": [
+        "Приёмка полного сценария на опубликованном SHA открыта."
+      ]
+    },
+    {
+      "id": "PIRATE-CORE-L1-004",
+      "game_id": "PIRATE",
+      "disposition": "keep_L1",
+      "disposition_reason": "Мастер наносит конкретное устойчивое кораблекрушение в подходящем месте и повторно открывает его из ключа. У таблицы есть самостоятельный пространственный выход.",
+      "source": {
+        "edition": "Pirate Borg Core, Limithron / Free League, ©2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 116, Derelict Ship Generator → Where is it? (d12); с. 117, локальные детали",
+        "source_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "primary_url": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "publisher_url": "https://www.limithron.com/pirateborg",
+        "author_project_key": "limithron:pirate-borg:core-isbn-9789189143807",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "selected_sections_rechecked",
+        "recorded_facts": "Таблица задаёт подвижные, привязанные к местности и сверхъестественные варианты. На отмели (2), выброшенное на берег судно (3) и высохшее русло (7) допускают устойчивый адрес. Дрейф в открытом море (4) сам по себе координату не задаёт."
+      },
+      "model": {
+        "game_unit_id": "PIRATE",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S03-C01",
+          "S05-C01"
+        ],
+        "criterion_fit": {
+          "status": "related_existing_criteria_candidate_game_operation",
+          "basis": "Мастер наносит конкретное устойчивое кораблекрушение в подходящем месте и повторно открывает его из ключа. У таблицы есть самостоятельный пространственный выход."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/ (с. 116, Derelict Ship Generator → Where is it? (d12); с. 117, локальные детали)",
+        "normative_kind": "optional_generation",
+        "applicability": "Мастер готовит региональную морскую гекс-карту Pirate Borg.",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать либо бросить местоположение судна и, если это устойчивый объект, нанести его на выбранный гекс.",
+        "inputs_and_units": {
+          "where_d12": "результат 1–12 или явный выбор строки",
+          "hex": "q/r; требуется только для нанесённого постоянного объекта",
+          "surface": "вода/суша или береговой участок, выбранный по исходу",
+          "entity": "одна запись выбранного кораблекрушения"
+        },
+        "product_operation": "Сохранить адрес и положение устойчивого объекта вместе с типом. Для результата без фиксированного места оставить карту без нового постоянного маркера.",
+        "expected_output": "После открытия кораблекрушение доступно по выбранному адресу и сохраняет условие размещения. Подвижный результат не закрепляется автоматически.",
+        "constraints_and_exceptions": [
+          "Ситуации на границе воды и суши разрешает мастер. Гекс должен быть подходящим на масштабе карты; снятие с мели или динамика приливов сюда не входят.",
+          "Гибель судна, каюты, экипаж, содержимое и сражение на обломках относятся к другим уровням. Локальный результат не обязан становиться самостоятельной отметкой.",
+          "В сценариях один новый объект на выбранный гекс. Существующие объекты не перезаписываются."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Выбран свободный водный гекс A с отмелью. Где судно: d12=2.",
+            "when": "Отметить судно на отмели, сохранить и открыть.",
+            "expected": "В A одна постоянная запись кораблекрушения на отмели. Соседние гексы прежние."
+          },
+          {
+            "given": "Выбран свободный сухопутный B с высохшим руслом. Где судно: d12=7.",
+            "when": "Нанести постоянный объект и открыть сохранение.",
+            "expected": "Ключ B показывает кораблекрушение в высохшем русле. Водный маркер рядом автоматически не создаётся."
+          },
+          {
+            "given": "В карте уже есть два фиксированных кораблекрушения; выпало d12=4.",
+            "when": "Принять результат без ручного назначения адреса, сохранить и открыть.",
+            "expected": "По карте остаются два прежних фиксированных места. Дрейфующий корабль не становится третьей постоянной точкой."
+          }
+        ],
+        "source_vs_product_interpretation": "Варианты места взяты из таблицы. Мастер присваивает адрес, а приёмка проверяет сохранение условий места. Отдельная механика движения, новое поле морского боя и автоматическая привязка не требуются.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.place_description",
+          "agent-work/rules/common-rules.json#content.roll_table_resolution"
+        ],
+        "unresolved_parameters": [
+          "На конкретной опубликованной версии проверить, можно ли сохранить результат для суши через существующую карточку или общий тип руин, сохранив точный смысл исхода и привязку."
+        ]
+      },
+      "implementation": {
+        "current_status": "unknown",
+        "evidence_sha": null,
+        "adjacent_evidence": [
+          {
+            "sha": "6a1bebc61fbb401c5491bea98c6471486a7bbc47",
+            "scope": "main_static_water_marker_component_only",
+            "refs": [
+              "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6a1bebc61fbb401c5491bea98c6471486a7bbc47/src/App.tsx#L453",
+              "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6a1bebc61fbb401c5491bea98c6471486a7bbc47/src/App.tsx#L15261"
+            ],
+            "method": "Просмотр исходника",
+            "finding": "Есть водный тип shipwreck и запись типа по координате водного гекса. Указанный setter ограничен водой. Сценарии фиксированного объекта на суше, условий Where is it? и сохранения на опубликованной версии не проверены."
+          }
+        ]
+      },
+      "open_checks": [
+        "Приёмка полного сценария на опубликованном SHA открыта."
+      ]
+    }
+  ],
+  "independent_projection_example": {
+    "source": "https://jakezemeckis.substack.com/p/lets-play-pirate-borg-part-3",
+    "recorded_date": "2026-04-20",
+    "author_project_key": "jake-zemeckis:pirate-borg-solo",
+    "ref": "agent-work/research/market/PIRATE-map-practice-2026-11-09.json#obs-PIRATE-JAKE-map-recheck-20261109",
+    "finding": "Автор описывает создание острова по отдельному дополнению Down Among the Dead, перенос результата в Tiled и добавление порта. Это связанный сценарий подготовки, но он происходит из другого источника и не подтверждает три строки Treasure Maps."
+  },
+  "latest_formalization_base_sha": "e2a56d0289de1f494be199507f4a5bb65bd68b4d",
+  "latest_formalization_run_id": "2026-11-25-top20-l1-pirate-core-2230",
+  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/coverage/2026-11-25-second-pass.json"
+}

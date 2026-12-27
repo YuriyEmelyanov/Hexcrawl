@@ -1,0 +1,1215 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-gamefound-2022-control",
+  "stage": "gamefound-2022-control",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "b6586aaf087f7184fe33088855c20ae0dd05a92f",
+  "completed_at": "2026-12-20T14:57:42Z",
+  "status": "checkpoint_saved_original_campaign_metrics",
+  "readme": "Краудфандинг — 65/153 (42,5%). Gamefound × 2022: подтверждены 132 датированных запуска. В оригинальной кампании Into the Cess and Citadel подтверждены 946 спонсоров и $38 227. [Архив кампаний и сверка итогов](crowdfunding/2026-12-20-143022-gamefound-2022-control.json).",
+  "last_successful_step": "Получен ближайший к концу 2022 исторический контроль Gamefound, завершён проход 638 архивных адресов карточек, сверены 132 исходных запуска и архивная статистика Into the Cess and Citadel. Исправлена трактовка исхода CyberMetal 2012.",
+  "failed_operation": "Восстановление календарного знаменателя Gamefound × 2022 из официального годового итога и архивной выдачи по всем статусам.",
+  "observed_error": "Два выбранных снимка CDX вернули HTTP Error 404: Not Found, обе карточки восстановились из альтернативных снимков. Нативный поиск RPG 02.06.2022 показал 12 строк из 156; публикация 12.01.2023 сообщает 381 опубликованный проект без числа первоначальных запусков по статусам.",
+  "cause_status": "confirmed",
+  "stop_reason": "Годовой счётчик публикаций и накопленный счётчик краудфандинга 19 декабря имеют разные единицы и периоды. После 19 декабря подтверждён как минимум Linebacker II, поэтому 175 нельзя использовать как итоговую сверку календарного 2022.",
+  "next": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "annual_control": {
+    "publication_recap": {
+      "url": "https://web.archive.org/web/20230202211721id_/https://gamefound.com/blog/post/2022-on-gamefound-a-summary",
+      "released_on": "2023-01-12",
+      "published_projects_all": 381,
+      "crowdfunding_raised_usd_over": 28200000,
+      "year_start_counts_for_all_crowdfunding_statuses": null
+    },
+    "interim_cumulative": {
+      "url": "https://gamefound.com/en/blog/post/introducing-installments-on-gamefound-celebrating-1000-projects",
+      "as_of": "2022-12-19",
+      "crowdfunding_campaigns_since_launch": 175
+    },
+    "earlier_cumulative": {
+      "url": "https://web.archive.org/web/20230402064103id_/https://gamefound.com/blog/post/100-campaigns-google-and-apple-pay-and-many-more",
+      "as_of": "2022-07-13",
+      "approx_crowdfunding_campaigns_since_launch": 100
+    },
+    "control_note": "131 исходных запусков из 2022 по 19.12 включительно, плюс ранее подтверждённые 38 за 2021 и первый запуск 2020 дают 170 наблюдений. Разница 5 с контрольным 175 относится к объединённому окну от запуска платформы до декабрьской публикации при сопоставимости определений, не устанавливает недобор 2022. Отдельно проверена кампания 27.12."
+  },
+  "archive": {
+    "collection": "Wayback CDX statuscode:200 mimetype:text/html, original /projects/, 2022–2023Q1, archived card metadata",
+    "eligibility_predicate": "originalType=1; archived phase >=10; campaignStart inside UTC 2022 and no later than its capture; dedup by projectID + campaignStart. Current CMS phase alone and draft dates excluded.",
+    "unique_route_attempts": 638,
+    "capture_attempts": 640,
+    "unparsed_routes": 0,
+    "error_counts": {
+      "HTTP Error 404: Not Found": 2
+    },
+    "distinct_native_launch_keys": 132,
+    "campaign_outcome_codes": {
+      "0": 9,
+      "1": 98,
+      "-2": 16,
+      "-1": 9
+    },
+    "by_month": {
+      "2022-01": 6,
+      "2022-02": 6,
+      "2022-03": 8,
+      "2022-04": 20,
+      "2022-05": 13,
+      "2022-06": 16,
+      "2022-07": 18,
+      "2022-08": 5,
+      "2022-09": 10,
+      "2022-10": 17,
+      "2022-11": 9,
+      "2022-12": 4
+    },
+    "source_capture_start": "2022-01-01",
+    "source_capture_end": "2023-03-31",
+    "listing_captures": 23,
+    "listing_controls": [
+      {
+        "source": "https://web.archive.org/web/20220602002135id_/https://gamefound.com/projects/search",
+        "total_rows": 748,
+        "total_pages": 63,
+        "visible_rows": 12,
+        "capture": "20220602002135"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002142id_/https://gamefound.com/projects/search/adventure",
+        "total_rows": 188,
+        "total_pages": 16,
+        "visible_rows": 12,
+        "capture": "20220602002142"
+      },
+      {
+        "source": "https://web.archive.org/web/20220713022346id_/https://gamefound.com/projects/search/fantasy",
+        "total_rows": 298,
+        "total_pages": 25,
+        "visible_rows": 12,
+        "capture": "20220713022346"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002137id_/https://gamefound.com/projects/search/narrative",
+        "total_rows": 19,
+        "total_pages": 2,
+        "visible_rows": 12,
+        "capture": "20220602002137"
+      },
+      {
+        "source": "https://web.archive.org/web/20220121123629id_/https://gamefound.com/projects/search/rpg",
+        "total_rows": 125,
+        "total_pages": 11,
+        "visible_rows": 12,
+        "capture": "20220121123629"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002135id_/https://gamefound.com/projects/search/rpg",
+        "total_rows": 156,
+        "total_pages": 13,
+        "visible_rows": 12,
+        "capture": "20220602002135"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002137id_/https://gamefound.com/projects/search/solo",
+        "total_rows": 147,
+        "total_pages": 13,
+        "visible_rows": 12,
+        "capture": "20220602002137"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002135id_/https://gamefound.com/projects/search/terrain-building",
+        "total_rows": 49,
+        "total_pages": 5,
+        "visible_rows": 12,
+        "capture": "20220602002135"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002135id_/https://gamefound.com/projects/search/ttrpg",
+        "total_rows": 23,
+        "total_pages": 2,
+        "visible_rows": 12,
+        "capture": "20220602002135"
+      },
+      {
+        "source": "https://web.archive.org/web/20220715130059id_/https://gamefound.com/projects/search?projectPhaseSearchTypes=Upcoming",
+        "total_rows": 38,
+        "total_pages": 2,
+        "visible_rows": 24,
+        "capture": "20220715130059"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002141id_/https://gamefound.com/projects/search?stage=0",
+        "total_rows": 313,
+        "total_pages": 27,
+        "visible_rows": 12,
+        "capture": "20220602002141"
+      },
+      {
+        "source": "https://web.archive.org/web/20220626085932id_/https://gamefound.com/projects/search?term=rpg&stage=0",
+        "total_rows": 10,
+        "total_pages": 1,
+        "visible_rows": 10,
+        "capture": "20220626085932"
+      },
+      {
+        "source": "https://web.archive.org/web/20220520233332id_/https://gamefound.com/projects/search?stage=1",
+        "total_rows": 40,
+        "total_pages": 4,
+        "visible_rows": 12,
+        "capture": "20220520233332"
+      },
+      {
+        "source": "https://web.archive.org/web/20220602002135id_/https://gamefound.com/projects/search?stage=1",
+        "total_rows": 38,
+        "total_pages": 4,
+        "visible_rows": 12,
+        "capture": "20220602002135"
+      },
+      {
+        "source": "https://web.archive.org/web/20220214164746id_/https://gamefound.com/projects/search?term=rpg",
+        "total_rows": 16,
+        "total_pages": 2,
+        "visible_rows": 12,
+        "capture": "20220214164746"
+      }
+    ],
+    "native_live_from_listings": 15,
+    "native_live_from_listings_matched_cards": 15,
+    "native_live_from_listings_not_matched": [],
+    "distinct_confirmed_launches": 132,
+    "by_december_19": 131,
+    "after_december_19": [
+      {
+        "id": 2575,
+        "date": "2022-12-27T01:00:00"
+      }
+    ],
+    "unmatched_card_paths": [
+      {
+        "source": "https://web.archive.org/web/20230112234330id_/https://gamefound.com/projects/companyofheroes/1?ref=search",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "source": "https://web.archive.org/web/20230202202112id_/https://gamefound.com/projects/giochix/temple-of-horrors-relaunched?ref=BoardGameQuest",
+        "error": "HTTP Error 404: Not Found"
+      }
+    ],
+    "launches": [
+      {
+        "project_id": 1177,
+        "title": "CyberMetal 2012",
+        "started_at_utc": "2022-01-11T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328011820id_/https://gamefound.com/projects/worldchampgameco/cybermetal"
+      },
+      {
+        "project_id": 1476,
+        "title": "Rise of the Necromancers",
+        "started_at_utc": "2022-01-11T18:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202212032id_/https://gamefound.com/projects/mythic-games/rise-of-the-necromancers?ref=BoardGameQuest"
+      },
+      {
+        "project_id": 1346,
+        "title": "Total War: ROME: The Board Game",
+        "started_at_utc": "2022-01-20T18:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328014723id_/https://gamefound.com/projects/psc-games/total-war-rome-the-board-game"
+      },
+      {
+        "project_id": 1438,
+        "title": "White Hat",
+        "started_at_utc": "2022-01-22T19:22:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230113053309id_/https://gamefound.com/projects/ddpgames/white-hat"
+      },
+      {
+        "project_id": 1398,
+        "title": "Purple Haze",
+        "started_at_utc": "2022-01-25T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230102181227id_/https://gamefound.com/projects/phalanx/purple-haze?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1456,
+        "title": "Ravaged Star: Armies of the Veil-Touched",
+        "started_at_utc": "2022-01-25T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230331053057id_/https://gamefound.com/projects/miniwargaming/ravaged-star?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1631,
+        "title": "13HUNTERS",
+        "started_at_utc": "2022-02-08T15:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230130234017id_/https://gamefound.com/projects/tony-from-plus-one/13hunters"
+      },
+      {
+        "project_id": 1661,
+        "title": "Bloc by Bloc: Uprising",
+        "started_at_utc": "2022-02-15T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129122901id_/https://gamefound.com/projects/out-of-order-games/bloc-by-bloc?ref=homepage-featured_1"
+      },
+      {
+        "project_id": 1301,
+        "title": "Tindaya: Deluxe Edition",
+        "started_at_utc": "2022-02-15T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130025131id_/https://gamefound.com/projects/red-mojo-games/tindaya"
+      },
+      {
+        "project_id": 1643,
+        "title": "51st State: Ultimate Edition",
+        "started_at_utc": "2022-02-22T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328024546id_/https://gamefound.com/projects/portalgames/51st-state-ultimate-edition"
+      },
+      {
+        "project_id": 1599,
+        "title": "Lobotomy 2: Manhunt",
+        "started_at_utc": "2022-02-23T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328014601id_/https://gamefound.com/projects/titan-forge/lobotomy-2-manhunt"
+      },
+      {
+        "project_id": 1539,
+        "title": "Factory 42 - For the Greater Good Edition",
+        "started_at_utc": "2022-02-28T19:22:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321004812id_/https://gamefound.com/projects/ddpgames/factory-42-fgge"
+      },
+      {
+        "project_id": 1755,
+        "title": "Pilgrim",
+        "started_at_utc": "2022-03-04T12:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130004552id_/https://gamefound.com/projects/a-muse-ment/pilgrim"
+      },
+      {
+        "project_id": 1752,
+        "title": "Drive Thru Games Pledge Manager",
+        "started_at_utc": "2022-03-08T15:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221004101934id_/https://gamefound.com/projects/drive-thru-games/drive-thru-games-22"
+      },
+      {
+        "project_id": 1148,
+        "title": "Warpgate: Beyond",
+        "started_at_utc": "2022-03-08T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20220625195645id_/https://gamefound.com/projects/wolffdesigna/warpgate"
+      },
+      {
+        "project_id": 1691,
+        "title": "Oak",
+        "started_at_utc": "2022-03-14T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328011850id_/https://gamefound.com/projects/gamebrewer/oak?ref=homepage-featured_2"
+      },
+      {
+        "project_id": 889,
+        "title": "Tamashii: Chronicle of Ascend",
+        "started_at_utc": "2022-03-15T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328014349id_/https://gamefound.com/projects/awaken-realms-lite/tamashii-chronicle-of-ascend"
+      },
+      {
+        "project_id": 1614,
+        "title": "Crawling Death Below the Dying Forest, a third-party Mörk Borg book",
+        "started_at_utc": "2022-03-22T12:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230330003149id_/https://gamefound.com/projects/creaturecuration/crawling-death-below-the-dying-forest-a-third-party-mork-borg-book"
+      },
+      {
+        "project_id": 1342,
+        "title": "Nightmare Cathedral",
+        "started_at_utc": "2022-03-28T13:45:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202221211id_/https://gamefound.com/projects/board-and-dice/nightmare-cathedral?"
+      },
+      {
+        "project_id": 1814,
+        "title": "Press Start - The first arcade gamebook experience!",
+        "started_at_utc": "2022-03-29T09:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129123144id_/https://gamefound.com/projects/acheron-games/press-start---the-first-arcade-gamebook-experience"
+      },
+      {
+        "project_id": 1753,
+        "title": "Improv for Gamers Second Edition",
+        "started_at_utc": "2022-04-05T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321010437id_/https://gamefound.com/projects/evil-hat/improv-for-gamers/"
+      },
+      {
+        "project_id": 1742,
+        "title": "Master Dater",
+        "started_at_utc": "2022-04-05T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328032549id_/https://gamefound.com/projects/cyanideandhappiness/md"
+      },
+      {
+        "project_id": 1799,
+        "title": "For Northwood!",
+        "started_at_utc": "2022-04-11T20:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221202032526id_/https://gamefound.com/projects/side-room-games/for-northwood?ref=homepage-featured_1"
+      },
+      {
+        "project_id": 1725,
+        "title": "Blade Rondo",
+        "started_at_utc": "2022-04-12T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230322170457id_/https://gamefound.com/projects/japanime-games/blade-rondo"
+      },
+      {
+        "project_id": 1442,
+        "title": "Last Light",
+        "started_at_utc": "2022-04-12T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230319122551id_/https://gamefound.com/projects/grey-fox-games/last-light?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1893,
+        "title": "Phraya",
+        "started_at_utc": "2022-04-19T09:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129131635id_/https://gamefound.com/projects/dmz-games/phraya?gclid=CjwKCAjw682TBhATEiwA9crl350Bm91gqczaAKjPp48FfqwVILEbMdZNxPbSsoBR6-l0OkNTZbzZZxoCCQgQAvD_BwE"
+      },
+      {
+        "project_id": 1786,
+        "title": "Space Lion",
+        "started_at_utc": "2022-04-19T13:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221129075953id_/https://gamefound.com/projects/solisgamestudio/spacelion"
+      },
+      {
+        "project_id": 1405,
+        "title": "Lawyer Up: Season 2",
+        "started_at_utc": "2022-04-19T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230331135655id_/https://gamefound.com/projects/mike/lawyer-up-season-2?refcode=C3c36BKPhUG5Tx0wKKduoA"
+      },
+      {
+        "project_id": 1480,
+        "title": "Assault on Doomrock: Ultimate Edition",
+        "started_at_utc": "2022-04-19T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202215014id_/https://gamefound.com/projects/bd-games/assault-on-doomrock-ultimate-edition?ref=search"
+      },
+      {
+        "project_id": 1343,
+        "title": "Bedeville Carnival",
+        "started_at_utc": "2022-04-19T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321020104id_/https://gamefound.com/projects/loodo-ninja/bedeville-carnival"
+      },
+      {
+        "project_id": 1779,
+        "title": "Sleeping Gods: Distant Skies",
+        "started_at_utc": "2022-04-19T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230331055227id_/https://gamefound.com/projects/red-raven-games/sleeping-gods-distant-skies?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1851,
+        "title": "The Great Wall Reprint",
+        "started_at_utc": "2022-04-21T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202215710id_/https://gamefound.com/projects/awaken-realms/the-great-wall-reprint"
+      },
+      {
+        "project_id": 1891,
+        "title": "HYDRORACERS - the Schneider Trophy Epic",
+        "started_at_utc": "2022-04-21T19:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221129071616id_/https://gamefound.com/projects/francois-gilles-ricard/hydroracers---the-schneider-trophy-epic"
+      },
+      {
+        "project_id": 1843,
+        "title": "To Change",
+        "started_at_utc": "2022-04-22T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130013432id_/https://gamefound.com/projects/usducktape/tochange"
+      },
+      {
+        "project_id": 1831,
+        "title": "Desperation",
+        "started_at_utc": "2022-04-25T19:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230329213529id_/https://gamefound.com/projects/bully-pulpit-games/desperation?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1248,
+        "title": "UPRISING | TITANS OF THE FIRST AGE",
+        "started_at_utc": "2022-04-26T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202215718id_/https://gamefound.com/projects/nemesisgames/uprising-titans-of-the-first-age"
+      },
+      {
+        "project_id": 1919,
+        "title": "MOOGH",
+        "started_at_utc": "2022-04-26T16:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20230129133054id_/https://gamefound.com/projects/nuts-publishing/moogh"
+      },
+      {
+        "project_id": 1767,
+        "title": "Damask",
+        "started_at_utc": "2022-04-27T07:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202202429id_/https://gamefound.com/projects/radical-8-games/damask"
+      },
+      {
+        "project_id": 1721,
+        "title": "Oranienburger Kanal",
+        "started_at_utc": "2022-04-27T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321012519id_/https://gamefound.com/projects/spielworxx/oranienburger-kanal?ref=homepage-featured_3"
+      },
+      {
+        "project_id": 1911,
+        "title": "Minotaur",
+        "started_at_utc": "2022-04-27T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230118101706id_/https://gamefound.com/projects/lynnvander/minotaur?ref=recommendation_projectHome_6"
+      },
+      {
+        "project_id": 1044,
+        "title": "Euthia: Torment of Resurrection & Fierce Powers",
+        "started_at_utc": "2022-05-02T16:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221202033105id_/https://gamefound.com/projects/diea-games/euthia"
+      },
+      {
+        "project_id": 1720,
+        "title": "RA",
+        "started_at_utc": "2022-05-03T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130015704id_/https://gamefound.com/projects/25th-century-games/ra"
+      },
+      {
+        "project_id": 1962,
+        "title": "Eye of Everywhere 5e",
+        "started_at_utc": "2022-05-03T16:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20220626081705id_/https://gamefound.com/projects/alan-tucker/eye-of-everywhere-5e"
+      },
+      {
+        "project_id": 1897,
+        "title": "Heroes of the Bitter Harvest",
+        "started_at_utc": "2022-05-04T18:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221202020051id_/https://gamefound.com/projects/lnlp/heroes-of-the-bitter-harvest"
+      },
+      {
+        "project_id": 1885,
+        "title": "Resist!",
+        "started_at_utc": "2022-05-12T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130004117id_/https://gamefound.com/projects/saltandpepper/resist"
+      },
+      {
+        "project_id": 1956,
+        "title": "Atamgat, Freer of Souls",
+        "started_at_utc": "2022-05-17T21:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20220519013149id_/https://gamefound.com/projects/officer_brush/atamgat-freer-of-souls"
+      },
+      {
+        "project_id": 1677,
+        "title": "TerraTiles: Hexagon Terrain Tiles for RPGs and Wargames",
+        "started_at_utc": "2022-05-19T16:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230129120309id_/https://gamefound.com/projects/ravenkeep/terratiles-hexagon-terrain-tiles-for-rpgs-and-wargames?ref=armchairdragoons"
+      },
+      {
+        "project_id": 2007,
+        "title": "The Dark",
+        "started_at_utc": "2022-05-24T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20220714203630id_/https://gamefound.com/projects/disaster-tourism/the-dark"
+      },
+      {
+        "project_id": 1945,
+        "title": "The Bristol Plus - Gaming and Dining Table",
+        "started_at_utc": "2022-05-24T14:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202085321id_/https://gamefound.com/projects/geeknson-team/the-bristol-plus-gaming-table-by-geeknson?ref=creator"
+      },
+      {
+        "project_id": 1926,
+        "title": "Castles of Burgundy: Special Edition",
+        "started_at_utc": "2022-05-24T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230330083053id_/https://gamefound.com/projects/awaken-realms/castles-of-burgundy-special-edition?ref=homepage-featured_1"
+      },
+      {
+        "project_id": 1986,
+        "title": "Blaseball: The Card Game",
+        "started_at_utc": "2022-05-24T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230330083045id_/https://gamefound.com/projects/michael-from-wayfinder/blaseball-the-card-game?ref=homepage-featured_4"
+      },
+      {
+        "project_id": 1896,
+        "title": "SA-RÊ",
+        "started_at_utc": "2022-05-31T14:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230202213613id_/https://gamefound.com/projects/nostromo-editions/sa-re?ref=search"
+      },
+      {
+        "project_id": 1777,
+        "title": "Unmatched: Storage and Accessories",
+        "started_at_utc": "2022-05-31T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130003557id_/https://gamefound.com/projects/restoration-games/unmatched-storage-and-accessories"
+      },
+      {
+        "project_id": 2016,
+        "title": "Coffee & Chaos",
+        "started_at_utc": "2022-06-01T08:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129121011id_/https://gamefound.com/projects/cobblepath-games/coffee-chaos"
+      },
+      {
+        "project_id": 1892,
+        "title": "Sunnygeeks 1.5 - Modular Gaming Table",
+        "started_at_utc": "2022-06-01T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230331051804id_/https://gamefound.com/projects/rathskellers/sunnygeeks-modular-gaming-table"
+      },
+      {
+        "project_id": 1948,
+        "title": "Archaic Age of Darkness",
+        "started_at_utc": "2022-06-01T16:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20220713022346id_/https://gamefound.com/projects/tpg-games/archaic-age-of-darkness?ref=homepage-topactive_6"
+      },
+      {
+        "project_id": 2060,
+        "title": "Enigma: Crime Scene \"Chicago & Sicily\"",
+        "started_at_utc": "2022-06-06T13:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20220701102812id_/https://gamefound.com/projects/alvaro-galvez/enigma-crime-scene-chicago--sicily?ref=search"
+      },
+      {
+        "project_id": 1481,
+        "title": "Vermin 2047 - Survival Kit: A post-apocalyptic RPG in 2047",
+        "started_at_utc": "2022-06-07T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328023638id_/https://gamefound.com/projects/studio-agate/vermin-2047sk?ref=search"
+      },
+      {
+        "project_id": 1882,
+        "title": "See Issue X -- A Narrative Superhero RPG",
+        "started_at_utc": "2022-06-08T12:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20221202015225id_/https://gamefound.com/projects/chris-longhurst/see-issue-x?ref=search"
+      },
+      {
+        "project_id": 2111,
+        "title": "Wars of Religion France 1562 1598",
+        "started_at_utc": "2022-06-10T12:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20220818114617id_/https://gamefound.com/projects/fellowship-of-simulations/wars-of-religion-france-1562-1598?ref=armcharidragoons"
+      },
+      {
+        "project_id": 2010,
+        "title": "Amygdala (cancelled)",
+        "started_at_utc": "2022-06-13T14:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230202214718id_/https://gamefound.com/projects/gamebrewer/amygdala"
+      },
+      {
+        "project_id": 1900,
+        "title": "Planting Evidence",
+        "started_at_utc": "2022-06-14T13:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20220928103115id_/https://gamefound.com/projects/tin-robot-games/planting-evidence"
+      },
+      {
+        "project_id": 2058,
+        "title": "Dungeons & Lasers: Encounters",
+        "started_at_utc": "2022-06-14T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230330181031id_/https://gamefound.com/projects/archon-studio/encounters?refcode=TfNmDNQ5p0-5CDX_BuMCmA\\nCurious"
+      },
+      {
+        "project_id": 2005,
+        "title": "Umbrella Academy: The Board Game",
+        "started_at_utc": "2022-06-15T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130011024id_/https://gamefound.com/projects/mantic-games/umbrella-academy-the-board-game"
+      },
+      {
+        "project_id": 1804,
+        "title": "Bretwalda",
+        "started_at_utc": "2022-06-15T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130013405id_/https://gamefound.com/projects/phalanx/bretwalda?ref=mazmorreoensolitario"
+      },
+      {
+        "project_id": 1918,
+        "title": "IMMUNIZATION The Game",
+        "started_at_utc": "2022-06-20T12:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20220818101851id_/https://gamefound.com/projects/immunitarium/immunization-the-game"
+      },
+      {
+        "project_id": 1977,
+        "title": "Button Shy Reprint Campaign - June 2022",
+        "started_at_utc": "2022-06-28T12:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130004651id_/https://gamefound.com/projects/button-shy-games/button-shy-reprint-campaign-june-2022?utm_campaign=Email%20newsletter%20from%20We%20Heart%20Games&utm_medium=email&utm_source=Revue%20newsletter"
+      },
+      {
+        "project_id": 2029,
+        "title": "Summit: Sanity + BIG BOX",
+        "started_at_utc": "2022-06-28T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328022542id_/https://gamefound.com/projects/inside-up-games/summit-sanity?ref=homepage-featured_1"
+      },
+      {
+        "project_id": 2119,
+        "title": "Plant Girl Game",
+        "started_at_utc": "2022-06-29T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221127132515id_/https://gamefound.com/projects/sly-robot-games/pgg"
+      },
+      {
+        "project_id": 2149,
+        "title": "Invasion Cards",
+        "started_at_utc": "2022-07-04T10:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20220723205634id_/https://gamefound.com/projects/lawrence-lyle/invasion-cards"
+      },
+      {
+        "project_id": 1782,
+        "title": "FlickFleet: Xeno Wars",
+        "started_at_utc": "2022-07-04T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202202201id_/https://gamefound.com/projects/eurydice-games-ltd/flickfleet-xeno-wars"
+      },
+      {
+        "project_id": 2108,
+        "title": "Amun-Re - 20th Anniversary Edition",
+        "started_at_utc": "2022-07-05T11:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328015411id_/https://gamefound.com/projects/alley-cat-games/amun-re-20th-anniversary-edition?ref=homepage-featured_2"
+      },
+      {
+        "project_id": 2109,
+        "title": "Tectonia",
+        "started_at_utc": "2022-07-05T18:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20230328012606id_/https://gamefound.com/projects/hagen-behr/tectonia"
+      },
+      {
+        "project_id": 2096,
+        "title": "Hans Christian Andersen Fairy Tales - A family game collection",
+        "started_at_utc": "2022-07-08T15:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20220802011850id_/https://gamefound.com/projects/sidekick-games/hans-christian-andersen-a-family-game-collection?refcode=gKhukf0_00OJ9MpibN0dKA"
+      },
+      {
+        "project_id": 2090,
+        "title": "Heist: Masterminds",
+        "started_at_utc": "2022-07-09T05:01:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230130024352id_/https://gamefound.com/projects/nerdhaus-games/heist"
+      },
+      {
+        "project_id": 1875,
+        "title": "Deep Sky Ballad - Space Western TTRPG",
+        "started_at_utc": "2022-07-12T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202221952id_/https://gamefound.com/projects/a-game-of-nerds/deep-sky-ballad?ref=search"
+      },
+      {
+        "project_id": 1859,
+        "title": "Temple of Horrors",
+        "started_at_utc": "2022-07-13T12:50:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221127115356id_/https://gamefound.com/projects/giochix/temple-of-horrors"
+      },
+      {
+        "project_id": 2011,
+        "title": "Into the Cess and Citadel",
+        "started_at_utc": "2022-07-14T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202214359id_/https://gamefound.com/projects/wet-ink-games/into-the-cess-and-citadel?ref=homepage-featured_4"
+      },
+      {
+        "project_id": 2065,
+        "title": "burncycle: New Recruits + Series Reprint",
+        "started_at_utc": "2022-07-19T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202221329id_/https://gamefound.com/projects/chip-theory-games/burncycle-new-recruits--series-reprint?fbclid=IwAR3y9L7ejC9AGwUZ4rtFbDTmG_wiiVzSufuihCMvo1Ohs3squm8W0gpGG8c"
+      },
+      {
+        "project_id": 2098,
+        "title": "NEXUS: Arena Combat System",
+        "started_at_utc": "2022-07-19T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328013646id_/https://gamefound.com/projects/d-verse-publishing-llc/nexus-arena-combat-system?ref=search"
+      },
+      {
+        "project_id": 2002,
+        "title": "Utopia",
+        "started_at_utc": "2022-07-19T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328020444id_/https://gamefound.com/projects/gravity-games/utopia?ref=homepage-featured_5"
+      },
+      {
+        "project_id": 1991,
+        "title": "World At War 85 Blood and Fury",
+        "started_at_utc": "2022-07-25T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230207054411id_/https://gamefound.com/projects/lnlp/blood-and-fury"
+      },
+      {
+        "project_id": 2183,
+        "title": "Intergalactic Ace",
+        "started_at_utc": "2022-07-25T22:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221127110011id_/https://gamefound.com/projects/art-of-steel/intergalactic-ace"
+      },
+      {
+        "project_id": 1888,
+        "title": "Pandemonium Estate",
+        "started_at_utc": "2022-07-26T15:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20221129074204id_/https://gamefound.com/projects/winter-moon-games/pandemonium-estate?ref=search"
+      },
+      {
+        "project_id": 2100,
+        "title": "Resonance: The Forbidden Ritual",
+        "started_at_utc": "2022-07-26T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230127162932id_/https://gamefound.com/projects/dtda-games/resonance"
+      },
+      {
+        "project_id": 2207,
+        "title": "Bloodstones",
+        "started_at_utc": "2022-07-26T23:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129122942id_/https://gamefound.com/projects/martin-wallace/bloodstones?ref=shelfclutter"
+      },
+      {
+        "project_id": 2081,
+        "title": "Forest Trails",
+        "started_at_utc": "2022-07-27T12:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20221202033843id_/https://gamefound.com/projects/brain-escape-games/forest-trails"
+      },
+      {
+        "project_id": 2242,
+        "title": "Amygdala",
+        "started_at_utc": "2022-08-08T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129132052id_/https://gamefound.com/projects/gamebrewer/amygdala-exclusive-edition?ref=shelfclutter"
+      },
+      {
+        "project_id": 1501,
+        "title": "RoboMon | The Tabletop Adventure!",
+        "started_at_utc": "2022-08-22T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230121015110id_/https://gamefound.com/projects/gabe-barrett/robomon"
+      },
+      {
+        "project_id": 2284,
+        "title": "TerraTiles: Hexagon Terrain Tiles for RPGs and Wargames",
+        "started_at_utc": "2022-08-23T16:30:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20220824110046id_/https://gamefound.com/projects/ravenkeep/terratiles?ref=creator"
+      },
+      {
+        "project_id": 2279,
+        "title": "Philosophy",
+        "started_at_utc": "2022-08-29T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202202016id_/https://gamefound.com/projects/qualitybeast/philosophy?ref=homepage-topactive_5"
+      },
+      {
+        "project_id": 2200,
+        "title": "Watch Hockey, Get Drunk",
+        "started_at_utc": "2022-08-30T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321022042id_/https://gamefound.com/projects/dukes-of-nukes-gaming/watch-hockey-get-drunk"
+      },
+      {
+        "project_id": 1997,
+        "title": "18Namibia",
+        "started_at_utc": "2022-09-01T10:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221006224015id_/https://gamefound.com/projects/marflow/18namibia"
+      },
+      {
+        "project_id": 2270,
+        "title": "Powerline by Dirk Henn - Queen Games Green Planet Game 1",
+        "started_at_utc": "2022-09-01T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221202040512id_/https://gamefound.com/projects/queen-games/green_planet?ref=search"
+      },
+      {
+        "project_id": 2220,
+        "title": "Space Explorers Age of Ambition and Prehistories Evolutions Expansions",
+        "started_at_utc": "2022-09-06T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221109190143id_/https://gamefound.com/projects/25th-century-games/space-explorers-age-of-ambition-and-prehistories-evolutions-expansions"
+      },
+      {
+        "project_id": 2072,
+        "title": "KeyForge: Winds of Exchange",
+        "started_at_utc": "2022-09-09T12:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230331054505id_/https://gamefound.com/projects/ghost-galaxy-games/keyforge-winds-of-exchange?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 2063,
+        "title": "Pueblo",
+        "started_at_utc": "2022-09-14T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230125161809id_/https://gamefound.com/projects/mojito-studios/pueblo?ref=homepage-topactive_3"
+      },
+      {
+        "project_id": 1313,
+        "title": "Kingdom Come: Deliverance - The Board Game",
+        "started_at_utc": "2022-09-19T16:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230328013056id_/https://gamefound.com/projects/boardcubator/kcdboardgame"
+      },
+      {
+        "project_id": 2371,
+        "title": "Core Connection: Nabla Conspiracy",
+        "started_at_utc": "2022-09-20T16:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202201514id_/https://gamefound.com/projects/japanime-games/core-connection-nabla-conspiracy/"
+      },
+      {
+        "project_id": 2317,
+        "title": "Zuuli - Mini Expansion + 6th Player (UK Only)",
+        "started_at_utc": "2022-09-23T12:35:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202221015id_/https://gamefound.com/projects/unfringed/zuuli-mini-expansion"
+      },
+      {
+        "project_id": 1927,
+        "title": "Tainted Grail: Kings of Ruin",
+        "started_at_utc": "2022-09-27T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328025755id_/https://gamefound.com/projects/awaken-realms/tainted-grail-kings-of-ruin"
+      },
+      {
+        "project_id": 2245,
+        "title": "Temple of Horrors 2.0",
+        "started_at_utc": "2022-09-30T14:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129123913id_/https://gamefound.com/projects/giochix/temple-of-horrors-relaunched"
+      },
+      {
+        "project_id": 2396,
+        "title": "Turczi Junior Promo Pack",
+        "started_at_utc": "2022-10-03T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328021756id_/https://gamefound.com/projects/david-turczi/turczi-junior-promo-pack"
+      },
+      {
+        "project_id": 2144,
+        "title": "Biergarten Second Edition",
+        "started_at_utc": "2022-10-04T13:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20230202211212id_/https://gamefound.com/projects/blue-wing-games/biergarten"
+      },
+      {
+        "project_id": 1914,
+        "title": "Heart of Ice Deluxe Edition",
+        "started_at_utc": "2022-10-04T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230131132236id_/https://gamefound.com/projects/otherworlds/heart-of-ice?ref=homepage-topactive_5"
+      },
+      {
+        "project_id": 2391,
+        "title": "DEATH VALLEY - A Horror/Western TTRPG",
+        "started_at_utc": "2022-10-05T23:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20221015120458id_/https://gamefound.com/projects/critical-kit-ltd/death-valley-horror-western-ttrpg?ref=homepage-topactive_4"
+      },
+      {
+        "project_id": 2337,
+        "title": "GRIM DARK DUNGEON MASTER:  CATACOMBS OF THE NECROMANCER",
+        "started_at_utc": "2022-10-08T18:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20221008191308id_/https://gamefound.com/projects/grim-dark-games/grim-dark-dungeon-master?refcode=4ZETBD428Eu61s-vBP6B5Q"
+      },
+      {
+        "project_id": 2352,
+        "title": "In Dreams",
+        "started_at_utc": "2022-10-10T20:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328022927id_/https://gamefound.com/projects/side-room-games/in-dreams"
+      },
+      {
+        "project_id": 2052,
+        "title": "SHIVER: Double Feature",
+        "started_at_utc": "2022-10-11T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202203026id_/https://gamefound.com/projects/parable-games-ltd/shiver-double-feature/"
+      },
+      {
+        "project_id": 1856,
+        "title": "Trick Shot (Second edition)",
+        "started_at_utc": "2022-10-18T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202221132id_/https://gamefound.com/projects/wolffdesigna/trickshot2?ref=BoardGameQuest"
+      },
+      {
+        "project_id": 2219,
+        "title": "Escape from New York by Kevin Wilson",
+        "started_at_utc": "2022-10-18T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230321013651id_/https://gamefound.com/projects/pendragon-game-studio-srl/escape-from-new-york?previewPhase=CrowdfundingEnded"
+      },
+      {
+        "project_id": 1837,
+        "title": "Barbarian Kingdoms",
+        "started_at_utc": "2022-10-18T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202202526id_/https://gamefound.com/projects/jester/barbarian-kingdoms?ref=armchairdragoons"
+      },
+      {
+        "project_id": 2032,
+        "title": "Tabriz",
+        "started_at_utc": "2022-10-24T13:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230326193833id_/https://gamefound.com/projects/crafty-games/tabriz"
+      },
+      {
+        "project_id": 2057,
+        "title": "Varmints!",
+        "started_at_utc": "2022-10-24T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221202015809id_/https://gamefound.com/projects/david-rose/varmints"
+      },
+      {
+        "project_id": 2212,
+        "title": "Artisans",
+        "started_at_utc": "2022-10-25T12:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20221127124700id_/https://gamefound.com/projects/v-games/artisans"
+      },
+      {
+        "project_id": 2362,
+        "title": "Destinies: Witchwood (Expansion & Reprint)",
+        "started_at_utc": "2022-10-25T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230301041446id_/https://gamefound.com/projects/lucky-duck-games/destinies-witchwood?ref=recommendation_projectHome_1"
+      },
+      {
+        "project_id": 2387,
+        "title": "20 Strong",
+        "started_at_utc": "2022-10-25T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202213812id_/https://gamefound.com/projects/chip-theory-games/20-strong?ref=cwowd"
+      },
+      {
+        "project_id": 2269,
+        "title": "Die-namo",
+        "started_at_utc": "2022-10-27T16:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230202221409id_/https://gamefound.com/projects/radioactive-bees/die-namo"
+      },
+      {
+        "project_id": 2468,
+        "title": "3KSES",
+        "started_at_utc": "2022-10-31T13:14:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20221215142338id_/https://gamefound.com/projects/bohemiaris/3-kses?ref=shelfclutter"
+      },
+      {
+        "project_id": 2378,
+        "title": "Legendary Tea Farmer",
+        "started_at_utc": "2022-11-01T08:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20230202215334id_/https://gamefound.com/projects/teafarmergame/legendary-tea-farmer"
+      },
+      {
+        "project_id": 2152,
+        "title": "No Such Thing As A Free Sandwich",
+        "started_at_utc": "2022-11-08T14:00:00Z",
+        "outcome_code": -1,
+        "archive_url": "https://web.archive.org/web/20221215142439id_/https://gamefound.com/projects/avianrampage-productions/no-such-thing-as-a-free-sandwich-?ref=shelfclutter"
+      },
+      {
+        "project_id": 2333,
+        "title": "Bestiary of Sigillum: Collector's Edition",
+        "started_at_utc": "2022-11-15T16:00:00Z",
+        "outcome_code": -2,
+        "archive_url": "https://web.archive.org/web/20230130011702id_/https://gamefound.com/projects/crowd-games/bestiary-of-sigillum-collectors-edition"
+      },
+      {
+        "project_id": 2246,
+        "title": "Glory and Empire: First Victories - Wellington versus Napoleon",
+        "started_at_utc": "2022-11-15T20:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230325232017id_/https://gamefound.com/projects/lnlp/glory-and-empire-first-victories/"
+      },
+      {
+        "project_id": 2457,
+        "title": "Custom Bags and Playmats for Board Games",
+        "started_at_utc": "2022-11-21T15:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230202220934id_/https://gamefound.com/projects/crafting-kingdoms/custom-themed-bags-and-playmats-for-board-games"
+      },
+      {
+        "project_id": 2525,
+        "title": "The Whisky Game",
+        "started_at_utc": "2022-11-22T15:30:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230129115528id_/https://gamefound.com/projects/whisky/the-whisky-game"
+      },
+      {
+        "project_id": 2404,
+        "title": "Mysthea and Icaion Solo Expansions",
+        "started_at_utc": "2022-11-23T16:15:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230328020154id_/https://gamefound.com/projects/tabula-games/mysthea-and-icaion-solo-expansions"
+      },
+      {
+        "project_id": 2512,
+        "title": "One Earth",
+        "started_at_utc": "2022-11-29T12:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230330003149id_/https://gamefound.com/projects/cation-arts/one-earth"
+      },
+      {
+        "project_id": 2526,
+        "title": "Christmas, Hanukkah, and Secret Santa Dice - 2022 Edition",
+        "started_at_utc": "2022-11-29T14:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230125161809id_/https://gamefound.com/projects/gate-keeper-games--dice/christmas-holiday-and-secret-santa-dice---2022-edition"
+      },
+      {
+        "project_id": 2315,
+        "title": "Arabella - a 18XX roll-and-write",
+        "started_at_utc": "2022-12-05T17:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230131132236id_/https://gamefound.com/projects/2d6ee-games/arabella-a-18xx-roll-and-write?ref=homepage-funded_2"
+      },
+      {
+        "project_id": 2309,
+        "title": "Monsters and Men - A Monsterhearts 2 Skin Anthology",
+        "started_at_utc": "2022-12-05T23:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20221210141714id_/https://gamefound.com/projects/smallredrobin13/monsters-and-men-a-monsterhearts-2-skin-anthology?ref=recommendation_projectHome_1"
+      },
+      {
+        "project_id": 2213,
+        "title": "Enemy at the Gates",
+        "started_at_utc": "2022-12-19T12:00:00Z",
+        "outcome_code": 0,
+        "archive_url": "https://web.archive.org/web/20230131132236id_/https://gamefound.com/projects/emperoll/enemy-at-the-gates?ref=homepage-topactive_8"
+      },
+      {
+        "project_id": 2575,
+        "title": "Linebacker II",
+        "started_at_utc": "2022-12-27T01:00:00Z",
+        "outcome_code": 1,
+        "archive_url": "https://web.archive.org/web/20230329114343id_/https://gamefound.com/projects/kevin-talley/linebacker-ii?ref=search\\nSkull"
+      }
+    ]
+  },
+  "candidate_evidence": {
+    "title": "Into the Cess and Citadel",
+    "kind": "system-neutral urban TTRPG supplement",
+    "previous_evidence": "agent-work/research/crowdfunding/gamefound-2022-2026-12-03.json",
+    "game_catalog_found": false,
+    "platform_project_id": 2011,
+    "campaign_start": "2022-07-14T13:00:00Z",
+    "campaign_end": "2022-08-14T02:00:00Z",
+    "native_url": "https://gamefound.com/en/projects/wet-ink-games/into-the-cess-and-citadel",
+    "funding_source": "https://web.archive.org/web/20220815160503id_/https://gamefound.com/projects/wet-ink-games/into-the-cess-and-citadel",
+    "metric_locator": "web/updateProjectStatistics native archived project state: campaignOutcome=1, fundsGathered=38227, backersCount=946; project goal=20000 USD",
+    "funding": {
+      "backers": 946,
+      "usd_pledged": 38227,
+      "usd_goal": 20000
+    },
+    "campaign_reference_type": "original Gamefound campaign, distinct from Kickstarter 2025 reprint",
+    "product_sources": [
+      {
+        "url": "https://feral-indie-studios.itch.io/into-the-cess-and-citadel",
+        "locator": "Publisher describes urban rules, city building and GM tools."
+      },
+      {
+        "url": "https://ttrpg.in/2022/11/27/120-trudging-in-the-cess-and-citadel/",
+        "locator": "Key Features, six-mile neighbourhood and nested subhexes, review dated 2022."
+      }
+    ],
+    "rule_locator": "To Build a City / Generating a City, pp. 70–73, The Six-Mile Scale and local boroughs",
+    "operational_requirement": {
+      "action": "Наполнять городские зоны на обзорной гекс-карте и детализировать выбранную зону отдельной сеткой",
+      "input": "Гексы 6 миль и заданные броски d6 по занятым гексам; вложенные гексы 1 миля для выбранной зоны",
+      "result": "Категории достатка обзорных гексов и привязка слоя особенностей и проблем к выбранному кварталу",
+      "acceptance": "Пустой гекс получает обычный достаток, результаты 2, 5 и 6 дают соответственно средний, богатый и роскошный. Детализация одного гекса создаёт вложенную карту квартала и не размечает соседний гекс."
+    },
+    "potential": "Укреплён сигнал спроса на оригинальное пособие в точном сценарии вложенной городской гекс-карты. Размер аудитории игры или спрос на отдельный продуктовый режим из числа спонсоров не выводится.",
+    "disposition": "Сохранить прежнее ограничение корпуса на городское дополнение, отдельную игру или изменение активного рейтинга не предлагать. Использовать как подтверждённый пример многомасштабного наполнения города."
+  },
+  "correction": {
+    "title": "CyberMetal 2012",
+    "previous_funding_status": "cancelled",
+    "confirmed_funding_status": "successful_and_fulfilled",
+    "source_project_id": 1177,
+    "native_archive": "https://web.archive.org/web/20230328011820id_/https://gamefound.com/projects/worldchampgameco/cybermetal",
+    "creator_final_update": "https://gamefound.com/pt/projects/worldchampgameco/cybermetal/updates/15",
+    "observed": "Нативный campaignOutcome=1, автор 14.11.2022 сообщил об окончании и отправке наград, причитающихся ответившим на опросы. Слово Terminate относится к завершению выполнения проекта.",
+    "effect": "Исправляется исход кампании. Доказательств задач с региональной гекс-картой по доступным материалам нет."
+  },
+  "phase_dedup_examples": [
+    {
+      "title": "AEGEAN",
+      "early_crowdfunding": "Kickstarter 2021, подтверждено издателем",
+      "source": "https://we-evolve.co.uk/support/about-us",
+      "gamefound_role": "поздняя продажа/управление взносами, не считать новым сбором по одной карточке"
+    },
+    {
+      "title": "Zerywia RPG - 5e",
+      "source": "https://www.kickstarter.com/projects/kolibaboardgames/zerywia-rpg-5e",
+      "gamefound_role": "карточка предлагает добавление к взносу; первоначальный Kickstarter отдельный"
+    },
+    {
+      "title": "The Few and Cursed Roleplaying Game",
+      "original_source": "https://www.kickstarter.com/projects/mikegnade/the-few-and-cursed-roleplaying-game/",
+      "original_start": "2022-10-11",
+      "gamefound_role": "подтверждённый первоначальный сбор находится на Kickstarter; карточка Gamefound не доказывает независимый запуск"
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Годовой счётчик публикаций и накопленный счётчик краудфандинга 19 декабря имеют разные единицы и периоды. После 19 декабря подтверждён как минимум Linebacker II, поэтому 175 нельзя использовать как итоговую сверку календарного 2022.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-gamefound-2022-control.json",
+      "next": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

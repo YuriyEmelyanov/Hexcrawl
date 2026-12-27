@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "model_version": "1.3-rc8",
+  "publication_authorized": false,
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/verification.json",
+  "status": "not_applied_changes_requested",
+  "score_applied": false,
+  "baseline_release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "baseline_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
+  "criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "level": "L2",
+      "before": {
+        "grade": null,
+        "points": null
+      },
+      "after": {
+        "grade": null,
+        "points": null
+      },
+      "delta": null,
+      "result": "pending_acceptance",
+      "method": "Сверка правила обзора, согласованных сценариев и выпущенного состояния PR №526.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/verification.json",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/README.md"
+      ],
+      "limitation": "Нет принятой численной оценки L2. Не назначать grade по одному пользовательскому сценарию."
+    },
+    {
+      "criterion_id": "S02-C05",
+      "level": "L1",
+      "before": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "after": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "delta": 0,
+      "result": "score_neutral",
+      "method": "Изменение проекции не добавляет приёмку ни одной строки VAL-01–04.",
+      "evidence": [
+        "agent-work/score/rules/S02-C05.md",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/verification.json"
+      ]
+    }
+  ],
+  "confirmed_increment": 0,
+  "limits": [
+    "Локальная браузерная приёмка использует сборку VTT и тестовую SQLite. Боевой D1 относится к проверке после отдельной публикации.",
+    "В первой попытке браузерный job GitHub остановлен лимитом на проверке восстановления комнат. Сценарий на той же сборке пройден локально. Повторный статус указан отдельно."
+  ]
+}

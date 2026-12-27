@@ -1,0 +1,292 @@
+{
+  "status": "completed",
+  "launch_started_at": "2026-12-15T09:57:27.740259Z",
+  "automation_run_id": "127f03e1-74e4-8330-b101-475be9014571",
+  "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-096",
+      "role": "programmer",
+      "released_at": "2026-12-15T09:59:26Z",
+      "outcome": "camp_handoff_returned_for_r4_roll_controls",
+      "result_ref": "agent-work/results/20261215T095903Z-programmer-HX-BL-096.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "reviewer",
+      "pr": 555,
+      "head_sha": "da9d76ef2d6ad00f17edda4c97c3a4de67a24b1c",
+      "released_at": "2026-12-15T10:04:06Z",
+      "outcome": "independent_technical_blocked_live_sheet_context",
+      "result_ref": "agent-work/results/20261215T095953Z-reviewer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "8c6bd51973bdf1a70114b9463f1018e8929cfaa3",
+      "released_at": "2026-12-15T10:08:15Z",
+      "outcome": "live_sheet_context_and_mobile_clipping_repaired",
+      "result_ref": "agent-work/results/20261215T100431Z-programmer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "reviewer",
+      "pr": 559,
+      "head_sha": "2baca6a2032820020e2f8cf910f6f13d3ba4e2a1",
+      "released_at": "2026-12-15T10:12:06Z",
+      "outcome": "independent_technical_blocked_reference_roll_missing",
+      "result_ref": "agent-work/results/20261215T100843Z-reviewer-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "pr": 559,
+      "head_sha": "eded54c9ad9adf2842e32d94fb75a20c3fab5c11",
+      "released_at": "2026-12-15T10:15:37Z",
+      "outcome": "reference_table_results_integrated_into_history",
+      "result_ref": "agent-work/results/20261215T101231Z-programmer-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "product_designer",
+      "released_at": "2026-12-15T10:19:39Z",
+      "outcome": "camp_roll_plan_and_chat_concept_ready",
+      "result_ref": "agent-work/results/20261215T101605Z-product_designer-HX-BL-096.json"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "interviewer",
+      "released_at": "2026-12-15T10:20:57Z",
+      "outcome": "camp_F11_rolls_chat_alignment_ready",
+      "result_ref": "agent-work/results/20261215T102012Z-interviewer-HX-BL-096.json"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "programmer",
+      "head_sha": "331a19774f9f7c33c3e7a8e63a9aa79a2b93b9e3",
+      "released_at": "2026-12-15T10:28:05Z",
+      "outcome": "camp_first_confirmed_rest_checkpoint",
+      "result_ref": "agent-work/results/20261215T102121Z-programmer-HX-BL-096.json"
+    }
+  ],
+  "queue": {
+    "evaluated_at": "2026-12-15T10:28:36Z",
+    "priority_epic": "HX-BL-080",
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-096",
+        "role": "programmer",
+        "stage": "implementation",
+        "decision_ref": "agent-work/handoffs/20261215T102121Z-programmer-HX-BL-096-programmer.json",
+        "head_sha": "331a19774f9f7c33c3e7a8e63a9aa79a2b93b9e3"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "technical_review",
+        "decision_ref": "agent-work/handoffs/20261215T100431Z-programmer-HX-BL-088-reviewer.json",
+        "pr": 555,
+        "head_sha": "8c6bd51973bdf1a70114b9463f1018e8929cfaa3"
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-096",
+      "role": "programmer",
+      "stage": "implementation",
+      "decision_ref": "agent-work/handoffs/20261215T102121Z-programmer-HX-BL-096-programmer.json",
+      "head_sha": "331a19774f9f7c33c3e7a8e63a9aa79a2b93b9e3"
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-094",
+        "reason": "waiting_ci",
+        "blocked_by": [],
+        "condition": "Успешный Check точного нового head. Независимая техническая проверка F1.0, включая приложение-источник, затем слепая продуктовая приёмка той же версии.",
+        "pr": 559,
+        "check_id": 49516449787
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-102"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      }
+    ],
+    "closed_epic_tasks": [
+      "HX-BL-079",
+      "HX-BL-085",
+      "HX-BL-086",
+      "HX-BL-087",
+      "HX-BL-089",
+      "HX-BL-090",
+      "HX-BL-091",
+      "HX-BL-093"
+    ],
+    "remaining_ms": 1731740,
+    "threshold_ms": 1800000,
+    "reserve_taken": false
+  },
+  "active_checkpoint": null,
+  "completed_at": "2026-12-15T10:29:00Z",
+  "updated_at": "2026-12-15T10:29:00Z",
+  "stop_reason": "queued_insufficient_time",
+  "core_claims_released": true,
+  "programmer_slot": null,
+  "owner_questions": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start_checked_at": "2026-12-15T09:57:45Z",
+    "start_enabled": true,
+    "end_checked_at": "2026-12-15T10:29:00Z",
+    "end_enabled": true,
+    "status": "verified",
+    "pause_reason": null
+  },
+  "checks": [
+    {
+      "task_id": "HX-BL-088",
+      "id": 49515137497,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "id": 49516449787,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "draft_pr_reconciliation": {
+    "status": "eligible_existing_drafts_reused",
+    "actions": [
+      {
+        "pr": 555,
+        "head_sha": "8c6bd51973bdf1a70114b9463f1018e8929cfaa3",
+        "check": 49515137497
+      },
+      {
+        "pr": 559,
+        "head_sha": "eded54c9ad9adf2842e32d94fb75a20c3fab5c11",
+        "check": 49516449787
+      }
+    ],
+    "incomplete_branch": {
+      "task_id": "HX-BL-096",
+      "head_sha": "331a19774f9f7c33c3e7a8e63a9aa79a2b93b9e3",
+      "condition": "Finish the clean approved F1.1 before opening the sole draft for Check"
+    }
+  },
+  "results_summary": [
+    "#555: independent review verified one Knife/one penalty and found the live master sheet collapse and narrow select clipping. Both fixed and the exact new Check passed. New independent acceptance still pending.",
+    "#559: independent review confirmed step disclosure and found that actual library table draws were absent. Fixed private/public archive with the original faces, deduplication and recovery. Exact new Check running.",
+    "HX-BL-096: repaired stale roll-controls handoff, compared camp plan and chat, aligned F1.1, and saved first real application path with all rolls explicitly disabled on separate branch. No new draft PR until the accepted scope is ready."
+  ],
+  "obstacles": [
+    "Selected programmer stage deferred with strictly less than 30 minutes remaining after validated checkpoint.",
+    "HX-BL-096 still needs complete adjustable watch/shelter, phases, checks, recovery effects and full rule integration.",
+    "#559 exact CI is still running. #555 and #559 current versions still require mandatory independent checks."
+  ],
+  "next_step": "Continue HX-BL-096 from 331a197 with camp plan and phase flow under F1.1, then choose current ready PR reviews by owner priority.",
+  "private_stand": {
+    "pr": 556,
+    "version": 79,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+    "deployment_status": "succeeded",
+    "owner_acceptance_pending": false
+  },
+  "stand_owner_acceptance_pending": false,
+  "automation_enabled": true
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-229",
+  "stage_id": "READING",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-229-places-analysis-20261217T162147.md",
+  "draft_spec_version": "R2",
+  "trigger": "Старый EXTERIOR-READ-Q01 ограничивался руинами. Требуется выбрать подготовку старого текста без автоматического раскрытия.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-C3.json",
+    "agent-work/specs/HX-BL-229-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "READING-Q01",
+      "topic": "Старые заметки",
+      "question": "Как мастер подготавливает неразмеченный текст для чтения?",
+      "reason": "В старом абзаце могут быть одновременно ориентир и секрет. До разметки текст закрыт в обоих вариантах.",
+      "options": [
+        {
+          "id": "A",
+          "text": "При подготовке выделить открытый отрывок и подтвердить его вид."
+        },
+        {
+          "id": "B",
+          "text": "Ввести самостоятельную короткую редакцию для чтения в карточке места."
+        }
+      ],
+      "recommendation": "A, чтобы не перепечатывать. Повторно проверять при изменении исходника, по умолчанию не обновлять показанный текст из частного.",
+      "requirement_refs": [
+        "C06.4"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "READING-Q01"
+  ],
+  "new_question_ids": [
+    "READING-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по READING-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-1363-ruins.svg",
+    "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-trade.svg",
+    "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-320-legacy.svg",
+    "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-editor.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:24:55.697Z"
+}

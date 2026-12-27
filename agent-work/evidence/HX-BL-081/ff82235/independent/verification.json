@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "reviewed_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "recorded_at": "2026-12-04T07:05:32Z",
+  "status": "changes_requested",
+  "independent_review": {
+    "isolated_checkout": true,
+    "verified_changed_blob_count": 18,
+    "verified_other_blobs": 4,
+    "blob_manifest": [
+      "2ef1b8c6d5c5913ecb050440d07c639919b686bb scripts/vtt-preview/index.html",
+      "6cd4326dfd41a51167515220622138a4a2c5c792 scripts/vtt-preview/room-model.mjs",
+      "5b8f733f3369217d036d721f2311f67133776759 scripts/vtt-preview/room-playback.mjs",
+      "782755f60e73741570611548a60d10fb0e16a4ec scripts/vtt-preview/room.mjs",
+      "064f37acc9dc8ba267878521582a50e79239f698 scripts/vtt-preview/server.mjs",
+      "b742bd4dfeb747b6164364a858b30a51bb1eac6e scripts/vtt-preview/ui.mjs",
+      "544628b884f755c6f98f3f569d7fc0a1e5baa8c9 scripts/vtt-sites/master-storage.mjs",
+      "44b179aa8301474184238b375f932daa8ce6cf7f scripts/vtt-sites/room-snapshot.mjs",
+      "efe51ad3edefbb6396299ca2bf73232b79133d25 scripts/vtt-sites/worker.mjs",
+      "ef8f46ec4508456a47b8b4f07a70cd62736f2209 src/App.tsx",
+      "5338a0a9ec72ea28fc585c7a7df68bca4f4e8834 src/styles.css",
+      "d7db414f33b5840678cf592ac8d9e946643a0f07 test/browser/vtt-editor-inline.mjs",
+      "c57d308650cb2a4c514758f66338d11908b43eee test/browser/vtt-production-preview.mjs",
+      "c0f8f67f16050362e168e33ab3e60361a227395e test/browser/vtt-room-preview.mjs",
+      "bec0aa155272ceace3145cb08d1a5ccc84111977 test/browser/vtt-start.mjs",
+      "7bf97068112c7eff033d0dfae2342748902fa16b test/helpers/generation-harness.mjs",
+      "7efe6169ec3b6aaeabc3fb42444e8017d6225a5c test/vttPartyPlacement.test.mjs",
+      "8e8908ea8ec161303b85598fbb3e27da20a38e16 test/vttRoutes.test.mjs",
+      "a523493d0fcd4895f25b7fe984bc6f60c9e83804 package.json",
+      "a3bdfcbca72245a51e5f317be67f561ced8a5bed package-lock.json",
+      "6b1aed51aedbe33a56771fb86f92b51424d6fb17 test/fixtures/classic-six-regions-seed42.json",
+      "3cb549228a79622e3f65bab77b54248d07360ad3 scripts/vtt-preview/editor.mjs"
+    ],
+    "rerun_findings": [
+      "HX081-REV-04",
+      "HX081-REV-05"
+    ]
+  },
+  "prior_findings_status": {
+    "HX081-REV-01": "pass 3-step rapid switch in separate master and two isolated guests; all four positions were rendered and reduced-motion remains stepwise.",
+    "HX081-REV-02": "pass short route in standalone and inline master. Terrain becomes visible from the first adjacent view. Arrival-only POI stays withheld until arrival.",
+    "HX081-REV-03": "pass on a newly generated map: preselection auto 0,-1 did not enable the start button, direct click followed by confirmation chose that exact hex."
+  },
+  "passed_regressions": [
+    "editor inline cache",
+    "native master JSON restore",
+    "same invitation across restore",
+    "nonadjacent relocation with two guests and both moods",
+    "arrival-only POI not sent before arrival",
+    "remembered-only landmark removed on the next stream frame after mode becomes current",
+    "link revocation stops stream, endpoint returns 404",
+    "one-megabyte synthetic D1 row preserves confirmed destination while omitting replay data"
+  ],
+  "findings": [
+    {
+      "id": "HX081-REV-04",
+      "head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+      "criterion_ids": [
+        "POS-R04",
+        "POS-AC04"
+      ],
+      "severity": "blocking",
+      "environment": "Chromium standalone master, genuine Node VTT preview, Classic classic-six-regions-seed42.json, 52 cells",
+      "before": {
+        "playback": "1,1",
+        "position": "1,-1",
+        "point": false,
+        "destination": "unseen",
+        "duration": "0.26s, 0.26s"
+      },
+      "after": {
+        "playback": "0,1",
+        "position": "1,-1",
+        "point": false,
+        "destination": "current",
+        "duration": "0s"
+      },
+      "no_visibility_frames": true,
+      "started_at": "2026-12-04T06:59:55Z",
+      "evidence_at": "2026-12-04T07:02:48Z",
+      "steps": [
+        "Open a room at (0, 1) and open its standalone master map.",
+        "Offer an ordinary legal 39-step adjacent route. Repeat directions [0,3] 18 times to move between (0,1) and (1,1), then append [0,2,2] to finish at (1,-1). Wait for the proposal to appear.",
+        "Confirm once. At 10.15 seconds, while the marker is still on the alternating segment and the destination hex is outside LOS, change room visibility to remembered mode.",
+        "Compare the master fog polygon for 1,-1 to the visible marker at the moment the mode changes."
+      ],
+      "observed": "The marker is still at (0,1) or (1,1) and moving. Revision from the mode action does not include visibilityFrames after ten seconds; the fog immediately represents the settled destination (1,-1).",
+      "expected": "The master sees the fog belonging to the displayed step until the marker reaches a position with line of sight. A mode change alone cannot reveal the final visibility before the marker reaches that step.",
+      "acceptance": "Repeat the same route where the visibility mode changes after ten seconds and confirm per-step visibility. Also repeat ordinary 3-step and immediate-mode-switch scenarios plus guest projection and rejoin. Do not introduce a replay limit for routes where valid animation is active.",
+      "evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/independent/long-route-visibility.json",
+      "independent_witness": {
+        "inline": "long {\"before\":{\"marker\":\"1,1\",\"fog\":\"unseen\"},\"after\":{\"marker\":\"0,1\",\"fog\":\"current\"},\"retainedFrames\":null}",
+        "standalone_reproduced": true
+      }
+    },
+    {
+      "id": "HX081-REV-05",
+      "severity": "blocking",
+      "criterion_ids": [
+        "POS-R04",
+        "POS-AC04"
+      ],
+      "observed": "Новое неподтверждённое предложение [5], принятое сразу после подтверждения маршрута [0,2,2], удаляет запись о предыдущем движении. У мастера и двух гостей маркер перескакивает 0,1 → 1,-1. Начальных кадров гостям не отправлено. Новый маршрут остаётся неподтверждённым.",
+      "expected": "Мастер и подключённые игроки проходят все шаги уже подтверждённого маршрута. Следующее предложение не меняет принятую позицию и не прерывает показ прежнего маршрута.",
+      "steps": [
+        "Classic seed42, открыть комнату на 0,1, мастер и два гостя подключены.",
+        "Предложить [0,2,2] и подтвердить ровно один раз.",
+        "До следующего опроса, уже на новой актуальной ревизии, предложить из 1,-1 корректный соседний шаг [5]. Его не подтверждать.",
+        "Сверить координаты маркера во всех окнах и поступившие кадры."
+      ],
+      "witness": [
+        {
+          "label": "master",
+          "steps": [
+            "0,1",
+            "1,-1"
+          ],
+          "network": []
+        },
+        {
+          "label": "one",
+          "steps": [
+            "0,1",
+            "1,-1"
+          ],
+          "network": []
+        },
+        {
+          "label": "two",
+          "steps": [
+            "0,1",
+            "1,-1"
+          ],
+          "network": []
+        },
+        {
+          "acceptedRoute": [
+            0,
+            2,
+            2
+          ],
+          "nextProposal": [
+            5
+          ],
+          "nextProposalConfirmed": false,
+          "masterReceiptStillAvailable": false
+        }
+      ],
+      "source": "scripts/vtt-preview/room.mjs:91–102; activeTravel and guest projection",
+      "evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/independent/verification.json"
+    }
+  ],
+  "score_assessment": {
+    "status": "insufficient_evidence_for_award",
+    "version": "1.3-rc8",
+    "sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+    "method": "Scope against F1, exact-SHA cross-client evidence and accepted score ledger. No grade transition supported before corrections.",
+    "criteria": [
+      {
+        "id": "S02-C05",
+        "level": "L1",
+        "scope": "Общий валидатор мира",
+        "before": 7.407407407407407,
+        "after": 7.407407407407407,
+        "delta": 0,
+        "status": "score-neutral",
+        "baseline": "agent-work/evidence/HX-BL-073/release-b1b8c1b/score-assessment.json"
+      },
+      {
+        "id": "S04-C03",
+        "level": "L2",
+        "scope": "Игровые слои и визуальные представления",
+        "before": null,
+        "after": null,
+        "delta": 0,
+        "status": "preliminary_no_award",
+        "not_counted_reason": "POS-R04 / POS-AC04 блокируют приёмку, L2 пока без суммарного балла."
+      }
+    ],
+    "publication": false
+  },
+  "ci_at_review": [
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47285093292",
+  "action_checks_evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/verification.json",
+  "private_stand": null,
+  "publication_authorized": false
+}

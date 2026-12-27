@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-242",
+  "role": "interviewer",
+  "stage": "alignment",
+  "run_id": "20261217T163119Z-interviewer-HX-BL-242",
+  "claim_ref": "agent-work/claims/20261217T163119Z-interviewer-HX-BL-242.json",
+  "launch_started_at": "2026-12-17T15:02:46.273642Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+  "acquired_at": "2026-12-17T16:31:19.996Z",
+  "heartbeat_at": "2026-12-17T16:31:19.996Z",
+  "generation": 4675,
+  "status": "alignment_waiting_owner",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": "agent-work/handoffs/20261217T163026Z-product_designer-HX-BL-242-interviewer.json",
+  "start_remaining_ms": 1886277.642,
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "completed_at": "2026-12-17T16:31:30.753Z",
+  "pr": null,
+  "result_ref": "agent-work/results/20261217T163119Z-interviewer-HX-BL-242.json",
+  "handoff_ref": "agent-work/handoffs/20261217T163119Z-interviewer-HX-BL-242-interviewer.json",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по PLACE-Q01, PLACE-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "condition_to_continue": "После ответа владельца по PLACE-Q01, PLACE-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "evidence_refs": [
+    "agent-work/interviews/HX-BL-242/PLACE/round-001.json",
+    "agent-work/specs/HX-BL-242-places-analysis-20261217T162900.md",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-1363-open.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-390-master.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-320-edit.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-390-conflict.svg",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/specs/HX-BL-242-concept-R2.md"
+  ],
+  "release_authorized": false,
+  "summary": "Согласовать судьбу записи после удаления точки и повторный выбор места без дублирования запасов.",
+  "open_question_ids": [
+    "PLACE-Q01",
+    "PLACE-Q02"
+  ],
+  "decisions_pending": [
+    {
+      "question_id": "PLACE-Q01",
+      "topic": "Удаление точки",
+      "question": "Что происходит с местом, если мастер удаляет его единственную точку на карте?",
+      "reason": "В нём могут остаться свидетельства и авторский текст.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Хранить непривязанное место в справочнике мастера, прежнюю выдачу через точку прекратить."
+        },
+        {
+          "id": "B",
+          "text": "Переместить место в архив с возможностью восстановления, исключить из обычного поиска."
+        }
+      ],
+      "recommendation": "A, позволяет переместить место и восстановить связь. Новое раскрытие только по явной команде.",
+      "requirement_refs": [
+        "HX-BL-242/1",
+        "HX-BL-242/2"
+      ]
+    },
+    {
+      "question_id": "PLACE-Q02",
+      "topic": "Повторное использование",
+      "question": "Как поступить, если мастер выбирает запись уже существующей углежогни для второй точки?",
+      "reason": "Общие запасы не должны случайно расходоваться сразу в двух местах.",
+      "options": [
+        {
+          "id": "A",
+          "text": "По умолчанию создать независимую копию описания без истории, запасов и выдачи."
+        },
+        {
+          "id": "B",
+          "text": "Привязать как второй подход к тому же месту с общим состоянием после подтверждения."
+        }
+      ],
+      "recommendation": "A, снижает риск перепутать два одинаковых места. Не создавать повторную добычу.",
+      "requirement_refs": [
+        "HX-BL-242/1",
+        "HX-BL-242/2"
+      ]
+    }
+  ]
+}

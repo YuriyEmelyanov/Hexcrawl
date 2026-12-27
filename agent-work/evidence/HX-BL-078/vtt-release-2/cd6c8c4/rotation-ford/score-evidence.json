@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "model_version": "1.3-rc8",
+  "level": "L2",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+  "current_score_mutation": false,
+  "decision": "pending_independent_review",
+  "criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "baseline": {
+        "grade": null,
+        "points": null
+      },
+      "expected_delta": "unknown",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/rotation-ford/verification.json#rotation",
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/rotation-ford/verification.json#overlapping_ford"
+      ],
+      "method": "Два браузерных сценария со скрытием, независимая контрольная комната, сравнение штрихов и фактического SVG."
+    },
+    {
+      "criterion_id": "S02-C05",
+      "baseline": {
+        "grade": null,
+        "points": null
+      },
+      "expected_delta": "unknown",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/rotation-ford/verification.json#legacy_import",
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/rotation-ford/verification.json#rotation"
+      ],
+      "method": "Приватный импорт той же комнаты, сохранение ссылки и позиции, отказ изменённой карте и следующий подтверждённый ход."
+    }
+  ],
+  "limitations": [
+    "Данные собраны на подготовленной сборке, опубликованные баллы в этом этапе не учитываются.",
+    "Предварительный grade и delta по модели определяет проверяющий."
+  ]
+}

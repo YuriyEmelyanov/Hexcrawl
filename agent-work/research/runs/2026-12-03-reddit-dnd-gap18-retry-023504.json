@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap18-retry-023504",
+  "status": "partial_source_blocked",
+  "stage": "r/DnD eighteenth exact November comment gap recovery retry",
+  "started_at_utc": "2026-12-03T02:35:04.315Z",
+  "stage_started_at_utc": "2026-12-03T02:36:11.355Z",
+  "checkpointed_at_utc": "2026-12-03T02:45:47.179Z",
+  "goal": "Close r/DnD comments 2026-11-18T23:09:28Z–2026-11-19T00:00:00Z.",
+  "last_successful_step": "Forward pass reached both exact boundaries and all 141 unique comments were screened; reverse pass independently matched 105.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments search",
+    "action": "reverse pagination of the lower segment",
+    "safe_locator": "r/DnD after=1795043367 before=1795043980 limit=1 sort=desc"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Independent reverse proof remains incomplete for 36 lower-bound records; exact completeness is not claimed.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-evidence.json"
+  ],
+  "exact_continuation": "After source cooldown, retry reverse after=1795043367 before=1795043980 limit=1 sort=desc until the lower boundary; compare against the 36 saved forward-only IDs.",
+  "needs_owner_action": false,
+  "result": {
+    "forward_unique_comments": 141,
+    "reverse_matched_comments": 105,
+    "remaining_reverse_comments": 36,
+    "candidates_reviewed": 6,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "open_windows_unchanged": 35
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-evidence.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-retry-023504.json"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-legacy-paired-poi",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "candidate_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "tree_sha": "a197a5d2e2a8f0442dad91dea478b9e6bb3a9bcd",
+  "base_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+  "branch": "agent/hx078-f11-resume",
+  "status": "review_ready",
+  "review_ready": true,
+  "previous_ref": "agent-work/results/2026-11-30-reviewer-HX078-first-slice-a83c37e.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-legacy-paired-poi.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-release-4edfbbd/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-legacy-paired-poi-reviewer.json",
+  "release_brief_ref": "agent-work/evidence/HX-BL-078/vtt-first-release-4edfbbd/release-review.md",
+  "release_stage": "VTT-FIRST",
+  "integration_tree_sha": "2119a0e49bba5352f6ee0dcca8b6cf0a09be31e4",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "criterion": "VTT-AC03",
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Провести одну итоговую независимую проверку всего первого выпуска VTT в PR522 на точном SHA и интегрированной сборке по F1.1. Сверить карту и туман, права, ход, кэш и JSON. На отдельно разрешённом пилоте подтвердить анонимный вход, отклик и восстановление по прежней ссылке, включая российские сети без VPN. После приёмки запросить решение о публикации точного пакета.",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46491147388",
+  "test_change_summary": {
+    "base_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+    "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "added": 4,
+    "removed": 0,
+    "modified": 6,
+    "suites": [
+      {
+        "suite": "Chromium test/browser/vtt-room-preview.mjs",
+        "added": 3,
+        "removed": 0,
+        "modified": 6,
+        "scenario": "Both POIs visible, water only (rotated), neither visible. Both-visible also checks restart. Existing four editor-profile cases and two ferry variants still validate the fields of the allowed route segments.",
+        "scenario_ids": [
+          "both-visible",
+          "water-only",
+          "neither-visible"
+        ],
+        "risk": "Supported land/water pairs drew two smaller markers. The allowed graphics-only trail phase needs to stay within one cycle.",
+        "reuse_or_new_reason": "Use the normal VTT browser runner with lake-reentry-map.json and update the existing shared public route-schema assertion."
+      },
+      {
+        "suite": "Node test/vttRoutes.test.mjs",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "A dashed line clips to a hex with the phase of the source stroke. A solid path uses no phase.",
+        "risk": "A clipped trail started its dashes over. Existing geometry bounds only verified coordinates, and would pass on the defective pattern.",
+        "reuse_or_new_reason": "The single focused Node case executes the existing public projection directly."
+      }
+    ],
+    "count_source": "git diff a83c37e028c49490c8e02cfc638cafd2d543ba19..4edfbbd4501ba3d8badf2a723a905f823c1403c5 -- test/browser/vtt-room-preview.mjs test/vttRoutes.test.mjs. Three explicit Chromium inputs, six uses of the changed schema check and one Node case."
+  },
+  "change": {
+    "before": "Hut and Rocks drawn together, off-center at 11.76 SVG units each.",
+    "after": "One allowed centered marker at 17.36 SVG units. Master and guests with both authorized see Hut; guests with only water authorized see Rocks; with neither, no icon.",
+    "stored_data": "Both room POIs remain available to the master after restart. Each guest still receives only POIs allowed by the room.",
+    "implementation": "The renderer draws the first authorized POI in editor order. Visible dashed trail fragments retain the editor's pattern and carry only the phase within one cycle.",
+    "trail_visual": {
+      "checkedPositions": 53,
+      "differencesBefore": 53,
+      "differencesAfter": 0
+    }
+  },
+  "owner_input": "Надо не замечание закрыть, а разработку завершить. Подготовить к итоговой проверке перед публикацией.",
+  "acceptance": [
+    "Use exact SHA and compare the old supported map in editor, master and two guest viewports.",
+    "Check one centered marker, approved-water fallback, no guest marker for two hidden POIs, rotation and original invitation after restart.",
+    "Keep Russian no-VPN access and hosted response time pending until tested on the authorized deployment, separately from local/CI."
+  ],
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "expected_delta": null,
+    "criteria": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "status": "awaiting_reviewer_assessment"
+  },
+  "pilot": {
+    "status": "pending_post_review",
+    "regional_status": "unverified_from_russian_network",
+    "no_vpn_test_ref": "agent-work/evidence/HX-BL-078/first-slice-review-a83c37e/verification.json",
+    "change_applied": false
+  },
+  "all_release_criteria": [
+    [
+      "VTT-AC01",
+      "Вход из редактора и два игрока",
+      "Проверены Classic, Knave 2e, Crows, Mythic и ограничение масштаба. В локальной сборке Worker/D1 два чистых браузера открыли одну ссылку."
+    ],
+    [
+      "VTT-AC02",
+      "Стрелка и подтверждение хода",
+      "Браузер проверил общую стрелку, неизменную позицию до подтверждения, водный гекс и восстановление после хода. Worker проверил замену и отмену предложения, отказ устаревшему и повторному подтверждению, права гостя и край карты."
+    ],
+    [
+      "VTT-AC03",
+      "Карта и текущий обзор",
+      "Проверены дальности 1–3, туман мастера, разрешённая карта игроков, маршруты, переправы, значки старой карты, поворот и штрихи обрезанной тропы. На границе обзора цветовые переходы рассчитываются по разрешённым гексам."
+    ],
+    [
+      "VTT-AC06",
+      "Права и раздельный вид",
+      "У двух гостей совпал разрешённый вид. В сквозной проверке Worker/D1 авторская заметка осталась у мастера. Проекции игрока проверены на входе и восстановлении."
+    ],
+    [
+      "VTT-AC08",
+      "Кэш и прежняя ссылка",
+      "В проверке Worker/D1 мастер вернулся из новой вкладки того же браузера, а оба гостя открыли прежнюю ссылку после перезапуска. Браузерный сценарий также проверяет неподтверждённую стрелку."
+    ],
+    [
+      "VTT-AC12",
+      "Приватный JSON и перенос",
+      "HTTPS-сценарий проверяет старый приватный файл в чистом браузере, актуальную позицию, прежнюю ссылку, отказ по недействительному файлу и отдельную комнату на той же карте."
+    ]
+  ],
+  "known_limitations": [
+    "Во время первой проверки приватного импорта при 503 карта и снимок доступны для повторного подключения в этой вкладке. Для повторной попытки после её закрытия потребуется снова открыть файл. Кэш уже связанной комнаты покрыт отдельным сценарием.",
+    "Доступ без аккаунта, отклик и работа из России без VPN подлежат проверке на размещённом точном пакете. Локальные измерения получены на одном ходе с эмулятором Worker/D1.",
+    "По F1.1 общий режим истории, ручная видимость и вид «Глазами игроков» входят в выпуск 2. Журнал, выборочное раскрытие полей и перенос полного состояния входят в выпуск 3."
+  ],
+  "integration": {
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "product_head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "merge_tree": "2119a0e49bba5352f6ee0dcca8b6cf0a09be31e4",
+    "merge_conflicts": false,
+    "build": "npm run build:vtt-sites",
+    "artifacts_sha256": {
+      "dist/client/ui.mjs": "155cbec383e5c94a653cc8c4521058bff6de07ff7b44819c9ed0c1bd946471a0",
+      "dist/server/index.js": "beeeab0eaabd298decdb070c306b555f584daf6a53d8a49cefaf26edfec0bbe9"
+    },
+    "target": "ChatGPT Sites Worker/D1 package, built and exercised against an isolated loopback instance",
+    "publication_target_pending": true
+  }
+}

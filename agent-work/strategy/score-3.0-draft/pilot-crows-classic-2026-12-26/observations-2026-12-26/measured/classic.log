@@ -1,0 +1,8 @@
+fixture {"mode":"classic","position":"2,0","actors":["GM desktop","A 390x844 touch","B 1100x800 desktop"],"controlled_loopback":true,"sha256":"d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"}
+classic-parameters {"actor_id":"8279a2c2-6e38-4def-83a0-1fbbab950972","fields":{"Stress":{"current":4,"max":9},"Oath marker":"Blue cairn","Lore debt":2},"foreign_card_absent":true,"no_crows_fields":true}
+classic-link {"actor_id":"8279a2c2-6e38-4def-83a0-1fbbab950972","item_id":"ab47346d-80bb-4676-83fc-eb1cf7b7fc82","item":"Reed pin","updated_custom_field":"North cairn","current":4,"maximum":9,"custom_number_after_reload":2,"foreign_holder":false,"reload":true}
+CASE P01.2 PASS Fully matched assigned arbitrary fields/current+maximum, edited nonstandard text remains visible, no forced Crows mechanics, linked RES holder and item same actor on GM/A and F5. CHAR→RES variant directly verified.
+CASE P01.4 PARTIAL One actor/owner and foreign card/holder absence verified; explicit new portrait/rights reassignment not exercised.
+CASE P05.3 PARTIAL F5 exact field + item/ID readback; transfer to a new device/session and changed right not exercised.
+CASE R01.1 PARTIAL Same exact actor/item holder persists; full ownership/quantity and negative invalid change not exercised.
+MEASURED REPORT classic SCRIPTED_WORKFLOW_COMPLETE /tmp/model3-pilot-measured/classic-report.json

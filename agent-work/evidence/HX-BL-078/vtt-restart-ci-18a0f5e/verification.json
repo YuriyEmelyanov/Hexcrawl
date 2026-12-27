@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-1",
+  "pr": 522,
+  "head_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+  "base_sha": "a739701dd76a405b9dd7710603d9932fe546d2de",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "finding_id": "HX078-AC03-FORD-LEGACY-RESUME",
+  "previous_ref": "agent-work/results/2026-12-01-programmer-HX078-ford-approaches-0300.json",
+  "result": "Устранено ложное падение проверки восстановления комнаты Classic: сравнение значков выполняется после переподключения прежних вкладок. Управляемая задержка воспроизвела исходное падение и прошла с исправлением. Весь браузерный набор VTT прошёл локально, включая четыре режима, восстановление, паром и брод.",
+  "checks": {
+    "previous_ci": {
+      "job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46542546316/job/142284713299",
+      "run_id": 46542546316,
+      "head_sha": "a739701dd76a405b9dd7710603d9932fe546d2de",
+      "result": "browser failed in verifyRoom:380 comparing fresh player's one Village marker to an empty array in the existing tab",
+      "server_snapshot_assertions_passed_before_failure": true,
+      "check": "passed",
+      "world_random": "passed",
+      "vtt_https": "passed"
+    },
+    "diagnostic": {
+      "baseline": {
+        "exit_code": 1,
+        "observed": {
+          "phase": "fresh-player-online-existing-player-offline",
+          "freshIcons": 1,
+          "existingIcons": 0
+        }
+      },
+      "fixed": {
+        "exit_code": 0,
+        "observed_during_disconnect": {
+          "phase": "fresh-player-online-existing-player-offline",
+          "freshIcons": 1,
+          "existingIcons": 0
+        },
+        "classic_after_reconnect": "expected POI present in old and fresh tabs"
+      },
+      "method": "Temporarily hold the existing player's polling offline through the fresh tab startup, then restore it. Diagnostic outside product diff."
+    },
+    "local_browser": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "scenarios": [
+        {
+          "mode": "classic",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": true
+        },
+        {
+          "mode": "knave",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": false
+        },
+        {
+          "mode": "crows",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": false
+        },
+        {
+          "mode": "mythic",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": false
+        },
+        {
+          "mode": "classic-generated-editor-restore",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": null
+        },
+        {
+          "mode": "lake-start-and-return",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": null
+        },
+        {
+          "mode": "paired-pois",
+          "wholeGlyph": null,
+          "sameApproaches": null,
+          "durableRoomRestart": null
+        },
+        {
+          "mode": "trail-ferry",
+          "wholeGlyph": true,
+          "sameApproaches": null,
+          "durableRoomRestart": null
+        },
+        {
+          "mode": "trail-ferry-legacy-reversed-copy",
+          "wholeGlyph": true,
+          "sameApproaches": null,
+          "durableRoomRestart": null
+        },
+        {
+          "mode": "ford-legacy-reversed-copy",
+          "wholeGlyph": null,
+          "sameApproaches": true,
+          "durableRoomRestart": null
+        }
+      ]
+    },
+    "product_source_unchanged": {
+      "verified": true,
+      "changed_paths": [
+        "test/browser/vtt-room-preview.mjs"
+      ],
+      "previous_ford_evidence": "agent-work/evidence/HX-BL-078/vtt-ford-approaches-a739701/verification.json"
+    },
+    "ci": {
+      "run_id": 46550240769,
+      "head_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46550240769",
+      "jobs": [
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": []
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "integration": {
+      "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "7a0b395f5fe4f8d5f2640f984f23f7e34268f343"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "a739701dd76a405b9dd7710603d9932fe546d2de",
+    "head_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Chromium test/browser/vtt-room-preview.mjs",
+    "scenario": "Classic: сравнение восстановленного значка новой и прежних вкладок после переподключения. Проверка сверяет обе прежние вкладки с ожидаемым значком из редактора.",
+    "risk": "Новый игрок мог загрузить состояние до следующего успешного запроса открытого игрока. Сервер уже возвращал прежний снимок, а браузер ещё скрывал карту на время разрыва.",
+    "reuse_or_new_reason": "Дождались наблюдаемого состояния в существующем сценарии восстановления. Диагностика с задержкой временная.",
+    "count_source": "git diff a739701dd76a405b9dd7710603d9932fe546d2de..18a0f5e4666eb4307e3369b10974b5e77c3d77ee -- test/browser/vtt-room-preview.mjs; изменена ветка с хранилищем только в Classic.",
+    "executed": 10,
+    "passed": 10,
+    "skipped": 0
+  },
+  "recorded_at": "2026-12-01T01:04:16.791Z"
+}

@@ -1,0 +1,29 @@
+{
+  "checked_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "tree": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+  "scope": "GL-AC02",
+  "geometric_model": "The three hexes around any valid canonical grid vertex also share edges pairwise. The no-shared-edge probe uses the closest separated full hex basins on the fixture.",
+  "tested": [
+    {
+      "scenario": "GL-AC02 multi-ID choice, cancellation, losses, name, water point, note, Undo/Redo and reimport",
+      "before_sha256": "214559a52e0d5dd01b7a29af757aeda735a00701edaafbf37eba64b5bd1c23ff",
+      "merged_sha256": "b870a89bf50b15644aefe655f809f0e3355166960627f04b5535299a9cd8df5f",
+      "retained_id": 2,
+      "losses": [
+        "lake:1",
+        "name:lake:1"
+      ],
+      "new_water_count": 6
+    },
+    {
+      "scenario": "GL-AC02 nearby bodies without a shared edge stay separate",
+      "existing1": "-1,0",
+      "existing2": "3,0",
+      "ids": [
+        1,
+        2
+      ],
+      "sha256": "522650b85ca895d814364b7dbbc73723d1b9983b920fde12107911edd8373076"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "stage": "check_chat_coverage_before_trimming_device_history",
+  "run_id": "20261206T122054Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:57:15Z",
+  "completed_at": "2026-12-06T12:23:52Z",
+  "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "result_ref": "agent-work/results/20261206T122054Z-programmer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:20:53Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T12:23:53Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "implementation_complete",
+  "pr": 540,
+  "head_tree_sha": "ce936826888d6710fd7d9dc77343740f5ae4e664",
+  "previous_head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T122054Z-programmer-HX-BL-079/pretrim-delivery-coverage.json",
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
+    "status": "in_progress",
+    "local_npm_check": "started",
+    "typescript": "passed",
+    "transport": "4 passed",
+    "compiled_sites_build": "passed",
+    "classic_browser": "passed, including 150-entry history fixture"
+  },
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 0597aa4. Сверить длинную историю и поздний доставленный ответ, реальные пропуски, восстановленный диапазон, черновик и перезапуск. Проверить статус общего CI.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T122054Z-programmer-HX-BL-079-reviewer.json"
+}

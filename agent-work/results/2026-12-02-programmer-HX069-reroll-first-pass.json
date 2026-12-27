@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "Classic reroll F1 first pass",
+  "run_id": "2026-12-02-programmer-HX069-reroll-first-pass",
+  "handoff": "agent-work/handoffs/2026-12-02-analyst-HX069-reroll-F1-programmer.json",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "min": 30,
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-first-pass.json",
+  "acquired_at": "2026-12-02T21:14:46.069Z",
+  "heartbeat_at": "2026-12-02T21:14:46.069Z",
+  "dispatch_started_at": "2026-12-02T21:01:11Z",
+  "generation": 1609,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "result": "В черновике PR №528 переброс сохраняет актуальные и сброшенные внешние биомы, проверенную наземную POI с двумя именами и ручной паром при старой внешней привязке.",
+  "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+  "pr": 528,
+  "checks": {
+    "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "typescript": {
+      "status": "passed",
+      "command": "tsc --noEmit"
+    },
+    "build": {
+      "status": "passed",
+      "command": "npm run build"
+    },
+    "browser_real_map": {
+      "status": "passed",
+      "scenario": "Classic, seed 42, Местность, Материк. Два переброса с внешними биомами и отдельный переброс с новой двуязычной точкой."
+    },
+    "road_seam": {
+      "status": "passed",
+      "tested": 1,
+      "passed": 1,
+      "scenario": "Classic seed 1, районы по 8 клеток. Дорога закончилась у точки, тип переправы остался ferry. Undo/Redo точны."
+    },
+    "previous_checkpoint_save_history": {
+      "status": "passed",
+      "checked_sha": "afc8bbc976f7f60b3bfe39b41f56524adb9e4e61",
+      "command": "node test/browser/save-history.smoke.mjs"
+    },
+    "previous_checkpoint_node": {
+      "status": "passed",
+      "checked_sha": "afc8bbc976f7f60b3bfe39b41f56524adb9e4e61",
+      "tests": 13,
+      "passed": 13
+    },
+    "earlier_local_node_run": {
+      "status": "superseded_stopped",
+      "checked_sha": "5b0f5242a23ea2af655f09b2f00e64d411827617",
+      "reason": "На исходном черновике запуск прерван после появления двух новых проверенных ревизий."
+    },
+    "github": [
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46975004925",
+        "id": 46975004925
+      },
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46975004893",
+        "id": 46975004893
+      }
+    ]
+  },
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/a704eb0/README.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/a704eb0/verification.json",
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "feature": "Classic reroll retains a manually changed exterior crossing when the road seam disappears",
+        "suite": "Node mapTransactions",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Тип существующей внешней переправы при исчезновении прежнего стыка",
+        "reuse_or_new_reason": "Прежняя проверка генерации не защищает тип переправы в сценарии потери стыка; использует тот же стенд mapTransactions."
+      },
+      {
+        "feature": "Generation checkpoints retain their meaning after a manual edit",
+        "suite": "test:browser/save-history",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Текущие внешние биомы, сброс старого биома, создание/имена и удаление POI при перебросе.",
+        "reuse_or_new_reason": "Добавлены проверки к имеющемуся проходу сохранений, повтора и отмены."
+      }
+    ],
+    "count_source": "Logical scenarios in exact base→head diff. Temporary browser probes tracked separately.",
+    "adhoc_probe_count": 3
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Продолжить PR №528 с сохранённого SHA. Первым проверить перенос именованной POI через границу в обе стороны по F1-AC8. Затем внешние сети при изменении геометрии стыка и целостность города по F1-AC7/AC9. На точном связном пакете повторить полные проверки и передать на независимую приёмку.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-first-pass-continuation.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T21:14:43Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T21:32:03Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T21:32:04.367Z"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage_id": "REROLL",
+  "state": "implementation_checkpoint",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/a704eb0/verification.json",
+  "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-first-pass.json",
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "remaining_work": [
+    "Проверить и при необходимости поправить перенос POI через границу по текущему положению, в том числе редактируемые имена и удаление старого адреса.",
+    "Сохранить внешние сети при изменении геометрии стыка",
+    "Подтвердить непрерывность города на границе",
+    "Пройти полный набор на связном пакете и передать независимому проверяющему"
+  ],
+  "first_scenario": {
+    "spec": "F1-AC8",
+    "fixture_ref": "agent-work/evidence/HX-BL-069/acceptance-D1/poi-move-q02.json"
+  },
+  "forecast": {
+    "original_total_runs": "6–10",
+    "known_remaining": "Открыты три ветви приёмки F1 и независимая проверка, существующая оценка остаётся ориентиром"
+  },
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №528 с сохранённого SHA. Первым проверить перенос именованной POI через границу в обе стороны по F1-AC8. Затем внешние сети при изменении геометрии стыка и целостность города по F1-AC7/AC9. На точном связном пакете повторить полные проверки и передать на независимую приёмку."
+}

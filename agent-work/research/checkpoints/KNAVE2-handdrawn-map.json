@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-14T0435-KNAVE2-corpus-disposition",
+  "status": "closed_available_corpus_with_conditional_unverified_source",
+  "result_ref": "agent-work/research/runs/2026-11-14T0435-KNAVE2-corpus-disposition.json",
+  "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
+  "prior_checkpoint_run": "2026-11-14T0332-KNAVE2-handdrawn-resume",
+  "available_corpus_admissibility_complete": true,
+  "original_full_crosspost_identity_verified": false,
+  "remaining_active_cursor": [],
+  "conditional_unverified_followup": {
+    "source": "KN2-HD-S2",
+    "status": "parked_external_source_not_recurring_primary_cursor",
+    "trigger": "New accessible primary post/author/media evidence or explicit owner priority.",
+    "exact_work": "CompareTheUninvestigated account and imageIDsc6hbhxn3y2yd1/epjjwdu3y2yd1; mark duplicate/distinct with evidence.",
+    "no_unconditional_repeat": true
+  },
+  "closure_basis": "Prior checkpoint already allowed excluded-unverified status when inaccessible. Closure is admissibility of available corpus, not proof of the unread source.",
+  "next_candidate": {
+    "id": "HX-RSR-SD-TRENDALOR-ARTIFACT-GUIDE",
+    "game_id": "SD",
+    "layer": "L1",
+    "active_reference_rank": 4,
+    "target_url": "https://revivifygames.com/blogs/news/the-overachiever-s-guide-to-lazy-hexcrawl-building",
+    "action": "Start from retainedTrendalorobservation, inspect previously uninspected regional map and linked public playerguide as one bounded project; determine authored-vs-borrowed geography and concrete map-preparation use.",
+    "completion_condition": "Complete accessible map/guide corpus with author/project dedup and source applicability; no repeat of already closed article summary or SD rule audit.",
+    "why_now": "Knave available corpus has an admissibility result; next high-ranked game with a recorded explicit artifact/guide gap and a primary blog source.",
+    "existing_observation_ref": "agent-work/research/observations.json#HX-OBS-SD-TRENDALOR-20250801",
+    "priority_reassessment_required": true
+  },
+  "diagnostics": {
+    "status": "completed_bounded_admissibility_source_identity_unverified",
+    "run_id": "2026-11-14T0435-KNAVE2-corpus-disposition",
+    "stage": "available_corpus_source_to_model_disposition_complete",
+    "last_successful_step": "Reconciled all four existing observations, two previously viewed artifacts and activeKnaveprior basis; validated six admissibility decisions; saved consolidated JSON/overview.",
+    "failed_operation": {
+      "tool": "search_service_web_run.open",
+      "action": "Read candidate public post",
+      "locator": "https://www.reddit.com/r/NSRRPG/comments/1ggct7v/some_maps_i_made_comissions_are_open/"
+    },
+    "observed_error": "Failed to fetch https://www.reddit.com/r/NSRRPG/comments/1ggct7v/some_maps_i_made_comissions_are_open/: DisabledError",
+    "cause_status": "unknown",
+    "stop_reason": "Crosspost identity verification stopped on inaccessible source; explicitly excluded. Available-corpus admissibility goal completed; no claim that inaccessible identity is verified.",
+    "saved_results": [
+      "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
+      "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.md"
+    ],
+    "exact_continuation": {
+      "source": "KN2-HD-S2",
+      "status": "parked_external_source_not_recurring_primary_cursor",
+      "trigger": "New accessible primary post/author/media evidence or explicit owner priority.",
+      "exact_work": "CompareTheUninvestigated account and imageIDsc6hbhxn3y2yd1/epjjwdu3y2yd1; mark duplicate/distinct with evidence.",
+      "no_unconditional_repeat": true
+    },
+    "needs_owner_action": false,
+    "owner_action": null,
+    "errors": [
+      {
+        "stage": "crosspost_final_public_check",
+        "failed_operation": {
+          "tool": "search_service_web_run.open",
+          "action": "Read candidate public post",
+          "locator": "https://www.reddit.com/r/NSRRPG/comments/1ggct7v/some_maps_i_made_comissions_are_open/"
+        },
+        "observed_error": "Failed to fetch https://www.reddit.com/r/NSRRPG/comments/1ggct7v/some_maps_i_made_comissions_are_open/: DisabledError",
+        "cause_status": "unknown"
+      },
+      {
+        "stage": "crosspost_final_public_check",
+        "failed_operation": {
+          "tool": "search_service_web_run.open",
+          "action": "Read standard publicoldRedditvariant",
+          "locator": "https://old.reddit.com/r/NSRRPG/comments/1ggct7v/"
+        },
+        "observed_error": "URL https://old.reddit.com/r/NSRRPG/comments/1ggct7v/ is not accessible via this tool.",
+        "cause_status": "unknown"
+      }
+    ]
+  },
+  "needs_owner_action": false
+}

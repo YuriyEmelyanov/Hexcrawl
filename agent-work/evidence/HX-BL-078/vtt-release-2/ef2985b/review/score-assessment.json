@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
+  "tree_sha": "ddb24e37e8b5af3a7ec0bf565d73b964ad9bae2d",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "score_model_version": "1.3-rc8",
+  "level": "L2",
+  "status": "preliminary_changes_requested_no_confirmed_increment",
+  "score_assessment_pending_publication": true,
+  "baseline_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-01/assessment.json",
+  "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+  "current_score_ref": "agent-work/score/current-score.json",
+  "accepted_current_snapshot_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "criteria": [
+    {
+      "id": "S04-C03",
+      "name": "Игровые слои и визуальные представления",
+      "before": {
+        "grade": null,
+        "points": null
+      },
+      "after": {
+        "grade": null,
+        "points": null
+      },
+      "delta": 0,
+      "method": "Подтверждены переключение вида и равенство гостевой проекции на штатных малых сценариях. Управляемая память, видимость и доступность дальней области не приняты по VTT2-REV-01–04.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/verification.json"
+    },
+    {
+      "id": "S02-C05",
+      "name": "Общий валидатор мира",
+      "before": {
+        "grade": null,
+        "points": null
+      },
+      "after": {
+        "grade": null,
+        "points": null
+      },
+      "delta": 0,
+      "method": "Подтверждены фиксация сохранения после 830 переходов, атомарность отказа и возобновление по прежней ссылке. Наблюдения не подтверждают полный сценарий L2 и не образуют новый вес общего валидатора. L1 VAL-01–04 уже учтены 75/75.",
+      "rule_ref": "agent-work/score/rules/S02-C05.md",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/verification.json"
+    }
+  ],
+  "delta": 0,
+  "confirmed_increment": 0,
+  "current_score_mutation": false,
+  "reviewed_at": "2026-12-02T02:10:46.441Z",
+  "limitations": [
+    "Chromium и собранный Sites Worker с локальным SQLite через интерфейс D1. Задержки и квоты боевого размещения не проверялись.",
+    "Правило промежуточного рельефа VTT2-Q02 отложено владельцем и в данную приёмку не входит. Общее решение о выпуске отдельно.",
+    "Проверен случай старого файла при неизменной редакции карты. Дополнительно перепроверено унаследованное ограничение: если изменилась сама редакция карты, прежний приватный файл получает 409 и в базовом Worker, и в кандидате; актуальная редакция продолжается. Ограничение выделено отдельно, чтобы не считать его новой регрессией этого PR.",
+    "Проверка по достаточным для вердикта сценариям; отдельную совместную приёмку после исправлений и добавления рельефа предстоит выполнить."
+  ]
+}

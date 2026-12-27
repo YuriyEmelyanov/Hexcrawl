@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-source-check-093232",
+  "status": "checkpoint_exact_archive_unavailable",
+  "stage": "Reddit r/DnD — доступность открытых окон",
+  "started_at": "2026-12-03T09:32:32Z",
+  "checked_at": "2026-12-03T09:33:55Z",
+  "last_successful_step": "Свежий checkpoint совпадает с сохранённой точкой. По публичным каталогам проверены альтернативы для r/DnD, включая Zenodo; найденные ряды агрегированы по неделям или месяцам.",
+  "failed_operation": {
+    "tool": "curl / execution auto-review",
+    "action": "Проверить прежнее окно Arctic Shift другим разбиением и направлением",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "subreddit": "DnD",
+    "first_probe_window": [
+      1795092859,
+      1795092896
+    ]
+  },
+  "observed_error": "This action was rejected due to unacceptable risk.\nReason: The request retries the same archive after documented HTTP 403/1010 and timeout responses, with altered query boundaries; although the data is public, this is an unauthorized attempt to continue past the provider’s explicit access barrier.",
+  "observation_from_prior_run": true,
+  "stop_reason": "Разрешённый источник полных наборов ID, UTC и текста в целевых минутах не найден. Повтор ранее отклонённого обращения не выполнялся.",
+  "cause_status": "confirmed",
+  "source_refs": [
+    "https://oscylo.com/sub/dnd",
+    "https://zenodo.org/doi/10.5281/zenodo.24294474",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-archive-eligibility-082555.json"
+  ],
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-reddit-source-check-093232.json"
+  ],
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "needs_owner_action": false,
+  "new_pairs": 0
+}

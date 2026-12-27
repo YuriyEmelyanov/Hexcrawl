@@ -1,0 +1,200 @@
+{
+  "task_id": "HX-BL-094",
+  "head_sha": "21b25f08b9f166a07b56463e1704d82d6bd07e47",
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "tree_sha": "e959dec08024151c9bf697fc7419a664cf9c7cae",
+  "technical_review_ref": "report.md",
+  "independent_reviewer": "acceptance",
+  "blind_task": "В открытом чате определить направление из 0,1 и публичный бросок speaker. Продолжить черновик.",
+  "first_attempt_ref": "first-attempt-independent.txt",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "Узнать направление из 0,1 pc",
+      "start_hidden": true,
+      "actual": [
+        "Фокус поля поиска",
+        "Ввести 0,1"
+      ],
+      "baseline": [
+        "Фокус поля поиска",
+        "Ввести 0,1"
+      ],
+      "evidence_ref": "acfin-pc-origin.png"
+    },
+    {
+      "goal": "Определить публичный бросок игрока pc",
+      "start_hidden": true,
+      "actual": [
+        "Фокус поля поиска",
+        "Ввести имя игрока"
+      ],
+      "baseline": [
+        "Фокус поля поиска",
+        "Ввести имя игрока"
+      ],
+      "evidence_ref": "acalt-pc-speaker.png"
+    },
+    {
+      "goal": "Узнать направление из 0,1 touch",
+      "start_hidden": true,
+      "actual": [
+        "Фокус поля поиска",
+        "Ввести 0,1"
+      ],
+      "baseline": [
+        "Фокус поля поиска",
+        "Ввести 0,1"
+      ],
+      "evidence_ref": "acfin-touch-origin.png"
+    },
+    {
+      "goal": "Определить публичный бросок игрока touch",
+      "start_hidden": true,
+      "actual": [
+        "Фокус поля поиска",
+        "Ввести имя игрока"
+      ],
+      "baseline": [
+        "Фокус поля поиска",
+        "Ввести имя игрока"
+      ],
+      "evidence_ref": "acalt-touch-speaker.png"
+    }
+  ],
+  "desktop_ref": "acfin-pc-start.png",
+  "mobile_ref": "acfin-touch-start.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "0,1 → (1,0) СВ. Независимая новая игра с поиском имени первым, Игрок 3 → 2d6+23 = 28, закрытый 1d17+43 = 52 видят только мастер и участник.",
+      "evidence_ref": "acfin.log, acalt.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 15,
+      "observation": "Поле подписано «Поиск в чате», достаточно координат и имени.",
+      "evidence_ref": "acfin-touch-start.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "Расчёт от открытого чата до видимого ответа даёт по два действия, как у одного фильтрующего поля.",
+      "evidence_ref": "acfin.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 10,
+      "observation": "Виден текст запроса, у закрытого броска есть подпись. Лишняя буква даёт сообщение об отсутствии совпадений.",
+      "evidence_ref": "acfin-touch-wrong.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 10,
+      "observation": "Высота строки поиска согласована с соседними кнопками. При заполненной выдаче список выше строки поиска.",
+      "evidence_ref": "acfin-touch-many.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Поиск и черновик сохраняются, из выдачи можно сразу коснуться поля сообщения и продолжить.",
+      "evidence_ref": "acfin-touch-finish.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "390×844 и 844×390 без горизонтального переполнения. Запрос, черновик и результаты доступны после поворота.",
+      "evidence_ref": "acfin-touch-land.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "Backspace после опечатки восстанавливает выдачу с прежним именем.",
+      "evidence_ref": "acfin-pc-back.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Отображаются направление и координаты, для броска видны формула, грани и итог.",
+      "evidence_ref": "acfin.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    }
+  ],
+  "total": 100,
+  "critical_defects": [],
+  "limitations": [
+    "Независимый проход в Chromium с эмуляцией касаний и поворота. Дополнительный ввод с помощью экранной клавиатуры simple-keyboard в отдельной тестовой оболочке. Штатная клавиатура Android не проверена.",
+    "База — расчёт шагов, без замера времени человека.",
+    "Подготовка исходных данных раскрывала координату назначения, поэтому направление изменено случайным образом. При первом чтении доступных имён на ПК открылся результат броска. Повтор выполнен с новым броском без чтения скрытых данных.",
+    "Запрос 0,1 показывает также броски без видимой подписи координат. Строка движения однозначно различима."
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": null,
+    "errors": null,
+    "first_try_success": null
+  },
+  "issues_before_owner": [],
+  "owner_returns": null,
+  "verdict": "exemplar_candidate",
+  "next_role": "product_owner",
+  "next_step": "Оценить интерфейс перед решением о публикации",
+  "version": 2,
+  "mode": "release",
+  "keyboard_ref": "keyboard.png",
+  "comparison_ref": "acfin-touch-many.png"
+}

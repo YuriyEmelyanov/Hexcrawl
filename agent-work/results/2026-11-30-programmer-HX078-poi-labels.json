@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-programmer-HX078-poi-labels",
+  "pr": 522,
+  "head_sha": "83a0b310b34a7c099bcd7745e52b1b9817f257f8",
+  "base_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+  "tree_sha": "c4451e39425b809ba5130720452aab50959561a0",
+  "status": "vtt_poi_labels_local_pass_ci_pending",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-poi-labels.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/poi-labels-83a0b31/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-poi-labels-reviewer.json",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему сверить PR522 на точном SHA после CI: доступные подписи редактора и комнаты, фильтрацию у двух игроков, открытие комнаты старой версии. Остаток AC03 — визуальная сверка карты и различимости элементов тумана на одинаковых масштабе и повороте.",
+  "release_authorized": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46479686601",
+  "role": "programmer",
+  "branch": "agent/hx078-f11-resume",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-poi-labels.json",
+  "execution_running": false,
+  "reason_for_role": "Accepted timing slice left AC03 as next approved independent work. No overlapping active VTT claims.",
+  "result": "POI icons in the room use the localized accessible type labels from the editor. The existing role/discovery rules gate the labels together with the icons. Reopening a legacy room enriches matching points and preserves room identity.",
+  "boundary": "Native editor does not print text captions next to icons. This change aligns accessible names; full visual parity and hosted timing remain open.",
+  "published": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T17:56:14.109Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T18:02:30.550Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dungeonmasters-resume-135500",
+  "status": "checkpoint",
+  "stage": "r_dungeonmasters_november_archive_resume",
+  "started_at": "2026-12-02T13:55:00.998Z",
+  "completed_at": "2026-12-02T13:56:08.661Z",
+  "objective": "Advance exact r/DungeonMasters cursors without artificial client timeout.",
+  "completion_condition": "Advance available streams and preserve exact continuation after screening.",
+  "last_successful_step": "Added and screened 199 comments, moving the cursor from 1795976495 to 1795733784.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive",
+    "action": "resume posts and comments",
+    "safe_locator": "r/DungeonMasters November 2026"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "archive_backend_timeout",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-comparison.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 199,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Posts before=1794556821; comments before=1795733784; next r/FantasyGrounds; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dungeonmasters-resume-135500.json"
+}

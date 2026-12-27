@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "TROIKA-SSF-2026",
+  "proposal_id": "HX-RSR-TROIKA-CHEESE-v0.1",
+  "version": "0.1",
+  "status": "awaiting_owner_approval",
+  "game": {
+    "title": "Troika!",
+    "edition": "Numinous Edition ecosystem",
+    "addon": "Лягушки и великая сырная ночь",
+    "type": "independent_compatible_adventure",
+    "catalogue_match": "В действующем рейтинге отдельной строки Troika! нет",
+    "catalogue_sha": "92390a35ee8d4afe45db4642bc2440d01ad51c7a"
+  },
+  "sources": [
+    {
+      "url": "https://crowdrepublic.ru/projects/1072985",
+      "locator": "Основная карточка «Большой червь», блок дополнительных изданий",
+      "backers": 56,
+      "amount_rub": 154325,
+      "backer_limit": "Участники всего сбора, число покупателей отдельного модуля неизвестно."
+    },
+    {
+      "url": "https://rpgbook.ru/rules/troika-rules/frogs_troika",
+      "access_level": "public licensed product description",
+      "locator": "WishPort и авторы Пётр и Дарья Каршаковы, описание состава и публикация 29 июля 2026"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "TRO-SSF-01",
+      "source_rule_ref": "Публичная карточка издателя WishPort, абзац о содержимом",
+      "normative_kind": "released_adventure_description",
+      "applicability": "Сырная сфера, наполнение регионального гекса готовыми местами",
+      "layer": "L1",
+      "disposition": "keep_L1",
+      "trigger_or_user_action": "Ведущий наносит места модуля на региональную гекс-карту.",
+      "inputs_and_units": "Две кости d3, набор доступных гексов и описания мест.",
+      "product_operation": "Добавить указанное число мест на выбранные гексы; сохранить связи с описаниями.",
+      "expected_output": "По названию числа 2d3 в каталоге, диапазон 2–6 мест. Размещение и хранение — предлагаемая операция приложения.",
+      "constraints_and_exceptions": "Публичный издательский текст не уточняет, обозначает ли 2d3 бросок в каждой кампании или стилистическую характеристику количества. До проверки книги не назначать автоматический бросок или физический масштаб.",
+      "acceptance_cases": [
+        {
+          "given": "Четыре выбранных ведущим места, четыре разных гекса.",
+          "when": "Ведущий назначает места и повторно открывает карту.",
+          "expected": "Четыре места находятся в выбранных клетках, описания связаны с ними."
+        }
+      ],
+      "source_vs_product_interpretation": "Гекскроул, POI и события подтверждены выпущенным дополнением. Процедура выбора клеток в карточке не раскрыта.",
+      "canonical_rule_refs": [
+        "content.site_links"
+      ],
+      "unresolved_parameters": [
+        "Внутренние таблицы и точный смысл 2к3",
+        "Физический масштаб гекса",
+        "Тираж отдельного дополнения"
+      ]
+    }
+  ],
+  "market_effect": "Добавить Troika! как исследовательского кандидата для готового региона. Основание относится к независимому модулю. Численная оценка аудитории невозможна по общему счётчику комплекта."
+}

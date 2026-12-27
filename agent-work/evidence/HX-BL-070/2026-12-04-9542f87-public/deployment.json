@@ -1,0 +1,83 @@
+{
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "pr": 529,
+  "covered_pr": 530,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+  "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "accepted_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "release_tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "site_source_sha": "6d143ef8df9febd8a32dded9ee6e42ad61cda98e",
+  "site_source_tree_sha": "d752f771f28b5d727b179544349cbe77fe243a28",
+  "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+  "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_0b8aa7f7ab608191a1692d0954f0b2b8",
+  "site_version_number": 9,
+  "site_deployment_id": "appgdep_6b12a9ec89c481919cd4f32da7638ef1",
+  "previous_site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
+  "published_at": "2026-12-04T11:54:28.107458+00:00",
+  "app_url": "https://app.hexcrawl.ru",
+  "approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
+  "recorded_at": "2026-12-04T11:55:42Z",
+  "status": "published_verified",
+  "private_stand_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-private-pilot/deployment.json",
+  "acceptance_ref": "agent-work/results/20261204T112702Z-reviewer-HX070-river-names.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-score-assessment.json",
+  "covered_pr_result": {
+    "pr": 530,
+    "state": "closed",
+    "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+    "integrated_via": 529
+  },
+  "main_proof": "9542f87b347a7d042b201cb949ce980a4bb8be9d 56ba93a07fd7515008b03e4952352ecec75bed4d 33200307dc420073663916f02db59dd684916fb8 6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "source_mirror_differences": [
+    ".openai/hosting.json"
+  ],
+  "production_storage_and_routing": "Existing project, manifest and DB binding preserved; app.hexcrawl.ru verified by HTTPS.",
+  "build": {
+    "artifacts_sha256": {
+      "dist/client/index.html": "48c596e8712c1c414ab0b7a447d4fd88c4f5364b2fcf630732659057fda7a4d5",
+      "dist/client/assets/index-zyP_HJmt.js": "fb5d628c1de11ae8da3fe05caff35e26bc3722393820e5ea2df34e13c2cde798",
+      "dist/client/assets/index-BQhMCFwm.css": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+      "dist/server/index.js": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686"
+    },
+    "archive_sha256": "11e00ad5f1e1fbcb9c7b8e55fffbdcb59fbc597474e073e77c1fae3878143b4a",
+    "provider_archive": "sha256:cf55c054a7bf931da515882c9f397ce65787a9ae8a0662f180bcedd045028ffe",
+    "worker_archive_sha256": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686"
+  },
+  "live_https": {
+    "url": "https://app.hexcrawl.ru",
+    "checks": [
+      {
+        "path": "/",
+        "http": 200,
+        "match": true
+      },
+      {
+        "path": "/assets/index-zyP_HJmt.js",
+        "http": 200,
+        "sha256": "fb5d628c1de11ae8da3fe05caff35e26bc3722393820e5ea2df34e13c2cde798",
+        "match": true
+      },
+      {
+        "path": "/assets/index-BQhMCFwm.css",
+        "http": 200,
+        "sha256": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+        "match": true
+      },
+      {
+        "path": "/master",
+        "http": 200,
+        "match": true
+      },
+      {
+        "path": "/state",
+        "http": 404,
+        "match": true
+      }
+    ]
+  }
+}

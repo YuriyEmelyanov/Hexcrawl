@@ -1,0 +1,109 @@
+{
+  "run_id": "2026-12-25-061441-crowdfunding-60",
+  "stage": "profile-offers",
+  "recorded_at": "2026-12-25T06:27:11Z",
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/kickstarter-later-manifest.json",
+  "project_throughput": {
+    "reviewed_unique": 428049,
+    "new_reviewed_unique": 1667,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/profile-offers-manifest.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-25T06:27:11Z",
+    "known_unique": 768527,
+    "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "known_coverage_percent": 55.69732748491595,
+    "target_percent": 60,
+    "target_remaining": 33068
+  },
+  "increment_by_platform": {
+    "Kickstarter": 530
+  },
+  "increment_by_platform_and_utc_launch_year": {
+    "Kickstarter": {
+      "2010": 11,
+      "2011": 10,
+      "2012": 15,
+      "2013": 34,
+      "2014": 55,
+      "2015": 49,
+      "2016": 35,
+      "2017": 25,
+      "2018": 32,
+      "2019": 40,
+      "2020": 33,
+      "2021": 39,
+      "2022": 51,
+      "2023": 34,
+      "2024": 22,
+      "2025": 30,
+      "2026": 15
+    }
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 289,
+    "Gamefound": 511,
+    "Crowdfundr": 7,
+    "Game On Tabletop": 40,
+    "CrowdRepublic": 513,
+    "Ulule": 18432,
+    "Planeta.ru": 2023,
+    "Boomstarter": 100,
+    "Kickstarter": 406134
+  },
+  "ledger_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/profile-offers-decisions.ndjson",
+  "row_columns": [
+    "native_id",
+    "launch_utc",
+    "pitch_archive",
+    "pitch_csv_data_record_1_based",
+    "canonical_source_url",
+    "pitch_archive_launch_date",
+    "title",
+    "category",
+    "rule",
+    "matched_offer_phrase",
+    "identity_archive",
+    "identity_csv_data_record_1_based"
+  ],
+  "disposition": "exclude: creator explicitly names a non-regional-RPG deliverable; require concordant category, cross-source identity, in-scope known launch, and no protective RPG/hex signal",
+  "archive_integrity": {
+    "web-2019-06-13.json.gz": "5993712f862001bbd49699425fa3bcb970d6dee1f7e1cf135db7f5f0602224e9",
+    "web-2022-06-09.json.gz": "35ac6fd880eb370ada3a08f8de75e886b606d3c95ec38b3dc07e08691ffc69d3"
+  },
+  "archive_locator_note": "For Web Robots, the row index is the JSONL line. Other row indices are CSV data record numbers.",
+  "source_refs": [
+    "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2019-06-13T03_20_35_801Z.json.gz",
+    "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2022-06-09T03_20_03_365Z.json.gz",
+    "https://www.kaggle.com/datasets/domingosun/kickstarter-dataset-629147-projects-may-2025",
+    "https://huggingface.co/datasets/bitmorse/kickstarter_2022-2021/tree/e2f24073261225182047457245f810e5c8938047",
+    "https://github.com/LeGriffon/Kickstarters_Data_Analysis/blob/c8f180c89312b2a89335b30b3a6075d9f6117880/Dataset/MasterKickstarter.csv",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/run-native-decisions-by-platform.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-031605-crowdfunding-wood-continuation/run-native-decisions-by-platform.json"
+  ],
+  "full_population": null
+}

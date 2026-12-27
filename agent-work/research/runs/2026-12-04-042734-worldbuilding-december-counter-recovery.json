@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-042734-worldbuilding-december-counter-recovery",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — сверка декабрьских пропусков по поминутным счётчикам",
+  "base_sha": "30fbd8bb05f85dc92f5a5d5a633713df15e7fff4",
+  "launch_started_at": "2026-12-04T04:27:34.104679Z",
+  "recorded_at": "2026-12-04T04:56:56.802Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Compare minute counters and archive ID sets",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search/aggregate"
+  },
+  "observed_error": [
+    "HTTP 422 — Timeout. Maybe slow down a bit",
+    "Archive aggregate does not match previously verified local ID controls",
+    "curl: (28) Operation timed out after 11002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 11000 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 11002 milliseconds",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10001 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-042734-worldbuilding-december-counter-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-042734-worldbuilding-december-counter-recovery.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 57540,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1764615600,
+          "to_epoch_exclusive": 1764617400
+        },
+        {
+          "from_epoch": 1764707400,
+          "to_epoch_exclusive": 1764709200
+        },
+        {
+          "from_epoch": 1764716400,
+          "to_epoch_exclusive": 1764718200
+        },
+        {
+          "from_epoch": 1764864000,
+          "to_epoch_exclusive": 1764865800
+        },
+        {
+          "from_epoch": 1764937800,
+          "to_epoch_exclusive": 1764939600
+        },
+        {
+          "from_epoch": 1764941400,
+          "to_epoch_exclusive": 1764943200
+        },
+        {
+          "from_epoch": 1765004400,
+          "to_epoch_exclusive": 1765006200
+        },
+        {
+          "from_epoch": 1765006200,
+          "to_epoch_exclusive": 1765008000
+        },
+        {
+          "from_epoch": 1765067400,
+          "to_epoch_exclusive": 1765069200
+        },
+        {
+          "from_epoch": 1765310400,
+          "to_epoch_exclusive": 1765312200
+        },
+        {
+          "from_epoch": 1765312200,
+          "to_epoch_exclusive": 1765314000
+        },
+        {
+          "from_epoch": 1765314000,
+          "to_epoch_exclusive": 1765315800
+        },
+        {
+          "from_epoch": 1765411200,
+          "to_epoch_exclusive": 1765413000
+        },
+        {
+          "from_epoch": 1765512000,
+          "to_epoch_exclusive": 1765513800
+        },
+        {
+          "from_epoch": 1765567800,
+          "to_epoch_exclusive": 1765569600
+        },
+        {
+          "from_epoch": 1765573200,
+          "to_epoch_exclusive": 1765575000
+        },
+        {
+          "from_epoch": 1765575000,
+          "to_epoch_exclusive": 1765576800
+        },
+        {
+          "from_epoch": 1765909800,
+          "to_epoch_exclusive": 1765911600
+        },
+        {
+          "from_epoch": 1765911600,
+          "to_epoch_exclusive": 1765913400
+        },
+        {
+          "from_epoch": 1765999800,
+          "to_epoch_exclusive": 1766001600
+        },
+        {
+          "from_epoch": 1766012400,
+          "to_epoch_exclusive": 1766014200
+        },
+        {
+          "from_epoch": 1766019600,
+          "to_epoch_exclusive": 1766021400
+        },
+        {
+          "from_epoch": 1766032200,
+          "to_epoch_exclusive": 1766034000
+        },
+        {
+          "from_epoch": 1766068200,
+          "to_epoch_exclusive": 1766070000
+        },
+        {
+          "from_epoch": 1766071800,
+          "to_epoch_exclusive": 1766073600
+        },
+        {
+          "from_epoch": 1766075400,
+          "to_epoch_exclusive": 1766077200
+        },
+        {
+          "from_epoch": 1766079000,
+          "to_epoch_exclusive": 1766080800
+        },
+        {
+          "from_epoch": 1766102400,
+          "to_epoch_exclusive": 1766104200
+        },
+        {
+          "from_epoch": 1766104200,
+          "to_epoch_exclusive": 1766106000
+        },
+        {
+          "from_epoch": 1766106000,
+          "to_epoch_exclusive": 1766107800
+        },
+        {
+          "from_epoch": 1766107800,
+          "to_epoch_exclusive": 1766109600
+        },
+        {
+          "from_epoch": 1766111400,
+          "to_epoch_exclusive": 1766113200
+        },
+        {
+          "from_epoch": 1766115000,
+          "to_epoch_exclusive": 1766116800
+        },
+        {
+          "from_epoch": 1766167200,
+          "to_epoch_exclusive": 1766169000
+        },
+        {
+          "from_epoch": 1766169000,
+          "to_epoch_exclusive": 1766170800
+        },
+        {
+          "from_epoch": 1766170800,
+          "to_epoch_exclusive": 1766172600
+        },
+        {
+          "from_epoch": 1766172600,
+          "to_epoch_exclusive": 1766174400
+        },
+        {
+          "from_epoch": 1766174400,
+          "to_epoch_exclusive": 1766176200
+        },
+        {
+          "from_epoch": 1766176200,
+          "to_epoch_exclusive": 1766178000
+        },
+        {
+          "from_epoch": 1766241000,
+          "to_epoch_exclusive": 1766242800
+        },
+        {
+          "from_epoch": 1766244600,
+          "to_epoch_exclusive": 1766246400
+        },
+        {
+          "from_epoch": 1766251800,
+          "to_epoch_exclusive": 1766253600
+        },
+        {
+          "from_epoch": 1766253600,
+          "to_epoch_exclusive": 1766255400
+        },
+        {
+          "from_epoch": 1766322000,
+          "to_epoch_exclusive": 1766323800
+        },
+        {
+          "from_epoch": 1766336400,
+          "to_epoch_exclusive": 1766338200
+        },
+        {
+          "from_epoch": 1766341800,
+          "to_epoch_exclusive": 1766343600
+        },
+        {
+          "from_epoch": 1766345400,
+          "to_epoch_exclusive": 1766347200
+        },
+        {
+          "from_epoch": 1766349000,
+          "to_epoch_exclusive": 1766350800
+        },
+        {
+          "from_epoch": 1766350800,
+          "to_epoch_exclusive": 1766352600
+        },
+        {
+          "from_epoch": 1766356200,
+          "to_epoch_exclusive": 1766358000
+        },
+        {
+          "from_epoch": 1766359800,
+          "to_epoch_exclusive": 1766361600
+        },
+        {
+          "from_epoch": 1766404800,
+          "to_epoch_exclusive": 1766406600
+        },
+        {
+          "from_epoch": 1766408400,
+          "to_epoch_exclusive": 1766410200
+        },
+        {
+          "from_epoch": 1766415600,
+          "to_epoch_exclusive": 1766417400
+        },
+        {
+          "from_epoch": 1766557800,
+          "to_epoch_exclusive": 1766559600
+        },
+        {
+          "from_epoch": 1766565000,
+          "to_epoch_exclusive": 1766566800
+        },
+        {
+          "from_epoch": 1766568600,
+          "to_epoch_exclusive": 1766570400
+        },
+        {
+          "from_epoch": 1766574000,
+          "to_epoch_exclusive": 1766575800
+        },
+        {
+          "from_epoch": 1766595600,
+          "to_epoch_exclusive": 1766597400
+        },
+        {
+          "from_epoch": 1766599200,
+          "to_epoch_exclusive": 1766601000
+        },
+        {
+          "from_epoch": 1766622600,
+          "to_epoch_exclusive": 1766624400
+        },
+        {
+          "from_epoch": 1766635200,
+          "to_epoch_exclusive": 1766637000
+        },
+        {
+          "from_epoch": 1766680200,
+          "to_epoch_exclusive": 1766682000
+        },
+        {
+          "from_epoch": 1766691000,
+          "to_epoch_exclusive": 1766692800
+        },
+        {
+          "from_epoch": 1766764800,
+          "to_epoch_exclusive": 1766766600
+        },
+        {
+          "from_epoch": 1766766600,
+          "to_epoch_exclusive": 1766768400
+        },
+        {
+          "from_epoch": 1766768400,
+          "to_epoch_exclusive": 1766770200
+        },
+        {
+          "from_epoch": 1766772000,
+          "to_epoch_exclusive": 1766773800
+        },
+        {
+          "from_epoch": 1766775600,
+          "to_epoch_exclusive": 1766777400
+        },
+        {
+          "from_epoch": 1766777400,
+          "to_epoch_exclusive": 1766779200
+        },
+        {
+          "from_epoch": 1766779200,
+          "to_epoch_exclusive": 1766781000
+        },
+        {
+          "from_epoch": 1766858400,
+          "to_epoch_exclusive": 1766860200
+        },
+        {
+          "from_epoch": 1766862000,
+          "to_epoch_exclusive": 1766863800
+        },
+        {
+          "from_epoch": 1766867400,
+          "to_epoch_exclusive": 1766869200
+        },
+        {
+          "from_epoch": 1766923200,
+          "to_epoch_exclusive": 1766925000
+        },
+        {
+          "from_epoch": 1766971800,
+          "to_epoch_exclusive": 1766973600
+        },
+        {
+          "from_epoch": 1766975400,
+          "to_epoch_exclusive": 1766977200
+        },
+        {
+          "from_epoch": 1766979000,
+          "to_epoch_exclusive": 1766980800
+        },
+        {
+          "from_epoch": 1767006000,
+          "to_epoch_exclusive": 1767007800
+        },
+        {
+          "from_epoch": 1767022200,
+          "to_epoch_exclusive": 1767024000
+        },
+        {
+          "from_epoch": 1767024000,
+          "to_epoch_exclusive": 1767025800
+        },
+        {
+          "from_epoch": 1767025800,
+          "to_epoch_exclusive": 1767027600
+        },
+        {
+          "from_epoch": 1767027600,
+          "to_epoch_exclusive": 1767029400
+        },
+        {
+          "from_epoch": 1767031200,
+          "to_epoch_exclusive": 1767033000
+        },
+        {
+          "from_epoch": 1767162600,
+          "to_epoch_exclusive": 1767164400
+        },
+        {
+          "from_epoch": 1767168000,
+          "to_epoch_exclusive": 1767169800
+        },
+        {
+          "from_epoch": 1767184200,
+          "to_epoch_exclusive": 1767186000
+        },
+        {
+          "from_epoch": 1767187800,
+          "to_epoch_exclusive": 1767189600
+        },
+        {
+          "from_epoch": 1767195000,
+          "to_epoch_exclusive": 1767196800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 233,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 796,
+  "total": 888,
+  "next": "Проверить пять открытых интервалов публикаций r/worldbuilding за июль 2026 тем же способом, затем сверить короткие январские и мартовские окна r/DungeonMasters. Для оставшихся декабрьских комментариев сохранить общий курсор с последним проверенным ID.",
+  "needs_owner_action": false
+}

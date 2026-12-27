@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-113255-planeta-first-year",
+  "status": "verified_historical_annual_control_counts_name_inventory_unresolved",
+  "stage": "planeta_2012_public_inventory_control",
+  "started_at": "2026-12-20T11:32:55Z",
+  "completed_at": "2026-12-20T11:47:06Z",
+  "base_sha": "13721144e8d80a4b574e0b4144cabf17e8cf7dfd",
+  "checked_at": "2026-12-20T11:47:06Z",
+  "scope_choice": "Первая открытая ячейка Planeta.ru с небольшим историческим корпусом. Согласованный охват берётся из матрицы, а не из очереди progress.cells.",
+  "source": {
+    "publication": "https://www.pvsm.ru/kraudfanding/93641",
+    "original": "https://roem.ru/10-07-2015/200002/boomstarter-vs-planeta/",
+    "original_access": "request timed out",
+    "access": "public news reproduction; directly inspected chart image",
+    "chart_image": "https://www.pvsm.ru/images/2015/07/10/kak-zarabatyvayut-Planeta-i-Boomstarter-i-pochemu-oni-ne-vsegda-nahodyat-obshii-yazyk-2.jpg",
+    "chart_image_original": "https://roem.ru/wp-content/uploads/2015/07/kolichestvo.proektov.jpg",
+    "publication_date": "2015-07-10",
+    "attribution": "Статья сообщает, что компании дали данные Roem.ru.",
+    "unit": "публично сообщённые запущенные проекты, все категории",
+    "crosscheck": "https://files.znu.edu.ua/files/Bibliobooks/Inshi69/0050456.pdf#page=59",
+    "crosscheck_is_independent_dataset": false
+  },
+  "by_launch_year": [
+    {
+      "year": 2012,
+      "planeta": 102,
+      "boomstarter": 288,
+      "full_calendar_year": true
+    },
+    {
+      "year": 2013,
+      "planeta": 529,
+      "boomstarter": 1499,
+      "full_calendar_year": true
+    },
+    {
+      "year": 2014,
+      "planeta": 1282,
+      "boomstarter": 1978,
+      "full_calendar_year": true
+    },
+    {
+      "year": 2015,
+      "planeta": 1100,
+      "boomstarter": 1220,
+      "full_calendar_year": false,
+      "cutoff": "данные опубликованы 10.07.2015; точная дата среза не указана"
+    }
+  ],
+  "audit": {
+    "native_projects": "https://planeta.ru/campaigns",
+    "native_sitemap": "https://planeta.ru/sitemap.xml",
+    "legacy_project": "https://planeta.ru/campaigns/19",
+    "status_by_native_route": "catalog / sitemap / single known card all redirect-loop HTTP 307 under urllib",
+    "archive_attempts": [
+      {
+        "service": "Wayback CDX",
+        "locator": "planeta.ru/campaigns/*, 2012–2013, success captures",
+        "observed_error": "The read operation timed out"
+      },
+      {
+        "service": "Common Crawl",
+        "locator": "CC-MAIN-2014-52, planeta.ru/campaigns/*, status 200",
+        "observed_error": "HTTP Error 504: Gateway Timeout"
+      }
+    ],
+    "launch_period_press": "https://fornews.ru/node/19031",
+    "press_snapshot": "Около 20 действующих проектов в июне, названы преимущественно музыканты. Это моментный срез активных, не список всего года.",
+    "excluded_dataset": {
+      "url": "https://github.com/Liza-Kadetova/Crowdfunding_project/blob/master/README.md",
+      "basis": "автор изучает благотворительные кампании Planeta.ru; поимённый список всех категорий первого года отсутствует"
+    },
+    "note": "Публикация общего числа запусков допускает сверку полноты восстановленного реестра, но не закрывает ячейку и не даёт разбивки НРИ."
+  },
+  "last_successful_step": "Визуально сверены значения графика и их воспроизведение в монографии, записаны численные контрольные объёмы для шести полных ячеек.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "get sitemap",
+    "locator": "https://planeta.ru/sitemap.xml"
+  },
+  "observed_error": "HTTP Error 307: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nTemporary Redirect",
+  "cause_status": "unknown",
+  "stop_reason": "Найдены годовые сверочные числа запусков по всем категориям, но поимённый каталог 2012 не восстановлен. Публичные каталог и sitemap Planeta.ru возвращают цикл 307 через HTTP-клиент, архивные запросы истекли.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Найдены годовые сверочные числа запусков по всем категориям, но поимённый каталог 2012 не восстановлен. Публичные каталог и sitemap Planeta.ru возвращают цикл 307 через HTTP-клиент, архивные запросы истекли.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-113255-planeta-first-year.json",
+      "next": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога."
+    }
+  },
+  "needs_owner_action": false,
+  "first_stage_result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-gameon-launches.json"
+}

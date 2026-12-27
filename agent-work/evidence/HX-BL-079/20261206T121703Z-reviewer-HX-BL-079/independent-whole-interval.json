@@ -1,0 +1,49 @@
+{
+  "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "f5530c02089d14dde471e1587ab83abd672011c6",
+  "pr": 540,
+  "independent": true,
+  "passed": [
+    "5ms Worker time skew missing sequence :4, with prior :2 recovered. A and B warn whether raw relay gap is true or false.",
+    "True same-stream loss, complete cached restoration even if server has no rows left, and generation reset all pass.",
+    "Four transport tests passed on fresh exact GitHub tree."
+  ],
+  "finding": {
+    "id": "HX079-REV-10",
+    "contract": [
+      "CHAT-R04",
+      "CHAT-AC02"
+    ],
+    "severity": "medium",
+    "observed": "A's delayed response after :1 actually contains :2 and is complete. B has already advanced to :152 and the intentionally limited browser history retains :3–:152. Cache trimming runs first, discarding :2 and causing a sticky missed-events warning in A. B has no warning. The following interval in A is fully recovered.",
+    "expected": "Prove coverage with the events received in the current response and shared history before applying the 150-entry display/cache limit. The expected rolling history limit should not show a notification.",
+    "steps": [
+      "Hold A’s complete :2 response while B receives :2–:152 in lawful batches.",
+      "Release A; verify its complete :2 response had gap:false and next interval 3–152 is locally complete. Exact 4399fa1 falsely warns; predecessor 6440348 did not in this same case."
+    ]
+  },
+  "environment": "Actual Chromium and compiled Sites Worker using SQLite to test the actual 100-event relay and 150-entry browser storage behavior",
+  "ci": [
+    [
+      "check",
+      "in_progress",
+      null
+    ],
+    [
+      "world-random",
+      "in_progress",
+      null
+    ],
+    [
+      "browser",
+      "in_progress",
+      null
+    ],
+    [
+      "engraved-map-comparison",
+      "completed",
+      "skipped"
+    ]
+  ]
+}

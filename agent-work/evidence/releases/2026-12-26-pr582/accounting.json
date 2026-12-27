@@ -1,0 +1,213 @@
+{
+  "pr": 582,
+  "source_prs": [
+    582
+  ],
+  "accepted_sha": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+  "application_source_sha": "cb17c412b56941c1f8608c8c57e6fae480de8d33",
+  "release_sha": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+  "release_tree_sha": "dbd96cfde2b194e8cec78c66d4452b667f6edf98",
+  "status": "published_score_accounted",
+  "verified_at": "2026-12-26T19:02:35Z",
+  "published_at": "2026-12-26T19:02:35Z",
+  "verification_ref": "agent-work/evidence/releases/2026-12-26-pr582/report.md",
+  "publication_ref": "https://app.hexcrawl.ru/",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239",
+  "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51986624229",
+  "ci_browser_commands": 115,
+  "ci_unit_model_checks": 998,
+  "https_exact_sha256": {
+    "index.html": "ae794ab2ec6cc2db919627c3e60c6f515031ee3be606fc84ae0e4a8dbafd1b00",
+    "vtt-play.html": "d066eade1ce17c528709868280f4280d655adda038ca5f8e9d837eec2f33cf0e",
+    "assets/editor-B26s6sSE.js": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b",
+    "assets/crows-folio-COlLNMN4.js": "01e56356c7d5f1d75a9970e3f4951ebf76ed1ecb6e806700ecb2a06745bd99d1",
+    "assets/crows-folio-BAgHce-8.css": "d683bbcb55144d4ab0b45e29058be40b13eb704d7e734562ca0acf181145851c",
+    "assets/player-D5jgAyuS.js": "5068937b41f17d495b3edbdee899beeba9b43ce8b8070f9d6417e9d1c6de4f8c",
+    "assets/vttPeerTransport-nEsdyoZv.js": "df894d428a2d00768dd1f32d65a38c228b28854466d9f1d5236ce88378f371a8",
+    "assets/player-YRNXeTSG.css": "bf91f37673c4df0398861f101eb7f51349eef778da08e803f57fa898bf0d6ca4"
+  },
+  "official_score": {
+    "model": "1.3-rc8",
+    "L1_before": 236.8245900781324,
+    "L1_after": 236.8245900781324,
+    "L2_delta": null,
+    "L3_delta": null
+  },
+  "draft_score": {
+    "model": "2.0-draft",
+    "confirmed_before_display": 288.13,
+    "confirmed_after_display": 288.99,
+    "delta": 0.86,
+    "provisional_C3_included": 24,
+    "without_provisional_C3_before": 264.13,
+    "without_provisional_C3": 264.99,
+    "B_before": 127.815452985237,
+    "B_after": 126.815452985237,
+    "B_delta": -1,
+    "D01_before": 1.945714285714,
+    "D01_after": 3.805714285714,
+    "D_delta": 1.86,
+    "changed_checks": [
+      {
+        "criterion": "B11.3",
+        "fact": "B11.3/1",
+        "before": 1,
+        "after": 0,
+        "weight": 0.2,
+        "evidence": "Candidate f0a9f7a9: VttRouteJournal.tsx removes manually finish-route-expedition from UI for all systems; room-model retains older API, only Crows actual home arrival auto archives. Browser vtt-static and crows-auto-route-archive assert no manual end action. Classic has no home arrival trigger; prior B11.3/1 user operation not covered."
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/2a",
+        "before": null,
+        "after": 1,
+        "weight": 0.1,
+        "evidence": "read-only exact candidate proof: tempo totals 1/2/3 and EN 2/4/6"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/2b",
+        "before": null,
+        "after": 1,
+        "weight": 0.1,
+        "evidence": "read-only exact candidate proof: two confirmed moves 2->1->0; duplicate rejected"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/3a",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "test/crowsDay.test.mjs + read-only exact candidate: route totals road3 exposed1 bridge2; no integrated same-route fixture"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/3b",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "test/crowsDay.test.mjs + read-only exact candidate current up1 down3, formula only"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/4a",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "test/crowsDayProcedure.test.mjs and crows-role-widget.mjs: controlled support/guide, weather bane and hidden own guide, but exact change-guide+tempo case not combined"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/5a",
+        "before": null,
+        "after": 1,
+        "weight": 0.1,
+        "evidence": "read-only exact candidate: prepareCrowTravelDay EN4 fixed d10=4 hit, d10=5 miss"
+      },
+      {
+        "criterion": "D01.2",
+        "fact": "D01.2/CROWS/5b",
+        "before": null,
+        "after": 1,
+        "weight": 0.05,
+        "evidence": "test/crowsScoutFindings.test.mjs + crowsTravelEncounterCatalog.test.mjs: scouting and habitat tests separate, not complete conjunction"
+      },
+      {
+        "criterion": "D01.3",
+        "fact": "D01.3/CROWS/3a",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "crowsScoutFindings shelter III, crowsMiasma outside beacon, separate not matched same camp"
+      },
+      {
+        "criterion": "D01.3",
+        "fact": "D01.3/CROWS/3b",
+        "before": null,
+        "after": 1,
+        "weight": 0.1,
+        "evidence": "crowsDayProcedure ordinary Miasma Effort stays 0; crowsRestR4 interruption at 2h no recovery; browser rest confirms"
+      },
+      {
+        "criterion": "D01.3",
+        "fact": "D01.3/CROWS/4a",
+        "before": null,
+        "after": 1,
+        "weight": 0.025,
+        "evidence": "dungeonClock 30 min boundary pause/restore; no auto light debit"
+      },
+      {
+        "criterion": "D01.3",
+        "fact": "D01.3/CROWS/4b",
+        "before": null,
+        "after": 1,
+        "weight": 0.025,
+        "evidence": "dungeon clock repeated turn/manual advance; no dungeon events"
+      },
+      {
+        "criterion": "D01.4",
+        "fact": "D01.4/CROWS/3a",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "crowsDayProcedure all 7 habitat/5 monster types x100 outcomes valid; no complete rule-source comparison"
+      },
+      {
+        "criterion": "D01.4",
+        "fact": "D01.4/CROWS/3b",
+        "before": null,
+        "after": 1,
+        "weight": 0.075,
+        "evidence": "1200 actors references in catalog, actual encounter->battle browser; not every table/result source/link verified"
+      }
+    ],
+    "limits": "Arithmetic reconciled with previous PR581 draft, evidence conservative. New 3.0 has no points, gates not yet established."
+  },
+  "draft_snapshot_ref": "agent-work/evidence/releases/2026-12-26-pr582/draft-snapshot.json",
+  "model_3_observations_ref": "agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-26/REPORT.md",
+  "backlog_closed": [
+    "HX-BL-095"
+  ],
+  "closed_scope": {
+    "HX-BL-095": "Only approved acceptance_outline (актуальный EN, actual encounter, selected scout disclosure), exact CI crows-encounter-battle.mjs, crows-scout-findings.mjs; EN threshold 4/5 targeted; common B08.4 not credited."
+  },
+  "partial": [
+    "HX-BL-096",
+    "HX-BL-097",
+    "HX-BL-098",
+    "HX-BL-099",
+    "HX-BL-100",
+    "HX-BL-101",
+    "HX-BL-103",
+    "HX-BL-233",
+    "HX-BL-237"
+  ],
+  "counts_before": {
+    "опубликована": 45,
+    "Кандидат": 6,
+    "Согласована": 93,
+    "спецификация": 2,
+    "Выполнена": 4
+  },
+  "counts_after": {
+    "опубликована": 46,
+    "Кандидат": 6,
+    "Согласована": 92,
+    "спецификация": 2,
+    "Выполнена": 4
+  },
+  "counts": {
+    "backlog_total": 150,
+    "published": 46,
+    "approved": 92,
+    "candidates": 6,
+    "specification": 2,
+    "completed_without_release": 4
+  },
+  "limits": [
+    "All 8 HTTPS files byte identical; direct native WAN game session from agent environment was blocked at browser navigation on first attempts. Postrelease separate game report pending; controlled browser evidence is not public relay verification.",
+    "User confirmed two players from separate networks on earlier version, not exact new build.",
+    "No invented weights or points. D01 Crows-only; B (common) loses 1 for Classic manual route archival, not confirmed in Classic.",
+    "HX-BL-096/097 not closed end-to-end. HX-BL-099 timer alone not dungeon procedure; HX-BL-103 services request does not settle money/items; HX-BL-100/101 target outcome remains separate."
+  ]
+}

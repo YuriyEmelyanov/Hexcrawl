@@ -1,0 +1,52 @@
+{
+  "pr": 542,
+  "head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+  "head_tree_sha": "ba98d923b37a7ff6cc45f74a546e0584e8cd41e6",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "previous_head": "7a26a12d0bc6e4c007e141f686825b3ca36b194a",
+  "review_ref": "agent-work/results/20261206T171403Z-reviewer-HX-BL-063.json",
+  "checks": {
+    "typescript": "passed",
+    "production_build": "passed",
+    "chrome_full_https": "passed",
+    "independent_repro_harness_after_fix": "passed",
+    "required_github_actions": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47678871910",
+      "status": "queued_at_observation"
+    }
+  },
+  "evidence": [
+    "agent-work/evidence/HX-BL-063/20261206T171937Z-programmer-HX-BL-063/narrow-fixed-ru.png",
+    "agent-work/evidence/HX-BL-063/20261206T171937Z-programmer-HX-BL-063/ford-fixed-ru.png"
+  ],
+  "results": {
+    "one_cell_russian_guest_png": {
+      "viewport_width": 390,
+      "output": "546×160",
+      "legend_panel_width": 185,
+      "title_width": 160.1082,
+      "legend_placement": "right",
+      "full_title_fit": true
+    },
+    "ford": {
+      "projection": {
+        "stroke": "solid",
+        "opacity": 0.42
+      },
+      "legend": {
+        "stroke": "solid",
+        "opacity": 0.42
+      },
+      "no_hidden_route": true
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "7a26a12d0bc6e4c007e141f686825b3ca36b194a",
+    "head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "VTT production HTTPS",
+    "purpose": "Extend the existing guest PNG download flow with a one-cell legend and a guest-visible ford stroke."
+  }
+}

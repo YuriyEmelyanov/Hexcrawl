@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-catalog-census",
+  "stage": "independent_funding_full_census_availability",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "0b6062adbace1c9f880bcd0deacd1e6cd244acc1",
+  "completed_at": "2026-12-20T13:20:59Z",
+  "status": "verified_archives_and_official_annual_discrepancies",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Поимённый годовой каталог Kickstarter 2010/2011 неполон. После объединения 5 выгрузок на 501 и 559 записей меньше, чем официально запущено за соответствующие годы. Подробные названия, описания и URL в ICPSR находятся в файле с ограниченным доступом.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-catalog-census.json",
+      "next": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Пять архивов скачаны и сведены по ID; время запуска UTC сверено между выгрузками; официальные числа 2010 и 2011 прочитаны.",
+  "failed_operation": {
+    "tool": "urllib",
+    "action": "Чтение карточки официального набора ICPSR",
+    "locator": "https://www.icpsr.umich.edu/web/NADAC/studies/38050"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Поимённый годовой каталог Kickstarter 2010/2011 неполон. После объединения 5 выгрузок на 501 и 559 записей меньше, чем официально запущено за соответствующие годы. Подробные названия, описания и URL в ICPSR находятся в файле с ограниченным доступом.",
+  "next": {
+    "crowdfunding": {
+      "step": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты."
+    }
+  },
+  "needs_owner_action": false
+}

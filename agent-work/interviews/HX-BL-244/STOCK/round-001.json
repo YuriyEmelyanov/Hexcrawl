@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-244",
+  "stage_id": "STOCK",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-244-places-analysis-20261217T163620.md",
+  "draft_spec_version": "R2",
+  "trigger": "Согласовать пересчёт зависимых событий и запуск регулярных поставок. Параметры Корната не становятся общими правилами.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/specs/HX-BL-244-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "STOCK-Q01",
+      "topic": "Смена прошлого",
+      "question": "Что делать при изменении прошлого, если отданную вещь уже израсходовали?",
+      "reason": "Пересчёт может удалить результат другого участника.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Показывать затронутые движения и подтверждать исправление всей цепочки мастером."
+        },
+        {
+          "id": "B",
+          "text": "Сохранить прежние движения и провести явную поправку текущей датой."
+        }
+      ],
+      "recommendation": "A, если важна точная хронология. Просмотр прошлой даты сам не меняет историю.",
+      "requirement_refs": [
+        "HX-BL-244/1"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "STOCK-Q02",
+      "topic": "Регулярные поставки",
+      "question": "Считать ли рабочий день артели начавшимся автоматически?",
+      "reason": "Право забрать единственную склянку зависит от порядка событий.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Учитывать поставку только по заданному мастером плану и при наличии сырья."
+        },
+        {
+          "id": "B",
+          "text": "По умолчанию моделировать каждый допустимый рабочий день до отмены."
+        }
+      ],
+      "recommendation": "A, доступность производства не равна фактическому получению товара.",
+      "requirement_refs": [
+        "HX-BL-244/1",
+        "HX-BL-244/3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "STOCK-Q01",
+    "STOCK-Q02"
+  ],
+  "new_question_ids": [
+    "STOCK-Q01",
+    "STOCK-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по STOCK-Q01, STOCK-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244-1363-camp.svg",
+    "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244-390-nest.svg",
+    "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244-320-spent.svg",
+    "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244-390-shaft.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:38:56.737Z"
+}

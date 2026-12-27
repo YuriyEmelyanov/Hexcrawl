@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-065",
+  "role": "business_analyst",
+  "stage": "Automatic delta D1",
+  "run_id": "2026-12-02-analyst-HX065-automatic-delta-D1",
+  "handoff": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-065-analyst.json",
+  "base_sha": "a0ee5a1ea093aaea4326ca6f37ba7d95ebdf6715",
+  "min": 20,
+  "claim_ref": "agent-work/claims/2026-12-02-analyst-HX065-automatic-delta-D1.json",
+  "branch": "agent-operations",
+  "acquired_at": "2026-12-02T21:08:55.331Z",
+  "heartbeat_at": "2026-12-02T21:08:55.331Z",
+  "dispatch_started_at": "2026-12-02T21:01:11Z",
+  "generation": 1601,
+  "status": "completed",
+  "execution_running": false,
+  "outcome": "Подготовить штатный черновик HX-BL-065 и передать решение о проверке автоматических дельт",
+  "result_refs": [
+    "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
+    "agent-work/interviews/HX-BL-065/DELTA-AUTO/round-001.json",
+    "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
+  ],
+  "task_next": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
+  "task_next_role": "owner",
+  "task_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json",
+  "ready_for_development": false,
+  "publication_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T21:08:52Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T21:09:11Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T21:09:12.463Z",
+  "next": {
+    "task_id": "HX-BL-068",
+    "role": "business_analyst",
+    "step": "Аналитик готовит спецификацию и макеты «Великого озера» в утверждённых границах. Существенные открытые вопросы, если они есть, предъявляет владельцу вместе с черновиком.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-068-analyst.json"
+  },
+  "open_question_ids": [
+    "DELTA-AUTO-Q01"
+  ]
+}

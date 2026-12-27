@@ -1,0 +1,927 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "previous_head": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "finding": "HX081-REV-06",
+  "acceptance_refs": [
+    "POS-R04",
+    "POS-AC04"
+  ],
+  "verified": [
+    "Compiled Sites Worker on SQLite/D1-compatible test harness with real Chromium",
+    "Standalone local Node preview with real Chromium",
+    "Fresh join at 1,1; both visibility modes; access revoked on all three connected guest pages"
+  ],
+  "records": [
+    [
+      "baseline-latency.log",
+      {
+        "first": {
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "revision": 2,
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "revision": 4,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "whenEnabled": {
+          "playback": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "enabled": true
+        },
+        "early": {
+          "status": 409,
+          "revision": 3,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "delayClaimed": true,
+        "latencyMs": 900,
+        "aboutToConfirm": {
+          "timeSinceFirstConfirm": 4394,
+          "secondGuest": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1"
+          ]
+        },
+        "results": [
+          {
+            "label": "embedded-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "standalone-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,1"
+            ]
+          }
+        ],
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ]
+      }
+    ],
+    [
+      "final-worker.log",
+      {
+        "first": {
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "revision": 2,
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "revision": 4,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "whenEnabled": {
+          "playback": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "enabled": true
+        },
+        "early": {
+          "status": 409,
+          "revision": 3,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "delayClaimed": true,
+        "latencyMs": 900,
+        "aboutToConfirm": {
+          "timeSinceFirstConfirm": 4329,
+          "secondGuest": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1"
+          ]
+        },
+        "results": [
+          {
+            "label": "embedded-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "standalone-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          }
+        ],
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ]
+      },
+      {
+        "freshStart": "1,1",
+        "visibilityModes": [
+          "remembered",
+          "current"
+        ],
+        "revokedClients": 3
+      }
+    ],
+    [
+      "final-worker-1250.log",
+      {
+        "first": {
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "revision": 2,
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "revision": 4,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "whenEnabled": {
+          "playback": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "enabled": true
+        },
+        "early": {
+          "status": 409,
+          "revision": 3,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "delayClaimed": true,
+        "latencyMs": 1250,
+        "aboutToConfirm": {
+          "timeSinceFirstConfirm": 4617,
+          "secondGuest": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1"
+          ]
+        },
+        "results": [
+          {
+            "label": "embedded-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "standalone-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          }
+        ],
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ]
+      },
+      {
+        "freshStart": "1,1",
+        "visibilityModes": [
+          "remembered",
+          "current"
+        ],
+        "revokedClients": 3
+      }
+    ],
+    [
+      "final-standalone.log",
+      {
+        "first": {
+          "revision": 2,
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "revision": 4,
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "route": [
+            5,
+            5
+          ]
+        },
+        "secondConfirmBlockedDuringFirst": true,
+        "secondConfirmEnabled": true,
+        "masterBeforeSecondConfirm": {
+          "playback": "1,-1",
+          "position": "1,-1",
+          "point": false,
+          "destination": "current",
+          "duration": "0s"
+        },
+        "latencyMs": 900,
+        "delayClaimed": true,
+        "aboutToConfirm": {
+          "timeSinceFirstConfirm": 4334,
+          "secondGuest": {
+            "playback": "1,0",
+            "position": "1,0",
+            "point": false,
+            "destination": "current",
+            "duration": "0s"
+          }
+        },
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ],
+        "results": [
+          {
+            "label": "master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": []
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": [
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 3,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 4,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 5,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 6,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 7,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 8,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 9,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 10,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 11,
+                  "final": true,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": 5
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": true,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                }
+              ]
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": [
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 3,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 4,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 5,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 6,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 7,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 8,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 9,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 10,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 11,
+                  "final": true,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": 5
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": true,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "checks": {
+    "focused": {
+      "passed": 20,
+      "failed": 0
+    },
+    "worker_build": "passed",
+    "github_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47303438635"
+  },
+  "limitations": [
+    "Runtime proof uses a local Worker harness and local Chromium. No private Sites deployment is asserted.",
+    "Replays retain the current and immediately preceding multi-step route within a short window. Fresh joins use settled state. At the existing storage limit, older replay evidence is discarded first."
+  ],
+  "test_change_summary": {
+    "base_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+    "head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node vttPartyPlacement",
+    "scenario": "Persisted replay of two confirmed routes, route handoff, fog, fresh guest and revoked access",
+    "reuse_or_new_reason": "Existing fog test covers one route; the regression depends on a later multi-step confirmation replacing the first receipt.",
+    "source": "git diff e183505..ff2094a test/vttPartyPlacement.test.mjs"
+  }
+}

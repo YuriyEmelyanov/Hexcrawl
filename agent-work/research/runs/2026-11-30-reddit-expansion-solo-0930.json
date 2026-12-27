@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-0930",
+  "status": "checkpoint_june_2026_comments_completed",
+  "source_sha": "57c366fa7619707ff8e0505baa36d7c9fce022e4",
+  "started_from_sha": "6e58a737d3a602bf63f45ed0d2a05c5d8f335618",
+  "recorded_at": "2026-11-30T06:35:07.574Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-0930.json",
+  "selected_task": "Восстановить июньские комментарии и проверить целевые случаи применения L1",
+  "selection_basis": "Июнь — первая незакрытая часть текущего сообщества по контрольной точке Reddit. Следующий сабреддит требует закрытия этой выборки. Формализация топ-20 ниже по действующему приоритету владельца.",
+  "stage": "Тематический и реестровый разбор комментариев",
+  "last_successful_step": "Закрыт последний архивный интервал июня. Дедуплицированы ID, проверены родительские ветки, первоисточники и изображения.",
+  "recovered_operations": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Выборка комментариев",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying",
+      "interval_utc": [
+        "2026-06-25T23:47:05Z",
+        "2026-06-26T05:47:05Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Выборка комментариев",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying",
+      "interval_utc": [
+        "2026-06-26T11:47:05Z",
+        "2026-06-26T17:47:05Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Выборка комментариев",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying",
+      "interval_utc": [
+        "2026-06-30T23:47:05Z",
+        "2026-07-01T00:00:00Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Выборка комментариев",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying",
+      "interval_utc": [
+        "2026-06-30T23:47:05Z",
+        "2026-07-01T00:00:00Z"
+      ],
+      "observed_error": "<urlopen error timed out>"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Выборка комментариев",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying",
+      "interval_utc": [
+        "2026-06-30T23:47:05Z",
+        "2026-07-01T00:00:00Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity"
+    }
+  ],
+  "stop_reason": "Завершён один ограниченный месячный срез доступного архива.",
+  "exact_continuation": "Восстановить комментарии r/Solo_Roleplaying за июль 2026 с 2026-07-14T19:21:58Z включительно до 2026-08-01T00:00:00Z исключительно. Переиспользовать проверенные архивные окна и родительские посты. Выполнить тематический и реестровый проходы. Дробить окна при 422 и таймауте, при 429 сохранить точный остаток.",
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Восстановить комментарии r/Solo_Roleplaying за июль 2026 с 2026-07-14T19:21:58Z включительно до 2026-08-01T00:00:00Z исключительно. Переиспользовать проверенные архивные окна и родительские посты. Выполнить тематический и реестровый проходы. Дробить окна при 422 и таймауте, при 429 сохранить точный остаток."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0930.json"
+  ],
+  "observations": {
+    "restored_comments": 2137,
+    "june_comments": 3722,
+    "total_posts_screened": 5347,
+    "all_comments_screened": 37068,
+    "registry_competitors_screened": 278,
+    "topic_or_registry_candidates": 100,
+    "new_candidate_ids": 100,
+    "new_evidence_rows": 22,
+    "remaining_comment_months": 4,
+    "new_exact_hexcrawl_ru_hits": 0,
+    "examples": [
+      "orgn7gv",
+      "orlzaj2",
+      "1u6hu13",
+      "osdrax0",
+      "ouh0w67",
+      "os5g4z2",
+      "otfqiq4",
+      "1u7ofpa"
+    ]
+  },
+  "research_impact": {
+    "new_author_tool_pairs": 0,
+    "cumulative_added_pairs": 67,
+    "added_registry_tools": 0,
+    "registry_size": 278,
+    "registry_original_target": 200,
+    "remaining_to_original_target": 0,
+    "period_hexcrawl_ru_unique_authors": 2,
+    "period_hexcrawl_ru_place": "24–31",
+    "june_hexcrawl_ru": {
+      "period_utc": "2026-06",
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "baseline_place": "",
+      "baseline_authors": 0,
+      "added": 0,
+      "total": 0,
+      "preparation_cases_expansion": 0,
+      "played_cases_expansion": 0,
+      "trial_cases_expansion": 0,
+      "expanded_place": ""
+    },
+    "scope_sensitivity": {
+      "status": "not_applied",
+      "case_ref": "orgn7gv",
+      "decision": "Учитывать ли карты секторов межзвёздных кампаний в целевом региональном объёме. Рейтинг не зависит от решения для продолжения работы.",
+      "annual_before": {
+        "tool_id": "zsviczian-obsidian-excalidraw",
+        "tool": "Excalidraw for Obsidian",
+        "baseline_place": "30–64",
+        "baseline_authors": 1,
+        "added": 0,
+        "total": 1,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "32–71"
+      },
+      "annual_if_accepted": {
+        "tool_id": "zsviczian-obsidian-excalidraw",
+        "tool": "Excalidraw for Obsidian",
+        "baseline_place": "30–64",
+        "baseline_authors": 1,
+        "added": 1,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 1,
+        "trial_cases_expansion": 1,
+        "expanded_place": "24–32"
+      },
+      "june_if_accepted": {
+        "period_utc": "2026-06",
+        "tool_id": "zsviczian-obsidian-excalidraw",
+        "tool": "Excalidraw for Obsidian",
+        "baseline_place": "",
+        "baseline_authors": 0,
+        "added": 1,
+        "total": 1,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 1,
+        "trial_cases_expansion": 0,
+        "expanded_place": "3–10"
+      },
+      "owner_if_accepted": {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "24–32"
+      }
+    },
+    "annual_comparison_changed": false,
+    "monthly_comparison_changed": false
+  },
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "verification": {
+    "prior_archive_matches_all_24_repo_bucket_hashes": true,
+    "june_no_gaps_by_cursor": true,
+    "prior_annual_and_monthly_reproduced_byte_for_byte": true,
+    "june_deduplicated_ids_sha256": "a7a45f1f938f2c7149abd1d8bc5f41a7e6a7063cca4e4400c4131d30076ebd09",
+    "source_limits": [
+      "В постах доступны все 12 помесячных интервалов по постраничной выдаче; удалённые или неиндексированные материалы могут отсутствовать. Независимая сверка счётчиком получила таймаут, кроме ноября 2025 (488 постов).",
+      "Всего получено 37068 уникальных комментариев. По архивному курсору закрыты ноябрь 2025 (3721), декабрь 2025 (4375), январь 2026 (4646), февраль 2026 (3798), март 2026 (4484), апрель 2026 (3265), май 2026 (3600) и июнь 2026 (3722). Открыты интервалы четырёх месяцев. Охват опирается на исчерпание архивной выдачи и дедупликацию по ID. Удалённые и неархивированные записи могут отсутствовать.",
+      "Поиск точного домена HexCrawl.ru дал ноль совпадений в обработанном корпусе. За полный год комментариев результат открыт.",
+      "В рангах показаны подтверждённые сейчас наблюдения; пополнение комментариев может изменить числа и места."
+    ],
+    "active_game_rating_or_queue_changed": false
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T06:25:44.605Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T06:25:44.649Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T06:35:07.565Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T06:35:07.452Z"
+      }
+    ]
+  }
+}

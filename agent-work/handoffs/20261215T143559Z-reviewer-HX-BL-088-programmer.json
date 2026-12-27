@@ -1,0 +1,32 @@
+{
+  "task_id": "HX-BL-088",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
+  "tree_sha": "3faad6c9ea0c0129272e195a08e56e8cb68033d9",
+  "pr": 555,
+  "check_id": 49560718021,
+  "next_role": "programmer",
+  "next_step": "Исправить «Назад» прямого редактора, чтобы возврат был сразу к ожидающему маршруту и фокусу, а временный лимит не сохранялся. Из штатных настроек отряда сохранить возврат к обзору. Проверить RU/EN на 320 px.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/review.md",
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/browser.log",
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/ru-320-unknown.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/en-320-ready.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/journey.log",
+    "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/hero-unit.log"
+  ],
+  "stage": "implementation",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "result_ref": "agent-work/results/20261215T143559Z-reviewer-HX-BL-088.json",
+  "input_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "implementation_authorized": true,
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
+    "condition": "На прямом пути из маршрута «Назад» возвращает к прежнему предложению без мутации, с фокусом на команду ручного лимита. Обычный путь отряда сохраняется. Затем Check и обе независимые приёмки точного SHA."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "pr": 540,
+  "head_sha": "69645fa444d55c5172f790efedd8ce0a51c59a67",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47634132416",
+  "findings": [
+    {
+      "id": "CHAT-540-CI-01",
+      "file": "test/browser/vtt-production-preview.mjs",
+      "line": 1177,
+      "observed": "Тест ждёт disabled [data-vtt-confirm] в офлайн-просмотре после потерянного ответа сохранения, кнопка не найдена.",
+      "criterion": "В офлайн-просмотре команда подтверждения недоступна; штатное повторное подключение сохраняет карту, позицию и приглашение."
+    },
+    {
+      "id": "CHAT-540-CI-02",
+      "file": "test/browser/vtt-room-preview.mjs",
+      "line": 407,
+      "observed": "Тест ждёт удаления [data-proposal], DOM сохраняет пустой скрытый элемент.",
+      "criterion": "После подтверждения подпись предложения исчезает для мастера и гостей. Следующее предложение и видимый автор работают."
+    },
+    {
+      "id": "CHAT-540-CHECK-03",
+      "file": "scripts/vtt-sites/chat-storage.mjs",
+      "observed": "Статическая сверка показывает очистку при обращении к чату и срок строки от последнего события.",
+      "criterion": "Браузерная выдача проверяет срок события, контроль D1 отдельно документирует срок физического хранения в тихой комнате. Прогон с потерей временного канала не нарушает подтверждение хода по CHAT-R06.",
+      "status": "independent_runtime_evidence_pending"
+    }
+  ],
+  "pr_discussion_comments": 0,
+  "owner_feedback": "Сообщено о наличии замечаний; перечень не найден в обсуждении PR или доступном контексте. Проверяемые сбои GitHub имеют собственные идентификаторы и не считаются списком владельца.",
+  "observed_private_stand": {
+    "version": 35,
+    "source_sha": "c9ab9aacbb1f772bce8dc5c516b21d3bcffa00d4",
+    "deployment_id": "appgdep_6b152cd6220c819183003e57f3c14a0a",
+    "status": "succeeded",
+    "exact_application_source_match": "not_compared"
+  },
+  "preliminary_score": {
+    "L1": "score-neutral",
+    "L2": "unknown",
+    "applied_delta": 0
+  }
+}

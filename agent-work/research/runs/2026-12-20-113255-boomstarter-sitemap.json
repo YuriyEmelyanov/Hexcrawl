@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-113255-boomstarter-sitemap",
+  "status": "verified_boomstarter_sitemap_history_gap_and_fate_scope",
+  "stage": "boomstarter_public_sitemap_launch_coverage",
+  "started_at": "2026-12-20T11:32:55Z",
+  "completed_at": "2026-12-20T11:49:20Z",
+  "base_sha": "f3fbfdf9f7ddf2603e62def19fd825bf27fad960",
+  "checked_at": "2026-12-20T11:49:20Z",
+  "scope_choice": "Найден доступный нативный sitemap Boomstarter. Сверка 2012 имеет независимое контрольное число 288, известный проект 2016 проверяет полноту истории.",
+  "source": "https://boomstarter.ru/sitemap.xml",
+  "comparative_launch_source_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json",
+  "last_successful_step": "Получен и разобран sitemap, проверены разделы каталога и подтверждена издателем ранняя кампания с недоступной нативной карточкой.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "get archive listing",
+    "locator": "https://boomstarter.ru/discover/successful"
+  },
+  "observed_error": "HTTP Error 500: Internal Server Error",
+  "cause_status": "unknown",
+  "stop_reason": "Публичная карта сайта Boomstarter содержит 51 карточку проекта с lastmod только 2025–2026. Прямые разделы discover и successful вернули HTTP 500, исторический контроль Fate Core отсутствует в sitemap.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Публичная карта сайта Boomstarter содержит 51 карточку проекта с lastmod только 2025–2026. Прямые разделы discover и successful вернули HTTP 500, исторический контроль Fate Core отсутствует в sitemap.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-113255-boomstarter-sitemap.json",
+      "next": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки."
+    }
+  },
+  "needs_owner_action": false,
+  "first_stage_result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-gameon-launches.json",
+  "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json"
+}

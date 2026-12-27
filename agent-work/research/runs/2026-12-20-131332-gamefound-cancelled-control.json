@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-gamefound-cancelled-control",
+  "stage": "Gamefound × 2021: архив исключённых исходов и восстановление страниц исходного каталога",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "022e4287847d0695e89466010dd8909fce26c30d",
+  "completed_at": "2026-12-20T14:02:01Z",
+  "status": "checkpoint_saved_annual_catalogue_open",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "An exhaustive pass over preserved card URLs still establishes a lower bound. Original files have missing bodies and dates, dated archive search has only initial pages, the secondary filter omits known 2021 projects, and Ravensburger reports only a cumulative threshold rounded in February 2022. No valid basis for changing the overall annual coverage count.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-cancelled-control.json",
+      "next": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Inspected the full preserved direct-card index for the selected time window: 483 distinct exact legacy paths, 485 captured retrieval attempts, 471 distinct pages with original-project payloads. Combined native original dates with the archived active-list proof to confirm 38 dated original launches including unsuccessful and canceled ones.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Cross-check Gamefound with the independent all-amount 2021 closing-year archive, then map launch dates on the original project cards",
+    "locator": "https://www.tabletopanalytics.com/populararchive/?platformfilter=2&yearfilter=2021"
+  },
+  "observed_error": "No Projects Found matching these criteria!",
+  "cause_status": "unknown",
+  "stop_reason": "An exhaustive pass over preserved card URLs still establishes a lower bound. Original files have missing bodies and dates, dated archive search has only initial pages, the secondary filter omits known 2021 projects, and Ravensburger reports only a cumulative threshold rounded in February 2022. No valid basis for changing the overall annual coverage count.",
+  "next": {
+    "crowdfunding": {
+      "step": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage."
+    }
+  },
+  "needs_owner_action": false
+}

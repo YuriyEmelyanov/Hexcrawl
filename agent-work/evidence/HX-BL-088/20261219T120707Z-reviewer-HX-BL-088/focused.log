@@ -1,0 +1,50 @@
+✔ Crows speed bands, guide, mode and weather (2.868372ms)
+✔ Crows road is conditional for the entire day, river charge does not stack (0.548626ms)
+✔ Road limit recalculates before cutting an unfordable final leg (1.405157ms)
+✔ PT3 ordered pairs, kit and fixed statistics (21.730109ms)
+✔ equipment references use current Crows card rights and the current hero assignment (11.913319ms)
+✔ one committed creation, empty balance survives restoration and replay (4.119541ms)
+✔ a shared village stays linked by identity and its name follows current player visibility (8.114606ms)
+✔ backpack placement uses owned live stock and is cleared atomically on depletion (2.467298ms)
+✔ PT3 wearable count uses worn stock and blocks rest above three, separate from armor (4.342353ms)
+(node:126) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the split preview serves the Crows sheet and its browser-ready wearable rules on both origins (204.909571ms)
+✔ one inventory entry cannot occupy two slots or impose two wound penalties (0.801998ms)
+✔ Crows independent draft fields and identical-field writes converge in server save order (20.539305ms)
+✔ Crows positional move is atomic, preserves wound and stock, and rejects stale or revoked commands (1.134058ms)
+✔ Crows replay past the receipt window cannot overwrite a later save (13.298325ms)
+✔ Crows worn quantities are independent editable fields, not one stale object (0.761777ms)
+✔ PT3 catalog and campaign slots keep the last seat exact for all six vehicles (1.777258ms)
+✔ walking speed is unknown without a profile and reflects occupied wound slots only (0.259831ms)
+✔ one last seat, replay, permissions and saved state keep the accepted roster (3.361324ms)
+✔ cargo counts live stock once and rejects overloading without moving a passenger (1.542835ms)
+✔ a restored overload blocks increases and new seats until the crew unloads (0.963752ms)
+✔ PT3 pets carry independent cargo, occupy one role and set land vehicle speed (4.91871ms)
+✔ a personal hero link preserves browser-only room credentials when created and consumed (6.873976ms)
+✔ portable hero cards contain only the selected field values (2.197441ms)
+✔ valid imports are atomic and retryable, with distinct identities and no assignment data (2.245242ms)
+✔ card edits require the version loaded by the editor (6.227042ms)
+✔ hero access has its own revision and preserves conflicts between master tabs (35.532062ms)
+✔ reopening a stored room ignores empty place fields but applies an explicit clear (7.436183ms)
+✔ PLACE-AC17 classic: guest reading is independent of place visibility and its master-only binding (3.091858ms)
+✔ PLACE-AC13 classic: a moved place keeps its description and never reveals its destination hex note (13.828544ms)
+✔ PLACE-AC17 crows: guest reading is independent of place visibility and its master-only binding (4.159807ms)
+✔ PLACE-AC13 crows: a moved place keeps its description and never reveals its destination hex note (3.23872ms)
+✔ master restores the confirmed map and turn with either old or newer author records (5.228187ms)
+✔ stale, altered, and foreign backups leave the newer room and its pending turn intact (1.210604ms)
+✔ newer names follow surviving objects, including a point that moved since the backup (13.983617ms)
+✔ large point descriptions fit in storage and a signed backup without leaking to players (2099.48177ms)
+✔ repeated restore keeps replacement point descriptions separate and private on the same hex (12.807516ms)
+✔ lost-room backup restores hero assignments without credentials and rejects incompatible packages (15.148463ms)
+✔ PLACE-AC15/16 classic: keep-newer preserves revoked access, replace-all restores old grant (2.063609ms)
+✔ PLACE-AC15/16 crows: keep-newer preserves revoked access, replace-all restores old grant (13.974824ms)
+✔ the master document preserves detached grids without exposing them to players (0.509408ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3290.119692

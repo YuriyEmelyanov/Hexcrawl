@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "stage_id": "VTT-PARTY-PLAYBACK-CONTINUITY",
+  "run_id": "20261204T080303Z-programmer-HX081-route-continuity",
+  "launch_started_at": "2026-12-04T08:01:57.668Z",
+  "started_at": "2026-12-04T08:03:03.721Z",
+  "completed_at": "2026-12-04T08:22:58.226Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T08:01:57.668Z",
+      "is_enabled": true
+    },
+    "stage_start": {
+      "checked_at": "2026-12-04T08:01:57.668Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-04T08:22:58.226Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "status": "review_ready",
+  "pr": 533,
+  "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "branch": "agent/hx081-vtt-party-placement",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/6489c1b/verification.json",
+  "evidence_commit": "a5bc6a15b6329d780117b03628ba5355649029cc",
+  "result": "Покадровая видимость сохраняется до прибытия после поздней смены режима. Новое предложение не прерывает ранее подтверждённый маршрут у мастера и двух гостей.",
+  "addressed_findings": [
+    "HX081-REV-04",
+    "HX081-REV-05"
+  ],
+  "checks": {
+    "browser_ci": "success",
+    "world_random_ci": "success",
+    "check_ci": "in_progress",
+    "node_scoped": 23,
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47294710476"
+  },
+  "next_role": "reviewer",
+  "next_step": "Независимо сверить PR №533 на 6489c1b, повторить длинный маршрут со сменой видимости и новый неподтверждённый маршрут в ходе принятого, проверить завершение Check на точном SHA.",
+  "next_handoff_ref": "agent-work/handoffs/20261204T080303Z-programmer-HX081-route-continuity-reviewer.json",
+  "handoff_commit": "881e358e078379781c32327717776f5e645a1322",
+  "publication_authorized": false
+}

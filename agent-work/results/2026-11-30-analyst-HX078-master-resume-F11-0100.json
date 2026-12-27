@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "run_id": "2026-11-30-analyst-HX078-master-resume-F11-0100",
+  "role": "business-analyst",
+  "status": "final_spec_completed",
+  "date": "2026-11-30",
+  "recorded_at": "2026-11-29T22:07:23.197Z",
+  "role_selection_reason": "Закрытый дополнительный раунд владельца и явная передача аналитику. Чистовая спецификация отделена от исходников и работы активного программиста.",
+  "result": "Подготовлена F1.1 для восстановления мастера без ChatGPT. Разделены продолжение той же комнаты и новая игра на той же карте. Обновлены наблюдаемые сценарии, границы выпуска и подсказка экспорта.",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-analyst-HX078-master-resume-F11-0100-programmer.json",
+  "decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json",
+  "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-003-master-access.json",
+  "preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1.1/master-save-export.svg",
+  "branch": "agent/hx078-sites-pilot",
+  "pr": 521,
+  "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "programmer_claim_preserved": true,
+  "checks": {
+    "scope_unchanged_rows_verified": true,
+    "decision_traceability_verified": true,
+    "runtime_status": "not_run_specification_only"
+  },
+  "remaining_estimate": {
+    "stages": [
+      4,
+      8
+    ],
+    "confidence": "low",
+    "depends_on": [
+      "claim reconciliation",
+      "hosted audience and publish authorization"
+    ]
+  },
+  "next_role": "programmer",
+  "next_step": "Программист сверяет текущую работу PR №521 с F1.1. После безопасной передачи владения адаптирует доступ без ChatGPT и демонстрирует одну комнату на реальной карте: мастер продолжает её из кэша и из JSON, двое игроков остаются по прежней ссылке. Новый SHA передаётся на независимую приёмку.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-29T22:04:29.369Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-29T22:07:23.197Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

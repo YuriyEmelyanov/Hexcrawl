@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-012607-isle-of-joy-rules",
+  "checked_at": "2026-12-20T01:33:14Z",
+  "status": "saved_ose_preview_and_campaign_support",
+  "base_sha": "348f2fe4fef19a5c9fd65a117d2c55a4300b5933",
+  "game_id": "OSE",
+  "title": "Isle of Joy",
+  "kind": "published_third_party_adventure",
+  "dedup_key": "kickstarter:dragonstabber/isle-of-joy",
+  "stage_selection": "Издательский предпросмотр устраняет неизвестный масштаб и показывает работу ключей из уже учтённой кампании. Возврат к годам с известными пробелами карты сайта не даёт эквивалентного результата.",
+  "prior_campaign_ref": "agent-work/research/crowdfunding/kickstarter-2023-2026-12-03.json",
+  "candidate": {
+    "proposal_id": "HX-RSR-CF-OSE-ISLE-OF-JOY",
+    "version": "0.1",
+    "status": "candidate",
+    "baseline": "Известен сбор 556 спонсоров и формат готового приключения OSE. Масштаб, геометрия ключа и поведение переходов ранее были неизвестны.",
+    "proposed": "Усилить свидетельство develop/play_now OSE на готовой карте с 4-мильными гексами, с именованными устойчивыми ключами и локальным выходом в региональный гекс. Изменяемый переход — отдельный L2 сценарий.",
+    "effect_by_scenario": {
+      "create": "Нет процедуры генерации карты в корпусе превью.",
+      "develop": "Подтверждена заранее размеченная региональная карта с двумя визуальными представлениями и ключом.",
+      "play_now": "Подтверждены смена доступности сухопутной связи и выход из локальной зоны в конкретный региональный гекс."
+    },
+    "sensitivity": "Кампания ранее учтена. Вклад в число новых подтверждённых сборов и спонсоров равен нулю; улучшена только доказательность применимости. Число ведущих неизвестно.",
+    "numerical_change": null
+  },
+  "sources": [
+    {
+      "url": "https://www.kickstarter.com/projects/dragonstabber/isle-of-joy",
+      "access_level": "public native campaign",
+      "locator": "Funding and period",
+      "observed": {
+        "backers": 556,
+        "pledged": 15585,
+        "currency": "USD",
+        "start": "2023-10-02",
+        "end": "2023-11-01"
+      }
+    },
+    {
+      "url": "https://knightowlpublishing.com/product/isle-of-joy/",
+      "access_level": "public publisher",
+      "locator": "25 page preview link"
+    },
+    {
+      "url": "https://knightowlpublishing.com/wp-content/uploads/Isle_of_Joy_final_digital_small.pdf",
+      "access_level": "public publisher preview",
+      "sha256": "cfa69e8f5261b7f45e62227f45eb8438b06d8be3419696551801cda1ed14795d",
+      "locator": "Printed pp. 7 (compatibility), 17 (map state), 24–26 (Circana map/key), 29 (access tunnel), 60–61 (Avos map/key)"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "source_rule_ref": "https://knightowlpublishing.com/wp-content/uploads/Isle_of_Joy_final_digital_small.pdf (printed pp. 24–26, 29, 60–61)",
+      "normative_kind": "published_adventure_scale_and_key",
+      "applicability": "Ведущий переносит готовый островной регион OSE.",
+      "layer": "L1",
+      "trigger_or_user_action": "Создать рабочую копию подробной или категориальной карты, задать её масштаб и связать ключи с ячейками.",
+      "inputs_and_units": {
+        "scale_miles_per_hex": 4,
+        "fixed_locale_labels": "A–H Circana; I–Q Avos",
+        "exit": "Mother Temple A13 → P7 near South Shore",
+        "terrain_example": [
+          "Water",
+          "Beach",
+          "Hills",
+          "Mountains",
+          "Jungle"
+        ]
+      },
+      "product_operation": "Сохранить масштаб карты, одинаковые привязки локаций на двух представлениях и ссылку локального выхода на региональный гекс P7.",
+      "expected_output": "Ключ A открывает Mother Temple; A13 ссылается на P7, отображаемый с масштабом 4 мили на гекс.",
+      "constraints_and_exceptions": [
+        "Издатель не указывает, как измерена ширина гекса. Выход на P7 описан как рядом с берегом; точка внутри клетки не выводится."
+      ],
+      "acceptance_cases": [
+        {
+          "given": "Профиль 4 мили на гекс, Mother Temple A и выход A13 связаны с оригинальным ключом.",
+          "when": "Сохранить, повторно открыть карту и перейти по ссылке A13.",
+          "expected": "Открывается региональная ячейка P7 с тем же масштабом и связью."
+        }
+      ],
+      "source_vs_product_interpretation": "Четырёхмильная сетка и ссылка на P7 напечатаны. Сохранение и навигация являются воспроизводимыми критериями продукта.",
+      "canonical_rule_refs": [
+        "map.physical_hex_scale"
+      ],
+      "unresolved_parameters": [
+        "Точное сопоставление перехода между уровнями с общим rule_id",
+        "Фактическая поддержка произвольного масштаба и перехода на актуальном продукте"
+      ],
+      "disposition": "keep_L1",
+      "implementation_evidence": "unknown"
+    },
+    {
+      "source_rule_ref": "https://knightowlpublishing.com/wp-content/uploads/Isle_of_Joy_final_digital_small.pdf (printed p. 17)",
+      "normative_kind": "published_adventure_map_state",
+      "applicability": "Ведущий проводит подход к проливу между Circana и Avos.",
+      "layer": "L2",
+      "trigger_or_user_action": "Вручную перевести остров из Sundered в Reunited при наступлении сохранённого перехода.",
+      "inputs_and_units": {
+        "state_before": "Sundered",
+        "state_after": "Reunited",
+        "connection": "land bridge between east Circana and west Avos"
+      },
+      "product_operation": "Обновить доступность одного сухопутного перехода на карте без смены идентификаторов остальных локаций.",
+      "expected_output": "Сухопутный переход включён в Reunited и выключен в Sundered.",
+      "constraints_and_exceptions": [
+        "Ведущий решает тайминг и опциональные триггеры. Общее перемещение острова по миру и исключения в радиусе пяти миль не входят в этот тест."
+      ],
+      "acceptance_cases": [
+        {
+          "given": "Два берега, статус Sundered и отсутствующее сухопутное ребро.",
+          "when": "Установить Reunited и затем вернуть Sundered.",
+          "expected": "Переход сначала открывается, затем закрывается; ключевые точки сохраняют привязки."
+        }
+      ],
+      "source_vs_product_interpretation": "Автор подтверждает возникновение перемычки. Бинарная доступность перехода — представление для карты, не доказательство реализации.",
+      "canonical_rule_refs": [],
+      "unresolved_parameters": [
+        "Гексы пролива и фактическая реализация"
+      ],
+      "disposition": "defer_L2",
+      "implementation_evidence": "unknown"
+    }
+  ],
+  "new_standalone_games": [],
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage"
+  },
+  "next": "Взять доступную открытую ячейку с перечнем первоначальных запусков и контрольными границами. Для CrowdRepublic × 2016 требуется полный исторический перечень с датами старта и проверкой контрольного Pathfinder 1007468; lastmod текущей карты сайта не использовать как дату запуска. Для Boomstarter нужны исторические выгрузки со всеми статусами; современная карта сайта пропускает даже известную карточку 537947. По Cinderwake при доступе к полному изданию сверить p. 16 и pp. 17–24: размер сетки, масштаб, ключи гексов и правила движения. Для Isle of Joy проверить общий маршрутизатор и совместимость масштабов на точном SHA; при наличии корпуса сопоставить карту пролива и режимы Sundered/Reunited."
+}

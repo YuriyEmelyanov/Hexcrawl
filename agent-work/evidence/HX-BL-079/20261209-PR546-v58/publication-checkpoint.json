@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "source_pr": 546,
+  "release_pr": 547,
+  "approved_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
+  "tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
+  "main_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+  "approval_ref": "agent-work/decisions/owner-2026-12-09-PR546-v58-release.json",
+  "independent_review_ref": "agent-work/results/20261209-reviewer-HX079-PR546-v58-public.json",
+  "status": "main_merged_and_public_sites_verified_pages_pending",
+  "deployment": {
+    "site_source_sha": "388ffe87a588841d6fafb6c5a57083c160c5bc95",
+    "version": 24,
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ed4fe2657c308191a44b2c30c0541b24",
+    "site_url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site",
+    "deployment_id": "appgdep_6b195af1d6c08191beeae5f46ee11111",
+    "published_at": "2026-12-09T13:43:26.122399+00:00",
+    "archive_sha256": "fa7e427eeb52f06a9c11e9014e12b29499b95c2b37ae634bfac4feda2d969411"
+  },
+  "github_pages": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48315032760",
+    "run_id": 48315032760,
+    "observation": [
+      {
+        "name": "build",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          "Check types, regression tests and build"
+        ]
+      }
+    ]
+  },
+  "hosted_verification": {
+    "https://app.hexcrawl.ru": {
+      "/": {
+        "status": 200,
+        "script": "/assets/editor-wzvxKvuQ.js",
+        "expected": "editor-BDp-4T3v.js",
+        "via": {
+          "final_url": "https://app.hexcrawl.ru/",
+          "github": true,
+          "cache": "HIT",
+          "server": "envoy"
+        },
+        "exact": false
+      },
+      "/vtt-play.html": {
+        "status": 200,
+        "script": "/assets/player-qe9H6Q2S.js",
+        "expected": "player-D0yVvj3C.js",
+        "via": {
+          "final_url": "https://app.hexcrawl.ru/vtt-play.html",
+          "github": true,
+          "cache": "HIT",
+          "server": "envoy"
+        },
+        "exact": false
+      }
+    },
+    "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site": {
+      "/": {
+        "status": 200,
+        "script": "/assets/editor-BDp-4T3v.js",
+        "expected": "editor-BDp-4T3v.js",
+        "via": {
+          "final_url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site/",
+          "github": false,
+          "cache": "HIT",
+          "server": "envoy"
+        },
+        "exact": true,
+        "asset_status": 200,
+        "sha256": "5c78b50229d91bd3f89daa0c64f0fef67857082a62e7d671efb082a2105b099f"
+      },
+      "/vtt-play.html": {
+        "status": 200,
+        "script": "/assets/player-D0yVvj3C.js",
+        "expected": "player-D0yVvj3C.js",
+        "via": {
+          "final_url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site/vtt-play",
+          "github": false,
+          "cache": "MISS",
+          "server": "envoy"
+        },
+        "exact": true,
+        "asset_status": 200,
+        "sha256": "6c620a9f3de0005d8d0efb4d9f9cbc15696fb87d45a6b5b79bf1b2525db2d827"
+      }
+    }
+  },
+  "open_scope": "CHAT-RTC-AC05 after the last GM tab closes",
+  "source_pr_closed": true
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-kickstarter-zhou-early",
+  "stage": "Kickstarter × 2010–2011: независимый корпус Zhou et al. и контроль по первоначальным датам",
+  "status": "checkpoint_saved_recovered_native_launches",
+  "started_at": "2026-12-20T15:21:44Z",
+  "completed_at": "2026-12-20T16:08:23Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-zhou-early.json",
+  "last_successful_step": "Recovered original native project IDs and UTC launch epochs for eight previously absent campaigns; confirmed 855 URL aliases by native creator ID plus project slug in Berkeley. Screened all 24 unmatched slugs and the title-targeted aliases.",
+  "failed_operation": "Public access to Zhou et al. underlying original project rows, and Wayback CDX fallback for six historical URLs; URLs in archive trace.",
+  "observed_error": "Springer full article and PDF available. No linked supplementary project rows. Harvard search: HTTP Error 403: Forbidden. DataCite DOI linkage/exact title, OSF title, university repository and GitHub title search returned no matching deposit. Wayback CDX returned `HTTP Error 429: Too Many Requests` for six fallback rows.",
+  "cause_status": "confirmed",
+  "stop_reason": "У Kickstarter за 2010–2012 остаются арифметические разрывы 419, 352 и 202 записи после добавления подтверждённых запусков. В анализе Zhou et al. исключены отменённые, скрытые, приостановленные и другие записи. Исходные поимённые строки с датами и статусами публично не найдены.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "У Kickstarter за 2010–2012 остаются арифметические разрывы 419, 352 и 202 записи после добавления подтверждённых запусков. В анализе Zhou et al. исключены отменённые, скрытые, приостановленные и другие записи. Исходные поимённые строки с датами и статусами публично не найдены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-zhou-early.json",
+      "next": "Следующий запуск начни с текущей матрицы и проверки порога 77. Для Kickstarter × 2016 ищи независимый поимённый список оставшихся 132 запусков, начни с 75 сохранённых адресов из результата 152144-kickstarter-nadac-controls. Для Gamefound × 2023 переиспользуй 183 сохранённых ID и пять точных архивных маршрутов, а также сверяй полный список всех исходных статусов. Для ранних Kickstarter переиспользуй восемь датированных ID и 855 удостоверенных псевдонимов. Проверяй шесть маршрутов с 429 только при доступном архиве после снятия ограничения либо при наличии альтернативных снимков; затем ищи новый поимённый корпус с original ID и UTC. Обработанные выгрузки не повторять.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-zhou-early.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Следующий запуск начни с текущей матрицы и проверки порога 77. Для Kickstarter × 2016 ищи независимый поимённый список оставшихся 132 запусков, начни с 75 сохранённых адресов из результата 152144-kickstarter-nadac-controls. Для Gamefound × 2023 переиспользуй 183 сохранённых ID и пять точных архивных маршрутов, а также сверяй полный список всех исходных статусов. Для ранних Kickstarter переиспользуй восемь датированных ID и 855 удостоверенных псевдонимов. Проверяй шесть маршрутов с 429 только при доступном архиве после снятия ограничения либо при наличии альтернативных снимков; затем ищи новый поимённый корпус с original ID и UTC. Обработанные выгрузки не повторять."
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-awn-replay-114050",
+  "status": "requirements_and_partial_runtime_evidence",
+  "title": "Ashes Without Number · действия подготовки региональной карты",
+  "layer": "L1",
+  "game_id": "AWN",
+  "source_ref": "agent-work/research/top20-l1/games/AWN.json",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+  "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "requirements": [
+    {
+      "id": "AWN-obs-01",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 144, Creating Your Region → Creating the Base Map, вводный абзац и шаг 2",
+        "recorded_facts": "Для большинства стартов предложена область порядка 20×30 гексов. При выбранных 5 км на гекс приведён пример 23×28, которому соответствует номинальная область подложки 115×140 км. Указанный далее способ печати — один из способов сделать основу.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 144, Creating Your Region → Creating the Base Map, вводный абзац и шаг 2)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит или редактирует региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "Создать основу региона с выбранным метрическим масштабом и заданным числом столбцов и рядов.",
+        "inputs_and_units": {
+          "columns": 23,
+          "rows": 28,
+          "count_unit": "гексы по рядам и столбцам примера источника",
+          "length": 5,
+          "length_unit": "км на гекс",
+          "footprint": "номинальный ориентир для подложки, в километрах; не геометрическая рамка сетки"
+        },
+        "product_operation": "Сохранить масштаб и адреса гексов. Если показан ориентир для подложки, считать его умножением числа гексов на выбранную длину.",
+        "expected_output": "Сохраняются исходные 23×28 адресов и 5 км на гекс; номинальный ориентир подложки — 115×140 км.",
+        "constraints_and_exceptions": [
+          "20×30 и 5 км относятся к примеру стартового региона, не ограничивают другие карты.",
+          "Источник не уточняет ось измерения длины гекса и не задаёт точный экранный контур. Умножение даёт лишь оценку размера подложки.",
+          "Печать, привязка скриншота Земли и перенос дорожной сети выходят за рамки этой операции."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустая карта 23×28 с шагом 5 км.",
+            "when": "Сохранить карту, открыть заново и изменить зум.",
+            "expected": "23 столбца, 28 рядов и шаг 5 км сохраняются; ориентир для подложки 115×140 км, физические данные от зума не меняются."
+          },
+          {
+            "given": "Мастер выбрал 20×30 и 5 км на гекс.",
+            "when": "Сохранить и открыть карту.",
+            "expected": "Сохранены именно 20×30. Если показан ориентир подложки, он 100×150 км; размеры из первого примера не навязаны."
+          }
+        ],
+        "source_vs_product_interpretation": "5 км и арифметика подложки взяты из источника. Сохранение единицы, зум и проверка размеров — способ проверить реализованную возможность.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.physical_hex_scale"
+        ],
+        "unresolved_parameters": [
+          "Не установлена конвенция измерения: расстояние между сторонами, вершинами или соседними центрами. До решения не пересчитывать координатную геометрию и не вводить обязательный режим."
+        ]
+      },
+      "canonical_rule_ids": [
+        "map.physical_hex_scale"
+      ],
+      "criterion_ids": [
+        "S04-C04"
+      ],
+      "binding_id": null,
+      "model_operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/AWN.json#AWN-obs-01",
+      "implementation_status": "partial",
+      "finding": "На штатном селекторе только «1 миля» и «5–6 миль». Проверенный JSON v15 с 5 км, переведёнными в 3,106856 мили, отклонён валидатором источника. Имевшаяся карта сохранена.",
+      "remaining": "Отдельный сценарий хранения размеров 23×28 и 20×30 с точным метрическим шагом и сменой зума не выполнен. Печатный ориентир 115×140 км — номинальные размеры, не измерение внешней геометрии гекса."
+    },
+    {
+      "id": "AWN-obs-02",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 144–145, Creating Your Region → Placing Enclaves, различия жанров и выбор места",
+        "recorded_facts": "Обычное место анклава — рядом с пресной водой и используемыми ресурсами. Хозяйство или сбор ресурсов могут объяснять выбор места. Для Mutant Wasteland и более позднего современного постапокалипсиса в примере достаточно 4–6 крупных анклавов. В After the Fall и Deadlands устойчивых поселений может ещё не быть.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 144–145, Creating Your Region → Placing Enclaves, различия жанров и выбор места)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит или редактирует региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "На подготовленной карте выбрать позицию анклава и указать конкретные места воды и используемых ресурсов, если они известны.",
+        "inputs_and_units": {
+          "anchor": "q/r гекса анклава",
+          "water": [
+            "ID/адрес гекса или ребра пресной воды"
+          ],
+          "resources": [
+            "ID/адрес пространства или точки, выбранные мастером"
+          ],
+          "campaign_genre": "контекст выбора, не ограничивает ввод"
+        },
+        "product_operation": "Поставить анклав и сохранить его привязки к выбранным адресам в карте. В случае отсутствия анклава сохранить исходную географию.",
+        "expected_output": "Указанные в карточке анклава вода и ресурс ведут к прежним выбранным местам после повторного открытия.",
+        "constraints_and_exceptions": [
+          "Нет жёсткого радиуса близости и обязательной квоты анклавов.",
+          "Ручное размещение разрешено. Экономика, управление анклавом и автоматический выбор источника не входят в операцию."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Две одноимённые точки воды W1 и W2; ресурс R в соседнем гексе; выбран анклав E.",
+            "when": "Разместить E, привязать W1 и R, сохранить и открыть.",
+            "expected": "У E ровно указанные связи W1 и R; W2 осталась отдельной. Координаты E, W1 и R прежние."
+          },
+          {
+            "given": "Кампания After the Fall; на карте вода и руины, устойчивых анклавов мастер не выбрал.",
+            "when": "Подготовить и открыть сохранение этой карты.",
+            "expected": "Карта остаётся без устойчивых анклавов и сохраняет воду и руины."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник рекомендует место и допускает отсутствие поселений. Ссылка на отдельный ресурсный объект — продуктовая проверка, форма хранения в книге не задана.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.settlement_resources",
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "map.settlement_resources",
+        "content.place_description"
+      ],
+      "criterion_ids": [
+        "S05-C01",
+        "S01-C05"
+      ],
+      "binding_id": null,
+      "model_operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/AWN.json#AWN-obs-02",
+      "implementation_status": "partial",
+      "finding": "Анклав E сохранился как деревня в 1/0 вместе с именем и заметкой мастера о W1 и R.",
+      "remaining": "Структурные ссылки на конкретную воду W1 среди одноимённых объектов и ресурс R требуют отдельного сценария. Заметка адресована гексу. Вариант без анклавов отдельно не проверен."
+    },
+    {
+      "id": "AWN-obs-04",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 143–144, Exploration Campaigns, шаг 3; с. 144, Creating the Base Map, вводный абзац; с. 249, Handling Hexcrawls",
+        "recorded_facts": "Начинают с ограниченной области и подготавливают окрестности в трёх–четырёх гексах от стартового места. Позднее наполняют клетки в выбранном группой направлении; при росте масштаба кампании к области можно добавлять территорию. На с. 249 при подготовке следующей сессии различаются область исследования 6×6 гексов и полоса шириной три гекса вдоль разумного маршрута к известной цели. В области 6×6 советуют разместить не более одной–двух крупных руин.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 143–144, Exploration Campaigns, шаг 3; с. 144, Creating the Base Map, вводный абзац; с. 249, Handling Hexcrawls)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит или редактирует региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "После выбора следующего направления назначить новые адреса для наполнения. Если маршрут вышел за рамку, добавить соседний участок.",
+        "inputs_and_units": {
+          "start_radius": {
+            "values": [
+              3,
+              4
+            ],
+            "unit": "гексы; ориентир стартового наполнения"
+          },
+          "prepared": "ID существующих объектов и адреса q/r",
+          "new_cells": "выбранные пустые клетки на направлении группы, адреса q/r",
+          "change_mode": "stock_existing | extend_footprint",
+          "prep_footprints": {
+            "exploration": "6×6 гексов, до 1–2 крупных руин",
+            "known_destination": "полоса шириной три гекса"
+          }
+        },
+        "product_operation": "Заполнить выбранные пустые гексы внутри рамки или расширить границу. Сохранить ранее подготовленные гексы, геометрию и места без внесённых в них правок.",
+        "expected_output": "Появляется только выбранное наполнение и, если нужно, соседние гексы. После открытия старые координаты и объекты совпадают с исходными.",
+        "constraints_and_exceptions": [
+          "Уже имеющийся пустой гекс и гекс за границей — разные ветки.",
+          "Другая область карты не заполняется автоматически. 3–4 гекса — стартовая рекомендация, не максимальный радиус карты.",
+          "Полоса указывает объём подготовки. Мастер выбирает маршрут; правило не запрещает партии выйти за границу."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Домашний анклав E, предзаполненные клетки и пустой A в существующей области восточнее E.",
+            "when": "Наполнить A и открыть сохранение.",
+            "expected": "A наполнен, площадь карты не выросла, E и другие клетки сохранены."
+          },
+          {
+            "given": "На восточной границе ранее созданная точка P; группа выбрала восток.",
+            "when": "Добавить прилегающий участок за границей, нанести на него руины R, сохранить и открыть.",
+            "expected": "P и прежняя геометрия сохранены; R есть только в новом участке, западная область не изменилась."
+          },
+          {
+            "given": "Уже подготовлен участок к югу от предполагаемого маршрута к известной цели.",
+            "when": "Выбрать полосу шириной три гекса вдоль пути, разместить в ней места, сохранить и открыть.",
+            "expected": "Новые записи только на указанных адресах полосы. Южный участок и прочая география сохранены."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник разрешает рост карты и направленное наполнение. Сохранение адресов и отдельных состояний — критерий продукта.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.extend_preserving_content"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "map.extend_preserving_content"
+      ],
+      "criterion_ids": [
+        "S03-C01",
+        "S04-C04"
+      ],
+      "binding_id": null,
+      "model_operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/AWN.json#AWN-obs-04",
+      "implementation_status": "partial",
+      "finding": "В существующем участке правка в 1/0 сохранила пять адресов, прежний анклав и реку. Клик по кандидату 4/0 добавил 25 гексов и позволил нанести руины в новом регионе, сохранив прежние адреса и типы мест после JSON.",
+      "remaining": "Произвольную полосу шириной три гекса не готовили. Сохранение строго всех рек и дорог при расширении не проверено в этом маленьком примере."
+    },
+    {
+      "id": "AWN-REGION-L1-001",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 145, Placing Major Ruins",
+        "recorded_facts": "Отмечают гексы центров крупных поселений и важных комплексов; пригороды можно пропускать. Около десяти гексов — ориентир для средней карты с одним–двумя крупными городами. В After the Fall и Deadlands это могут быть ещё не разрушенные зоны. Обитатели руин в Mutant Wasteland не обязательно считаются анклавом.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 145, Placing Major Ruins)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "Отметить выбранные гексы центра и место отдельного крупного комплекса.",
+        "inputs_and_units": {
+          "hexes": "набор координат q/r по выбору мастера",
+          "labels": "названия и текущий статус мест",
+          "context": "жанр, определяемый мастером"
+        },
+        "product_operation": "Сохранить выбранные отметки и их адреса в карте мастера.",
+        "expected_output": "После открытия у выбранных гексов доступны прежние отметки и названия.",
+        "constraints_and_exceptions": [
+          "Ориентир по числу гексов не является обязательной квотой. Пригороды отмечают по выбору мастера.",
+          "Будущие руины могут ещё быть действующим городом. Присутствие обитателей само по себе не создаёт анклав."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Два гекса центра A и B, пригород C, база D и ранее нанесённая река.",
+            "when": "Отметить A и B как руины, D как крупный комплекс, сохранить и открыть.",
+            "expected": "A, B и D отмечены; C без новых отметок, река и иная география прежние."
+          },
+          {
+            "given": "Город E в After the Fall пока цел.",
+            "when": "Отметить E как будущие руины, сохранить и открыть.",
+            "expected": "E адресуем и остаётся действующим городом. Новый анклав не появляется."
+          }
+        ],
+        "source_vs_product_interpretation": "Выбор зон и исключения взяты из книги. Вид цифровой отметки и проверка сохранения — продуктовая интерпретация. Новая геометрия и несколько POI в одном гексе не требуются.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.site_density",
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "content.site_density",
+        "content.place_description"
+      ],
+      "criterion_ids": [
+        "S03-C01",
+        "S05-C01"
+      ],
+      "binding_id": null,
+      "model_operation_ref": null,
+      "implementation_status": "partial",
+      "finding": "Повторное открытие сохранило две отдельные отметки руин и комплекс с типом Castle. Пригород остался без отметки, река и адреса сохранились.",
+      "remaining": "Специальный статус действующего города как будущих руин остаётся unknown. Нужна подтверждённая продуктовая связь состояния с существующей точкой."
+    },
+    {
+      "id": "AWN-REGION-L1-002",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 152, Building Encounter Sites → Stocking a Hex Map With Sites, способы 2–3; с. 249, Handling Hexcrawls",
+        "recorded_facts": "При подготовке мастер бросает d6 для каждого выбранного гекса: 1–2 ведут к добавлению места, 3–6 — без добавления по этому способу. При ручной расстановке ориентир — около трети выбранной зоны. Способы можно сочетать. Пример для 36 гексов — до 12 мест при ручной расстановке. Бросок при полной разведке во время игры — отдельный способ.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 152, Building Encounter Sites → Stocking a Hex Map With Sites, способы 2–3; с. 249, Handling Hexcrawls)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать участок и применить подготовительный бросок либо разместить места вручную.",
+        "inputs_and_units": {
+          "hexes": "выбранные q/r",
+          "roll": "d6; целое 1–6 на выбранный гекс",
+          "places": "места, подтверждённые мастером"
+        },
+        "product_operation": "Нанести подтверждённые места на выбранные адреса и сохранить карту.",
+        "expected_output": "После открытия наполнение относится к гексам, назначенным в ходе подготовки.",
+        "constraints_and_exceptions": [
+          "Одна треть — ориентир, место выбирают с учётом окружения. Бросок не задаёт вид объекта.",
+          "Подбор из резерва во время разведки относится к L2. Отрицательный результат подготовки не удаляет уже размещённые места."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Четыре пустых гекса A–D; броски соответственно 1, 2, 3, 6. За участком уже нанесено место E.",
+            "when": "Подтвердить места по результатам, сохранить и открыть.",
+            "expected": "Новые места только в A и B; C и D остаются пустыми; E сохранилось."
+          },
+          {
+            "given": "Есть участок 6×6; мастер выбрал 12 адресов для мест.",
+            "when": "Разместить места, сохранить и открыть.",
+            "expected": "В 12 выбранных гексах есть новые места, в остальных 24 — нет. Если мастер убирает одно, 11 мест также допустимы."
+          }
+        ],
+        "source_vs_product_interpretation": "Порог d6 и приблизительная доля взяты из книги. Выбор адресов и сохранение подтверждённого результата описывают проверку продукта.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.site_density",
+          "agent-work/rules/common-rules.json#content.feature_distribution"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "content.site_density",
+        "content.feature_distribution"
+      ],
+      "criterion_ids": [
+        "S03-C01",
+        "S05-C01"
+      ],
+      "binding_id": null,
+      "model_operation_ref": null,
+      "implementation_status": "partial",
+      "finding": "Ручное размещение на 12 выбранных адресах сетки 6×6. В повторно открытом JSON заполнены ровно выбранные 12, остальные 24 пусты.",
+      "remaining": "Сценарий обработки заранее заданных 1, 2, 3, 6 и проверка автоматического происхождения результата отдельно unknown."
+    },
+    {
+      "id": "AWN-REGION-L1-003",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 153, Encounter Site Creation Steps, шаг 2; с. 172, Encounter Site Features, таблица d100",
+        "recorded_facts": "Выбранную или выпавшую основную особенность места записывают вместе с адресом на гекс-карте. Таблица d100 задаёт вид объекта. В удалённых областях мастер может оставить гексы без таких мест.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 153, Encounter Site Creation Steps, шаг 2; с. 172, Encounter Site Features, таблица d100)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "Задать адрес места, выбрать вид вручную или получить его по таблице d100.",
+        "inputs_and_units": {
+          "hex": "координаты q/r",
+          "feature": "ручной выбор или целое 1–100",
+          "name": "имя места",
+          "table": "Encounter Site Features, Free Edition 071025"
+        },
+        "product_operation": "Сохранить имя и вид этого места по выбранному адресу.",
+        "expected_output": "Ключ гекса после открытия показывает тот же адрес и ту же основную особенность.",
+        "constraints_and_exceptions": [
+          "Источник допускает пустые области. Размер физической карточки не переносится в цифровой критерий.",
+          "Локальный план, угрозы, существа и добыча не участвуют в этой картографической операции."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Для гекса 4/−2 введён результат d100=57.",
+            "when": "Назвать место «Северная шахта», сохранить и открыть.",
+            "expected": "У 4/−2 отображается «Северная шахта», вид Mine по строке 57; в соседних гексах шахта не создаётся."
+          },
+          {
+            "given": "В 5/−2 мастер вручную выбрал ферму. Гекс 6/−2 намеренно пуст.",
+            "when": "Сохранить и открыть.",
+            "expected": "Ферма доступна в 5/−2. В 6/−2 новый объект не появится."
+          }
+        ],
+        "source_vs_product_interpretation": "Адрес и способ выбора взяты из книги. Повторное открытие и проверка табличного результата операционализируют сохранение.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.place_description",
+          "agent-work/rules/common-rules.json#content.roll_table_resolution"
+        ],
+        "unresolved_parameters": [
+          "Не установлено, какие части крупных комплексов имеют отдельный региональный адрес. Внутреннюю схему не переносить автоматически."
+        ]
+      },
+      "canonical_rule_ids": [
+        "content.place_description",
+        "content.roll_table_resolution"
+      ],
+      "criterion_ids": [
+        "S05-C01"
+      ],
+      "binding_id": null,
+      "model_operation_ref": null,
+      "implementation_status": "partial",
+      "finding": "В 4/−2 сохранены именованная точка Mine и введённый мастером d100=57 в заметке. Ручная Farm закрепилась в 5/−2, соседний 4/−1 остался пуст.",
+      "remaining": "Автоматическое разрешение результата d100 и доказательство его структурированного хранения не проверены."
+    },
+    {
+      "id": "AWN-REGION-L1-004",
+      "disposition": "keep_L1",
+      "source": {
+        "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "author_project_key": "sine-nomine:kevin-crawford:ashes-without-number:free-071025",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "primary_url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "locator": "с. 143, Exploration Campaigns, шаг 4; с. 144, Creating the Base Map; с. 145, Placing Major Ruins, абзац о знании персонажей",
+        "recorded_facts": "К началу исследования готовят карту игроков с основными известными поселениями и несколькими ориентирами или руинами возле старта. Детальность и знание мест различаются по кампании.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 143, Exploration Campaigns, шаг 4; с. 144, Creating the Base Map; с. 145, Placing Major Ruins, абзац о знании персонажей)",
+        "normative_kind": "campaign_preparation_guideline",
+        "applicability": "Мастер готовит региональную гекс-карту кампании Ashes Without Number.",
+        "layer": "L1",
+        "trigger_or_user_action": "Подготовить карту игроков из полной карты ведущего и выбранного списка известных мест.",
+        "inputs_and_units": {
+          "master_map": "карта с полным ключом",
+          "known_places": "ID выбранных мест",
+          "audience": "игроки"
+        },
+        "product_operation": "Показать и экспортировать выделенное представление, сохранив полный ключ ведущего.",
+        "expected_output": "Игроки получают карту с разрешёнными обозначениями. У ведущего остаётся полный набор.",
+        "constraints_and_exceptions": [
+          "Источник оставляет детализацию и знание мест на выбор мастера. Динамическое открытие при путешествии относится к ведению."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "В полном ключе город E, известная руина R, неизвестная база B.",
+            "when": "Экспортировать карту игроков с E и R и открыть сохранение ведущего.",
+            "expected": "На экспортном изображении обозначены E и R; B не отмечена. У ведущего сохранены E, R, B."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник задаёт отдельную карту игроков. Выбор представления, цифровой экспорт и повторное открытие — продуктовые проверки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.audience_views"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "map.audience_views"
+      ],
+      "criterion_ids": [
+        "S04-C03",
+        "S04-C04"
+      ],
+      "binding_id": null,
+      "model_operation_ref": null,
+      "implementation_status": "partial",
+      "finding": "Штатный экспорт отдал PNG и полный JSON мастера. После повторного открытия JSON содержит все три точки. Выбор аудитории в проверенном меню PNG отсутствует.",
+      "remaining": "Выборочный экспорт только города и известных руин остаётся unknown. Режим сессии и серверную проекцию игроков здесь не открывали."
+    }
+  ],
+  "needs_owner_action": false
+}

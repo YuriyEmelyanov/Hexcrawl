@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-161543-kickstarter-2016-commoncrawl",
+  "stage": "Kickstarter × 2016 — независимый веб-архив для 132 недостающих запусков",
+  "status": "checkpoint_saved_common_crawl_launches",
+  "started_at": "2026-12-20T16:15:43Z",
+  "completed_at": "2026-12-20T16:26:17Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
+  "last_successful_step": "Recovered project IDs and original UTC dates from native Kickstarter pages in Common Crawl WARC captures after excluding known source records by ID. Screened all 235 candidate archival routes.",
+  "failed_operation": "Public Common Crawl CDX service for early snapshots and exact current control. Switched to the published cluster.idx and WARC byte ranges.",
+  "observed_error": "Public JSON CDX returned `HTTP Error 503: Service Unavailable` and `HTTP Error 504: Gateway Timeout`. Direct published data CDN byte ranges returned HTTP 206 and completed all ten bounded crawl index searches.",
+  "cause_status": "confirmed",
+  "stop_reason": "Годовые разрывы сохраняются. Kickstarter × 2016 — 57384 из 57515 (остаток 131). В десяти архивах ни одного из прежних 75 точных адресов. Kickstarter × 2012 — 41597 из 41765 (арифметический остаток 168).",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Годовые разрывы сохраняются. Kickstarter × 2016 — 57384 из 57515 (остаток 131). В десяти архивах ни одного из прежних 75 точных адресов. Kickstarter × 2012 — 41597 из 41765 (арифметический остаток 168).",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
+      "next": "Продолжить за 2010–2012 по ещё не обработанным архивам Common Crawl 2013–2015. Приоритет — 2012, поскольку десяток поздних снимков подтвердил 34 пропущенных ранних запуска. Переиспользовать сохранённые ID и не повторять указанные архивы. Для 2016 вернуться к отсутствующим 131 оригинальным ID только с новым источником.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Продолжить за 2010–2012 по ещё не обработанным архивам Common Crawl 2013–2015. Приоритет — 2012, поскольку десяток поздних снимков подтвердил 34 пропущенных ранних запуска. Переиспользовать сохранённые ID и не повторять указанные архивы. Для 2016 вернуться к отсутствующим 131 оригинальным ID только с новым источником."
+    }
+  }
+}

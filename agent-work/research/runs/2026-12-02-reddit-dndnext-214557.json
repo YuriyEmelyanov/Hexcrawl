@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-214557",
+  "status": "checkpoint",
+  "stage": "r/dndnext comments before=1795020244",
+  "run_actual_start_utc": "2026-12-02T21:30:06.290Z",
+  "started_at": "2026-12-02T21:45:57.071Z",
+  "completed_at": "2026-12-02T21:49:08.754Z",
+  "objective": "Закрыть архив ноябрьских постов и продвинуть комментарии r/dndnext.",
+  "selection_basis": "Очередь после r/DnDBehindTheScreen, использованы меньшие интервалы после восстановления API; r/DnD отдельно последним.",
+  "completion_condition_met": false,
+  "last_successful_step": "Все известные ноябрьские интервалы постов получены; 15 страниц комментариев проверены.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "two comments page attempts",
+    "safe_locator": "r/dndnext comments before=1794668159"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "После полезного среза обе попытки на новом курсоре не вернули следующую страницу.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-214557-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-214557-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-214557-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "new_unique_comments": 1485,
+    "new_unique_posts": 359,
+    "candidates_reviewed": 12,
+    "qualified_pairs": 0,
+    "registry_delta": 0,
+    "new_unverified_tools": [
+      "Quest Cartographer",
+      "Dungeonomicon"
+    ],
+    "annual_confirmed_minimum": 204,
+    "november_confirmed_minimum": 19,
+    "conditional_annual_pairs": 212,
+    "conditional_november_pairs": 20,
+    "registry_total": 297
+  },
+  "exact_continuation": "r/onednd comments before=1795115356; r/dndnext comments resume before=1794668159. r/DnD последним.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-214557.json",
+  "needs_owner_action": false
+}

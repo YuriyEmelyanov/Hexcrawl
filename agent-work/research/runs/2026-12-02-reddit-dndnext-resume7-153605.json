@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-resume7-153605",
+  "status": "checkpoint_persistent_source_blocker_advanced_queue",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T15:36:05.392Z",
+  "completed_at": "2026-12-02T15:36:37.238Z",
+  "objective": "Retry the exact r/dndnext comment cursor once, then advance if the first page remains blocked.",
+  "selection_rationale": {
+    "selected": "r/dndnext exact comments cursor",
+    "reason": "Fresh checkpoint required one exact retry before advancing to the next saved community."
+  },
+  "result": {
+    "records_screened": 0,
+    "pages_completed": 0,
+    "qualified_pairs": 0,
+    "new_registry_tools": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0,
+    "queue_advanced_to": "DungeonMasters"
+  },
+  "refs": {
+    "source_check": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-source-check.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-comparison.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume7-153605.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Previous stage saved r/dndnext through comments before=1795752200.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "fetch first r/dndnext comments page",
+      "safe_locator": "subreddit=dndnext kind=comments before=1795752200"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "error_code": null,
+    "request_id": null,
+    "trace_id": null,
+    "client_timeout": null
+  },
+  "saved_results": [
+    "Persistent r/dndnext cursors retained.",
+    "Queue advanced to DungeonMasters without touching r/DnD."
+  ],
+  "continuation": {
+    "subreddit": "DungeonMasters",
+    "posts_before_epoch": 1794556821,
+    "comments_before_epoch": 1795733784,
+    "procedure": "Resume the exact saved archive. Keep r/dndnext deferred and r/DnD last."
+  },
+  "needs_owner_action": false
+}

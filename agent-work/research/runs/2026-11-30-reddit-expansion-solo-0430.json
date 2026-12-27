@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-0430",
+  "status": "checkpoint_january_2026_comments_completed",
+  "source_sha": "2c74d7ff12d1f981b0fb2c2e5dc2fdeeda38223d",
+  "started_from_sha": "ba2f864a9fe7feb0f5d22350d3c5b327a79ade8d",
+  "recorded_at": "2026-11-30T01:44:11.990Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-0430.json",
+  "selected_task": "Закрыть январь 2026 в комментариях r/Solo_Roleplaying",
+  "selection_basis": "Январь содержал первый непроверенный интервал действующей контрольной точки Reddit. Сохраняем последовательность сообществ и заданный приоритет перед формализацией правил топ-20.",
+  "stage": "Январский архивный срез завершён. Годовой срез сообщества продолжается.",
+  "last_successful_step": "Восстановлен 3821 уникальный комментарий. Выполнены тематический и реестровый проходы, сверены годовая и помесячная таблицы.",
+  "recovered_operation": {
+    "tool": "Arctic Shift",
+    "action": "Выгрузка январских окон комментариев",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Solo_Roleplaying&after=1768676620&before=1768698221",
+    "observed_error": "HTTP Error 422: Unprocessable Entity",
+    "cause_status": "unknown",
+    "resolution": "Интервал полностью восстановлен шестью часовыми окнами."
+  },
+  "stop_reason": "Достигнуто условие завершения январского среза по доступному архиву. Последующие девять месяцев содержат отдельные интервалы для продолжения.",
+  "exact_continuation": "Восстановить комментарии за февраль 2026 в r/Solo_Roleplaying с 2026-02-01T17:33:07Z включительно до 2026-03-01T00:00:00Z исключительно. Переиспользовать три закрытых месяца и 12 окон постов. Начать с шестичасовых UTC-окон, при 422 дробить до успешной выдачи. При 429 сохранить точный остаток. Проверить тематические совпадения, названия и домены реестра; затем продолжать до октября по remaining.",
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Восстановить комментарии за февраль 2026 в r/Solo_Roleplaying с 2026-02-01T17:33:07Z включительно до 2026-03-01T00:00:00Z исключительно. Переиспользовать три закрытых месяца и 12 окон постов. Начать с шестичасовых UTC-окон, при 422 дробить до успешной выдачи. При 429 сохранить точный остаток. Проверить тематические совпадения, названия и домены реестра; затем продолжать до октября по remaining."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0430.json"
+  ],
+  "observations": {
+    "restored_comments": 3821,
+    "january_comments": 4646,
+    "all_comments_screened": 23654,
+    "total_posts_screened": 5347,
+    "topic_or_registry_candidates": 190,
+    "new_evidence_rows": 27,
+    "remaining_comment_months": 9,
+    "examples": [
+      "o11kx73",
+      "o0g1guc",
+      "o2gr4gt",
+      "o1ljmqm"
+    ],
+    "new_exact_hexcrawl_ru_hits": 0
+  },
+  "research_impact": {
+    "new_author_tool_pairs": 0,
+    "cumulative_added_pairs": 63,
+    "added_registry_tools": 0,
+    "registry_size": 275,
+    "registry_original_target": 200,
+    "remaining_to_original_target": 0,
+    "period_hexroll_unique_authors": 15,
+    "period_hexcrawl_ru_unique_authors": 2,
+    "period_hexcrawl_ru_place": "23–31"
+  },
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "verification": {
+    "prior_archive_matches_all_24_repo_bucket_hashes": true,
+    "january_no_gaps_by_cursor": true,
+    "january_separate_aggregate_matches": null,
+    "expanded_annual_and_monthly_reproduced_byte_for_byte": true,
+    "comparison_and_registry_protected_refs": [
+      "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+      "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+      "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+      "agent-work/research/reddit-map-tools/hex-only/monthly.csv",
+      "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+      "agent-work/research/competitors/registry.json"
+    ],
+    "active_game_rating_or_queue_changed": false
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T01:35:39.376Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T01:35:39.395Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T01:41:28.743Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T01:41:28.814Z"
+      }
+    ]
+  }
+}

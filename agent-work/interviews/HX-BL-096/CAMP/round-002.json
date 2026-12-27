@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-096",
+  "stage_id": "CAMP",
+  "round_id": "round-002",
+  "draft_spec_ref": "agent-work/specs/HX-BL-096-CAMP-integration-R5-draft.md",
+  "draft_spec_version": "R5 draft",
+  "trigger": "F1.1 требует работающих последствий 097 при приёмке 096, но 097 ждёт публикации 096.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
+  ],
+  "questions": [
+    {
+      "question_id": "CAMP-INT-Q01",
+      "topic": "Выпуск единой процедуры отдыха Crows",
+      "requirement_refs": [
+        "F1.1 A04",
+        "F1.1 A05",
+        "F1.1 A07",
+        "B08.5"
+      ],
+      "scenario": "Мастер начинает отдых в 21:00, встреча в 23:00 и итог в 03:00. Реальный исход встречи и последствия гарантированно работают в первом Crows-релизе.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Общий согласованный пакет 096/097 после самостоятельного выпуска встреч 095.",
+          "user_effect": "В Crows с первого релиза одна завершённая процедура, включая реальную встречу и последствия отдыха.",
+          "constraint": "Явное исключение к выпуску по отдельному PR и общий пакет обеих независимых приёмок."
+        },
+        {
+          "id": "B",
+          "text": "Два отдельных выпуска. Первый оставляет автоматический лагерь в Classic, Crows получает процедуру после 097.",
+          "user_effect": "Crows ждёт финальной интеграции, пока Classic уже использует свой лагерь.",
+          "constraint": "Изменяется согласованный критерий первой версии 096; требуется обновлённая приёмка."
+        }
+      ],
+      "recommendation": "A",
+      "basis": "Сохраняет весь согласованный пользовательский сценарий с первого релиза Crows, сохраняя один интерфейс и одно подтверждение.",
+      "always_allow_free_text": true,
+      "answer": null,
+      "dependent_questions": []
+    }
+  ],
+  "concept_ref": "agent-work/specs/HX-BL-096-CAMP-pause-R5-concept.md",
+  "preview_refs": [
+    "agent-work/evidence/HX-BL-096/20261215T112450Z-product_designer-HX-BL-096/pause-1363.jpg",
+    "agent-work/evidence/HX-BL-096/20261215T112450Z-product_designer-HX-BL-096/pause-320.jpg"
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": {},
+  "open_question_ids": [
+    "CAMP-INT-Q01"
+  ],
+  "new_question_ids": [
+    "CAMP-INT-Q01"
+  ],
+  "status": "prepared_waiting_owner",
+  "prepared_at": "2026-12-15T12:07:56.503089280Z",
+  "next_role": "interviewer",
+  "next_step": "Получить явный ответ CAMP-INT-Q01. Уточнить границы, затем продолжить сверку только с доступными опубликованными зависимостями. Передачи в реализацию нет."
+}

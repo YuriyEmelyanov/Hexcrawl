@@ -1,0 +1,66 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-F11-consistent-recovery",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+  "status": "awaiting_exact_ci",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-consistent-recovery-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-consistent-recovery-c1784f9/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-consistent-recovery-c1784f9/reopened-selected-game.jpg",
+  "observations_ref": "agent-work/evidence/HX-BL-078/f11-consistent-recovery-c1784f9/observations.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T13:18:33.079Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T13:26:31.358Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "reviewer",
+  "next_step": "После полного CI на c1784f9. Независимая проверка всех трёх воспроизведений F522-F11-010/011 в одном пакете. Сверить приглашение, последний ход, число комнат и карту исходной вкладки, затем контрольное восстановление F522-F11-008/009.",
+  "source_role": "programmer",
+  "result": "Исправлены оба замечания VTT в одном пакете. Повторное открытие редактора продолжает явно выбранную игру, истёкший резерв после 503 перепроверяет действующие комнаты, импорт в копии вкладки оставляет карту и повтор подключения в исходной.",
+  "authorization": "approved_existing_HX078_F11_independent_review",
+  "acceptance": [
+    "Открыть A из старого приватного файла, когда в браузере остаётся запуск B. Повторный вход сохраняет приглашение A и позицию 0,1. B остаётся на 0,0.",
+    "После 503 дать истечь ещё не активированному резерву. Повтор в той же и в новой вкладках сохраняет действующую комнату, ход, приглашение и число комнат.",
+    "Импорт обычной карты в копии сохраняет приватный черновик и возможность повторить подключение в исходной вкладке.",
+    "На том же SHA повторить F522-F11-008/009, отдельную игру на той же карте и открытие старого приватного файла. После независимой проверки сверить связный пакет и размещаемую сборку."
+  ],
+  "test_change_summary": {
+    "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "scenario": "Сквозной VTT через HTTPS: выбор игры из приватного файла и копия вкладки с незавершённым импортом.",
+        "risk": "Ошибочный выбор комнаты при повторном открытии и потеря ожидающего импорта в исходной вкладке."
+      }
+    ],
+    "reuse_or_new_reason": "Расширен существующий сквозной HTTPS-сценарий. Истечение резерва проверено временной диагностикой с локальной D1, без дополнительного постоянного сценария.",
+    "count_source": "diff базы и проверенного SHA, один существующий сквозной сценарий production-https."
+  },
+  "checks_status": "in_progress"
+}

@@ -1,0 +1,58 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "programmer",
+  "to": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "pr": 540,
+  "head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "0e64984c0957e1feff3817800c27cb255d799894",
+  "branch": "agent/hx079-chat-transport",
+  "result_ref": "agent-work/results/20261206T110538Z-programmer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T110538Z-programmer-HX-BL-079/draft-and-history.json",
+  "visual_evidence_ref": "agent-work/evidence/HX-BL-079/20261206T110538Z-programmer-HX-BL-079/restored-draft.png",
+  "checks": {
+    "local_npm_check": "in_progress",
+    "sites_build": "passed",
+    "classic_knave_crows_mythic_browser": "passed; Crows, Mythic and extra scenarios passed in separate short-lived processes after initial local Chromium page crash",
+    "production_https": "passed",
+    "hosted_status": "in_progress",
+    "hosted_jobs": [
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47642292273"
+  },
+  "acceptance_scope": [
+    "HX079-REV-04 cross-tab draft and reload",
+    "delayed cursorless response must not erase post-clear history",
+    "local clear does not restore events and other browsers are isolated",
+    "late POST preserves sibling drafts; old draft migration"
+  ],
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room wall-clock physical cleanup"
+  ],
+  "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
+  "next_step": "Независимо проверить PR №540 af38e33: черновик в другой вкладке после нового сообщения и перезагрузки, сохранение новых сообщений при задержанном опросе, очистку истории и отказ доставки. Сверить обязательные проверки точного SHA. Передать HX079-CLEAR-BOUNDARY аналитику после проверки.",
+  "release_authorized": false
+}

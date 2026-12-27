@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-093",
+  "role": "programmer",
+  "stage": "correct_crows_place_name_ac16",
+  "run_id": "20261213T010327Z-programmer-HX-BL-093",
+  "claim_ref": "agent-work/claims/20261213T010327Z-programmer-HX-BL-093.json",
+  "branch": "feature/hx-bl-093-place-cards",
+  "head_sha": "c638707b01fd0170453fa54a9f715a06955694bd",
+  "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+  "launch_started_at": "2026-12-13T01:00:23Z",
+  "acquired_at": "2026-12-13T01:03:27Z",
+  "heartbeat_at": "2026-12-13T01:03:27Z",
+  "generation": 4038,
+  "status": "ac16_fixed_required_check_followup",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3416000,
+  "input_ref": "agent-work/handoffs/20261213T010125Z-business_analyst-HX-BL-093-programmer.json",
+  "backlog_status": "спецификация",
+  "tree_sha": "6d243a5715c61f581fb915aeb1923834a197bd25",
+  "pr_number": 553,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/553",
+  "merge_sha": "9a9df61f870b0ea6649eb3d68e67c399b0720458",
+  "check_run_id": 49049289898,
+  "check_status": "failure",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49049289898",
+  "completed_at": "2026-12-13T01:25:39Z",
+  "result_ref": "agent-work/results/20261213T010327Z-programmer-HX-BL-093.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-093/20261213T010327Z-programmer-HX-BL-093/ac16-implementation.md",
+  "handoff_ref": "agent-work/handoffs/20261213T010327Z-programmer-HX-BL-093-programmer.json",
+  "summary": "Исправление AC16 готово. Браузерный сценарий Crows и Classic, 614 локальных тестов и сборка прошли. Required Check завершился с расхождением мастерской подписи в тесте восстановления.",
+  "blockers": [
+    {
+      "criterion": "PLACE-AC17",
+      "question_id": "PLACE-Q04",
+      "condition": "Owner confirms access rule or approves adjustment."
+    },
+    {
+      "criterion": "required_check",
+      "job_id": 150874183986,
+      "condition": "New test validation of generic editor label, actual allowed master name and unchanged guest projection."
+    }
+  ],
+  "next_step": "Исправить проверку мастерской доступной подписи в тесте восстановления: сверить исходное имя типа объекта с редактором, фактически отрисованное имя с разрешённым полем мастера, а у игроков оставить прежнюю проверку закрытых полей. После локального прогона отправить изменение в тот же PR #553 и дождаться Check точной сборки. После успешного прогона AC17 ждёт PLACE-Q04.",
+  "release_authorized": false
+}

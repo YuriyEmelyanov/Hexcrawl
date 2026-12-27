@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-solo-093156",
+  "status": "completed_selected_communities_partial_rolling_year",
+  "stage": "ordered_reddit_evidence_and_rollup",
+  "base_sha": "85d5d3333c1618ac59e48aaddbe1a55db11f63c0",
+  "started_at": "2026-12-01T09:31:56.790482Z",
+  "finished_at": "2026-12-01T09:43:33.319Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-solo-093156-started.json",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "scope_choice": "Три следующих сообщества в действующей очереди Reddit. Приоритет позволяет включить ещё не применённые проверенные свидетельства r/inkarnate. Формализация правил и анализ рейтинга игр ожидают завершения приоритетного расширения.",
+  "completion_condition": "Проверить доступные ноябрьские посты и комментарии в трёх сообществах, переиспользовать декабрь–октябрь, сохранить отдельно новизну месяца, года и реестра.",
+  "last_successful_step": "Сверены все три журнала, повторно выведены годовые и помесячные места по датам публикации и ключам автор–инструмент.",
+  "communities": [
+    {
+      "subreddit": "Solo_Roleplaying",
+      "commit": "a4a3c23cdb7a9e0f27f5570c42f3eb6f86dcdaf1",
+      "posts": 433,
+      "comments": 3382,
+      "local_pairs_november": 1,
+      "local_pairs_year": 10,
+      "delta_november": 1,
+      "delta_year": 0,
+      "delta_pre_november": 0,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-solo_roleplaying-november-2026-093156-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-solo_roleplaying-november-2026-093156-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-solo_roleplaying-november-2026-093156-comparison.json"
+    },
+    {
+      "subreddit": "shadowdark",
+      "commit": "582c471c6fb1167abbb02351d4dd11918e655099",
+      "posts": 163,
+      "comments": 1695,
+      "local_pairs_november": 1,
+      "local_pairs_year": 11,
+      "delta_november": 0,
+      "delta_year": 0,
+      "delta_pre_november": 0,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-shadowdark-november-2026-093156-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-shadowdark-november-2026-093156-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-shadowdark-november-2026-093156-comparison.json"
+    },
+    {
+      "subreddit": "inkarnate",
+      "commit": "3d008a4c92e8c5503895b97ca3d8418699bace2a",
+      "posts": 266,
+      "comments": 537,
+      "local_pairs_november": 0,
+      "local_pairs_year": 10,
+      "delta_november": 0,
+      "delta_year": 10,
+      "delta_pre_november": 10,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-inkarnate-november-2026-093156-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-inkarnate-november-2026-093156-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-inkarnate-november-2026-093156-comparison.json"
+    }
+  ],
+  "preliminary_year": {
+    "before": 278,
+    "after": 288,
+    "november_dedup": 14,
+    "checked_communities": 7,
+    "total_communities": 37,
+    "annual_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "subreddit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "tools": [
+      {
+        "tool_id": "inkarnate",
+        "tool": "Inkarnate",
+        "unique_author_tool_pairs": "25",
+        "rank_min": "3",
+        "rank_max": "3",
+        "coverage_status": "partial"
+      },
+      {
+        "tool_id": "photoshop",
+        "tool": "Adobe Photoshop",
+        "unique_author_tool_pairs": "11",
+        "rank_min": "5",
+        "rank_max": "5",
+        "coverage_status": "partial"
+      },
+      {
+        "tool_id": "cc3",
+        "tool": "Campaign Cartographer",
+        "unique_author_tool_pairs": "2",
+        "rank_min": "24",
+        "rank_max": "33",
+        "coverage_status": "partial"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "unique_author_tool_pairs": "2",
+        "rank_min": "24",
+        "rank_max": "33",
+        "coverage_status": "partial"
+      }
+    ]
+  },
+  "registry": {
+    "added": [
+      "eremite-ios"
+    ],
+    "before": 290,
+    "after": 291,
+    "new_independent_reddit_pairs_for_added_tool": 0,
+    "ref": "agent-work/research/competitors/registry.json"
+  },
+  "decisions": [
+    "Пара gnome-lackey — Wonderdraft подтверждена в двух сообществах. В ноябре учтена один раз, в годовом срезе уже была по апрельскому свидетельству.",
+    "Применено 10 ожидавших своей очереди пар r/inkarnate по декабрю–октябрю: 8 Inkarnate, по одной Photoshop и Campaign Cartographer. Повтор той же пары в декабре оставлен в журнале без повторного балла.",
+    "Пара по Eremite не включена: ноябрьское свидетельство является рекомендацией. Реестр подтверждён официальной демонстрацией редактора, независимо от рейтинга использования."
+  ],
+  "limitations": [
+    "Годовая сводка неполная по очереди из 37 сообществ. Архивные курсоры всех трёх сообществ исчерпаны. Ноябрьские агрегатные счётчики не превышают числа найденных записей.",
+    "У r/inkarnate выборочный просмотр 25 изображений кандидатов: 20 доступны, 5 недоступны. Случаи только внутри неувиденных изображений могут быть пропущены.",
+    "В индексе r/inkarnate осталось сообщение об использовании тайлов для Feywild с датой на уровне дня. Точное время, идентификатор и цифровой сценарий не подтверждены. Ранжирование по нему не изменено."
+  ],
+  "recovered_observations": [
+    {
+      "failed_operation": "Первичная запись scoped claim, GitHub update_ref agent-operations",
+      "observed_error": "GithubGraphQLAPIError: [{'message': 'Something went wrong while executing your query on 2026-12-01T09:32:49Z. Please include `1B97:17FF25:476D1E:E19FC5:6B0E9440` when reporting this issue.'}]",
+      "error_code": "UNKNOWN",
+      "request_id": "1B97:17FF25:476D1E:E19FC5:6B0E9440",
+      "cause_status": "unknown",
+      "recovery": "Один повтор после чтения свежего SHA сохранил marker и claim."
+    },
+    {
+      "failed_operation": "Arctic Shift comments/search, три сообщества и поздний интервал r/shadowdark",
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "error_code": "HTTP 422",
+      "cause_status": "unknown",
+      "recovery": "Уменьшение окон и завершающий запрос по убыванию закрыли все интервалы. Точечные ответы индекса и их ограничения сохранены отдельно."
+    }
+  ],
+  "baseline_historical_ref": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+  "product_rank_score_or_backlog_changed": false,
+  "automation_checks": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "ba3b2496-c918-8321-983b-f52b066ca92d",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T09:30:00Z",
+          "started_at": "2026-12-01T09:31:56.790482Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T09:32:33.411Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "49d9eded-1c8c-8328-a0ff-67bd398a6623",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T09:00:00Z",
+          "started_at": "2026-12-01T09:01:03.773933Z",
+          "completed_at": "2026-12-01T09:11:26.340391Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T09:32:33.133Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "ba3b2496-c918-8321-983b-f52b066ca92d",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T09:30:00Z",
+          "started_at": "2026-12-01T09:31:56.790482Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T09:42:59.644Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "49d9eded-1c8c-8328-a0ff-67bd398a6623",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T09:00:00Z",
+          "started_at": "2026-12-01T09:01:03.773933Z",
+          "completed_at": "2026-12-01T09:11:26.340391Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T09:42:59.574Z"
+      }
+    ]
+  },
+  "next": {
+    "queue": 8,
+    "subreddit": "Pathfinder2e",
+    "procedure": "Закрыть недостающие архивные окна r/Pathfinder2e в новом годовом периоде. Переиспользовать проверенные архив и свидетельства, выполнить тематический и реестровый проход по открытым окнам, сверить дубли и сохранить результат.",
+    "first_saved_open_comment_cursor": {
+      "rows": 27271,
+      "complete": false,
+      "resume_after_utc": "2026-01-22T17:53:33Z",
+      "resumption_overlap_ids": [
+        "o133lb1"
+      ]
+    },
+    "november_status": "november_archive_pending",
+    "overlap_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-062645.json"
+  },
+  "needs_owner_action": false
+}

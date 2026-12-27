@@ -1,0 +1,81 @@
+{
+  "run_id": "2026-12-03-153459-imaginarymaps-december-recovery",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/imaginarymaps — декабрьские комментарии у курсора",
+  "base_sha": "bbe0af565870c99ed82be13bfaa45653782e9a00",
+  "completed_at": "2026-12-03T16:13:04Z",
+  "last_successful_step": "Checked UTC bounds, archive ID sets, thematic and registry matches, and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Enumerate exact residuals in both directions",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "imaginarymaps",
+        "month_utc": "2025-12",
+        "kind": "comments",
+        "from_epoch": 1765240425,
+        "to_epoch_exclusive": 1765240762,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "imaginarymaps",
+        "month_utc": "2025-12",
+        "kind": "comments",
+        "from_epoch": 1765240762,
+        "to_epoch_exclusive": 1765241100,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 400: 'permalink' is not a valid field"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder is still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-imaginarymaps-december-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-imaginarymaps-december-recovery.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-imaginarymaps-december-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-imaginarymaps-december-recovery.json",
+  "cell_changes": [
+    {
+      "community": "imaginarymaps",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 5273,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1765240425,
+          "to_epoch_exclusive": 1765240762
+        },
+        {
+          "from_epoch": 1765240762,
+          "to_epoch_exclusive": 1765241100
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 216,
+    "annual_confirmed": 216,
+    "annual_conditional": 224,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 307,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": "r/imaginarymaps × декабрь × comments: два остатка у сохранённого курсора, затем ещё не перечисленный хвост после 2025-12-10T00:00:00.000Z. Следующий этап — последние исправленные окна постов r/Roll20.",
+  "needs_owner_action": false
+}

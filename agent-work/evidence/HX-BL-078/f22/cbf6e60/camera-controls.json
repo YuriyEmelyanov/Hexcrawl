@@ -1,0 +1,45 @@
+{
+  "head_sha": "cbf6e6048ae5619b5ffc5c75d9191e1d8a8f2689",
+  "tree_sha": "9041d4c28d8c1523e2c4a22fbf42d3e9475fb9d3",
+  "previous_head_sha": "4b4a89cb82e9bfd4169a34d1c03257ee0420014f",
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/cbf6e60/camera-narrow.jpg",
+    "agent-work/evidence/HX-BL-078/f22/cbf6e60/camera-wide.jpg"
+  ],
+  "checks": [
+    {
+      "name": "production HTTPS браузерный сценарий",
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed",
+      "coverage": [
+        "на широком и узком экране мастер в режиме «Глазами игроков» помещает видимую карту, включая запомненную точку интереса",
+        "«К отряду» показывает отряд и меняет обзор",
+        "мастер и гость пользуются обеими командами",
+        "обзор не меняет состояние комнаты",
+        "регрессии выбора, старых комнат и ссылок"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "command": "tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "name": "GitHub Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46860223135"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "4b4a89cb82e9bfd4169a34d1c03257ee0420014f",
+    "head_sha": "cbf6e6048ae5619b5ffc5c75d9191e1d8a8f2689",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "production HTTPS Chromium",
+    "scenario_or_risk": "Расширен один сквозной сценарий камеры в режиме «Глазами игроков» на двух размерах окна",
+    "reuse_or_new_reason": "В том же сценарии уже проверяется совпадение гостевой карты и карты мастера",
+    "source": "diff test/browser/vtt-production-preview.mjs"
+  }
+}

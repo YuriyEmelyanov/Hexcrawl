@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-20-003234-catalog-controls",
+  "checked_at": "2026-12-20T00:35:49Z",
+  "base_sha": "3b3990dd27ec98013de48d04c96ea975631c02ef",
+  "status": "verified_candidate_qualitative",
+  "platform": "Kickstarter",
+  "year": 2026,
+  "new_standalone_games": [
+    "Residue"
+  ],
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "annual_cell_open": true
+  },
+  "candidate": {
+    "game_id": "RESIDUE",
+    "name": "Residue",
+    "publisher": "Weird Place",
+    "edition": "English Quickstart, single-page, February 2026 PDF metadata",
+    "type": "standalone_solo_rpg",
+    "dedup_key": "kickstarter:weirdplace/residue-rpg",
+    "catalog_checks": [
+      {
+        "path": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/games-index.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/crowdfunding/kickstarter-2026-2026-12-03.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/observations.json",
+        "finding": "no title match"
+      }
+    ],
+    "campaign": {
+      "start": "2026-02-25",
+      "end": "2026-03-25",
+      "currency": "CAD",
+      "goal": 20000,
+      "canonical_observed": {
+        "backers": 812,
+        "amount": 103725
+      },
+      "earlier_platform_snapshot": {
+        "backers": 788,
+        "amount": 101041
+      },
+      "third_party_tracker": {
+        "backers": 757,
+        "amount": 97168,
+        "url": "https://www.backerkit.com/projects/weirdplace/residue-rpg",
+        "locator": "funding history",
+        "currency_label": "$"
+      },
+      "limit": "Snapshots for one campaign vary. Reason not verified. Current Kickstarter numbers may include late pledges. Backers gauge demand for one campaign, not active players or GMs."
+    },
+    "sources": [
+      {
+        "url": "https://www.kickstarter.com/projects/weirdplace/residue-rpg",
+        "access_level": "public",
+        "locator": "Campaign heading, funding counters and funding period"
+      },
+      {
+        "url": "https://weirdplace.itch.io/residue-rpg",
+        "access_level": "public publisher free download",
+        "locator": "Features and Download, Residue® - QuickStart Booklet - Single Page.pdf, pp. 2, 8, 12–14, 32, 35–36",
+        "sha256": "1ea51f999d82276f590defad5154d98f54e1075afc2d833795850fb55667cadb",
+        "pages": 42
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=4461oqFWuL8",
+        "access_level": "public publisher playtest",
+        "locator": "05:56–14:15, Exploration and entries 1–3; description identifies development build"
+      },
+      {
+        "url": "https://www.rascal.news/residue-launches-on-kickstarter-solo-survival-sci-fi-horror-rpg/",
+        "access_level": "public",
+        "locator": "February 25 announcement; author is Weird Place, same publisher"
+      }
+    ],
+    "operational_requirements": [
+      {
+        "source_rule_ref": "https://weirdplace.itch.io/residue-rpg (QuickStart Single Page, pp. 8, 12–14)",
+        "normative_kind": "public_quickstart_procedure_with_variant_conflict",
+        "applicability": "Сольная кампания Residue; генерация области при движении.",
+        "layer": "L1",
+        "trigger_or_user_action": "Войти в ещё не открытый гекс и сформировать участок карты.",
+        "inputs_and_units": {
+          "board": "12×16 гексов",
+          "region_die": "d12",
+          "area_die": "d6",
+          "existing_hex_state": "пустой, размеченный или исследованный; различие между последними требует сверки",
+          "compass": "направление по кубику",
+          "format": "регион.область"
+        },
+        "product_operation": "Пометить вошедший гекс выпавшим регионом и областью. Разместить метки региона на соседних гексах, сохранив уже открытые. Для занятой клетки применить выпавшее направление и поставить метку на первом свободном гексе по этому лучу.",
+        "expected_output": "Ключ вида 1.3 на гексе входа, ранее открытые записи сохранены, новая метка занимает определённый свободный гекс.",
+        "constraints_and_exceptions": [
+          "На стр. 13 текст говорит о пяти соседях. Иллюстрация на этой странице и сводка на стр. 14 показывают шесть. Число клеток для полного прохода требует исправления или финальной редакции.",
+          "Граница поля и случай, когда луч целиком занят, не уточнены."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустой гекс входа, d12=1, d6=3. Ответвление от занятого соседа направлено на север, первый гекс луча занят, второй свободен.",
+            "when": "Подтвердить раскрытие и размещение одной вынесенной метки.",
+            "expected": "Гекс входа получает ключ 1.3; ни одна существующая метка не перезаписывается; свободный второй гекс получает регион 1."
+          }
+        ],
+        "source_vs_product_interpretation": "Операция моделирует разметку и ключ из Quickstart. Пример проверяет общие части обеих формулировок.",
+        "canonical_rule_refs": [],
+        "unresolved_parameters": [
+          "число соседей в финальной версии",
+          "масштаб в физических единицах",
+          "правило выхода за край карты",
+          "точное сопоставление с реестром общих правил",
+          "реализация на текущем продукте"
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    ],
+    "secondary_map_evidence": {
+      "source_locator": "Quickstart pp. 32 and 35–36",
+      "details": "Метки NPC и торговцев остаются на карте. После четырёх руин игрок соединяет их попарно и помещает Аномалию в гекс с максимумом пересечений; это отдельный сценарий ведения."
+    },
+    "proposal": {
+      "proposal_id": "HX-RSR-CF-RESIDUE",
+      "version": "0.1",
+      "status": "candidate",
+      "baseline": "Игра отсутствует в проверенных текущем рейтинге, индексе и материалах нативной кампании 2026.",
+      "proposed": "Включить в список кандидатов на исследование сценария генерации и наполнения региональной гекс-карты непосредственно в сольной игре.",
+      "impact_by_scenario": {
+        "create": "подтверждены построение и маркировка области во время игры; нет основания калибровать создание карты ведущим до игры",
+        "develop": "подтверждена ключёвка гексов по паре регион–область и сохранение размещённых ориентиров",
+        "play_now": "подтверждён сольный сценарий с процедурным открытием, готовность формата для групповых ведущих неизвестна"
+      },
+      "sensitivity": "Оба счётчика Kickstarter дают примерно 5,05–5,19 цели. Гипотеза о спросе на продукт устойчива на обеих точках, перенос на аудиторию ведущих неизвестен.",
+      "benchmark": "Сравнить с Myco//Drift по геометрии и генерации карты при перемещении и с уже учтёнными сольными проектами по однотипным первичным сборам; не объединять игроков с ведущими.",
+      "confirmed_audience": "сбор",
+      "active_gm_audience": "unknown",
+      "numerical_change": null
+    }
+  },
+  "catalog_controls": [
+    {
+      "platform": "CrowdRepublic",
+      "year": 2016,
+      "status": "open_missing_annual_control",
+      "sources": [
+        "https://tesera.ru/article/723631/",
+        "https://tesera.ru/article/798049/",
+        "https://tesera.ru/article/800976/",
+        "https://tesera.ru/article/892697/",
+        "https://hobbyworld.group/project/crowd-republic"
+      ],
+      "finding": "Современные выпуски подтверждают отдельные даты без активных кампаний; источник владельца подтверждает начало платформы и разделение каталога по жанрам в 2020. Ни один источник не является годовым журналом 2016 со всеми статусами."
+    }
+  ],
+  "next": "Сначала проверить другую открытую ячейку с воспроизводимым полным источником. Для CrowdRepublic × 2016 нужны полный исторический перечень либо годовой контроль и непрерывность; «Голосуем кошельком» использовать только как датированные контрольные точки. Для Residue проверить финальную редакцию pp. 13–14 либо erratum про число соседних клеток, число взносов на дату закрытия и обезличенное независимое применение карты."
+}

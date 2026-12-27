@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-argosa-box",
+  "platform": "Kickstarter",
+  "launch_year": 2026,
+  "checked_at": "2026-12-05T10:47:24.726Z",
+  "status": "verified_in_progress_expansion_signal",
+  "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-103032-crowdrepublic-2015-matrix.json",
+  "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-argosa-box-argosa-v0.1.md",
+  "classification": {
+    "game_id": "ARGOSA",
+    "title": "Argosa Emergent Play Sandbox",
+    "type": "setting expansion / toolbox for Tales of Argosa",
+    "standalone_game": false,
+    "neutral_materials": "most of the contents are described as portable by the publisher",
+    "campaign_dedup_key": "kickstarter:lowfantasygaming:argosa-boxed-set",
+    "scope": "One in-progress campaign, neither the entire 2026 search scope nor a new entry in the game catalog."
+  },
+  "campaign": {
+    "source": "https://www.kickstarter.com/projects/lowfantasygaming/argosa-boxed-set",
+    "launched_at": "2026-11-24T10:42:42Z",
+    "deadline": "2026-12-15T10:42:42Z",
+    "snapshot": {
+      "state": "live",
+      "backers": 1282,
+      "pledged": 263202,
+      "goal": 35000,
+      "currency": "AUD",
+      "first_party_locator": "public campaign HTML project object fields state, launched_at, deadline, pledged, currency, goal, backers_count",
+      "html_sha256": "0fe9eae0bc555e559abd2bc44e0140e992ce20805e2e522e0cd8676518b18506",
+      "independent_snapshot_confirmation": "https://www.pledgebox.com/projects/argosa-boxed-set",
+      "market_unit": "campaign backer accounts, potentially with overlaps and multiple reward types"
+    }
+  },
+  "comparison": {
+    "baseline_version": "three-scenario-ranks-1.4-CROWS-addition",
+    "baseline_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "active_place": 54,
+    "scenario_places": [
+      39,
+      58,
+      61
+    ],
+    "historical_anchor": {
+      "source": "https://www.kickstarter.com/projects/lowfantasygaming/tales-of-argosa",
+      "scope": "2024 core game launch, completed",
+      "backers": 667,
+      "pledged": 71640,
+      "currency": "AUD"
+    },
+    "same_unit_ratio_live_vs_core": 1.922038980509745,
+    "interpretation": "Historical core campaign baseline plus independent reward mix and snapshot of one expansion. Ratio describes campaign account counts only. Source gives no common-supporter count or underlying number of HexCrawl-compatible GMs.",
+    "rank_change_proposed": null,
+    "overlap_unknown": true,
+    "more_recent_observed_active_gms": null
+  },
+  "sources": [
+    {
+      "source": "https://lowfantasygaming.com/2026/11/20/kickstarter-24-nov/",
+      "access": "public publisher",
+      "locator": "What’s in the box; Extras",
+      "fact": "A1 and A3 hex maps, versioned GM/player adventure maps, a physical hex drop table, boxed setting, and optional second printing of the core hardcover."
+    },
+    {
+      "source": "https://lowfantasygaming.com/2026/01/14/argosa-hex-map/",
+      "access": "public first-party map reveal",
+      "locator": "January 14 2026, A1 announced as six miles per hex",
+      "fact": "Published design target: 6 mi/hex. No geometry definition stated."
+    },
+    {
+      "source": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/479871-sample.pdf#page=5",
+      "access": "publisher’s public playtest v10 preview",
+      "locator": "Hexploration table of contents pp. 134–140",
+      "fact": "Core has a prior hexploration chapter. Preview does not establish exact travel or optional drop-table procedure for the 2026 box."
+    },
+    {
+      "source": "https://rpg.cardsrealm.com/en-gb/articles/argosa-emergent-play-sandbox-hits-its-kickstarter-goal",
+      "access": "timestamped trade report",
+      "locator": "initial snapshot in late November",
+      "fact": "Additional dated snapshot, not counted as a different campaign."
+    }
+  ],
+  "operational_requirements": [
+    {
+      "source_rule_ref": "https://lowfantasygaming.com/2026/01/14/argosa-hex-map/#A1-map-announced",
+      "normative_kind": "publisher_map_specification",
+      "applicability": "Published design for A1 Argosa map; inputs for optional prepared-map scenario",
+      "layer": "L1",
+      "trigger_or_user_action": "Prepare a digital working copy of the published A1 Argosa regional map.",
+      "inputs_and_units": {
+        "map_edition": "Argosa boxed region A1",
+        "scale_miles_per_hex": 6,
+        "artifact_state": "publisher preview"
+      },
+      "product_operation": "Set the regional grid scale metadata and place existing locations at their matching hex positions.",
+      "expected_output": "Prepared regional view with retained 6-mile scale and stable locations on reload.",
+      "constraints_and_exceptions": [
+        "Map dimensions are print format; the six-mile scale is in-world. Printed rule for corner-to-corner or face-to-face remains unknown.",
+        "Specific need for hidden GM secrets on the A1 region itself is unconfirmed; publisher confirmed GM/player variants for adventure maps."
+      ],
+      "acceptance_cases": [
+        {
+          "given": "The region is configured to 6 mi/hex and a test location is placed in a known cell.",
+          "when": "Export and reopen the prepared regional map.",
+          "expected": "The map shows 6 mi/hex and the location remains in the same cell."
+        }
+      ],
+      "source_vs_product_interpretation": "Scale is publisher-confirmed; export and reload are test operations for HexCrawl. No product implementation asserted.",
+      "canonical_rule_refs": [
+        "map.physical_hex_scale",
+        "S06-C04"
+      ],
+      "unresolved_parameters": [
+        "Hex size geometry",
+        "Tables and final procedure of Bronze Book of Yeg",
+        "Exact locality and key mappings for final box",
+        "Product implementation on current release"
+      ]
+    }
+  ],
+  "next": "Capture the final campaign state after its deadline. Keep reward tiers and the core-edition history separate. Inspect the campaign’s public rule preview when it becomes available."
+}

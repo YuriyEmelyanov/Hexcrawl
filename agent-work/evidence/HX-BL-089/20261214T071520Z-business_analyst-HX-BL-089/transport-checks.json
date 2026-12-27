@@ -1,0 +1,183 @@
+{
+  "roster_id": "HX-BL-089",
+  "spec": "F1.0",
+  "source_edition": "MCDM October 2026 PT3",
+  "character_booklet": {
+    "page": [
+      46,
+      47
+    ],
+    "sha256": "4400d79d88581fb701c394a95d8207d6f59c5122a81c4c1121b4046e7a4f66c0"
+  },
+  "rules_booklet": {
+    "page": [
+      24
+    ],
+    "sha256": "be72077ce74f71bb4f4529a730c1a608fb24068ccfc667f6f2f07e67c6357974"
+  },
+  "owner_rule_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
+  "cost_per_passenger_default": 10,
+  "driver_slots": 0,
+  "types": [
+    {
+      "id": "cart",
+      "ru": "Повозка",
+      "en": "Cart",
+      "terrain": "land",
+      "price_gc": 1000,
+      "stamina": 25,
+      "size": "Large",
+      "large_animal_units": 1,
+      "cargo_slots": 250,
+      "speed": null,
+      "example_cargo": 228,
+      "probes": {
+        "no_cargo": 25,
+        "example_cargo": 2,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    },
+    {
+      "id": "wagon",
+      "ru": "Фургон",
+      "en": "Wagon",
+      "terrain": "land",
+      "price_gc": 5000,
+      "stamina": 50,
+      "size": "Large",
+      "large_animal_units": 2,
+      "cargo_slots": 725,
+      "speed": null,
+      "example_cargo": 702,
+      "probes": {
+        "no_cargo": 72,
+        "example_cargo": 2,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    },
+    {
+      "id": "freight-wagon",
+      "ru": "Грузовая повозка",
+      "en": "Freight Wagon",
+      "terrain": "land",
+      "price_gc": 15000,
+      "stamina": 75,
+      "size": "Huge",
+      "large_animal_units": 4,
+      "cargo_slots": 1500,
+      "speed": null,
+      "example_cargo": 1470,
+      "probes": {
+        "no_cargo": 150,
+        "example_cargo": 3,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    },
+    {
+      "id": "canoe",
+      "ru": "Каноэ",
+      "en": "Canoe",
+      "terrain": "water",
+      "price_gc": 250,
+      "stamina": 15,
+      "size": "Large",
+      "large_animal_units": null,
+      "cargo_slots": 20,
+      "speed": 5,
+      "example_cargo": 3,
+      "probes": {
+        "no_cargo": 2,
+        "example_cargo": 1,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    },
+    {
+      "id": "rowboat",
+      "ru": "Вёсельная лодка",
+      "en": "Rowboat",
+      "terrain": "water",
+      "price_gc": 500,
+      "stamina": 25,
+      "size": "Large",
+      "large_animal_units": null,
+      "cargo_slots": 30,
+      "speed": 5,
+      "example_cargo": 11,
+      "probes": {
+        "no_cargo": 3,
+        "example_cargo": 1,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    },
+    {
+      "id": "keelboat",
+      "ru": "Килевая лодка",
+      "en": "Keelboat",
+      "terrain": "water",
+      "price_gc": 15000,
+      "stamina": 50,
+      "size": "Huge",
+      "large_animal_units": null,
+      "cargo_slots": 500,
+      "speed": 5,
+      "example_cargo": 480,
+      "probes": {
+        "no_cargo": 50,
+        "example_cargo": 2,
+        "cargo_c_minus_10": 1,
+        "cargo_c_minus_9": 0,
+        "exception_second_passenger_fails": true,
+        "last_place_one_passenger": true
+      }
+    }
+  ],
+  "extra": [
+    {
+      "case": "rowboat_one_last_seat",
+      "cargo": 10,
+      "passengers": 1,
+      "K": 10,
+      "free": 1
+    },
+    {
+      "case": "rowboat_cargo_exhausts_seat",
+      "cargo": 11,
+      "passengers": 1,
+      "K": 10,
+      "free": 0,
+      "can_board_second": false
+    },
+    {
+      "case": "rowboat_master_edits_K",
+      "cargo": 11,
+      "passengers": 1,
+      "K": 5,
+      "free": 2,
+      "total": 3
+    },
+    {
+      "case": "rowboat_reject_cost_change_without_ejection",
+      "cargo": 10,
+      "passengers": 2,
+      "K_before": 10,
+      "K_after": 11,
+      "legal_before": true,
+      "legal_after": false
+    }
+  ]
+}

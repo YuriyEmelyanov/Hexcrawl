@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "next_role": "programmer",
+  "at": "2026-12-17T15:14:12.839Z",
+  "source_result_ref": "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json",
+  "head_sha": "94c2d3b4d4c6dad834197935c1e66daa51560a23",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "8a4dae479f72e81ffb01b72236a0d62debc26dab",
+  "pr": 557,
+  "stage": "implementation",
+  "inputs": [
+    "agent-work/handoffs/20261217T132134Z-programmer-HX-BL-159-reviewer.json",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/private-before.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/master-language-with-open-dice.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/probe.mjs",
+    "agent-work/specs/HX-BL-159-controls-F2.0.md",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552"
+  ],
+  "expected_observation": "Сохранить получателя броска в пределах той же комнаты при переключении RU/EN в обе стороны. Проверить обе формы и фактическую доставку закрытого броска в двух гостевых контекстах, без переноса в другую комнату. Обновить #557 и провести новые Check и приёмки. При смене языка удержать набор 1d6. После Enter на Бросить не терять фокус и обеспечить Escape с возвратом к кнопке.",
+  "condition_to_continue": "Разработка согласована по F2.0, корректировать только подтверждённую регрессию. Повторная приёмка после нового SHA и успешного Check.",
+  "next_step": "Сохранить получателя броска в пределах той же комнаты при переключении RU/EN в обе стороны. Проверить обе формы и фактическую доставку закрытого броска в двух гостевых контекстах, без переноса в другую комнату. Обновить #557 и провести новые Check и приёмки. При смене языка удержать набор 1d6. После Enter на Бросить не терять фокус и обеспечить Escape с возвратом к кнопке.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/private-before.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/master-language-with-open-dice.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/probe.mjs",
+    "agent-work/specs/HX-BL-159-controls-F2.0.md",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552"
+  ],
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "implementation_authorized": true,
+  "observed": "CTRL-AC04 не пройден. У мастера при смене языка обе настройки видимости меняются с gm на public при сохранённом тексте Hidden 1d17 и открытых кубиках. Отдельный проверяющий, 980×760. Гость RU и мастер EN после d6, Enter на Бросить, успешная запись и Escape: фокус BODY, инструмент остаётся открыт. Из d6 или Reset работает. Мастер EN→RU теряет выбранный 1d6. Гость сохранил гекс 0,1. При подготовке видел начало vtt-static, не засчитывать как слепой product_review."
+}

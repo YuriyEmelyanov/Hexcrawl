@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-reserve-HX064-coast-d3",
+  "stage": "analyst_reserve",
+  "status": "reserve_draft_updated",
+  "head_sha": "7a42f3a958781f3eccd027cbe1fec46d5d44bd9b",
+  "base_sha": "7a42f3a958781f3eccd027cbe1fec46d5d44bd9b",
+  "execution_started_at": "2026-12-02T07:59:09.054Z",
+  "completed_at": "2026-12-02T08:35:24.091Z",
+  "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+  "draft_version": "R2",
+  "source_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
+  "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX064-coast-d3.json",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed"
+  },
+  "next_step": "После завершения HX-BL-078 включить MARINE-RSV-AC03/04 в приёмку D3 вместе с принятыми ответами MARINE-R03.",
+  "normal_route_preserved": true,
+  "open_question_ids": [
+    "MARINE-Q07",
+    "MARINE-Q10",
+    "MARINE-Q11",
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "new_question_ids": [],
+  "score_status": "unknown",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T08:34:00.346Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T08:35:24.091Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "execution": {
+    "generation": 1354,
+    "claim_ref": "agent-work/claims/2026-12-02-analyst-reserve-HX064-coast-d3.json",
+    "remaining_ms_at_claim": 1499596
+  },
+  "result": "Резервная приёмка D3 начинается с готового берега. Зафиксированы координатные примеры у мелководья, глубины и крайнего острова, сравнение двух действий и сохранность после Undo/Redo и открытия JSON."
+}

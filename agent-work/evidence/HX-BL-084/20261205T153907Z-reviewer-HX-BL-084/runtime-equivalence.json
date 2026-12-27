@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-084",
+  "pr": 538,
+  "head_sha": "e2452fcf198bb40832ccb0063c4120201cfaea6b",
+  "head_tree_sha": "677ce8258b0ee7930fcc76b4628a5f8df16acb34",
+  "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+  "previous_reviewed_head_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+  "changed_paths": [
+    {
+      "path": "test/browser/vtt-production-preview.mjs",
+      "additions": 9,
+      "deletions": 1
+    }
+  ],
+  "runtime_byte_identical": true,
+  "independent": true,
+  "render_acceptance_ref": "agent-work/evidence/HX-BL-084/20261205T151603Z-reviewer-HX-BL-084/independent.json",
+  "programmer_fix_ref": "agent-work/evidence/HX-BL-084/20261205T153009Z-programmer-HX-BL-084/vtt-check.json",
+  "local_fresh_https": {
+    "browser": "Chrome for Testing 158.0.8127.0",
+    "node": "24.22.3",
+    "assertions": [
+      "successful scoped visibility POST",
+      "cleared selection panel",
+      "point reselected",
+      "private GM text available for master alone",
+      "shared name displayed to the player"
+    ],
+    "verdict": "passed"
+  },
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47536630144",
+  "integrated_commit_sha": "2fb5f941",
+  "previous_integrated_tree_sha": "db7b25389108e81a6ed73b99857c07ddfceb4a0c",
+  "integrated_tree_sha": "7c133342541ae41a5c444d27772ace8b3ca64d28",
+  "integrated_changed_paths": [
+    "test/browser/vtt-production-preview.mjs"
+  ],
+  "independently_reproduced_merge_tree": true,
+  "full_independent_production_https": {
+    "command": "npm run test:browser:vtt-production",
+    "exit_code": 0,
+    "result_sha256": "5907613dded2d60793ecc3c67122f600206f8ef72b3dd2cfaa3ef71addc90799",
+    "affirmative_results": 35,
+    "observations": "All prior rendering checks carry forward. The full fresh HTTPS scenario, including private master point notes and player state, completed."
+  }
+}

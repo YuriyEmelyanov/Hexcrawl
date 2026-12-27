@@ -1,0 +1,70 @@
+{
+  "status": "completed_bounded_public_pass",
+  "run_id": "2026-12-03-crowdfunding-gameontabletop-2026-093232",
+  "stage": "Game On Tabletop × 2026 — проверка площадки",
+  "base_sha": "1266e1143919d616c8a8048aa78b72ea6ee78a7c",
+  "launch_started_at": "2026-12-03T09:32:32Z",
+  "started_at": "2026-12-03T10:03:04Z",
+  "completed_at": "2026-12-03T10:06:41Z",
+  "data_ref": "agent-work/research/crowdfunding/gameontabletop-2026-2026-12-03.json",
+  "matrix_ref": "agent-work/research/crowdfunding/progress.json",
+  "coverage": {
+    "catalog_url": "https://www.gameontabletop.com/crowdfunding.php",
+    "catalog_rows_screened": 24,
+    "catalog_ids": [
+      6258,
+      6238,
+      6204,
+      6224,
+      6182,
+      6241,
+      6151,
+      6227,
+      6180,
+      6242,
+      6202,
+      6248,
+      6132,
+      6223,
+      6187,
+      3571,
+      6232,
+      6221,
+      6178,
+      6251,
+      6247,
+      6252,
+      6229,
+      6249
+    ],
+    "annual_denominator": null,
+    "catalog_search_controls": {
+      "hexcrawl": 0,
+      "hexagones": 0,
+      "Shadowdark": 1
+    },
+    "primary_project_pages": 12,
+    "verified_2026_start": 3,
+    "confirmed_2026_regional_hex_project": 0
+  },
+  "diagnostic": {
+    "status": "checkpoint_public_catalog_partial",
+    "last_successful_step": "Прочитаны первые 24 карточки. Контрольный запрос Shadowdark возвращает опубликованную кампанию.",
+    "failed_operation": {
+      "tool": "Cloud browser",
+      "action": "подгрузить третий блок проектов",
+      "locator": "https://www.gameontabletop.com/crowdfunding.php"
+    },
+    "observed_error": "locator.waitFor(attached) timed out for selector #projects-list a[href] >> nth",
+    "cause_status": "unknown",
+    "stop_reason": "Третий блок не добавился, сервер вернул HTTP 200 для основной страницы.",
+    "needs_owner_action": false
+  },
+  "next": {
+    "platform": "CrowdRepublic",
+    "year": 2026,
+    "step": "Русскоязычный каталог НРИ, крауд-издания известных игр и открытые описания региональных карт."
+  },
+  "needs_owner_action": false,
+  "impact": "Локализация OSE 2026 сохранена отдельным наблюдением с незавершённым сбором. Shadowdark FR и Vengeance Sucrée дают проверяемые готовые регионы с гексами, обе кампании стартовали в 2025."
+}

@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-15T06:00:23.933776Z",
+  "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+  "deadline": "2026-12-15T07:00:23.933Z",
+  "status": "completed_checkpoint_waiting_ci",
+  "dispatch_blob_sha": "68aaa051a70317d34a9b9fc4703b6de7868796e7",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "entry": {
+      "observed_at": "2026-12-15T06:01:46Z",
+      "is_enabled": true
+    },
+    "exit": {
+      "is_enabled": true,
+      "schedule_status": "active"
+    }
+  },
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "other_ready": [
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "priority": null
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      }
+    ]
+  },
+  "reconciled_prior": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
+  "stages": [],
+  "active_checkpoint": {
+    "sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+    "tree": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+    "local": "5f88f986c438f60691a0d72585fe1d96431c4fd6",
+    "pr": 555,
+    "check": {
+      "id": 49478600647,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647",
+      "status": "pending"
+    },
+    "continuation": "Проверить остающиеся пользовательские сценарии F2.0 по точной сборке. Отслеживать этот Check до вердикта. После успеха передать тот же head/base/tree независимому проверяющему.",
+    "local_checks": {
+      "typecheck": "success",
+      "build": "success",
+      "node": "27/27",
+      "browser": [
+        "vtt-place-cards.mjs",
+        "party-journey.mjs"
+      ],
+      "classic_core": "success"
+    },
+    "evidence_refs": [
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/self-check.md",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/test-change-summary.json",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-baseline.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-candidate.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-desktop.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-mobile.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-desktop.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-mobile.jpg"
+    ]
+  },
+  "updated_at": "2026-12-15T06:30:52Z",
+  "completed_at": "2026-12-15T06:30:52Z",
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "outcome": "implementation_saved_waiting_check",
+      "result_ref": "agent-work/results/20261215T060146Z-programmer-HX-BL-088.json",
+      "result_commit_sha": "bb441e4a6b064c744c43b7cec0a035a4446bd2e5",
+      "release_commit_sha": "a2ed298dc8c009fc88facf67bf39cb116e7d3d82",
+      "pr": 555,
+      "head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+      "tree_sha": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647",
+      "check_status": "in_progress"
+    }
+  ],
+  "queue_after_stage": {
+    "observed_at": "2026-12-15T06:30:25Z",
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "other_ready": [
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "stage": "implementation",
+      "priority": null
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "technical_review",
+        "priority": null,
+        "reason": "waiting_ci",
+        "condition": "Check 49478600647 на ee1f5d1 завершился успешно. При иной версии, отмене или сбое сначала сверить результат CI и назначить один корректный следующий шаг."
+      },
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      }
+    ],
+    "remaining_ms": 1798933,
+    "threshold_ms": 1800000,
+    "selected_deferred_reason": "remaining_time_not_strictly_greater_than_threshold"
+  },
+  "ci_jobs": [
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "private_stand": {
+    "pr": 556,
+    "status": "accepted_and_released",
+    "version": 79,
+    "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": false
+  },
+  "owner_pause_condition_met": false,
+  "exit_automation": {
+    "is_enabled": true,
+    "schedule_status": "active"
+  },
+  "stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
+  "next_step": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась."
+}

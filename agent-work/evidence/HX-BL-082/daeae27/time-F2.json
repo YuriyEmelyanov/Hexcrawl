@@ -1,0 +1,68 @@
+{
+  "task_id": "HX-BL-082",
+  "pr": 536,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/536",
+  "spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F2.md",
+  "head_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+  "tree_sha": "a6b7dc86b8b07653a80c9f954eb06f0175c261ce",
+  "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "base_pr": 533,
+  "test_change_summary": {
+    "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "head_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT",
+    "scenario": "Calendar RNG and leap dates, atomic authorized placement and guest projection, signed backup and legacy compatibility",
+    "reuse_or_new_reason": "Calendar persistence and validation are a separate contract. Tests reuse the Classic seed 42 map fixture and existing room model entry points.",
+    "count_source": "Logical test() declarations in added test/vttCalendar.test.mjs",
+    "executed": 36,
+    "passed": 36,
+    "skipped": 0
+  },
+  "typescript": "passed",
+  "sites_worker_build": "passed",
+  "browser": {
+    "note": "Temporary borrower-free Chromium diagnostic, separate from permanent Node count",
+    "targets": [
+      "Editor Preview",
+      "Compiled Sites Worker with real migrations on SQLite"
+    ],
+    "fixtures": [
+      "Classic six regions seed 42"
+    ],
+    "result": {
+      "room_unplaced_before_choice": true,
+      "invalid_date_rejected_and_other_controls_available": true,
+      "mode_switch_keeps_draft": true,
+      "deferral_keeps_invitation": true,
+      "manual_minute": "17.04.1482 · 08:35",
+      "commit_survives_lost_reply": true,
+      "late_guest_and_reload": true,
+      "timezone_invariance": true,
+      "private_backup_exposes_confirmed_fields": true,
+      "year_zero_date_only_in_other_room": true
+    },
+    "environments_passed": 2
+  },
+  "actual_ui_refs": [
+    "agent-work/previews/HX-BL-082-start-calendar-F2/actual/daeae27/desktop-start.jpg",
+    "agent-work/previews/HX-BL-082-start-calendar-F2/actual/daeae27/mobile-start.jpg",
+    "agent-work/previews/HX-BL-082-start-calendar-F2/actual/daeae27/mobile-player.jpg"
+  ],
+  "github_check": {
+    "id": 47390808836,
+    "name": "Check",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 703,
+    "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47390808836/jobs",
+    "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47390808836/logs",
+    "workflow_id": 363737317
+  },
+  "integration_remaining": [
+    "When weather is present in the release base, verify changing weather preserves the confirmed calendar and shares the same room's current revision."
+  ],
+  "release_authorized": false
+}

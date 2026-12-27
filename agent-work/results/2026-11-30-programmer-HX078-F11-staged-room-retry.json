@@ -1,0 +1,81 @@
+{
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-staged-room-retry",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "tree_sha": "291d022c2e9f90beb76dc07717ffa097838da756",
+  "status": "awaiting_exact_ci",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-staged-room-retry.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-staged-room-retry-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-staged-room-26e3c2a/verification.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46409487113",
+  "next_role": "reviewer",
+  "next_step": "После прохождения полного CI. Независимая проверка на 26e3c2a: повторить 503 во время обновления редактора с первой и уже заменённой комнатой. Сверить приглашение, подтверждённый ход и число комнат после повторной попытки, отдельно проверить отказ активации и подтверждённое истечение резерва.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T11:22:35.203Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T11:31:55.450Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-staged-room-retry.json",
+  "generation": 1087,
+  "completed_at": "2026-11-30T11:31:55.450Z",
+  "role_selection_reason": "Подтверждённое замечание F522-F11-008 в утверждённой HX-BL-078. Из 850 claims 12 исторических записей сверены с результатами. Задача и слот программиста были свободны.",
+  "result": "При временной ошибке проверки редактор сохраняет подготовленную комнату. После восстановления открывается нужная игра с прежней ссылкой и последней позицией. Число активных комнат в двух воспроизведениях сохранилось.",
+  "findings_addressed": [
+    "F522-F11-008"
+  ],
+  "test_change_summary": {
+    "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-room-preview.mjs",
+    "scenario": "В существующем случае Classic с немедленным обновлением редактора добавлены временная ошибка проверки после выдачи приглашения и истёкший локальный срок. Повтор восстанавливает ту же ссылку, позицию и камеру.",
+    "reuse_or_new_reason": "Расширение существующего сквозного сценария покрывает потерю подтверждения без дублирования входа и карты. Отдельные проверки Worker/D1 временные.",
+    "count_source": "Git diff ad0bd23..26e3c2a, одна логическая проверка Classic."
+  },
+  "checks_status": "in_progress",
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "scope": "Локальные проверки разработки. Независимая приёмка и опубликованная сборка ещё впереди."
+  },
+  "next_step_authority": "approved_F11_existing_scope_independent_review",
+  "remaining_work": {
+    "estimate_internal_stages": [
+      1,
+      3
+    ],
+    "confidence": "low",
+    "owner_wait_excluded": true,
+    "steps": [
+      "Независимая проверка нового SHA",
+      "Проверка совместной сборки PR с main",
+      "Отдельное согласование выпуска и проверка размещения"
+    ]
+  }
+}

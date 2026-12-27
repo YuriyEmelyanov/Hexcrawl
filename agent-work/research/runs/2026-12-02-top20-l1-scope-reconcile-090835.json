@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-scope-reconcile-090835",
+  "base_sha": "a87d7d933c02c02adde3b335da46653405d33776",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-scope-reconcile-090835-started.json",
+  "generated_at": "2026-12-02T09:10:24Z",
+  "status": "completed_bounded_scope_reconcile",
+  "selected_task": "L1: проверить шесть расхождений границ по модели и действующему учёту",
+  "selection_rationale": {
+    "selected": "Проверить, относятся ли уже обнаруженные проблемы только к старому пересказу модели или также остаются в действующем приёмочном учёте.",
+    "alternatives": [
+      "Архив r/DnD не отдал первую незакрытую страницу.",
+      "Общую сверку 206 требований повторять не требуется."
+    ]
+  },
+  "completion_condition": "Все шесть строк сопоставлены с источником, актуальным ledger, точным вердиктом и доступным соответствующим L1-тестом.",
+  "result": {
+    "rows": 6,
+    "live_ledger_rows": 6,
+    "credited_rows": 0,
+    "working_scope": {
+      "out_of_scope": 5,
+      "defer_L2": 1
+    },
+    "diagnostic_mechanical_score_delta": 8.101851851851853
+  },
+  "saved_result_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-scope-matrix-reconcile-090835.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-scope-matrix-reconcile-090835.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Для резервной проверки L1 использовать сохранённые адресованные сценарии.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

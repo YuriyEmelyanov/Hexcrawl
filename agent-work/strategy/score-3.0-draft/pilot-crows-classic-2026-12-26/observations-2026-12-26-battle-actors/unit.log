@@ -1,0 +1,37 @@
+✔ Crows selects held item, offers legal modes and current canonical per-item armor (3.466205ms)
+✔ existing room action request contracts and core character-sheet validation (1.185878ms)
+✔ depleted spell and absent compatible ammo are blocked (0.584481ms)
+✔ Classic exposes authored fields, item actions and neutral basic actions, without Crows rules (0.488186ms)
+✔ activation can refresh a rejected revision only with exactly the same active actor and carried stock (0.724723ms)
+✔ Classic action retry compares exact active actor and item, not unrelated stock (0.291088ms)
+✔ printed modifier determines normal tiers; raw Doom and Pike crit override them (1.84436ms)
+✔ target resistance, fixed effect, spell backlash and per-target secondary do not fake a hit (0.23829ms)
+✔ master only, matches active scene, placed opponent, uses canonical action and no auto-application (2.08981ms)
+✔ a roll-free result persists and is delivered once to each chat feed, including handover (0.879966ms)
+✔ a prepared canonical opponent action stays GM-only across retries, relay handover, and opening the scene (0.800727ms)
+✔ all canonical printed ranges localize without silently dropping geometry, multiple targets or unlimited (0.766566ms)
+✔ owned pet command uses owner Mind, not animal stats, with guest authority (1.485138ms)
+✔ signature checks roll exactly two d10 and single edge/bane is ±2, double shifts tier, natural extremes override (2.169871ms)
+✔ battle scene authority, current controller, optimistic revision, footprint, and pause/resume (8.000469ms)
+✔ scene and protected raster round-trip room snapshots and private master backups only (2.994374ms)
+✔ static room asset GET requires live room link, active scene and exact asset ID (19.034723ms)
+✔ battle marks preserve author palette, only owner or GM can remove; paused scene and raster bounds are enforced (1.005456ms)
+✔ all 117 sourced Crows profiles persist canonical actions, traits, stats and tokens; only GM sees private data (25.802285ms)
+✔ blank battle uses exact party hex artwork color, dimensions, and no persisted or served image (0.945685ms)
+✔ named encounters at the same or another hex are isolated, private until opened, and restore from private backup (1.362895ms)
+✔ legacy single battle state binds to the current hex when restored, without altering the map (0.402527ms)
+✔ explicit private preparation on the party hex is not published until GM opens it (0.303417ms)
+✔ private prepared action stays private through service commit, retry, show and chat rehydration (9.341071ms)
+✔ Crows condition edits share the hero sheet, keep independent opponent instances, and enforce visibility/ownership (2.106886ms)
+✔ Crows condition speed applies after occupied wound slots (0.381445ms)
+✔ owned battle pets mount, move, dismount, preserve roster stamina and reject forged guest commands (1.915227ms)
+✔ battle-only multi-seat capacity: elephant 4 riders, horse 1, passenger cannot steer (1.165327ms)
+✔ basic attack rejected at pre-share room revision is safely retried once only with the same scene audience (1.832873ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.692321

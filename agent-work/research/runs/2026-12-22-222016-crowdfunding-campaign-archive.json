@@ -1,0 +1,65 @@
+{
+  "run_id": "2026-12-22-222016-crowdfunding-campaign-archive",
+  "status": "checkpoint_saved",
+  "started_at": "2026-12-22T22:20:16Z",
+  "recorded_at": "2026-12-22T23:16:45Z",
+  "result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-222016-crowdfunding-campaign-archive/summary.json",
+  "project_throughput": {
+    "reviewed_unique": 402977,
+    "new_reviewed_unique": 8226,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-222016-crowdfunding-campaign-archive/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-22T23:16:45Z"
+  },
+  "scope_denominator": {
+    "verified_minimum": 768527,
+    "minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "denominator_kind": "unknown",
+    "denominator_total": null,
+    "exact_progress_pct": null,
+    "conservative_upper_limit_on_current_pct": 52.43498276573237,
+    "source_audit": "No comparable all-outcome census or verified upper limit across all nine platforms and the full launch period. Published stats commonly omit outcomes or years. Archived native union gives a verified minimum only."
+  },
+  "stop_reason": "stage_execution_budget_end",
+  "cause_status": "confirmed",
+  "failed_operation": null,
+  "observed_error": null,
+  "recovered_operations": [
+    {
+      "operation": "GitHub evidence paths for current-run supplemental files",
+      "outcome": "Moved the five files introduced at repository root into the claimed research directory, with original latest fields preserved",
+      "correction_sha": "4246604a01d417a220dbbf4fd9041936f97bd81c"
+    },
+    {
+      "operation": "Read public game catalogue URL",
+      "observed_error": "URL https://games.hexcrawl.ru/ is not accessible via this tool.",
+      "outcome": "Matched all reported game identities against the active GitHub ranking and research index instead."
+    }
+  ],
+  "last_successful_step": "agent-work/research/crowdfunding/project-throughput/2026-12-22-222016-crowdfunding-campaign-archive/kickstarter-pinned-original-text-residual-first-resolutions-manifest.json",
+  "needs_owner_action": false
+}

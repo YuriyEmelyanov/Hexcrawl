@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-233243-worldbuilding-july-posts-remnants",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — июльские остатки постов, повтор с другими границами",
+  "base_sha": "124fa98ea72ad30eab1733f82c792fa861efc6a6",
+  "launch_started_at": "2026-12-03T23:32:43.809366Z",
+  "recorded_at": "2026-12-04T00:13:21Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (56) CONNECT tunnel failed, response 403"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-233243-worldbuilding-july-posts-remnants-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-233243-worldbuilding-july-posts-remnants.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3715,
+      "new_ids": 858,
+      "open_epochs": [
+        {
+          "from_epoch": 1784246400,
+          "to_epoch_exclusive": 1784268000
+        },
+        {
+          "from_epoch": 1784397600,
+          "to_epoch_exclusive": 1784419200
+        },
+        {
+          "from_epoch": 1784721600,
+          "to_epoch_exclusive": 1784743200
+        },
+        {
+          "from_epoch": 1784743200,
+          "to_epoch_exclusive": 1784764800
+        },
+        {
+          "from_epoch": 1784894400,
+          "to_epoch_exclusive": 1784916000
+        },
+        {
+          "from_epoch": 1784959200,
+          "to_epoch_exclusive": 1784980800
+        },
+        {
+          "from_epoch": 1785067200,
+          "to_epoch_exclusive": 1785088800
+        },
+        {
+          "from_epoch": 1785110400,
+          "to_epoch_exclusive": 1785132000
+        },
+        {
+          "from_epoch": 1785153600,
+          "to_epoch_exclusive": 1785175200
+        },
+        {
+          "from_epoch": 1785348000,
+          "to_epoch_exclusive": 1785369600
+        },
+        {
+          "from_epoch": 1785391200,
+          "to_epoch_exclusive": 1785412800
+        },
+        {
+          "from_epoch": 1785434400,
+          "to_epoch_exclusive": 1785456000
+        },
+        {
+          "from_epoch": 1785456000,
+          "to_epoch_exclusive": 1785477600
+        },
+        {
+          "from_epoch": 1785477600,
+          "to_epoch_exclusive": 1785499200
+        },
+        {
+          "from_epoch": 1785499200,
+          "to_epoch_exclusive": 1785520800
+        },
+        {
+          "from_epoch": 1785520800,
+          "to_epoch_exclusive": 1785542400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 231,
+    "annual_confirmed": 232,
+    "annual_delta": 1,
+    "annual_tools": 68,
+    "annual_conditional": 240,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 311,
+    "rows_added": 1,
+    "tool_changes": [
+      {
+        "tool_id": "worldographer",
+        "before": [
+          35,
+          1,
+          1
+        ],
+        "after": [
+          36,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "covered": 792,
+  "total": 888,
+  "next": "Следующий новый помесячный срез — комментарии r/FoundryVTT за июль 2026, UTC [01.07, 01.08). Для июльских постов r/worldbuilding остались 16 точных окон, первое 17.07.2026 00:00–06:00 UTC. У r/FoundryVTT сохранены 19 открытых интервалов апреля, 21 мая и 27 июня. Рабочий курсор r/DnD сохранён.",
+  "needs_owner_action": false
+}

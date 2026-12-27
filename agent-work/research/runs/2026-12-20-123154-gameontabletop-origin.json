@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-gameontabletop-origin",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:58:05Z",
+  "base_sha": "c04af382dda986077129550faf866a10fa612aa3",
+  "stage": "gameontabletop_original_launch_and_evidence_correction",
+  "status": "verified_archival_reconciliation_with_catalog_gaps",
+  "last_successful_step": "Получен и разобран CDX за 2019, восстановлены исчезнувшие записи, осмотрена оригинальная карта Matnak, проверены датированные снимки источников.",
+  "failed_operation": {
+    "tool": "Internet Archive CDX + архив публичного каталога",
+    "action": "Получить архив выдачи списка проектов за 2019",
+    "locators": [
+      "https://web.archive.org/cdx/search/cdx?url=www.gameontabletop.com/projects/ajx-projects-list*&from=2019&to=2020",
+      "https://web.archive.org/web/20191121105610id_/https://www.gameontabletop.com/crowdfunding.php"
+    ]
+  },
+  "observed_error": "CDX для AJAX каталога вернул пустой массив. Ни одна из девяти архивных оболочек годовой страницы не содержала ссылок на карточки проектов.",
+  "cause_status": "confirmed",
+  "stop_reason": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gameontabletop-origin.json",
+      "next": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень."
+    }
+  },
+  "needs_owner_action": false,
+  "prior_results": [
+    "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-planeta-dataset.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json"
+  ]
+}

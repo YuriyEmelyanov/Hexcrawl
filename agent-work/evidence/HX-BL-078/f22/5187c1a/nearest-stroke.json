@@ -1,0 +1,64 @@
+{
+  "head_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
+  "tree_sha": "49a3d4c7c8aaf84d86b3ca9a7d6b451c0876d7bd",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "previous_head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+  "prior_review_ref": "agent-work/evidence/HX-BL-078/f22/f328df3/independent-recheck.json",
+  "regression": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "viewport": [
+      1120,
+      720
+    ],
+    "pointer": [
+      808,
+      464
+    ],
+    "old_head_test": "Новое утверждение воспроизводимо падало на f328df3. Река на 0,503 CSS px, дорога на 1,124 CSS px.",
+    "new_head_test": "Выбран только участок реки. Повторное касание снимает выделение.",
+    "coincident_strokes": {
+      "point": {
+        "x": 834,
+        "y": 486,
+        "hex": "0,1",
+        "points": "339.4819582834999,406 387.9793808954285,406"
+      },
+      "firstKey": "road:1:0,1_1,1",
+      "lastKey": "road:6:0,1_1,1",
+      "selected": [
+        "road:6:0,1_1,1"
+      ],
+      "fixture": "classic-six-regions-seed42.json with second road owner of the same 0,1–1,1 segment, no source file edits"
+    }
+  },
+  "implementation": "Кандидатом остаётся только фактически нарисованный штрих по SVG isPointInStroke. Сравнение идёт по кратчайшему расстоянию до отрисованных полилиний и линий в координатах экрана. При равенстве выигрывает верхний элемент SVG.",
+  "local_checks": [
+    {
+      "name": "npm run check",
+      "exit_code": 0,
+      "passed": 475
+    },
+    {
+      "name": "npm run test:browser:vtt-production",
+      "exit_code": 0
+    }
+  ],
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46872734984",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/5187c1a/nearest-overlap-river.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+    "head_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "production HTTPS Chromium",
+    "risk": "Верный выбор при перекрытии и снятие выделения повторным тапом.",
+    "source": "git diff exact SHA: test/browser/vtt-production-preview.mjs"
+  }
+}

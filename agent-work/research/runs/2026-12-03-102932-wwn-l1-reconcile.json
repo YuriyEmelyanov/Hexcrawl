@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-03-102932-wwn-l1-reconcile",
+  "stage": "Формализация top‑20 L1, WWN",
+  "started_at": "2026-12-03T10:29:32.365752Z",
+  "base_sha": "97d396c002f0ea08cf63355e0d8a438b7278bd96",
+  "completed_at": "2026-12-03T10:59:01Z",
+  "status": "completed_wwn_ten_operation_reconciliation",
+  "selection": "WWN — шестая игра действующей create-когорты. Три строки без текущего evidence закрывают разрыв пакета уже проверенных водных операций. Новый срез другого корпуса не сократил бы этот конкретный разрыв.",
+  "result_ref": "agent-work/research/runs/2026-12-03-102932-wwn-l1-reconcile.json",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json",
+  "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-102932-wwn-l1-reconcile.json",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "implementation": {
+    "implemented": 1,
+    "not_implemented": 2,
+    "partial": 7
+  },
+  "operations": 10,
+  "new_exact_sha_reviews": 3,
+  "impact": "В классическом шестимильном гексе второй точкой интереса меняется тип первой записи. Сохраняется одна точка, и она переживает ручную смену биома и повторное открытие. Это ограничивает прямой сценарий WWN с несколькими местами.",
+  "next": {
+    "game_id": "WWN",
+    "operation_id": "WWN-RU-KNG-001-L1",
+    "completion": "Одна штатная фикстура проходит регион → выбранная детализация K → локальное озеро L → JSON → повторное открытие. Внутренние фрагменты R и B сохраняют связь, L остаётся только в детализации."
+  },
+  "needs_owner_action": false
+}

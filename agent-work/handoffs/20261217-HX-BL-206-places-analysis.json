@@ -1,0 +1,59 @@
+{
+  "task_id": "HX-BL-206",
+  "title": "B05.5 · Связывать слух, цель и обратную зацепку между местами",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Свести с HX-BL-232 общую модель связей и отделить генерацию слухов от хранения прав и фактов.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
+    "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "status": "Согласована",
+    "next_role": "business_analyst",
+    "next_step": "Согласовать модель факта и варианты слуха, обратную зацепку между местами и поведение после удаления цели. Использовать текущие стабильные ID и правила раскрытия.",
+    "next_handoff_ref": "agent-work/handoffs/20261215T004955Z-business_analyst-HX-BL-206-business_analyst.json",
+    "latest_result_ref": "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json",
+    "spec_ref": "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
+    "execution_gate": {
+      "status": "waiting_owner",
+      "ref": "agent-work/handoffs/20261215T004955Z-business_analyst-HX-BL-206-business_analyst.json",
+      "condition": "Подтверждена постановка связи слуха с реальным игровым местом и способ обработки замены или удаления цели."
+    },
+    "product_cycle": {
+      "version": 1,
+      "category": "product",
+      "stage": "analysis",
+      "last_stage": "analysis",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
+        "agent-work/evidence/HX-BL-206/20261215T004955Z-business_analyst-HX-BL-206/baseline.json",
+        "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json"
+      ]
+    }
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
+    "agent-work/evidence/HX-BL-206/20261215T004955Z-business_analyst-HX-BL-206/baseline.json",
+    "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json"
+  ],
+  "expected_observation": [
+    "B05.5/1 · Слух указывает на существующий объект",
+    "B05.5/2 · В соседнем регионе есть другой источник",
+    "B05.5/3 · Задан факт, с которым сверяется слух",
+    "B05.5/4 · Есть игровая причина перейти к другому месту",
+    "B05.5/5 · Изменение объекта отражено в связанной зацепке",
+    "На торге пряжка находится у Марты, в городе остался оттиск. По книге можно выйти на посредника. Проверить ложный слух, отказ выдать имя и перенос цели. Оттиск не становится второй пряжкой."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

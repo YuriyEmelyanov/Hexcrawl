@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "stage": "independent_exact_scoped_f13_review",
+  "role": "reviewer",
+  "from": "programmer",
+  "to": "reviewer",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+  "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+  "previous_head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+  "spec_version": "F1.3",
+  "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-003.json",
+  "recorded_at": "2026-12-09T07:48:31Z",
+  "status": "ready_for_scoped_review_ci_blocked",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/verification.json",
+  "verification": {
+    "focused_node": "10/10 passed",
+    "typescript": "passed",
+    "vite_production_build": "passed",
+    "chromium_static": "passed with simulated WebRTC, local signaling, master in two tabs and three guest contexts",
+    "github_check": {
+      "id": 48250595994,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48250595994",
+      "status": "cancelled",
+      "first_attempt": {
+        "status": "cancelled",
+        "successful_steps": [
+          "Check",
+          "world-random",
+          "local map browser suite",
+          "Verify static VTT with two players (native WebRTC)",
+          "Verify VTT production build over HTTPS"
+        ],
+        "cancelled_step": "Verify VTT room recovery and supported map modes",
+        "browser_job_id": 148119727311,
+        "configured_browser_timeout_minutes": 15,
+        "step_log": "The operation was canceled."
+      },
+      "retry": {
+        "status": "cancelled",
+        "attempt": 2,
+        "same_head": true,
+        "finished_at": "2026-12-09T07:48:31Z"
+      },
+      "checked_at": "2026-12-09T07:48:31Z",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "notes": "Both attempts passed the native WebRTC VTT scenario and production HTTPS. The 15-minute browser job limit interrupted only the later room recovery and supported map modes step. That exact command passed independently on the same local source tree. Overall GitHub Check remains cancelled. Attempt 2 browser job: 148127389727."
+    },
+    "local_npm_check": {
+      "status": "passed",
+      "tests": 581
+    },
+    "room_recovery_fallback": {
+      "status": "passed",
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "browser": "Chromium 158.0.8127.0",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
+    },
+    "published_base_regression": "Static browser scenario passed against e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92 with simulated WebRTC."
+  },
+  "previous_review_ref": "agent-work/results/20261209T065832Z-reviewer-HX-BL-079.json",
+  "open_question_ids": [
+    "CHAT-RTC-Q01"
+  ],
+  "scope": "CHAT-RTC-AC01–AC04. Независимая проверка исправлений в действующем сеансе с двумя мастерскими вкладками. Условие закрытия последней вкладки мастера остаётся открытым.",
+  "result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+  "stand_version": 56,
+  "stand_head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить подтверждённые сценарии на точном SHA 19f867dd00c17bccc8686b1fbd5b214086e2fa95 и определить, какая проверка ещё нужна для полной приёмки после повторной отмены CI. Публикация ждёт полной приёмки и решения владельца."
+}

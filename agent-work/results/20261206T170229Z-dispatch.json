@@ -1,0 +1,164 @@
+{
+  "launch_started_at": "2026-12-06T17:02:29Z",
+  "completed_at": "2026-12-06T17:35:22Z",
+  "automation": {
+    "start": {
+      "checked_at": "2026-12-06T17:02:45Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T17:35:05Z",
+      "is_enabled": true
+    }
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "implement_confirmed_last_chat_departure",
+      "status": "implementation_saved_awaiting_required_checks",
+      "result_ref": "agent-work/results/20261206T170329Z-programmer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T170329Z-programmer-HX-BL-079-reviewer.json",
+      "pr": 540,
+      "head_sha": "5d310e8f5221b49a6c53e6fad815984444b3fd05"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "reviewer",
+      "stage": "verify_png_legend_F1",
+      "status": "changes_required",
+      "result_ref": "agent-work/results/20261206T171403Z-reviewer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T171403Z-reviewer-HX-BL-063-programmer.json",
+      "pr": 542,
+      "head_sha": "7a26a12d0bc6e4c007e141f686825b3ca36b194a"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "repair_png_title_and_ford_style",
+      "status": "review_defects_fixed_ci_queued",
+      "result_ref": "agent-work/results/20261206T171937Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T171937Z-programmer-HX-BL-063-reviewer.json",
+      "pr": 542,
+      "head_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "repair_chat_browser_cursor_fixture",
+      "status": "browser_ci_defect_fixed_new_check_running",
+      "result_ref": "agent-work/results/20261206T172545Z-programmer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T172545Z-programmer-HX-BL-079-reviewer.json",
+      "pr": 540,
+      "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076"
+    },
+    {
+      "task_id": "HX-BL-064",
+      "role": "reviewer",
+      "stage": "verify_adjacent_sea_identity_F1",
+      "status": "changes_required",
+      "result_ref": "agent-work/results/20261206T172959Z-reviewer-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T172959Z-reviewer-HX-BL-064-programmer.json",
+      "pr": 543,
+      "head_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2"
+    }
+  ],
+  "active_project_claims": [],
+  "checks": [
+    {
+      "pr": 542,
+      "run_id": 47678871910,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 540,
+      "run_id": 47679310439,
+      "jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 543,
+      "run_id": 47673795643,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "stop_reason": "next_role_time_threshold",
+  "next": {
+    "task_id": "HX-BL-064",
+    "pr": 543,
+    "role": "programmer",
+    "step": "Исправить в PR №543 ручное объединение ранее разделённых океанов, когда в одном из них уже есть несколько именованных морей. Повторить сценарий на сохранённой карте и проверить, что соседнее море сохраняет свою границу и имя.",
+    "handoff_ref": "agent-work/handoffs/20261206T172959Z-reviewer-HX-BL-064-programmer.json",
+    "min_remaining_seconds_exclusive": 1800,
+    "observed_remaining_seconds": 1645
+  },
+  "pending": {
+    "pr_542": "Exact a6a3e8d GitHub browser job, then independent check and private handoff.",
+    "pr_540": "Exact e98fa435 GitHub browser/check, independent review, and verification of autonomous timed cleanup on hosting.",
+    "pr_543": "Fix confirmed manual join regression using saved Classic fixture."
+  },
+  "site_changes": [],
+  "score_changes": []
+}

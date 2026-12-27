@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-ulule-institutional-datasets",
+  "stage": "Ulule × 2010–2015: проверка доступа к полному административному реестру",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "bfc722d7ab317f9439d459d07d372aa1b7daf23c",
+  "completed_at": "2026-12-20T14:43:11Z",
+  "status": "checkpoint",
+  "readme": "Краудфандинг — 65/153 (42,5%). Найден полный исследовательский корпус Ulule 05.07.2010–29.11.2016; исходные записи доступны только по запросу автору статьи. Публичный архив для годовой сверки не найден.",
+  "last_successful_step": "Найдены исходный размер массива Ulule и границы выгрузки, опубликованное условие доступа и проверен критерий региональной гекс-карты для Planète Hurlante.",
+  "failed_operation": "Поиск открытой поимённой выгрузки Ulule в публичных научных репозиториях и приложениях к статье DOI 10.1111/jems.12625.",
+  "observed_error": "Dataverse и Zenodo API: HTTP Error 403: Forbidden. Wiley Data Availability Statement: The (proprietary) data that support the findings of this study are available from the corresponding author upon reasonable request.",
+  "cause_status": "confirmed",
+  "stop_reason": "Издатель подтверждает, что полный массив Ulule является закрытым; приложения содержат PDF, а открытая выгрузка с карточками, датами и статусами не обнаружена. Полнота годовых ячеек не подтверждена.",
+  "next": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "sources": [
+    {
+      "url": "https://doi.org/10.1111/jems.12625",
+      "locator": "Data Availability Statement; описание площадки и данных; Supporting Information",
+      "finding": "Полный массив Ulule с открытия по 29.11.2016, приблизительно 24 тыс. проектов; поимённые строки закрыты, приложение — PDF."
+    },
+    {
+      "url": "https://entfin.org/wp-content/uploads/2021/06/Distance-in-reward-based-crowdfunding.pdf",
+      "locator": "Data collection/sample",
+      "finding": "Аналитическая выборка 4 861 из массива Ulule до марта 2016, не годовой реестр."
+    },
+    {
+      "url": "https://developers.ulule.com/",
+      "locator": "GET /v1/search/projects",
+      "finding": "date_start описан как поле результата; статус all не удостоверяет возврат всех исторических карточек."
+    }
+  ],
+  "institutional_dataset": {
+    "early_version_title": "Network Effects in Crowdfunding",
+    "authors": [
+      "Paul Belleflamme",
+      "Thomas Lambert",
+      "Armin Schwienbacher"
+    ],
+    "exact_project_count": 23971,
+    "start": "2010-07-05",
+    "end": "2016-11-29",
+    "unit": "Ulule projects",
+    "coverage": "all projects in author's platform data, including unsuccessful projects",
+    "accessible_project_rows": false,
+    "annual_counts_available": false
+  },
+  "public_repository_probes": [
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?q=Ulule",
+      "status": 200,
+      "result": "0 datasets"
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=titles.title%3AUlule",
+      "status": 200,
+      "result": "2 unrelated single-case articles"
+    },
+    {
+      "url": "https://dataverse.harvard.edu/api/search?q=Ulule",
+      "status": 403
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=Ulule",
+      "status": 403
+    }
+  ],
+  "screened_titles": [
+    {
+      "title": "Planète Hurlante",
+      "kind": "standalone_ttrpg",
+      "publisher_and_system_verified": "French first edition",
+      "campaign_year": 2015,
+      "campaign_url": "https://fr.ulule.com/planete-hurlante/",
+      "rules_catalog": "https://grog-web.lutindemer.fr/jeux/planete-hurlante",
+      "metric": {
+        "collected_eur": 3679,
+        "goal_eur": 900,
+        "contributions": 155
+      },
+      "observation": "Генерация мест, дорожных событий и городских районов описана; подтверждения региональной гекс-карты в доступных материалах нет.",
+      "disposition": "insufficient_evidence",
+      "potential": "Краудфандинговый сигнал для конкретного тиража. Пригодность для создания региональной гекс-карты и масштаб аудитории неизвестны."
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Издатель подтверждает, что полный массив Ulule является закрытым; приложения содержат PDF, а открытая выгрузка с карточками, датами и статусами не обнаружена. Полнота годовых ячеек не подтверждена.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-ulule-institutional-datasets.json",
+      "next": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

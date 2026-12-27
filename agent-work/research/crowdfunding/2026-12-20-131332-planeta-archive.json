@@ -1,0 +1,1389 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-planeta-archive",
+  "stage": "planeta_2012_original_campaign_archival_reconciliation",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "987304de1824eef7bcfffd14069116ec5f7fb6d9",
+  "completed_at": "2026-12-20T13:29:05Z",
+  "status": "verified_archival_catalog_and_missing_campaigns",
+  "new_standalone_games": [],
+  "last_successful_step": "Получены и прочитаны 81 архивная карточка и 5 нативных разворотов 2012 года; альтернативная выгрузка 2 031 благотворительной кампании дала три проверяемых отсутствующих ID.",
+  "failed_operation": {
+    "tool": "Archive CDX и публичный архив Planeta.ru",
+    "action": "Восстановить полный список первичных запусков 2012 года",
+    "locators": [
+      "http://start.planeta.ru/campaigns/all",
+      "https://web.archive.org/cdx/search/cdx"
+    ]
+  },
+  "observed_error": "Снимки нативного каталога не содержат заявленного годового числа. Подтверждённые в другом открытом корпусе проекты 161, 163 и 164 отсутствуют среди 81 восстановленной карточки.",
+  "cause_status": "confirmed",
+  "stop_reason": "Planeta.ru × 2012 остаётся открытой. Нативные снимки восстанавливают 81 карточку, но подтверждён как минимум пробел для трёх датированных запусков. Число 44 относится к независимому более позднему набору и не согласуется с числом карточек, видимых уже в декабре 2012.",
+  "archive": {
+    "host": "start.planeta.ru",
+    "expected_scope": "Исходные кампании, открытые в 2012",
+    "snapshots_scanned": [
+      {
+        "title": "Все проекты",
+        "locator": "https://web.archive.org/web/20121111015019id_/http://start.planeta.ru:80/campaigns/all",
+        "sha256": "c07f910ea61d9e9ffc6c0ab14c64ab1a6d6c057c3926157e2ed86a0e67b64177",
+        "cards": 42,
+        "ids": [
+          "26",
+          "42",
+          "46",
+          "49",
+          "53",
+          "55",
+          "69",
+          "72",
+          "92",
+          "95",
+          "105",
+          "107",
+          "110",
+          "112",
+          "131",
+          "133",
+          "150",
+          "155",
+          "156",
+          "160",
+          "162",
+          "165",
+          "167",
+          "169",
+          "170",
+          "171",
+          "175",
+          "183",
+          "186",
+          "190",
+          "225",
+          "227",
+          "232",
+          "235",
+          "239",
+          "240",
+          "245",
+          "247",
+          "255",
+          "256",
+          "257",
+          "263"
+        ]
+      },
+      {
+        "title": "Все проекты",
+        "locator": "https://web.archive.org/web/20121117114736id_/http://start.planeta.ru:80/campaigns/all?query=",
+        "sha256": "311079cad5e4b76857c44a0e8032b85e1258bae1c9141c8da9c8fb8db14cbb75",
+        "cards": 43,
+        "ids": [
+          "26",
+          "42",
+          "46",
+          "49",
+          "53",
+          "55",
+          "69",
+          "72",
+          "92",
+          "95",
+          "107",
+          "110",
+          "112",
+          "131",
+          "133",
+          "150",
+          "155",
+          "156",
+          "160",
+          "162",
+          "165",
+          "167",
+          "169",
+          "170",
+          "171",
+          "175",
+          "183",
+          "186",
+          "190",
+          "225",
+          "227",
+          "232",
+          "235",
+          "239",
+          "245",
+          "247",
+          "252",
+          "255",
+          "256",
+          "257",
+          "263",
+          "268",
+          "269"
+        ]
+      },
+      {
+        "title": "Проекты категории \"Игры\"",
+        "locator": "https://web.archive.org/web/20121205013118id_/http://start.planeta.ru:80/campaigns/games",
+        "sha256": "8b1dc607f6e1f2afaee3ad6c32ca339ffb880671faf689c6173679bb7fc2544a",
+        "cards": 1,
+        "ids": [
+          "235"
+        ]
+      },
+      {
+        "title": "Все проекты",
+        "locator": "https://web.archive.org/web/20121206185130id_/http://start.planeta.ru:80/campaigns/all?",
+        "sha256": "f4a34292d06389813a4f4f1fb1948d81ad2f245df823bab3386c79af0e956c26",
+        "cards": 48,
+        "ids": [
+          "26",
+          "53",
+          "55",
+          "69",
+          "72",
+          "92",
+          "95",
+          "107",
+          "110",
+          "112",
+          "131",
+          "133",
+          "156",
+          "160",
+          "162",
+          "165",
+          "167",
+          "169",
+          "170",
+          "171",
+          "175",
+          "176",
+          "183",
+          "186",
+          "190",
+          "225",
+          "227",
+          "232",
+          "235",
+          "239",
+          "241",
+          "245",
+          "247",
+          "249",
+          "252",
+          "258",
+          "259",
+          "262",
+          "263",
+          "265",
+          "267",
+          "268",
+          "269",
+          "273",
+          "274",
+          "282",
+          "283",
+          "295"
+        ]
+      },
+      {
+        "title": "Все проекты",
+        "locator": "https://web.archive.org/web/20121212035612id_/http://start.planeta.ru:80/campaigns/all",
+        "sha256": "ebb01c185a58e72df64502f79f0023c5691023ba75c89427a510ea77dfa0a238",
+        "cards": 48,
+        "ids": [
+          "26",
+          "53",
+          "55",
+          "69",
+          "72",
+          "92",
+          "95",
+          "107",
+          "110",
+          "112",
+          "131",
+          "133",
+          "156",
+          "160",
+          "162",
+          "165",
+          "167",
+          "169",
+          "170",
+          "171",
+          "175",
+          "176",
+          "183",
+          "186",
+          "190",
+          "225",
+          "227",
+          "232",
+          "235",
+          "239",
+          "241",
+          "245",
+          "247",
+          "249",
+          "252",
+          "258",
+          "259",
+          "262",
+          "263",
+          "265",
+          "267",
+          "268",
+          "269",
+          "273",
+          "274",
+          "282",
+          "283",
+          "295"
+        ]
+      }
+    ],
+    "unique_listing_ids": 58,
+    "unique_archive_cards": 81,
+    "by_first_readable_snapshot_month": {
+      "201206": 9,
+      "201207": 7,
+      "201208": 5,
+      "201209": 6,
+      "201210": 16,
+      "201211": 22,
+      "201212": 16
+    },
+    "last_campaign_snapshot": "2012-12-31T04:42:54Z",
+    "card_scope": "2012 — время снимка, а не гарантированная дата запуска. Извлечены названия и описания нативных кампаний и локаторы. ID 19 — известный музыкальный пилот 2011. Остальные карточки просмотрены на возможное пересечение, подтверждённой НРИ с региональной гекс-картой в корпусе нет.",
+    "cards": [
+      {
+        "title": "Проект СЕГОДНЯНОЧЬЮ. Новый альбом \"В ладонях осени\".",
+        "locator": "https://web.archive.org/web/20120719223203id_/http://start.planeta.ru:80/campaigns/105",
+        "sha256": "52c92f6b3afc0875491dddcdbf1f221c8dc63d023fd51ce5caca4dc1fa9f3060",
+        "id": "105",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6,700 руб.",
+          "Цель проекта: 200,000 руб.",
+          "Осталось дней: 73"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Colta.ru. Новый проект команды OpenSpace",
+        "locator": "https://web.archive.org/web/20120709000927id_/http://start.planeta.ru:80/campaigns/106",
+        "sha256": "4d12cd08dffb1c33661f2ed4d9668a9d87a2387648d1176a716d1068326f96b4",
+        "id": "106",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 248,500 руб.",
+          "Цель проекта: 600,000 руб.",
+          "Осталось дней: 99"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Евгений Гришковец. Спектакль \"+1\".",
+        "locator": "https://web.archive.org/web/20120902220240id_/http://start.planeta.ru:80/campaigns/107",
+        "sha256": "ae0a0d2f7097f814cd9abcb8da1d6358acc7de3f97d6627c274812a27f9749df",
+        "id": "107",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 15,250 руб.",
+          "Цель проекта: 900,000 руб.",
+          "Осталось дней: 198"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Запись дебютного альбома лучшей молодежной группы города Харькова",
+        "locator": "https://web.archive.org/web/20120801214507id_/http://start.planeta.ru:80/campaigns/109",
+        "sha256": "69bdcfdabb11fb33afe9fec9636e3b2da3e58ebd37457966adbdf75ae6e7ac0d",
+        "id": "109",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Осталось дней: 60"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Площадка Скороход",
+        "locator": "https://web.archive.org/web/20121114220918id_/http://start.planeta.ru:80/campaigns/110",
+        "sha256": "53f91c501cdfbeb30f265e8f40ede45e9db589dd54c9e38bb3d6b0c661e4f45b",
+        "id": "110",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1 500 руб.",
+          "Цель проекта: 200 000 руб.",
+          "Осталось дней: 94"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Последнее лето перед концом света",
+        "locator": "https://web.archive.org/web/20120719055644id_/http://start.planeta.ru:80/campaigns/111",
+        "sha256": "f7f2a02180cd004e7f50a6de3e4afa13d34984b2fd205f830c748ecde5b889c9",
+        "id": "111",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Цель проекта: 40,000 руб.",
+          "Осталось дней: 43"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Постановка рок-оперы \"Marsh berry\" (Болотная ягода)",
+        "locator": "https://web.archive.org/web/20121115054305id_/http://start.planeta.ru:80/campaigns/112",
+        "sha256": "7d65e37a1905f2f95e46502f3b5a7e9252b1e794cc69e02a2c4415d6aa868ba1",
+        "id": "112",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Осталось дней: 40"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Выпуск альбома в память о погибшей ХК \"Локомотив\"",
+        "locator": "https://web.archive.org/web/20120815090244id_/http://start.planeta.ru:80/campaigns/128",
+        "sha256": "6ebd542f9cb495be84051f04788a2c973d675a1516c1ec09b847d19b8e9dfd5b",
+        "id": "128",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 22,750 руб.",
+          "Цель проекта: 38,000 руб.",
+          "Осталось дней: 7"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект HD-версия концерта Басты с симфоническим оркестром.",
+        "locator": "https://web.archive.org/web/20120804032257id_/http://start.planeta.ru:80/campaigns/131",
+        "sha256": "f05eb6747ed4342dcf24babd9d846ded5b5ce2671441ebfcd999a8c5ff96589a",
+        "id": "131",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 19,100 руб.",
+          "Цель проекта: 500,000 руб.",
+          "Осталось дней: 89"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект С миру по нитке - Бродскому музей!",
+        "locator": "https://web.archive.org/web/20121114221303id_/http://start.planeta.ru:80/campaigns/133",
+        "sha256": "4955ad5e773d7c0f39592215b6a3102cc3f445a4aad9663d7c7fe3e24b583ce2",
+        "id": "133",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 5 400 руб.",
+          "Цель проекта: 1 000 000 руб.",
+          "Осталось дней: 291"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект InWhite. Выпуск дебютного альбома \"Неверлэнд\"",
+        "locator": "https://web.archive.org/web/20121114221055id_/http://start.planeta.ru:80/campaigns/150",
+        "sha256": "88798d002e5164f2a4c3b38af365f9896420ebe120da9e4a006fe659480d7f03",
+        "id": "150",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 18 350 руб.",
+          "Цель проекта: 334 000 руб.",
+          "Осталось дней: 11"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Общероссийский каталог «Российской глубинке посвящается…»",
+        "locator": "https://web.archive.org/web/20121003070638id_/http://start.planeta.ru:80/campaigns/155?",
+        "sha256": "6d31dd29ec56c319ab2c56cb24bbd4219beae456ab9ea521fc17392e7e15b709",
+        "id": "155",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 500 руб.",
+          "Цель проекта: 540,000 руб.",
+          "Осталось дней: 59"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Проект постановки оперы В.Мартынова «Vita Nova» с В.Юровским в Москве",
+        "locator": "https://web.archive.org/web/20121114221103id_/http://start.planeta.ru:80/campaigns/156",
+        "sha256": "919d5e48e96c573411a4f38d8c3055a3d40ba808d91a82c3a589a08e47f41407",
+        "id": "156",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 41 300 руб.",
+          "Цель проекта: 500 000 руб.",
+          "Осталось дней: 107"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Мусора - нет. Вы просто не умеете его готовить!",
+        "locator": "https://web.archive.org/web/20120925075247id_/http://start.planeta.ru:80/campaigns/160",
+        "sha256": "12593ef5741bf25a8ebaf85db5a2423d98d12bed4462d3986883c2b55f8fb4ce",
+        "id": "160",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 13,500 руб.",
+          "Цель проекта: 300,000 руб."
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Помощь Пермскому хоспису: покупка оборудования",
+        "locator": "https://web.archive.org/web/20121014045044id_/http://start.planeta.ru:80/campaigns/162",
+        "sha256": "970a85d1c4085237595eaf731400a4941d156545a0f62161e60f8b15d0f49cb0",
+        "id": "162",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 23,600 руб.",
+          "Цель проекта: 104,000 руб."
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Группа One Way. Запись альбома \"Первый\"",
+        "locator": "https://web.archive.org/web/20121114221115id_/http://start.planeta.ru:80/campaigns/165",
+        "sha256": "65b87ad58e6943050f7e3dc220985113737e5475e734c473eaa3cd142c8f4c6c",
+        "id": "165",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Цель проекта: 135 000 руб.",
+          "Осталось дней: 152"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект \"Нечетный воин 3\". Сайд-проект группы Би-2, Михаила Карасёва и... Запись альбома.",
+        "locator": "https://web.archive.org/web/20121029234630id_/http://start.planeta.ru:80/campaigns/167",
+        "sha256": "cd291d7797dfec2da4fd12859c91b9bd208d47b1c52be8768abcfb3bf03824e2",
+        "id": "167",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 226,836 руб.",
+          "Цель проекта: 950,000 руб.",
+          "Осталось дней: 172"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом Billy's Band",
+        "locator": "https://web.archive.org/web/20120930212735id_/http://start.planeta.ru:80/campaigns/169",
+        "sha256": "f5c816c974f37fb5b774b2c7d14d4600ccdc0b3c0d33399b502dc50b37bb2a34",
+        "id": "169",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 57,500 руб.",
+          "Цель проекта: 250,000 руб.",
+          "Осталось дней: 160"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект \"Каменная Река\" - фильм ужасов основанный на реальных событиях.",
+        "locator": "https://web.archive.org/web/20121024173748id_/http://start.planeta.ru:80/campaigns/170",
+        "sha256": "62960c9acd9f312dbdc60b83ecededc147c03b604f2f4d74792b979fc1ec883d",
+        "id": "170",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Цель проекта: 400,000 руб.",
+          "Осталось дней: 249"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Киноальманах \"Касания\" (\"Touch by Touch\")",
+        "locator": "https://web.archive.org/web/20121115054310id_/http://start.planeta.ru:80/campaigns/171",
+        "sha256": "64c43ae7e9cff0acbf1ea845c41028ff4b22baa44d8eb279696513d48f1604ec",
+        "id": "171",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Цель проекта: 880 000 руб.",
+          "Осталось дней: 106"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Реалити-шоу \"Свобода\"",
+        "locator": "https://web.archive.org/web/20120927030714id_/http://start.planeta.ru:80/campaigns/175",
+        "sha256": "ed73db3877d5944b2a3f384ca6b0ecf3b3053ba03fea65239c02703b964356a4",
+        "id": "175",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 3,400 руб.",
+          "Цель проекта: 2,000,000 руб.",
+          "Осталось дней: 65"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новая серия мультфильма \"Куми-Куми\"",
+        "locator": "https://web.archive.org/web/20121129173730id_/http://start.planeta.ru:80/campaigns/176",
+        "sha256": "eba867a0fa622b0a998a6f53f7fd8e86ac67540ba5b38f38bda95e496c2d7213",
+        "id": "176",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2 200 руб.",
+          "Цель проекта: 1 500 000 руб."
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Кто станет мэром Химок? Независимый социологический опрос \"Открытое мнение\"",
+        "locator": "https://web.archive.org/web/20120928234704id_/http://start.planeta.ru:80/campaigns/179",
+        "sha256": "4dccae903169443fb3889b42b9371bb874786765d9ea6b89ee4dcf19a95acc37",
+        "id": "179",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 27,700 руб.",
+          "Цель проекта: 500,000 руб.",
+          "Осталось дней: 33"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Съемки кино-жевательного проекта \"TURBO\"",
+        "locator": "https://web.archive.org/web/20121001101121id_/http://start.planeta.ru:80/campaigns/183",
+        "sha256": "366397304c5d2a9a79dd9f556e992c101200c0fed81cb1d96c1cb8892d84f950",
+        "id": "183",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1,150 руб.",
+          "Цель проекта: 919,000 руб.",
+          "Осталось дней: 151"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Съемки фильма \"Кофе\"",
+        "locator": "https://web.archive.org/web/20121115054316id_/http://start.planeta.ru:80/campaigns/186",
+        "sha256": "5e9d7b4270f16677550036d1d1149446ec75a56bcdaa2a2fa54bbabd849b1f04",
+        "id": "186",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 200 руб.",
+          "Цель проекта: 200 000 руб.",
+          "Осталось дней: 46"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом Би-2 \"Spirit\"",
+        "locator": "https://web.archive.org/web/20120609041335id_/http://start.planeta.ru:80/campaigns/19",
+        "sha256": "11d3a4330f8a5b19d4f26387455c3e6cbf5a8396218eb10b1a4b16859aab8eb1",
+        "id": "19",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1,245,500 руб.",
+          "Осталось дней: 214"
+        ],
+        "classification": "excluded_2011_music_pilot"
+      },
+      {
+        "title": "Проект My sister's band. Запись дебютного альбома группы",
+        "locator": "https://web.archive.org/web/20121115054539id_/http://start.planeta.ru:80/campaigns/190",
+        "sha256": "fbdc6152173f27590f552731e82fe5418935cda6756cda54599c47a3be4557b7",
+        "id": "190",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 7 480 руб.",
+          "Цель проекта: 55 000 руб.",
+          "Осталось дней: 105"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект ПЭХ'... Новый альбом",
+        "locator": "https://web.archive.org/web/20121014045054id_/http://start.planeta.ru:80/campaigns/225",
+        "sha256": "204d93c47fc172a14f1603cacfb64255b23a2a6b771594cd661867627ec8efe5",
+        "id": "225",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 0 руб.",
+          "Цель проекта: 600,000 руб.",
+          "Осталось дней: 83"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект ZVONOK HIP-ROCK. Видеоверсия презентации альбома Zoolect.",
+        "locator": "https://web.archive.org/web/20121029223710id_/http://start.planeta.ru:80/campaigns/227",
+        "sha256": "5755dd8cfeb0255b6f3223333dff8b5f415a7aece09aa1869148195365f04fa8",
+        "id": "227",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 12,500 руб.",
+          "Цель проекта: 80,000 руб.",
+          "Осталось дней: 32"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для пациентов Липецкого хосписа (октябрь)",
+        "locator": "https://web.archive.org/web/20121021021757id_/http://start.planeta.ru:80/campaigns/228",
+        "sha256": "307eb5ff183c498a4f40ef08b34820003053a840a83af2482fe1705197083a93",
+        "id": "228",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1,900 руб.",
+          "Цель проекта: 20,000 руб."
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для детей (октябрь)",
+        "locator": "https://web.archive.org/web/20121014045135id_/http://start.planeta.ru:80/campaigns/229",
+        "sha256": "6b6e266a119a87f15a8bcfef846508d9ceaf7b35f0f5b9e1efcbbae1b1736c28",
+        "id": "229",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 12,975 руб.",
+          "Цель проекта: 50,000 руб."
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Animal ДжаZ. Новый альбом",
+        "locator": "https://web.archive.org/web/20121029223719id_/http://start.planeta.ru:80/campaigns/232",
+        "sha256": "06304fc777334527907d20791ab7583688388c91f75edd3b89d6de3324a0be8c",
+        "id": "232",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 35,120 руб.",
+          "Цель проекта: 300,000 руб.",
+          "Осталось дней: 154"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Игра \"Апостол. Конструктор истории\"",
+        "locator": "https://web.archive.org/web/20121014045242id_/http://start.planeta.ru:80/campaigns/235",
+        "sha256": "7ac584161670e090b3490cbaa7fe5982d2c3af4144edffcb148cdc592f2b920f",
+        "id": "235",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2,900 руб.",
+          "Цель проекта: 400,000 руб.",
+          "Осталось дней: 109"
+        ],
+        "classification": "non_target_digital_strategy"
+      },
+      {
+        "title": "Проект Шагал в Москву при\"Шагал\"",
+        "locator": "https://web.archive.org/web/20121114221137id_/http://start.planeta.ru:80/campaigns/239",
+        "sha256": "9c274de67cb8388d4d69907a2067e4e5fb07393e78c8e03f05451e665c22d239",
+        "id": "239",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2 400 руб.",
+          "Цель проекта: 156 000 руб.",
+          "Осталось дней: 7"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Лекция режиссера Гари Хаствита про краудфандинг",
+        "locator": "https://web.archive.org/web/20121111200324id_/http://start.planeta.ru:80/campaigns/240",
+        "sha256": "38ef63535d16348f758bfff879a04ca1af625d8d1679ba20e25661d8c1db5432",
+        "id": "240",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 5 200 руб.",
+          "Цель проекта: 50 000 руб.",
+          "Осталось дней: 1"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Сольный музыкальный альбом Дмитрия Ревякина",
+        "locator": "https://web.archive.org/web/20121202150624id_/http://start.planeta.ru:80/campaigns/241",
+        "sha256": "602295b3e625c9eb9df93acbdb70c1ea58f129f613bf514d31e3a64c22721f38",
+        "id": "241",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 9 900 руб.",
+          "Цель проекта: 400 000 руб.",
+          "Куплено 12 акций",
+          "Осталось 61 день"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект BrainStorm. Латышский альбом теперь и в России!",
+        "locator": "https://web.archive.org/web/20121114221321id_/http://start.planeta.ru:80/campaigns/245",
+        "sha256": "86e6ec39a21a63e0ccd1b4cd43ff0efa2e8c8e96bb7a6bf0c7f2fce079f855e9",
+        "id": "245",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6 650 руб.",
+          "Осталось дней: 19"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Онлайн-трансляции концертов \"БИ-2\"",
+        "locator": "https://web.archive.org/web/20121031023924id_/http://start.planeta.ru:80/campaigns/247",
+        "sha256": "6d8259313dfd44ef0b31c874c92e798fe3dfed6dbbcf1fee1dc8c16cf49a6d3e",
+        "id": "247",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 7,046 руб.",
+          "Осталось дней: 61"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект SuLa. Дебютный альбом \"30 тысяч дней\"",
+        "locator": "https://web.archive.org/web/20121204031023id_/http://start.planeta.ru:80/campaigns/249",
+        "sha256": "42766760dce25ad624f543e67bbddfc0011779698608059fd92b5eb08be3ae0b",
+        "id": "249",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4 700 руб.",
+          "Цель проекта: 56 700 руб.",
+          "Куплено 8 акций",
+          "Осталось 59 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Запись нового альбома \"Тараканов!\"",
+        "locator": "https://web.archive.org/web/20121127183722id_/http://start.planeta.ru:80/campaigns/252",
+        "sha256": "caa59661ac8f11af47c8564ad8b90986c9e32ebd42d27c23eba1b85859ca72ed",
+        "id": "252",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 169 751 руб.",
+          "Цель проекта: 250 000 руб.",
+          "Осталось дней: 65"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для детей (ноябрь)",
+        "locator": "https://web.archive.org/web/20121114221158id_/http://start.planeta.ru:80/campaigns/255",
+        "sha256": "3519244ce647fce52cc9739db72dd124254936871c3e0db79c74abc7675f0210",
+        "id": "255",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 11 270 руб.",
+          "Цель проекта: 50 000 руб.",
+          "Осталось дней: 16"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для пациентов Липецкого хосписа (ноябрь)",
+        "locator": "https://web.archive.org/web/20121114221329id_/http://start.planeta.ru:80/campaigns/256",
+        "sha256": "96c50c9ad81ce6ff5a785b61781315e9d6e5164ca7d708904ee7a499139933bd",
+        "id": "256",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 3 700 руб.",
+          "Цель проекта: 20 000 руб.",
+          "Осталось дней: 16"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Помощь семьям с неизлечимо больными детьми (ноябрь)",
+        "locator": "https://web.archive.org/web/20121114221333id_/http://start.planeta.ru:80/campaigns/257",
+        "sha256": "eb988bfeb5cfc210e827dfad1487a915e0df484458c90d54df7604685e891e6c",
+        "id": "257",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 15 877 руб.",
+          "Цель проекта: 70 000 руб.",
+          "Осталось дней: 16"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект iPad-версия журнала \"Цветоводство\"",
+        "locator": "https://web.archive.org/web/20121201074805id_/http://start.planeta.ru:80/campaigns/258",
+        "sha256": "9599f749adf0801b2bc3e3d17ddd1bdee4d5e0681baf4e7bee4df505d54f2c06",
+        "id": "258",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 8 800 руб.",
+          "Цель проекта: 35 000 руб.",
+          "Куплено 16 акций",
+          "Осталось 19 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Рабфак. Новый альбом \"Рабфак 2\"",
+        "locator": "https://web.archive.org/web/20121127202559id_/http://start.planeta.ru:80/campaigns/259",
+        "sha256": "5cce536e1c8abb65f5f1874c0c7d86eed8d35956f7f3f4d1dc4ba4c03c841df9",
+        "id": "259",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2 100 руб.",
+          "Цель проекта: 250 000 руб.",
+          "Осталось дней: 125"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Выпуск альбома «RODINA.часть 2»",
+        "locator": "https://web.archive.org/web/20120618190705id_/http://start.planeta.ru:80/campaigns/26",
+        "sha256": "4c6ee340e16e43a83398b98009321864a27f52c2edbcd51d5da33846dc14e4b3",
+        "id": "26",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 49,850 руб.",
+          "Осталось дней: 12"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Анимационный фестиваль \"Под волшебным фонарем\"",
+        "locator": "https://web.archive.org/web/20121204113449id_/http://start.planeta.ru:80/campaigns/262",
+        "sha256": "353f3c543c53a0261199e85052d191f05fd5bbfdddf01756ccfb602e45f92ac9",
+        "id": "262",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1 290 руб.",
+          "Цель проекта: 44 220 руб.",
+          "Куплено 7 акций",
+          "Осталось 17 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Создание виртуального музея резных наличников.",
+        "locator": "https://web.archive.org/web/20121110094645id_/http://start.planeta.ru:80/campaigns/263",
+        "sha256": "6772ca7140d653b9f411e1de5977875fa3f6f447d2d1d588aa1ada16f3a3d6e4",
+        "id": "263",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 5 850 руб.",
+          "Цель проекта: 980 000 руб.",
+          "Осталось дней: 40"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Найк Борзов и Линда. Съемки клипа \"Далеко\".",
+        "locator": "https://web.archive.org/web/20121202150632id_/http://start.planeta.ru:80/campaigns/265",
+        "sha256": "d99730cf78cfc5079485b09c206cbec992165c33734fdc9c8ca84c0abcaf7546",
+        "id": "265",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 7 696 руб.",
+          "Цель проекта: 100 000 руб.",
+          "Куплено 8 акций",
+          "Осталось 29 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект АТМОРАВИ - новый альбом",
+        "locator": "https://web.archive.org/web/20121230205137id_/http://start.planeta.ru:80/campaigns/266",
+        "sha256": "a55e8fe9e0d346a3f2f76a69e726cb7be6794956e0510bc36c4edc59e7ee086f",
+        "id": "266",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 18 000 руб.",
+          "Цель проекта: 110 000 руб.",
+          "Куплено 16 акций",
+          "Осталось 61 день"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Группа \"Собаки Качалова\". Запись нового мини-альбома \"Гаражный рок\"",
+        "locator": "https://web.archive.org/web/20121202152928id_/http://start.planeta.ru:80/campaigns/267",
+        "sha256": "99b59cbc85e378a153597d30fdabc43d88e9fea945235ae1e130499bd044cfb5",
+        "id": "267",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2 050 руб.",
+          "Цель проекта: 45 000 руб.",
+          "Куплено 5 акций",
+          "Осталось 64 дня"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Ансамбль Марка Пекарского запишет музыку Мартынова",
+        "locator": "https://web.archive.org/web/20121202150611id_/http://start.planeta.ru:80/campaigns/268",
+        "sha256": "ea80793c401c56a18e9f93a5ff20622f37ad17c3409889843eedc6c3dab409fd",
+        "id": "268",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4 300 руб.",
+          "Цель проекта: 350 000 руб.",
+          "Куплено 5 акций",
+          "Осталось 89 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект ЧЁРНЫЙ ОБЕЛИСК. Новый альбом \"Мой Мир\"",
+        "locator": "https://web.archive.org/web/20121121223214id_/http://start.planeta.ru:80/campaigns/269",
+        "sha256": "6c25529b223f4a2d3e88a05f6db8d452d39b7e0693885a3aec6ca2950a8fc042",
+        "id": "269",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 13 474 руб.",
+          "Цель проекта: 150 000 руб.",
+          "Осталось дней: 41"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект NAILY - новый сингл",
+        "locator": "https://web.archive.org/web/20121221012318id_/http://start.planeta.ru:80/campaigns/273",
+        "sha256": "40e696621b00f75cab9e00243356841a60846e74f397df187c25109aa2443a24",
+        "id": "273",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 750 руб.",
+          "Цель проекта: 30 000 руб.",
+          "Куплено 5 акций",
+          "Осталось 42 дня"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект \"Марин Цветаев\"",
+        "locator": "https://web.archive.org/web/20121129173557id_/http://start.planeta.ru:80/campaigns/274",
+        "sha256": "dd59f9cf6cf85896ac080653e75c19f6fea446da40eb582709e4c5e23dcadf15",
+        "id": "274",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2 850 руб.",
+          "Цель проекта: 50 000 руб.",
+          "Осталось дней: 25"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый кинопроектор для магазина «Порядок слов»",
+        "locator": "https://web.archive.org/web/20121225092858id_/http://start.planeta.ru/campaigns/275",
+        "sha256": "3a619c79a925e3aa63235d802d8734982dce6ee206d34d97a73db78487cdcbdf",
+        "id": "275",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 31 700 руб.",
+          "Цель проекта: 70 000 руб.",
+          "Осталось 54 дня"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Срочно! Покупка аппарата для вентиляции легких",
+        "locator": "https://web.archive.org/web/20121202152949id_/http://start.planeta.ru:80/campaigns/277",
+        "sha256": "f1256dd9ab3f445cca8e221f88223ca27b8f0c37a80d3d778e22f47618caebb7",
+        "id": "277",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 83 200 руб.",
+          "Цель проекта: 533 250 руб.",
+          "Куплено 15 акций",
+          "Проект завершен"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Спасение мельницы",
+        "locator": "https://web.archive.org/web/20121221113458id_/http://start.planeta.ru:80/campaigns/278?",
+        "sha256": "7f190f405a9246b4f7f4de1144bae637c46e9c26ff395cf1fa12ccc517d46660",
+        "id": "278",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6 500 руб.",
+          "Цель проекта: 154 000 руб.",
+          "Куплено 9 акций",
+          "Осталось 44 дня"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для детей (декабрь)",
+        "locator": "https://web.archive.org/web/20121212065452id_/http://start.planeta.ru:80/campaigns/282",
+        "sha256": "b4664514ebf164ec0953ad542ade48e14759e15d4adeaf7513a941e4f21352d3",
+        "id": "282",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6 570 руб.",
+          "Цель проекта: 50 000 руб.",
+          "Куплено 8 акций",
+          "Осталось 19 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Питание для пациентов Липецкого хосписа (декабрь)",
+        "locator": "https://web.archive.org/web/20121212064608id_/http://start.planeta.ru:80/campaigns/283",
+        "sha256": "07d5b0c61320390028b51d25d54e28032cbe7ce0fc06d0e77597fec1eac0183f",
+        "id": "283",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4 100 руб.",
+          "Цель проекта: 20 000 руб.",
+          "Осталось 19 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект #####. Новый альбом.",
+        "locator": "https://web.archive.org/web/20121231044254id_/http://www.start.planeta.ru:80/campaigns/294",
+        "sha256": "6f910e6c82df70497f1ace13638599f11eaf9e72c8ea549cffca7a4f2498c8e4",
+        "id": "294",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 41 670 руб.",
+          "Цель проекта: 150 000 руб.",
+          "Осталось 38 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Помощь семьям с неизлечимо больными детьми (декабрь)",
+        "locator": "https://web.archive.org/web/20121212064637id_/http://start.planeta.ru:80/campaigns/295",
+        "sha256": "c3c2289d2a6e434d39ecd5ba89446bb9f6a8e6b9096b78c201e8a9ef1dd93fbc",
+        "id": "295",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6 850 руб.",
+          "Цель проекта: 70 000 руб.",
+          "Осталось 19 дней"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Аудиоспектакль «ДЕЛО № 1937»",
+        "locator": "https://web.archive.org/web/20120609041351id_/http://start.planeta.ru:80/campaigns/33",
+        "sha256": "643bf479266357223a4cfd31923efcfca071ae6fe806c02e587bb5fce2a278b2",
+        "id": "33",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 16,600 руб.",
+          "Цель проекта: 200,000 руб.",
+          "Осталось дней: 114"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом группы Плюм-Бум \"Плыть далеко\"",
+        "locator": "https://web.archive.org/web/20121001204636id_/http://start.planeta.ru:80/campaigns/37",
+        "sha256": "d3f6cd17d34c7ea9a3590273edf54501c4ec1dd05f5b5bdac928c133d668889d",
+        "id": "37",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4,800 руб.",
+          "Цель проекта: 50,000 руб.",
+          "Осталось дней: 15"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом Blast",
+        "locator": "https://web.archive.org/web/20121029225032id_/http://start.planeta.ru:80/campaigns/42",
+        "sha256": "b2450247e55de4285bbaecb73e92881174257aecb7419b111348838e9ff2d4e4",
+        "id": "42",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4,200 руб.",
+          "Цель проекта: 200,000 руб.",
+          "Осталось дней: 26"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Гришковец и \"Бигуди\". Последний концерт. Видеоверсия.",
+        "locator": "https://web.archive.org/web/20120709054646id_/http://start.planeta.ru:80/campaigns/43",
+        "sha256": "27bfa6cbed5e855fc88b14407b50330caeb422245bea9e1c0ecc09474abfc5d4",
+        "id": "43",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 281,500 руб.",
+          "Осталось дней: 83"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом сТО \"Кривоструй\" - \"МИМИкрия\"",
+        "locator": "https://web.archive.org/web/20121029234635id_/http://start.planeta.ru:80/campaigns/44",
+        "sha256": "531bb398dfdb94b565db139bc57a76bed3323361f1584b344dd909b02e65006c",
+        "id": "44",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 3,700 руб.",
+          "Цель проекта: 250,000 руб.",
+          "Осталось дней: 11"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Альбом Marimba Plus - Путешествие по миру",
+        "locator": "https://web.archive.org/web/20120618190954id_/http://start.planeta.ru:80/campaigns/45",
+        "sha256": "a0e10d4afe9188128ecefadc5b2af1cd4b69d20f829d4e18b2d35dc6467bfb49",
+        "id": "45",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 47,100 руб.",
+          "Осталось дней: 105"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Клип для дизайнерского проекта NOT A PRINCESS",
+        "locator": "https://web.archive.org/web/20121114221413id_/http://start.planeta.ru:80/campaigns/46",
+        "sha256": "eaea08d9d49f210f4a5947a28bddab59ea6388d635e79781c61c28b35f8b68e6",
+        "id": "46",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 3 800 руб.",
+          "Цель проекта: 80 000 руб.",
+          "Осталось дней: 16"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект \"Точка Невозврата\". Новый альбом группы \"Полюса&…",
+        "locator": "https://web.archive.org/web/20120613174141id_/http://start.planeta.ru:80/campaigns/49",
+        "sha256": "578e9e3fd8caa49e7764e075a55484cabe9d9b5c0bfc462ab760c27440dcfe96",
+        "id": "49",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 17,400 руб.",
+          "Цель проекта: 300,000 руб.",
+          "Осталось дней: 171"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом Misha Luzin Band",
+        "locator": "https://web.archive.org/web/20121014045328id_/http://start.planeta.ru:80/campaigns/53",
+        "sha256": "f173ee5ab8804f7636226b0cd028aa258446426585843fdae35b292286d6b4eb",
+        "id": "53",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 8,600 руб.",
+          "Цель проекта: 104,678 руб.",
+          "Осталось дней: 67"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Новый альбом Павла Кашина \"Адмирабль\"",
+        "locator": "https://web.archive.org/web/20120617040723id_/http://start.planeta.ru:80/campaigns/55",
+        "sha256": "58894f8c0e7490f9f10a041e75b0b3b9238d5100041a052bb1752398b9a4b7ad",
+        "id": "55",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 9,400 руб.",
+          "Цель проекта: 450,000 руб.",
+          "Осталось дней: 106"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Mordor. Новый альбом.",
+        "locator": "https://web.archive.org/web/20120829082629id_/http://start.planeta.ru:80/campaigns/57",
+        "sha256": "d49fbd9049344419ffb220d5953c211e53d25eee9730bc0fc1333c5faffc6c4b",
+        "id": "57",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 7,400 руб.",
+          "Цель проекта: 250,000 руб.",
+          "Осталось дней: 33"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Jack Action. Новый клип \"Короткое Замыкание\".",
+        "locator": "https://web.archive.org/web/20120902063129id_/http://start.planeta.ru:80/campaigns/65",
+        "sha256": "8cde53ec510f71ec5f075fdbc105a5c4aa3412fe96ee0f921ee5a88330a0584b",
+        "id": "65",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 2,000 руб.",
+          "Цель проекта: 250,000 руб.",
+          "Осталось дней: 29"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Антиго. Запись альбома.",
+        "locator": "https://web.archive.org/web/20120615190125id_/http://start.planeta.ru:80/campaigns/69",
+        "sha256": "bdd84e5349e9bf6591d9f51657ecde2369eab4c855e6165212edaa136eda0b82",
+        "id": "69",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 9,500 руб.",
+          "Цель проекта: 500,000 руб.",
+          "Осталось дней: 139"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Вельвет. Акустический альбом.",
+        "locator": "https://web.archive.org/web/20120618190715id_/http://start.planeta.ru:80/campaigns/72",
+        "sha256": "a0cf88fe00f694e2e639785e5790f82905cbc213063a135151eda66c9bb047d8",
+        "id": "72",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 13,750 руб.",
+          "Цель проекта: 800,000 руб.",
+          "Осталось дней: 211"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Brainstorm. Новый альбом \"Another Still Life\".",
+        "locator": "https://web.archive.org/web/20120618191000id_/http://start.planeta.ru:80/campaigns/88",
+        "sha256": "1caad26f53ab274b60073f12c3d8f95d4876aebc9921956b9178b21b9be97368",
+        "id": "88",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 6,150 руб.",
+          "Осталось дней: 105"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект документально-анимационный фильм \"Ильфипетров\"",
+        "locator": "https://web.archive.org/web/20120705061725id_/http://start.planeta.ru:80/campaigns/92",
+        "sha256": "bdbaf4f42a7c899416c58acd3f364db77204c09d6710dadde6e0d05877e6a58b",
+        "id": "92",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 4,000 руб.",
+          "Цель проекта: 2,200,000 руб.",
+          "Осталось дней: 87"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Андрей Кабилов. \"Знакомый\"",
+        "locator": "https://web.archive.org/web/20120711022554id_/http://start.planeta.ru:80/campaigns/93",
+        "sha256": "4e334d9d7e1b85ab93af34493dfcfe00a62fe8f72243f7b6ba73224bc12434f1",
+        "id": "93",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 1,400 руб.",
+          "Цель проекта: 65,000 руб.",
+          "Осталось дней: 112"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект Вадим Гиппенрейтер «Заповедная Россия». Издание фотоальбома",
+        "locator": "https://web.archive.org/web/20120709021008id_/http://start.planeta.ru:80/campaigns/95",
+        "sha256": "7a4fbdf840a8eb867022a0bd5a173d05d335c641d1f2d5861f985752599f77d6",
+        "id": "95",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 3,000 руб.",
+          "Цель проекта: 1,900,000 руб.",
+          "Осталось дней: 98"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      },
+      {
+        "title": "Проект \"THE BEST\" от группы Чёрный Обелиск!",
+        "locator": "https://web.archive.org/web/20120805233039id_/http://start.planeta.ru:80/campaigns/99",
+        "sha256": "8e949ed00da261bf3b9165bf5e704dea79d6800bb1042179f4c7c91393296ace",
+        "id": "99",
+        "card_confirmed": true,
+        "native_progress": [
+          "Собранная сумма: 35,750 руб.",
+          "Цель проекта: 300,000 руб.",
+          "Осталось дней: 56"
+        ],
+        "classification": "screened_no_verified_target_scenario"
+      }
+    ]
+  },
+  "control_gaps": {
+    "archive_example": "https://web.archive.org/web/20120709000927id_/http://start.planeta.ru:80/campaigns/106",
+    "finding": "Проект Colta.ru подтверждён нативной карточкой июля и корпоративной записью октября, но отсутствует на всех четырёх исторических списках «Все проекты» ноября–декабря.",
+    "publisher": "https://habr.com/en/companies/planeta/articles/154955/",
+    "research_aggregate_source": "https://1economic.ru/lib/124701",
+    "research_aggregate_2012": 44,
+    "native_catalog_visible_2012_12_12": 48,
+    "comparison_boundary": "48 — карточки моментального списка на 12 декабря. 44 — записи с датой старта 2012 в поздней научной выгрузке. Разные условия включения и непроверенная полнота исключают использование 44 как годового знаменателя."
+  },
+  "charity_control": {
+    "sources": [
+      "https://github.com/Liza-Kadetova/Crowdfunding_project/blob/master/data/plset_ver_014.tsv",
+      "https://github.com/Liza-Kadetova/Crowdfunding_project/blob/master/data/planeta_full.txt"
+    ],
+    "file_sha256": {
+      "planeta_full.txt": "4c65863d43f664f607d6614c132bfe9d87831d3222939cfb64886213d881e851",
+      "plset_ver_014.tsv": "58e9f378be9af551bc2fa03e988df668f473c785457dbd5bf7c4cf70d3a95da8"
+    },
+    "rows_all": 2031,
+    "projects_started_in_2012": 13,
+    "matched_title_to_archived_id": 10,
+    "missing_archived_cards": [
+      {
+        "id": 161,
+        "title": "Помощь семьям с неизлечимо больными детьми (октябрь)",
+        "launch": "2012-09-04"
+      },
+      {
+        "id": 163,
+        "title": "Питание для пяти неизлечимо больных детей (сентябрь)",
+        "launch": "2012-09-04"
+      },
+      {
+        "id": 164,
+        "title": "Питание для пациентов Липецкого хосписа (сентябрь)",
+        "launch": "2012-09-04"
+      }
+    ],
+    "access": "Открытая исследовательская выгрузка и сохранённый нативный HTML перечня благотворительных проектов; проверено соответствие заголовков ссылкам.",
+    "limitation": "Выборка ограничена благотворительностью. Три строки укрепляют границу покрытия, пригодных проектов из них нет."
+  },
+  "potential": {
+    "source": "https://web.archive.org/web/20121014045242id_/http://start.planeta.ru:80/campaigns/235",
+    "category_listing": "https://web.archive.org/web/20121205013118id_/http://start.planeta.ru:80/campaigns/games",
+    "title": "Апостол. Конструктор истории",
+    "project_id": 235,
+    "finding": "Единственный видимый проект в декабрьской «Игры» разметке. Издатель описывал самостоятельную пошаговую цифровую стратегию, а не настольную НРИ с гекскроулом."
+  },
+  "next": "Для Planeta.ru нужен поимённый первичный журнал старта или проверяемый архив всех статусов. Пять снимков и 81 карточка сохранены, повтор тех же запросов не требуется. Переключиться на отдельный архив Boomstarter × 2012 и сопоставить с опубликованными числами первого периода.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Planeta.ru × 2012 остаётся открытой. Нативные снимки восстанавливают 81 карточку, но подтверждён как минимум пробел для трёх датированных запусков. Число 44 относится к независимому более позднему набору и не согласуется с числом карточек, видимых уже в декабре 2012.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-planeta-archive.json",
+      "next": "Для Planeta.ru нужен поимённый первичный журнал старта или проверяемый архив всех статусов. Пять снимков и 81 карточка сохранены, повтор тех же запросов не требуется. Переключиться на отдельный архив Boomstarter × 2012 и сопоставить с опубликованными числами первого периода.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-planeta-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "needs_owner_action": false
+}

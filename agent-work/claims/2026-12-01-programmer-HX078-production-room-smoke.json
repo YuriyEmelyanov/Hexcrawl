@@ -1,0 +1,49 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-01-programmer-HX078-production-room-smoke",
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-room-smoke.json",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "generation": 1278,
+  "acquired_at": "2026-12-01T16:59:10.183Z",
+  "heartbeat_at": "2026-12-01T16:59:10.183Z",
+  "lease_expires_at": "2026-12-01T18:59:10.183Z",
+  "status": "completed",
+  "stage": "Verify exact production VTT release and disposable three-browser room",
+  "programmer_slot": true,
+  "scope": [
+    "agent-work/evidence/HX-BL-078/production-cutover-793265e/production-room-smoke.json",
+    "agent-work/results/2026-12-01-programmer-HX078-production-room-smoke.json",
+    "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
+    "agent-work/backlog.json",
+    "agent-work/claims/2026-12-01-programmer-HX078-production-room-smoke.json"
+  ],
+  "schema_version": 1,
+  "execution_running": false,
+  "state": "completed",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-room-smoke.json",
+  "result_commit_sha": "4ec8a3ee4fdd4ed0fc0038a2c4087b18e21ea36f",
+  "completed_at": "2026-12-01T17:04:25.223Z",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему сверить опубликованную сборку с принятым пакетом и закрыть учёт HX-BL-078 по 1.3-rc8, включая нулевую дельту при её подтверждении.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T16:58:07.958Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T17:03:40.711Z",
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

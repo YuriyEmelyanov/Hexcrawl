@@ -1,0 +1,140 @@
+{
+  "exact_head": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+  "tree_sha": "8b5201e2c81447b761b472167a4600931696fe7e",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "ci": {
+    "id": 46850842780,
+    "status": "success"
+  },
+  "independent_review": true,
+  "local_https_browser": "passed",
+  "coverage_note": "Штатный браузерный тест не проверяет независимый стык одного маршрута, пунктирные просветы, удержание точки под курсором и gesture parity.",
+  "findings": [
+    {
+      "id": "F22-R01",
+      "severity": "release_blocker",
+      "criteria": [
+        "VTT-UX-02",
+        "VTT-UX-03"
+      ],
+      "actual": "У всех штрихов реки или дороги один ключ объекта. Текущий фрагмент делает всю реку текущей на карте мастера. Нажатие на фрагмент показывает или скрывает соседние фрагменты вместе с ним.",
+      "expected": "Соседние фрагменты одного маршрута различаются по состоянию. Выбор и действие по одному фрагменту не меняют соседний. Прежняя ссылка и гостевая проекция работают после повторного входа.",
+      "reproduction": {
+        "masterStates": {
+          "hex:0,0": "current",
+          "river:one": "current"
+        },
+        "fragments": [
+          [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              0
+            ]
+          ],
+          [
+            [
+              20,
+              0
+            ],
+            [
+              85,
+              0
+            ]
+          ]
+        ],
+        "guestBefore": [
+          [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              0
+            ]
+          ],
+          [
+            [
+              20,
+              0
+            ],
+            [
+              24.248711305964285,
+              0
+            ]
+          ]
+        ],
+        "guestAfterHide": [],
+        "guestAfterShow": [
+          [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              0
+            ]
+          ],
+          [
+            [
+              20,
+              0
+            ],
+            [
+              85,
+              0
+            ]
+          ]
+        ]
+      },
+      "refs": [
+        "src/App.tsx:16143",
+        "src/App.tsx:18766",
+        "src/App.tsx:19595",
+        "scripts/vtt-preview/room-model.mjs:169"
+      ]
+    },
+    {
+      "id": "F22-R02",
+      "severity": "release_blocker",
+      "criteria": [
+        "VTT-UX-03"
+      ],
+      "actual": "Клик по пробелу пунктирной тропы может выбрать тропу по оси полного отрезка. Затемнение рисует сплошной штрих в просветах.",
+      "expected": "Выбор учитывает видимый штрих и порядок отрисовки при совпадении. Просветы пунктира и свободное место внутри гекса сохраняются. Проверить клик, тап, масштаб и панорамирование.",
+      "refs": [
+        "src/App.tsx:18759",
+        "src/App.tsx:19595",
+        "src/styles.css:111"
+      ]
+    },
+    {
+      "id": "F22-R03",
+      "severity": "release_blocker",
+      "criteria": [
+        "VTT-UX-04"
+      ],
+      "actual": "У гостя масштаб колёсиком меняется относительно центра, у мастера относительно курсора. У гостя отдельная однопальцевая обработка без pinch. Набор команд камеры различается.",
+      "expected": "Сверить одинаковое управление гостем и в «Глазами игроков» под одинаковым видом карты. Проверить жест двух пальцев, масштаб относительно курсора, клавиатуру, перетаскивание и доступные команды камеры на широком и узком экране.",
+      "refs": [
+        "src/App.tsx:15773",
+        "scripts/vtt-preview/ui.mjs:115",
+        "scripts/vtt-preview/ui.mjs:154"
+      ]
+    }
+  ],
+  "figures": [
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/before-guest.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/guest-mobile.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-selection.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/player-eyes-master.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/player-eyes-guest.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-mobile-game.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-mobile-editor.jpg"
+  ]
+}

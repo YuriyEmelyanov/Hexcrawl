@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "ROOM-CEILING",
+  "run_id": "2026-12-01-reviewer-HX078-room-ceiling-793265e",
+  "role": "reviewer",
+  "status": "accepted_locally_sites_preparation_awaiting_owner",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "source_tree_sha": "6c6bfe535b30999e903ef3de01d95eb62daa50a4",
+  "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "pr_check_merge_sha": "98d386f5c965eefa94cf4b8205c22790f3621dfa",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integrated_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46643651476",
+  "branch": "agent/hx078-f11-resume",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-room-ceiling-793265e.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-room-ceiling-793265e/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-room-ceiling-793265e/score-assessment.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-room-ceiling-793265e-sites-preparation.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-room-ceiling-793265e-sites-preparation.json",
+  "next_role": "programmer",
+  "next_step": "После согласования владельцем подготовить отдельный проект ChatGPT Sites с редактором и Worker/D1. На временном HTTPS-адресе проверить точную сборку с мастером и двумя гостями. Опубликовать на app.hexcrawl.ru и менять DNS можно после отдельного решения.",
+  "next_step_authorization": "awaiting_owner_approval_of_sites_preparation",
+  "owner_decision_required_for_next_step": true,
+  "production_release_authorized": false,
+  "release_approved": false,
+  "release_authorized": false,
+  "published": false,
+  "verdict": "accepted_locally",
+  "completed_at": "2026-12-01T12:35:01.368Z",
+  "acceptance_scope": "Точная интеграция PR №522 с main. Снятие лимита и повтор затронутых сценариев первого выпуска.",
+  "previous_independent_pilot_acceptance_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+  "read_only_peer": "review_worker (fresh context under the same reviewer claim)",
+  "method": "Отдельные сборки npm run build:vtt-sites из Git archive проверенного дерева и независимая сверка git merge-tree.",
+  "negative_control": {
+    "worker_prior_head": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "preview_prior_head": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "room_65_http": 503
+  },
+  "worker": {
+    "activated_rooms": 67,
+    "concurrent_and_deferred_creation": true,
+    "first_confirmed_turn_and_link_preserved": true,
+    "expired_reservation_cleaned": true,
+    "oversize_request": {
+      "bytes": 4212934,
+      "http": 400
+    },
+    "snapshot_overflow": {
+      "http": 503,
+      "prior_state_and_link_preserved": true,
+      "no_new_rows": true
+    }
+  },
+  "preview": {
+    "persisted_after_restart": 67,
+    "first_confirmed_turn_and_link_preserved": true,
+    "explicit_capacity_fixture_still_enforced": true
+  },
+  "browser": {
+    "https": true,
+    "stale_master_conflict_and_recovery": {
+      "guest_contexts": 2,
+      "verified": true
+    },
+    "lost_rejection": {
+      "request_bytes": 4314788,
+      "http": 400,
+      "compact_recovery_bytes": 74,
+      "master_recovered": true,
+      "same_guest_link": true,
+      "guest_contexts": 2
+    },
+    "capture_ref": "agent-work/evidence/HX-BL-078/review-room-ceiling-793265e/restored-room.jpg"
+  },
+  "ci": {
+    "jobs": [
+      {
+        "name": "browser",
+        "id": 142629073502,
+        "conclusion": "success"
+      },
+      {
+        "name": "world-random",
+        "id": 142629073518,
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "id": 142629073677,
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 142629076790,
+        "conclusion": "skipped"
+      }
+    ],
+    "local_prior_full_check_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json"
+  },
+  "test_change_summary": {
+    "base_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Existing Node and browser, temporary review diagnostics",
+    "scenario": "Пересечение бывшего порога, сохранность комнаты, конфликты записи и ограничения размера",
+    "reuse_or_new_reason": "Диагностические сценарии выполнены вне постоянного набора. Программный diff затрагивает два модуля и README.",
+    "source": "git diff a8fa77f..793265e"
+  },
+  "limitations": [
+    "Локально проверен собранный Worker через SQLite, а не размещение нового SHA на ChatGPT Sites или квота D1.",
+    "Гостевой доступ через открытый интернет и задержки нового пакета проверяются на выбранном HTTPS-адресе.",
+    "Управление местом отложено по решению владельца."
+  ],
+  "source_delta": {
+    "whitespace_cap_change": "passed",
+    "existing_integrated_warning": "Лишняя пустая строка в конце scripts/vtt-preview/room-model.mjs присутствовала в предыдущем SHA; blob файла совпадает.",
+    "paths": [
+      "scripts/vtt-sites/worker.mjs",
+      "scripts/vtt-preview/server.mjs",
+      "scripts/vtt-sites/README.md"
+    ]
+  }
+}

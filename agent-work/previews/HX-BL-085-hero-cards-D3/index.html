@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Герои · Hexcrawl</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark; font:16px system-ui,sans-serif; background:#0f1522; color:#e7eef9}
+body {margin:0}
+main {display:grid; grid-template-columns:minmax(330px,390px) 1fr; min-height:100dvh}
+aside {padding:16px; background:#111824; border-right:1px solid #35425c; z-index:1}
+h1,h2,p {margin:0}
+h1 {font-size:20px}
+h2 {font-size:17px; font-weight:650}
+header,.toolbar {display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+nav {margin-block:16px; display:flex; gap:8px}
+button,select,input,textarea {font:inherit; color:inherit; background:#101a29; border:1px solid #405474; border-radius:8px}
+button,select,input {min-height:42px; padding:8px 11px}
+button,summary {cursor:pointer}
+button:hover,button:focus-visible {border-color:#9cc7e7}
+.primary {background:#34578c; border-color:#496fa7}
+section.heroes {background:#101723; border:1px solid #334664; border-radius:10px; padding:13px;}
+section.heroes > header {margin-bottom:13px}
+.list {display:grid; gap:7px; margin-bottom:14px}
+.list button {display:flex; align-items:center; justify-content:space-between; text-align:left}
+.list button[aria-current="true"] {background:#1d2b43; border-color:#70a8d2}
+.muted {color:#b2c2d7; font-size:14px}
+form {display:grid; gap:11px}
+label {display:grid; gap:5px; font-weight:550; font-size:14px}
+textarea {width:100%; min-height:82px; padding:9px; resize:vertical}
+label input,label textarea,label select {font-weight:400}
+form p {min-height:1.4em; margin-top:2px}
+.map {position:relative; min-height:410px; display:grid; place-items:center; background:#0c1323}
+.map img {display:block; width:min(62%,490px); height:auto; max-height:75dvh; object-fit:contain}
+.map .toolbar {position:absolute; right:16px; top:16px}
+.map .tools {position:absolute; right:16px; bottom:16px}
+[hidden] {display:none!important}
+@media (max-width:680px) {
+  main {grid-template-columns:1fr; grid-template-rows:minmax(280px,43dvh) auto}
+  .map {grid-row:1; min-height:0}
+  .map img {width:min(67%,320px); max-height:34dvh; transform:translateY(14px)}
+  .map .toolbar {right:10px; top:8px;}
+  .map .toolbar button {font-size:14px; min-height:37px}
+  .map .tools {display:none}
+  aside {grid-row:2; padding:12px; border-right:0; border-top:1px solid #35425c}
+  nav {margin:10px 0}
+}
+details.files {margin-top:12px; border:1px solid #334664; border-radius:10px; padding:12px}
+.files fieldset {border:0; padding:0; margin:12px 0}
+.files label {display:flex; align-items:center; gap:8px; min-height:34px}
+.files input[type=checkbox] {min-height:0; width:18px; height:18px}
+.files hr {border:0; border-top:1px solid #334664; margin-block:12px}
+.files button {margin:4px 0}
+</style>
+<main>
+  <aside>
+    <header><h1>Hexcrawl</h1><span class="muted">Отряд · 0,0</span></header>
+    <nav aria-label="Панель игры"><button type="button" id="toggle" aria-expanded="true" aria-controls="panel">Герои</button><button type="button">Перемещение</button><button type="button" id="fileToggle" aria-expanded="false" aria-controls="files">Файлы карты</button></nav>
+    <section class="heroes" id="panel" aria-labelledby="title">
+      <header><h2 id="title">Герои</h2><button type="button" id="add">Добавить героя</button></header>
+      <div class="list" id="list" aria-label="Карточки героев"></div>
+      <form id="sheet">
+        <label>Имя<input name="heroName" required maxlength="80"></label>
+        <label>Описание<textarea name="description" rows="3"></textarea></label>
+        <label id="assignment">Игрок
+          <select name="player"><option>Без назначения</option><option>Алёна</option><option>Борис</option></select>
+        </label>
+        <footer><button type="submit" class="primary">Сохранить</button></footer>
+        <p id="feedback" class="muted" role="status"></p>
+      </form>
+    </section>
+    <details class="files" id="files" hidden open>
+      <summary>Файлы карты</summary>
+      <div class="toolbar"><button type="button">Выгрузить карту</button><button type="button">Загрузить карту</button></div>
+      <hr>
+      <h2>Карточки героев</h2>
+      <fieldset><legend>Выберите карточки для переноса</legend>
+        <label><input type="checkbox" checked>Мира</label>
+        <label><input type="checkbox" checked>Рен</label>
+        <label><input type="checkbox">Лада</label>
+      </fieldset>
+      <div class="toolbar"><button type="button" id="cardExport" class="primary">Выгрузить 2 карточки</button><button type="button">Загрузить карточки</button></div>
+      <hr>
+      <h2>Приватный резерв</h2>
+      <p class="muted">Карта, карточки и назначения</p>
+      <div class="toolbar"><button type="button">Выгрузить резерв</button><button type="button">Восстановить резерв</button></div>
+    </details>
+  </aside>
+  <div class="map" aria-label="Карта текущей кампании">
+    <img src="../HX-BL-085-hero-cards-D1/map.webp" alt="Лесная гекскарта с рекой и маркером отряда">
+    <div class="toolbar" aria-label="Управление картой"><button type="button">Вся карта</button><button type="button" aria-label="Приблизить">+</button><button type="button" aria-label="Отдалить">−</button></div>
+    <div class="tools"><button type="button">Инструменты карты</button></div>
+  </div>
+</main>
+<script>
+const guest = new URLSearchParams(location.search).get('role') === 'player';
+if (guest) document.querySelector(".map img").src = "../HX-BL-085-hero-cards-D1/guest-map.webp";
+const cards = [
+  {heroName:'Мира', description:'Разведчица. Ищет переправу у Северной заводи.', player:'Алёна'},
+  {heroName:'Рен', description:'Проводник по лесным тропам.', player:'Алёна'},
+  {heroName:'Лада', description:'Путешественница.', player:'Борис'},
+];
+const list = document.querySelector('#list');
+const sheet = document.querySelector('#sheet');
+const feedback = document.querySelector('#feedback');
+const toggle = document.querySelector('#toggle');
+const panel = document.querySelector('#panel');
+let selected = 0;
+let adding = false;
+function render() {
+  list.replaceChildren();
+  cards.forEach((card, index) => {
+    if (guest && card.player !== 'Алёна') return;
+    const button = document.createElement('button');
+    const name = document.createElement('strong');
+    const detail = document.createElement('span');
+    button.type = 'button';
+    if (!adding && selected === index) button.setAttribute('aria-current','true');
+    name.textContent = card.heroName;
+    detail.className = 'muted';
+    detail.textContent = guest ? 'Моя карточка' : card.player;
+    button.append(name, detail);
+    button.onclick = () => {selected = index; adding = false; feedback.textContent = ''; render();};
+    list.append(button);
+  });
+  const card = adding ? {heroName:'', description:'', player:'Без назначения'} : cards[selected];
+  sheet.elements.heroName.value = card.heroName;
+  sheet.elements.description.value = card.description;
+  sheet.elements.player.value = card.player;
+}
+if (guest) {
+  document.querySelector('#fileToggle').hidden = true;
+  toggle.textContent = 'Мои герои';
+  document.querySelector('#title').textContent = 'Мои герои';
+  document.querySelector('#assignment').hidden = true;
+  document.querySelector('#add').hidden = true;
+  document.querySelector('.tools').hidden = true;
+}
+const fileToggle = document.querySelector('#fileToggle');
+const files = document.querySelector('#files');
+const showFiles = show => {
+  files.hidden = !show;
+  panel.hidden = show;
+  fileToggle.setAttribute('aria-expanded', String(show));
+  toggle.setAttribute('aria-expanded', String(!show));
+};
+fileToggle.onclick = () => showFiles(files.hidden);
+if (!guest && new URLSearchParams(location.search).get('view') === 'files') showFiles(true);
+const cardExport = document.querySelector('#cardExport');
+files.querySelector('fieldset').onchange = () => {
+  const count = files.querySelectorAll('fieldset input:checked').length;
+  const label = count === 1 ? '1 карточку' : count === 0 ? 'карточки' : count + ' карточки';
+  cardExport.textContent = 'Выгрузить ' + label;
+  cardExport.disabled = count === 0;
+};
+toggle.onclick = () => {
+  if (!files.hidden) { showFiles(false); return; }
+  panel.hidden = !panel.hidden;
+  toggle.setAttribute('aria-expanded', String(!panel.hidden));
+};
+document.querySelector('#add').onclick = () => {
+  adding = true;
+  feedback.textContent = '';
+  render();
+  sheet.elements.heroName.focus();
+};
+sheet.onsubmit = event => {
+  event.preventDefault();
+  const name = sheet.elements.heroName.value.trim();
+  if (!name) return;
+  const card = {heroName:name, description:sheet.elements.description.value, player:sheet.elements.player.value};
+  if (adding) {selected = cards.push(card) - 1; adding = false;}
+  else cards[selected] = card;
+  render();
+  feedback.textContent = 'Карточка сохранена';
+};
+render();
+</script>
+</html>

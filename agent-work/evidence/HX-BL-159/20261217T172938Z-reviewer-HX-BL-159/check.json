@@ -1,0 +1,200 @@
+{
+  "head_sha": "7be310f5d8a1634220e77e8a2cedc26d02f0e893",
+  "tree_sha": "b4478ae0bbeb8ae9470bb235ad586b6b18999735",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "merge_sha": "f3efcddebd19183328b5819826c518ae9d9a224c",
+  "checked_at": "2026-12-17T17:30:46.349Z",
+  "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50110030001",
+  "jobs": [
+    {
+      "id": 154504485026,
+      "name": "check",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Check Classic core dependencies",
+          "success"
+        ],
+        [
+          "Run npm run check",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154504485794,
+      "name": "world-random",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Run npm run build",
+          "success"
+        ],
+        [
+          "Run npx playwright install --with-deps chromium",
+          "success"
+        ],
+        [
+          "Run npm run test:browser:rng",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154504485920,
+      "name": "browser",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Run npm run build",
+          "success"
+        ],
+        [
+          "Run npx playwright install --with-deps chromium",
+          "success"
+        ],
+        [
+          "Capture HX-BL-062 Classic and Knave discovery",
+          "skipped"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "skipped"
+        ],
+        [
+          "Compare river 1 and road 1 on the same map",
+          "skipped"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "skipped"
+        ],
+        [
+          "Run npm run test:browser",
+          "success"
+        ],
+        [
+          "Verify static VTT with two players",
+          "success"
+        ],
+        [
+          "Verify VTT production build over HTTPS",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Verify VTT room recovery and supported map modes",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154504487838,
+      "name": "engraved-map-comparison",
+      "conclusion": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-20-073318-archive-snapshots",
+  "status": "verified_incompatible_archive_coverage",
+  "checked_at": "2026-12-20T07:35:56Z",
+  "platform": "Kickstarter",
+  "year": 2017,
+  "archive_metadata": "https://webrobots.io/kickstarter-datasets/",
+  "source_scope": "Снимки Web Robots после конца года и на границе декабря. Сохраняли 2017 по Unix launched_at в UTC. Для Mouillé использовали календарный год поля launched, часовой пояс в исходных данных не подтверждён. Слияние по числовому Kickstarter project ID, разные имена и запуски не сводились.",
+  "snapshots": [
+    {
+      "date": "2017-12-15",
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2017-12-15T10_20_51_610Z.json.gz",
+      "records": 195943,
+      "launch_ids_2017": 23442,
+      "tabletop_slug_2017": 199,
+      "incremental_ids": 23442
+    },
+    {
+      "date": "2018-01-12",
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2018-01-12T10_20_09_196Z.json.gz",
+      "records": 196792,
+      "launch_ids_2017": 22409,
+      "tabletop_slug_2017": 61,
+      "incremental_ids": 1005
+    },
+    {
+      "date": "2018-02-15",
+      "url": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2018-02-15T03_20_44_743Z.json.gz",
+      "records": 195614,
+      "launch_ids_2017": 21184,
+      "tabletop_slug_2017": 2,
+      "incremental_ids": 0
+    }
+  ],
+  "malformed_lines": 0,
+  "join": {
+    "mouille": 52200,
+    "webrobots": 24447,
+    "overlap": 24233,
+    "mouille_only": 27967,
+    "webrobots_only": 214,
+    "union": 52414,
+    "webrobots_tabletop_slug_after_last_snapshot_merge": 237,
+    "mouille_tabletop_missing_from_all_three_by_id": 3097,
+    "webrobots_tabletop_missing_from_mouille_by_id": 1
+  },
+  "negative_public_control": {
+    "project_id": 1371832066,
+    "title": "Knight Raid Board Game",
+    "native_url": "https://www.kickstarter.com/projects/674826672/knight-raid-board-game",
+    "status_in_snapshot": "live",
+    "disposition": "Настольная игра; наблюдение из Web Robots показывает дополнительный ID, не свидетельство НРИ или финальное финансирование."
+  },
+  "positive_controls_missing_from_all_three": [
+    {
+      "id": 1279559829,
+      "title": "Forbidden Lands"
+    },
+    {
+      "id": 439048951,
+      "title": "The Midderlands"
+    },
+    {
+      "id": 628435005,
+      "title": "Hot Springs Island"
+    }
+  ],
+  "source_checkpoint": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
+  "screening_limit": "Нулевой результат узкого фильтра названий и blurb у Web Robots объяснять только непригодностью этих снимков для полноты; это не ноль подходящих кампаний. Фильтр не является семантическим проходом по всем описаниям.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Выгрузки Kickstarter × 2017 расходятся по ID и существенно неполны по описаниям настольных кампаний.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-073318-archive-snapshots.json",
+      "next": "Проверить оригинал и ремастер Fever Swamp по первичным Kickstarter и издателю. Для годового охвата нужен новый метод обогащения и контроля записей, которые пропускают оба архива. Три снимка Web Robots не заменяют полный каталог.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-073318-archive-snapshots.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": {
+    "step": "Проверить оригинал и ремастер Fever Swamp по первичным Kickstarter и издателю. Для годового охвата нужен новый метод обогащения и контроля записей, которые пропускают оба архива. Три снимка Web Robots не заменяют полный каталог."
+  },
+  "needs_owner_action": false
+}

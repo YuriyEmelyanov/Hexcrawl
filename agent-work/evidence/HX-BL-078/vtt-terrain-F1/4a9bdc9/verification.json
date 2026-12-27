@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "branch": "agent/hx078-vtt-terrain-f1",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+  "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+  "previous_head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "pr_check_merge_sha": "a04f35bb798b352b16537815a66327c4fd242857",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "spec_version": "Terrain F1",
+  "status": "terrain_dimming_review_ready",
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/verification.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/score-evidence.json",
+  "browser_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/README.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+  "ci_status": "completed",
+  "ci_conclusion": "success",
+  "review_ready": true,
+  "publication_authorized": false,
+  "ui_actual_shown": true,
+  "test_change_summary": {
+    "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+    "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "GitHub base→head and previous a74ae22→head comparison. Previously added two Node cases and one extended production browser case.",
+    "suites": [
+      {
+        "suite": "Node vttRoutes",
+        "added": 2,
+        "modified": 0,
+        "scenario": "Геометрия обзора и снимок скрытого гекса"
+      },
+      {
+        "suite": "test:browser:vtt-production",
+        "added": 0,
+        "modified": 1,
+        "scenario": "Затемнение по rememberedKeys и совпадение текущей и запомненной карты на двух экранах и у мастера"
+      }
+    ],
+    "stage_delta": {
+      "from_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+      "added": 0,
+      "removed": 0,
+      "modified": 1
+    },
+    "ran": {
+      "node_full": {
+        "tests": 486,
+        "pass": 486,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 845140.898222
+      },
+      "production_https": "passed",
+      "room_recovery_and_modes": "passed",
+      "targeted_compiled_sites": "passed"
+    }
+  },
+  "changed_blobs": [
+    {
+      "path": "src/rendering/vttMapArtwork.ts",
+      "sha": "e66bb9e45652b3015465d56e0d9ae01981ba04ae",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "test/browser/vtt-production-preview.mjs",
+      "sha": "4998a485da131eada71a2a2fbd75dddfef86cff4",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "source_tree_verified": true,
+  "negative_control": {
+    "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+    "expected_failure": "AssertionError [ERR_ASSERTION]: one exact remembered terrain overlay in every view\n0 !== 1"
+  },
+  "ci_check": {
+    "id": 143732669952,
+    "conclusion": "success",
+    "command": "npm run check",
+    "run_id": 46956638757,
+    "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "checked_merge_sha": "a04f35bb798b352b16537815a66327c4fd242857",
+    "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+    "counts": {
+      "tests": 486,
+      "pass": 486,
+      "fail": 0,
+      "skipped": 0,
+      "duration_ms": 845140.898222
+    },
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757/job/143732669952"
+  },
+  "ci_browser_snapshot": [
+    {
+      "name": "browser",
+      "id": 143732669403,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Run npm run test:browser",
+          "completed",
+          "success"
+        ],
+        [
+          "Verify VTT production build over HTTPS",
+          "completed",
+          "success"
+        ],
+        [
+          "Verify VTT room recovery and supported map modes",
+          "completed",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "world-random",
+      "id": 143732669870,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Run npm run test:browser:rng",
+          "completed",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "check",
+      "id": 143732669952,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Run npm run check",
+          "completed",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "engraved-map-comparison",
+      "id": 143732672490,
+      "status": "completed",
+      "conclusion": "skipped",
+      "steps": []
+    }
+  ],
+  "manual_browser": {
+    "environment": "Fresh built Sites Worker under local HTTPS and SQLite",
+    "fixture": "classic-six-regions-seed42.json",
+    "observer": [
+      1,
+      -3
+    ],
+    "target": [
+      2,
+      -5
+    ],
+    "projection": [
+      "guest-420",
+      "guest-910",
+      "master-player-view"
+    ],
+    "observed": {
+      "target": "2,-5",
+      "outputs": [
+        "guest-420",
+        "guest-910",
+        "master-player-view"
+      ],
+      "cameraViewBoxes": [
+        "-384.24871130596426 -386 720 520",
+        "-384.24871130596426 -386 720 520"
+      ],
+      "styles": [
+        {
+          "opacity": "1",
+          "fillOpacity": "1",
+          "filter": "none",
+          "parentOpacity": "1",
+          "parentFilter": "none",
+          "fogOverlay": "<polygon points=\"3.552713678800501e-15,-224 3.552713678800501e-15,-196 -24.24871130596428,-182 -48.49742261192857,-196 -48.49742261192856,-224 -24.248711305964285,-238\" fill=\"#192934\" fill-opacity=\"0.24\" data-remembered-fog=\"2,-5\" pointer-events=\"none\" aria-hidden=\"true\"></polygon>",
+          "overlayCount": 1,
+          "overlayFill": "#192934",
+          "overlayOpacity": "0.24"
+        },
+        {
+          "opacity": "1",
+          "fillOpacity": "1",
+          "filter": "none",
+          "parentOpacity": "1",
+          "parentFilter": "none",
+          "fogOverlay": "<polygon points=\"3.552713678800501e-15,-224 3.552713678800501e-15,-196 -24.24871130596428,-182 -48.49742261192857,-196 -48.49742261192856,-224 -24.248711305964285,-238\" fill=\"#192934\" fill-opacity=\"0.24\" data-remembered-fog=\"2,-5\" pointer-events=\"none\" aria-hidden=\"true\"></polygon>",
+          "overlayCount": 1,
+          "overlayFill": "#192934",
+          "overlayOpacity": "0.24"
+        },
+        {
+          "opacity": "1",
+          "fillOpacity": "1",
+          "filter": "none",
+          "parentOpacity": "1",
+          "parentFilter": "none",
+          "fogOverlay": "<polygon points=\"3.552713678800501e-15,-224 3.552713678800501e-15,-196 -24.24871130596428,-182 -48.49742261192857,-196 -48.49742261192856,-224 -24.248711305964285,-238\" fill=\"#192934\" fill-opacity=\"0.24\" data-remembered-fog=\"2,-5\" pointer-events=\"none\" aria-hidden=\"true\"></polygon>",
+          "overlayCount": 1,
+          "overlayFill": "#192934",
+          "overlayOpacity": "0.24"
+        }
+      ]
+    },
+    "auxiliary_cases": [
+      "Rotation",
+      "Old room and invitation",
+      "Manual Show/Hide/Auto",
+      "Movement confirmation",
+      "Mythic",
+      "Classic add-ons"
+    ]
+  },
+  "prior_independent_finding": "agent-work/handoffs/2026-12-02-HX078-terrain-a74ae22-fix.json",
+  "scope": "Shared terrain rendering plus extension of an existing browser check. Routes, points, movement and room data stay in existing rendering and storage."
+}

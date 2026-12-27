@@ -1,0 +1,86 @@
+{
+  "task_id": "HX-BL-160",
+  "title": "Разделы редактора и игры, компактность панели",
+  "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Воспроизведи работу с картой, панелью и чатом при открытой клавиатуре. Сравни #558 и актуальный main на телефоне. Сверь пересечения с #557 и #556.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
+    "depends_on": [
+      "HX-BL-158"
+    ],
+    "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "prior_operations_sha": "ae7dc7e44ccc9a8fd3e4d65e883a511f6e2647b7",
+  "previous": {
+    "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+    "status": "Согласована",
+    "implementation_authorized": true,
+    "next_role": "programmer",
+    "next_step": "Получить итог текущего Check 49285340349 на 81c91022f466d0891949e120f595c3de7ba9f770. При успехе продолжить полную матрицу LAYOUT-AC01–06 начиная с поиска, переименования, выгрузки карты и игры. При первом новом отказе использовать логи упавшего шага.",
+    "spec_version": "F1.0",
+    "spec_ref": "agent-work/specs/HX-BL-160-editor-vtt-layout-F1.0.md",
+    "ui_preview_pending": false,
+    "ui_preview_refs": [
+      "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/editor-before.jpg",
+      "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/editor-compact-mock.jpg",
+      "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/guest-before.jpg",
+      "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/guest-compact-mock.jpg"
+    ],
+    "ready_for_development": true,
+    "execution_state": "implementation_partial_waiting_ci",
+    "latest_result_ref": "agent-work/results/20261214T121630Z-programmer-HX-BL-160.json",
+    "next_handoff_ref": "agent-work/handoffs/20261214T121630Z-programmer-HX-BL-160-programmer.json",
+    "execution_gate": {
+      "status": "waiting_ci",
+      "ref": "agent-work/handoffs/20261214T121630Z-programmer-HX-BL-160-programmer.json",
+      "pr": 558,
+      "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+      "check_run_id": 49285340349,
+      "check_status": "in_progress",
+      "on_success": "ready_programmer_remaining_layout_matrix",
+      "on_failure": "programmer: diagnose first unmet check"
+    },
+    "pr": 558,
+    "branch": "feature/hx-bl-160-compact-layout"
+  },
+  "existing_draft_pr": {
+    "number": 558,
+    "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+    "base_at_last_check": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "check": [
+      [
+        49285340349,
+        "completed",
+        "success"
+      ]
+    ],
+    "use": "Только материал анализа до новой передачи. Старый Check не засчитывать после смены базы."
+  },
+  "model_2": {
+    "gain": 0,
+    "criteria": {
+      "C04.5": {
+        "current": 1,
+        "max": 5,
+        "gain": 0,
+        "provisional": 1,
+        "owner": [
+          "HX-BL-225"
+        ]
+      },
+      "C05.5": {
+        "current": 5,
+        "max": 5,
+        "gain": 0
+      }
+    }
+  },
+  "deliverable": "Потребность, исходный проход, два осложнения, правила и аналоги, оценка пригодности старых материалов по пунктам, критерии модели, задание без подсказок. Затем product_designer. Сохрани решения и подтверждённые границы.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

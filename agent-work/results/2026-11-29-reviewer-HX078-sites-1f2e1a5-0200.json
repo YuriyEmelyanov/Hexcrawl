@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "parent_pr": 519,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "date": "2026-11-29",
+  "recorded_at": "2026-11-28T23:02:37.689Z",
+  "generation": 1028,
+  "claim_ref": "agent-work/claims/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200.json",
+  "role_selection_reason": "Готовая независимая локальная приёмка точного SHA PR №521. Нет активных владельцев, затрагивающих задачу.",
+  "status": "changes_requested",
+  "result": "Пакет Worker/D1 и перезапуск комнаты проверены. Локальная приёмка возвращена на исправление: вход теряет рабочий поворот карты, отсутствие настройки мастера ошибочно открывает вкладку с недоступной комнатой.",
+  "findings": [
+    "F521-SITES-SIGNIN-DRAFT-001",
+    "F521-SITES-MASTER-SETUP-002"
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
+  "preliminary_score_delta": 0,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-28T22:58:47.645Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-28T23:02:37.689Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46190345300",
+  "test_change_summary": {
+    "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Сохранность текущей карты в браузере между переходом ко входу и возвратом; штатная обработка настройки мастера.",
+    "reuse_or_new_reason": "Сверены существующие CI и архивный D1-сценарий. Дополнительные проверки браузера с локальным возвратом выполнены временно.",
+    "count_source": "git diff --name-status 8309bd7 1f2e1a5"
+  },
+  "next_role": "programmer",
+  "next_step": "Сохранить рабочую карту и выбранное начальное состояние при переходе ко входу, затем различить недоступную конфигурацию мастера и отсутствующую комнату. После исправления передать новый SHA с проверками новой карты, ранее открытой комнаты и штатного восстановления.",
+  "next_handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200-fix.json",
+  "next_step_authorization": "approved_existing_HX078_local_review_fixes",
+  "owner_decision_required_for_next_step": false,
+  "limitations": [
+    "Фактический вход через платформу, привязки DB/ASSETS на размещённом сайте и гостевая аудитория требуют отдельной проверки целевого закрытого проекта. Локальное перенаправление воспроизводит навигацию без входа в реальный аккаунт. Для проверки разграничения локального кэша использовать раздельные профили, поскольку общий кэш существовал до этого изменения и разделение по учётным записям пока не подтверждено."
+  ]
+}

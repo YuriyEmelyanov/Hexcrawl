@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dnd-conditional-independent-104952",
+  "status": "completed_verified_conditional_comparison",
+  "stage": "Пересчитать вклад подтверждённых r/DnD тем же независимым методом",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:49:52.096Z",
+  "generated_at": "2026-12-02T10:50:54.869Z",
+  "base_sha": "2146397f8b38f1869a26f198009e1d272a26e3b6",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-conditional-independent-104952-started.json",
+  "selection_rationale": "После поправки аффилированности старое условное число 316 стало несравнимым со строгим счётчиком. Прямой архив недоступен; пересчёт переиспользует подтверждённое и сохраняет порядок на будущее.",
+  "completion_condition": "Независимо воспроизведены 12 допустимых свидетельств r/DnD и все месяцы, общий дедуп выделяет восемь дополнительных пар.",
+  "last_successful_step": "Сверены 204 условные пары за год, 19 за ноябрь. Ни одна строка r/DnD не перенесена в расчёт очереди.",
+  "failed_operation": null,
+  "observed_error": null,
+  "stop_reason": "Условный расчёт завершён. Расширение покрытия требует доступного полного архива.",
+  "cause_status": "confirmed",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-dnd-conditional-independent-104952-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-dnd-conditional-independent-104952-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-dnd-conditional-independent-104952-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-dnd-conditional-independent-104952-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Для r/DnD использовать строгий условный пересчёт, хранить его вне очередной годовой таблицы до закрытия корпуса. В исходных строках остальные советы и смешанная роль требуют первичных текстов.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "counts": {
+    "ordered_annual": 196,
+    "conditional_annual": 204,
+    "ordered_november": 18,
+    "conditional_november": 19,
+    "conditional_rows": 12,
+    "annual_net": 8,
+    "monthly_net": {
+      "2026-01": 3,
+      "2026-03": 1,
+      "2026-04": 2,
+      "2026-08": 1,
+      "2026-09": 1,
+      "2026-11": 1
+    },
+    "owner": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      1,
+      27,
+      59
+    ]
+  }
+}

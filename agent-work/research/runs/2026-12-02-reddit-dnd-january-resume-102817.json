@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-january-resume-102817",
+  "stage": "Восстановить первое открытое окно комментариев r/DnD",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:28:17.119Z",
+  "base_sha": "32c5f15c695086105e83af5124ae22a6a801aeec",
+  "generated_at": "2026-12-02T10:29:07.833Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-january-resume-102817-started.json",
+  "selection_rationale": "Первое незакрытое окно очереди r/DnD. Дальнейшие сообщества можно только готовить до его завершения.",
+  "last_successful_step": "Сверены диагностический результат предыдущего запуска, актуальный курсор и границы r/DnD. Результат предыдущего запуска сохранён в GitHub, причина сообщения платформы об ошибке не установлена.",
+  "failed_operation": {
+    "tool": "curl / Arctic Shift",
+    "action": "Выгрузить первую страницу январского окна",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=DnD&after=2026-01-15T22:20:08Z&before=2026-01-15T23:26:37Z&sort=asc&limit=100"
+  },
+  "observed_error": "curl: (28) Connection timed out after 6002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "API не вернул страницу. Проверка точного тега и поискового индекса не подтвердила доступность ноябрьского дампа.",
+  "cause_status": "unknown",
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
+  "needs_owner_action": false,
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json"
+  ],
+  "gap": {
+    "kind": "comments",
+    "status": "partial",
+    "window_start": "2026-01-15T18:00:00Z",
+    "window_end_exclusive": "2026-01-16T00:00:00Z",
+    "start_inclusive": "2026-01-15T22:20:09Z",
+    "end_exclusive": "2026-01-15T23:26:37Z",
+    "resume_after_utc": "2026-01-15T22:20:08Z",
+    "forward_overlap_ids": [
+      "nzt92f8"
+    ],
+    "reverse_overlap_ids": [
+      "nztm1zq"
+    ]
+  },
+  "archive_ids_added": 0,
+  "windows_closed": 0,
+  "new_pairs": 0,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "failed",
+        "last_started": "2026-12-02T09:57:51.492276Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "failed",
+        "last_started": "2026-12-02T09:57:51.492276Z"
+      }
+    ],
+    "changes_made": false
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "run_id": "2026-12-22-092442-crowdfunding-source-recovery",
+  "previous_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-nine-weekly-snapshots-manifest.json",
+  "recorded_at": "2026-12-22T10:05:02Z",
+  "source_scope": {
+    "platforms": [
+      "Kickstarter",
+      "BackerKit",
+      "Gamefound",
+      "Crowdfundr",
+      "Game On Tabletop",
+      "CrowdRepublic",
+      "Ulule",
+      "Planeta.ru",
+      "Boomstarter"
+    ],
+    "launch_years": [
+      2010,
+      2026
+    ],
+    "years_inclusive": true,
+    "outcomes": "all in agreed scope",
+    "period_start_utc": "2010-01-01T00:00:00Z",
+    "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+    "latest_year_partial": true
+  },
+  "reviewed_unique": 361605,
+  "new_reviewed_unique_this_batch": 26,
+  "new_reviewed_unique_this_run": 1623,
+  "decision_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-2023-export-final-lines-decisions.json",
+  "pending_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-2023-export-final-lines-pending.json",
+  "by_platform_year": {
+    "Kickstarter": {
+      "2012": 2,
+      "2013": 1,
+      "2015": 1,
+      "2017": 3,
+      "2018": 2,
+      "2019": 3,
+      "2020": 2,
+      "2021": 2,
+      "2023": 10
+    }
+  },
+  "sources": [
+    {
+      "complete_range": [
+        1611,
+        3475
+      ],
+      "data_files": 191,
+      "original_rows": 1779,
+      "unique_source_ids": 1779,
+      "historically_known_ids": 357601,
+      "omitted": {
+        "already_reviewed_native_id": 931,
+        "outside_launch_window": 82
+      },
+      "source": "https://github.com/ashmohdd/Crowdfunding-Success-Prediction/blob/24a52653122c3e5154a7ce8d6abaaecc07961ff3/Kickstarter.csv",
+      "by_status": {
+        "E:offer_podcast_or_video_equipment": 7,
+        "E:explicit_media_deliverable": 9,
+        "E:creator_personal_care_or_pet_equipment": 1,
+        "E:creator_audio_photo_or_phone_hardware": 1,
+        "E:documented_civic_or_school_activity": 1,
+        "E:specified_physical_product": 1,
+        "E:explicit_production_format": 1,
+        "E:premise_recorded_or_performed_music": 1,
+        "E:creator_identifies_music": 1,
+        "E:specified_non_game_software": 2,
+        "E:documented_practical_digital_tool": 1,
+        "E:premise_positive_nonfiction_print": 2,
+        "E:stated_purpose_and_product_design": 1,
+        "E:creator_aerial_or_transport_equipment": 1,
+        "E:creator_identifies_film-video": 1,
+        "E:creator_wearable_or_textile": 1,
+        "E:creator_kitchen_or_food_preparation": 1,
+        "E:creator_workshop_or_home_fixture": 1
+      },
+      "by_launch_year": {
+        "2012": 2,
+        "2013": 1,
+        "2015": 1,
+        "2017": 3,
+        "2018": 2,
+        "2019": 5,
+        "2020": 6,
+        "2021": 2,
+        "2022": 1,
+        "2023": 11
+      },
+      "pending_blocks": [
+        {
+          "artifact_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-2023-export-final-lines-ash-1611-3475-p0.json.gz.b64",
+          "count": 650,
+          "sha256_gzip": "2fd394727a709028545db381fe08928d903568aecfc1772076a76146529992c9"
+        },
+        {
+          "artifact_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-2023-export-final-lines-ash-1611-3475-p1.json.gz.b64",
+          "count": 84,
+          "sha256_gzip": "eaf6b18621d0e143b1a1c8702e38e92a778725a675d044a3e4b483c8b9b5aea9"
+        }
+      ]
+    }
+  ],
+  "method_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/v3-review_new_native_snapshots.py",
+  "consumer_rules_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/v3-review_native_consumer_formats.py",
+  "scope_note": "Exact native ID, canonical route, UTC launch date and positive creator-described deliverable. All categories read within each export. No inference of total population from these snapshots.",
+  "method_version": "v3",
+  "complete_last_physical_line": 3475,
+  "next_source_line": null,
+  "range_repair": "Two independently reread blank source lines at 1621 and 2420 restored to preserve the original quoted multiline record boundaries.",
+  "raw_download_note": "Fetched source ranges independently assert the same pinned blob. Reconstructed bytes differ by two from repository metadata; line and native ID are retained rather than claiming byte equivalence."
+}

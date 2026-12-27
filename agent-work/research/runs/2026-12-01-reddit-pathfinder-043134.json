@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-pathfinder-043134",
+  "started_at": "2026-12-01T04:31:34.606Z",
+  "finished_at": "2026-12-01T04:40:09.692Z",
+  "claim_ref": "agent-work/claims/2026-12-01-reddit-pathfinder-043134.json",
+  "base_sha": "6ffd62cc4fac5cfce02301d661c0a16871403dc7",
+  "started_marker_sha": "d401a61d741fac3351e2d5b113358fbeea1f3d2a",
+  "stage": "MapTool проверен по первичному примеру, архивы Pathfinder продолжены",
+  "selection": "Продолжены два соседних сообщества исследования Reddit в очереди. Цель запуска — закрыть доступный остаток меньшего сообщества и разрешить атрибуцию инструментов в новых свидетельствах. Формализация топ-20 сохраняет свою контрольную точку.",
+  "last_successful_step": "Проверены 32 926 новых комментариев. Для MapTool подтверждено создание географии региональной гекс-карты. Проверено изображение MatNightmare, инструмент карты wdmartin оставлен открытым.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Открытая постраничная выгрузка Pathfinder2e 2025-11",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "after_utc": "2025-11-18T02:58:16.000Z",
+    "before_utc": "2025-11-18T20:58:17.000Z"
+  },
+  "observed_error": "curl: (56) CONNECT tunnel failed, response 403",
+  "error_code": null,
+  "cause_status": "unknown",
+  "archive_errors": [
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2025-11",
+      "after_utc": "2025-11-18T02:58:16.000Z",
+      "before_utc": "2025-11-18T20:58:17.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2025-12",
+      "after_utc": "2025-12-17T16:42:43.000Z",
+      "before_utc": "2025-12-18T10:42:44.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-01",
+      "after_utc": "2026-01-14T18:31:35.000Z",
+      "before_utc": "2026-01-15T12:31:36.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-02",
+      "after_utc": "2026-01-31T23:59:59.000Z",
+      "before_utc": "2026-02-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-03",
+      "after_utc": "2026-02-28T23:59:59.000Z",
+      "before_utc": "2026-03-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-04",
+      "after_utc": "2026-03-31T23:59:59.000Z",
+      "before_utc": "2026-04-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-05",
+      "after_utc": "2026-04-30T23:59:59.000Z",
+      "before_utc": "2026-05-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-06",
+      "after_utc": "2026-05-31T23:59:59.000Z",
+      "before_utc": "2026-06-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-07",
+      "after_utc": "2026-06-30T23:59:59.000Z",
+      "before_utc": "2026-07-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-08",
+      "after_utc": "2026-07-31T23:59:59.000Z",
+      "before_utc": "2026-08-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-09",
+      "after_utc": "2026-08-31T23:59:59.000Z",
+      "before_utc": "2026-09-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "month": "2026-10",
+      "after_utc": "2026-09-30T23:59:59.000Z",
+      "before_utc": "2026-10-01T18:00:00.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-06",
+      "after_utc": "2026-06-30T19:25:43.000Z",
+      "before_utc": "2026-07-01T00:00:00.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": true
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-07",
+      "after_utc": "2026-07-29T19:01:21.000Z",
+      "before_utc": "2026-07-30T13:01:22.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-07",
+      "after_utc": "2026-07-31T07:01:21.000Z",
+      "before_utc": "2026-07-31T13:01:22.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-07",
+      "after_utc": "2026-07-31T14:01:21.000Z",
+      "before_utc": "2026-07-31T20:01:22.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-07",
+      "after_utc": "2026-07-31T15:01:21.000Z",
+      "before_utc": "2026-07-31T21:01:22.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-07",
+      "after_utc": "2026-07-31T22:01:21.000Z",
+      "before_utc": "2026-08-01T00:00:00.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-08T16:30:16.000Z",
+      "before_utc": "2026-09-09T10:30:17.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-08T16:30:16.000Z",
+      "before_utc": "2026-09-09T16:30:17.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-13T02:08:05.000Z",
+      "before_utc": "2026-09-14T02:08:06.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-15T16:59:29.000Z",
+      "before_utc": "2026-09-16T16:59:30.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-15T16:59:29.000Z",
+      "before_utc": "2026-09-15T18:59:30.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-16T07:22:08.000Z",
+      "before_utc": "2026-09-17T07:22:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-16T07:22:08.000Z",
+      "before_utc": "2026-09-16T09:22:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-16T07:22:08.000Z",
+      "before_utc": "2026-09-16T07:52:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-16T07:22:08.000Z",
+      "before_utc": "2026-09-16T07:32:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-18T13:22:08.000Z",
+      "before_utc": "2026-09-18T19:22:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-09",
+      "after_utc": "2026-09-18T14:22:08.000Z",
+      "before_utc": "2026-09-18T20:22:09.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-20T13:15:46.000Z",
+      "before_utc": "2026-10-21T07:15:47.000Z",
+      "http_status": null,
+      "error": "curl: (56) CONNECT tunnel failed, response 403",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-21T01:15:46.000Z",
+      "before_utc": "2026-10-21T07:15:47.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-21T14:15:46.000Z",
+      "before_utc": "2026-10-21T20:15:47.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-21T21:15:46.000Z",
+      "before_utc": "2026-10-22T03:15:47.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-21T22:15:46.000Z",
+      "before_utc": "2026-10-22T04:15:47.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "month": "2026-10",
+      "after_utc": "2026-10-22T05:15:46.000Z",
+      "before_utc": "2026-10-22T11:15:47.000Z",
+      "http_status": 422,
+      "error": "Timeout. Maybe slow down a bit",
+      "recovered": false
+    }
+  ],
+  "stop_reason": "У двух годовых архивов остаются открытые месяцы. Часть архивных окон удалось восстановить более короткими запросами. Точные UTC-границы продолжения сохранены.",
+  "exact_continuation": "Продолжить первую позицию r/Pathfinder2e: 2025-11 с 2025-11-18T02:58:16Z, 2025-12 с 2025-12-17T16:42:43Z, 2026-01 с 2026-01-14T18:31:35Z. Остальные месяцы и ID на UTC-границах в отчёте охвата. Для r/Pathfinder_RPG дочитать 2026-07 с 2026-07-31T22:01:21Z, 2026-09 с 2026-09-18T21:22:08Z, 2026-10 с 2026-10-22T05:15:46Z. Ноябрь 2026 остаётся в отдельном срезе.",
+  "needs_owner_action": false,
+  "owner_action": null,
+  "saved_results": [
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-043134.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-043134.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-043134.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-context-043134.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-043134.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-01-reddit-pathfinder-043134.json"
+  ],
+  "official_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-043134.json",
+  "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-pathfinder-032726.json",
+  "official_expansion_pairs": 76,
+  "staged_expansion_pairs": 105,
+  "official_delta": 0,
+  "registry_total": 289,
+  "registry_delta": 1,
+  "registry_new_tools": [
+    "rp-tools-maptool"
+  ],
+  "coverage": {
+    "Pathfinder2e": {
+      "subreddit": "Pathfinder2e",
+      "status": "annual_post_index_complete_comments_partial",
+      "posts": 15677,
+      "post_months": 12,
+      "comments_page_pass": 55238,
+      "new_comments_page_pass": 12077,
+      "comment_months_complete": 0,
+      "closed_comment_months": [],
+      "closed_this_pass": [],
+      "registry_names_domains_screened": 289,
+      "hexcrawl_ru_hits": 0,
+      "new_confirmed_pairs": 0,
+      "confirmed_pairs_for_ordered_merge": 8,
+      "prior_confirmed_pairs_for_ordered_merge": 8,
+      "ranking_applied_pairs": 0,
+      "registry_delta": 0,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-043134.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-043134.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-043134.json",
+      "cursors": [
+        {
+          "month": "2025-11",
+          "after_utc": "2025-11-18T02:58:16Z",
+          "dedup_ids_at_boundary": [
+            "npfi7jz"
+          ],
+          "rows": 19900,
+          "started": true,
+          "pages": 201
+        },
+        {
+          "month": "2025-12",
+          "after_utc": "2025-12-17T16:42:43Z",
+          "dedup_ids_at_boundary": [
+            "nujc116"
+          ],
+          "rows": 19600,
+          "started": true,
+          "pages": 198
+        },
+        {
+          "month": "2026-01",
+          "after_utc": "2026-01-14T18:31:35Z",
+          "dedup_ids_at_boundary": [
+            "nzl1paw"
+          ],
+          "rows": 15738,
+          "started": true,
+          "pages": 159
+        }
+      ],
+      "remaining_unstarted_comment_months": [
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ]
+    },
+    "Pathfinder_RPG": {
+      "subreddit": "Pathfinder_RPG",
+      "status": "annual_post_index_complete_comments_partial",
+      "posts": 4613,
+      "post_months": 12,
+      "comments_page_pass": 65030,
+      "new_comments_page_pass": 20849,
+      "comment_months_complete": 9,
+      "closed_comment_months": [
+        {
+          "month": "2025-11",
+          "comments": 7110
+        },
+        {
+          "month": "2025-12",
+          "comments": 6920
+        },
+        {
+          "month": "2026-01",
+          "comments": 6613
+        },
+        {
+          "month": "2026-02",
+          "comments": 5071
+        },
+        {
+          "month": "2026-03",
+          "comments": 4325
+        },
+        {
+          "month": "2026-04",
+          "comments": 5055
+        },
+        {
+          "month": "2026-05",
+          "comments": 6170
+        },
+        {
+          "month": "2026-06",
+          "comments": 5443
+        },
+        {
+          "month": "2026-08",
+          "comments": 5398
+        }
+      ],
+      "closed_this_pass": [
+        {
+          "month": "2026-05",
+          "comments": 6170
+        },
+        {
+          "month": "2026-06",
+          "comments": 5443
+        },
+        {
+          "month": "2026-08",
+          "comments": 5398
+        }
+      ],
+      "registry_names_domains_screened": 289,
+      "hexcrawl_ru_hits": 0,
+      "new_confirmed_pairs": 0,
+      "confirmed_pairs_for_ordered_merge": 1,
+      "prior_confirmed_pairs_for_ordered_merge": 1,
+      "ranking_applied_pairs": 0,
+      "registry_delta": 1,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-043134.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-context-043134.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-043134.json",
+      "cursors": [
+        {
+          "month": "2026-07",
+          "after_utc": "2026-07-31T22:01:21Z",
+          "dedup_ids_at_boundary": [],
+          "rows": 6938,
+          "started": true,
+          "pages": 76
+        },
+        {
+          "month": "2026-09",
+          "after_utc": "2026-09-18T21:22:08Z",
+          "dedup_ids_at_boundary": [],
+          "rows": 2720,
+          "started": true,
+          "pages": 39
+        },
+        {
+          "month": "2026-10",
+          "after_utc": "2026-10-22T05:15:46Z",
+          "dedup_ids_at_boundary": [],
+          "rows": 3267,
+          "started": true,
+          "pages": 41
+        }
+      ],
+      "remaining_unstarted_comment_months": []
+    }
+  },
+  "additional_comments": 32926,
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "fd6b09d6-5ff8-8321-92cf-08f8842022bd",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T04:30:00Z",
+          "started_at": "2026-12-01T04:30:41.071021Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T04:31:23.390Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "88dfa718-85e4-832d-aa42-a706d0cb0614",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T04:00:00Z",
+          "started_at": "2026-12-01T04:04:07.984887Z",
+          "completed_at": "2026-12-01T04:13:12.609969Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T04:31:23.113Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "fd6b09d6-5ff8-8321-92cf-08f8842022bd",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T04:30:00Z",
+          "started_at": "2026-12-01T04:30:41.071021Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T04:39:56.716Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "88dfa718-85e4-832d-aa42-a706d0cb0614",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T04:00:00Z",
+          "started_at": "2026-12-01T04:04:07.984887Z",
+          "completed_at": "2026-12-01T04:13:12.609969Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T04:39:56.650Z"
+      }
+    ]
+  },
+  "tool_errors": [
+    {
+      "failed_operation": {
+        "tool": "write_stdin",
+        "action": "Чтение статуса процесса архивного сбора",
+        "locator": ".hx-07/"
+      },
+      "observed_error": "write_stdin failed: Unified exec process failed: network approval was cancelled before a decision was returned",
+      "cause_status": "unknown",
+      "preserved": "Локальные выгруженные записи проверены независимо."
+    }
+  ]
+}

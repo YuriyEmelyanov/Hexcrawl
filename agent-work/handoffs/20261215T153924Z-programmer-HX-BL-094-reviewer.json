@@ -1,0 +1,38 @@
+{
+  "task_id": "HX-BL-094",
+  "branch": "feature/hx-bl-094-game-history",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "0757be83ecf8ff31642d390cef44fbc907712347",
+  "tree_sha": "edd3866daf51fc1c17f1c7d9f51714b4557efab4",
+  "pr": 559,
+  "check_id": 49579991893,
+  "next_role": "reviewer",
+  "next_step": "Дождаться результата того же Check, независимо перепроверить мобильную компоновку и соседние сценарии архива и панели, сверить историю и сохранения с F1.0, затем свежий слепой продуктовый проход. Ошибку того же Check передать программисту.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/chat-self-review.md",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/chat-layout.mjs",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/chat-layout-before.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/chat-layout-ru.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/chat-layout-en.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/history-service.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/history-browser.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/history-workspace.log",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/archive-before-ru-320.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/archive-after-ru-320.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/archive-before-ru-844.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/archive-after-ru-844.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T153924Z-programmer-HX-BL-094/archive-after-en-320.jpg"
+  ],
+  "stage": "technical_review",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "result_ref": "agent-work/results/20261215T153924Z-programmer-HX-BL-094.json",
+  "input_ref": "agent-work/handoffs/20261215T152857Z-product_designer-HX-BL-094-programmer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
+  "execution_gate": {
+    "status": "waiting_ci",
+    "ref": "agent-work/handoffs/20261215T153924Z-programmer-HX-BL-094-reviewer.json",
+    "condition": "Check 49579991893 успешен на точных head/base/tree #559. Затем независимая техническая приёмка, включая видимость в UID 320/390/844, фильтр, календарь и права."
+  }
+}

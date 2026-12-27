@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-212900-imaginarymaps-december-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/imaginarymaps December comment gaps: seven residual intervals",
+  "base_sha": "674e9a5d7bbd2551174d14ce10ac6c79a899a7f9",
+  "launch_started_at": "2026-12-03T21:29:00.209598Z",
+  "recorded_at": "2026-12-03T21:34:24Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-212900-imaginarymaps-december-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-212900-imaginarymaps-december-comments.json",
+  "changes": [
+    {
+      "community": "imaginarymaps",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 18225,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1766687670,
+          "to_epoch_exclusive": 1766687760
+        },
+        {
+          "from_epoch": 1766688120,
+          "to_epoch_exclusive": 1766688210
+        },
+        {
+          "from_epoch": 1766688210,
+          "to_epoch_exclusive": 1766688300
+        },
+        {
+          "from_epoch": 1766688660,
+          "to_epoch_exclusive": 1766688750
+        },
+        {
+          "from_epoch": 1766688750,
+          "to_epoch_exclusive": 1766688840
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 226,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 787,
+  "total": 888,
+  "next": {
+    "subreddit": "DungeonMasters",
+    "selection": "Reconcile in-window January, February and early March comments, then crawl the untraversed March tail."
+  },
+  "needs_owner_action": false
+}

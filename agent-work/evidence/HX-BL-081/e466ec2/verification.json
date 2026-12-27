@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "recorded_at": "2026-12-04T06:12:28Z",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "head_sha": "e466ec28118555473b83accddbdc6cbcb4f4695e",
+  "branch": "agent/hx081-vtt-party-placement",
+  "pr": 533,
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "implemented": [
+    "POS-R01",
+    "POS-R02",
+    "POS-R03",
+    "Сохранность по POS-R05"
+  ],
+  "remaining": [
+    "POS-R04",
+    "POS-AC04",
+    "Независимая приёмка точного полного SHA"
+  ],
+  "checks": {
+    "typecheck": "passed",
+    "vtt_sites_build": "passed from fresh exact PR archive",
+    "targeted_node": {
+      "passed": 24,
+      "failed": 0
+    },
+    "mobile_three_browser_profiles": {
+      "runtime": "compiled Sites Worker, in-memory SQLite, three separate browser contexts",
+      "fixture": "classic-six-regions-seed42.json",
+      "explicit_start": true,
+      "master_mobile": true,
+      "two_guests": true,
+      "cancel_preserves_position": true,
+      "nonadjacent_relocation": true,
+      "both_visibility_modes": true,
+      "unexplored_gap": true,
+      "water": true,
+      "same_invitation": true,
+      "saved_position": true
+    },
+    "full_check": {
+      "status": "github_actions_pending",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47278766515",
+      "local": "First unconstrained run did not return a final result before the executor reset"
+    }
+  },
+  "visual_evidence": {
+    "commit": "b635ee31426f2189804afe2454f721d353ffaeb4",
+    "mobile_start": "agent-work/evidence/HX-BL-081/e466ec2/start.webp",
+    "mobile_relocation": "agent-work/evidence/HX-BL-081/e466ec2/relocate.webp",
+    "guest_remembered": "agent-work/evidence/HX-BL-081/e466ec2/guest.webp"
+  },
+  "test_change_summary": {
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "head_sha": "e466ec28118555473b83accddbdc6cbcb4f4695e",
+    "added": 2,
+    "removed": 0,
+    "modified": 3,
+    "suites": [
+      {
+        "suite": "Node",
+        "added": 2,
+        "scenario": "Authority, stale and duplicate request, valid water, room history and visibility after distant relocation."
+      },
+      {
+        "suite": "Browser scripts",
+        "modified": 3,
+        "scenario": "Existing room startup, recovery and mobile editor flows use explicit start confirmation; mobile script also covers relocation and memory."
+      }
+    ],
+    "source": "Diff, node --test logical cases and existing browser scenario scripts."
+  },
+  "public_release": false
+}

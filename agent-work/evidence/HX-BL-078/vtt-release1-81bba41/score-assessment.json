@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "model_version": "1.3-rc8",
+  "level": "L2",
+  "status": "insufficient_evidence",
+  "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "reviewed_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "integrated_tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b",
+  "baseline_ref": "agent-work/score/current-score.json",
+  "criteria": [
+    {
+      "criterion_id": "S02-C05",
+      "before_grade": null,
+      "after_grade": null,
+      "before_points": null,
+      "after_points": null,
+      "delta": null,
+      "status": "insufficient_evidence"
+    },
+    {
+      "criterion_id": "S04-C03",
+      "before_grade": null,
+      "after_grade": null,
+      "before_points": null,
+      "after_points": null,
+      "delta": null,
+      "status": "insufficient_evidence"
+    }
+  ],
+  "score_delta": null,
+  "awarded_points": 0,
+  "method": "Ограниченная сверка VTT-R04 и VTT-AC03/08/12 на точном SHA. Основные сценарии восстановились, паритет для двух отдельно записанных путей не подтверждён, пилот на этом SHA не выполнялся.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/verification.json",
+    "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md"
+  ],
+  "limitations": [
+    "Проверено в локальном Chromium на дереве объединения с актуальным main и по CI точного head. Хостинговый пилот для этого SHA не проводился.",
+    "Ожидание прежней позиции в открытой вкладке само по себе не доказывает послерестартовое обновление. Свежий второй игрок и снимок серверного состояния проверяют восстановление независимо."
+  ],
+  "publication_status": "unpublished",
+  "score_update_status": "not_due_unpublished",
+  "current_score_changed": false,
+  "history_changed": false,
+  "created_at": "2026-12-01T04:10:13.451Z"
+}

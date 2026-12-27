@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-score-PR522-523",
+  "role": "reviewer",
+  "stage_id": "VTT-FIRST-POST-RELEASE-SCORE",
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-score-PR522-523.json",
+  "claim_generation": 1288,
+  "started_at": "2026-12-01T19:06:59.416Z",
+  "completed_at": "2026-12-01T19:10:00.401Z",
+  "status": "release_1_score_accounted_release_2_analysis_ready",
+  "score_model_version": "1.3-rc8",
+  "score_update_status": "completed",
+  "score_update_delta": 0,
+  "score_update_level": "L2",
+  "l1_points": 212.79061577987846,
+  "l2_points": null,
+  "l3_points": null,
+  "releases": [
+    {
+      "pr": 522,
+      "release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+      "accepted_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+      "release_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+      "site_source_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+      "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+      "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+      "published_at": null,
+      "provider_archive_hash": "sha256:0246205549a4d35c8ee9fac9bd6416a763bf87fc9c029854f285452148d72828",
+      "provider_archive_file_count": 205,
+      "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/production-room-smoke.json"
+    },
+    {
+      "pr": 523,
+      "release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+      "accepted_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+      "release_tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
+      "site_source_sha": "7aedde7008ea1740eb78a49443e1d9db5b3f492d",
+      "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
+      "site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
+      "published_at": "2026-12-01T17:58:56.209919+00:00",
+      "provider_archive_hash": "sha256:3d43bc4d0e2b406cb5aaac958d96d2fdb4c411dffcd65b57c0cbfebc31f2fc88",
+      "provider_archive_file_count": 205,
+      "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/verification.json",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/production.json"
+    }
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-01/assessment.json",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
+  "next_role": "business-analyst",
+  "next_stage_id": "VTT-RELEASE-2",
+  "next_step": "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T19:04:32.471Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-01T19:10:00.401Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

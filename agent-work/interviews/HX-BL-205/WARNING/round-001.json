@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-205",
+  "stage_id": "WARNING",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-205-places-analysis-20261217T155938.md",
+  "draft_spec_version": "R2",
+  "trigger": "Согласовать раскрытие и уход. Ни один вариант не ограничивает свободную заявку игроков.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-205-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "WARNING-Q01",
+      "topic": "До движения",
+      "question": "Как игрок узнает о видимой опасности?",
+      "reason": "Автоматическое раскрытие может выдать скрытую точку.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Сразу показать мастеру для чтения, игроку выдавать по действующим правам."
+        },
+        {
+          "id": "B",
+          "text": "Сразу передавать признак всем, кому видна точка."
+        }
+      ],
+      "recommendation": "A, сохраняет разницу между видимостью и доступом к тексту.",
+      "requirement_refs": [
+        "B05.3/2",
+        "B05.3/3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "WARNING-Q02",
+      "topic": "Отказ",
+      "question": "Что считать отказом вмешиваться?",
+      "reason": "Просмотр соседней точки не означает уход.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ведущий фиксирует уход в месте."
+        },
+        {
+          "id": "B",
+          "text": "Переход отряда автоматически меняет состояние встречи."
+        }
+      ],
+      "recommendation": "A, отличает разведку от окончательного ухода.",
+      "requirement_refs": [
+        "B05.4/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "WARNING-Q01",
+    "WARNING-Q02"
+  ],
+  "new_question_ids": [
+    "WARNING-Q01",
+    "WARNING-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по WARNING-Q01, WARNING-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-205/20261217T160118Z-product_designer-HX-BL-205/p205-1363-ridge.svg",
+    "agent-work/evidence/HX-BL-205/20261217T160118Z-product_designer-HX-BL-205/p205-390-inspect.svg",
+    "agent-work/evidence/HX-BL-205/20261217T160118Z-product_designer-HX-BL-205/p205-320-sound.svg",
+    "agent-work/evidence/HX-BL-205/20261217T160118Z-product_designer-HX-BL-205/p205-390-return.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:04:30.874Z"
+}

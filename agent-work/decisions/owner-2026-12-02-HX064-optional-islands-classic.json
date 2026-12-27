@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-12-02-HX064-optional-islands-classic",
+  "status": "active",
+  "date_local": "2026-12-02",
+  "recorded_at": "2026-12-02T09:31:47.759Z",
+  "source": "Текущий чат задачи",
+  "task_id": "HX-BL-064",
+  "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+  "answers": [
+    {
+      "question_id": "MARINE-Q07",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Остров необязателен",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q11",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Содержимое островов",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "resolved",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Случайные POI и связанные механики",
+      "interpretation": "Частичный ответ о случайных POI дополнен общим правилом Classic. Отдельных таблиц островного наполнения нет.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    }
+  ],
+  "open_question_ids": [
+    "MARINE-Q10",
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "reserve_spec_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+  },
+  "publication_authorized": false
+}

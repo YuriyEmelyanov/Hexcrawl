@@ -1,0 +1,146 @@
+{
+  "launch_started_at": "2026-12-06T16:05:20Z",
+  "completed_at": "2026-12-06T16:40:06Z",
+  "automation": {
+    "start": {
+      "checked_at": "2026-12-06T16:06:06Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T16:39:33Z",
+      "is_enabled": true
+    }
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-063",
+      "role": "business_analyst",
+      "stage": "finalize_png_legend_spec",
+      "status": "final_spec_saved",
+      "result_ref": "agent-work/results/20261206T160718Z-business_analyst-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T160718Z-business_analyst-HX-BL-063-programmer.json",
+      "pr": null,
+      "head_sha": null
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "implement_png_legend",
+      "status": "implementation_saved_checks_running",
+      "result_ref": "agent-work/results/20261206T160919Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T160919Z-programmer-HX-BL-063-reviewer.json",
+      "pr": 542,
+      "head_sha": "b8b203974d102a7e2716a40d0bf3d0ff900a5c93"
+    },
+    {
+      "task_id": "HX-BL-064",
+      "role": "business_analyst",
+      "stage": "specify_touching_sea_identity",
+      "status": "final_spec_saved",
+      "result_ref": "agent-work/results/20261206T162247Z-business_analyst-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T162247Z-business_analyst-HX-BL-064-programmer.json",
+      "pr": null,
+      "head_sha": null
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "fix_png_legend_ci_recovery",
+      "status": "ci_regression_test_fixed",
+      "result_ref": "agent-work/results/20261206T162517Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T162517Z-programmer-HX-BL-063-reviewer.json",
+      "pr": 542,
+      "head_sha": "7a26a12d0bc6e4c007e141f686825b3ca36b194a"
+    },
+    {
+      "task_id": "HX-BL-064",
+      "role": "programmer",
+      "stage": "implement_adjacent_sea_identity",
+      "status": "implementation_saved_checks_running",
+      "result_ref": "agent-work/results/20261206T162807Z-programmer-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T162807Z-programmer-HX-BL-064-reviewer.json",
+      "pr": 543,
+      "head_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "business_analyst",
+      "stage": "specify_chat_clearing_on_last_departure",
+      "status": "final_spec_saved_independent_scope_ready",
+      "result_ref": "agent-work/results/20261206T163703Z-business_analyst-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
+      "pr": 540,
+      "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9"
+    }
+  ],
+  "active_project_claims": [],
+  "checks": [
+    {
+      "pr": 542,
+      "run_id": 47673075475,
+      "jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 543,
+      "run_id": 47673795643,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "stop_reason": "next_role_time_threshold",
+  "next": {
+    "task_id": "HX-BL-079",
+    "role": "programmer",
+    "step": "В PR №540 убрать ручную очистку, реализовать удаление при подтверждённом последнем выходе и подготовить обработчик истёкшего присутствия. Подтвердить удаление без обращений к комнате на целевой среде перед передачей на выпуск.",
+    "handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
+    "min_remaining_seconds_exclusive": 1800,
+    "observed_remaining_seconds": 1548
+  },
+  "historical_pr_541": {
+    "status": "already_published_and_scored",
+    "release_sha": "733cca9ef364e0839aa7660641071e55f89da44f"
+  },
+  "site_changes": [],
+  "score_changes": []
+}

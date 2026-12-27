@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-0230",
+  "status": "checkpoint_november_2025_comments_completed",
+  "source_sha": "54562e710f2659de9a7e2bddab8866b5afbdb739",
+  "started_from_sha": "22eebdb1c9b8309a3bea40bfb48c99a71db9b560",
+  "recorded_at": "2026-11-29T23:39:51.190Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-0230.json",
+  "selected_task": "Закрыть пропуски ноября 2025 в комментариях r/Solo_Roleplaying",
+  "selection_basis": "Это первый открытый месяц по контрольной точке расширения Reddit; новые сабреддиты и формализация топ-20 следуют по установленному порядку.",
+  "stage": "Ноябрьский комментарийный корпус обработан; продолжается годовой срез",
+  "last_successful_step": "Тематический проход и сверка по реестру выполнены на 1936 новых комментариях. Контекст известных веток переиспользован. Ноябрьские окна выгружены до исчерпания пагинации, год и месяцы воспроизведены.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Сверить месячный счётчик комментариев отдельным запросом",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search/aggregate?subreddit=Solo_Roleplaying&after=1761955199&before=1764547200&aggregate=created_utc&frequency=month",
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "error_code": 422
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Закончена выбранная дозагрузка ноябрьского месяца. Остались интервалы декабря 2025 – октября 2026; независимый счётчик ноября не ответил.",
+  "exact_continuation": "Восстановить комментарии за 2025-12, начиная с 2025-12-06T19:57:50.000Z включительно до 2026-01-01T00:00:00.000Z исключительно. Начать с суточных окон, уменьшая до шести и при необходимости до трёх часов на 422. Сверить новые IDs с уже полученными, повторить тематический проход и сверку актуального реестра; повторно не выгружать ноябрь 2025. После декабря продолжить по remaining до октября 2026. Проверка профильных сообществ следует после закрытия всего среза.",
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Восстановить комментарии за 2025-12, начиная с 2025-12-06T19:57:50.000Z включительно до 2026-01-01T00:00:00.000Z исключительно. Начать с суточных окон, уменьшая до шести и при необходимости до трёх часов на 422. Сверить новые IDs с уже полученными, повторить тематический проход и сверку актуального реестра; повторно не выгружать ноябрь 2025. После декабря продолжить по remaining до октября 2026. Проверка профильных сообществ следует после закрытия всего среза."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0230.json"
+  ],
+  "observations": {
+    "restored_comments": 1936,
+    "november_comments": 3721,
+    "november_posts": 488,
+    "all_comments_screened": 16252,
+    "total_posts_screened": 5347,
+    "manual_candidates": 51,
+    "new_evidence_rows": 9,
+    "remaining_comment_months": 11,
+    "examples": [
+      "nqqevdv",
+      "nqob01m",
+      "nrad3kz"
+    ]
+  },
+  "research_impact": {
+    "new_author_tool_pairs": 0,
+    "cumulative_added_pairs": 63,
+    "added_registry_tools": 0,
+    "registry_size": 275,
+    "period_hexroll_unique_authors": 15,
+    "period_hexcrawl_ru_unique_authors": 2,
+    "missing_windows_may_change_future_comparison": true
+  },
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "verification": {
+    "prior_archive_matches_all_24_repo_bucket_hashes": true,
+    "november_no_gaps_by_cursor": true,
+    "november_monthly_independent_aggregate_verified": false,
+    "expanded_annual_and_monthly_reproduced_byte_for_byte": true,
+    "annual_rank_and_registry_write_required": false
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-29T23:32:15.927Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-29T23:32:15.820Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-29T23:38:59.298Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-29T23:38:59.370Z"
+      }
+    ]
+  }
+}

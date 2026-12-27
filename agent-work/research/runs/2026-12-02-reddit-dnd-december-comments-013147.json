@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "3360cf53d80a6e539d850bb759b4fb3639cb590f",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-december-comments-013147-started.json",
+  "generated_at": "2026-12-02T01:38:38.800Z",
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-december-comments-013147",
+  "stage": "r/DnD — декабрьский листинг комментариев",
+  "last_successful_step": "Сохранено 17261 уникальных декабрьских ID, закрыто 13 шестичасовых окон. Тематические результаты и реестр перепроверены.",
+  "failed_operation": {
+    "tool": "GitHub Releases API, Arctic Shift",
+    "action": "Получить сведения о дампе ноября 2026 года",
+    "safe_locator": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11"
+  },
+  "observed_error": "Not Found",
+  "error_code": 404,
+  "cause_status": "unknown",
+  "stop_reason": "Ноябрьский дамп по ожидаемому тегу недоступен. Декабрьский корпус комментариев остаётся крупным; точные границы и ошибки живого архива сохранены.",
+  "exact_continuation": "r/DnD: продолжить комментарии декабря 2025 с 2025-12-03T22:09:21Z — 2025-12-03T23:03:28Z UTC, затем следующие окна из манифеста. Ранее проверенные ID переиспользовать. Ноябрьский дамп Arctic Shift 2026_11 проверить перед возвращением к 52 неполным интервалам. Первый ноябрьский разрыв 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC. Следующие сообщества применять по очереди после r/DnD.",
+  "needs_owner_action": false,
+  "selected_task": "Архив r/DnD: начать сплошной декабрьский листинг ответов с тематическим и реестровым проходом.",
+  "selection_rationale": {
+    "selected": "r/DnD — первый незакрытый пункт. Список декабрьских постов готов и используется для чтения контекста, а ноябрьский дамп пока недоступен по ожидаемому тегу.",
+    "alternatives": [
+      "Сплошной ноябрьский повтор отложен до нового источника или устойчивого доступа.",
+      "Подготовленные сообщества ниже сохраняются в очереди."
+    ]
+  },
+  "completion_condition": "Закрыть доступные окна декабрьских комментариев, атрибутировать найденные случаи с учётом контекста и сохранить точный остаток.",
+  "result": {
+    "december": {
+      "month": "2025-12",
+      "post_window_start": "2025-12-01T00:00:00Z",
+      "post_window_end_exclusive": "2026-01-01T00:00:00Z",
+      "posts_traversed": true,
+      "posts_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-post-manifest.json",
+      "context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-context.json",
+      "posts": 6859,
+      "windows": 16,
+      "post_reference_count": 6855,
+      "days_with_exact_reference_match": 30,
+      "posts_lexical": {
+        "rows": 6859,
+        "theme": 26,
+        "registry": 129,
+        "both": 8,
+        "owner": 0,
+        "retained": 147
+      },
+      "comments_lexical": {
+        "rows": 273,
+        "theme": 48,
+        "registry": 29,
+        "both": 8,
+        "owner": 0,
+        "retained": 69
+      },
+      "comments_full_archive": false,
+      "comment_count_reference": 128722,
+      "first_uncovered_comment_range": {
+        "start_inclusive": "2025-12-03T22:09:21Z",
+        "end_exclusive": "2025-12-03T23:03:28Z",
+        "window_start": "2025-12-03T18:00:00Z",
+        "window_end_exclusive": "2025-12-04T00:00:00Z",
+        "resume_after_utc": "2025-12-03T22:09:20Z",
+        "forward_overlap_ids": [
+          "ns5776h"
+        ],
+        "reverse_overlap_ids": [
+          "ns5hcpi"
+        ],
+        "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-manifest.json"
+      },
+      "limits": "Курсор декабрьских постов закрыт по доступному архиву. Контрольный счётчик приблизителен. Декабрьские ответы прочитаны в тематических ветках. Остаток комментариев и изображения вне проверенных веток могут содержать новые случаи.",
+      "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-manifest.json",
+      "comment_context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-context.json",
+      "comment_archive": {
+        "retained_unique": 17261,
+        "previous_targeted_overlap": 50,
+        "closed_six_hour_windows": 13,
+        "partial_attempts": 4,
+        "untouched_windows": 107,
+        "first_open": {
+          "start_inclusive": "2025-12-03T22:09:21Z",
+          "end_exclusive": "2025-12-03T23:03:28Z",
+          "window_start": "2025-12-03T18:00:00Z",
+          "window_end_exclusive": "2025-12-04T00:00:00Z",
+          "resume_after_utc": "2025-12-03T22:09:20Z",
+          "forward_overlap_ids": [
+            "ns5776h"
+          ],
+          "reverse_overlap_ids": [
+            "ns5hcpi"
+          ],
+          "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-manifest.json"
+        },
+        "daily_reference_total": 128722,
+        "daily_exact_match": [
+          "2025-12-01",
+          "2025-12-02"
+        ],
+        "screening": {
+          "rows": 17261,
+          "theme": 16,
+          "registry": 90,
+          "both": 4,
+          "owner": 0,
+          "retained": 102
+        }
+      },
+      "comment_context_utc_limits": "Архивный листинг дедуплицирован по ID. Локаторы тематических ответов сохраняются отдельно. Дневной счётчик архива используется для сверки объёма."
+    },
+    "registry_total": 294,
+    "registry_delta": 0,
+    "new_review_records": 11,
+    "provisional_author_tool_pair_delta": 0,
+    "november_open_intervals": 52,
+    "november_probe": {
+      "http_status": "404",
+      "message": "Not Found",
+      "latest_tag": "2026_10"
+    },
+    "archive_errors": {
+      "422 Timeout. Maybe slow down a bit": 28,
+      "000 curl: (28) Connection timed out after 10002 milliseconds": 3,
+      "000 curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received": 2,
+      "000 curl: (28) Connection timed out after 10003 milliseconds": 1,
+      "000 curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received": 1
+    },
+    "refs": {
+      "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-coverage.json",
+      "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-evidence.json",
+      "december-comment-manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-manifest.json",
+      "december-comment-context": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013147-december-comment-context.json",
+      "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comparison.json"
+    }
+  },
+  "ranking": {
+    "published_annual": 308,
+    "published_november": 18,
+    "conditional_annual": 315,
+    "conditional_november": 19,
+    "conditional_december": 23,
+    "validated_months": 12,
+    "rank_changed": false
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  }
+}

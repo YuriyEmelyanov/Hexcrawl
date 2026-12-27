@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-04T13:38:49.927Z",
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "source_head_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+  "site_project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "site_version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7eb5a929aa20819188df3bb50e023185",
+  "site_version_number": 5,
+  "site_deployment_id": "appgdep_6b12c22d917081918b8aa7c6b480a76d",
+  "site_source_commit": "90dd519a590e8eec0843fa670d753e0da962bdd6",
+  "archive_sha256": "367a6595d5ac238db51fabf3b66bc8e7b1c596943c1397ce437d28483b8cae3a",
+  "deploy_status": "succeeded",
+  "access": "owner-only",
+  "external_visitor_count": 0,
+  "source_check": "All tracked files from the exact PR head match the Site source byte for byte except the target Site ID in .openai/hosting.json.",
+  "checks": [
+    "git diff --check",
+    "npm ci",
+    "npm run build:vtt-sites",
+    "Worker, client and D1 migrations in the archive",
+    "private Site access and successful deployment verified"
+  ],
+  "hosted_browser_acceptance": "pending_owner"
+}

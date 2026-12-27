@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-233243-foundry-april-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — комментарии апреля 2026",
+  "base_sha": "7b60aa97985dd37bedc4cf4263510b12c22c6910",
+  "launch_started_at": "2026-12-03T23:32:43.809366Z",
+  "recorded_at": "2026-12-03T23:43:59Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-233243-foundry-april-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-233243-foundry-april-comments.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 4255,
+      "new_ids": 4255,
+      "open_epochs": [
+        {
+          "from_epoch": 1775066400,
+          "to_epoch_exclusive": 1775077200
+        },
+        {
+          "from_epoch": 1775077200,
+          "to_epoch_exclusive": 1775088000
+        },
+        {
+          "from_epoch": 1775131200,
+          "to_epoch_exclusive": 1775142000
+        },
+        {
+          "from_epoch": 1775142000,
+          "to_epoch_exclusive": 1775152800
+        },
+        {
+          "from_epoch": 1775163600,
+          "to_epoch_exclusive": 1775174400
+        },
+        {
+          "from_epoch": 1775217600,
+          "to_epoch_exclusive": 1775228400
+        },
+        {
+          "from_epoch": 1775228400,
+          "to_epoch_exclusive": 1775239200
+        },
+        {
+          "from_epoch": 1775649600,
+          "to_epoch_exclusive": 1775660400
+        },
+        {
+          "from_epoch": 1775660400,
+          "to_epoch_exclusive": 1775671200
+        },
+        {
+          "from_epoch": 1775736000,
+          "to_epoch_exclusive": 1775746800
+        },
+        {
+          "from_epoch": 1776092400,
+          "to_epoch_exclusive": 1776103200
+        },
+        {
+          "from_epoch": 1776243600,
+          "to_epoch_exclusive": 1776254400
+        },
+        {
+          "from_epoch": 1776286800,
+          "to_epoch_exclusive": 1776297600
+        },
+        {
+          "from_epoch": 1776783600,
+          "to_epoch_exclusive": 1776794400
+        },
+        {
+          "from_epoch": 1777312800,
+          "to_epoch_exclusive": 1777323600
+        },
+        {
+          "from_epoch": 1777323600,
+          "to_epoch_exclusive": 1777334400
+        },
+        {
+          "from_epoch": 1777388400,
+          "to_epoch_exclusive": 1777399200
+        },
+        {
+          "from_epoch": 1777420800,
+          "to_epoch_exclusive": 1777431600
+        },
+        {
+          "from_epoch": 1777431600,
+          "to_epoch_exclusive": 1777442400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 228,
+    "annual_confirmed": 230,
+    "annual_delta": 2,
+    "annual_tools": 68,
+    "annual_conditional": 238,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 310,
+    "rows_added": 2,
+    "tool_changes": [
+      {
+        "tool_id": "augur-hexlands",
+        "before": [
+          4,
+          14,
+          16
+        ],
+        "after": [
+          5,
+          10,
+          14
+        ]
+      },
+      {
+        "tool_id": "augur-nexus",
+        "before": [
+          0
+        ],
+        "after": [
+          1,
+          31,
+          68
+        ]
+      }
+    ]
+  },
+  "covered": 790,
+  "total": 888,
+  "next": "Апрель r/FoundryVTT: 19 точных открытых интервалов. Следующий новый помесячный срез — комментарии r/FoundryVTT за май 2026.",
+  "needs_owner_action": false
+}

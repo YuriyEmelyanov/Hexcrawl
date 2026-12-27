@@ -1,0 +1,90 @@
+{
+  "fixture": "agent-work/research/acceptance/L1-PR509/classic-common/coastal-lake-seed42-desktop-export.json",
+  "fixture_blob_sha": "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
+  "seed": 42,
+  "method": "Verify occupied cells and six shared edges in the original export and in a connected hypothetical dry footprint. No future generator behavior was exercised.",
+  "dry_footprint": [
+    "4,1",
+    "4,2",
+    "5,1",
+    "5,0",
+    "6,0",
+    "6,-1"
+  ],
+  "possible_anchor": "4,1",
+  "existing_sea_id": 12,
+  "deep_to_coastal": "3,3",
+  "witness": {
+    "4,3": {
+      "before": {
+        "land": [],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": []
+      },
+      "after": {
+        "land": [
+          "4,2"
+        ],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": [
+          "3,3"
+        ]
+      }
+    },
+    "3,4": {
+      "before": {
+        "land": [],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": []
+      },
+      "after": {
+        "land": [],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": [
+          "3,3"
+        ]
+      }
+    },
+    "2,4": {
+      "before": {
+        "land": [],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": []
+      },
+      "after": {
+        "land": [],
+        "sea": [
+          "3,3"
+        ],
+        "shallow": [
+          "3,3"
+        ]
+      }
+    }
+  },
+  "control_inland_lake": {
+    "id": 1,
+    "hexes": [
+      "-3,2",
+      "-3,3"
+    ]
+  },
+  "owner_questions_unaffected": [
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06",
+    "MARINE-Q10"
+  ],
+  "score_change": 0
+}

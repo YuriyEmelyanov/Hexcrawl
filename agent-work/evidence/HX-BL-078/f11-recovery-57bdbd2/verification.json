@@ -1,0 +1,207 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-1200",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+  "tree_sha": "f0993266c94a487e9223cf8986aee184d7f7ef80",
+  "base_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1100.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-1200.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-1200-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/local-cache-error-live-room.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46387450532",
+  "next_role": "reviewer",
+  "next_step": "Дождаться завершения обязательного Check на SHA 57bdbd2. Затем проверяющий независимо проходит обычный вход, смену карты при задержанном ответе, сбои сервера и отказ записи в кэш. Сверяет карту, позицию и прежнюю ссылку двух игроков.",
+  "release_authorized": false,
+  "test_change_summary": {
+    "base_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+    "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "В существующем сквозном HTTPS-сценарии импортируется другая карта при задержанном ответе на «Новую игру». Проверяются текущая карта, отсутствие старой привязки после обновления и прежняя ссылка двух игроков.",
+    "reuse_or_new_reason": "Расширен существующий сценарий, в котором уже есть две комнаты и два браузера по старой ссылке. Проверка записи IndexedDB выполнена в целевой однодоменной сборке с D1.",
+    "count_source": "git diff 809100d..57bdbd2 и сопоставление одного логического сценария npm run test:browser:vtt-production."
+  },
+  "checks": {
+    "sites_build": "passed",
+    "production_https": {
+      "executed": 1,
+      "passed": 1,
+      "skipped": 0,
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "sites_worker_d1": {
+      "executed": 5,
+      "passed_diagnostics": 5,
+      "failed": 0,
+      "skipped": 0,
+      "results": [
+        {
+          "case": "temporary room state outage immediately after successful private import verification",
+          "savedConfirmedPosition": "0,0",
+          "displayedWhileUnavailable": "0,1",
+          "oldFileNotApplied": true,
+          "livePositionAfterReconnect": "0,1",
+          "samePlayerLinkAfterReconnect": true
+        },
+        {
+          "case": "verified resume after transient initial private-file verification error and editor reload",
+          "mapRetained": true,
+          "reconnectBlocksStartingAnotherImport": true,
+          "confirmedPosition": "0,1",
+          "sameLink": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "cached editor resume before room UI on transient /open 503",
+          "cachedPosition": "0,0",
+          "masterPopupClosed": true,
+          "positionShown": false,
+          "sameLinkAfterRetry": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "ordinary map imported while new game is delayed",
+          "importedSelection": "-3,5",
+          "popupDiscarded": true,
+          "staleBindingAfterReload": false,
+          "sameLinkAndPositionForTwoPlayers": true
+        },
+        {
+          "case": "room cache write fails after valid private JSON verification",
+          "verifiedStatus": 200,
+          "liveRoomOpened": true,
+          "localSaveWarning": true,
+          "confirmedPosition": "0,1",
+          "sameInvitation": true
+        },
+        {
+          "case": "failed explicit new game followed by reload",
+          "nextInvitationChanged": false,
+          "previousRoomCount": 1,
+          "currentRoomCount": 1,
+          "originalPlayersStillInOriginalRoom": true,
+          "localWorkerD1": true,
+          "originalConfirmedPosition": "0,1"
+        },
+        {
+          "mode": "bundled Sites Worker and Miniflare D1",
+          "anonymousMaster": true,
+          "twoIndependentGuestBrowsers": true,
+          "cachedResume": true,
+          "privateFileLatestTurn": true,
+          "oldInvitationStillWorks": true,
+          "invalidPrivateFileKeepsEditor": true,
+          "failedNewGameKeepsExistingRoom": true,
+          "confirmedPosition": "0,1"
+        }
+      ],
+      "scope": "Chromium, compiled same-origin Sites Worker and isolated Miniflare D1, two player profiles.",
+      "recovery": "First concurrent browser attempt crashed. Ran the browser checks one at a time successfully."
+    },
+    "github_ci": {
+      "run_id": 46387450532,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46387450532",
+      "check_status": "in_progress",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "local_npm_check": {
+      "typescript": "passed_before_suite",
+      "result": "Full local check interrupted after the parallel Node run recorded failure of geometryPlan.test.mjs.",
+      "geometry_rerun": {
+        "executed": 9,
+        "passed": 9
+      },
+      "reason": "Geometry rerun passed in isolation; rely on independent GitHub Check for a complete run.",
+      "remaining_processes": false
+    }
+  },
+  "residual": "При 503 на первом запросе обычного повторного входа из редактора сохранённая позиция остаётся в кэше, но интерфейс показывает сообщение об ошибке. Повтор после возвращения сервера открывает ту же комнату. Это отдельное прежнее ограничение.",
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "scope": "Локальная сборка. Независимая проверка и фактическая доступность размещённого пакета впереди."
+  },
+  "fixed_findings": [
+    "F522-F11-004",
+    "F522-F11-005"
+  ],
+  "verified_previous": [
+    "F522-F11-001",
+    "F522-F11-002",
+    "F522-F11-003"
+  ],
+  "reported": "Исправлены поздняя перепривязка редактора и блокировка действительного приватного файла при отказе записи в браузер. Два игрока остались по прежней ссылке и видят ход.",
+  "status": "awaiting_exact_ci",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T09:00:30.580Z",
+      "method": "automations.peek",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "at": "2026-11-30T09:14:10.292Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

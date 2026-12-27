@@ -1,0 +1,155 @@
+{
+  "task_id": "HX-BL-071",
+  "pr": 530,
+  "standalone_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "combined_pr": 529,
+  "combined_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "combined_tree": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "combined_base": "91a2457dc9d774c983f520dad241848fd8693268",
+  "check": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+    "attempt": 2,
+    "conclusion": "success"
+  },
+  "scm_module_boundary": [
+    {
+      "path": "src/regionBiome.ts",
+      "standalone_sha": "860da8694b25d37dc3628dd3bdc016af0dc16c41",
+      "combined_sha": "860da8694b25d37dc3628dd3bdc016af0dc16c41"
+    },
+    {
+      "path": "src/riverModel/generation.ts",
+      "standalone_sha": "bb2d0caf36d8189593102d97570b8cb6c51ba966",
+      "combined_sha": "bb2d0caf36d8189593102d97570b8cb6c51ba966"
+    },
+    {
+      "path": "src/riverModel/regionCompletion.ts",
+      "standalone_sha": "6abacd6fc655bc4721db6c38906870aacd56e320",
+      "combined_sha": "6abacd6fc655bc4721db6c38906870aacd56e320"
+    },
+    {
+      "path": "src/riverModel/regionConnections.ts",
+      "standalone_sha": "1b05a238aab528b008482c7a46a0c5c548a07af6",
+      "combined_sha": "1b05a238aab528b008482c7a46a0c5c548a07af6"
+    },
+    {
+      "path": "src/riverModel/regionGeometry.ts",
+      "standalone_sha": "72e0d207dbf35d9086fb0008fd37ef9f07fa6800",
+      "combined_sha": "72e0d207dbf35d9086fb0008fd37ef9f07fa6800"
+    },
+    {
+      "path": "src/riverModel/regionRouting.ts",
+      "standalone_sha": "d31d6609ccc76c4655752c899541e24c321d7ed3",
+      "combined_sha": "d31d6609ccc76c4655752c899541e24c321d7ed3"
+    },
+    {
+      "path": "src/riverModel/regionSource.ts",
+      "standalone_sha": "294f4add92c73c87df395a5ec6714948bf49e5d3",
+      "combined_sha": "294f4add92c73c87df395a5ec6714948bf49e5d3"
+    }
+  ],
+  "independent": {
+    "AC01": {
+      "editor_vs_headless_coarse_exact": true,
+      "all_archived_river_hashes_match": true,
+      "retained_note": "0,0",
+      "first": {
+        "anchor": "-1,0",
+        "region": 7,
+        "biome": "hilly_woodland",
+        "height": 2,
+        "hexes": 38,
+        "riverVertices": 37,
+        "mouth": "48.497,140",
+        "streams": [
+          3090076986,
+          2327153446
+        ]
+      },
+      "second": {
+        "anchor": "1,3",
+        "region": 8,
+        "biome": "semi_desert",
+        "height": 1,
+        "hexes": 21,
+        "riverVertices": 43,
+        "mouth": "193.99,140",
+        "streams": [
+          611522903,
+          2703224328
+        ]
+      }
+    },
+    "AC02": {
+      "anchor": "4,-6",
+      "category": "locality",
+      "targetSize": 7,
+      "full_five_archived_sectors_match": true,
+      "ports": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "negative": "Existing bounded insufficient-source-lake closed-frontier control passed 1/1 and rejected atomically."
+    },
+    "AC03": {
+      "type": "forced_biome",
+      "anchor": {
+        "q": -1,
+        "r": 0
+      },
+      "options": {
+        "biomeId": "deciduous_forested_hills",
+        "coastalPreference": "mainland"
+      },
+      "selected": {
+        "regionId": 8,
+        "biome": "hilly_woodland",
+        "height": 2,
+        "hexes": 33,
+        "river1Vertices": 40,
+        "river1Mouth": "48.497,140",
+        "candidateCount": 64,
+        "river1SHA256": "ceb9fc0ecd244efe7de821726d3a981b03b4625975c09ffb45639a9c019e50e5",
+        "river1PathSHA256": "c304159400a9531d16c508f4118156cab8da406ec2c332c469129878e97c5380",
+        "streams": {
+          "geography": 2966440095,
+          "poi": 743776121
+        }
+      },
+      "manualNote": "retained",
+      "undoRedo": true,
+      "reloadContinuation": true
+    },
+    "AC04": "Matching CLI/real editor source and hydrology results, all seven extracted modules are the identical blobs of PR530. Same-seed region/tract/continuation/rollback verified on combined release line.",
+    "AC05": {
+      "browser": "158.0.8127.0",
+      "fixture": "classic-six-regions-seed42.json",
+      "anchor": "4,-6",
+      "size": "locality",
+      "regions": [
+        6,
+        7
+      ],
+      "lakeRiverPorts": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectorFullness": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "sameEditorMap": true,
+      "guestOpened": true,
+      "position": "3,-6",
+      "pageErrors": []
+    }
+  },
+  "references": [
+    "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/technical-acceptance.json",
+    "agent-work/evidence/HX-BL-071/2026-12-02-biome-river-control.json",
+    "agent-work/evidence/HX-BL-071/2026-12-02-lake-chain-control.json"
+  ]
+}

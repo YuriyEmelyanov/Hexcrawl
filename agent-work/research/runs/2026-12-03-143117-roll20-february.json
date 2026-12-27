@@ -1,0 +1,151 @@
+{
+  "run_id": "2026-12-03-143117-roll20-february",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/Roll20 — восстановление февральских комментариев",
+  "base_sha": "761c1f445aae94133196142b31990472b99b862b",
+  "completed_at": "2026-12-03T14:39:04Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772150400,
+        "to_epoch_exclusive": 1772172000,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772182800,
+        "to_epoch_exclusive": 1772193600,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772193600,
+        "to_epoch_exclusive": 1772215200,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772242200,
+        "to_epoch_exclusive": 1772247600,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772247600,
+        "to_epoch_exclusive": 1772253000,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1772253000,
+        "to_epoch_exclusive": 1772258400,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10003 milliseconds",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "curl: (28) Connection timed out after 10003 milliseconds"
+    },
+    {
+      "asc": "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-february-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-february.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-february-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-february.json",
+  "cell_changes": [
+    {
+      "community": "Roll20",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1021,
+      "new_ids": 28,
+      "open_epochs": [
+        {
+          "from_epoch": 1772150400,
+          "to_epoch_exclusive": 1772172000
+        },
+        {
+          "from_epoch": 1772182800,
+          "to_epoch_exclusive": 1772193600
+        },
+        {
+          "from_epoch": 1772193600,
+          "to_epoch_exclusive": 1772215200
+        },
+        {
+          "from_epoch": 1772242200,
+          "to_epoch_exclusive": 1772247600
+        },
+        {
+          "from_epoch": 1772247600,
+          "to_epoch_exclusive": 1772253000
+        },
+        {
+          "from_epoch": 1772253000,
+          "to_epoch_exclusive": 1772258400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 305,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": "r/worldbuilding — готовые архивные страницы январских постов от 1768175338, overlap 1qaf4mg. После готовности узкой выгрузки закрыть оставшиеся интервалы r/Roll20.",
+  "needs_owner_action": false
+}

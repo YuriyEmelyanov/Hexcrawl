@@ -1,0 +1,400 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "owner_baseline": {
+    "file": "hexcrawl-map-2026-12-05T12-30-05-946Z.json",
+    "sha256": "7e32831090708b6abfd8c616736a2a175bab80039e2f444f97977f44179b435f",
+    "seed": 3656657338,
+    "anchor": [
+      -4,
+      3
+    ]
+  },
+  "stand_export": {
+    "file": "hexcrawl-lake-minus4-3.json",
+    "sha256": "74ba86c60b8eb4b8897cff63d19b114cfd8ce06110ba4bd059ab17ce92cbc2cb",
+    "reference_only": true,
+    "confirmed_mismatch": "The exported result contains a dry region at −4/3 and separate lake #7; −4/2 and −5/3 remain candidates and Brindleburn has no contact with Jarnvatn."
+  },
+  "cause": {
+    "old_attempt": "RIV-018:DEGREE:lake:6",
+    "explanation": "The direct water overlay makes Brindleburn a second outlet of Jarnvatn while leaving the lake without an inlet. Ordinary dry preparation first reconnects the upstream part of river #1, supplying an inlet F=2. Then outlet F=2 for river #1 and outlet F=2 for river #4 satisfy the current graph and lake balance."
+  },
+  "results": {
+    "auto": {
+      "size": "auto",
+      "coast": "auto",
+      "error": null,
+      "regions": 19,
+      "river1Prefix": [
+        "-290.985,112",
+        "-266.736,98",
+        "-242.487,112",
+        "-218.238,98",
+        "-193.99,112",
+        "-169.741,98",
+        "-145.492,112",
+        "-121.244,98"
+      ],
+      "oldKeep": true,
+      "prompts": [],
+      "before": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "candidate": true
+          },
+          "-4,2": {
+            "candidate": true
+          },
+          "-5,3": {
+            "candidate": true
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "candidate": true
+          },
+          "-6,2": {
+            "candidate": true
+          },
+          "-6,5": {
+            "candidate": true
+          }
+        }
+      },
+      "ordinary": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-218.238,98|-242.487,112",
+            "from": "-242.487,112",
+            "to": "lake:6",
+            "regionId": 19,
+            "height": 2,
+            "fullness": 2,
+            "river": 1
+          },
+          {
+            "id": "-145.492,112|-169.741,98",
+            "from": "lake:6",
+            "to": "-145.492,112",
+            "regionId": 19,
+            "height": 2,
+            "fullness": 2,
+            "river": 1
+          },
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-4,2": {
+            "region": 19,
+            "candidate": false
+          },
+          "-5,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-6,2": {
+            "region": 19,
+            "candidate": false
+          },
+          "-6,5": {
+            "candidate": true
+          }
+        }
+      },
+      "offered": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-4,2": {
+            "candidate": true
+          },
+          "-5,3": {
+            "candidate": true
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "candidate": true
+          },
+          "-6,2": {
+            "candidate": true
+          },
+          "-6,5": {
+            "region": 21,
+            "water": 7,
+            "candidate": false
+          }
+        }
+      }
+    },
+    "locality": {
+      "size": "locality",
+      "coast": "mainland",
+      "error": null,
+      "regions": 19,
+      "river1Prefix": [
+        "-315.233,98",
+        "-290.985,112",
+        "-266.736,98",
+        "-242.487,112",
+        "-218.238,98",
+        "-193.99,112",
+        "-169.741,98",
+        "-145.492,112",
+        "-121.244,98"
+      ],
+      "oldKeep": true,
+      "prompts": [],
+      "before": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "candidate": true
+          },
+          "-4,2": {
+            "candidate": true
+          },
+          "-5,3": {
+            "candidate": true
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "candidate": true
+          },
+          "-6,2": {
+            "candidate": true
+          },
+          "-6,5": {
+            "candidate": true
+          }
+        }
+      },
+      "ordinary": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-218.238,98|-242.487,112",
+            "from": "-242.487,112",
+            "to": "lake:6",
+            "regionId": 19,
+            "height": 2,
+            "fullness": 2,
+            "river": 1
+          },
+          {
+            "id": "-145.492,112|-169.741,98",
+            "from": "lake:6",
+            "to": "-145.492,112",
+            "regionId": 19,
+            "height": 2,
+            "fullness": 2,
+            "river": 1
+          },
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-4,2": {
+            "region": 19,
+            "candidate": false
+          },
+          "-5,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-6,2": {
+            "region": 19,
+            "candidate": false
+          },
+          "-6,5": {
+            "candidate": true
+          }
+        }
+      },
+      "offered": {
+        "lakeArea": 8,
+        "lakeEdges": [
+          {
+            "id": "-145.492,-28|-169.741,-14",
+            "from": "lake:6",
+            "to": "-145.492,-28",
+            "regionId": 3,
+            "height": 1,
+            "fullness": 2,
+            "river": 4
+          }
+        ],
+        "valid": true,
+        "issues": [],
+        "around": {
+          "-4,3": {
+            "region": 19,
+            "candidate": false
+          },
+          "-4,2": {
+            "candidate": true
+          },
+          "-5,3": {
+            "candidate": true
+          },
+          "-5,2": {
+            "region": 18,
+            "water": 6,
+            "candidate": false
+          },
+          "-6,3": {
+            "candidate": true
+          },
+          "-6,2": {
+            "candidate": true
+          },
+          "-6,5": {
+            "region": 21,
+            "water": 7,
+            "candidate": false
+          }
+        }
+      }
+    },
+    "control": [
+      {
+        "available": [
+          "-3,-2",
+          "-6,0",
+          "-4,-2",
+          "-5,-2",
+          "-6,-1"
+        ],
+        "ordinaryLandCount": 9
+      },
+      {
+        "candidate": "-3,-2",
+        "size": "auto",
+        "regionCount": 20,
+        "area": 15,
+        "ports": [
+          [
+            1,
+            false,
+            2
+          ],
+          [
+            1,
+            true,
+            2
+          ],
+          [
+            4,
+            true,
+            2
+          ]
+        ],
+        "error": null,
+        "oldRiver1Preserved": true
+      }
+    ]
+  },
+  "limitation": "The ordinary-land and Great Lake control used two separate valid actions. Integrated one-click generation at −4/3 with Jarnvatn merge has not been implemented or run."
+}

@@ -1,0 +1,38 @@
+{"side":"left","initial":{"x":1043,"y":111.1875,"width":304,"height":128},"grown":{"x":973,"y":111.1875,"width":374,"height":168},"gripBox":{"x":1044,"y":210.1875,"width":32,"height":28},"view":{"width":1363,"height":936},"effect":{"style":"--vtt-effect-width: 374px; --vtt-effect-height: 168px;","bounds":{"x":1207.8125,"y":65.59375,"width":139.1875,"height":40,"top":65.59375,"right":1347,"bottom":105.59375,"left":1207.8125}}}
+{"side":"right","initial":{"x":51.1875,"y":111.1875,"width":1295.8125,"height":180},"grown":{"x":51.1875,"y":111.1875,"width":1295.8125,"height":220},"gripBox":{"x":1314,"y":262.1875,"width":32,"height":28},"view":{"width":1363,"height":936},"effect":{"style":"--vtt-effect-width: 1295.8125px; --vtt-effect-height: 220px;","bounds":{"x":16,"y":65.59375,"width":139.1875,"height":40,"top":65.59375,"right":155.1875,"bottom":105.59375,"left":16}}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(grown.width > initial.width && grown.height > initial.height)
+
+    at verifyEffectsResize (file:///workspace/scratch/e6d903f8d785/hx-dec17-13z-562/test/browser/.widget-trace.mjs:153:12)
+    at async file:///workspace/scratch/e6d903f8d785/hx-dec17-13z-562/test/browser/.widget-trace.mjs:252:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+PANEL AC01–04: editor, master, two guests, independent preferences, zoom and 40 mobile collision checks.
+Live inventory pin: mouse, keyboard and touch movement; wide and narrow placement survive resize, one instance, updates 1→0, returns to source, isolates second guest and clears on revocation.
+src/classicRegionCommand.ts — runtime 45 modules / 121 edges; including types 82 modules / 317 edges
+src/classicRegionRules.ts — runtime 31 modules / 77 edges; including types 78 modules / 279 edges
+src/regionConstruction.ts — runtime 31 modules / 62 edges; including types 81 modules / 310 edges
+dist/assets/vttStandardWidgets-Cge9js38.js              7.29 kB │ gzip:   3.11 kB
+dist/assets/classic-six-regions-seed42-BaFUvk4h.js     16.03 kB │ gzip:   3.78 kB
+dist/assets/mythMaterialData-CYKefgRu.js              279.70 kB │ gzip: 109.54 kB
+dist/assets/index-fqPVjn0e.js                       1,566.66 kB │ gzip: 494.35 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 23.38s
+(node:18) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

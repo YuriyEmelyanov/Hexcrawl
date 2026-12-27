@@ -1,0 +1,37 @@
+"""Remove native-key or verified route matches to all previously credited stages."""
+import json
+from pathlib import Path
+import sys
+import reconcile
+
+repo, checkpoint = map(Path, sys.argv[1:3])
+audit, accepted = reconcile.replay(repo, checkpoint)
+prior_routes = set()
+for _, report in reconcile.checkpoint_chain(repo, checkpoint):
+    for ref in report.get("decision_refs", []):
+        if not ref.endswith(".ndjson"):
+            continue
+        for row in reconcile.read(repo / ref):
+            key, url = reconcile.record_identity(row, ref)
+            route_key = reconcile.route(key, url)
+            if route_key[1]:
+                prior_routes.add(route_key)
+seen = set(accepted)
+candidate_routes = set()
+proof = {}
+for path in map(Path, sys.argv[3:]):
+    accepted_rows, held_rows = [], []
+    for line in path.open():
+        row = json.loads(line)
+        key = (row["platform"], int(row["native_id"]))
+        route_key = reconcile.route(key, row["canonical_url"])
+        if key in seen or route_key[1] and (route_key in candidate_routes or route_key in prior_routes):
+            held_rows.append({"native_id": row["native_id"], "canonical_url": row["canonical_url"], "reason": "ID or route appears in the historical replay or earlier in this batch."})
+            continue
+        seen.add(key)
+        if route_key[1]:
+            candidate_routes.add(route_key)
+        accepted_rows.append(row)
+    path.write_text("".join(json.dumps(row,ensure_ascii=False)+"\n" for row in accepted_rows))
+    proof[path.name] = {"accepted":len(accepted_rows),"duplicate_matches":held_rows}
+print(json.dumps(proof, ensure_ascii=False))

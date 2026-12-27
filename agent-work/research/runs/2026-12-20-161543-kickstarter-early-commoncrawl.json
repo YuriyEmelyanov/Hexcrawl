@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-161543-kickstarter-early-commoncrawl",
+  "stage": "Kickstarter × 2010–2012 — архив Common Crawl 2013–2015 для недостающих нативных ID",
+  "status": "checkpoint_saved_primary_annual_counts_and_launch_ids",
+  "started_at": "2026-12-20T16:15:43Z",
+  "completed_at": "2026-12-20T16:35:21Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+  "last_successful_step": "Recovered the first-party Kickstarter 2012 by-category launch control, reconciled all 13 category rows, screened the sixteen additional Common Crawl collections, and preserved unique old project IDs with original UTC start dates.",
+  "failed_operation": "Full original Kickstarter launch ledger across 2010–2012. 51 candidate archive paths lack usable native original launch date across both archive stages.",
+  "observed_error": "Published annual report recovered and intact; original year-in-review live URL redirects to 2016. Six 2014–2015 Common Crawl collections yielded zero qualifying Kickstarter project landing pages in the checked index interval; one 2014 collection yielded 77. No full date/status roster was present.",
+  "cause_status": "confirmed",
+  "stop_reason": "Kickstarter × 2012 подтверждён до 41625 из 41765. До календарного контрольного итога остаётся 140 записей. Рубрики поздней базы менялись, поэтому близость счётчика Games к исходным 2 796 не доказывает полноту НРИ.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Kickstarter × 2012 подтверждён до 41625 из 41765. До календарного контрольного итога остаётся 140 записей. Рубрики поздней базы менялись, поэтому близость счётчика Games к исходным 2 796 не доказывает полноту НРИ.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+      "next": "Переиспользовать нативный отчёт 2012 и сохранённые ID. К Kickstarter × 2012 возвращаться за поимённым источником для 140 отсутствующих записей либо с новыми доступными снимками 51 проблемного маршрута. Из доступных независимых источников проверить Common Crawl Gamefound × 2021–2022, сверяя первоначальные стадии с накопленным контролем 175 на 19.12.2022 и отдельной выборкой после этой даты.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Переиспользовать нативный отчёт 2012 и сохранённые ID. К Kickstarter × 2012 возвращаться за поимённым источником для 140 отсутствующих записей либо с новыми доступными снимками 51 проблемного маршрута. Из доступных независимых источников проверить Common Crawl Gamefound × 2021–2022, сверяя первоначальные стадии с накопленным контролем 175 на 19.12.2022 и отдельной выборкой после этой даты."
+    }
+  }
+}

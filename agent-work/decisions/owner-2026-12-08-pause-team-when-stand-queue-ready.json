@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-12-08-pause-team-when-stand-queue-ready",
+  "type": "team_pause_policy",
+  "status": "active",
+  "source": "Прямое поручение владельца в текущем чате HexCrawl",
+  "owner_quote": "Можешь зафиксировать условия остановки команды: один pr га стенде, второй pr готов и ждёт, когда освободится стенд. Проверка в конце запуска, а не после каждой операции.",
+  "recorded_at": "2026-12-08T06:04:39.663Z",
+  "scope": "Команда HexCrawl",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "replaced_automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+  "stand_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
+  "evaluate": "Один раз в конце всего запуска после сохранения результатов и освобождения владения.",
+  "pause_when_all": [
+    "На общем приватном стенде подтверждённо выложен PR с точным SHA, ожидающий личной приёмки владельца.",
+    "Другой независимо проверенный PR с точным SHA готов к выкладке и ждёт только освобождения общего приватного стенда."
+  ],
+  "action": "Поставить действующую автоматизацию на паузу и проверить фактическое состояние. Записать оба PR и доказательства в журнале запуска.",
+  "resume_requires_owner_instruction": true
+}

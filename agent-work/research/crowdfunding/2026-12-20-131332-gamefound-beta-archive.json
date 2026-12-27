@@ -1,0 +1,794 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-gamefound-beta-archive",
+  "stage": "Gamefound × 2021: архив ограниченной беты и контроль первичных запусков",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "7cd057c0934f7ee02b55c8945cdea51a53e89732",
+  "completed_at": "2026-12-20T13:49:02Z",
+  "status": "candidate_saved_annual_catalogue_open",
+  "last_successful_step": "Recovered the original search result payloads and 27 dated native campaigns directly observed in their crowdfunding phase. Verified a new map-creation game and two original historical funding totals from campaign-specific archived counters.",
+  "failed_operation": {
+    "tool": "Wayback CDX and archived HTML",
+    "action": "Recover all result pages in the original RPG category",
+    "locator": "https://web.archive.org/cdx/search/cdx?url=gamefound.com%2Fprojects%2Fsearch%2Frpg&from=2021&to=20220215&output=json"
+  },
+  "observed_error": "Accessible search captures return the first page of 8–11 pages; no full all-status year inventory was recovered.",
+  "cause_status": "confirmed",
+  "stop_reason": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
+  "next": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass.",
+  "needs_owner_action": false,
+  "new_standalone_games": [
+    "Down We Go (Infinite Edition)"
+  ],
+  "coverage_effect": 0,
+  "inventory": {
+    "platform": "Gamefound",
+    "year": 2021,
+    "method": "Extracted public embedded PromotedProjects and SearchProjectsResults JSON in preserved platform pages. The promising rows are type=1, phase=10, dated phase start in 2021 and served during the active campaign. Do not mix 304 visible URLs including pledge managers, previews and duplicate URLs with the 27 native dated launches.",
+    "ledger": {
+      "captured": 52,
+      "paths": 304,
+      "active": [
+        [
+          "/projects/awaken-realms/lords-of-ragnarok",
+          "Lords of Ragnarok",
+          "2021-10-21T15:00:00Z",
+          [
+            "Fantasy",
+            "Mythology",
+            "Science Fiction",
+            "Strategy",
+            "Collectible Models",
+            "Area Control"
+          ],
+          "20211108073758"
+        ],
+        [
+          "/projects/lucky-duck-games/divinus",
+          "Divinus",
+          "2021-07-27T15:00:00Z",
+          [
+            "Fantasy",
+            "Mythology",
+            "Strategy",
+            "Dice Game",
+            "Logical"
+          ],
+          "20210811211251"
+        ],
+        [
+          "/projects/el-dorado-games/legend-academy",
+          "Legend Academy",
+          "2021-08-03T15:00:00Z",
+          [
+            "Fantasy",
+            "Strategy",
+            "Adventure",
+            "Deck Building"
+          ],
+          "20210817063130"
+        ],
+        [
+          "/projects/infiniteblack/vastgrimm",
+          "Vast Grimm",
+          "2021-07-13T13:30:00Z",
+          [
+            "Fantasy",
+            "Horror",
+            "Science Fiction",
+            "RPG",
+            "Adventure"
+          ],
+          "20210724170112"
+        ],
+        [
+          "/projects/archon-studio/motu",
+          "Masters of the Universe: Fields of Eternia",
+          "2021-08-10T14:00:00Z",
+          [
+            "Collectible Models",
+            "Adventure",
+            "Cooperative"
+          ],
+          "20210817063130"
+        ],
+        [
+          "/projects/wearecgs/cod_apocalypse",
+          "Chronicles of Drunagor: Age of Darkness Apocalypse",
+          "2021-07-20T15:00:00Z",
+          [
+            "Fantasy",
+            "Exploration",
+            "RPG",
+            "Adventure"
+          ],
+          "20210724170112"
+        ],
+        [
+          "/projects/holygrailgames/rallyman-car-collection",
+          "Rallyman Car Collection",
+          "2021-07-15T18:00:00Z",
+          [
+            "Dice Game",
+            "Collectible Models",
+            "Game Components"
+          ],
+          "20210724141934"
+        ],
+        [
+          "/projects/snowdale/lands-of-galzyr",
+          "Lands of Galzyr",
+          "2021-08-03T12:00:00Z",
+          [
+            "Fantasy",
+            "Exploration",
+            "Adventure",
+            "Solo"
+          ],
+          "20210817063130"
+        ],
+        [
+          "/projects/klabater/crossroads-inn-the-board-game-",
+          "Crossroads Inn: The Board Game",
+          "2021-10-28T14:00:00Z",
+          [
+            "Fantasy",
+            "Strategy",
+            "Terrain Building",
+            "Humor"
+          ],
+          "20211108073758"
+        ],
+        [
+          "/projects/iv-studio/mythic-mischief",
+          "Mythic Mischief",
+          "2021-08-31T14:00:00Z",
+          [
+            "Fantasy",
+            "Strategy",
+            "Wargame",
+            "Solo"
+          ],
+          "20210919140411"
+        ],
+        [
+          "/projects/tony-from-plus-one/dwg",
+          "Down We Go | Infinite Edition",
+          "2021-08-31T14:00:00Z",
+          [
+            "Fantasy",
+            "Exploration",
+            "Science Fiction",
+            "Survival",
+            "RPG",
+            "Adventure",
+            "Cooperative"
+          ],
+          "20210924090236"
+        ],
+        [
+          "/projects/portalgames/eleven-football-manager-board-game",
+          " Eleven: Football Manager Board Game",
+          "2021-09-07T15:00:00Z",
+          [
+            "Strategy",
+            "Solo",
+            "Sport"
+          ],
+          "20210919140411"
+        ],
+        [
+          "/projects/holygrailgames/tiles-of-the-arabian-nights",
+          "Tiles of the Arabian Nights",
+          "2021-09-23T18:00:00Z",
+          [
+            "Exploration",
+            "Mythology",
+            "RPG",
+            "Adventure",
+            "Set Collection"
+          ],
+          "20210924090236"
+        ],
+        [
+          "/projects/drawlab/legendary-dice-bags-seson-2",
+          "Legendary Dice Bags Season 2",
+          "2021-09-23T13:00:00Z",
+          [
+            "Fantasy",
+            "RPG",
+            "Game Components"
+          ],
+          "20210924090236"
+        ],
+        [
+          "/projects/chip-theory-games/too-many-bones-unbreakable",
+          "Too Many Bones: Unbreakable ",
+          "2021-10-19T15:00:00Z",
+          [
+            "Fantasy",
+            "Strategy",
+            "Dice Game",
+            "RPG",
+            "Humor",
+            "Adventure",
+            "Game Components",
+            "Solo",
+            "Cooperative"
+          ],
+          "20211105215604"
+        ],
+        [
+          "/projects/japanime-games/heiki-strike-alternative",
+          "Heiki Strike Alternative",
+          "2021-10-13T16:00:00Z",
+          [
+            "Card Game",
+            "Strategy"
+          ],
+          "20211020193717"
+        ],
+        [
+          "/projects/sitdown/pachamama",
+          "PACHAMAMA",
+          "2021-10-19T17:00:00Z",
+          [
+            "Exploration",
+            "Logical",
+            "Terrain Building",
+            "Deduction",
+            "Solo"
+          ],
+          "20211020193717"
+        ],
+        [
+          "/projects/gindi/goldenstar-the-galactic-tournament",
+          "Goldenstar: The Galactic Tournament",
+          "2021-10-05T16:00:00Z",
+          [
+            "Science Fiction",
+            "Area Control",
+            "Deck Building"
+          ],
+          "20211020193717"
+        ],
+        [
+          "/projects/half-monster-games-/the-gatherers-tiny-kingdoms-rpg",
+          "The Gatherers: Tiny Kingdoms Tabletop Roleplaying Game",
+          "2021-11-02T22:00:00Z",
+          [
+            "Fantasy",
+            "Exploration",
+            "Survival",
+            "Dice Game",
+            "RPG",
+            "Action",
+            "Adventure",
+            "Cooperative"
+          ],
+          "20211120115309"
+        ],
+        [
+          "/projects/daywalker-syndicate/wild-realms",
+          "Wild Realms",
+          "2021-11-04T16:00:00Z",
+          [
+            "Card Game",
+            "Set Collection"
+          ],
+          "20211120115309"
+        ],
+        [
+          "/projects/modiphius/the-elder-scrolls-v-skyrim-the-board-game",
+          "The Elder Scrolls V: Skyrim The Adventure Game",
+          "2021-11-02T13:00:00Z",
+          [
+            "Fantasy",
+            "Exploration",
+            "Strategy",
+            "RPG",
+            "Action",
+            "Adventure",
+            "Solo",
+            "Cooperative"
+          ],
+          "20211203131334"
+        ],
+        [
+          "/projects/woodencity/limited_edition",
+          "Wooden Painted Mechanical Model sets - LIMITED EDITION",
+          "2021-11-19T11:00:00Z",
+          [
+            "Modern",
+            "Collectible Models",
+            "Collectible",
+            "Set Collection"
+          ],
+          "20211120115309"
+        ],
+        [
+          "/projects/ionsmg/sammu-ramat--derrocar",
+          "Sammu-ramat & Derrocar",
+          "2021-11-16T15:00:00Z",
+          [
+            "History",
+            "Solo",
+            "Cooperative"
+          ],
+          "20211203131334"
+        ],
+        [
+          "/projects/dark-gate-games/ancient-blood---the-order-of-vampire-hunters",
+          "Ancient Blood - The Order of Vampire Hunters",
+          "2021-12-14T18:00:00Z",
+          [
+            "Fantasy",
+            "Horror",
+            "Action",
+            "Adventure",
+            "Solo",
+            "Cooperative"
+          ],
+          "20211220075435"
+        ],
+        [
+          "/projects/mr-b-games/spring-and-autumn-story-of-china",
+          "Spring and Autumn: Story of China",
+          "2021-12-01T15:00:00Z",
+          [
+            "Exploration",
+            "History",
+            "Strategy",
+            "Area Control",
+            "Solo"
+          ],
+          "20211203131334"
+        ],
+        [
+          "/projects/top-scratch/the-young-board-gamer",
+          "The Young Board Gamer Scratch Poster",
+          "2021-11-23T19:00:00Z",
+          [
+            "Game Components"
+          ],
+          "20211220075435"
+        ],
+        [
+          "/projects/gamebrewer/the-palaces-of-carrara",
+          "The Palaces of Carrara 2nd edition",
+          "2021-12-06T15:00:00Z",
+          [
+            "History",
+            "Strategy",
+            "Set Collection"
+          ],
+          "20211220075435"
+        ]
+      ],
+      "searches": [
+        {
+          "stamp": "20210615221445",
+          "url": "https://gamefound.com/projects/search?stage=1",
+          "sha256": "b929a64325ce6477f86b17352028cdd1058b0e3ba5920c3c4904de4756b5d814",
+          "stats": [
+            [
+              "search",
+              1,
+              null,
+              12,
+              1,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210615221701",
+          "url": "https://gamefound.com/projects/search",
+          "sha256": "2c08e304b7496f50253f5e999675506e0c7606486534398e4a336e1a0bce6070",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              421,
+              36,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210724170112",
+          "url": "https://gamefound.com/projects/search/rpg",
+          "sha256": "53d3201c1d66f2c3b19bc98c7d66be6537ef2ffaa149c7d81a64bf1b4b6abef3",
+          "stats": [
+            [
+              "search",
+              null,
+              "rpg",
+              87,
+              8,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210816190758",
+          "url": "https://gamefound.com/projects/search?stage=0",
+          "sha256": "c46a57f4a172a24f1c149b86579b26289431b22e38a9066b94cf78c15c127cea",
+          "stats": [
+            [
+              "search",
+              0,
+              null,
+              238,
+              20,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210817062734",
+          "url": "https://gamefound.com/projects/search",
+          "sha256": "cd639ffe142242193d4669505c85a3cdf6dda1e25ac94eda26b1ffbea5285f91",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              463,
+              39,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210817063130",
+          "url": "https://gamefound.com/projects/search",
+          "sha256": "e9e5482f61b6d3d5b7d51a6b10a81367935230e4ed35cde518e68dcbcab4caa3",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              463,
+              39,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210817204940",
+          "url": "https://gamefound.com/projects/search/rpg",
+          "sha256": "4a8b82340aa8a729fde83dc05ecc6254aaeef291e851929c414d806e75469355",
+          "stats": [
+            [
+              "search",
+              null,
+              "rpg",
+              91,
+              8,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210818175050",
+          "url": "https://gamefound.com/projects/search?stage=1",
+          "sha256": "43b65eeb65e2ec46b0b5e56ddb982293ca3f5a7f47a636f8c32f5233621d07c3",
+          "stats": [
+            [
+              "search",
+              1,
+              null,
+              9,
+              1,
+              9
+            ]
+          ]
+        },
+        {
+          "stamp": "20210818175612",
+          "url": "https://gamefound.com/projects/search?stage=1",
+          "sha256": "00a9371a43d46f9bc2cb4155dfdb4329b95afa5c91eba3a3adc5b8d56a933e0d",
+          "stats": [
+            [
+              "search",
+              1,
+              null,
+              9,
+              1,
+              9
+            ]
+          ]
+        },
+        {
+          "stamp": "20210916191606",
+          "url": "https://gamefound.com/projects/search",
+          "sha256": "a22cbdca6ea4d4cfa13b3bda4c506334229f847438f9226e228f6a60ca84afd1",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              482,
+              41,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20210924090236",
+          "url": "https://gamefound.com/projects/search/rpg",
+          "sha256": "f6242361e7964bc5e73ed5e361f8ba0055287a08c5f4a42ca7177dffaca9537d",
+          "stats": [
+            [
+              "search",
+              null,
+              "rpg",
+              97,
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20211105215604",
+          "url": "https://gamefound.com/projects/search",
+          "sha256": "70e6451402741a231ed3fdbe2b178eb2eb235d61e1c0af32a324c633ce7002ef",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              535,
+              45,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20211218125228",
+          "url": "https://gamefound.com/projects/search?stage=0",
+          "sha256": "b52d9165240e30efefb4d7c0dd89af8509e0eb73c51587371dbe205989b0fb09",
+          "stats": [
+            [
+              "search",
+              0,
+              null,
+              274,
+              23,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20220121123629",
+          "url": "https://gamefound.com/projects/search/rpg",
+          "sha256": "5a26a4207d504cbffc148f6e7432732a22f493aae7e4dab3fff8822475a21d3e",
+          "stats": [
+            [
+              "search",
+              null,
+              "rpg",
+              125,
+              11,
+              12
+            ]
+          ]
+        },
+        {
+          "stamp": "20220214164746",
+          "url": "https://gamefound.com/projects/search?term=rpg",
+          "sha256": "5cf9c9ed5fb94d30ab2e8d3358c958f8fc9eeb639ed46b97bcded15bff253689",
+          "stats": [
+            [
+              "search",
+              null,
+              null,
+              16,
+              2,
+              12
+            ]
+          ]
+        }
+      ]
+    },
+    "archive_card_index_paths": 519,
+    "archive_card_index_capture_rows": 4554,
+    "beta_primary": "https://gamefound.com/en/blog/post/big-titles-upcoming-on-gamefound",
+    "control": {
+      "source": "https://myconvento.com/public/newsroom/data/plugin/news/run/show_news/news_id/4585674/lang/25/id/634",
+      "date": "2022-02-10",
+      "scope": "more than 30 campaigns since roll-out and more than $22M raised, includes time up to February 2022 and provides no calendar-year exact total."
+    }
+  },
+  "candidate": {
+    "proposal_id": "HX-RSR-CF-DOWN-WE-GO",
+    "version": "1",
+    "status": "candidate",
+    "catalog_checks": [
+      {
+        "path": "agent-work/research/games-index.json",
+        "finding": "Down We Go or DWG not found"
+      },
+      {
+        "path": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+        "finding": "No title or short key match"
+      },
+      {
+        "path": "agent-work/research/proposals.json",
+        "finding": "No title or short key match"
+      }
+    ],
+    "title": "Down We Go: Infinite Edition",
+    "kind": "standalone_ttrpg",
+    "publisher": "Plus One Exp and Apes of Wrath",
+    "campaign": {
+      "project_dedup_key": "gamefound:1217",
+      "url": "https://gamefound.com/en/projects/tony-from-plus-one/dwg",
+      "opened": "2021-08-31T14:00:00Z",
+      "scheduled_end": "2021-09-25T01:00:00Z",
+      "status": "funded",
+      "amount_usd": 18597,
+      "backers": 409,
+      "archive_sources": [
+        "https://web.archive.org/web/20210924090236id_/https://gamefound.com/projects/search/rpg",
+        "https://web.archive.org/web/20211023073446id_/https://gamefound.com/projects/tony-from-plus-one/dwg",
+        "https://web.archive.org/web/20211203045308id_/https://gamefound.com/projects/tony-from-plus-one/dwg"
+      ],
+      "locator": "SearchProjectsResults payload gives start and scheduled end. Campaign detail Vue state yields campaignOutcome, fundsGathered, backersCount. October and December values identical. One managed late-pledge phase opened separately in 2022."
+    },
+    "rules": [
+      {
+        "url": "https://plusoneexp.itch.io/dwg",
+        "access": "public publisher listing",
+        "locator": "72-page expanded edition; one-sheet core distinguished"
+      },
+      {
+        "url": "https://gamefound.com/en/projects/tony-from-plus-one/dwg/updates/13",
+        "access": "public creator update",
+        "locator": "2022-06-01; describes final regional hexcrawl procedure production"
+      },
+      {
+        "url": "https://www.scribd.com/document/756927278/DownWeGo-Softcover-FULLBOOK-2022-Richblack",
+        "access": "publicly indexed text of the 2022 book on a third-party host",
+        "locator": "Printed pp. 19–20 Hexcrawl Procedures, pp. 21–25 example region. Printed p. 6 Lore as Loot cross-reference."
+      }
+    ],
+    "operational_requirements": [
+      {
+        "source_rule_ref": "https://www.scribd.com/document/756927278/DownWeGo-Softcover-FULLBOOK-2022-Richblack (pp. 19–20)",
+        "disposition": "keep_L1",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер создаёт регион и задаёт число клеток, их взаимное расположение и биом.",
+        "inputs_and_units": {
+          "hex_layout": "выбранные клетки и соседства",
+          "biome": "биом региона",
+          "named_hexes": "3 или 4 идентификатора именованных клеток",
+          "defining_feature": "одна особенность региона",
+          "keyed_hex_notes": "описание ориентиров и содержимого выбранной клетки"
+        },
+        "expected_output": "Карта сохраняет размеры и форму, общий биом и особенность. Именованные клетки получают отдельные описания, прочие доступны для наполнения.",
+        "constraints_and_exceptions": [
+          "Геометрия выбирается мастером. Источник не задаёт обязательную форму, число клеток или масштаб в милях.",
+          "Описания именованных гексов в оригинальной процедуре ориентированы на 80–100 слов."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Мастер выбрал 7 клеток, биом лес, особенность руины, клетки 1, 3 и 7 получили имена и описания.",
+            "when": "Сохранить карту и открыть её повторно.",
+            "expected": "Ровно 7 клеток в выбранной форме, сохранены биом и особенность. Описания принадлежат 1, 3 и 7, остальные клетки пусты."
+          }
+        ],
+        "implementation_evidence": "unknown"
+      },
+      {
+        "source_rule_ref": "https://www.scribd.com/document/756927278/DownWeGo-Softcover-FULLBOOK-2022-Richblack (pp. 19–20)",
+        "disposition": "keep_L1",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер заполняет таблицу региона и при подготовке раскрывает содержимое пока пустого гекса.",
+        "inputs_and_units": {
+          "six_tables": "фауна, флора, ориентиры, персонажи, погода, мелкие находки",
+          "lookup_roll": "d6",
+          "blank_slot_answer": "ответ игроков или сохранённый результат подготовки"
+        },
+        "expected_output": "Категория результата выбирается отдельно от строки региональной таблицы. Постоянный ориентир можно сохранить в выбранном гексе. При пустой строке доступен ввод ответа до завершения.",
+        "constraints_and_exceptions": [
+          "Регион использует отдельно бестиарий и таблицу добычи. Фиксация погоды как постоянной точки здесь не предполагается."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустой гекс B, тестовый бросок категории 6, выбранная строка таблицы ориентиров пустая.",
+            "when": "Записать полученный ответ «руины башни» и подтвердить.",
+            "expected": "У гекса B есть ориентир «руины башни». Соседние клетки сохраняют прежнее содержимое."
+          }
+        ],
+        "implementation_evidence": "unknown"
+      },
+      {
+        "source_rule_ref": "https://www.scribd.com/document/756927278/DownWeGo-Softcover-FULLBOOK-2022-Richblack (p. 20)",
+        "disposition": "defer_L2",
+        "layer": "L2",
+        "trigger_or_user_action": "Мастер проводит день перехода или исследования.",
+        "inputs_and_units": {
+          "travel_mode": "пешком либо верхом/на транспорте",
+          "time": "один день",
+          "allowed_distance": "один гекс либо два гекса соответственно",
+          "navigation": "d6 с применимыми модификаторами"
+        },
+        "expected_output": "Расходуется день. Без бонуса 1 вызывает случайную встречу, 2–3 дают случайного соседа, 4–6 приводят в выбранный гекс. Увеличенная скорость применима к поездке верхом или на транспорте.",
+        "constraints_and_exceptions": [
+          "Помощь проводника или карты может дать бонус. Положение при результате 1 на доступной странице отдельно не сформулировано."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Обычный пеший переход в соседнюю клетку B, результат навигации 5, бонусов нет.",
+            "when": "Подтвердить дневной переход.",
+            "expected": "Отряд в B, израсходован один день."
+          }
+        ],
+        "implementation_evidence": "unknown"
+      }
+    ],
+    "potential": {
+      "before": "Не найден отдельный кандидат в активном каталоге.",
+      "proposed": "Внести в исследовательский список как подтверждённую самостоятельную игру со своим созданием формы региональной сетки и наполнением, отдельный пример для проверки общей модели L1.",
+      "impact": {
+        "create": "подтверждено",
+        "develop": "подтверждено",
+        "play_now": "подтверждены готовый регион и навигация"
+      },
+      "same_unit_comparison": "Down We Go 409 участников сбора против 2608 у Land of Eem на BackerKit в 2022. Оба показателя относятся к пакету кампании. Down We Go напрямую подтверждает создание нового региона, у Land of Eem подтверждена готовая региональная карта. Платформа, год и набор наград различаются.",
+      "sensitivity": "Архив за 13 часов до планового закрытия показывает 382 спонсора и 17542 USD, итоговые срезы 409 и 18597. В обоих случаях сигнал порядка сотен спонсоров. Перенос в численный потенциал и оценку количества активных игроков неизвестен.",
+      "ranking_change": null
+    }
+  },
+  "other_campaigns": [
+    {
+      "title": "Vast Grimm",
+      "key": "gamefound:1023",
+      "status": "funded",
+      "amount_usd": 130619,
+      "backers": 1727,
+      "archive": "https://web.archive.org/web/20210808120811id_/https://gamefound.com/projects/infiniteblack/vastgrimm",
+      "finding": "Уточнено исходное финансирование. Поздний бесплатный I Want Your Skulls подтверждён автором как hex crawl, но пока открыты масштаб карты, операции и хронологическая связь с оригиналом.",
+      "publisher": "https://creaturecuration.com/product/i-want-your-skulls-free-vast-grimm-adventure/"
+    },
+    {
+      "title": "The Gatherers: Tiny Kingdoms",
+      "key": "gamefound:1266",
+      "archived_backers": 103,
+      "archive": "https://web.archive.org/web/20211203140338id_/https://gamefound.com/projects/half-monster-games-/the-gatherers-tiny-kingdoms-rpg",
+      "finding": "Подтверждена самостоятельная НРИ. Источник описывает реальные комнаты и близкую местность; региональная гекс-сетка не подтверждена."
+    },
+    {
+      "title": "Stolen Crown",
+      "key": "gamefound:laurie-oconnel/stolen-crown--an-adventure-for-lancer-rpg",
+      "finding": "Корпус Gamefound показывает позднюю фазу (type=0/phase=40). Собственная карточка карты прямо отсылает к предзаказу через Kickstarter. Не считать запуском Gamefound.",
+      "source": "https://gamefound.com/en/projects/laurie-oconnel/stolen-crown--an-adventure-for-lancer-rpg/products/details/20821"
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
+      "next": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

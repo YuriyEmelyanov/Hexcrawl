@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-123441-competitor-worldographer",
+  "stage": "Сегментация конкурентов, Worldographer и границы сетевой игры",
+  "status": "segmentation_verified_worldographer_export_boundary",
+  "base_sha": "c534d202ff537538adc430489405c0831941dc2b",
+  "checked_at": "2026-12-03T13:00:43Z",
+  "previous_blobs": {
+    "registry": "543397f48452f86365154a7d3fd14ae2a56c897d",
+    "segmentation": "9cfc23569018c08185e8efded731e34c49d12216"
+  },
+  "current_blobs": {
+    "registry": "6bdee0bb919c7b6001d27d2b5fd5b6b5f551a1e3",
+    "segmentation": "bac84b8c3496c0fc155a08eb7725d6a3f56beb0e"
+  },
+  "scope": {
+    "registry": 301,
+    "segmentation": 301,
+    "new_external": 0,
+    "remaining_original_target": 0,
+    "join": "exact IDs with unique IDs and 20 fields"
+  },
+  "product": {
+    "id": "worldographer",
+    "aliases": [
+      "Hexographer",
+      "Worldographer Pro",
+      "Worldographer 2025"
+    ],
+    "generate": {
+      "status": "confirmed",
+      "operation": "World/Kingdom Setup, Generate Map; выбрать регион, размеры в гексах, доли рельефа, независимые опции рек, дорог и точек.",
+      "source": "https://worldographer.com/manual/04-creating-world-kingdom-maps/"
+    },
+    "edit": {
+      "status": "confirmed",
+      "operation": "В редакторе выбрать тип рельефа и заменить рельеф существующего гекса; география редактируется отдельно после генерации.",
+      "source": "https://worldographer.com/manual/04-creating-world-kingdom-maps/"
+    },
+    "vtt": {
+      "own_network_session": "not_confirmed",
+      "player_display": {
+        "operation": "Ведущий снимает Show GM Only Items и открывает выбранные гексы. Отображение у игроков через локальный экран или трансляцию экрана.",
+        "source": "https://worldographer.com/manual/07f-fog-of-war-explore-trace-underlay-drawers/"
+      },
+      "export": {
+        "confirmed": [
+          "PNG",
+          "PDF",
+          "UVTT"
+        ],
+        "scenario": "Экспорт участка карты в PNG, с переносом в выбранную платформу через изображение. Меню UVTT описывает стены, двери, окна. Руководство отдельно оговаривает отсутствие подтверждённой поддержки гексов в формате по состоянию на Nov 2024; актуальное поведение интеграций не тестировалось.",
+        "source": "https://worldographer.com/manual/07b-menu-options-explained/"
+      }
+    },
+    "old_native_counts": {
+      "value": 1148,
+      "unit": "спонсоров Kickstarter",
+      "scope": "Worldographer: Hexographer 2, исторический запуск 2016; отдельно от Worldographer 2025",
+      "source": "https://www.kickstarter.com/projects/inkwellideas/worldographer-hexographer-2-easy-map-world-creator",
+      "observed_on": "2026-12-03"
+    }
+  },
+  "previous_vtt_format": "Показ карты игрокам",
+  "result_vtt_format": "Показ карты игрокам и экспорт",
+  "needs_owner_action": false
+}

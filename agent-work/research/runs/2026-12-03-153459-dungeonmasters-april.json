@@ -1,0 +1,109 @@
+{
+  "run_id": "2026-12-03-153459-dungeonmasters-april",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters — апрельский архив постов",
+  "base_sha": "1360c42854f776a93f58e74cfc36ef8582d63f8c",
+  "completed_at": "2026-12-03T15:42:10Z",
+  "last_successful_step": "Checked UTC bounds, archive ID sets, thematic and registry matches, and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Enumerate exact residuals in both directions",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "DungeonMasters",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1777447800,
+        "to_epoch_exclusive": 1777450500,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "DungeonMasters",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1777453200,
+        "to_epoch_exclusive": 1777455900,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "DungeonMasters",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1777458600,
+        "to_epoch_exclusive": 1777461300,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "DungeonMasters",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1777461300,
+        "to_epoch_exclusive": 1777464000,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder is still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-april-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-dungeonmasters-april.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-april-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-dungeonmasters-april.json",
+  "cell_changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-04",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 495,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1777447800,
+          "to_epoch_exclusive": 1777450500
+        },
+        {
+          "from_epoch": 1777453200,
+          "to_epoch_exclusive": 1777455900
+        },
+        {
+          "from_epoch": 1777458600,
+          "to_epoch_exclusive": 1777461300
+        },
+        {
+          "from_epoch": 1777461300,
+          "to_epoch_exclusive": 1777464000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "r/FoundryVTT × февраль × posts, по трём остаткам; затем открытые более объёмные месяцы r/DungeonMasters и r/Roll20.",
+  "needs_owner_action": false
+}

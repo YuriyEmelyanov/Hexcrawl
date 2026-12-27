@@ -1,0 +1,310 @@
+{
+  "observations": [
+    {
+      "name": "quiet exploration",
+      "turn": 2,
+      "encounters": 0,
+      "heldTorchStillLit": true,
+      "exitBlockedByLight": true,
+      "controlledDice": ".999 d6=6 and d10=10"
+    },
+    {
+      "name": "floor 1",
+      "scene": "2390a7ed-0bb9-4834-ae74-f887ff355944",
+      "asset": "c7d29598-fbc2-41f6-a45f-cc58b4d21b1b",
+      "positions": {
+        "Мира": [
+          "20%",
+          "20%"
+        ],
+        "Род": [
+          "35%",
+          "33.3333%"
+        ],
+        "Страж первого этажа": [
+          "70%",
+          "53.3333%"
+        ]
+      },
+      "stamina": 2,
+      "foes": [
+        "Страж первого этажа"
+      ]
+    },
+    {
+      "name": "floor 2",
+      "scene": "5cc4f999-2fea-4dbb-93d1-ac3e4d0c6b53",
+      "asset": "8d27c539-492d-4537-9bca-88593ef1950c",
+      "positions": {
+        "Мира": [
+          "60%",
+          "13.3333%"
+        ],
+        "Род": [
+          "70%",
+          "20%"
+        ],
+        "Страж второго этажа": [
+          "30%",
+          "60%"
+        ]
+      },
+      "stamina": 1,
+      "foes": [
+        "Страж второго этажа"
+      ]
+    },
+    {
+      "name": "return first after F5",
+      "scene": "2390a7ed-0bb9-4834-ae74-f887ff355944",
+      "mapAsset": "c7d29598-fbc2-41f6-a45f-cc58b4d21b1b",
+      "positions": {
+        "Мира": [
+          "20%",
+          "20%"
+        ],
+        "Род": [
+          "35%",
+          "33.3333%"
+        ],
+        "Страж первого этажа": [
+          "70%",
+          "53.3333%"
+        ]
+      },
+      "globalStamina": 1,
+      "secondEnemyAbsent": true
+    },
+    {
+      "name": "exit",
+      "stamina": 1,
+      "torches": 3,
+      "sameHex": true,
+      "calendarUnchanged": true,
+      "twoMapsRetained": true
+    }
+  ],
+  "measurement": {
+    "method": {
+      "name": "trusted/synthetic browser DOM event observation of Playwright script",
+      "wall_time": "scripted step wall time incl automation/network/storage waits. This is NOT measured human time.",
+      "click_tap_key_counts": "Separate trusted click_mouse, click_touch (tap), click_pen, click_keyboard_or_unknown, keydown and repeat. Pointerdown/drag_start/drop/input/change diagnostics overlap clicks; do not sum all event types into a human action total.",
+      "programmatic": "fill/selectOption/setInputFiles/browser navigation may use synthetic or trusted input/change events without physical clicks/keypresses; scripted operations are separately tagged where directly observed. Do not equate synthetic events to people actions.",
+      "coverage": "Step case IDs are component references, not full passed cases. Evidence_only steps not ordinary play. Native transport first, no relay mock/fake clock/RNG replacement.",
+      "privacy": "No key text, input content, selectors, URLs or access data collected by telemetry. Counts may undercount around sudden navigation/close; drain warnings retained."
+    },
+    "total_scripted_wall_seconds": 9.091,
+    "steps": [
+      {
+        "id": "step-001",
+        "profile": "CROWS",
+        "label": "enter and quiet exploration with held light",
+        "case_ids": [
+          "D01.1",
+          "D02.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6
+          },
+          "A": {},
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.701,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-002",
+        "profile": "CROWS",
+        "label": "first encounter and first map image",
+        "case_ids": [
+          "D04.1",
+          "C01.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 15,
+            "trusted_click_mouse": 12,
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_input": 3,
+            "trusted_change": 2,
+            "trusted_drag_start": 3,
+            "trusted_drop": 3,
+            "trusted_keydown": 1,
+            "trusted_click_keyboard_or_unknown": 1,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "setInputFiles-floor-image": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 1.767,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-003",
+        "profile": "CROWS",
+        "label": "advance quiet turn then separate second encounter/map",
+        "case_ids": [
+          "D04.1",
+          "C01.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 18,
+            "trusted_click_mouse": 15,
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_input": 3,
+            "trusted_change": 2,
+            "trusted_drag_start": 3,
+            "trusted_drop": 3,
+            "trusted_keydown": 1,
+            "trusted_click_keyboard_or_unknown": 1,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "setInputFiles-floor-image": 1
+          },
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.098,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-004",
+        "profile": "CROWS",
+        "label": "reload and reopen first linked map",
+        "case_ids": [
+          "D04.1",
+          "C02.2"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.716,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-005",
+        "profile": "CROWS",
+        "label": "resolve first then reopen second and resolve, douse and exit",
+        "case_ids": [
+          "D01.3",
+          "D04.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 12,
+            "trusted_click_mouse": 12,
+            "synthetic_click_keyboard_or_unknown": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 1.099,
+        "status": "SCRIPTED_WORKFLOW_COMPLETE"
+      }
+    ],
+    "notes": [],
+    "unattributed_events": {
+      "GM": {
+        "trusted_pointer_down_mouse": 4,
+        "trusted_click_mouse": 4,
+        "synthetic_click_keyboard_or_unknown": 1
+      },
+      "A": {
+        "trusted_pointer_down_mouse": 1,
+        "trusted_click_mouse": 1
+      },
+      "B": {
+        "trusted_pointer_down_mouse": 1,
+        "trusted_click_mouse": 1
+      }
+    },
+    "drain_warnings": [],
+    "human_effort_seconds": null,
+    "external_bookkeeping_actual_seconds": null,
+    "external_bookkeeping_actual_actions": null
+  },
+  "errors": [],
+  "transport": "local exact artifact loopback, controlled rule dice"
+}

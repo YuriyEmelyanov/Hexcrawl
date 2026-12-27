@@ -1,0 +1,755 @@
+{
+  "community": "Mausritter",
+  "window_utc": {
+    "start": "2025-11-01",
+    "end_inclusive": "2026-10-31"
+  },
+  "before_exclusive": "2026-11-01T00:00:00Z",
+  "status": "completed_all_accessible_mausritter_period",
+  "method": "Отбор по времени создания постов и комментариев в UTC. Окна Arctic Shift закрыты при исчерпании выдачи. Первоначальные ошибки восстановлены меньшими окнами и альтернативным направлением сортировки. Отдельно запрошено шесть веток. Тематический проход и сверка с реестром по названиям, алиасам, доменам и путям. Ключевые атрибуции сверены с ответами создателей карт и первоисточниками программ.",
+  "endpoints": [
+    "https://arctic-shift.photon-reddit.com/api/posts/search",
+    "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "https://www.reddit.com/r/Mausritter/"
+  ],
+  "registry_ref": "agent-work/research/competitors/registry.json",
+  "registry_input_ref": "515c8bbf5f445c0be11c5cdd7b297d8139971643",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "archive_counts": {
+    "posts": {
+      "count": 267,
+      "requests_in_window_pass": 44,
+      "all_ids_sha256": "0d59ee92706031752eafbc101b6ceecb7d7435f58eecf7950d3eec1e793626f3",
+      "remaining": [],
+      "targeted_only_ids": []
+    },
+    "comments": {
+      "count": 1362,
+      "requests_in_window_pass": 123,
+      "all_ids_sha256": "83d701fad0536a2339cac89bcb5ecb22f4c3aa52ae74a3aae5e9e001b4e50ba2",
+      "remaining": [],
+      "targeted_only_ids": []
+    }
+  },
+  "months": [
+    {
+      "kind": "posts",
+      "month": "2025-11",
+      "retrieved": 67,
+      "sorted_ids_sha256": "efacef0c8fe1af73adf1373f22720292eb66021d2232d6f3c24e18a3d24529d0",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2025-12",
+      "retrieved": 42,
+      "sorted_ids_sha256": "96ae91ef22ffe942cab1a3c2952b2d9bce347b8e6c96098726eef15153f85e28",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-01",
+      "retrieved": 28,
+      "sorted_ids_sha256": "86b37df418ed64ca30b1d30fd33a31e44ac9beb55299baa86d0435dcef6a54bb",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-02",
+      "retrieved": 14,
+      "sorted_ids_sha256": "23890fc90666d91049658387f75cd8ae0c17be2f222a15b5df6c77b4e89a9802",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-03",
+      "retrieved": 13,
+      "sorted_ids_sha256": "e048554ae6f0451dedb9f57659dce72e79a23646b1bf15f77a6422c1c775f079",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-04",
+      "retrieved": 20,
+      "sorted_ids_sha256": "4847d70ed20eb8461f892e22447d721e16013ead82ac9cc68e32f39b87552eb4",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-05",
+      "retrieved": 19,
+      "sorted_ids_sha256": "6b4546b6ba3dd22058d8030d7404d5752f81c9a0519d3d1d30550dcaa6e27601",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-06",
+      "retrieved": 17,
+      "sorted_ids_sha256": "74caefee17969a547c6a3600f696562c0e1965166dbea901afa6cea8ffe22c67",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-07",
+      "retrieved": 16,
+      "sorted_ids_sha256": "c0ce3a97c938130953cd01829fb6b7e63f0a2f05e2726616e66b73209ac646e2",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-08",
+      "retrieved": 14,
+      "sorted_ids_sha256": "0ea891ce87e57dc0d240ed975ccfdd736953d106405fd537d68aa89f4727b4b1",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-09",
+      "retrieved": 14,
+      "sorted_ids_sha256": "821a2c4463b62a9ba008833f06b5ecba072577375130f8a5f0c795cd748b9e56",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "posts",
+      "month": "2026-10",
+      "retrieved": 3,
+      "sorted_ids_sha256": "3a01363e7ef0b76ef27c2352782ffd9c24d8107fd8609f97519d6d0b3806a801",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2025-11",
+      "retrieved": 276,
+      "sorted_ids_sha256": "f55917371360fe00e91dc3f2268afcbc0af84f20f9f184b5c42cb5cefdcadac8",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2025-12",
+      "retrieved": 120,
+      "sorted_ids_sha256": "024de7c36ca84219bccccecefcb868fd1185beaa17da7df4fbe6512c1dbe1a2d",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-01",
+      "retrieved": 156,
+      "sorted_ids_sha256": "6d13ba5a0b14368cb90b300a2d7132bebf07d4b3627c8c4d38e86aa2c254ee96",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-02",
+      "retrieved": 87,
+      "sorted_ids_sha256": "a3ba076a83f40c24123617647fd1c33ffeb8b13dac1038264e13e287b466f206",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-03",
+      "retrieved": 97,
+      "sorted_ids_sha256": "e30cacc2dbf89fe2e0cb0bf07b37b769db742497282b40101193436c1044a34b",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-04",
+      "retrieved": 87,
+      "sorted_ids_sha256": "7e579bec7bae5db7d5cc7703d8346add6a8a6da9c5b2036cc60d482a7441f16d",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-05",
+      "retrieved": 81,
+      "sorted_ids_sha256": "1846a394da3cf2ac680b41bcee7e98407c1e4435abe93abc51938636e5f98788",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-06",
+      "retrieved": 123,
+      "sorted_ids_sha256": "0823eca3f90ad6a5cae5ad36071b61782b925779c31de3e8f9a8a82ca0609362",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-07",
+      "retrieved": 152,
+      "sorted_ids_sha256": "0002dbc0a82ebc9696a4fb009099b1452e45070ecac79649cfc6302e9f719da5",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-08",
+      "retrieved": 73,
+      "sorted_ids_sha256": "a7406fcfd9f388b70e52e97eb0480d525296186ce4fdbce3f72fdbc2e5bad621",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-09",
+      "retrieved": 89,
+      "sorted_ids_sha256": "114e790bad94b641396e07d381fbd033fd8cd2a8c5f0c6a3fba70d09da3264a2",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    },
+    {
+      "kind": "comments",
+      "month": "2026-10",
+      "retrieved": 21,
+      "sorted_ids_sha256": "a346a6d3f1150682d2aa6a9a7df4c34e1d78042781417389f6279b95c65e631a",
+      "remaining": [],
+      "coverage_status": "archive_cursor_exhausted"
+    }
+  ],
+  "search_passes": {
+    "thematic": {
+      "hits": 90,
+      "terms": "hex map, hexcrawl, wilderness, overland, landmarks, campaign map, terrain, hexagons, карта региона и названия сценариев."
+    },
+    "registry": {
+      "hits": 25,
+      "external_tools_at_start": 278,
+      "own_tool": "HexCrawl.ru",
+      "hits_for_own_tool": 0,
+      "new_aliases_rechecked": [
+        "sketchbook-pro",
+        "pixlr-editor",
+        "google-gemini-image-generation"
+      ],
+      "note": "Совпадение по общему хостингу Foundry уточнялось по пути конкретного проекта."
+    },
+    "candidate_union": 117
+  },
+  "candidate_ids": {
+    "posts|2025-11": [
+      "1onh2ak",
+      "1oq1iuw",
+      "1oq9ur4",
+      "1otvij9",
+      "1oujclu",
+      "1oxqpyy",
+      "1ozsa0q",
+      "1p2f3so",
+      "1p2iulw",
+      "1p89duk"
+    ],
+    "posts|2025-12": [
+      "1pd72hj",
+      "1pdhayi",
+      "1pgpm26",
+      "1pmkzyf"
+    ],
+    "posts|2026-01": [
+      "1qeuh5j",
+      "1qrchjr"
+    ],
+    "posts|2026-02": [
+      "1r86yoc"
+    ],
+    "posts|2026-04": [
+      "1sc8x07",
+      "1sdxqqb",
+      "1snfn7j"
+    ],
+    "posts|2026-05": [
+      "1t533wt",
+      "1t53en2",
+      "1tkkqq6",
+      "1tlkvo4",
+      "1tlkwz5"
+    ],
+    "posts|2026-06": [
+      "1tu2iib",
+      "1tz8g55",
+      "1u4uz4r"
+    ],
+    "posts|2026-07": [
+      "1umtsfq",
+      "1usuvnw",
+      "1uznx8n"
+    ],
+    "comments|2025-11": [
+      "nmttfpn",
+      "nnhbv65",
+      "nnhp3c5",
+      "nnhpfv0",
+      "nni6kc1",
+      "nnkkb8c",
+      "nnmh8bz",
+      "nnquuga",
+      "nnrdv7u",
+      "no1c99z",
+      "no35zy5",
+      "no3ovjh",
+      "no3t6km",
+      "no42t09",
+      "no5q5qm",
+      "no7ehj4",
+      "no7udkc",
+      "no7zl3l",
+      "no8wgzj",
+      "no955rd",
+      "noelzft",
+      "nofk4hc",
+      "nofqxws",
+      "nofrf5j",
+      "noi7diw",
+      "nosfl35",
+      "nozqoiz",
+      "np0b5db",
+      "np0zbu8",
+      "nppd2b3",
+      "npqkey9",
+      "npwr3dn",
+      "nq9wg4m",
+      "nr3crgd"
+    ],
+    "comments|2025-12": [
+      "ns57kqo",
+      "ns6sqne",
+      "nst7to6",
+      "nstkr1c",
+      "ntnn6f6"
+    ],
+    "comments|2026-01": [
+      "ny22243",
+      "o00csk6"
+    ],
+    "comments|2026-02": [
+      "o62usj1",
+      "o62vis2",
+      "o64naf4",
+      "o656u1p",
+      "o6mekrf",
+      "o7mgd2u"
+    ],
+    "comments|2026-04": [
+      "oeaqk9b",
+      "oebgilu",
+      "oemazj5",
+      "oemcfl1",
+      "of116g6",
+      "ogldob0",
+      "ogmu1tt",
+      "ogos8xf",
+      "ogov9j8",
+      "ohpqqso",
+      "ohtd045"
+    ],
+    "comments|2026-05": [
+      "okauir8",
+      "okorlht",
+      "olzq2kz",
+      "om0etvy",
+      "oncr4cd",
+      "ongffg0",
+      "onggkep",
+      "ongm2su",
+      "onhuhi2",
+      "oni3xso",
+      "oniijzv",
+      "onirzwy",
+      "onm68k8",
+      "oo3t9us"
+    ],
+    "comments|2026-06": [
+      "opxnkfm",
+      "orakt7z",
+      "orr1gzw",
+      "ot7vssv",
+      "ot9u1rk",
+      "ou1mwnq"
+    ],
+    "comments|2026-07": [
+      "ovieb2w",
+      "oxtt832",
+      "oya0xd8",
+      "oye8ntd",
+      "oyju6v2",
+      "oykuys9"
+    ],
+    "comments|2026-09": [
+      "p8f5wsn",
+      "p9n6u1b"
+    ]
+  },
+  "refetched_threads": {
+    "thread-1snfn7j.json": 16,
+    "thread-1oq9ur4.json": 23,
+    "thread-1tws6qi.json": 11,
+    "thread-1tkkqq6.json": 3,
+    "thread-1tu2iib.json": 2,
+    "thread-1tlkwz5.json": 9
+  },
+  "crossposts": {
+    "posts": 8
+  },
+  "visually_verified_artifacts": [
+    "https://i.redd.it/i47gjz4a5mvg1.png",
+    "https://i.redd.it/2a9k0ijkxw2h1.jpg",
+    "https://bathimaginable.com/wp-content/uploads/2026/06/mausritter-gothic.jpg?w=791"
+  ],
+  "recovered_archive_errors": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/posts/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-03-21T00:00:00Z",
+      "before_exclusive_utc": "2026-04-04T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/posts/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-04-04T00:00:00Z",
+      "before_exclusive_utc": "2026-04-18T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/posts/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-08T00:00:00Z",
+      "before_exclusive_utc": "2026-08-22T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/posts/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-22T00:00:00Z",
+      "before_exclusive_utc": "2026-09-05T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/posts/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-10-31T00:00:00Z",
+      "before_exclusive_utc": "2026-11-01T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2025-12-06T00:00:00Z",
+      "before_exclusive_utc": "2025-12-09T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-02-28T00:00:00Z",
+      "before_exclusive_utc": "2026-03-03T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-03-24T12:00:00Z",
+      "before_exclusive_utc": "2026-03-28T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-04-18T00:00:00Z",
+      "before_exclusive_utc": "2026-04-21T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-06-02T12:00:00Z",
+      "before_exclusive_utc": "2026-06-06T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-07-25T00:00:00Z",
+      "before_exclusive_utc": "2026-07-28T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-07-28T12:00:00Z",
+      "before_exclusive_utc": "2026-08-01T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-04T12:00:00Z",
+      "before_exclusive_utc": "2026-08-08T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-15T00:00:00Z",
+      "before_exclusive_utc": "2026-08-18T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-18T12:00:00Z",
+      "before_exclusive_utc": "2026-08-22T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-22T00:00:00Z",
+      "before_exclusive_utc": "2026-08-25T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-08-25T12:00:00Z",
+      "before_exclusive_utc": "2026-08-29T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-09-01T12:00:00Z",
+      "before_exclusive_utc": "2026-09-05T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-10-24T00:00:00Z",
+      "before_exclusive_utc": "2026-10-27T12:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Получить интервал архива",
+      "safe_locator": "/api/comments/search?subreddit=Mausritter",
+      "after_inclusive_utc": "2026-10-27T12:00:00Z",
+      "before_exclusive_utc": "2026-10-31T00:00:00Z",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "recovered": true,
+      "cause_status": "unknown"
+    }
+  ],
+  "other_source_observations": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Отдельный запрос комментариев ветки 1pdhayi",
+      "safe_locator": "/api/comments/search?link_id=1pdhayi",
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "cause_status": "unknown",
+      "impact": "Оба комментария возвращены годовым запросом и вручную проверены."
+    },
+    {
+      "tool": "Reddit media",
+      "action": "Получить оригинал карты Grimvel",
+      "safe_locator": "https://i.redd.it/ku1j5xhl0pzf1.jpeg",
+      "observed_error": "URL https://i.redd.it/ku1j5xhl0pzf1.jpeg is not accessible via this tool.",
+      "cause_status": "unknown",
+      "impact": "Прокси вернул заглушку. Критерий проверен по заголовку поста, описанию региона и двум авторским ответам из архива, которые описывают шаблон, создание и сборку."
+    }
+  ],
+  "limitations": {
+    "archive": "Охват ограничен публичным архивом. Объекты, удалённые до архивации, могли отсутствовать.",
+    "parent_threads_outside_annual_retrieval": {
+      "1oi8n6v": 1,
+      "1fv20v7": 2,
+      "10rf83e": 3,
+      "1iu6ivr": 3,
+      "1lrfbhw": 2,
+      "18h711y": 2,
+      "1n7nimo": 2,
+      "19dedc7": 1,
+      "1ogys48": 1,
+      "1okmrt6": 2,
+      "1iso63l": 3,
+      "1lji84j": 3,
+      "1lez5e2": 1,
+      "1fgkn3m": 2,
+      "1mdi4xp": 1,
+      "plpfmb": 2,
+      "158wwzu": 1,
+      "1bgcqgj": 2,
+      "1dtra8k": 1,
+      "181dg6j": 2
+    },
+    "removed_author": {
+      "posts": 4,
+      "comments": 2
+    },
+    "removed_text": {
+      "posts": 4,
+      "comments": 2
+    },
+    "language": "В основном английский, встречаются другие языки. География неизвестна. Роли инструментов берутся из фактических действий авторов."
+  },
+  "historical_exclusions": [
+    {
+      "id": "1t533wt",
+      "reason": "Готовое приключение Might As Well Jump, редактор не назван.",
+      "duplicate_related": "1t53en2",
+      "author": "lofty_jungle",
+      "published_utc": "2026-05-06T04:56:34.000Z",
+      "permalink": "https://www.reddit.com/r/Mausritter/comments/1t533wt/"
+    },
+    {
+      "id": "1onh2ak",
+      "reason": "Изображение из готового сеттинга Hell in a Hog Waller, программа не названа.",
+      "author": "Rook723",
+      "published_utc": "2025-11-03T16:53:51.000Z",
+      "permalink": "https://www.reddit.com/r/Mausritter/comments/1onh2ak/"
+    },
+    {
+      "id": "p8f5wsn",
+      "reason": "Ламинированное игровое поле и маркеры, не цифровой редактор.",
+      "author": "bckids1208two",
+      "published_utc": "2026-09-07T20:30:09.000Z",
+      "permalink": "https://www.reddit.com/r/Mausritter/comments/1w8znla/comment/p8f5wsn/"
+    },
+    {
+      "id": "1qrchjr",
+      "reason": "Рисунки гексов без идентификации цифрового инструмента.",
+      "author": "AppropriateComplex73",
+      "published_utc": "2026-01-30T17:48:19.000Z",
+      "permalink": "https://www.reddit.com/r/Mausritter/comments/1qrchjr/"
+    }
+  ],
+  "historical_search_context": [
+    {
+      "source": "https://cmartins.itch.io/hexmap-for-tiny-adventurers",
+      "description": "Старый пример карты со ссылкой по имени на Mausritter Hextool. В проверенных материалах целевого окна этого применения нет, официальный исходник инструмента не найден. Не новый участник реестра по этому срезу."
+    }
+  ],
+  "new_independent_pairs": [
+    {
+      "id": "nnmh8bz",
+      "author": "Karkadu",
+      "tool": "google-gemini-image-generation",
+      "action": "trial"
+    },
+    {
+      "id": "nnmh8bz",
+      "author": "Karkadu",
+      "tool": "pixlr-editor",
+      "action": "campaign_preparation"
+    },
+    {
+      "id": "ogos8xf",
+      "author": "mttcaval",
+      "tool": "clip-studio-paint",
+      "action": "used_in_game"
+    },
+    {
+      "id": "ongm2su",
+      "author": "Bath_Imaginable",
+      "tool": "sketchbook-pro",
+      "action": "campaign_preparation"
+    }
+  ],
+  "rank_sensitivity": {
+    "condition": "Если более подробный первичный пример покажет только генерацию ассетов в Gemini без попытки целой карты, тогда случай Gemini нужно исключить из L1. Pixlr остаётся подтверждённым.",
+    "delta_without_gemini": 3,
+    "hexcrawl_ru_place_without_gemini": "24–31"
+  },
+  "registry_delta": {
+    "added": [
+      "sketchbook-pro",
+      "pixlr-editor",
+      "google-gemini-image-generation"
+    ],
+    "total": 281,
+    "previous_registry_sha": "515c8bbf5f445c0be11c5cdd7b297d8139971643"
+  },
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mausritter-evidence.json",
+  "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "next": {
+    "queue": 4,
+    "subreddit": "KnaveRPG",
+    "procedure": "Проверить r/KnaveRPG за 01.11.2025–31.10.2026 UTC одним срезом. Использовать архив, тематический и реестровый поиск, отдельно проверить HexCrawl.ru, сохранить свидетельства и сравнение с диапазонами мест."
+  }
+}

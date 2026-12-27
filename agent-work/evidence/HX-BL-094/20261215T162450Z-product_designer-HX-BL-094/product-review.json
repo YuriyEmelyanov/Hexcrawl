@@ -1,0 +1,162 @@
+{
+  "task_id": "HX-BL-094",
+  "head_sha": "0757be83ecf8ff31642d390cef44fbc907712347",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "tree_sha": "edd3866daf51fc1c17f1c7d9f51714b4557efab4",
+  "technical_review_ref": "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md",
+  "independent_reviewer": "Независимый агент продуктовой приёмки",
+  "blind_task": "Узнать, что случилось у мельницы в прошлом походе, продолжить черновик, исправить ошибку и отправить подходящей аудитории. Повторить на телефоне после поворота.",
+  "first_attempt_ref": "blind-log.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "scenario": "Слепой ПК",
+      "result": "Ответ первым действием Chat. История открылась вторым. После правки черновик отправлен Everyone; мастер увидел строку.",
+      "evidence_ref": "blind-log.md"
+    },
+    {
+      "scenario": "Слепой телефон и поворот",
+      "result": "Ответ первым тапом Chat, затем History и поворот. Черновик видим и отправлен после исправления опечатки.",
+      "evidence_ref": "phone-rotated.png"
+    },
+    {
+      "scenario": "Пустая выдача и обычная отправка",
+      "result": "Millzzzz дал No matches. Подсказка Mill восстановила две строки. Отдельная публичная реплика в текущем чате появилась у игрока и мастера ровно по одному разу.",
+      "evidence_ref": "report.md"
+    },
+    {
+      "scenario": "Права, дата, 151 запись, восстановление",
+      "result": "Доказательства независимой технической роли. Границы детализации указаны отдельно.",
+      "evidence_ref": "../t559-0757/review.md"
+    }
+  ],
+  "desktop_ref": "desktop-history.png",
+  "mobile_ref": "phone-rotated.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 19,
+      "observation": "По одному клику видны результат проверки и движение, история уточняет тип события и место.",
+      "evidence_ref": "blind-log.md",
+      "loss_reason": "Для давнего события требуется вход через Chat и отдельная кнопка History."
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 13,
+      "observation": "Подпись Chat позволила сразу войти в нужную вкладку; History и Back to chat легко различить.",
+      "evidence_ref": "desktop-history.png",
+      "loss_reason": "Назначение селектора аудитории для обычной реплики неясно по доступному имени Who sees the roll."
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "Два действия до подробной истории, отправка из неё без возврата или прокрутки после поворота.",
+      "evidence_ref": "blind-log.md",
+      "loss_reason": null
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 9,
+      "observation": "В архиве видны дата, роль, тип броска, результат и место на обоих экранах; первая строка на 320 целиком видна.",
+      "evidence_ref": "phone-portrait.png",
+      "loss_reason": "В свежей ленте число перед результатом показано без формулы или типа. На 320 px следующая строка частично видна в прокручиваемом списке."
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 8,
+      "observation": "История, поиск, черновик и действия различимы и помещаются в узком окне.",
+      "evidence_ref": "phone-portrait.png",
+      "loss_reason": "На 320 панель отнимает около 61 px у карты. В альбомной ориентации сверху остаётся небольшой участок карты."
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 9,
+      "observation": "Черновик пережил просмотр истории и поворот. Отправка возвращает в текущий чат, сообщение дошло мастеру.",
+      "evidence_ref": "report.md",
+      "loss_reason": "В EN дата в чате и на карте оформлена на разных языках."
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 8,
+      "observation": "320×680 и 844×390 позволяют прочитать черновик и нажать Send; техническая роль подтвердила 390×844 и RU/EN.",
+      "evidence_ref": "phone-rotated.png",
+      "loss_reason": "Системную клавиатуру и её влияние на видимость поля не проверял на физическом телефоне."
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "Пустой запрос выдаёт объяснение, Clear и подходящее место. Касание подсказки восстанавливает две строки.",
+      "evidence_ref": "report.md",
+      "loss_reason": null
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 4,
+      "observation": "Место, перемещение и броски встречаются в истории чата в игровом контексте.",
+      "evidence_ref": "desktop-history.png",
+      "loss_reason": "В свёрнутой архивной строке перехода мост не отражён."
+    }
+  ],
+  "total": 90,
+  "critical_defects": [],
+  "limitations": [
+    "Эмуляция Chromium, без физической системной клавиатуры и живого участника.",
+    "Свежая лента уже содержала нужный результат; main не позволяет сравнить архив.",
+    "Права, дата, 151 запись и восстановление отнесены к отдельной технической роли. Полный построчный охват F1.0 не заявлен."
+  ],
+  "before_after": {
+    "time_seconds": {
+      "main_prior_matched_find": 0.091,
+      "main_prior_matched_send": 1.122,
+      "current_blind_desktop_find": 0.02,
+      "current_blind_desktop_send": 39.069,
+      "current_blind_desktop_observed": 45.809,
+      "current_blind_phone_find": 16.119,
+      "current_blind_phone_rotated": 24.568,
+      "current_blind_phone_send": 41.617,
+      "current_blind_phone_observed": 47.748
+    },
+    "actions": {
+      "main_prior_matched_find": 2,
+      "main_prior_matched_send": 6,
+      "current_desktop_find": 1,
+      "current_desktop_send": 7,
+      "current_phone_find": 1,
+      "current_phone_send": 9
+    },
+    "errors": {
+      "main_prior_reproduced_wrong_first_choice": 1,
+      "current_desktop_navigation": 0,
+      "current_phone_navigation": 0,
+      "current_phone_intentional_typo_corrected": 1
+    },
+    "first_try_success": {
+      "main_blind": null,
+      "current_desktop": true,
+      "current_phone": true
+    }
+  },
+  "issues_before_owner": [
+    "Компоновка, не прошедшая оценку d382, исправлена в проверенных размерах.",
+    "Подпись аудитории не объясняет применение к обычному тексту.",
+    "Открытие мобильного чата уменьшает видимую высоту карты."
+  ],
+  "owner_returns": null,
+  "verdict": "accepted",
+  "next_role": "programmer",
+  "next_step": "Закрытый стенд для точного head при выполнении условий выкладки и предъявление владельцу.",
+  "screenshots": [
+    "desktop-history.png",
+    "phone-portrait.png",
+    "phone-rotated.png"
+  ]
+}

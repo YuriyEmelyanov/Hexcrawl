@@ -1,0 +1,17 @@
+{
+  "task_id": "HX-BL-199",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "matchedTests": 4,
+    "failedTests": 0,
+    "relativeBehavior": {
+      "movedNamedPointOutside": "name, type, coordinates retained after roundtrip",
+      "movedNamedPointInside": "name and previous instance replaced",
+      "outsideBridgeAndTrail": "retained"
+    },
+    "testFile": "test/mapTransactions.test.mjs"
+  },
+  "summary": "Четыре действующих теста подтвердили сохранение внешних правок. При перебросе имя перемещённой точки сохраняется вне области замены и исчезает в её пределах. Отдельная защита по ID и слою не подтверждена.",
+  "condition_to_continue": "Подтверждена защита хотя бы одного типа объекта и политика конфликта его геометрии с новым окружением. Тогда передать дизайнеру.",
+  "score_delta": 0
+}

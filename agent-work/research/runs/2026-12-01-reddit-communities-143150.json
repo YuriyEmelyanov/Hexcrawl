@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "status": "completed_bounded_slice",
+  "run_id": "2026-12-01-reddit-communities-143150",
+  "base_sha": "002cdb8031e92478cb173df4f7731af84265f451",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-communities-143150-started.json",
+  "started_at": "2026-12-01T14:31:50.478Z",
+  "completed_at": "2026-12-01T14:39:16.772Z",
+  "stage": "Годовой проход r/crowsrpg, r/FantasyMaps и r/PirateBorg",
+  "selected_task": "Рассмотреть три следующих сообщества целиком за период 01.12.2025–30.11.2026 UTC.",
+  "selection_rationale": "Сообщества №15–17 следуют в очереди владельца и имеют сохранённые данные декабря–октября. Можно закрыть три среза в одном запуске. r/WWN следующий, работа над топ-20 подчинена приоритету Reddit.",
+  "completion_condition": "Исчерпаны архивные окна; выполнены тематический и реестровый проходы по публикациям и комментариям; к трём срезам применён дедуп по очереди; годовые, помесячные и локальные таблицы перечитаны.",
+  "last_successful_step": "Добавлены пять прямых свидетельств r/FantasyMaps о пяти локальных парах, уже учтённых в выборке. Проверены нулевой глобальный прирост и совпадение прежних диапазонов мест.",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-communities-133028.json",
+  "communities": [
+    {
+      "subreddit": "crowsrpg",
+      "priority": 15,
+      "annual_local": 2,
+      "november_local": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "archive": {
+        "posts": 22,
+        "comments": 131,
+        "reused_overlap": 961
+      },
+      "refs": {
+        "cov": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-coverage.json",
+        "ev": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-evidence.json",
+        "cmp": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-comparison.json"
+      },
+      "added_source_rows": 0,
+      "reviewed_evidence": 23,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "sha": "d70cf59eed3b5b26f820d556eea7c2a4d9fb2f5f",
+      "parent": "45fae9f42fb2bb129b89463f14fde78cecd77f0e"
+    },
+    {
+      "subreddit": "FantasyMaps",
+      "priority": 16,
+      "annual_local": 5,
+      "november_local": 3,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "archive": {
+        "posts": 207,
+        "comments": 206,
+        "reused_overlap": 6271
+      },
+      "refs": {
+        "cov": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-coverage.json",
+        "ev": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-evidence.json",
+        "cmp": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-comparison.json"
+      },
+      "added_source_rows": 5,
+      "reviewed_evidence": 19,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "sha": "1e6fd8fc3b74ec9db3f24d99f6076182caab4f95",
+      "parent": "d70cf59eed3b5b26f820d556eea7c2a4d9fb2f5f"
+    },
+    {
+      "subreddit": "PirateBorg",
+      "priority": 17,
+      "annual_local": 2,
+      "november_local": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "archive": {
+        "posts": 39,
+        "comments": 102,
+        "reused_overlap": 2838
+      },
+      "refs": {
+        "cov": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json",
+        "ev": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-evidence.json",
+        "cmp": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-comparison.json"
+      },
+      "added_source_rows": 0,
+      "reviewed_evidence": 32,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "sha": "5942927f7f387d090de472c98784bb9f91cec94c",
+      "parent": "ef7fdde4da0ef3430b5da9db16158255709e4df0"
+    }
+  ],
+  "coverage": {
+    "reused_rows": 10070,
+    "november_posts": 268,
+    "november_comments": 439,
+    "windows": 24,
+    "owner_domain_hits": 0,
+    "limits": [
+      "Архивные листинги исчерпаны, полнота всего Reddit неизвестна.",
+      "В r/FantasyMaps на 7 комментариев больше по листингу, чем в месячном агрегаторе Arctic Shift. Причина неизвестна. У r/crowsrpg и r/PirateBorg агрегатор вернул пустой ряд."
+    ]
+  },
+  "recovered_archive_errors": [
+    {
+      "error_code": "422",
+      "observed_error": "Timeout. Maybe slow down a bit"
+    }
+  ],
+  "november_finding": {
+    "subreddit": "FantasyMaps",
+    "author": "Warpspeednyancat",
+    "source": "https://www.reddit.com/r/FantasyMaps/comments/1xscomj/",
+    "published_utc": "2026-11-10T03:39:02Z",
+    "tool_ids": [
+      "dungeondraft",
+      "krita",
+      "dungeondraft-custom-snap-mod"
+    ],
+    "duplicate": "https://www.reddit.com/r/dungeondraft/comments/1xscqdi/",
+    "delta": 0
+  },
+  "reddit_snapshot": {
+    "communities_reviewed": 17,
+    "communities_planned": 37,
+    "annual_total": 307,
+    "november_total": 17,
+    "hexcrawl_ru_annual": {
+      "authors": 2,
+      "rank_min": 25,
+      "rank_max": 36
+    }
+  },
+  "registry": {
+    "verified_external": 293,
+    "delta": 0,
+    "remaining_to_historical_target": 0,
+    "reviewed": [
+      "Cornath Roads: генератор дорожных событий без картографической операции.",
+      "Jolly Rogenerator: публичные функции листа персонажа и игрового процесса. Для The Cartographer автор исторически указывал приватные карты сокровищ, региональные гексы не подтверждены."
+    ]
+  },
+  "sources": {
+    "annual": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+    "subreddits": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "baseline_preserved_ref": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+    "checkpoint": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "70fa6ed4-c118-8331-a9a4-c316a692c5c7",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T14:30:00Z",
+          "started_at": "2026-12-01T14:31:00.054457Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T14:31:39.986Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "680f3e77-7584-8325-89f4-a49b6492424b",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T14:00:00Z",
+          "started_at": "2026-12-01T13:57:44.758334Z",
+          "completed_at": "2026-12-01T14:03:21.338942Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T14:31:39.893Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "70fa6ed4-c118-8331-a9a4-c316a692c5c7",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T14:30:00Z",
+          "started_at": "2026-12-01T14:31:00.054457Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T14:39:14.324Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "680f3e77-7584-8325-89f4-a49b6492424b",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T14:00:00Z",
+          "started_at": "2026-12-01T13:57:44.758334Z",
+          "completed_at": "2026-12-01T14:03:21.338942Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T14:39:14.243Z"
+      }
+    ]
+  },
+  "rating_games_changed": false,
+  "next": {
+    "queue": 18,
+    "subreddit": "WWN",
+    "procedure": "Продолжить с r/WWN (№18). Переиспользовать сохранённый охват декабря–октября, закрыть ноябрьские окна и сверить следующие сообщества по очереди.",
+    "first_open_month": "2026-11",
+    "first_open_window": {
+      "start_inclusive": "2026-11-01T00:00:00Z",
+      "end_exclusive": "2026-12-01T00:00:00Z",
+      "resume_overlap_ids": []
+    },
+    "following": [
+      "DnD",
+      "ForbiddenLands"
+    ]
+  },
+  "needs_owner_action": false
+}

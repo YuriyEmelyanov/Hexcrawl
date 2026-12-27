@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-063446-summary",
+  "task_id": "HX-RSR-001",
+  "status": "completed_with_saved_checkpoints",
+  "launch_started_at": "2026-12-04T06:34:46.218727566Z",
+  "recorded_at": "2026-12-04T07:19:34Z",
+  "branch": "agent-operations",
+  "stage_count": 4,
+  "stages": [
+    {
+      "order": 1,
+      "run_id": "2026-12-04-063446-worldbuilding-january-tail-comments",
+      "result_ref": "agent-work/research/runs/2026-12-04-063446-worldbuilding-january-tail-comments.json",
+      "status": "checkpoint_saved",
+      "result": "r/worldbuilding Jan 22–31 tail traversed; 17,112 unique comments; no untraversed tail; two confirmed author–tool pairs added."
+    },
+    {
+      "order": 2,
+      "run_id": "2026-12-04-065355-crowdrepublic-2020",
+      "result_ref": "agent-work/research/runs/2026-12-04-065355-crowdrepublic-2020.json",
+      "status": "completed_bounded_stage",
+      "result": "Six dated 2020 CrowdRepublic RPG campaigns profiled; no regional-hex creation/filling operation confirmed; matrix 51 documented / 43 pre-launch / 59 open."
+    },
+    {
+      "order": 3,
+      "run_id": "2026-12-04-070620-worldbuilding-january-gap-retry",
+      "result_ref": "agent-work/research/runs/2026-12-04-070620-worldbuilding-january-gap-retry.json",
+      "status": "checkpoint_saved",
+      "result": "17 of first 20 January exact gaps closed; no new L1 evidence."
+    },
+    {
+      "order": 4,
+      "run_id": "2026-12-04-071414-worldbuilding-january-gap-retry-2",
+      "result_ref": "agent-work/research/runs/2026-12-04-071414-worldbuilding-january-gap-retry-2.json",
+      "status": "checkpoint_saved",
+      "result": "15 of next 20 January exact gaps closed; no new L1 evidence."
+    }
+  ],
+  "reddit": {
+    "period_utc": [
+      "2025-12-01T00:00:00Z",
+      "2026-12-01T00:00:00Z"
+    ],
+    "verified_cells": 797,
+    "total_cells": 888,
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "DnD"
+    ],
+    "worldbuilding_january": {
+      "unique_ids_known": 54207,
+      "verified_seconds": 2286000,
+      "total_seconds": 2678400,
+      "verified_ratio": 0.853494623655914,
+      "exact_open_before_launch": 250,
+      "exact_open_after_launch": 218,
+      "exact_windows_closed": 32,
+      "untraversed_tail": false
+    },
+    "confirmed_pairs": {
+      "before": 233,
+      "after": 235,
+      "conditional_after": 243,
+      "tools": 68
+    },
+    "rank_changes": [
+      {
+        "tool": "Wonderdraft",
+        "authors_before": 11,
+        "authors_after": 12,
+        "rank": 4
+      },
+      {
+        "tool": "GIMP",
+        "authors_before": 9,
+        "authors_after": 10,
+        "rank_before_range": "5–8",
+        "rank_after": 5
+      }
+    ],
+    "google_trends_columns_preserved": true,
+    "dnd_cursor_changed": false
+  },
+  "crowdfunding": {
+    "matrix": {
+      "total": 153,
+      "documented_bounded": 51,
+      "before_independent_launch": 43,
+      "open": 59
+    },
+    "stage": "CrowdRepublic × 2020",
+    "profiled_campaigns": 6,
+    "confirmed_regional_hex_operations": 0,
+    "exact_signals": [
+      {
+        "title": "Call of Cthulhu Starter",
+        "amount": 1763500,
+        "currency": "RUB",
+        "backers": 652
+      },
+      {
+        "title": "Midgard. Книга Героев",
+        "amount": 731760,
+        "currency": "RUB",
+        "backers": 145
+      }
+    ],
+    "identity_boundaries": [
+      "Midgard is a D&D 5e supplement, not a standalone game.",
+      "Fallout: Wasteland Warfare RPG is distinct from Fallout 2d20."
+    ]
+  },
+  "competitors": {
+    "registry_external": 313,
+    "segmentation_rows": 313,
+    "delta": 0,
+    "coverage_preserved": true
+  },
+  "gates": {
+    "active_game_ranking_changed": false,
+    "numeric_method_changed": false,
+    "product_backlog_changed": false,
+    "main_changed": false,
+    "owner_action_required": false
+  },
+  "next": {
+    "priority": "Continue available non-DnD Reddit gaps before other directions.",
+    "reddit": "r/worldbuilding January exact gaps after 1767618000 or next available unclosed community; 218 exact windows remain.",
+    "crowdfunding": "CrowdRepublic × 2019 after the next saved Reddit stage.",
+    "dnd": "Keep existing cursor; do not repeat without a new archive opportunity."
+  },
+  "commits": {
+    "reddit_tail": "5c61e3b3c08f1450e8b53a2043ee928e70550d09",
+    "crowdrepublic_2020": "f162c733fdeaf695fba82efb28a145c37d607210",
+    "reddit_gap_1": "3689d79a678eed0e0739398ce8fe5fec01c29a22",
+    "reddit_gap_2": "e0dbfe736f4dbcdee1cc9e3fcbba29d86f086504"
+  },
+  "needs_owner_action": false
+}

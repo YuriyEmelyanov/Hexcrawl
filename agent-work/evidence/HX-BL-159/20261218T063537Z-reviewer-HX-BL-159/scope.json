@@ -1,0 +1,249 @@
+{
+  "task_id": "HX-BL-159",
+  "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
+  "sources": [
+    "backlog.json#HX-BL-159",
+    "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
+    "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
+    "agent-work/specs/HX-BL-159-controls-F2.0.md",
+    "specs/HX-BL-159-consistent-controls-F1.0.md"
+  ],
+  "supplement": "F2 — обозначения выбранного раздела, раскрытого инструмента и фокуса, Escape, сохранение контекста, игровой цикл, сравнение #556 и слепое задание. Нужен полный каталог повторов со статусом каждого. Без новых настроек и игровых команд.",
+  "rows": {
+    "HX-BL-159/requirements/1": {
+      "source": "HX-BL-110 · Единые пиктограммы",
+      "test": "Сравнить каталог пиктограмм с исходниками и отрисовкой во всех ролях",
+      "location": "EditIcon, Party, vttGuest",
+      "observed": "Общий карандаш на двух масштабах, именованные цвета героя, один знак команды на панели и вкладке.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/reconciliation.json",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-159/requirements/2": {
+      "source": "HX-BL-152 · Единообразие элементов управления",
+      "test": "Сверить общие стили, клавиши и состояния семи групп контролов",
+      "location": "VttPlaceFields, App, styles.css",
+      "observed": "Скрытое поле импорта исключено из Tab, Escape возвращает фокус к аудитории, нажатие имеет нижний маркер.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/ready.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-159/acceptance_outline/1": {
+      "source": "Сопоставить одинаковые действия и объекты в редакторе и игре. Во всех доступных представлениях их можно узнать по значку и названию.",
+      "test": "Составить перечень повторов по экранам и сопоставить имена",
+      "location": "docs/vtt-workspace-controls.md",
+      "observed": "Сопоставлены названия редактора, игры, обеих ролей и свёрнутого состояния в двух языках. Маршрут / Route унифицирован.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/reconciliation.json",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-159/acceptance_outline/2": {
+      "source": "Проверить все критерии scope_items и применимые общие требования эпика HX-BL-157.",
+      "test": "Сверить общий эпик и оба пункта по исходному ID",
+      "location": "agent-work/specs/HX-BL-159-scope-F2.1.json",
+      "observed": "Два исходных пункта, восемь общих условий, пять обязательных AC учтены без исключений.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/result.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-110/requirements/1": {
+      "source": "Согласовать обозначения объектов на карте, в панели и виджетах.",
+      "test": "Сверить типы POI, варианты значков, календарь и погоду",
+      "location": "App, OneMileArtwork, room-view, VttCalendarWidget, VttWeatherWidget",
+      "observed": "Знак точки следует активной карте. У погоды имя состояния, у даты значение. Сохранение даты возвращает фокус.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/full.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-110/requirements/2": {
+      "source": "Одинаково обозначать одну сущность или действие на карте, в панели, закладках, окнах и виджетах.",
+      "test": "Проверить повторы во всех существующих представлениях. Будущие закладки по F1",
+      "location": "EditIcon, VttTimeControls, Party, workspace-panel.css",
+      "observed": "Знак редактирования унифицирован, закрытие и сворачивание различаются, роли имеют разные права. Будущие закладки оговорены в F1.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/reconciliation.json",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-110/acceptance_outline/1": {
+      "source": "Есть каталог соответствий и снимки RU/EN. Различимы активное, недоступное и выбранное состояния.",
+      "test": "Снять RU/EN для состояний и сверить визуальные отличия",
+      "location": "styles.css, workspace-panel.css",
+      "observed": "Снимки двух языков, выбранная вкладка и раскрытый инструмент отмечены разными формами, блокировка кнопок сохраняется.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/layouts.zip",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-110/acceptance_outline/2": {
+      "source": "Сопоставить повторяющиеся обозначения и проверить доступное имя каждой кнопки со значком.",
+      "test": "Обойти кнопки со значком и проверить единственность имени",
+      "location": "scripts/control-inventory.mjs, audit/reconcile.mjs",
+      "observed": "934 определения, 43 JSX с графическими признаками по фильтру, 409 пар при готовом интерфейсе. В парах нет пропусков имён и открытых для чтения SVG внутри кнопок.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/reconciliation.json",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-152/requirements/1": {
+      "source": "Согласовать оформление и поведение кнопок, полей, списков, переключателей, вкладок, заголовков и окон.",
+      "test": "Инвентаризировать кнопки, поля, списки, переключатели, вкладки, заголовки и окна, проверить поведение",
+      "location": "styles.css, VttPlaceFields, Party, App",
+      "observed": "Доступны клавиатурный фокус, подписанные поля и список аудитории. Проверены формы, вкладки и заголовки в панелях, закрытие окна и возврат к команде.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/vtt-place-cards.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "HX-BL-152/acceptance_outline/1": {
+      "source": "В редакторе, у мастера и у игрока одинаковые элементы узнаваемы и работают предсказуемо.",
+      "test": "Сравнить редактор, ведущего и два гостевых контекста",
+      "location": "App, vttGuest, guestLabels",
+      "observed": "В двух языках сохранены одинаковые команды, индивидуальная раскладка и отдельная область игры у каждого участника.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/workspace-panel.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/1": {
+      "source": "ПК, планшет и смартфон в обеих ориентациях, RU и EN.",
+      "test": "Матрица семи размеров F1 на двух языках",
+      "location": "workspace-panel.css",
+      "observed": "28 комбинаций роль × язык × размер. В обеих ориентациях кнопки доступны в центре, включая 320 px.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/paired.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/2": {
+      "source": "Проверить мышь, клавиатуру и касания в применимых сценариях.",
+      "test": "Мышь, клавиши, touch и изменение visualViewport",
+      "location": "workspace-panel, vttChat, VttPlaceFields",
+      "observed": "Клавиши, мышь и касания. Эмуляция изменения высоты и сдвига видимой области без системной клавиатуры телефона.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/input.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/3": {
+      "source": "Проверить доступность команд, отсутствие перекрытий и обрезанного текста.",
+      "test": "Геометрия, доступность hit-test, длинные значения",
+      "location": "workspace-panel, vttChat",
+      "observed": "При уменьшении доступной области поле и отправка видны и доступны по центру. На 320 px при чате высота карты 352 px, возвращается к 426.65625.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/return.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/4": {
+      "source": "Сохранять личные настройки и позволять вернуть исходное расположение.",
+      "test": "Стороны, размер, сброс, перезагрузка",
+      "location": "workspace-panel",
+      "observed": "Проверены стороны панели, изменение размера, восстановление и сброс.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/workspace-panel.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/5": {
+      "source": "Мастер и каждый игрок независимо управляют своим рабочим пространством.",
+      "test": "Раздельные предпочтения в трёх контекстах",
+      "location": "workspace-panel",
+      "observed": "Раздельные настройки редактора, мастера и двух гостей.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/workspace-panel.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/6": {
+      "source": "Учитывать текущие права доступа во всех представлениях, в том числе при их изменении.",
+      "test": "Выдать и отозвать доступ, проверить DOM и подсказки",
+      "location": "VttPlaceFields, hero-player-ui",
+      "observed": "После отзыва у второго нет карточки, сохранения и упоминания в подсказках. Первый сохранил карточку.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/rights.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/7": {
+      "source": "Проверять доступность функций при росте количества объектов и инструментов.",
+      "test": "Длинные имена и заполненные списки, виджеты и перекрытия",
+      "location": "VttHeroCards, vttRosterPanel, hero-player-ui",
+      "observed": "12 длинных имён и отдельная тринадцатая карточка, назначение и отзыв с прокруткой. 40 проверок пересечений в workspace-panel.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/rights.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "shared/8": {
+      "source": "Сравнить отзывчивость на одной карте до и после изменения, исключить заметное замедление.",
+      "test": "Сопоставить на одной карте выбор режима, чат и кубики до и после",
+      "location": "App, vttGuest",
+      "observed": "Classic seed 42. Медианы открытия чата и кубиков в мс до → после у мастера 56,5/51,5 → 63,5/51,5, у гостя 65/55,5 → 50/46. Это время автоматизации, не человеческое. По одному действию на команду.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/paired.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "CTRL-AC01": {
+      "source": "CTRL-AC01",
+      "test": "- **CTRL-AC01** Сопоставить каталог с каждым местом использования, названиями и состояниями. Каждая кнопка со значком имеет одно доступное имя. Декоративный SVG не объявляется второй раз. Разные команды не имеют неразличимых обозначений в одном контексте.",
+      "location": "docs/vtt-workspace-controls.md, src/guestLabels.ts",
+      "observed": "Сопоставлены декларации и готовые представления. Декоративные SVG скрыты, команды редактирования и быстрого броска имеют собственные имена.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/reconciliation.json",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "CTRL-AC02": {
+      "source": "CTRL-AC02",
+      "test": "- **CTRL-AC02** Одинаковые кнопки, поля, списки, переключатели, вкладки, заголовки и окна следуют существующим размерам и фокусу. Выбранное, недоступное и нажатое состояния различимы без одного только цвета. Повторный клик по недоступной команде не действует.",
+      "location": "styles.css, vttDiceTray, Party",
+      "observed": "Состояния вкладки, инструмента и фокуса различаются, повторное касание отправки при блокировке не активирует её повторно.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/catalog.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "CTRL-AC03": {
+      "source": "CTRL-AC03",
+      "test": "- **CTRL-AC03** Проверить Tab, стрелки на вкладках, Enter и пробел на кнопках, Escape в закрываемом окне, возврат фокуса к источнику, ввод в поле без горячих клавиш карты. Мышь и касание выполняют одну операцию. Не добавлять подтверждений, настроек и поясняющих блоков.",
+      "location": "vttGuest, App, VttPlaceFields",
+      "observed": "Убрана невидимая остановка Tab. Enter вызывает выбор файла. Escape из кубиков возвращает фокус, стрелка переходит к персонажам без сдвига карты.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/focus.log",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "CTRL-AC04": {
+      "source": "CTRL-AC04",
+      "test": "- **CTRL-AC04** Для мастера и двух игроков сверить фактические права до и после отзыва, отсутствие скрытых данных в названиях и подсказках. Выбор одного участника не меняет другой браузер. Повторить с длинными именами и большим количеством героев.",
+      "location": "VttHeroCards, VttPlaceFields",
+      "observed": "Два независимых гостя. Доступ появляется, используется и отзывается. Проверены редактор поля и отсутствие следа в подсказках.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/rights.log",
+      "status": "existing",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    },
+    "CTRL-AC05": {
+      "source": "CTRL-AC05",
+      "test": "- **CTRL-AC05** Снять до/после на одной карте в RU и EN. ПК 1363×936, планшет 768×1024, телефон 390×844 и обратные ориентации, узкий экран 320×640. Проверить обе стороны и сворачивание, личные размеры, оверлеи, видимую площадь, прокрутку, обрезку и отклик. Сопоставить путь выбора режима и входа в чат, убедиться в отсутствии лишних действий.",
+      "location": "workspace-panel.css, App",
+      "observed": "Снимки #556 и 42160b0. Геометрия выбора режима 270×33,375 на 320 px идентична. Чат временно занимает больше места в портрете, ручной размер доступен.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/layouts.zip",
+      "status": "implemented",
+      "technical": "pass",
+      "technical_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    }
+  },
+  "version": [
+    "42160b088cd76065d5e1993415b39342e32d72e6",
+    "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "a49495f6f578b0dcd0d4498fe0baf6d6db86f308"
+  ]
+}

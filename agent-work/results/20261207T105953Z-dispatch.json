@@ -1,0 +1,143 @@
+{
+  "launch_started_at": "2026-12-07T10:59:53Z",
+  "completed_at": "2026-12-07T11:37:04Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T11:00:20Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T10:28:37.119094+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T11:37:04Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T10:28:37.119094+00:00"
+    },
+    "restored": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "task_id": "HX-BL-090",
+      "role": "business_analyst",
+      "stage": "specify_compact_time_and_effect_widgets",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T110116Z-business_analyst-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T110116Z-business_analyst-HX-BL-090-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110116Z-business_analyst-HX-BL-090/proposal.json"
+    },
+    {
+      "sequence": 2,
+      "task_id": "HX-BL-090",
+      "role": "programmer",
+      "stage": "implement_compact_time_and_effect_widgets",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T110524Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T110524Z-programmer-HX-BL-090-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/verification.json"
+    },
+    {
+      "sequence": 3,
+      "task_id": "HX-BL-085",
+      "role": "reviewer",
+      "stage": "independent_verify_personal_hero_links_and_access",
+      "status": "changes_requested",
+      "result_ref": "agent-work/results/20261207T111355Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T111355Z-reviewer-HX-BL-085-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T111355Z-reviewer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 4,
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "stage": "fix_hero_access_revision_and_same_tab_invitation",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T112142Z-programmer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T112142Z-programmer-HX-BL-085-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T112142Z-programmer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 5,
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "stage": "reserve_camp_clock_and_effect_expiry",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T112751Z-business_analyst-HX-BL-096.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-096-reserve-draft.md"
+    },
+    {
+      "sequence": 6,
+      "task_id": "HX-BL-090",
+      "role": "reviewer",
+      "stage": "independently_accept_time_and_effect_widget_corrections",
+      "status": "accepted_exact_head",
+      "result_ref": "agent-work/results/20261207T112840Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T112840Z-reviewer-HX-BL-090-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/verification.json"
+    }
+  ],
+  "stop_reason": "next_programmer_stage_below_time_gate",
+  "next": {
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "role": "programmer",
+    "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+    "step": "Обновить общий приватный стенд точным проверенным коммитом PR №544 7eee249e1. Подтвердить версию и доступ владельца, затем передать прямую ссылку и сценарий личной приёмки.",
+    "handoff_ref": "agent-work/handoffs/20261207T112840Z-reviewer-HX-BL-090-programmer.json",
+    "readiness": "ready",
+    "remaining_seconds": 1369,
+    "min_remaining_seconds_exclusive": 1800
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-085",
+      "pr": 545,
+      "head_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
+      "step": "После успешного GitHub Check независимо подтвердить HX085-REV01 и HX085-REV02 на новом SHA PR №545. При успешной проверке передать полный резерв потерянной комнаты по CARD-R07.",
+      "handoff_ref": "agent-work/handoffs/20261207T112142Z-programmer-HX-BL-085-reviewer.json",
+      "checks": {
+        "id": 47810102056,
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_number": 779,
+        "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47810102056/jobs",
+        "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47810102056/logs",
+        "workflow_id": 363737317
+      }
+    },
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    }
+  ],
+  "check_summary": {
+    "queue_ref": "agent-work/backlog.json",
+    "approvals_ref": "agent-work/approvals.json",
+    "locks_ref": "agent-work/execution-locks.json",
+    "locks_released": true
+  },
+  "private_stand": {
+    "pr": 544,
+    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+    "version": 41,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "previous_build_ready_to_replace_with_reviewed_544",
+    "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T100201Z-programmer-HX-BL-090/private-stand.json",
+    "next_reviewed_head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+    "next_review_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/verification.json"
+  },
+  "new_public_releases": [],
+  "active_project_claims": [
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-04-203102-islands"
+    }
+  ]
+}

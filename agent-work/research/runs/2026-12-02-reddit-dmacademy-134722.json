@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dmacademy-134722",
+  "status": "checkpoint",
+  "stage": "r_dmacademy_november_archive",
+  "started_at": "2026-12-02T13:47:22.492Z",
+  "completed_at": "2026-12-02T13:49:07.662Z",
+  "objective": "Close r/DMAcademy November 2026 as far as the source allows, without artificial client timeout.",
+  "completion_condition": "Exhaust both streams or save exact continuation after substantive screening.",
+  "last_successful_step": "Completed all 839 available posts and screened 694 comments through the exact partial cursor.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive",
+    "action": "paginate comments",
+    "safe_locator": "r/DMAcademy November 2026"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "archive_backend_timeout",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-comparison.json"
+  ],
+  "outcome": {
+    "records_screened": 1533,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Resume r/DMAcademy comments at before=1795980724; meanwhile proceed to r/DnDBehindTheScreen; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dmacademy-134722.json"
+}

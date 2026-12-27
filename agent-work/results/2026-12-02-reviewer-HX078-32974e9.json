@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-32974e9",
+  "execution_started_at": "2026-12-02T07:59:09.054Z",
+  "role": "reviewer",
+  "status": "release_2_accepted_awaiting_owner_publication",
+  "next_role": null,
+  "conditional_release_role": "programmer",
+  "next_step": "Ожидается отдельное разрешение владельца выпустить PR №524 на 32974e9. После разрешения программист сверяет принятый пакет и публикует только этот SHA по правилу main-only.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-32974e9-release.json",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
+  "source_programmer_result_ref": "agent-work/results/2026-12-02-programmer-HX078-legacy-provenance.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/score-assessment.json",
+  "review_ready": false,
+  "publication_authorized": false,
+  "execution_authorized": false,
+  "required_from_owner": "Отдельное разрешение на выпуск PR №524 на 32974e9b1d3e221141eddfb4462d32f880280b20",
+  "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "findings": [],
+  "confirmed_previous_findings": [
+    "VTT2-REV-05",
+    "VTT2-REV-06",
+    "VTT2-REV-07",
+    "VTT2-REV-08",
+    "VTT2-REV-09",
+    "VTT2-CI-01"
+  ],
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "publication_rule_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
+  "verdict": "accepted",
+  "result": "Независимый проверяющий принял точный пакет. После скрытия отрисовка выбранной реки и её стрелки исчезает, соседняя река и ссылка сохранены. На карте мастера отмечен гекс, известный из старой истории; у гостя он появляется после нового наблюдения.",
+  "completed_at": "2026-12-02T08:29:41.136Z",
+  "reason": "Свободный готовый пакет по приоритету владельца и строго больше 20 минут на старте независимой приёмки.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-32974e9.json",
+    "generation": 1350,
+    "remaining_ms_at_claim": 2161908
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T08:23:03.835Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T08:29:41.136Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+    "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+    "pr_base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node:test",
+    "path": "test/vttRoutes.test.mjs",
+    "scenario_or_risk": [
+      {
+        "id": "VTT2-REV-08",
+        "test": "hiding a resized legacy river removes its remembered stroke and arrow only",
+        "risk": "Историческое русло/стрелка после правки полноводности не скрываются, либо исчезает другая река.",
+        "reuse_or_new_reason": "Существующий импорт не менял полноводность; новый сценарий переиспользует fixtures модели и содержит контрольный соседний водоток."
+      },
+      {
+        "id": "VTT2-REV-09",
+        "test": "the room remembers only disclosed artwork through a route, map edits, and restart",
+        "risk": "Посещённый в старой комнате гекс ошибочно отображается как новый или получает свежий гостевой снимок.",
+        "reuse_or_new_reason": "Изменена одна проверка мастерской метки в действующем сценарии, сохранена проверка отсутствия гостевого снимка."
+      }
+    ],
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab...32974e9b1d3e221141eddfb4462d32f880280b20",
+    "targeted": {
+      "executed": 13,
+      "passed": 13,
+      "skipped": 0
+    },
+    "prior_parent_diagnostics": {
+      "failed_changed_cases": 2
+    },
+    "temporary_browser_diagnostics_counted": false
+  },
+  "limitations": [
+    "Миграция проверена в Chromium на локальных сборках Sites с SQLite-адаптером D1.",
+    "Проверены соседние реки с различимой геометрией и портретный гостевой экран.",
+    "Промежуточный рельеф VTT2-Q02 вне этого выпуска."
+  ],
+  "checks": {
+    "exact_ci": {
+      "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+      "run_id": 46837850696,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
+      "status": "success",
+      "jobs": [
+        {
+          "id": 143310639598,
+          "name": "browser",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            }
+          ]
+        },
+        {
+          "id": 143310639888,
+          "name": "world-random",
+          "conclusion": "success",
+          "steps": []
+        },
+        {
+          "id": 143310639905,
+          "name": "check",
+          "conclusion": "success",
+          "steps": []
+        },
+        {
+          "id": 143310641441,
+          "name": "engraved-map-comparison",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "local": {
+      "sites_build": "passed",
+      "tsc": "passed",
+      "targeted": {
+        "executed": 13,
+        "passed": 13,
+        "skipped": 0
+      },
+      "production_https": "passed"
+    }
+  },
+  "main_changed": false,
+  "published": false
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+  "head_tree_sha": "1dc3745899dcfe025bdc2f86a244d2f85c529d4a",
+  "description": "Desktop browser used the built app and actual merge and delete UI, plus clean-browser JSON import. Both controls compared Undo/Redo and RNG. Analytics requests intentionally blocked.",
+  "chromium": "158.0.8127.0",
+  "node": "v24.22.3",
+  "mapEvents": [
+    {
+      "name": "direct-delete-control",
+      "anchorStillExists": false,
+      "orphanNote": null,
+      "restoredRng": true,
+      "dialogs": [
+        {
+          "kind": "confirm",
+          "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nGM notes will be removed (1) at 0,0.\n\nDelete the region? Undo restores the map."
+        }
+      ],
+      "reloadAlerts": []
+    },
+    {
+      "name": "reroll-delete-control",
+      "anchorStillExists": false,
+      "orphanNote": null,
+      "restoredRng": true,
+      "dialogs": [
+        {
+          "kind": "confirm",
+          "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nGM notes will be removed (1) at 0,0.\n\nDelete the region? Undo restores the map."
+        }
+      ],
+      "reloadAlerts": []
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "tag": "direct-delete-control",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "tag": "direct-delete-control-reload",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "tag": "reroll-delete-control",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "tag": "reroll-delete-control-reload",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    }
+  ]
+}

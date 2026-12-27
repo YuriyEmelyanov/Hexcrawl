@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "stage": "GL-F3-AC01 checkpoint",
+  "pr": 532,
+  "branch": "agent/hx068-great-lake-f1",
+  "base_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "head_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+  "tree_sha": "fe64fcaaa59725c73abc539e791759c6e52a34b8",
+  "evidence_status": "partial_ui_scope",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "feedback_id": "HX-FB-030",
+  "outcome": "Great Lake is in the Biome select; candidate prompt animation and text removed; coast selection retained. Save schema unchanged.",
+  "tests": {
+    "target": {
+      "path": "test/regionGeneration.test.mjs",
+      "baseline_failures": 5,
+      "passed": 5
+    },
+    "browser_case_added_in_existing_suite": true,
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47351650892",
+    "ci_snapshot": [
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "test_change_summary": {
+      "base_sha": "52346462e21decc798f937b9b6efa231371c6782",
+      "head_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+      "added": 1,
+      "removed": 0,
+      "modified": 5,
+      "suites": [
+        {
+          "suite": "Node / regionGeneration",
+          "added": 0,
+          "removed": 0,
+          "modified": 5,
+          "scenario": "Use the Biome selector entry and check retained coast choice. Reuses the five existing lake cases."
+        },
+        {
+          "suite": "browser / generation.smoke",
+          "added": 1,
+          "removed": 0,
+          "modified": 0,
+          "scenario": "Actual selector options, start candidate and short flow at a narrow window; existing Node tests lack DOM coverage."
+        }
+      ]
+    }
+  },
+  "hydrology_diagnostic": {
+    "method": "Detached runtime harness on exact tree. Classic locality at (0,0), then mainland locality only. Identify lake-boundary vertices by accepted lake cells. Use manual river validator as a bounded experimental control.",
+    "scenarios": [
+      {
+        "seed": 8,
+        "water": [
+          "0,0",
+          "-1,0",
+          "0,-1",
+          "-1,1",
+          "0,1",
+          "1,0"
+        ],
+        "anchor": {
+          "q": 1,
+          "r": -1
+        },
+        "added": true,
+        "count": 2,
+        "rivers": 2,
+        "directionAtLake": []
+      },
+      {
+        "seed": 8,
+        "water": [
+          "0,0",
+          "-1,0",
+          "0,-1",
+          "-1,1",
+          "0,1",
+          "1,0"
+        ],
+        "anchor": {
+          "q": -2,
+          "r": 0
+        },
+        "added": true,
+        "count": 3,
+        "rivers": 3,
+        "directionAtLake": []
+      },
+      {
+        "seed": 8,
+        "water": [
+          "0,0",
+          "-1,0",
+          "0,-1",
+          "-1,1",
+          "0,1",
+          "1,0"
+        ],
+        "anchor": {
+          "q": -2,
+          "r": 2
+        },
+        "added": true,
+        "count": 4,
+        "rivers": 5,
+        "directionAtLake": []
+      },
+      {
+        "seed": 281,
+        "water": [
+          "0,0",
+          "1,-1",
+          "0,1",
+          "2,-1",
+          "1,1",
+          "2,0"
+        ],
+        "anchor": {
+          "q": 0,
+          "r": -1
+        },
+        "added": true,
+        "count": 3,
+        "rivers": 2,
+        "directionAtLake": []
+      },
+      {
+        "seed": 281,
+        "water": [
+          "0,0",
+          "1,-1",
+          "0,1",
+          "2,-1",
+          "1,1",
+          "2,0"
+        ],
+        "anchor": {
+          "q": -1,
+          "r": 2
+        },
+        "added": true,
+        "count": 4,
+        "rivers": 3,
+        "directionAtLake": []
+      },
+      {
+        "seed": 281,
+        "water": [
+          "0,0",
+          "1,-1",
+          "0,1",
+          "2,-1",
+          "1,1",
+          "2,0"
+        ],
+        "anchor": {
+          "q": 0,
+          "r": 2
+        },
+        "added": true,
+        "count": 5,
+        "rivers": 3,
+        "directionAtLake": []
+      }
+    ],
+    "prototype_ports": [
+      {
+        "seed": 8,
+        "anchor": {
+          "q": 1,
+          "r": -1
+        },
+        "regionId": 2,
+        "dryCells": 8,
+        "lakeAdjacentVertices": 9,
+        "lakePortsFoundByStandardGeneration": 0,
+        "inlet": null,
+        "outlet": null
+      },
+      {
+        "seed": 281,
+        "anchor": {
+          "q": 0,
+          "r": -1
+        },
+        "regionId": 3,
+        "dryCells": 10,
+        "lakeAdjacentVertices": 9,
+        "lakePortsFoundByStandardGeneration": 0,
+        "inlet": null,
+        "outlet": null
+      }
+    ],
+    "source_refs": [
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c86735986865f0f07a7f9947ad58690d665d7883/src/App.tsx",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c86735986865f0f07a7f9947ad58690d665d7883/src/manualRiverGeometry.ts"
+    ],
+    "finding": "The current fallback searches getLakesForRegion on local region cells, so a lake owned by a neighbouring region is absent from those inlet/outlet passes. The tested usual bank did not contact the basin. Standalone short paths accepted by manual validation were not found on those two examples. This is not a claim that no valid integrated route exists.",
+    "pending": "Prefer eligible adjacent lake vertices during existing shore-region river selection, then validate whole graph and map transaction for both direction fixtures."
+  }
+}

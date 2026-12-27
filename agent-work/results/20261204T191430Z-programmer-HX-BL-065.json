@@ -1,0 +1,189 @@
+{
+  "status": "implementation_complete_ci_pending",
+  "pr": 537,
+  "branch": "agent/hx065-classic-automatic-delta",
+  "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "1164b43636d781460662b4160bf94e8a71857ea7",
+  "spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-F1.md",
+  "handoff_ref": "agent-work/handoffs/20261204T191430Z-programmer-HX-BL-065-reviewer.json",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/verification.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/regressions.json"
+  ],
+  "checks": {
+    "github": {
+      "id": 47407666435,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47407666435",
+      "status": "in_progress",
+      "conclusion": null,
+      "exact_head": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "local": {
+      "production_build": "passed",
+      "adjacent_node": {
+        "total": 30,
+        "passed": 30,
+        "skipped": 0
+      },
+      "stock_browser_generation": {
+        "clicks": 18,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 5
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "raw_browser_delta_routes": [
+        {
+          "label": "before",
+          "seed": 2,
+          "actualHexes": 38,
+          "parent": 1,
+          "mainMouth": "169.741,70",
+          "arm": null,
+          "armPath": [],
+          "pngBytes": 552403
+        },
+        {
+          "label": "after",
+          "seed": 2,
+          "actualHexes": 38,
+          "parent": 1,
+          "mainMouth": "169.741,70",
+          "arm": 3,
+          "armPath": [
+            "145.492,56",
+            "145.492,28",
+            "169.741,14"
+          ],
+          "pngBytes": 553937
+        },
+        {
+          "label": "three",
+          "seed": 109,
+          "actualHexes": 40,
+          "parent": 1,
+          "mainMouth": "-193.99,-112",
+          "arm": 3,
+          "armPath": [
+            "-169.741,-98",
+            "-145.492,-112",
+            "-145.492,-140",
+            "-169.741,-154"
+          ],
+          "pngBytes": 284304
+        }
+      ],
+      "legacy_fixture": {
+        "fixture": "test/fixtures/sea-pocket-map.json",
+        "version": 2,
+        "action": "Classic Auto size, Mainland, click (3,-3)",
+        "before_regions": 15,
+        "after_regions": 16,
+        "old_river_id": 1,
+        "old_river_outlet": "-630.466,-28",
+        "old_river_width": 5,
+        "old_delta_arm_created": false,
+        "old_river_geometry_preserved": true,
+        "added_upstream_edges": 7,
+        "river_after_sha256": "8085c09fee118ba4ab2ec7fd32cd3b4c7322fc37ccd3b91d20fe327417ce79a2",
+        "undo": true,
+        "baseline_result": "Byte-identical observation on base and head"
+      },
+      "preliminary_broad_local_checks": "Pre-final broad runs included a save compatibility failure fixed on candidate and local headless browser resource failure. Exact required comprehensive verification is the hosted Check."
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node test/classicRegionCommand.test.mjs",
+    "scenario_risk": "Normal Classic 1/2/3-edge mouths, JSON/import/Undo and legacy sector; isolated path length/rejections/order",
+    "reuse_or_new_reason": "Added to existing suite. Existing seed checks do not cover normal 2/3-edge paths, legacy export compatibility, or traversal exclusions.",
+    "count_source": "git diff of test/classicRegionCommand.test.mjs"
+  },
+  "ui_walkthrough_ref": "agent-work/handoffs/20261204T191430Z-programmer-HX-BL-065-reviewer.json",
+  "performance": {
+    "inputs": "96 identical standalone Classic coast calls per version, seeds 1–24, 4 size categories, warmed each version and interleaved invocation order",
+    "native_results": [
+      {
+        "variant": "base",
+        "inputs": 96,
+        "p50Ms": 10.923679999999877,
+        "p95Ms": 46.74600100000043,
+        "maxMs": 153.76722999999947
+      },
+      {
+        "variant": "candidate",
+        "inputs": 96,
+        "p50Ms": 11.68480400000044,
+        "p95Ms": 44.57210099999975,
+        "maxMs": 92.25530800000024
+      }
+    ]
+  },
+  "result": "Рукава Classic на две и три стороны гекса до второго устья воспроизведены на двух реальных картах. JSON и отмена проверены.",
+  "release_authorized": false,
+  "task_id": "HX-BL-065",
+  "role": "programmer",
+  "run_id": "20261204T191430Z-programmer-HX-BL-065",
+  "claim_ref": "agent-work/claims/20261204T191430Z-programmer-HX-BL-065.json",
+  "claim_generation": 3029,
+  "launch_started_at": "2026-12-04T19:02:07Z",
+  "started_at": "2026-12-04T19:14:30Z",
+  "completed_at": "2026-12-04T19:30:11Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T19:14:28Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T19:30:08Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

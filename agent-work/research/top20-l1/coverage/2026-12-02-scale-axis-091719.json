@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-scale-axis-091719",
+  "base_sha": "f30c5c3569ea4a8e119e976409603515439061a2",
+  "status": "scale_axis_browser_and_geometry_verified",
+  "generated_at": "2026-12-02T09:19:56Z",
+  "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "publication_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
+  "source_blobs": {
+    "src/App.tsx": "cbd5778001abc6a84a9aff87be076b13f43e5366",
+    "src/detailGrid.ts": "c5fb6f071dbc9a79d6ede7507909688fb2fb0067",
+    "src/detailModel.ts": "9814f3343183a9516ab46fc914df10c030725ba0"
+  },
+  "method": {
+    "runtime": "Node calls source geometry from exact tree; Chromium desktop 1500×1000 exercises deployed-tree local build, actual wheel, saved-file download, reload and negative file import.",
+    "fixture": "Existing road-entry-zigzags imported via existing App harness and promoted to JSON15. Browser tested without harness injection. Synthetic invalid cases independently mutate only view step, source axis or source step.",
+    "reproduce": "Place runner_source into accepted checkout root as research-scale.mjs, set browser executable, build dist and serve at 127.0.0.1:46983 before running node research-scale.mjs.",
+    "runner_sha256": "12c4d2bf7d43338fb084cc9df1951cdc244c8c5d394318fa7106ff16b22d0f7a",
+    "runner_source": "import fs from 'node:fs/promises';\nimport assert from 'node:assert/strict';\nimport {chromium} from 'playwright';\nimport {createGenerationHarness} from './test/helpers/generation-harness.mjs';\nimport {createDetailGrid,detailCellCenter,detailCellPolygon,detailCellAreaSquareMiles} from './src/detailGrid.ts';\n\nconst result={geometry:{},browser:{}};\nconst geom=(step)=>{\n const grid=createDetailGrid(step,{x:10,y:-4});\n const p=detailCellCenter(grid,{q:0,r:0}),n=detailCellCenter(grid,{q:1,r:0}),vs=detailCellPolygon(grid,{q:0,r:0});\n const pairs=vs.flatMap(a=>vs.map(b=>Math.hypot(a.x-b.x,a.y-b.y)));\n return {axis:grid.convention,centers:Math.hypot(n.x-p.x,n.y-p.y),oppositeVertices:Math.max(...pairs),squareMiles:detailCellAreaSquareMiles(grid)};\n};\nconst close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,JSON.stringify({a,b}));\nresult.geometry.six=geom(6);close(result.geometry.six.centers,6);close(result.geometry.six.squareMiles,18*Math.sqrt(3));\nresult.geometry.twelve=geom(12);close(result.geometry.twelve.oppositeVertices,8*Math.sqrt(3));close(result.geometry.twelve.squareMiles,72*Math.sqrt(3));\nresult.geometry.pf1Expected={oppositeVertices:12,acrossFlats:6*Math.sqrt(3),squareMiles:54*Math.sqrt(3)};\nassert.throws(()=>createDetailGrid(60),/Unknown detail grid/);\nresult.geometry.primitiveRejects60=true;\n\nconst h=createGenerationHarness(42);h.render();h.setWindow({alert:m=>{throw Error(m)},matchMedia:()=>({matches:false})});\nh.injectFunction('readTextFile',async f=>f.text);\nawait h.render().handleImportJson({target:{files:[{text:await fs.readFile('./test/fixtures/road-entry-zigzags.json','utf8')}],value:'layout'}});\nconst prepared=h.render().previewOneMile();assert.ok(prepared);assert.equal(h.render().applyOneMilePreview(prepared),true);\nconst fixture=structuredClone(h.render().createSaveData());\nassert.equal(fixture.version,15);\nfixture.map.physicalGrid.source.physicalConvention='unknown';\nfixture.map.physicalGrid.viewStep=6;\nh.geometry.assertHexcrawlSaveData(fixture);\nconst base='http://127.0.0.1:46983';\nconst browser=await chromium.launch({headless:true,executablePath:'/tmp/hx524-08-chromium',args:['--no-sandbox','--disable-dev-shm-usage']});\ntry {\n const context=await browser.newContext({viewport:{width:1500,height:1000},acceptDownloads:true});\n await context.route('**/*',async route=>route.request().url().startsWith(base)?route.continue():route.abort());\n const page=await context.newPage();page.setDefaultTimeout(13000);\n const errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss();});\n await page.goto(base);\n const input=page.locator('input[type=file]'), step=page.locator('[data-fine-step]');\n const read=async()=>{\n  const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();\n  const [dl]=await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'JSON',exact:true}).click()]);\n  const json=JSON.parse(await fs.readFile(await dl.path(),'utf8'));\n  if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();\n  delete json.savedAt;\n  return json;\n };\n const upload=async x=>input.setInputFiles({name:'scale-test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(x))});\n await upload(fixture);await page.locator('svg[data-render-phase]').waitFor();\n await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);\n const a=await read(), choices=await step.locator('option').evaluateAll(xs=>xs.map(x=>[x.value,x.textContent.trim()]));\n assert.deepEqual(choices.map(x=>x[0]),['1','6']);\n assert.equal(a.map.physicalGrid.source.physicalConvention,'unknown');\n assert.equal(a.map.physicalGrid.source.stepMiles,6);\n const viewport=page.locator('.map-viewport'), box=await viewport.boundingBox();\n await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-320);\n await page.waitForTimeout(200);\n const zoomed=await read();\n assert.notEqual(zoomed.ui.mapScale,a.ui.mapScale,'wheel must change camera');\n assert.deepEqual(zoomed.map,a.map,'camera cannot modify physical grid or POIs');\n await page.reload();await upload(zoomed);await page.locator('svg[data-render-phase]').waitFor();\n await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);\n const loaded=await read();\n assert.deepEqual(loaded.map.physicalGrid,zoomed.map.physicalGrid);\n assert.deepEqual(loaded.map.regions,zoomed.map.regions);\n const illegal=[];\n for(const name of ['sixty','pf_axis','pf_length']){\n  const x=structuredClone(loaded);\n  if(name==='sixty')x.map.physicalGrid.viewStep=60;\n  if(name==='pf_axis')x.map.physicalGrid.source.physicalConvention='opposite_vertices';\n  if(name==='pf_length')x.map.physicalGrid.source.stepMiles=12;\n  const before=dialogs.length;\n  await upload(x);\n  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);\n  const next=await read();\n  assert.equal(dialogs.length,before+1);\n  assert.deepEqual(next.map,loaded.map,'invalid scale import must preserve accepted map');\n  illegal.push({name,dialog:dialogs.at(-1),preservedMap:true});\n }\n assert.deepEqual(errors,[]);\n result.browser={version:loaded.version,choices,cameraBefore:a.ui.mapScale,cameraAfter:zoomed.ui.mapScale,source:loaded.map.physicalGrid.source,geometry:loaded.map.physicalGrid.grid,poIsAndRegionsPersisted:true,invalidImports:illegal,errors};\n await fs.writeFile('scale-evidence.json',JSON.stringify(result,null,2)+'\\n');\n console.log(JSON.stringify(result));\n}finally {await browser.close();}\n"
+  },
+  "tests": [
+    {
+      "id": "DND5-2014-002-L1-v2-draft",
+      "game_id": "DND5",
+      "source": {
+        "ref": "agent-work/market/rules/DND5-2014.json#DND5-2014-002",
+        "edition": "D&D 5e Dungeon Master's Guide 2014, русский перевод PHantom 2016",
+        "locator": "historical printed p14 Создание карты / масштабы",
+        "access_level": "retained_historical_extract_only_not_primary_reverified"
+      },
+      "disposition": "keep_L1",
+      "binding_id": "DND5-2014-002-L1",
+      "rule_id": "map.physical_hex_scale",
+      "criterion_ids": [
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S04-C04"
+      ],
+      "implementation": "partial",
+      "finding": "Камера 1→1,616074 сохранила карту. JSON v15 восстановил исходный шаг 6, unknown как конвенцию источника и допущение между сторонами для отображения. 60 в импорте отклонены с сохранением карты. Геометрия 6 между сторонами даёт площадь 31,176915 кв. миль.",
+      "scope": "Ось DMG2014 не подтверждена. Проверен Classic на одном v15-файле, выбор 1 и 6 видим, 60 не принималось."
+    },
+    {
+      "id": "PF1-UC-001-L1",
+      "game_id": "PF1",
+      "source": {
+        "ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Movement, PRD строки 201–203",
+        "access_level": "public_publisher_prd_republication"
+      },
+      "disposition": "keep_L1",
+      "binding_id": "PF1-UC-001-L1",
+      "rule_id": "map.physical_hex_scale",
+      "criterion_ids": [
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S04-C04"
+      ],
+      "implementation": "partial",
+      "finding": "Сетка 12 между сторонами даёт 13,856406 между вершинами и 124,707658 кв. миль. Для PDF-профиля PF1 нужны 12 между вершинами, 10,392305 между сторонами, 93,530744 кв. миль. Импорт тестовых длины 12 и оси противоположных вершин отклонён; карта остаётся прежней.",
+      "scope": "Подтверждён контрпример и отказ на текущем публичном формате. Другие представления или предусмотренный будущий профиль не проверены."
+    }
+  ],
+  "observed": {
+    "geometry": {
+      "six": {
+        "axis": "across_flats",
+        "centers": 6,
+        "oppositeVertices": 6.9282032302755105,
+        "squareMiles": 31.176914536239792
+      },
+      "twelve": {
+        "axis": "across_flats",
+        "centers": 12,
+        "oppositeVertices": 13.856406460551021,
+        "squareMiles": 124.70765814495917
+      },
+      "pf1Expected": {
+        "oppositeVertices": 12,
+        "acrossFlats": 10.392304845413264,
+        "squareMiles": 93.53074360871936
+      },
+      "primitiveRejects60": true
+    },
+    "browser": {
+      "version": 15,
+      "choices": [
+        [
+          "1",
+          "1 mile"
+        ],
+        [
+          "6",
+          "5–6 miles"
+        ]
+      ],
+      "cameraBefore": 1,
+      "cameraAfter": 1.6160744021928934,
+      "source": {
+        "stepMiles": 6,
+        "physicalConvention": "unknown",
+        "displayAssumption": "project_across_flats_6mi"
+      },
+      "geometry": {
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "orientation": "pointy",
+        "convention": "across_flats"
+      },
+      "poIsAndRegionsPersisted": true,
+      "invalidImports": [
+        {
+          "name": "sixty",
+          "dialog": "Failed to load JSON: invalid map data (map.physicalGrid: Invalid DETAIL1 state). Your current map is intact.",
+          "preservedMap": true
+        },
+        {
+          "name": "pf_axis",
+          "dialog": "Failed to load JSON: invalid map data (map.physicalGrid: Invalid DETAIL1 source). Your current map is intact.",
+          "preservedMap": true
+        },
+        {
+          "name": "pf_length",
+          "dialog": "Failed to load JSON: invalid map data (map.physicalGrid: Invalid DETAIL1 source). Your current map is intact.",
+          "preservedMap": true
+        }
+      ],
+      "errors": []
+    }
+  }
+}

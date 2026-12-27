@@ -1,0 +1,2386 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-gamefound-2023-original-phases",
+  "stage": "Gamefound × 2023: годовой контроль и исходные фазы Talislanta, Mordavia, Dawnfall",
+  "started_at": "2026-12-20T15:21:44Z",
+  "base_sha": "8bab27db5ee6b590f74506a51137c5aaa7f22ac7",
+  "completed_at": "2026-12-20T16:00:54Z",
+  "status": "checkpoint_saved_original_campaign_metrics_and_candidate",
+  "platform": "Gamefound",
+  "launch_year": 2023,
+  "annual_status": "open",
+  "previous_ref": "agent-work/research/crowdfunding/gamefound-2023-2026-12-03.json",
+  "last_successful_step": "Recovered original-phase dates and funding from first-party campaign captures and identified a standalone RPG offered within a mixed project. Deduplicated captured original launches by native project ID and original UTC start date.",
+  "failed_operation": "Wayback CDX, exact launch catalogue index at https://gamefound.com/en/projects for 2023 and Jan–Feb 2024",
+  "observed_error": "HTTP 200; response [] for the exact archived catalogue index in both time windows.",
+  "cause_status": "confirmed",
+  "stop_reason": "Для Gamefound × 2023 отсутствует сверяемый годовой список исходных запусков по всем статусам. Архив отдельных карточек даёт нижнюю границу, текущая выдача не охватывает исходные отмены и скрытые страницы, а 167 новых создателей и $56 млн из годовой сводки измеряют другие величины.",
+  "next": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить.",
+  "needs_owner_action": false,
+  "coverage_effect": {
+    "new_closed_cells": 0,
+    "annual_platform_denominator": null
+  },
+  "annual_controls": [
+    {
+      "url": "https://boardgamewire.com/index.php/2024/01/25/gamefound-turns-up-heat-on-kickstarter-after-scoring-2023s-biggest-tabletop-fundraise-half-of-the-years-top-10-most-funded-board-game-projects/",
+      "publication_date": "2024-01-25",
+      "reported_crowdfunding_USD": 56000000,
+      "new_creators": 167,
+      "annual_original_launch_total": null
+    },
+    {
+      "url": "https://boardgamegeek.com/geeklist/360108/gamefound-rpg-tracking",
+      "restriction": "Secondary list excludes unfunded/canceled projects prior to 2025-07-03 and separately includes pledge-manager records."
+    }
+  ],
+  "candidate": {
+    "proposal_id": "HX-RSR-CF-ARZIUM-2026-12-20-v1",
+    "status": "awaiting_owner_approval",
+    "project_dedup_key": "gamefound:2856:2023-09-18T16:00:00Z",
+    "creator_title_dedup_key": "red-raven-games:arzium-roleplaying-game",
+    "title": "Arzium Roleplaying Game",
+    "edition": "Red Raven Games full standalone core rulebook",
+    "kind": "standalone_ttrpg_in_mixed_campaign",
+    "catalog_match": "No Arzium match in research games index, current active ranking or research proposals.",
+    "catalog_scope": [
+      "agent-work/research/games-index.json",
+      "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "agent-work/research/proposals.json"
+    ],
+    "campaign": {
+      "title": "Creature Caravan",
+      "type": "mixed crowdfunding of a tabletop card game, standalone roleplaying core book and other products",
+      "source": "https://web.archive.org/web/20240210031438id_/https://gamefound.com/en/projects/red-raven-games/creature-caravan",
+      "access_level": "public archive",
+      "sha256": "38f9cbc08217bc84cac3795f88cc6889738e25e3d1496d24f7dccbb09b6da11e",
+      "locator": "project.campaignStart, project.campaignEnd, statistics.fundsGathered/backersCount, statistics.totalFundsGathered/totalBackersCount, productID 42186",
+      "campaign_id": 2856,
+      "start_utc": "2023-09-18T16:00:00Z",
+      "end_utc": "2023-10-09T22:00:00Z",
+      "original_goal_USD": 50000,
+      "original_USD": 363172.39,
+      "original_backers": 3208,
+      "snapshot_cumulative_USD": 558284.32,
+      "snapshot_cumulative_backers": 3788,
+      "rpg_offer_id": 42186,
+      "offer_price_in_archive_USD": 30,
+      "rpg_attributable_funding": null,
+      "rpg_attributable_backers": null
+    },
+    "sources": [
+      {
+        "url": "https://gamefound.com/en/projects/red-raven-games/creature-caravan/updates/8",
+        "locator": "Update #8, RPG Session 2, prior to close of crowdfunding"
+      },
+      {
+        "url": "https://gamefound.com/en/projects/red-raven-games/creature-caravan/updates/11",
+        "locator": "Update #11, World of Arzium RPG New Developments, Sunshaft Caverns campaign and map"
+      },
+      {
+        "url": "https://redravengames.itch.io/arzium-rpg",
+        "locator": "Built-in GM map and encounter generation, listed printable campaign hex map, main rulebook and downloadable demo."
+      }
+    ],
+    "published_rules_availability": "Full retail book not acquired. Publisher product description separately confirms GM map generation and the downloadable campaign hex map; exact generation procedure, overlay and cell scale are not established.",
+    "scenario_dispositions": {
+      "create": "published tools and map existence confirmed; regional hex generation exact procedure unknown",
+      "fill": "game provides GM map and encounter generation; generated terrain/site/encounter relationship and input values unverified",
+      "play": "Sunshaft Caverns named hexcrawl campaign confirmed by creator"
+    },
+    "operation_candidate": {
+      "trigger": "Ведущий открывает готовый регион Sunshaft Caverns для кампании и готовит продвижение отряда на его карте.",
+      "input": "Региональная карта кампании с печатным шаблоном гексов и ключом доступных мест; масштаб и нумерация неизвестны.",
+      "output": "Тот же регион на цифровой карте с сохранённой привязкой места к гексу.",
+      "acceptance": "На доступном легальном листе кампании выбрать одну помеченную точку и гекс; после переноса и повторного открытия точка отображается в том же гексе. Соседа определять только после проверки правил соседства и перехода.",
+      "limits": "Сценарий импорта предлагает способ проверки, он не утверждает наличие режима HexCrawl или готовность автоматической генерации."
+    },
+    "potential_before": null,
+    "potential_proposed": "Strong qualitative ready-to-play fit and a plausible use of shared regional hex editing, save and POI placement. Prioritization depends on complete rule pages and RPG-only demand evidence.",
+    "audience": "Unknown. Historic campaign includes multiple separate products; no attribution of all payers to RPG.",
+    "rating_effect": "No numeric change proposed. Cross-scenario/overall/cohort impact cannot be estimated from the evidence."
+  },
+  "new_standalone_games": [
+    "Arzium Roleplaying Game"
+  ],
+  "campaign_updates": [
+    {
+      "title": "Talislanta (6e + separate 5e conversion)",
+      "kind": "standalone plus optional conversion",
+      "campaign_id": 2550,
+      "start_utc": "2023-03-14T17:00:00Z",
+      "end_utc": "2023-04-13T11:00:00Z",
+      "goal_USD": 50000,
+      "original_USD": 158273.5,
+      "original_backers": 923,
+      "cumulative_at_capture_USD": 167348.66,
+      "cumulative_at_capture_backers": 978,
+      "archive_url": "https://web.archive.org/web/20230923165356id_/https://gamefound.com/en/projects/cbatarlis/talislanta",
+      "sha256": "6fc82a71c977c71cc175d94d5288853f1a4ec4317c56b9817b6064c17b4a167a",
+      "hex_disposition": "Unconfirmed regional hex. Official cloth world map has no visible overlay. No RPG-edition-level split in backers."
+    },
+    {
+      "title": "Mordavia: Revised & Expanded",
+      "kind": "Leagues of Gothic Horror regional expansion",
+      "campaign_id": 3412,
+      "start_utc": "2023-10-31T10:00:00Z",
+      "end_utc": "2023-11-14T23:59:00Z",
+      "goal_GBP": 950,
+      "live_snapshot_GBP": 1658.75,
+      "live_snapshot_backers": 32,
+      "live_snapshot_utc": "2023-11-05T22:50:57Z",
+      "original_final_GBP": null,
+      "original_final_backers": null,
+      "archive_url": "https://web.archive.org/web/20231105225057id_/https://gamefound.com/en/projects/triple-ace-games/mordavia-revised--expanded",
+      "sha256": "8b6e3a8746944c517fe8bfa3193d8594339af6b9d02c7252f851456c0a9e2b2f",
+      "hex_disposition": "Regional duchy map described. Hex geometry unconfirmed."
+    },
+    {
+      "title": "Dawnfall: Aitechnocene",
+      "kind": "standalone tabletop RPG",
+      "initial_utc": null,
+      "evidence": "Publisher reports 105% goal and delivery in March 2024. Current updates and quickstart upload do not locate the initial launch. Exact archived campaign query returned no public snapshot through April 2024.",
+      "url": "https://gamefound.com/en/projects/seven-sagas/dawnfall",
+      "release_fact_url": "https://gamefound.com/es/projects/seven-sagas/dawnfall/updates/9"
+    },
+    {
+      "title": "Nuovarden",
+      "kind": "standalone tabletop RPG",
+      "campaign_id": 2869,
+      "initial_utc": "2023-06-21T12:00:00Z",
+      "check": "Open beta PDF printed pp. 10 (PDF page 11), 41 (PDF page 42) and 60 (PDF page 61), plus publisher's three map images. Only literal hex rule is optional tactical movement at 4 ft per space. Regional world image is ungridded, two encounter sheets use squares. Regional hex remains unconfirmed for final paid edition.",
+      "url": "https://adventureslang.com/nuovarden-rpg",
+      "beta_pdf_sha256": "c8ae2b477cc99f8f14996736a1be21f5281fd6769f6800cd9329430f28b9fb45",
+      "maps_zip_sha256": "7e0425efb553a9b38c1346f5535db4916f3c61a7206646bf7ec6c869de4b2efa"
+    },
+    {
+      "title": "The Legacy of Cthulhu",
+      "kind": "standalone tabletop RPG",
+      "campaign_id": 2611,
+      "initial_utc": "2023-03-16T16:00:00Z",
+      "end_utc": "2023-04-28T14:00:00Z",
+      "source": "https://web.archive.org/web/20231001060059id_/https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu?refcode=VK-0Y3TlmkaO2qGV1stecg",
+      "archive_sha256": "1429d6a109fa257ca2543cfd4ac823547ab80f311bc5f3a47ef77f55ccb38d48",
+      "rules_source": "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu/updates/19",
+      "pack_source": "https://www.minds-vision.com/pages/downloads",
+      "pack_sha256": "d60d29bef1d60f131bd52d22ae0fbbb0a80ddcde1688ab255ea40c89ac4317f6",
+      "locators": [
+        "TLC_Tiles.pdf p.1 (hexagon terrain/location tiles)",
+        "TLC_Cities.pdf p.1 (Arkham, connected city hex map)",
+        "Before the End BTE_Tiles.pdf p.1 (separate expansion, hex punch sheet)"
+      ],
+      "operation": "During turn, identify type of occupied hex and roll its event selection; publisher says each tile has 20 possible branches. Workshop prints and combines tiles; premade city maps also published.",
+      "disposition": "Confirmed hex-based city-district exploration and tile-based map preparation. Overland physical hex size and continuity across a wider region remain unknown. Evidence for tile/POI reuse; regional overland eligibility still pending."
+    }
+  ],
+  "separate_native_date_interpretation": {
+    "phase_10_or_higher": "Campaign had entered a live or later phase as captured, no claim of complete outcome coverage.",
+    "phase_0": "Date announced or planned before actual launch; excluded from verified native launch keys.",
+    "endpoints": [
+      "https://web.archive.org/cdx/search/cdx",
+      "https://gamefound.com/en/projects/search?term=rpg"
+    ],
+    "unit": "native campaign ID plus initial UTC start",
+    "coded_project_outcomes": "Keep raw values; a lone earlier capture with code 0 establishes in-progress at capture only, and negative outcomes are not combined with successes.",
+    "access": "Public internet archive and native public campaign updates; search snippets by themselves never count as a launch."
+  },
+  "archive": {
+    "columns": [
+      "campaign_id",
+      "initial_start_utc",
+      "initial_end_utc",
+      "campaign_outcome_raw_code",
+      "phase_raw_code",
+      "archive_snapshot_at",
+      "archived_url",
+      "archive_html_sha256",
+      "title"
+    ],
+    "coverage": {
+      "unique_route_attempts": 821,
+      "capture_attempts": 836,
+      "unparsed_routes": 5,
+      "error_counts": {
+        "HTTP Error 503: Service Unavailable": 5,
+        "<urlopen error timed out>": 5,
+        "The read operation timed out": 1,
+        "HTTP Error 404: Not Found": 1
+      },
+      "distinct_native_launch_keys": 183,
+      "campaign_outcome_codes": {
+        "0": 20,
+        "1": 121,
+        "-1": 17,
+        "-2": 25
+      },
+      "by_month": {
+        "2023-01": 9,
+        "2023-02": 11,
+        "2023-03": 22,
+        "2023-04": 11,
+        "2023-05": 22,
+        "2023-06": 16,
+        "2023-07": 16,
+        "2023-08": 11,
+        "2023-09": 20,
+        "2023-10": 16,
+        "2023-11": 24,
+        "2023-12": 5
+      },
+      "route_manifest_size": 821,
+      "route_candidate_capture_count": 4899,
+      "no_usable_primary_routes": 5,
+      "unattempted_routes": 0,
+      "extracted_campaign_id_count": 183,
+      "routes_manifest_sha256": "d0bb223e4818bcf744531ab3a1fa2ffa53cee9fc7bbd017bd7f2bc2441fad7b2",
+      "cdx_response_indices": {
+        "home-20230101": {
+          "cdx_rows": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        "home-20240101": {
+          "cdx_rows": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        "legacy-20230101": {
+          "cdx_rows": 4470,
+          "sha256": "3394d871c5560e0ae49db1c1e81d9fa784169438006e24860f703caa034cbd44"
+        },
+        "legacy-20240101": {
+          "cdx_rows": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        "main-20230101": {
+          "cdx_rows": 1542,
+          "sha256": "05fef5a21b7bff9b01b0ea9c147d3d4b4fa41d9b8d6d90493622d2da29f92a5c"
+        },
+        "main-20240101": {
+          "cdx_rows": 546,
+          "sha256": "6211259239836e1daac08cbbafce6bd27bcb7b7ad03beea5e55c0762a2c46386"
+        }
+      },
+      "months_with_no_native_launch_yet": []
+    },
+    "capture_ledger": [
+      [
+        2519,
+        "2023-01-05T16:00:00Z",
+        "2023-01-31T16:00:00Z",
+        0,
+        10,
+        "20230108125229",
+        "https://gamefound.com/projects/delianplay/luxury-island",
+        "1eb98b54ddc957704735b246111d2320f330311250139d4ab77e15384ba0630b",
+        "Luxury Island"
+      ],
+      [
+        2365,
+        "2023-01-09T14:00:00Z",
+        "2023-02-06T14:00:00Z",
+        0,
+        10,
+        "20230131132236",
+        "https://gamefound.com/projects/penny-blood-adventures/the-dark-nuns-church?ref=homepage-topactive_6",
+        "5459811e11bace48eb6c26f4ce093efd42620ee5003d64528cb6a1610e0be104",
+        "The Dark Nun's Church"
+      ],
+      [
+        2469,
+        "2023-01-17T13:00:00Z",
+        "2023-01-30T23:00:00Z",
+        0,
+        10,
+        "20230125161809",
+        "https://gamefound.com/projects/saril/zombie-1-shot-with-halloween-mini-mix-?ref=homepage-topactive_6",
+        "031d5a25a852913e7fed6a593deee8e4322fb15bfec9397b347ec4c645131754",
+        "Zombie 1-Shot with Halloween Mini Mix "
+      ],
+      [
+        2486,
+        "2023-01-17T14:00:00Z",
+        "2023-02-17T14:00:00Z",
+        1,
+        40,
+        "20230531080041",
+        "https://gamefound.com/projects/edurevolutions/hnefatafl-return-of-the-viking-tales?ref=homepage-topactive_8",
+        "b31d50b94e279188e93db1cd9d383dceb53580aef6bfecedac34aabf9fa0aedd",
+        "Hnefatafl: Return of the Viking Tales"
+      ],
+      [
+        2305,
+        "2023-01-17T17:00:00Z",
+        "2023-02-08T17:00:00Z",
+        1,
+        40,
+        "20231204061325",
+        "https://gamefound.com/en/projects/imperial-publishing/season-4-sleeve-kings-in-43-standard--8-premium-sizes",
+        "cd33b5b12cf90259dc72e8f75f5bb3964e2bb90ab8cc9f37e90380887ae9eacf",
+        "Season 4: Sleeve Kings in 43 Standard & 8 Premium Sizes"
+      ],
+      [
+        2460,
+        "2023-01-24T16:00:00Z",
+        "2023-02-07T22:59:00Z",
+        1,
+        40,
+        "20231130140648",
+        "https://gamefound.com/en/projects/knightgames/batman-escape-from-arkham-asylum",
+        "9649a1290fbf75910a2d4e97385d64b748d925271d207691ac4675534546b536",
+        "Batman: Escape from Arkham Asylum"
+      ],
+      [
+        2148,
+        "2023-01-24T17:00:00Z",
+        "2023-02-23T17:00:00Z",
+        1,
+        36,
+        "20231201235740",
+        "https://gamefound.com/en/projects/silverleaf-studio-/witchbound?ref=homepage-featured_4",
+        "d120e700d65c29237617c42cb5788afcffdb4b70c19a468b290fc0d2e0b4e210",
+        "Witchbound"
+      ],
+      [
+        2314,
+        "2023-01-25T22:00:00Z",
+        "2023-02-28T12:59:00Z",
+        1,
+        40,
+        "20231114223038",
+        "https://gamefound.com/en/projects/jolly-swagman-games/scrap",
+        "9e49636550e4b858b72218e247a8a673d724521f3e10c37f91b4d0b1128ea43f",
+        "SCRAP"
+      ],
+      [
+        1771,
+        "2023-01-31T15:00:00Z",
+        "2023-02-23T20:00:00Z",
+        1,
+        40,
+        "20240214213957",
+        "https://gamefound.com/en/projects/cardboard-alchemy/andromedas-edge",
+        "2d2c9979e052f5570a2c7b28f6b2713477821559e16a5c013696f60b88dae2f6",
+        "Andromeda's Edge"
+      ],
+      [
+        2627,
+        "2023-02-02T06:00:00Z",
+        "2023-02-26T06:00:00Z",
+        -1,
+        20,
+        "20231001045056",
+        "https://gamefound.com/en/projects/usducktape/candied-blood",
+        "bd1c810629fb227a78008c96018fadce82ccf92e93abd99bce6f6a50b6b1e48d",
+        "Candied Blood"
+      ],
+      [
+        1940,
+        "2023-02-07T15:00:00Z",
+        "2023-03-01T00:00:00Z",
+        1,
+        40,
+        "20231206100454",
+        "https://gamefound.com/en/projects/dragon-phoenix-games/storm-dragons-the-dragon-trappings-expansion",
+        "7189a1c6c802218708b764dbe693b24b5d646caced62a93ed60daa8dc73d3dc6",
+        "Storm Dragons: the Dragon Trappings expansion"
+      ],
+      [
+        2318,
+        "2023-02-07T15:00:00Z",
+        "2023-03-02T20:00:00Z",
+        -2,
+        20,
+        "20230530211323",
+        "https://gamefound.com/projects/fatboardgames/statera?ref=homepage-featured_6",
+        "4ba4e786260670d3fa1e53c8c554419e0cca3f6ab667ac981dbaa3092aa4db8c",
+        "Statera"
+      ],
+      [
+        2311,
+        "2023-02-10T19:00:00Z",
+        "2023-03-10T19:00:00Z",
+        0,
+        10,
+        "20230309213918",
+        "https://gamefound.com/projects/iwano/prisoners?ref=search",
+        "b84ee877a6ab2dc5b3c9874e3692c6e3ec1558550abf22b7b8af03f143293b20",
+        "PRISON(ERS)"
+      ],
+      [
+        2699,
+        "2023-02-17T14:00:00Z",
+        "2023-03-19T06:59:00Z",
+        1,
+        36,
+        "20230525000059",
+        "https://gamefound.com/projects/deckanddice/rapid-stat-dice?ref=homepage-topactive_3",
+        "1b86b1b614aa73603471d41d0bbb1990d62842d77c3f7e854f015418f42c5f02",
+        "Rapid Stat Dice"
+      ],
+      [
+        2389,
+        "2023-02-21T15:00:00Z",
+        "2023-03-28T03:59:00Z",
+        1,
+        20,
+        "20230930114555",
+        "https://gamefound.com/en/projects/aj---kolossal-games/street-fighter-v-champion-edition-legends",
+        "dc84c8a026f6d059c6f01073342d2e7afa6cc240b70b8ab01b5a0d7b91aa5a60",
+        "Street Fighter V: Champion Edition Legends"
+      ],
+      [
+        2623,
+        "2023-02-22T17:00:00Z",
+        "2023-03-16T19:00:00Z",
+        1,
+        40,
+        "20231201235918",
+        "https://gamefound.com/en/projects/red-square-games/sibirpunk-rpg?refcode=OPQk1prbA0yDYDUXckgzVA&utm_source=gamefound&utm_medium=email&utm_campaign=hottest-projects-newsletter-february23",
+        "0f01351315a11625e5c72f765beb73116c8db4378bf178968e25fcc0a1590cfe",
+        "SibirPunk RPG"
+      ],
+      [
+        2275,
+        "2023-02-22T18:00:00Z",
+        "2023-04-22T17:00:00Z",
+        -1,
+        20,
+        "20230706071307",
+        "https://gamefound.com/projects/zarato/zarato",
+        "1c85520dd427fa941788b2ce36d0b2e93b967497c2787200ec829cc3ea791fbf",
+        "ZARATO"
+      ],
+      [
+        2647,
+        "2023-02-27T17:00:00Z",
+        "2023-03-20T16:00:00Z",
+        -2,
+        20,
+        "20230320160855",
+        "https://gamefound.com/projects/drfinnsgames/alpujarras-and-fisheries-of-gloucester?ref=homepage-upcoming_1",
+        "0c4dc8b54af4b4024e48baf455dcdcadee3d67d0839f64d00d9c82bab587518e",
+        "Alpujarras and Fisheries of Gloucester"
+      ],
+      [
+        2716,
+        "2023-02-27T19:00:00Z",
+        "2023-03-13T19:00:00Z",
+        1,
+        20,
+        "20230319024229",
+        "https://gamefound.com/projects/the-speechless-bard/the-cartography-collection---enamel-pins?ref=search",
+        "b58c081da8b3d427e90e56f3625615962d8a38bb0d46531a38e6e2bdc2bfb518",
+        "The Cartography Collection - Enamel Pins"
+      ],
+      [
+        2135,
+        "2023-02-28T17:00:00Z",
+        "2023-03-09T22:00:00Z",
+        1,
+        40,
+        "20240226135322",
+        "https://gamefound.com/en/projects/phalanx/reiner-knizias-secret-project?refcode=ILwNQQqwbUe3DAaToAuCcA",
+        "01ca269ed14237ca0bd35b1a5ffc0f84ecc08fe1114c630c0da8b93f56726d4d",
+        "Huang"
+      ],
+      [
+        2605,
+        "2023-03-01T19:00:00Z",
+        "2023-03-30T18:00:00Z",
+        1,
+        40,
+        "20231001044022",
+        "https://gamefound.com/en/projects/joe-magic-games/the-demise-of-dr-frankenstein",
+        "c16794dbdddc78c6ffa895b973cbfe6cea8d7e728cb9cdc940cc0af6fa9d1f13",
+        "The Demise of Dr. Frankenstein"
+      ],
+      [
+        2407,
+        "2023-03-02T17:00:00Z",
+        "2023-04-06T16:00:00Z",
+        -1,
+        20,
+        "20231001044741",
+        "https://gamefound.com/en/projects/spyglass-game/whelps-to-wyrms",
+        "db98e87b227aec4142279f264a0fb1276907a4e12f31958e8e041ed22b1934b0",
+        "Whelps to Wyrms: Resurrection Project"
+      ],
+      [
+        2743,
+        "2023-03-07T14:00:00Z",
+        "2023-03-31T21:00:00Z",
+        1,
+        40,
+        "20240226143837",
+        "https://gamefound.com/en/projects/crafting-kingdoms/non-official-frosthaven-and-gloomhaven-compatible-playmats-second-printing?refcode=04bVoq6zokiF3dJPQz_DbA",
+        "15c0a91a536d4254068a5d5d9a60153a09acaef62c376ce9a54efab831972d81",
+        "Non-Official Frosthaven and Gloomhaven compatible playmats (Second Printing)"
+      ],
+      [
+        2610,
+        "2023-03-07T17:00:00Z",
+        "2023-04-06T04:00:00Z",
+        -2,
+        20,
+        "20230811123049",
+        "https://gamefound.com/projects/tiny-ninjas/tnt?refcode=cc1Vl_hrZEW4ikNNPWP52A",
+        "94a031d39c9b7e4f19199e4abc58a9b7f20ccda48fcf91b3699d02f9b1b0dc11",
+        "Tiny Ninjas: Tournament"
+      ],
+      [
+        2642,
+        "2023-03-13T15:00:00Z",
+        "2023-04-01T01:00:00Z",
+        -2,
+        20,
+        "20230524223428",
+        "https://gamefound.com/projects/jared/falconry?ref=shelfclutter",
+        "514c6d38b88fbe259a143bb7adfcd369e0216a0ebbf507eba374154bf3188970",
+        "Falconry"
+      ],
+      [
+        2728,
+        "2023-03-14T12:01:00Z",
+        "2023-04-17T06:00:00Z",
+        1,
+        40,
+        "20230531091916",
+        "https://gamefound.com/projects/dukes-of-nukes-gaming/watchbaseballgetdrunk?ref=homepage-topactive_6",
+        "6b96f9a16e52813b91fc0d4d6861abceb2f803f1a4da4e227e3a8dbb63a8eb2e",
+        "Watch Baseball, Get Drunk"
+      ],
+      [
+        1340,
+        "2023-03-14T15:00:00Z",
+        "2023-04-20T21:51:00Z",
+        1,
+        36,
+        "20240226145014",
+        "https://gamefound.com/en/projects/grimrabbit/gatefallmonsters",
+        "4115c75c8b60fb9194a51114d1b9b423493b18fb642c5ad38d333c9a044a9933",
+        "Gatefall: Monsters"
+      ],
+      [
+        2550,
+        "2023-03-14T17:00:00Z",
+        "2023-04-13T11:00:00Z",
+        1,
+        40,
+        "20240422131559",
+        "https://gamefound.com/en/projects/cbatarlis/talislanta?previewPhase=CrowdfundingEnded",
+        "37b67b47996bfcff21b0d7218007c91706bfa3def46a32a55eed211a20b0a9b2",
+        "Talislanta the Epic Tabletop Roleplaying Game FINAL EDITION (6th Ed) w/ Separate \"5E\" Conversion"
+      ],
+      [
+        2579,
+        "2023-03-15T15:00:00Z",
+        "2023-04-04T14:00:00Z",
+        1,
+        40,
+        "20231130135700",
+        "https://gamefound.com/en/projects/saltandpepper/the-hunt?ref=BoardGameQuest",
+        "23c7a646f20aab12e9fe744581baf59c5d419e63df10c694cf6624bef4230919",
+        "The Hunt"
+      ],
+      [
+        2771,
+        "2023-03-16T14:00:00Z",
+        "2023-03-31T16:01:00Z",
+        1,
+        40,
+        "20231001045455",
+        "https://gamefound.com/en/projects/eagle-gryphon-games/egg-gbs-sackson-legacy",
+        "e6e550bfc8dbaac434021af8b38470d062a304f5e0d285aa03db2c93aa2f6b89",
+        "5 Games from Legendary Designers: Phil Walker-Harding, Mike Fitzgerald, Alf Seegert, & Sid Sackson"
+      ],
+      [
+        2611,
+        "2023-03-16T16:00:00Z",
+        "2023-04-28T14:00:00Z",
+        1,
+        36,
+        "20231001060059",
+        "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu?refcode=VK-0Y3TlmkaO2qGV1stecg",
+        "1429d6a109fa257ca2543cfd4ac823547ab80f311bc5f3a47ef77f55ccb38d48",
+        "The Legacy of Cthulhu"
+      ],
+      [
+        2676,
+        "2023-03-19T19:23:00Z",
+        "2023-04-15T18:23:00Z",
+        1,
+        40,
+        "20231206103653",
+        "https://gamefound.com/en/projects/ddpgames/tolerance",
+        "0bd9e4b39d1f58a0e8712ea4285bb50e03593b4e71443603cfcf750448bf87eb",
+        "Tolerance"
+      ],
+      [
+        2810,
+        "2023-03-21T11:00:00Z",
+        "2023-04-21T10:00:00Z",
+        0,
+        10,
+        "20230420101243",
+        "https://gamefound.com/projects/planetstudiosen/tartarus-the-new-souls?ref=search",
+        "f1f25805618650afdf1c1af8c9f47119bace18ce73b42daa3ca7372a53fbefb2",
+        "Tartarus - The New Souls"
+      ],
+      [
+        2666,
+        "2023-03-21T14:00:00Z",
+        "2023-04-20T14:00:00Z",
+        -2,
+        20,
+        "20231019204028",
+        "https://gamefound.com/en/projects/phase-shift-games/flutter",
+        "6a87cc4e68138157552f6fdce8e9e3a6ff57974a7e83925c4cfbd992d1069138",
+        "Flutter"
+      ],
+      [
+        2285,
+        "2023-03-22T15:00:00Z",
+        "2023-04-12T05:00:00Z",
+        1,
+        36,
+        "20230525013644",
+        "https://gamefound.com/projects/looking-for-greatness/final-strike?ref=homepage-funded_8",
+        "42e156780b22c9650455fab1e2c24f1d27e0b7a8249c1b28f55f9c7a2d70f35d",
+        "Final Strike"
+      ],
+      [
+        2390,
+        "2023-03-22T19:00:00Z",
+        "2023-04-25T05:59:00Z",
+        1,
+        40,
+        "20231220080934",
+        "https://gamefound.com/en/projects/lnlp/ju-87-stuka-ace",
+        "240d86274282b48e94870ea7e104f7bbfbb9d61a9ac6e3680ca3df7ea00f798e",
+        "Ju 87 Stuka Ace"
+      ],
+      [
+        2436,
+        "2023-03-24T15:00:00Z",
+        "2023-04-23T17:00:00Z",
+        1,
+        40,
+        "20240226152523",
+        "https://gamefound.com/en/projects/hexploreit/fota?refcode=BEv4DXzfG0yI2ChO2UNijg",
+        "2124408a31771022e8eb4f7436a7d06dd67d09020068973a653241a7a515ec8d",
+        "HEXplore It: Fall of the Ancients"
+      ],
+      [
+        2548,
+        "2023-03-25T19:00:00Z",
+        "2023-04-08T18:00:00Z",
+        -2,
+        20,
+        "20230524223204",
+        "https://gamefound.com/projects/daviesdesigngames/star-colonies---the-board-game?ref=shelfclutter",
+        "bdbd1794be45f1564ed4cc7c73a85dace566600b739aa0018c1787c498cdde0f",
+        "Star Colonies - card game"
+      ],
+      [
+        2408,
+        "2023-03-28T13:00:00Z",
+        "2023-04-14T02:00:00Z",
+        1,
+        40,
+        "20231204070401",
+        "https://gamefound.com/en/projects/grand-gamers-guild/tir-na-nog-between-worlds",
+        "f37aa1c217b00467f8a6f130bd02d884e3b0d025c63e69b4a22f08687e6cc272",
+        "Tír na nÓg: Between Worlds"
+      ],
+      [
+        2684,
+        "2023-03-28T15:00:00Z",
+        "2023-04-07T20:00:00Z",
+        1,
+        40,
+        "20231230152117",
+        "https://gamefound.com/en/projects/lms/dei-divide-et-impera",
+        "e35214311a0443c65b68c408a935c1ecb5e6ebd6b37d60467289c08ddbb5e5fc",
+        "D.E.I. - Divide Et Impera (Expansion & Reprint)"
+      ],
+      [
+        2295,
+        "2023-03-28T15:00:00Z",
+        "2023-04-22T00:00:00Z",
+        1,
+        40,
+        "20240226151741",
+        "https://gamefound.com/en/projects/chip-theory-games/the-elder-scrolls",
+        "f7db838301923dc4a3b07396186b8d27932f8f5ea96dd07e8b42c14c8165d128",
+        "The Elder Scrolls: Betrayal of the Second Era"
+      ],
+      [
+        2629,
+        "2023-03-29T19:00:00Z",
+        "2023-04-29T19:00:00Z",
+        -2,
+        20,
+        "20231201225516",
+        "https://gamefound.com/en/projects/foam-hammer-games/caged-in",
+        "cdc5a723633fbc9415ee8ba0a4f92738460ff08c128031bc17d7bfc88c75dc27",
+        "Caged In: MMA Card Combat"
+      ],
+      [
+        2843,
+        "2023-04-04T15:00:00Z",
+        "2023-04-18T20:00:00Z",
+        1,
+        40,
+        "20230602075156",
+        "https://gamefound.com/projects/triple-ace-games/a-rocket-race-expansion-widgets-and-gizmos-1",
+        "27469dda798a0bf22ca62802395122daf475a7ff9d32df89c48a992d60ab0899",
+        "A Rocket Race Expansion: Widgets and Gizmos #1"
+      ],
+      [
+        2816,
+        "2023-04-04T16:00:00Z",
+        "2023-04-26T06:59:00Z",
+        -1,
+        20,
+        "20230928103433",
+        "https://gamefound.com/en/projects/nomich/shufflekerfuffle",
+        "be38248f07e40a6ebfc9764678d36d6dd9c15d8b9a61798dacbf1a7c18f5736f",
+        "Shuffle Kerfuffle: Push Your Luck and Shuffle The Deck!"
+      ],
+      [
+        1790,
+        "2023-04-11T16:00:00Z",
+        "2023-04-28T16:00:00Z",
+        1,
+        40,
+        "20231206114157",
+        "https://gamefound.com/en/projects/portalgames/thorgal-the-board-game",
+        "8cce1efc0582d2cb3650e24c78da9c35dfac99c8d2e16806dde3b6c07da1f420",
+        "Thorgal: The Board Game"
+      ],
+      [
+        1987,
+        "2023-04-17T17:00:00Z",
+        "2023-06-16T17:00:00Z",
+        -1,
+        20,
+        "20231001050403",
+        "https://gamefound.com/en/projects/cel-shaded-games/blank-me-senpai?ref=shelfclutter",
+        "7f9f65953c0b0412aa1a78f53f44d469efe5047ab1dc3cb5d04665e997805c44",
+        "Blank Me, Senpai!"
+      ],
+      [
+        2756,
+        "2023-04-20T15:00:00Z",
+        "2023-05-04T15:00:00Z",
+        1,
+        40,
+        "20231204071310",
+        "https://gamefound.com/en/projects/awaken-realms/ar-vault-storydice",
+        "d154ed667f96ebca51cef30b6a316b5f09eecba80a1f734b858e59117733655c",
+        "AR Vault: Story Dice"
+      ],
+      [
+        2240,
+        "2023-04-20T18:00:00Z",
+        "2023-05-21T00:00:00Z",
+        1,
+        40,
+        "20231001055617",
+        "https://gamefound.com/en/projects/dungeon-in-a-box/secrets-of-the-greenwold?ref=gamefound-feast-from-firefly-through-creature-caravan-right-to-breaking-another-record",
+        "0bf39fec2d4c01fbb4077ab6506ae8e7503d823f6f092df9071ec193b42b5213",
+        "Secrets of the Greenwold - RPG Campaign Book & Adventure Bundle"
+      ],
+      [
+        2801,
+        "2023-04-21T19:00:00Z",
+        "2023-05-12T19:00:00Z",
+        -1,
+        20,
+        "20231206113432",
+        "https://gamefound.com/en/projects/rad-beans-gaming/skinquest?ref=homepage-topactive_2",
+        "c90bac6cff3a7414ac11e58e79518a15cb97d95c5d5db9cc0acb933618afae21",
+        "SkinQuest"
+      ],
+      [
+        2635,
+        "2023-04-25T13:00:00Z",
+        "2023-05-25T20:00:00Z",
+        1,
+        36,
+        "20240211171407",
+        "https://gamefound.com/en/projects/wolffdesigna/guardsofatlantis2new?ref=recommendation_projectHome_12",
+        "3007894bf3b69f9d22b6e53a993cf85647e209eaefe38d2f0e64d23c4b174ac9",
+        "Guards of Atlantis II: Tabletop MOBA"
+      ],
+      [
+        2181,
+        "2023-04-25T13:00:00Z",
+        "2023-05-19T01:00:00Z",
+        1,
+        40,
+        "20231001045156",
+        "https://gamefound.com/en/projects/age-of-gaming/endeavor-deep-sea?ref=cwowd",
+        "ce2a5438b42de7626e00bfb9e6d98b49bf929935fbc6caa987a21ba3bc7ceeed",
+        "Endeavor: Deep Sea"
+      ],
+      [
+        2631,
+        "2023-04-25T15:30:00Z",
+        "2023-05-19T03:30:00Z",
+        1,
+        40,
+        "20231130135742",
+        "https://gamefound.com/en/projects/mozaic-games/chai-garam",
+        "9cdd4f4874fe49fc73093f306b649612b0f1f5845e2d064aac8e9b7ba2291e44",
+        "CHAI GARAM"
+      ],
+      [
+        2735,
+        "2023-04-25T16:00:00Z",
+        "2023-05-24T23:00:00Z",
+        1,
+        40,
+        "20231001063825",
+        "https://gamefound.com/en/projects/radioactive-bees/gemble",
+        "5945f5b8ef646555066582058a2727c822a7900020ee9c56b28ab861cbc99eb5",
+        "GEMBLE"
+      ],
+      [
+        2857,
+        "2023-05-01T12:00:00Z",
+        "2023-06-30T00:00:00Z",
+        1,
+        40,
+        "20231001064524",
+        "https://gamefound.com/en/projects/archangelisgames/archangelis",
+        "fbf712c68921ee1ce28ed2fc7d39d53aaa22498ee1550b91062ce465a72d6f5a",
+        "Archangelis - A Deckbuilding Battle for All Creation"
+      ],
+      [
+        2661,
+        "2023-05-02T19:00:00Z",
+        "2023-05-21T19:00:00Z",
+        1,
+        20,
+        "20230602085618",
+        "https://gamefound.com/projects/officina-monstrorum/the-hunters-a-d-1492",
+        "6989e1b72e9194f94a8ac2f65241c9000f137e3cef882585de6004158c5b543f",
+        "The Hunters A. D. 1492"
+      ],
+      [
+        2834,
+        "2023-05-05T15:00:00Z",
+        "2023-06-05T18:00:00Z",
+        0,
+        10,
+        "20230525063732",
+        "https://gamefound.com/projects/davarim-games/the-battle-of-mardavhain?ref=recommendation_projectUpdate_7",
+        "b1ce501581c0bc2c75dd3d50350e56ec440c4583b07752a53311bf7aa4200510",
+        "The Battle of Mardavhain"
+      ],
+      [
+        2494,
+        "2023-05-09T15:00:00Z",
+        "2023-05-25T16:00:00Z",
+        1,
+        40,
+        "20231204071539",
+        "https://gamefound.com/en/projects/skytear/skytear-horde-monoliths",
+        "4b6c71e7c5c3e959d91bded6d9e3f270722d2316eec4bfdd8c86b63a10646e5f",
+        "Skytear Horde: Monoliths"
+      ],
+      [
+        2789,
+        "2023-05-09T16:00:00Z",
+        "2023-05-30T16:00:00Z",
+        0,
+        10,
+        "20230525013332",
+        "https://gamefound.com/projects/stephendorr/dilly-dally-playing-cards",
+        "67e53dd0ca8f78ca40b341dda0f21bfdebb19409780400ea43ba0287ab22bcab",
+        "Dilly Dally Playing Cards"
+      ],
+      [
+        2875,
+        "2023-05-16T12:30:00Z",
+        "2023-05-27T14:30:00Z",
+        1,
+        40,
+        "20231001042555",
+        "https://gamefound.com/en/projects/button-shy-games/-button-shy-reprint-campaign---spring-2023-?ref=cwowd",
+        "b53781a660ad357f1c09e3adc03489a4ac7bd09586561efe4615f2dc636a6f29",
+        " Button Shy Reprint Campaign - Spring 2023 "
+      ],
+      [
+        2606,
+        "2023-05-16T14:00:00Z",
+        "2023-06-13T22:55:00Z",
+        1,
+        20,
+        "20231206115346",
+        "https://gamefound.com/en/projects/tabletop-spirit-magazine/season1",
+        "87c8cf9c09506033b3e9cc794575e80508171b63ae755cb706ff1d4bf07912d9",
+        "Tabletop SPIRIT Magazine Season 1"
+      ],
+      [
+        2967,
+        "2023-05-16T15:00:00Z",
+        "2023-06-03T02:00:00Z",
+        1,
+        40,
+        "20231206103232",
+        "https://gamefound.com/en/projects/van-ryder-games/detective-saints-and-sinners?ref=search",
+        "9393d4687a42449807abe835402c5e622dc3df876f7cb99046e69b5f49087cc6",
+        "Detective: Saints and Sinners"
+      ],
+      [
+        2763,
+        "2023-05-16T19:00:00Z",
+        "2023-06-06T19:00:00Z",
+        1,
+        40,
+        "20231201222349",
+        "https://gamefound.com/en/projects/dan-verssen-games/david-thompson-games?ref=armchairdragoons",
+        "927462543788fbcde6f15ee0dfb70492f20e7e36cf91a9b30126786af8fceebc",
+        "David Thompson Games"
+      ],
+      [
+        2851,
+        "2023-05-22T12:00:00Z",
+        "2023-06-05T21:59:00Z",
+        -1,
+        20,
+        "20240226153626",
+        "https://gamefound.com/en/projects/safe-and-sound/commander-backpack?ref=search",
+        "6b4713bc7f30545985067017da6c794fb683af0bf40d7e04f5f38017fdba1e71",
+        "Commander Backpack"
+      ],
+      [
+        2574,
+        "2023-05-23T12:00:00Z",
+        "2023-07-01T03:59:00Z",
+        1,
+        40,
+        "20240123042549",
+        "https://gamefound.com/en/projects/cardboard-revolution/loam",
+        "42cb27f7f590f282770af7724e212abef3c310fd043d4a87c967d8c043175aa0",
+        "Loam"
+      ],
+      [
+        1916,
+        "2023-05-23T14:00:00Z",
+        "2023-06-14T16:00:00Z",
+        1,
+        40,
+        "20231206102114",
+        "https://gamefound.com/en/projects/quined-games/carson-city-big-box",
+        "bd78538c567a9bc70ccf1153d317c486dd8ddcbe09c31f8172fafb9cc6e00c64",
+        "Carson City Big Box"
+      ],
+      [
+        2942,
+        "2023-05-25T15:00:00Z",
+        "2023-06-09T15:00:00Z",
+        1,
+        40,
+        "20231204053827",
+        "https://gamefound.com/en/projects/eagle-gryphon-games/age-of-steam-deluxe-exp-vol-iv-acrylic-track-tiles",
+        "d303e6682689a075923916b4687ba64dae1ecb6453b33190bb8141ed515aea36",
+        "Age of Steam Deluxe Expansion Volume IV + Acrylic Track Tiles"
+      ],
+      [
+        2687,
+        "2023-05-26T14:00:00Z",
+        "2023-06-11T16:00:00Z",
+        1,
+        40,
+        "20231130133929",
+        "https://gamefound.com/en/projects/spielworxx/el-burro?ref=BoardGameQuest",
+        "66748cf0469f287f71c0a54f771c8a8dca57ec8b4e8fdc2af8ae519aab42c1f0",
+        "El Burro: A La Granja Game"
+      ],
+      [
+        2939,
+        "2023-05-29T16:00:00Z",
+        "2023-06-15T16:00:00Z",
+        0,
+        10,
+        "20230531090400",
+        "https://gamefound.com/projects/flyos/the-lab?ref=project-advert-banner_the-lab",
+        "4e1d7b95c488ebaea52b5364a4b58c9b16259ab803bcaf4dc2236f4dfa953521",
+        "The LAB"
+      ],
+      [
+        2136,
+        "2023-05-29T22:00:00Z",
+        "2023-07-10T22:00:00Z",
+        1,
+        40,
+        "20230923190112",
+        "https://gamefound.com/en/projects/warfactor/warfactor-base-adapter?refcode=-kD3VLSqkUqR1O2d81EoMA",
+        "d65b8a8f6908c240f3da0f2f2e6df9a91e9476a7993e72e29a39adf6ed64663b",
+        "Tabletop Adapters: Second Generation "
+      ],
+      [
+        2892,
+        "2023-05-30T09:00:00Z",
+        "2023-07-28T22:59:00Z",
+        1,
+        40,
+        "20231206120410",
+        "https://gamefound.com/en/projects/honeybadger-games/teaparty",
+        "272c9d91df0c847fe74ac610a8f88202f65d02daf5ee9291e1aa3a0c581478af",
+        "Tea Party - Luxury Tea to match your Character Class"
+      ],
+      [
+        2790,
+        "2023-05-30T13:00:00Z",
+        "2023-06-13T13:00:00Z",
+        0,
+        10,
+        "20230602130004",
+        "https://gamefound.com/projects/eurydice-games-ltd/rocky-roid-roll--write?ref=project-advert-banner_rocky-roid-roll--write",
+        "9cd818e90596335e8d361fd118e4f2717c7d71f8a5d73d42f78b2c342c87c798",
+        "Rocky 'Roid Roll & Write"
+      ],
+      [
+        2993,
+        "2023-05-30T13:45:00Z",
+        "2023-06-16T17:00:00Z",
+        0,
+        10,
+        "20230611034342",
+        "https://gamefound.com/projects/board-and-dice/board-games-on-my-mind-book?ref=search",
+        "7c0462811507cf49bb3fd14fc8114158d334fbafbf92f5c4cf58fae77e85bae2",
+        "Board Games on my Mind - Book on Games Design by Adam Kwapiński"
+      ],
+      [
+        2972,
+        "2023-05-30T14:00:00Z",
+        "2023-06-22T22:59:00Z",
+        1,
+        40,
+        "20240207035034",
+        "https://gamefound.com/en/projects/mwg--wargames-atlantic/the-damned",
+        "a35736aeb8882bcb970fc20007a7474945bac46821ae9b6b085e4a96ae486bfe",
+        "The Damned"
+      ],
+      [
+        2782,
+        "2023-05-30T16:00:00Z",
+        "2023-06-24T00:00:00Z",
+        1,
+        36,
+        "20240226151627",
+        "https://gamefound.com/en/projects/fight-in-a-box/conquest-princess-fashion-is-power",
+        "11a68e94e27692f71dd0c09b7ef9804080e8ccd8a3da4d7d142662fbbd194e8b",
+        "Conquest Princess: Fashion is Power"
+      ],
+      [
+        2536,
+        "2023-05-31T15:00:00Z",
+        "2023-06-25T20:00:00Z",
+        1,
+        40,
+        "20231206111014",
+        "https://gamefound.com/en/projects/thistroygames/micro-architects?refcode=376mBCeXeEOLpJdGk_EDBA",
+        "3353116c9ad0dc81ff096d471e6a7b4b33c52c286f63201ea5f0e902a972e571",
+        "Micro Architects"
+      ],
+      [
+        2497,
+        "2023-06-01T15:00:00Z",
+        "2023-06-23T21:59:00Z",
+        0,
+        10,
+        "20230603195938",
+        "https://gamefound.com/projects/magi-lignorum/the-enchanted-table?ref=recommendation_paymentSuccess_1",
+        "863ef6760d905d7fb7ff6ae641f2864da8070fef16f45b0bbd98045ec2893013",
+        "The Enchanted Table"
+      ],
+      [
+        2882,
+        "2023-06-01T16:00:00Z",
+        "2023-07-01T03:00:00Z",
+        1,
+        40,
+        "20231224024556",
+        "https://gamefound.com/en/projects/jayzee-games/chroma-mix",
+        "b42508076849eab97014b446752cca0f454499edacee89b14ca8666af27a5422",
+        "Chroma Mix"
+      ],
+      [
+        2983,
+        "2023-06-06T16:00:00Z",
+        "2023-06-14T16:00:00Z",
+        1,
+        40,
+        "20231206110434",
+        "https://gamefound.com/en/projects/thisway/this-way-to-the-future",
+        "54eb5c6041adef0169f3161de788e379d700f8c7eab06032e429a11c6984e989",
+        "I C E Limited - This Way to the Future!"
+      ],
+      [
+        2987,
+        "2023-06-06T18:00:00Z",
+        "2023-06-20T18:00:00Z",
+        -2,
+        20,
+        "20231001054938",
+        "https://gamefound.com/en/projects/hagen-behr/tectonia-relaunch?ref=cwowd",
+        "360bb3b1883fd7844a03baf7a271e539022824044aadc4fee6de0919e0be269f",
+        "Tectonia (relaunch)"
+      ],
+      [
+        2879,
+        "2023-06-08T14:00:00Z",
+        "2023-07-05T14:00:00Z",
+        1,
+        40,
+        "20231201221758",
+        "https://gamefound.com/en/projects/saltandpepper/witchcraft-",
+        "6aa26fb35a6a439b4bdbc3e0a19000f13403306abd4e874b334a2cd89439191b",
+        "Witchcraft! "
+      ],
+      [
+        2904,
+        "2023-06-13T14:00:00Z",
+        "2023-07-06T21:00:00Z",
+        1,
+        40,
+        "20240224000925",
+        "https://gamefound.com/en/projects/gf9/firefly-the-game?utm_medium=email&utm_campaign=firefly-the-game&utm_source=project_update&utm_content=project_title&gfmct=mD_JimrmiwlKHfd2h3qaCdom4Ow8fUGoXgv_sY7uI2LKZzIE_gBzUmK2vK1ayBrPZ6YXWvQjc0J3LyTaTctm-NM2ZUSPBcA1OyXGFh069Rq3eI-GuU3g25pExq-sxf5yVxQBea0kD9ufUPgWGhNCJ0PKMKo0-1-mV8oynxtntRlVoGk6PtF0B6rFVrpqN5xrtCdamIMscn-3USck33pJihicWFAwDdAAyBsv527w-r1qJsbSg9I4Mq5_Njue-QQbK5-_x9GSpu6k86qAB4lHYXekOd4wCx4aahVuSBBgcOiemztPQaVRLk1bU0i4Nic-Tq6dNpZmCTEBKqaqHBdUpRrBIpd8yQSUQ4i3UFJu5R4VO4NLK9PBimkoWwNtRap2J4yu9HkVWHB58FqhzAWd3VAkdKZz29dyB-Bah_Rs_PGcWIFf66jAWMuSnZW9scUH",
+        "a29711de8b197b8c0713f98d057a522b843a9fc072c53dea1c90f4f9fc0cdbdc",
+        "Firefly: The Game - 10th Anniversary Collector's Edition"
+      ],
+      [
+        2758,
+        "2023-06-13T15:00:00Z",
+        "2023-07-04T15:00:00Z",
+        1,
+        40,
+        "20240208051341",
+        "https://gamefound.com/en/projects/awaken-realms/stalker-the-boardgame?previewPhase=CrowdfundingEnded",
+        "7f623339d5ffa86dc6eb3e0da39f5d510a3908a962ff83e646fd8a8e34e7183b",
+        "S.T.A.L.K.E.R. The Board Game"
+      ],
+      [
+        2822,
+        "2023-06-13T15:00:00Z",
+        "2023-07-27T21:00:00Z",
+        1,
+        20,
+        "20231204070940",
+        "https://gamefound.com/en/projects/grimrabbit/grimrackpaint",
+        "0575535b817bce764f13386d4d7f61b6f96cb0bea43f2e9b55598c3b0d4921e6",
+        "MIXRACK Modular Paint Storage and Hobby Workstation"
+      ],
+      [
+        2585,
+        "2023-06-15T15:00:00Z",
+        "2023-06-30T15:00:00Z",
+        1,
+        36,
+        "20230927113101",
+        "https://gamefound.com/en/projects/board-game-table/tailor-made-board-game-table?ref=homepage-topactive_8",
+        "e92e4a6e82bcc546b6072bc016c80d113d43859bbde85c1791cfc0bf4dd09576",
+        "Tailor-made Board Game Tables"
+      ],
+      [
+        2918,
+        "2023-06-16T10:00:00Z",
+        "2023-07-14T10:00:00Z",
+        1,
+        36,
+        "20231206121156",
+        "https://gamefound.com/en/projects/dark-rabbit/thorgalrpg?ref=homepage-featured_6",
+        "fe40bfa1c2fabe52d20213b806202990f681ef1b0028ef7a6342aa6914bdd59f",
+        "Thorgal: The Roleplaying Game"
+      ],
+      [
+        2855,
+        "2023-06-20T12:00:00Z",
+        "2023-07-06T21:00:00Z",
+        -2,
+        20,
+        "20230628101935",
+        "https://gamefound.com/projects/authocracy-studios/paragons-age-of-champions",
+        "30e01067583cf6b2dd3f482fd2df9f589f8aed714261197b159d02a24f4f67f9",
+        "Paragons: Age of Champions"
+      ],
+      [
+        2869,
+        "2023-06-21T12:00:00Z",
+        "2023-07-20T06:59:00Z",
+        -1,
+        20,
+        "20231204061205",
+        "https://gamefound.com/en/projects/asp/nuovarden-ttrpg",
+        "8141244caa5bc6803184aee778d062ccc0241484ec5b6ec9d41d892b375d43f4",
+        "Nuovarden TTRPG"
+      ],
+      [
+        3006,
+        "2023-06-21T16:00:00Z",
+        "2023-07-15T21:00:00Z",
+        1,
+        40,
+        "20240216104943",
+        "https://gamefound.com/en/projects/redzen/scarface-1920-bloody-business",
+        "b11718f4a7b2d5b125a1d7af35afe1b13bbd789e0e8d84814c308545aef6dab2",
+        "Scarface 1920: Bloody Business"
+      ],
+      [
+        3033,
+        "2023-06-23T17:00:00Z",
+        "2023-07-03T19:00:00Z",
+        1,
+        40,
+        "20231130135823",
+        "https://gamefound.com/en/projects/officina-monstrorum/the-hunters-a-d-1492-edycja-polska",
+        "98bae9fc3828804c1d312d85a0d4e74a84d2ad42f0784166cc59dac4f8d442b5",
+        "The Hunters A. D. 1492 (edycja polska)"
+      ],
+      [
+        2920,
+        "2023-06-27T15:00:00Z",
+        "2023-07-22T03:00:00Z",
+        -2,
+        20,
+        "20231206115230",
+        "https://gamefound.com/en/projects/phantom-horizon/phantom-division",
+        "d6baabc1ce9cdd306206c451aed0cdfc86a5b1f41b9739551f1f05c2e2eda453",
+        "Phantom Division"
+      ],
+      [
+        1921,
+        "2023-06-27T15:00:00Z",
+        "2023-07-27T20:00:00Z",
+        -2,
+        20,
+        "20231001063328",
+        "https://gamefound.com/en/projects/fjff/classicrally",
+        "f300634baa4fa410593ca3c67b93305f927a11e42967ff1669efb058d4651333",
+        "Classic Rally"
+      ],
+      [
+        2777,
+        "2023-07-01T12:00:00Z",
+        "2023-08-05T21:59:00Z",
+        -2,
+        20,
+        "20231001060537",
+        "https://gamefound.com/en/projects/richard-heinrich/tales-are-real-legacy?ref=cwowd",
+        "c187282a5b5477d5debea845c0f9acf3f13b18ca82d11c819f649597b636b6e2",
+        "Tales are Real: Legacy"
+      ],
+      [
+        2977,
+        "2023-07-04T17:00:00Z",
+        "2023-08-01T19:00:00Z",
+        1,
+        36,
+        "20231001050000",
+        "https://gamefound.com/en/projects/form-square-games/bonapartes-eastern-empire?ref=cwowd",
+        "7a7f7a490cc8e639a7af2ea9a22afcbd4a7fd4b6a6fbf6cef76fe77bc81082db",
+        "Bonaparte's Eastern Empire"
+      ],
+      [
+        2932,
+        "2023-07-04T20:00:00Z",
+        "2023-07-25T21:59:00Z",
+        1,
+        40,
+        "20240112072201",
+        "https://gamefound.com/en/projects/sound-of-drums-gmbh/eylau-1807?ref=homepage-topactive_2",
+        "4b8123c0ac239af7f169eb1b65c9d961903d4cce2add11e44d92fe61b6e1ad9a",
+        "Battles of Napoleon: Volume I - Eylau 1807"
+      ],
+      [
+        2893,
+        "2023-07-05T15:00:00Z",
+        "2023-07-19T21:59:00Z",
+        1,
+        40,
+        "20231206113639",
+        "https://gamefound.com/en/projects/finalfrontiergames/coloma-new-prospects-expansion-and-reprint?ref=search",
+        "3ed3e8b20bb5e605da8d41a1541dfd31b1339eeefa2e59cd40abeabcea4718ed",
+        "Coloma: New Prospects (Expansion and Reprint)"
+      ],
+      [
+        3018,
+        "2023-07-05T15:42:00Z",
+        "2023-07-28T23:42:00Z",
+        1,
+        40,
+        "20240211171453",
+        "https://gamefound.com/en/projects/adams-apple-games/planet-unknown-supermoon-expansion-and-deluxe-edition-reprint?ref=recommendation_projectHome_6",
+        "f9e1d926f6f45bd9a5fbf8e4ab14da67120c604a54f639f9d949d1e4c518e0f3",
+        "Planet Unknown Supermoon expansion and Deluxe Edition reprint"
+      ],
+      [
+        2894,
+        "2023-07-06T16:00:00Z",
+        "2023-07-19T17:00:00Z",
+        1,
+        40,
+        "20231206121229",
+        "https://gamefound.com/en/projects/escapestudios/tales-of-evil-and-boogeyman-expansion-and-reprint",
+        "796e71988fd1d6851a4a9278b6c9f13fe0030ca0d701fea0b71467e2fbdb0ed1",
+        "Tales of Evil Final Chapter"
+      ],
+      [
+        2643,
+        "2023-07-12T17:00:00Z",
+        "2023-07-31T20:59:00Z",
+        1,
+        36,
+        "20231206105009",
+        "https://gamefound.com/en/projects/ludicreations/on-the-underground-paris-new-york?ref=search",
+        "aa5ae6203a04c838467a727b7cb84e8a4ad258ae4d1fc0fd04967ccdc7768ed3",
+        "On the Underground: Paris / New York"
+      ],
+      [
+        2997,
+        "2023-07-13T15:00:00Z",
+        "2023-07-28T15:00:00Z",
+        1,
+        36,
+        "20231001044310",
+        "https://gamefound.com/en/projects/spooky-tower-games/serengeti-sanctuary?refcode=G88JbjIWd0OvTXTZIhc5AA",
+        "b5e88efa15de308fe3d82911755362d52013763374b1d68d39cc0aa4f9c5dedd",
+        "Serengeti Sanctuary"
+      ],
+      [
+        3007,
+        "2023-07-13T15:00:00Z",
+        "2023-07-28T15:00:00Z",
+        -1,
+        20,
+        "20231130134116",
+        "https://gamefound.com/en/projects/woodgames/mighty-gnomes",
+        "fe4674fef840ccbab2998eb2024e144ec9984e753585c14e10173192f3662875",
+        "Mighty Gnomes"
+      ],
+      [
+        2946,
+        "2023-07-18T07:00:00Z",
+        "2023-08-09T22:00:00Z",
+        1,
+        36,
+        "20231206110549",
+        "https://gamefound.com/en/projects/krzwlr/baron-von-zom",
+        "16b59c9f66ae7696ac0e965edd62ebd8808ea7d13effef2f07679e90a777ab38",
+        "Baron von Zom's Dice of the Undead"
+      ],
+      [
+        2554,
+        "2023-07-18T08:00:00Z",
+        "2023-08-17T20:00:00Z",
+        1,
+        40,
+        "20231206104112",
+        "https://gamefound.com/en/projects/ssg/3-sanchos",
+        "84e00bc74579cff855f0a1eacfe1a7275bd74f79cac4f843092c6f69a6df96f3",
+        "War of the 3 Sanchos"
+      ],
+      [
+        2847,
+        "2023-07-18T15:00:00Z",
+        "2023-08-10T07:00:00Z",
+        1,
+        40,
+        "20231206102831",
+        "https://gamefound.com/en/projects/enjoythewood/quatro-city-your-interactive-story-telling-puzzle-quest?ref=search",
+        "4a092a66b4d350980b7de097460123ec4e10b9043a5576ac5eab1af76993327b",
+        "Quatro City. Your Interactive story-telling puzzle quest"
+      ],
+      [
+        3143,
+        "2023-07-23T00:00:00Z",
+        "2023-08-23T02:00:00Z",
+        1,
+        40,
+        "20231212192431",
+        "https://gamefound.com/en/projects/indigenousaction/burn-the-fort",
+        "3c80f0a8cf3c3eb08e4d6b4f86b2e5c02fe545d9e22ccfc43ea8cb5d0cee3bf0",
+        "Burn the Fort"
+      ],
+      [
+        2802,
+        "2023-07-24T12:00:00Z",
+        "2023-08-23T12:00:00Z",
+        1,
+        40,
+        "20231206115116",
+        "https://gamefound.com/en/projects/cation-arts/conqueror-empire-rises",
+        "24b2e59e3c3994c46480803dea9408babb8fcb0b9f99f05acd4da72bfd58e4f7",
+        "Conqueror: Empire Rises"
+      ],
+      [
+        2543,
+        "2023-07-25T13:00:00Z",
+        "2023-08-25T18:00:00Z",
+        1,
+        40,
+        "20240210160210",
+        "https://gamefound.com/en/projects/xplored/vampire-the-masquerade-milan-uprising",
+        "4cd29995f49e350709a29dafd91b4649bc201deb14dad4b7ffa061a7133273d5",
+        "Vampire: The Masquerade - Milan Uprising"
+      ],
+      [
+        3124,
+        "2023-07-26T14:00:00Z",
+        "2023-08-01T17:00:00Z",
+        1,
+        40,
+        "20231130132956",
+        "https://gamefound.com/en/projects/lock-horns-games/the-gods-will-have-blood",
+        "a23ea7146348d4dc1fb369c229e6db6398743ed34a7e5592865165cf9c71f4fe",
+        "The Gods Will Have Blood"
+      ],
+      [
+        2817,
+        "2023-08-01T09:00:00Z",
+        "2023-08-30T07:00:00Z",
+        1,
+        40,
+        "20231206120446",
+        "https://gamefound.com/en/projects/aethermon-studios/aethermon-collect",
+        "fe33bbba515eb719cdbc16c3e65f6c185eb81b5a10fa822735b2832478435393",
+        "Aethermon: Collect"
+      ],
+      [
+        3154,
+        "2023-08-08T05:00:00Z",
+        "2023-08-30T07:00:00Z",
+        1,
+        36,
+        "20231130150413",
+        "https://gamefound.com/en/projects/martin-wallace/fighting-fantasy?refcode=FMJZAQAOsEGrIES1UnLdPg",
+        "323f13a0bc40c0f2a34f2180b869257f3ca1ed797469c78b2aeeda428f141cff",
+        "Fighting Fantasy Adventures: The Warlock of Firetop Mountain and Other Stories"
+      ],
+      [
+        2867,
+        "2023-08-10T16:00:00Z",
+        "2023-08-26T01:00:00Z",
+        1,
+        40,
+        "20231130135618",
+        "https://gamefound.com/en/projects/dwarven-forge/wildlands-reforged?refcode=kWnV8rasLUul_zXMr2y6qQ",
+        "0faa9bcb5690361733af3279248d2ed3075860784a62e7f2b74066b47fc0e8cb",
+        "Wildlands Reforged - Hand Painted Modular Terrain"
+      ],
+      [
+        3145,
+        "2023-08-15T11:00:00Z",
+        "2023-09-12T10:00:00Z",
+        1,
+        40,
+        "20240226143335",
+        "https://gamefound.com/en/projects/sugaar/traveller-el-gran-abismo",
+        "3207e4710a2d35bcdaa5a58ac913a6cac5f7a9436ca734b65bdf85e61c0e37d1",
+        "Traveller: El Gran Abismo"
+      ],
+      [
+        2741,
+        "2023-08-22T03:00:00Z",
+        "2023-09-15T03:00:00Z",
+        -2,
+        20,
+        "20240128191919",
+        "https://gamefound.com/en/projects/boardgame-adventuraes/the-wilderness",
+        "30d850da31106b995e8d8119626e66a23d9c450afac276b23f8f098fdb6cea73",
+        "The Wilderness"
+      ],
+      [
+        2909,
+        "2023-08-22T13:00:00Z",
+        "2023-09-21T18:00:00Z",
+        1,
+        40,
+        "20240215095643",
+        "https://gamefound.com/en/projects/snowdale/peacemakers?ref=shelfclutter",
+        "5ea038324f8ad4ec4d9a1ad672e0e86dae191b62e34e76965f1cda73b3f0cbb6",
+        "Peacemakers: Horrors of War"
+      ],
+      [
+        2784,
+        "2023-08-24T16:30:00Z",
+        "2023-09-25T07:00:00Z",
+        1,
+        40,
+        "20240131234020",
+        "https://gamefound.com/en/projects/paper-planet-games/astravods",
+        "af846de02e025bb82e871584d9b458175b523ded220cdb81cb6741c9d6183eae",
+        "Astra: Vestiges of Deep Space"
+      ],
+      [
+        2235,
+        "2023-08-29T15:00:00Z",
+        "2023-09-29T10:00:00Z",
+        1,
+        40,
+        "20240205152259",
+        "https://gamefound.com/en/projects/draco-ideas/scope-panzer?ref=shelfclutter",
+        "5baa18399a4981e15d37049809eee8fd35929b92c2122c0a279d7a1854d869f8",
+        "SCOPE Panzer & Trilogy"
+      ],
+      [
+        3200,
+        "2023-08-31T09:58:00Z",
+        "2023-10-04T21:58:00Z",
+        1,
+        40,
+        "20240205224028",
+        "https://gamefound.com/en/projects/interhuman-games/within-walls-infiltration?ref=shelfclutter",
+        "8534379a15ae6cc0d6062a44a3df8c2b8deaf081ca33d2bd4372b5db2345157d",
+        "Within Walls: Infiltration"
+      ],
+      [
+        3112,
+        "2023-08-31T15:00:00Z",
+        "2023-09-14T15:00:00Z",
+        1,
+        36,
+        "20240204190817",
+        "https://gamefound.com/en/projects/aurora-game-studio/hybris-disordered-cosmos-rivalry",
+        "c9d27324b4b65e7139963c1495662b25f91b0d78277720a7402c5830feb210cd",
+        "Hybris Disordered Cosmos: Rivalry"
+      ],
+      [
+        3108,
+        "2023-08-31T23:00:00Z",
+        "2023-09-29T23:00:00Z",
+        -2,
+        20,
+        "20240207234757",
+        "https://gamefound.com/en/projects/fyndoriagames/crystalline-wars",
+        "0d08425e3020e9ae958a1532bd4f21d565ba4fedf34664343da3e71af269adff",
+        "Crystalline Wars"
+      ],
+      [
+        2551,
+        "2023-09-04T16:00:00Z",
+        "2023-10-09T16:00:00Z",
+        1,
+        40,
+        "20240106132704",
+        "https://gamefound.com/en/projects/beyond-words-games/mr_scrheber",
+        "5a66ad246ea6452a82a357c845706e82850709d11c0699849dce0c16ad558d6c",
+        "The Strange Forgeries Of Mr. S.C.Rheber"
+      ],
+      [
+        3129,
+        "2023-09-05T14:00:00Z",
+        "2023-10-04T14:00:00Z",
+        1,
+        40,
+        "20240226141628",
+        "https://gamefound.com/en/projects/saltandpepper/unreliable-wizard",
+        "f6290c8515ee70ef56dfde743d1214a9af3ef45477d0f8d6c8d5023cb7fa1ca6",
+        "Unreliable Wizard"
+      ],
+      [
+        3082,
+        "2023-09-05T15:00:00Z",
+        "2023-09-30T04:59:00Z",
+        1,
+        40,
+        "20240106010956",
+        "https://gamefound.com/en/projects/skykingdomgames/the-isofarian-guard-second-printing?ref=shelfclutter",
+        "8ba9cea0cc3a898b5c4e4102138a9add4a653f0ae7139fc2c8d98d627a0b85b4",
+        "The Isofarian Guard Second Printing"
+      ],
+      [
+        2646,
+        "2023-09-05T16:00:00Z",
+        "2023-10-11T21:59:00Z",
+        1,
+        20,
+        "20240226141251",
+        "https://gamefound.com/en/projects/2tomatoes/gold-nugget",
+        "6f4305ae2877fbe5414d5811bc27b170c527b87c7b51495e481b85b1eff51ef9",
+        "Gold Nugget"
+      ],
+      [
+        3165,
+        "2023-09-06T08:00:00Z",
+        "2023-10-06T08:00:00Z",
+        -2,
+        20,
+        "20240105231107",
+        "https://gamefound.com/en/projects/fandomonium/solid-wood-dice-advent-calendar",
+        "dfeaea7ddd5db2ff50f4cd2393b2e724f662d26f62728f8bd81955a0b0e91ec8",
+        "Solid Wood Dice Advent Calendar"
+      ],
+      [
+        3264,
+        "2023-09-06T16:00:00Z",
+        "2023-10-11T16:00:00Z",
+        -2,
+        20,
+        "20240219094531",
+        "https://gamefound.com/en/projects/marti/tomes-of-arkham",
+        "afbb3ad02d01f62cea849ceba38daf4fe471dbf36acfd7eeb10ac259493adc67",
+        "Tomes of Arkham"
+      ],
+      [
+        3125,
+        "2023-09-12T15:00:00Z",
+        "2023-09-29T22:00:00Z",
+        1,
+        40,
+        "20240208230116",
+        "https://gamefound.com/en/projects/chip-theory-games/hoplomachus-pandora-expansions--base-game-reprints?ref=shelfclutter",
+        "7f8e80b7012c3ec12b2972c43553334454303fa19e160f6540b59e80c6d3ac0f",
+        "Hoplomachus: Pandora's Box Expansions + Base Game Reprints"
+      ],
+      [
+        3134,
+        "2023-09-12T16:00:00Z",
+        "2023-09-26T21:59:00Z",
+        1,
+        40,
+        "20240211171357",
+        "https://gamefound.com/en/projects/i-demo-games/revenants-run?ref=recommendation_projectHome_7",
+        "3c6e0dcec9f9d1e680715bb37bae4dbc5f63a88b52771e3d5629c910cdf35030",
+        "Revenant's Run: OPR-Compatible Sci-Fi Miniatures"
+      ],
+      [
+        2827,
+        "2023-09-13T13:00:00Z",
+        "2023-10-14T07:00:00Z",
+        -2,
+        20,
+        "20240208185353",
+        "https://gamefound.com/en/projects/vesa-piili/rolling-zombies",
+        "b53dff9a5c00c26acf6a96027dfc08dd7a90f4a87d64e03cb0e1f2e6385491da",
+        "Rolling Zombies"
+      ],
+      [
+        2729,
+        "2023-09-15T16:00:00Z",
+        "2023-10-31T17:00:00Z",
+        -1,
+        20,
+        "20240210024056",
+        "https://gamefound.com/en/projects/bataru-studio/guns-nbosses",
+        "03274a9c0d525d595d767c4ca4ab269e0add8a8c06f5704d0401741de179e8b4",
+        "Guns 'N Bosses"
+      ],
+      [
+        2856,
+        "2023-09-18T16:00:00Z",
+        "2023-10-09T22:00:00Z",
+        1,
+        40,
+        "20240210031438",
+        "https://gamefound.com/en/projects/red-raven-games/creature-caravan",
+        "38f9cbc08217bc84cac3795f88cc6889738e25e3d1496d24f7dccbb09b6da11e",
+        "Creature Caravan"
+      ],
+      [
+        3136,
+        "2023-09-18T16:00:00Z",
+        "2023-10-13T13:00:00Z",
+        1,
+        40,
+        "20240119072230",
+        "https://gamefound.com/en/projects/gamebrewer/bone-wars",
+        "1838f2949eb2bac20e19d9ae59d8c926c015d479afe01201aa803056d6d78276",
+        "Bone Wars"
+      ],
+      [
+        2786,
+        "2023-09-19T15:00:00Z",
+        "2023-10-16T17:00:00Z",
+        1,
+        36,
+        "20240211112054",
+        "https://gamefound.com/en/projects/studio-midhall/beast-shattered-isles",
+        "1c279584f45690f159a859f81411bf5acbb4f1bc7cf263d562aec03bcf67bdb9",
+        "Beast - Shattered Isles"
+      ],
+      [
+        2757,
+        "2023-09-19T16:00:00Z",
+        "2023-10-10T18:00:00Z",
+        1,
+        40,
+        "20240229031752",
+        "https://gamefound.com/en/projects/awaken-realms/dragon-eclipse?ref=homepage-topactive_4",
+        "f9d53bf353b799cc83e09fdf33cdfc9b4813293460bc9948a191832aabb79bad",
+        "Dragon Eclipse "
+      ],
+      [
+        2793,
+        "2023-09-20T04:00:00Z",
+        "2023-10-31T04:00:00Z",
+        -1,
+        20,
+        "20240209214111",
+        "https://gamefound.com/en/projects/aaaa/square--compass?ref=shelfclutter",
+        "13572e3e2064ec63c7e534d101e5d8b104e80d562d2508ecae05c57228497af0",
+        "Square & Compass"
+      ],
+      [
+        3248,
+        "2023-09-23T13:00:00Z",
+        "2023-11-18T14:00:00Z",
+        -1,
+        20,
+        "20240213153426",
+        "https://gamefound.com/en/projects/storm-cat-9/card-game?ref=shelfclutter",
+        "d5ba2ecbb66031fe82b542eb619d75363e2724c0743b67c215351325b99e775c",
+        "Storm Cat 9"
+      ],
+      [
+        2823,
+        "2023-09-26T10:00:00Z",
+        "2023-10-26T10:00:00Z",
+        1,
+        40,
+        "20240211133413",
+        "https://gamefound.com/en/projects/von-braus-publishing-ab/league-of-dungeoneers-expansion-and-2nd-print?ref=shelfclutter",
+        "7d9390f0f470cd7bf279d0ccb3a1a01ada409a7da0f81caef1587ac17675d162",
+        "League of Dungeoneers Expansion and 2nd print"
+      ],
+      [
+        3161,
+        "2023-09-26T14:01:00Z",
+        "2023-10-21T03:00:00Z",
+        1,
+        40,
+        "20240106091456",
+        "https://gamefound.com/en/projects/ghostfire-gaming/aberration",
+        "f2114f88a07ea78535b6ca42eeff26996a8beff722a4c4513e7aa36aa458fa50",
+        "Aberration"
+      ],
+      [
+        2640,
+        "2023-09-27T18:00:00Z",
+        "2023-10-22T20:00:00Z",
+        -1,
+        20,
+        "20240212141926",
+        "https://gamefound.com/en/projects/ghan-factory/fantasy-farfadet-quest?ref=shelfclutter",
+        "5b6898f7bd48dc1df422fe68871133d953daf717e0bea867e5490c3cd956ddbc",
+        "Fantasy Farfadet Quest"
+      ],
+      [
+        3103,
+        "2023-09-27T18:00:00Z",
+        "2023-10-27T18:00:00Z",
+        -2,
+        20,
+        "20240118232818",
+        "https://gamefound.com/en/projects/three-sails-studios/margrave-the-marcher-lords?ref=shelfclutter",
+        "d383356cce85b0ccad1a0e2abc6b1d4d6c38352f87bcfdeca2823f942aa5db86",
+        "Margrave: The Marcher Lords"
+      ],
+      [
+        3139,
+        "2023-10-02T09:00:00Z",
+        "2023-10-31T09:00:00Z",
+        1,
+        36,
+        "20231227015517",
+        "https://gamefound.com/en/projects/long-tail-games/tiny-library-modern-fantasy",
+        "b57ba2b68ff09fc0500b7acfc73a429a87f750099ce13ed952c50a9fa034cb9b",
+        "Tiny Library: Modern Fantasy"
+      ],
+      [
+        3151,
+        "2023-10-03T13:00:00Z",
+        "2023-10-19T21:00:00Z",
+        1,
+        36,
+        "20240105050656",
+        "https://gamefound.com/en/projects/authocracy-studios/paragons-age-of-champions-relaunch",
+        "ea9119a88b99d49b7ba92d8768ddbc9ff5db0b935d90bc602132621610013a6b",
+        "Paragons: Age of Champions | Relaunch"
+      ],
+      [
+        2734,
+        "2023-10-04T16:00:00Z",
+        "2023-11-04T03:00:00Z",
+        -1,
+        20,
+        "20231116143205",
+        "https://gamefound.com/en/projects/arcane-concepts-inc/thequestcompendium",
+        "ebca172485d6d80670da6ab10e91fd5b350957c49a0b363276d87e7888b6843a",
+        "The Quest Compendium"
+      ],
+      [
+        3323,
+        "2023-10-09T14:00:00Z",
+        "2023-11-05T14:00:00Z",
+        0,
+        10,
+        "20231015174556",
+        "https://gamefound.com/en/projects/armoured-gaming/knight---revised",
+        "540cc7c0def6ab33c02035e007208132f74d932cd223c8f1a5fc86b9aaa970f8",
+        "KNIGHT - 2nd Printing"
+      ],
+      [
+        3215,
+        "2023-10-12T15:00:00Z",
+        "2023-10-31T05:00:00Z",
+        1,
+        40,
+        "20240206201203",
+        "https://gamefound.com/en/projects/ghost-galaxy-games/keyforge-grim-reminders",
+        "37e43457e9f66eda59c608279103bf9e57f85dc6fe391db1e89bfa88da7c5b4b",
+        "KeyForge: Grim Reminders"
+      ],
+      [
+        2935,
+        "2023-10-13T18:00:00Z",
+        "2023-11-12T19:00:00Z",
+        1,
+        36,
+        "20240105073451",
+        "https://gamefound.com/en/projects/assault-games/assaultsicily43?ref=shelfclutter",
+        "51f9fc2617ce884888849041252f86ee9578202ee95636542b647b55382427da",
+        "Assault Sicily 43 - Gela Beachhead"
+      ],
+      [
+        3175,
+        "2023-10-17T13:00:00Z",
+        "2023-10-31T14:00:00Z",
+        1,
+        40,
+        "20231130150042",
+        "https://gamefound.com/en/projects/eurydice-games-ltd/flickfleet-a-box-of-pirate-flicks?ref=cwowd",
+        "645c1f5d5e21e4aaec4f42842769124124131ba79ad790ff36ee5448f8325d18",
+        "FlickFleet: A Box of Pirate Flicks"
+      ],
+      [
+        3285,
+        "2023-10-17T13:00:00Z",
+        "2023-11-23T23:00:00Z",
+        -1,
+        20,
+        "20240210215725",
+        "https://gamefound.com/en/projects/strange-games/breaking-moon?ref=search",
+        "a95ef1137315ce52a9af2f7521e4d6f62e54f16dcbec94f0e1e78d529d9241bf",
+        "Breaking Moon - Survivors of the apocalypse"
+      ],
+      [
+        3180,
+        "2023-10-19T14:00:00Z",
+        "2023-11-07T21:00:00Z",
+        1,
+        40,
+        "20240211171347",
+        "https://gamefound.com/en/projects/go-on-board/the-witcher-path-of-destiny?ref=recommendation_projectHome_10",
+        "ac4a79b9cc0914de474b5b3ea880c9892731aec8100c1219d3ad811c2e723a48",
+        "The Witcher: Path of Destiny"
+      ],
+      [
+        3017,
+        "2023-10-24T13:00:00Z",
+        "2023-12-06T05:00:00Z",
+        -2,
+        20,
+        "20231208210725",
+        "https://gamefound.com/en/projects/sfrinc/dragon-dice-dracolem-expansion",
+        "ca4cc378bb0dafeaecf88c6acfd4a17236ca31de9e4bbcac93d7fd69cc6f8da1",
+        "Dragon Dice - Dracolem"
+      ],
+      [
+        2518,
+        "2023-10-24T15:00:00Z",
+        "2023-11-16T22:00:00Z",
+        1,
+        20,
+        "20231130140326",
+        "https://gamefound.com/en/projects/badcatgames/dreamescape",
+        "f70d33321e45d0613ddb1d6c3ee3153d01c7a0489724b4ba3ee4dfea84552e4b",
+        "DreamEscape"
+      ],
+      [
+        3080,
+        "2023-10-24T18:13:00Z",
+        "2023-11-18T00:13:00Z",
+        1,
+        20,
+        "20231204072134",
+        "https://gamefound.com/en/projects/cbatarlis/secretsofthelosttomb?refcode=h_j0cgz-AUadi0y39IrTpQ",
+        "bba514457c2d6c7efde519682416a5a0db7d214079e9cf518ddbf5d9a623caee",
+        "Secrets of the Lost Tomb - Epic Remastered Edition - 10 Year Anniversary"
+      ],
+      [
+        2835,
+        "2023-10-25T14:00:00Z",
+        "2023-11-15T18:00:00Z",
+        1,
+        20,
+        "20231130132629",
+        "https://gamefound.com/en/projects/ducks-games/formulagp",
+        "3c3a58533c3683f8fcd504840287cb8583e1a1cc0836aca98bc7bf0c3603e2a7",
+        "FormulaGP"
+      ],
+      [
+        3273,
+        "2023-10-26T15:00:00Z",
+        "2023-11-19T16:00:00Z",
+        0,
+        10,
+        "20231029120219",
+        "https://gamefound.com/en/projects/busydadgames/ratyl",
+        "0469c5dfaa64f2a74c906fca63866fbcf33669335a7b9648a1e2d4ded8f8a6a0",
+        "Ratyl - dexterity, strategy & rat outlaws."
+      ],
+      [
+        3412,
+        "2023-10-31T10:00:00Z",
+        "2023-11-14T23:59:00Z",
+        0,
+        10,
+        "20231105225057",
+        "https://gamefound.com/en/projects/triple-ace-games/mordavia-revised--expanded",
+        "8b6e3a8746944c517fe8bfa3193d8594339af6b9d02c7252f851456c0a9e2b2f",
+        "Mordavia: Revised & Expanded"
+      ],
+      [
+        3000,
+        "2023-10-31T17:00:00Z",
+        "2023-12-05T17:00:00Z",
+        0,
+        10,
+        "20231106171504",
+        "https://gamefound.com/en/projects/1firstgames/apothecary",
+        "74b36bb07ce4d0bd68d886441006d0f43b0acf814172b59c38b4ac3a8d4c96d8",
+        "Apothecary: Plague Doctors"
+      ],
+      [
+        3252,
+        "2023-11-01T04:00:00Z",
+        "2023-12-15T05:00:00Z",
+        1,
+        40,
+        "20240112073026",
+        "https://gamefound.com/en/projects/rpg-board-game/card-rpg",
+        "8144e99eeed4ef548acfb3c161b1640a7ba74574235e5b873442dc19343ad810",
+        "RPG Cards Game / Jeu de cartes RPG"
+      ],
+      [
+        3212,
+        "2023-11-02T19:00:00Z",
+        "2023-11-16T19:00:00Z",
+        1,
+        20,
+        "20231206113314",
+        "https://gamefound.com/en/projects/ramperdesign/acherons-fall",
+        "65af7d4bac5dad781f01de5c0c571af0505265331a8687e54c93477724e37b24",
+        "Acheron's Fall"
+      ],
+      [
+        2702,
+        "2023-11-07T10:00:00Z",
+        "2023-12-07T00:00:00Z",
+        0,
+        10,
+        "20231111021548",
+        "https://gamefound.com/en/projects/pedro-andre/golen-bay",
+        "eb55e64337cd4fa3807cd80d2a312fd6537a6b847d0887519c20890c9277286f",
+        "Golen Bay"
+      ],
+      [
+        3016,
+        "2023-11-07T14:00:00Z",
+        "2023-11-25T01:00:00Z",
+        1,
+        20,
+        "20231203070856",
+        "https://gamefound.com/en/projects/oomm-games/stars-of-akarios-new-content?ref=BoardGameQuest",
+        "540095a76a0ca802cc22baebbb57be09eaeb376f2d285516f4010662cf9ecb15",
+        "Stars of Akarios 1.5 + New Content"
+      ],
+      [
+        3011,
+        "2023-11-07T15:00:00Z",
+        "2023-11-29T05:59:00Z",
+        1,
+        20,
+        "20231130212254",
+        "https://gamefound.com/en/projects/apegamer/chaos-cove",
+        "61c4c3d355436cf9feec1f718628a92cd29a522e0a820141cc4ae1af54acaad7",
+        "Chaos Cove by Martin Wallace"
+      ],
+      [
+        2520,
+        "2023-11-07T16:59:00Z",
+        "2023-11-16T01:08:00Z",
+        1,
+        36,
+        "20240226133053",
+        "https://gamefound.com/en/projects/miniwargaming/ravaged-star-tabletop-miniature-wargame",
+        "434a782e710559b926180829352dae60e3f10b47f45c17e85444f3d29918316a",
+        "Ravaged Star: Tabletop Miniature Wargame"
+      ],
+      [
+        3211,
+        "2023-11-07T17:00:00Z",
+        "2023-11-24T17:00:00Z",
+        1,
+        20,
+        "20231206115658",
+        "https://gamefound.com/en/projects/mindclash-games/perseverance-castaway-chronicles-episodes-3-4",
+        "cb3331c7fbd2f7e15dd9ec44631e59acce8db3348977bfd098316f96b3175022",
+        "Perseverance: Castaway Chronicles - Episodes 3&4"
+      ],
+      [
+        1974,
+        "2023-11-07T19:00:00Z",
+        "2023-11-28T22:00:00Z",
+        -2,
+        20,
+        "20231130144232",
+        "https://gamefound.com/en/projects/armillary-games/astronavigators",
+        "b059691a6b9e3db26ea0995f85deb2b98669b40a4730045417f21c2f7c675488",
+        "Astronavigators"
+      ],
+      [
+        2264,
+        "2023-11-09T16:00:00Z",
+        "2023-11-30T22:59:00Z",
+        1,
+        36,
+        "20240211171526",
+        "https://gamefound.com/en/projects/mistywaters/misty-waters?ref=recommendation_projectHome_1",
+        "5b93ec1e69ef3d64f984f4ab4d1666a648275db8fd4fbf600cc82bdefaf5d22c",
+        "Misty Waters - at the world's edge"
+      ],
+      [
+        2304,
+        "2023-11-13T14:00:00Z",
+        "2023-12-15T14:00:00Z",
+        -1,
+        20,
+        "20231217134335",
+        "https://gamefound.com/en/projects/alvaro-galvez/wartburg-crime-scene?ref=shelfclutter",
+        "c82c1509470f9566faaebeb97747b4324beaeaf531e79c9dbc95a8c380ebfdd1",
+        "WARTBURG & Paris 1879"
+      ],
+      [
+        3232,
+        "2023-11-14T05:00:00Z",
+        "2023-12-18T05:00:00Z",
+        1,
+        20,
+        "20231220100110",
+        "https://gamefound.com/en/projects/nathan-e-doverspike/aetherial-war-card-game-chaos-and-consequences-core-set",
+        "c2aea287187ba6412bc87427017c228333736edf2135d980d379cf86f0a2d7a8",
+        "Aetherial War Card Game: Chaos and Consequences Core Set"
+      ],
+      [
+        3244,
+        "2023-11-14T07:00:00Z",
+        "2023-12-14T07:00:00Z",
+        0,
+        10,
+        "20231123055854",
+        "https://gamefound.com/en/projects/friends-of-the-table/those-who-dare-rpg?ref=project-advert-banner_those-who-dare-rpg",
+        "dcff1e44dd72699218e416e1baae25323f3a3b7da0c360c94251d3c30c546919",
+        "Those Who Dare: Founder's Edition"
+      ],
+      [
+        3144,
+        "2023-11-14T13:00:00Z",
+        "2023-11-30T22:59:00Z",
+        1,
+        40,
+        "20231222104736",
+        "https://gamefound.com/en/projects/rayboxgames/gates-of-niflheim?ref=shelfclutter",
+        "bad2e9a5af52e9755e39686c31ff2b320a332f1fc8a08ba789c66a96ce1d3bfe",
+        "Gates of Niflheim"
+      ],
+      [
+        2612,
+        "2023-11-14T15:00:00Z",
+        "2023-12-08T05:00:00Z",
+        0,
+        10,
+        "20231206110938",
+        "https://gamefound.com/en/projects/octothorpe/singularityexe",
+        "f6947d8ebc3cb504231244737758fb2c19eb7afa42b4062da6c96a27e9493136",
+        "Singularity.exe"
+      ],
+      [
+        3075,
+        "2023-11-14T16:00:00Z",
+        "2023-12-13T04:00:00Z",
+        -2,
+        20,
+        "20231223121242",
+        "https://gamefound.com/en/projects/littlestlantern/seabeasts?ref=shelfclutter",
+        "badb354d1ed3512eb5c6473556bac441efca64906c7c31c50926ec85676612b1",
+        "Sea Beasts"
+      ],
+      [
+        3214,
+        "2023-11-14T20:30:00Z",
+        "2023-12-05T20:30:00Z",
+        -2,
+        20,
+        "20240210121107",
+        "https://gamefound.com/en/projects/deer-games-studio/firesiege",
+        "a6b01faa8e6e1c2e778ee9d2dcfb08b3309aef0ca9309424671efda52ec5bd2f",
+        "Firesiege"
+      ],
+      [
+        3501,
+        "2023-11-15T19:00:00Z",
+        "2023-11-19T21:00:00Z",
+        0,
+        10,
+        "20231116164259",
+        "https://gamefound.com/en/projects/craftycow/board-game-christmas-ornaments",
+        "dd95ce1399ee9aaa534040c0fd67c3dd188c9b0497f69a895b6187e908205767",
+        "Board Game inspired Christmas Ornaments [EU]"
+      ],
+      [
+        2866,
+        "2023-11-16T15:00:00Z",
+        "2023-12-01T17:29:00Z",
+        -1,
+        20,
+        "20231206114722",
+        "https://gamefound.com/en/projects/i-built-it/i-built-it-28mm-scale-miniature-medieval-wargaming-town-terrain-kits",
+        "1ec3d98011a762c004f162c8d347791345e399efe7040e7b7428a63fe5dda637",
+        "Streets Of Stonehaven - Modular Terrain "
+      ],
+      [
+        3340,
+        "2023-11-21T15:00:00Z",
+        "2023-12-13T04:59:00Z",
+        1,
+        20,
+        "20231217093937",
+        "https://gamefound.com/en/projects/gamelyngames/hlas?ref=BoardGameQuest",
+        "ca3f41f2310fae505034d75110b97bde28833d7d941873087e4a0ac6949579a5",
+        "Heroes of Land, Air & Sea - Deluxe Reprint"
+      ],
+      [
+        3313,
+        "2023-11-21T16:00:00Z",
+        "2023-12-10T00:00:00Z",
+        1,
+        40,
+        "20240211171423",
+        "https://gamefound.com/en/projects/lucky-duck-games/food-chain-magnate-special-edition?ref=recommendation_projectHome_3",
+        "9e764c6c8d3dfe63ad3b8de27c6223bbb88cf82d1e88ca6b1c70a436a58ab54f",
+        "Food Chain Magnate: Special Edition"
+      ],
+      [
+        2750,
+        "2023-11-23T16:00:00Z",
+        "2023-12-14T19:00:00Z",
+        1,
+        40,
+        "20240229031755",
+        "https://gamefound.com/en/projects/awaken-realms/nemesis-retaliation?ref=homepage-topactive_2",
+        "fe796387ab3fbc8ea52be6d260f01307560c250cf6aacb1d219b70b6cd77d953",
+        "Nemesis: Retaliation"
+      ],
+      [
+        3371,
+        "2023-11-28T13:00:00Z",
+        "2023-12-31T23:00:00Z",
+        -2,
+        20,
+        "20240226152656",
+        "https://gamefound.com/en/projects/playmaxim/playmaxim-maxim-premium-board-game-table?ref=search",
+        "0ad0e9acf2af0ff821e96ba34546a766771ab4215088fc038975deaf75046ce0",
+        "PlayMaxim: MAXIM Premium Board Game Table"
+      ],
+      [
+        2671,
+        "2023-11-28T19:00:00Z",
+        "2023-12-28T22:00:00Z",
+        1,
+        40,
+        "20240226134326",
+        "https://gamefound.com/en/projects/sound-of-drums-gmbh/1793-the-french-revolution-?ref=search",
+        "76b11be50fa77b818d013c26d1cc3c6d5c85946e66ea5b636a2b526ae133018c",
+        "1793 - Patriots & Traitors"
+      ],
+      [
+        3470,
+        "2023-11-30T16:00:00Z",
+        "2023-12-29T16:00:00Z",
+        -2,
+        20,
+        "20231201224301",
+        "https://gamefound.com/en/projects/neuronkraft/mind-your-own-plate",
+        "1313258f2cad5df33950c99be46b59b094645b00653c1ae5f666f2703bdcdf5b",
+        "Hi! We are moving! Take care and eat healthy! "
+      ],
+      [
+        3299,
+        "2023-12-03T23:00:00Z",
+        "2024-01-04T22:59:00Z",
+        1,
+        40,
+        "20240211171421",
+        "https://gamefound.com/en/projects/juegos_mosquete/colonial_1700-1800?ref=recommendation_projectHome_11",
+        "8a71ae838758aec875c98faa39fff2b01ec8372c18a5ae4c6877f817642e3d8d",
+        "Colonial 1700-1800"
+      ],
+      [
+        3522,
+        "2023-12-05T16:00:00Z",
+        "2023-12-28T21:00:00Z",
+        1,
+        40,
+        "20240211171415",
+        "https://gamefound.com/en/projects/game-start-studio/adaptabletop-a-lifted-modular-system-for-boardgame-and-rpgs?ref=recommendation_projectHome_5",
+        "540d67ce41bafd1b007b9d95b5472f3122e385d4fc516ac7f6c4ed6972c30d35",
+        "AdapTableTop, A table top extension with adaptable levels for any Boardgame."
+      ],
+      [
+        3417,
+        "2023-12-05T18:00:00Z",
+        "2024-01-05T18:00:00Z",
+        -2,
+        20,
+        "20240226142642",
+        "https://gamefound.com/en/projects/triple-barrel/triple-barrel-shotgun?ref=search",
+        "80448809f4229846461692d94638cd4f6b4873ef96ea555cf42475bcf1e59b70",
+        "Triple Barrel Shotgun"
+      ],
+      [
+        2850,
+        "2023-12-07T15:00:00Z",
+        "2024-01-03T15:00:00Z",
+        1,
+        20,
+        "20240112073318",
+        "https://gamefound.com/en/projects/saltandpepper/the-battle-of-versailles?ref=homepage-funded_4",
+        "0fc9af170bfc343504e6419cc8111fdbea3262808d05dbfedcf5ead9eaeb6971",
+        "The Battle of Versailles"
+      ],
+      [
+        3278,
+        "2023-12-15T17:00:00Z",
+        "2024-01-08T04:59:00Z",
+        0,
+        10,
+        "20240105202954",
+        "https://gamefound.com/en/projects/academy-games/fief-england?ref=homepage-featured_1",
+        "4d0227d26144fbce75404ff0e6eba2548d4580444e29e93ec4c59aa326db133d",
+        "Fief England - Alliances, Treachery, and Power"
+      ]
+    ],
+    "route_cursor": [
+      {
+        "path": "https://gamefound.com/projects/companyofheroes/1",
+        "attempts": [
+          [
+            "20230112234330",
+            "HTTP Error 404: Not Found"
+          ]
+        ],
+        "snapshots_latest_first": [
+          [
+            "20230112234330",
+            "https://gamefound.com/projects/companyofheroes/1?ref=search"
+          ]
+        ],
+        "snapshot_count": 1
+      },
+      {
+        "path": "https://gamefound.com/projects/delta-dreams-games/arkham-archives-the-lovecraftian-gamebook-chapter-i-of-iv",
+        "attempts": [
+          [
+            "20230328021338",
+            "The read operation timed out"
+          ]
+        ],
+        "snapshots_latest_first": [
+          [
+            "20230328021338",
+            "https://gamefound.com/projects/delta-dreams-games/arkham-archives-the-lovecraftian-gamebook-chapter-i-of-iv"
+          ]
+        ],
+        "snapshot_count": 1
+      },
+      {
+        "path": "https://gamefound.com/projects/gf9/firefly-the-game%20",
+        "attempts": [
+          [
+            "20231001060248",
+            "HTTP Error 503: Service Unavailable"
+          ]
+        ],
+        "snapshots_latest_first": [
+          [
+            "20231001060248",
+            "https://gamefound.com/en/projects/gf9/firefly-the-game%20"
+          ]
+        ],
+        "snapshot_count": 1
+      },
+      {
+        "path": "https://gamefound.com/projects/ravenkeep/terratiles",
+        "attempts": [
+          [
+            "20230718111600",
+            "<urlopen error timed out>"
+          ]
+        ],
+        "snapshots_latest_first": [
+          [
+            "20230718111600",
+            "https://gamefound.com/projects/ravenkeep/terratiles"
+          ]
+        ],
+        "snapshot_count": 1
+      },
+      {
+        "path": "https://gamefound.com/projects/silverleaf-studio-/rune-rite",
+        "attempts": [
+          [
+            "20230713203650",
+            "<urlopen error timed out>"
+          ]
+        ],
+        "snapshots_latest_first": [
+          [
+            "20230713203650",
+            "https://gamefound.com/projects/silverleaf-studio-/rune-rite"
+          ]
+        ],
+        "snapshot_count": 1
+      }
+    ]
+  },
+  "readme": "Краудфандинг · 20.12.2026. Сохранены 183 первоначальных запусков Gamefound × 2023 с нативными ID и датами. Проверен новый кандидат Arzium RPG в смешанной кампании Creature Caravan. Годовой список по всем исходам остаётся недоступен. [Свидетельства](crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json).",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Для Gamefound × 2023 отсутствует сверяемый годовой список исходных запусков по всем статусам. Архив отдельных карточек даёт нижнюю границу, текущая выдача не охватывает исходные отмены и скрытые страницы, а 167 новых создателей и $56 млн из годовой сводки измеряют другие величины.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-gamefound-2023-original-phases.json",
+      "next": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-08T1435-OSE-town-services",
+  "source": {
+    "id": "OSE-OFFICIAL-ORR-2026-BASE-TOWN-EN",
+    "title": "OSE Online Rules Reference — Designing a Base Town",
+    "edition": "Official2026 re-edited online basic/BX-derived rules reference; snapshot2026-11-08, not full Referee's Book or legacy Classic/Advanced PDF",
+    "author": "Gavin Norman / Necrotic Gnome",
+    "publisher": "Necrotic Gnome",
+    "language": "en",
+    "url": "https://www.oldschoolessentials.necroticgnome.com/rules/doku.php?id=running_adventures:designing_a_base_town",
+    "locator": "2. Note Services, HTML259–270",
+    "printed_pages": null,
+    "pdf_pages": null,
+    "page_last_modified": "2026/10/08 02:27",
+    "accessed_at": "2026-11-08T14:36:17.603Z",
+    "access_level": "public_official_primary_text",
+    "author_project_key": "necrotic-gnome:gavin-norman:ose:online-reference2026",
+    "raw_file_hash": null,
+    "edition_verification": {
+      "official_entry": "https://necroticgnome.com/blogs/news/ose-2026-update-timeline",
+      "official_home": "https://www.oldschoolessentials.necroticgnome.com/rules/doku.php?id=start",
+      "basis": "Publisher links current reference; home says moved from2019platform to re-edited2026text; reference basic/BX-derived, examples/full books excluded."
+    },
+    "limitations": [
+      "Only Services259–270 extracted; other paragraphs returned/read as context, not extracted.",
+      "Online2026 basic/BX-derived reference; no comparison to supplied Basic Rules v1-4 PDF or full Classic/Advanced/Referee books.",
+      "No source service fee, stock, spell availability, NPC stats or numerical patrol schedule extracted.",
+      "Full book/art/tables not reproduced."
+    ],
+    "deduplication": "One official OSE work/page; mirrors/search duplicates not independent popularity/audience evidence."
+  },
+  "delivery": "research_handoff_not_specification",
+  "operational_requirements": [
+    {
+      "id": "OSE-ORR-2026-006-L1",
+      "source_rule_ref": "agent-work/market/rules/OSE-ORR-2026.json#OSE-ORR-2026-006",
+      "normative_kind": "referee_preparation_notes_with_optional_details",
+      "applicability": "OSE official2026 online basic/BX-derived Designing a Base Town step2 only",
+      "layer": "L1",
+      "trigger_or_user_action": "Ведущий наполняет или исправляет описание служб выбранного базового города.",
+      "inputs_and_units": {
+        "town": "выбранное место карты",
+        "categories": "чёрный рынок; стража; помощь в лечении; ночлег; места распространения слухов",
+        "presence": "выбор ведущего: есть/нет/неизвестно; эти три состояния — продуктовая интерпретация",
+        "notes": "авторские текстовые сведения; игровые цены/частоты/статистика не заданы этим срезом"
+      },
+      "product_operation": "Записать у базового города наличие и примечания по пяти категориям служб. Разрешить адресную правку категории и сохранение неизвестного без автозаполнения услугами или событиями.",
+      "expected_output": "У города сохранены выбранные сведения о службах; ведущий видит различие отсутствующей службы и ещё не установленного наличия, может исправить одну запись без изменения остальных.",
+      "constraints_and_exceptions": [
+        "Источник предлагает заметки о наличии, а не гарантию всех пяти служб в каждом городе.",
+        "Гильдия воров может существовать; чёрный рынок сам по себе не доказывает её наличие.",
+        "Отношение стражи к взяткам и патрули — заметки для подготовки, не численный симулятор поведения.",
+        "Перечисление видов религиозного лечения не гарантирует все виды помощи в каждом святилище; цены/уровни/заклинания не извлечены.",
+        "Место распространения слухов не равно тексту слуха или его истинности.",
+        "Сохранение/редактирование и трёхзначное состояние наличия — продуктовый перевод, не предписание интерфейса/хранения.",
+        "L2-потребление/отдых и L3-лечение/торговые проверки здесь не рассчитываются."
+      ],
+      "acceptance_cases": [
+        {
+          "id": "OSE-ORR-2026-006-L1-AC01",
+          "given": "Для города T ведущий указал чёрный рынок «есть», заметку «скупка сокровищ»; гильдия неизвестна.",
+          "when": "Записать службу.",
+          "expected": "Сохранены рынок и заметка; наличие организованной гильдии воров не выведено из рынка."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC02",
+          "given": "Стража T есть; ведущий указал «взятки: неизвестно», «патрули: площадь вечером».",
+          "when": "Сохранить примечания.",
+          "expected": "Обе пометки сохранены буквально; численная частота и вероятность взятки не придуманы."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC03",
+          "given": "В T выбран храм H с записью «лечит раны; болезни/воскрешение неизвестны».",
+          "when": "Записать помощь в лечении.",
+          "expected": "Запись сохранена; лечение болезней и воскрешение не объявлены доступными автоматически."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC04",
+          "given": "Для T ведущий указал «ночлега нет»; остальные службы не исследованы.",
+          "when": "Сохранить базовый город.",
+          "expected": "Ночлег отмечен отсутствующим, остальные службы остаются unknown; гостиница не создана автоматически."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC05",
+          "given": "У T записано место слухов «доска у ворот», без текстов слухов.",
+          "when": "Сохранить службу слухов.",
+          "expected": "Сохранено место распространения слухов; сами слухи, их истинность и новые подземелья не сгенерированы."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC06",
+          "given": "Ночлег T был «неизвестно»; ведущий меняет его на «есть, комнаты у мельника».",
+          "when": "Редактировать только ночлег.",
+          "expected": "Сохранено новое значение и примечание; рынок, стража, лечение, слухи и география не изменены."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC07",
+          "given": "Для T сохранены разные статусы и все примечания по пяти категориям.",
+          "when": "Сохранить и снова открыть карту.",
+          "expected": "Статусы и текст восстановлены без переопределения unknown как «нет» и без повторных бросков."
+        }
+      ],
+      "source_vs_product_interpretation": "Факт источника: ведущий делает заметки о наличии перечисленных служб и отдельных возможных деталях. Продуктовый перевод: хранить выбранное наличие/неизвестность и текст у города с адресной правкой и проверяемым восстановлением. Это не спецификация и не доказательство реализации.",
+      "canonical_rule_refs": [
+        "content.place_description"
+      ],
+      "unresolved_parameters": [
+        "Полнота услуг, цены, запас товаров и уровни доступного лечения.",
+        "Численные патрули и механика взяток.",
+        "Городские NPC/правитель и тексты слухов из других пунктов страницы.",
+        "Переданный владельцем Basic Rules v1-4 PDF ещё не сверён с этим online-корпусом."
+      ]
+    }
+  ],
+  "canonical_reuse": {
+    "existing_rules": [
+      "content.place_description"
+    ],
+    "new_generic_rules": 0
+  },
+  "product_support": "unverified",
+  "score_delta": null,
+  "rating_changed": false,
+  "product_task_handoffs": [
+    {
+      "task_id": "HX-BL-052",
+      "title": "Сохранять наличие и примечания служб базового города",
+      "status": "proposed",
+      "problem": "Сведения о службах не должны превращать неизвестное в отсутствие либо автоматически обещать все виды лечения/организованную гильдию. Фактическая поддержка продукта unknown.",
+      "benefit": "Мастер сохраняет пригодную к игре базу и адресно дополняет неизвестные сведения.",
+      "game_editions": [
+        "Official2026 re-edited online basic/BX-derived rules reference; snapshot2026-11-08, not full Referee's Book or legacy Classic/Advanced PDF"
+      ],
+      "primary_scenario": "create",
+      "layer": "L1",
+      "requirement_refs": [
+        "agent-work/market/rules/OSE-ORR-2026.json#OSE-ORR-2026-006-L1"
+      ],
+      "canonical_rule_ids": [
+        "content.place_description"
+      ],
+      "binding_refs": [
+        "agent-work/rules/game-bindings.json#OSE-ORR-2026-006-L1"
+      ],
+      "criterion_ids": [
+        "S05-C01",
+        "S05-C02"
+      ],
+      "scope": "Исследовательский компонент existing proposed052 о подготовке базы; только записи служб/примечаний. Без цен, бросков, лечения, патрулей, схем/API/интерфейсной спецификации.",
+      "dependencies": [
+        "Выбор существующего города",
+        "Стратег выбирает объём, аналитик специфицирует; перед реализацией проверить переиспользование заметок/редактирования"
+      ],
+      "acceptance_checks": [
+        {
+          "id": "OSE-ORR-2026-006-L1-AC01",
+          "given": "Для города T ведущий указал чёрный рынок «есть», заметку «скупка сокровищ»; гильдия неизвестна.",
+          "when": "Записать службу.",
+          "expected": "Сохранены рынок и заметка; наличие организованной гильдии воров не выведено из рынка."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC02",
+          "given": "Стража T есть; ведущий указал «взятки: неизвестно», «патрули: площадь вечером».",
+          "when": "Сохранить примечания.",
+          "expected": "Обе пометки сохранены буквально; численная частота и вероятность взятки не придуманы."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC03",
+          "given": "В T выбран храм H с записью «лечит раны; болезни/воскрешение неизвестны».",
+          "when": "Записать помощь в лечении.",
+          "expected": "Запись сохранена; лечение болезней и воскрешение не объявлены доступными автоматически."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC04",
+          "given": "Для T ведущий указал «ночлега нет»; остальные службы не исследованы.",
+          "when": "Сохранить базовый город.",
+          "expected": "Ночлег отмечен отсутствующим, остальные службы остаются unknown; гостиница не создана автоматически."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC05",
+          "given": "У T записано место слухов «доска у ворот», без текстов слухов.",
+          "when": "Сохранить службу слухов.",
+          "expected": "Сохранено место распространения слухов; сами слухи, их истинность и новые подземелья не сгенерированы."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC06",
+          "given": "Ночлег T был «неизвестно»; ведущий меняет его на «есть, комнаты у мельника».",
+          "when": "Редактировать только ночлег.",
+          "expected": "Сохранено новое значение и примечание; рынок, стража, лечение, слухи и география не изменены."
+        },
+        {
+          "id": "OSE-ORR-2026-006-L1-AC07",
+          "given": "Для T сохранены разные статусы и все примечания по пяти категориям.",
+          "when": "Сохранить и снова открыть карту.",
+          "expected": "Статусы и текст восстановлены без переопределения unknown как «нет» и без повторных бросков."
+        }
+      ],
+      "expected_evidence": {
+        "current_runtime": "unknown",
+        "future_product": "Known-output cases and saved edited notes on exact implementation SHA"
+      },
+      "score_delta": null,
+      "source_limitations": [
+        "Only Services259–270 extracted; other paragraphs returned/read as context, not extracted.",
+        "Online2026 basic/BX-derived reference; no comparison to supplied Basic Rules v1-4 PDF or full Classic/Advanced/Referee books.",
+        "No source service fee, stock, spell availability, NPC stats or numerical patrol schedule extracted.",
+        "Full book/art/tables not reproduced."
+      ]
+    }
+  ],
+  "current_scope_review": {
+    "run_id": "2026-11-17-OSE-scope-audit-1794893353149",
+    "audit_ref": "agent-work/research/requirements/OSE-scope-audit.json",
+    "rows": [
+      {
+        "id": "OSE-ORR-2026-006-L1",
+        "title": "Наличие и примечания служб базового города",
+        "source_rule": {
+          "source_id": "OSE-OFFICIAL-ORR-2026-BASE-TOWN-EN",
+          "url": "https://www.oldschoolessentials.necroticgnome.com/rules/doku.php?id=running_adventures:designing_a_base_town",
+          "printed_page": null,
+          "pdf_page": null,
+          "section": "2. Note Services",
+          "locator": "2. Note Services, HTML259–270",
+          "paraphrase": "Отметить наличие служб, полезных приключенцам, и возможные подробности; не делать необоснованный вывод о доступности каждой услуги.",
+          "parameters": {
+            "service_categories": [
+              "black_market",
+              "guard",
+              "healing",
+              "lodgings",
+              "rumour_locations"
+            ],
+            "organised_thieves_guild": "may_exist",
+            "bribery_and_patrol_notes": "useful_to_note",
+            "numerical_rules": "not_given"
+          },
+          "normative_kind": "referee_preparation_notes_with_optional_details"
+        },
+        "original_layer": "L1",
+        "canonical_rule_ids": [
+          "content.place_description"
+        ],
+        "run_id": "2026-11-17-OSE-scope-audit-1794893353149",
+        "audit_ref": "agent-work/research/requirements/OSE-scope-audit.json#OSE-ORR-2026-006-L1",
+        "disposition": "keep_L1",
+        "reason": "Простые сведения о ночлеге/помощи относятся к необходимому содержимому конкретной базы для подготовки карты; это явное разрешённое исключение владельца, а не основание из произвольной заметки.",
+        "product_boundary": "Описание услуг выбранного населённого пункта; существующий редактор содержимого места",
+        "current_operational_requirement": {
+          "source_rule_ref": "agent-work/market/rules/OSE-ORR-2026.json#OSE-ORR-2026-006",
+          "normative_kind": "referee_preparation_notes_with_optional_details",
+          "applicability": "OSE official2026 online basic/BX-derived Designing a Base Town step2 only",
+          "layer": "L1",
+          "trigger_or_user_action": "При подготовке выбранного города указать известные местные услуги, исправить одно сведение и сохранить его без выдумывания неизвестных услуг.",
+          "inputs_and_units": {
+            "selected_map_state": "ГородT; известен ночлег«комнаты у мельника»; лечение болезней неизвестно; ведущий меняет ночлег на«ночлега нет»."
+          },
+          "product_operation": "При подготовке выбранного города указать известные местные услуги, исправить одно сведение и сохранить его без выдумывания неизвестных услуг.",
+          "expected_output": "УT сохранено«ночлега нет», лечение болезней остаётся неизвестным. Не сгенерированы гостиница, гильдия, цены, расписание патрулей или слухи. После открытия сведения не переброшены.",
+          "constraints_and_exceptions": [
+            "Источник предлагает заметки о наличии, а не гарантию всех пяти служб в каждом городе.",
+            "Гильдия воров может существовать; чёрный рынок сам по себе не доказывает её наличие.",
+            "Отношение стражи к взяткам и патрули — заметки для подготовки, не численный симулятор поведения.",
+            "Перечисление видов религиозного лечения не гарантирует все виды помощи в каждом святилище; цены/уровни/заклинания не извлечены.",
+            "Место распространения слухов не равно тексту слуха или его истинности.",
+            "Сохранение/редактирование и трёхзначное состояние наличия — продуктовый перевод, не предписание интерфейса/хранения.",
+            "L2-потребление/отдых и L3-лечение/торговые проверки здесь не рассчитываются.",
+            "Текущая проекция не утверждает отдельные поля/профиль/панель или поддержку на текущемSHA.",
+            "Исторический текстовый путь не доказывает entity-aware связи или перенос сведений вместе с POI."
+          ],
+          "acceptance_cases": [
+            {
+              "id": "OSE-ORR-2026-006-L1-SCOPE-AC01",
+              "given": "ГородT; известен ночлег«комнаты у мельника»; лечение болезней неизвестно; ведущий меняет ночлег на«ночлега нет».",
+              "when": "При подготовке выбранного города указать известные местные услуги, исправить одно сведение и сохранить его без выдумывания неизвестных услуг.",
+              "expected": "УT сохранено«ночлега нет», лечение болезней остаётся неизвестным. Не сгенерированы гостиница, гильдия, цены, расписание патрулей или слухи. После открытия сведения не переброшены."
+            }
+          ],
+          "source_vs_product_interpretation": "Смысл/параметры источника сохранены отдельно. Это текущая исследовательская проекция на принятые операции карты; новые функции и геометрия не утверждены.",
+          "canonical_rule_refs": [
+            "content.place_description"
+          ],
+          "unresolved_parameters": [
+            "Полнота услуг, цены, запас товаров и уровни доступного лечения.",
+            "Численные патрули и механика взяток.",
+            "Городские NPC/правитель и тексты слухов из других пунктов страницы.",
+            "Переданный владельцем Basic Rules v1-4 PDF ещё не сверён с этим online-корпусом."
+          ]
+        },
+        "candidate_only": false,
+        "current_implementation": {
+          "status": "not_reverified",
+          "historical_verdict": "manual_preparation_supported",
+          "comment": "Allfive service categories, yes/no/unknown and notes can be kept in existing free text; one category can be changed without changing others, map or RNG. No separate panel/storage needed merely to satisfy note-taking guidance; text is attached to a hex.",
+          "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+          "evidence_ref": "agent-work/research/audits/OSE-L1-runtime-2026-11-10-probes.json",
+          "current_sha_applicability": "unknown; no automatic transfer from10Novemberaudit"
+        },
+        "new_development_authorized": false
+      }
+    ],
+    "component_decisions": [
+      {
+        "id": "OSE-SCOPE-C01",
+        "disposition": "needs_owner_decision",
+        "component": "Политический слой владений, правителей и фактического контроля",
+        "reason": "Источник тематически применим, но отдельная пространственная функция не принята; не выводить её из биома/заметки.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C02",
+        "disposition": "needs_owner_decision",
+        "component": "Нечёткие ареалы охоты/набегов как самостоятельные области",
+        "reason": "Нужно решение о картографической функции; кочевой контекст не даёт протокол движения.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C03",
+        "disposition": "needs_owner_decision",
+        "component": "Типизированная роль базы и автоматически обновляемые связи подземелье→база",
+        "reason": "Размещение места принято; полноценный entity-aware relationship не следует из текстовой пометки.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C04",
+        "disposition": "needs_owner_decision",
+        "component": "Пять отдельных полей услуг со статусами есть/нет/неизвестно",
+        "reason": "Книга просит сведения о конкретном городе; новая панель/схема не требуется лишь ради хранения текста.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C05",
+        "disposition": "needs_owner_decision",
+        "component": "Автоматический перенос сведений/услуг при перемещении POI",
+        "reason": "Исторический редактор держит текст у гекса. Это ограничение, не доказанный дефект и не согласование новой entity-модели.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C06",
+        "disposition": "defer_L2",
+        "component": "Текущее положение партии/активная база и старт сессии",
+        "reason": "Роль места при подготовкеL1 не создаёт состояние партии; ведение гекскроулаL2 позже.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C07",
+        "disposition": "defer_L2",
+        "component": "Численный расчёт дня пути, радиуса доступности и маршрута",
+        "reason": "Ориентир около дня пути не задаёт скорость/дороги; не считать отсутствующую L2функцию дефектом L1.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C08",
+        "disposition": "out_of_scope",
+        "component": "Лечение, торговля, запасы, цены и взятки как игровые движки",
+        "reason": "Простые сведения о месте допустимы; механика услуг/экономика/полная магия вне назначения текущего исследования.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C09",
+        "disposition": "out_of_scope",
+        "component": "Генерация слухов/NPC/патрулей, набегов и нападений на город",
+        "reason": "Контекст базового места не требует сюжетного/социального/боевого симулятора.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      },
+      {
+        "id": "OSE-SCOPE-C10",
+        "disposition": "needs_owner_decision",
+        "component": "Новый OSEрежим/геометрия/автосинхронизация24→6",
+        "reason": "Рекомендация источника не задаёт вложение/конвенцию и не отменяет действующие5–6миль/24мили; существующие масштабы переиспользовать.",
+        "accepted_new_feature": false,
+        "product_boundary": "Map generation/editor and concrete-place content only; travelL2deferred; character/economy/story controllers excluded."
+      }
+    ],
+    "old_proposed_refs": "Historical research handoff only. Do not restore HX-BL-042/050/051/052 or any task from this file.",
+    "implementation_authorized": false,
+    "release_authorized": false,
+    "current_scope_overrides_legacy_proposals": true
+  }
+}

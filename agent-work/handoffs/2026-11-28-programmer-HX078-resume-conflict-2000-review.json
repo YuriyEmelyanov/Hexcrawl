@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-28-programmer-HX078-resume-conflict-2000",
+  "claim_ref": "agent-work/claims/2026-11-28-programmer-HX078-resume-conflict-2000.json",
+  "generation": 1022,
+  "stage_id": "VTT-FIRST",
+  "implementation_slice_id": "VTT-RELEASE-1",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "head_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+  "draft_integration_sha": "1ec07b68bc28882402ab44e513927f593e006cc4",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json",
+  "browser_screenshot_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/retry-message.jpg",
+  "prior_review_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
+  "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "guest_audience_authorized": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46168681650",
+  "status": "review_ready",
+  "recorded_at": "2026-11-28T17:24:30.759Z",
+  "reviewed_requirements": [
+    "VTT-R06",
+    "VTT-R07",
+    "VTT-AC08"
+  ],
+  "finding": {
+    "id": "F521-RESUME-REVISION-001",
+    "status": "addressed_pending_independent_review",
+    "acceptance_ids": [
+      "VTT-AC08"
+    ],
+    "before": {
+      "sameMap": true,
+      "rotationChange": true,
+      "concurrentAction": "player proposes valid direction",
+      "recoveredStatus": 409,
+      "workerMessage": "Room changed",
+      "editorHandling": "closes popup and shows different-map",
+      "retryStatus": 200,
+      "previousRoomAndInvitePreserved": true,
+      "pendingProposalPreserved": true
+    },
+    "after": {
+      "sameMap": true,
+      "rotationChange": true,
+      "simultaneousProposalPreserved": true,
+      "reopenedStatus": 200,
+      "sameMasterKey": true,
+      "samePlayerInvite": true,
+      "samePosition": true,
+      "sustainedContention": {
+        "status": 409,
+        "code": "room-changed",
+        "competingWrites": 3,
+        "retryStatus": 200
+      },
+      "realMapMismatch": {
+        "status": 409,
+        "code": "different-map"
+      }
+    },
+    "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json"
+  },
+  "result_ref": "agent-work/results/2026-11-28-programmer-HX078-resume-conflict-2000.json",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить F521-RESUME-REVISION-001 на новом SHA PR №521. При конкурирующих предложениях повторное открытие сохраняет ту же ссылку, позицию и ход. Отдельно проверить временный конфликт и настоящую смену карты. После приёмки подготовить проверку привязок и входа мастера на ChatGPT Сайтах.",
+  "done_when": [
+    "Штатный вход и возврат с поворотом при одновременной записи предложения сохраняют ту же комнату, позицию, ссылку и предложенный ход.",
+    "Занятая комната и реально изменённая карта показывают соответствующие разные ошибки. Повтор после завершения записи успешен.",
+    "Проверить точный SHA и предварительную оценку по 1.3-rc8."
+  ],
+  "check_results": {
+    "run_id": 46168681650,
+    "exact_ci_sha": "1ec07b68bc28882402ab44e513927f593e006cc4",
+    "ci_jobs": [
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ],
+    "ci_node": {
+      "name": "check",
+      "job_id": 141051907395,
+      "conclusion": "success",
+      "checkout_verified": true,
+      "counts": {
+        "executed": 460,
+        "passed": 460,
+        "failed": 0,
+        "skipped": 0
+      },
+      "build_passed": true,
+      "vtt_proof": []
+    },
+    "ci_browser": {
+      "name": "browser",
+      "job_id": 141051907166,
+      "conclusion": "success",
+      "checkout_verified": true,
+      "counts": {
+        "executed": -1,
+        "passed": -1,
+        "failed": -1,
+        "skipped": -1
+      },
+      "build_passed": true,
+      "vtt_proof": [
+        "6",
+        "coast",
+        "engraved",
+        "production-https",
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ]
+    },
+    "local_tsc": "success",
+    "legacy_node_file_rooms": {
+      "same_map": 200,
+      "actual_map_mismatch": 409,
+      "legacy_response_compatibility": true
+    },
+    "local_worker_browser_and_api": {
+      "schema_version": 1,
+      "task_id": "HX-BL-078",
+      "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+      "tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+      "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+      "recorded_at": "2026-11-28T17:08:57.085Z",
+      "worker_sha256": "4ee3900e9bf5eb900e4346066787bea89f211da5c9ac7c3e205a2125405a12d5",
+      "before": {
+        "sameMap": true,
+        "rotationChange": true,
+        "concurrentAction": "player proposes valid direction",
+        "recoveredStatus": 409,
+        "workerMessage": "Room changed",
+        "editorHandling": "closes popup and shows different-map",
+        "retryStatus": 200,
+        "previousRoomAndInvitePreserved": true,
+        "pendingProposalPreserved": true
+      },
+      "after": {
+        "sameMap": true,
+        "rotationChange": true,
+        "simultaneousProposalPreserved": true,
+        "reopenedStatus": 200,
+        "sameMasterKey": true,
+        "samePlayerInvite": true,
+        "samePosition": true,
+        "sustainedContention": {
+          "status": 409,
+          "code": "room-changed",
+          "competingWrites": 3,
+          "retryStatus": 200
+        },
+        "realMapMismatch": {
+          "status": 409,
+          "code": "different-map"
+        }
+      },
+      "vtt_room_d1_checks": {
+        "fixture": "classic-six-regions-seed42.json",
+        "before": "0,1",
+        "after": "0,0",
+        "hiddenMasterFieldsExcluded": true,
+        "playerCells": [
+          7,
+          6
+        ],
+        "previousProposal409": true,
+        "pendingProposalPreservedOn503": true,
+        "concurrentConfirmation": [
+          200,
+          409
+        ],
+        "revisionIncrement": 1,
+        "sameInviteAndPositionAfterReplacement": true,
+        "rotatedLinkRestoredPosition": true,
+        "bothOldLinksStillRevokedAfterReplacement": true
+      },
+      "browser": {
+        "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+        "seed": 44,
+        "starting_position": "-1,1",
+        "master_position_after_retry": "-1,1",
+        "player_position_after_retry": "-1,1",
+        "same_player_invite": true,
+        "pending_proposal_preserved": true,
+        "editor_alert": "Комната обновляется. Нажмите «Гекскроул» ещё раз.",
+        "wrong_map_alert_count": 0,
+        "editor_retry_alert_after_success": 0,
+        "mode": "Exact editor and Worker bundles over loopback; QA wrapper schedules normal test-room player proposals immediately before the Worker writes to real local D1.",
+        "screenshot_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/retry-message.jpg"
+      },
+      "diagnostics": {
+        "old_case_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/resume-conflict.mjs",
+        "new_case_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/resume-fixed.mjs",
+        "local_browser_harness_refs": [
+          "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/browser-qa.mjs",
+          "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/browser-preview.mjs"
+        ]
+      },
+      "limitations": "ChatGPT Sites hosted instance, identity and guest audience remain outside the local verification."
+    },
+    "integrated_preflight": {
+      "tree": "f15ac70aa0103fdd42c4b27161e8da6f41ff025e",
+      "previous_integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
+      "build": "success",
+      "resume_check": {
+        "sameMap": true,
+        "rotationChange": true,
+        "simultaneousProposalPreserved": true,
+        "reopenedStatus": 200,
+        "sameMasterKey": true,
+        "samePlayerInvite": true,
+        "samePosition": true,
+        "sustainedContention": {
+          "status": 409,
+          "code": "room-changed",
+          "competingWrites": 3,
+          "retryStatus": 200
+        },
+        "realMapMismatch": {
+          "status": 409,
+          "code": "different-map"
+        }
+      },
+      "state_check": {
+        "fixture": "classic-six-regions-seed42.json",
+        "before": "0,1",
+        "after": "0,0",
+        "hiddenMasterFieldsExcluded": true,
+        "playerCells": [
+          7,
+          6
+        ],
+        "previousProposal409": true,
+        "pendingProposalPreservedOn503": true,
+        "concurrentConfirmation": [
+          200,
+          409
+        ],
+        "revisionIncrement": 1,
+        "sameInviteAndPositionAfterReplacement": true,
+        "rotatedLinkRestoredPosition": true,
+        "bothOldLinksStillRevokedAfterReplacement": true
+      },
+      "method": "local only"
+    }
+  },
+  "score_assessment_required": true
+}

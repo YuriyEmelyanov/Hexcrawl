@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-013000-foundry-september-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — комментарии сентября 2026",
+  "base_sha": "d5f866cfa98d92154a2a0bf7ff7d3cccf07fc7d0",
+  "launch_started_at": "2026-12-04T01:30:00.188996Z",
+  "recorded_at": "2026-12-04T01:43:58Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-013000-foundry-september-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-013000-foundry-september-comments.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-09",
+      "kind": "comments",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 4007,
+      "new_ids": 4007,
+      "open_epochs": [
+        {
+          "from_epoch": 1790650800,
+          "to_epoch_exclusive": 1790652600
+        },
+        {
+          "from_epoch": 1790652600,
+          "to_epoch_exclusive": 1790654400
+        },
+        {
+          "from_epoch": 1790672400,
+          "to_epoch_exclusive": 1790674200
+        },
+        {
+          "from_epoch": 1790674200,
+          "to_epoch_exclusive": 1790676000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 232,
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68,
+    "annual_conditional": 240,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 312,
+    "rows_added": 4,
+    "tool_changes": []
+  },
+  "covered": 792,
+  "total": 888,
+  "next": "Сентябрь r/FoundryVTT: 718 из 720 архивных часов, четыре точных интервала 29 сентября открыты. Затем комментарии октября r/FoundryVTT, поскольку сентябрьский архив даёт рабочие диапазоны, а повтор r/DnD без нового источника отложен.",
+  "needs_owner_action": false
+}

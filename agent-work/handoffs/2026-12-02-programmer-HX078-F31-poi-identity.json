@@ -1,0 +1,36 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "status": "programmer_continuation_ready",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+  "tree_sha": "9212350792382a384dcfb96d161902d9a6482989",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "scope": [
+    "F3-R01",
+    "F3-R02",
+    "F3-AC01",
+    "F3-AC02"
+  ],
+  "inputs": [
+    "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/verification.json",
+    "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json"
+  ],
+  "next_step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
+  "expected": "При одной подтверждённой правке новая точка на прежнем гексе имеет новый ID, закрытые авторские поля и не показывает личную заметку прежней точки. Обычное редактирование существующей точки сохраняет её ID.",
+  "implementing_allowed": true,
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "followup_gates": [
+    "Оценить крайний случай, где снимок комнаты укладывается в 1 МиБ, а дополнительный документ мастера с ним не помещается. Для недоступного актуального документа сохранить прежний доступ к игре и доказательство поведения.",
+    "Локальная проверка сценариев на точном SHA, успешный GitHub Check и независимая приёмка F3.1. Воспроизводимая проверка на целевом хостинге отдельно от основного поддомена."
+  ],
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/verification.json"
+}

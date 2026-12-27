@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-reddit-pathfinder-022953",
+  "checked_at": "2026-12-01T02:39:50.558Z",
+  "scope": {
+    "start_inclusive_utc": "2025-11-01T00:00:00Z",
+    "end_exclusive_utc": "2026-11-01T00:00:00Z"
+  },
+  "arctic_shift_api": {
+    "source": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/api/README.md",
+    "numeric_page_max": 100,
+    "automatic_page_bounds_documents": [
+      100,
+      1000
+    ],
+    "numeric_limit_probe": {
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "subreddit": "Pathfinder_RPG",
+      "after": "2025-11-14T14:12:10Z",
+      "before": "2025-11-15T00:00:00Z",
+      "limit": 1000,
+      "http_status": 400,
+      "observed_error": "'limit' must be between 1 and 100"
+    },
+    "working_route": "limit=auto and sort=asc; on this collection observed page cap 100 and completion on the trailing short page with exhausted calendar endpoint."
+  },
+  "parquet_mirror": {
+    "claimed_through_utc": "2026-02-28",
+    "repo": "https://huggingface.co/datasets/open-index/arctic",
+    "lookup": {
+      "endpoint": "https://datasets-server.huggingface.co/filter",
+      "config": "comments",
+      "split": "train",
+      "subreddit": "Pathfinder_RPG",
+      "after_epoch": 1761955200,
+      "before_epoch": 1764547200,
+      "length": 5,
+      "http_status": 501,
+      "response": "the dataset is currently locked, please try again later.",
+      "rows_returned": 0,
+      "cause_status": "unknown"
+    }
+  },
+  "mass_archive": {
+    "catalog": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+    "listed_months": "2025-11–2026-10",
+    "samples": [
+      {
+        "month": "2025-11",
+        "comments_gb": 36.58,
+        "source": "https://academictorrents.com/details/2d056b22743718ac81915f25b094b6226668663f"
+      },
+      {
+        "month": "2026-10",
+        "comments_gb": 59.56,
+        "source": "https://academictorrents.com/details/cad23a4958be1af511a0f85d7cdb6b5ff50ea972"
+      }
+    ],
+    "status": "catalog_verified_download_not_attempted",
+    "selection_reason": "Опубликованные файлы содержат все сообщества. Для двух нужных сабреддитов работающий постраничный API дал больше непосредственного охвата в этом запуске."
+  },
+  "route_conclusion": "Продолжить работающий постраничный маршрут. Parquet пригоден к повторной пробе при изменении состояния фильтра; по каталогу он покрывает только первые четыре месяца этого периода."
+}

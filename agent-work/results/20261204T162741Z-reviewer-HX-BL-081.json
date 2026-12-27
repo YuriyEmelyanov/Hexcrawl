@@ -1,0 +1,38 @@
+{
+  "status": "revision_required",
+  "pr": 533,
+  "head_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/20261204T162741Z-reviewer-HX-BL-081-legacy-https.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47372081846/job/145177332900",
+  "issue": {
+    "type": "test_fixture",
+    "observed": "HTTPS прогон на точном SHA получил 409 на первом предложении маршрута в старой тестовой комнате.",
+    "expected": "Старая комната в сценарии миграции уже содержит отряд на 0,1, поэтому принимает маршрут, а проверка новой комнаты сохраняет обязательную ручную постановку.",
+    "cause": "Фикстуры берут тело первого /open новой комнаты, в котором F2 передаёт position:null. Наследуемые сценарии обновления рисунка и восстановления копии должны явно задавать старую позицию 0,1.",
+    "implementation_scope": "Только вид подготовки двух фикстур в HTTPS-прогоне. Сохранить главную ветку поведения и проверки миграции/restore."
+  },
+  "next_step": "В HTTPS-прогоне явно создать уже размещённый отряд на 0,1 для старого снимка и обеих политик восстановления. Повторить тест, включая неизменность запрета движения до первого размещения.",
+  "task_id": "HX-BL-081",
+  "role": "reviewer",
+  "run_id": "20261204T162741Z-reviewer-HX-BL-081",
+  "claim_ref": "agent-work/claims/20261204T162741Z-reviewer-HX-BL-081.json",
+  "claim_generation": 2924,
+  "launch_started_at": "2026-12-04T16:03:14Z",
+  "started_at": "2026-12-04T16:27:41Z",
+  "completed_at": "2026-12-04T16:29:25Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T16:27:39Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T16:29:23Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

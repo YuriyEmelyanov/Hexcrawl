@@ -1,0 +1,85 @@
+{
+  "task_id": "HX-BL-215",
+  "title": "B11.2 · Восстанавливать последствия при повторном посещении места",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Сверить MILL-Q01 с обновлённым объёмом. Описать передачу изменений HX-BL-244 без второго учёта запасов.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261217-HX-BL-215-places-analysis.json",
+    "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "status": "Согласована",
+    "next_role": "interviewer",
+    "next_step": "После разрешения MILL-Q01 сверить F1.1 и передать ограниченный сценарий программисту.",
+    "next_handoff_ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
+    "latest_result_ref": "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json",
+    "spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+    "execution_gate": {
+      "status": "waiting_owner",
+      "ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
+      "condition": "Разрешение владельца на реализацию HX-BL-215 по F1.1 (MILL-Q01)."
+    },
+    "product_cycle": {
+      "version": 1,
+      "category": "product",
+      "stage": "alignment",
+      "last_stage": "alignment",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+        "agent-work/evidence/HX-BL-215/20261215T010940Z-business_analyst-HX-BL-215/baseline.json",
+        "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/concept.md",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-desktop-before.jpg",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-desktop.jpg",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-phone-before.jpg",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-phone.jpg",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-geometry.json",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-concept.mjs",
+        "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/show-mill.mjs",
+        "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json",
+        "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
+        "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md",
+        "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json"
+      ]
+    },
+    "interview_ref": "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
+    "draft_spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md"
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+    "agent-work/evidence/HX-BL-215/20261215T010940Z-business_analyst-HX-BL-215/baseline.json",
+    "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/concept.md",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-desktop-before.jpg",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-desktop.jpg",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-phone-before.jpg",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-phone.jpg",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-geometry.json",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-concept.mjs",
+    "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/show-mill.mjs",
+    "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json",
+    "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
+    "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md",
+    "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json"
+  ],
+  "expected_observation": [
+    "B11.2/1 · Исчезнувшая угроза не возвращается",
+    "B11.2/2 · Открытая дверь остаётся открытой",
+    "B11.2/3 · Забранная вещь отсутствует на месте",
+    "B11.2/4 · Изменённый NPC узнаёт отряд",
+    "B11.2/5 · Соседнее место реагирует на произошедшее",
+    "Сохранить прежнюю проверку мельницы. Дополнительно вскрыть тайник углежогни, вынести две заслонки, уйти и восстановить игру. Осталась одна, тайник пуст. Смена сезона сама по себе их не вернула."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-08T1630-MB-player-map",
+  "source": {
+    "id": "MB-AUTHOR-FAQ-20250717-EN",
+    "title": "Guidance from the Seers — A Mythic Bastionland FAQ",
+    "edition": "Author FAQ published17July2025; associated book printing unspecified, not a full book corpus",
+    "author": "Chris McDowall",
+    "publisher": "Bastionland author blog",
+    "language": "en",
+    "url": "https://www.bastionland.com/2025/07/guidance-from-seers-mythic-bastionland.html",
+    "published_at": "2025-07-17",
+    "accessed_at": "2026-11-08T16:32:51.201Z",
+    "access_level": "public_primary_author_text",
+    "locator": "Question What are players allowed to see/what is on your player facing map? HTML34–35; author metadata82",
+    "printed_pages": null,
+    "pdf_pages": null,
+    "author_project_key": "chris-mcdowall:bastionland:mythic-bastionland:faq20250717",
+    "parent_project_dedup_key": "chris-mcdowall:bastionland:mythic-bastionland",
+    "raw_file_hash": null,
+    "limitations": [
+      "One author-practice FAQ answer only; optional/adjustable, not universal mandatory book rule.",
+      "No full book/Quickstart/realm sheet inventory or source-byte hash; other FAQ answers/comments not extracted.",
+      "Exact current app coverage and export channels unknown; source discovery is not implementation evidence.",
+      "No audience/prevalence/ratings/score inference from author practice or tool existence."
+    ]
+  },
+  "delivery": "future_whole_tool_stage_not_current_L1_gap",
+  "operational_requirements": [
+    {
+      "id": "MB-FAQ-2025-001-L1",
+      "source_rule_ref": "agent-work/market/rules/MB-author-FAQ-2025.json#MB-FAQ-2025-001",
+      "normative_kind": "optional_author_practice_not_mandatory_rule",
+      "applicability": "Mythic Bastionland authorFAQ17July2025 player-map answer only; conscious selected profile",
+      "layer": "L2",
+      "trigger_or_user_action": "Ведущий выбирает авторский вариант карты для игроков и готовит отдельное представление/копию.",
+      "inputs_and_units": {
+        "gm_map": "подготовленная карта с полным содержимым",
+        "selected_profile": "вариантFAQ либо сознательный другой выбор ведущего",
+        "shown_categories": "Holdings и общий terrain",
+        "hidden_categories": "Myths, Landmarks, Barriers",
+        "unit": "категории видимости, не метры/гексы/проценты"
+      },
+      "product_operation": "Подготовить игрокам карту с владениями и общим рельефом, скрыв мифы, ориентиры и барьеры по выбранному FAQ-профилю. Сохранить полную карту ведущего; применять тот же смысл к доступным игрокам подписям/сведениям и выбранному способу передачи.",
+      "expected_output": "Игрок получает выбранное представление H/T без раскрытия M/L/B; ведущий сохраняет полное содержимое и возможность изменить выбор.",
+      "constraints_and_exceptions": [
+        "Автор описывает свою практику и прямо допускает вариации; профиль не обязательный для каждой MB-карты.",
+        "FAQ не задаёт динамическую процедуру открытия или автоматическое раскрытие после посещения.",
+        "Скрытие объекта не означает удаление его из GM-карты.",
+        "Общий рельеф остаётся видимым; скрытие мифа не разрешает менять географию.",
+        "Подписи, доступные сведения, сохранение и проверка передаваемой копии — продуктовая операционализация, не буквальная спецификация FAQ.",
+        "Границы экспорта/каналы доступа проверяются на реальном продукте; поддержка сейчас unknown.",
+        "Барьеры скрыты в этой авторской копии; они не становятся физически проходимыми."
+      ],
+      "acceptance_cases": [
+        {
+          "id": "MB-FAQ-2025-001-L1-AC01",
+          "given": "GM-карта содержит владение H, общий рельеф T, миф M, ориентир L и барьер B; выбран профиль FAQ.",
+          "when": "Подготовить карту для игроков.",
+          "expected": "В копии видны H/T; M/L/B не показаны. Полная GM-карта сохранена."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC02",
+          "given": "У M/L/B есть названия и описания; маркеры скрыты.",
+          "when": "Показать игрокам копию, включая доступные им подписи/описания.",
+          "expected": "Названия и описания M/L/B не раскрыты через подписи или доступные сведения; скрытие одной пиктограммы не считается достаточным."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC03",
+          "given": "На GM-карте секретные объекты уже подготовлены; ведущий включает и выключает представление игроков.",
+          "when": "Вернуться к GM-карте.",
+          "expected": "Мифы, ориентиры и барьеры остаются у GM на исходных местах; представление не удалило исходные данные."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC04",
+          "given": "Ведущий сознательно выбрал собственный набор видимости вместо FAQ.",
+          "when": "Сохранить выбор.",
+          "expected": "FAQ не навязан всем картам; сохранён выбранный вариант. Автоматический reveal по посещению не придуман."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC05",
+          "given": "Владение H находится в необычном ландшафте T, связанном с мифом M.",
+          "when": "Подготовить копию по FAQ.",
+          "expected": "H и общий рельеф T сохранены; миф M не подписан, география не заменена вымышленной обычной местностью."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC06",
+          "given": "Ведущий готовит отдельный файл карты для игроков, если такой вывод поддерживается; выбран профиль FAQ.",
+          "when": "Сохранить и проверить то, что доступно получателю файла.",
+          "expected": "Доступное содержимое копии не раскрывает M/L/B; полная GM-карта не выдана как безопасная копия. Поддержка такого канала до фактической проверки unknown."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC07",
+          "given": "Выбран профиль FAQ, GM-карта и видимые H/T уже сохранены.",
+          "when": "Снова открыть подготовленную копию.",
+          "expected": "H/T и выбранный набор видимости восстановлены, скрытые объекты не появились из-за повторной генерации."
+        }
+      ],
+      "source_vs_product_interpretation": "Уточнение владельца 09.11.2026: руины — атмосферное описание. Проверка списка активных мифов, обязательная связь/фильтр/переброс не требуются как механика L1. Карта игроков относится к следующему общему этапу L2 VTT/ведения гекскроула, а не к недостающим правилам текущего генератора.",
+      "canonical_rule_refs": [
+        "map.audience_views"
+      ],
+      "unresolved_parameters": [
+        "Какие каналы копирования/экспорта реально поддерживает HexCrawl и что доступно получателю.",
+        "Частное раскрытие отдельных объектов и дальнейшее исследование не заданы FAQ.",
+        "Правила основной книги/конкретной печати и полная карта L1 не разобраны."
+      ],
+      "stage": "future_VTT_hexcrawl",
+      "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json"
+    }
+  ],
+  "canonical_reuse": {
+    "existing_rules": [
+      "map.audience_views"
+    ],
+    "new_generic_rules": 0
+  },
+  "product_support": "unverified",
+  "rating_changed": false,
+  "score_delta": null,
+  "product_task_handoffs": [
+    {
+      "task_id": "HX-BL-044",
+      "title": "Подготовить выбранную карту для игроков без секретных категорий MB",
+      "status": "deferred_future_VTT_stage",
+      "problem": "Наличие GM-экспорта не доказывает пригодную игрокам копию; категории и доступные сведения требуют отдельного профиля. Runtime unknown.",
+      "benefit": "Мастер может передать пригодную игрокам карту, сохранив полную подготовку у себя.",
+      "game_editions": [
+        "Author FAQ published17July2025; associated book printing unspecified, not a full book corpus"
+      ],
+      "primary_scenario": "create",
+      "layer": "L2",
+      "requirement_refs": [
+        "agent-work/market/rules/MB-author-FAQ-2025.json#MB-FAQ-2025-001-L1"
+      ],
+      "canonical_rule_ids": [
+        "map.audience_views"
+      ],
+      "binding_refs": [
+        "agent-work/rules/game-bindings.json#MB-FAQ-2025-001-L1"
+      ],
+      "criterion_ids": [
+        "S06-C05",
+        "S05-C03"
+      ],
+      "scope": "Уточнение владельца 09.11.2026: руины — атмосферное описание. Проверка списка активных мифов, обязательная связь/фильтр/переброс не требуются как механика L1. Карта игроков относится к следующему общему этапу L2 VTT/ведения гекскроула, а не к недостающим правилам текущего генератора.",
+      "dependencies": [
+        "Переход всего инструмента к этапуL2VTT/ведения гекскроула",
+        "Отдельное решение о начале разработки"
+      ],
+      "acceptance_checks": [
+        {
+          "id": "MB-FAQ-2025-001-L1-AC01",
+          "given": "GM-карта содержит владение H, общий рельеф T, миф M, ориентир L и барьер B; выбран профиль FAQ.",
+          "when": "Подготовить карту для игроков.",
+          "expected": "В копии видны H/T; M/L/B не показаны. Полная GM-карта сохранена."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC02",
+          "given": "У M/L/B есть названия и описания; маркеры скрыты.",
+          "when": "Показать игрокам копию, включая доступные им подписи/описания.",
+          "expected": "Названия и описания M/L/B не раскрыты через подписи или доступные сведения; скрытие одной пиктограммы не считается достаточным."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC03",
+          "given": "На GM-карте секретные объекты уже подготовлены; ведущий включает и выключает представление игроков.",
+          "when": "Вернуться к GM-карте.",
+          "expected": "Мифы, ориентиры и барьеры остаются у GM на исходных местах; представление не удалило исходные данные."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC04",
+          "given": "Ведущий сознательно выбрал собственный набор видимости вместо FAQ.",
+          "when": "Сохранить выбор.",
+          "expected": "FAQ не навязан всем картам; сохранён выбранный вариант. Автоматический reveal по посещению не придуман."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC05",
+          "given": "Владение H находится в необычном ландшафте T, связанном с мифом M.",
+          "when": "Подготовить копию по FAQ.",
+          "expected": "H и общий рельеф T сохранены; миф M не подписан, география не заменена вымышленной обычной местностью."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC06",
+          "given": "Ведущий готовит отдельный файл карты для игроков, если такой вывод поддерживается; выбран профиль FAQ.",
+          "when": "Сохранить и проверить то, что доступно получателю файла.",
+          "expected": "Доступное содержимое копии не раскрывает M/L/B; полная GM-карта не выдана как безопасная копия. Поддержка такого канала до фактической проверки unknown."
+        },
+        {
+          "id": "MB-FAQ-2025-001-L1-AC07",
+          "given": "Выбран профиль FAQ, GM-карта и видимые H/T уже сохранены.",
+          "when": "Снова открыть подготовленную копию.",
+          "expected": "H/T и выбранный набор видимости восстановлены, скрытые объекты не появились из-за повторной генерации."
+        }
+      ],
+      "expected_evidence": {
+        "current_runtime": "unknown",
+        "future_product": "Actual chosen-profile/copy channel known-output cases on exact implementationSHA; no source-to-score transfer"
+      },
+      "score_delta": null,
+      "source_limitations": [
+        "One author-practice FAQ answer only; optional/adjustable, not universal mandatory book rule.",
+        "No full book/Quickstart/realm sheet inventory or source-byte hash; other FAQ answers/comments not extracted.",
+        "Exact current app coverage and export channels unknown; source discovery is not implementation evidence.",
+        "No audience/prevalence/ratings/score inference from author practice or tool existence."
+      ],
+      "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json"
+    }
+  ],
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json",
+  "status": "deferred_future_L2_VTT",
+  "current_scope_review": {
+    "run_id": "2026-11-17-MB-scope-audit-1794871662233",
+    "audit_ref": "agent-work/research/requirements/MB-scope-audit.json",
+    "disposition": "defer_L2",
+    "reason": "Профиль для игроков явно отложен владельцем на общий этап ведения гекскроула/VTT; это не пробел текущего генератора.",
+    "product_boundary": "Будущий общий player-view; owner-decision09.11",
+    "current_operational_requirement": {
+      "source_rule_ref": "agent-work/market/rules/MB-author-FAQ-2025.json#MB-FAQ-2025-001",
+      "normative_kind": "optional_author_practice_not_mandatory_rule",
+      "applicability": "Mythic Bastionland authorFAQ17July2025 player-map answer only; conscious selected profile",
+      "layer": "L2",
+      "trigger_or_user_action": "GM-карта;показатьHoldings/terrain;скрытьMyths/Landmarks/Barriers",
+      "inputs_and_units": {
+        "accepted_profile": "В передаваемом представлении естьвладения/общийрельеф, нетмифов/ориентиров/барьеров иихсекретныхподписей;GM-картацелая."
+      },
+      "product_operation": "GM-карта;показатьHoldings/terrain;скрытьMyths/Landmarks/Barriers",
+      "expected_output": "Необязательная авторская практика. Динамическийreveal не задан; фактические каналы вывода требуют будущей проверки.",
+      "constraints_and_exceptions": [
+        null,
+        "Состояние реализации в этом запуске не перепроверялось; старое evidence относится только к исходному SHA."
+      ],
+      "acceptance_cases": [
+        {
+          "id": "MB-FAQ-2025-001-L1-SCOPE-AC01",
+          "given": "В передаваемом представлении естьвладения/общийрельеф, нетмифов/ориентиров/барьеров иихсекретныхподписей;GM-картацелая.",
+          "when": "GM-карта;показатьHoldings/terrain;скрытьMyths/Landmarks/Barriers",
+          "expected": "Необязательная авторская практика. Динамическийreveal не задан; фактические каналы вывода требуют будущей проверки."
+        }
+      ],
+      "source_vs_product_interpretation": "Исходный текст/числа/исключения сохранены в rule и прежней operational_requirement; здесь только действующая продуктовая проекция с учётом владельца и проверки09.11.",
+      "canonical_rule_refs": [
+        "map.audience_views"
+      ],
+      "unresolved_parameters": [
+        "Какие каналы копирования/экспорта реально поддерживает HexCrawl и что доступно получателю.",
+        "Частное раскрытие отдельных объектов и дальнейшее исследование не заданы FAQ.",
+        "Правила основной книги/конкретной печати и полная карта L1 не разобраны."
+      ]
+    },
+    "implementation": {
+      "status": "not_reverified",
+      "comment": "Отдельный профиль игроков отсутствует в текущем продукте; относится к будущему этапуVTT. Историческая проверка; применимость текущему продукту в этом запуске не проверялась.",
+      "historical_status": "deferred_future_VTT_stage",
+      "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+      "evidence_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json#MB-AUDIT-MB-FAQ-2025-001-L1"
+    },
+    "components": [
+      {
+        "id": "MB-SCOPE-C11",
+        "requirement_id": "MB-FAQ-2025-001-L1",
+        "disposition": "needs_owner_decision",
+        "component": "Автоматическое раскрытие по посещению",
+        "reason": "FAQ задаёт статическую авторскую практику, не протокол динамическогоreveal; нет принятой зависимости.",
+        "product_boundary": "Будущий общий player-view; owner-decision09.11",
+        "accepted_working_scope": false
+      }
+    ],
+    "historical_proposals_are_not_active_queue": true,
+    "working_handoff": "Research reconciliation only. Reuse existing behavior; no task creation/restoration or implementation authorization.",
+    "implementation_authorized": false,
+    "release_authorized": false
+  }
+}

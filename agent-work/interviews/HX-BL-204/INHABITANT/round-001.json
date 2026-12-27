@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-204",
+  "stage_id": "INHABITANT",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-204-places-analysis-20261217T155256.md",
+  "draft_spec_version": "R2",
+  "trigger": "Мотив и последствия непосредственно меняют повторную встречу. Требуется выбор владельца.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-204-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "INHABITANT-Q01",
+      "topic": "Недостающие сведения",
+      "question": "Как заполнять неизвестный мотив?",
+      "reason": "От этого зависит, появится ли в подготовленной сцене новое содержание.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Только по запросу мастера предлагать закрытый черновик с опорой на место."
+        },
+        {
+          "id": "B",
+          "text": "Оставлять заполнение целиком мастеру."
+        }
+      ],
+      "recommendation": "A, так можно быстро подготовить сцену без подмены явного отсутствия героя.",
+      "requirement_refs": [
+        "B05.2/1",
+        "B05.2/2"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "INHABITANT-Q02",
+      "topic": "Последствия",
+      "question": "Когда менять поведение обитателя при повторном визите?",
+      "reason": "Предложение игрока может не состояться.",
+      "options": [
+        {
+          "id": "A",
+          "text": "После того как ведущий зафиксирует исход, с возможностью отмены."
+        },
+        {
+          "id": "B",
+          "text": "Автоматически по событию игры с последующим исправлением мастером."
+        }
+      ],
+      "recommendation": "A, сохраняет свободу реакции на нестандартное действие.",
+      "requirement_refs": [
+        "B05.2/4",
+        "B05.2/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "INHABITANT-Q01",
+    "INHABITANT-Q02"
+  ],
+  "new_question_ids": [
+    "INHABITANT-Q01",
+    "INHABITANT-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по INHABITANT-Q01, INHABITANT-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-204/20261217T155508Z-product_designer-HX-BL-204/p204-1363-live.jpg",
+    "agent-work/evidence/HX-BL-204/20261217T155508Z-product_designer-HX-BL-204/p204-390-help.jpg",
+    "agent-work/evidence/HX-BL-204/20261217T155508Z-product_designer-HX-BL-204/p204-320-bear.jpg",
+    "agent-work/evidence/HX-BL-204/20261217T155508Z-product_designer-HX-BL-204/p204-390-empty.jpg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T15:59:03.856Z"
+}

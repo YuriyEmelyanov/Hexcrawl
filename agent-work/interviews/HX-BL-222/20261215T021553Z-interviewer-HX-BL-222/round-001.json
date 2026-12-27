@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-222",
+  "stage_id": "20261215T021553Z-interviewer-HX-BL-222",
+  "round_id": "001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.1.md",
+  "draft_spec_version": "F1.1",
+  "trigger": "Согласование переноса одной единицы в общий запас",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-14-model-C3.json",
+    "agent-work/decisions/owner-2026-12-15-product-cycle.json"
+  ],
+  "questions": [
+    {
+      "question_id": "INVENTORY-TRANSFER-Q01",
+      "topic": "Согласование переноса одной единицы в общий запас",
+      "requirement_refs": [
+        "C02.4/2"
+      ],
+      "situation": "Мастер видит личный рацион и общий запас, хочет переложить одну единицу перед походом.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Разрешить F1.1: добавить один жест к существующей кнопке передачи при видимых источнике и цели, сохранить обычную форму и права."
+        },
+        {
+          "id": "B",
+          "effect": "Отложить реализацию, сохранив текущую процедуру и результат сверки."
+        }
+      ],
+      "recommendation": "A при запуске указанного ограниченного объёма.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "owner_answers": [],
+  "open_question_ids": [
+    "INVENTORY-TRANSFER-Q01"
+  ],
+  "new_question_ids": [
+    "INVENTORY-TRANSFER-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "Сверить явное разрешение на F1.1."
+}

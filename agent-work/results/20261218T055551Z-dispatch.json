@@ -1,0 +1,252 @@
+{
+  "result_ref": "agent-work/results/20261218T055551Z-dispatch.json",
+  "launch_started_at": "2026-12-18T05:55:51.561Z",
+  "completed_at": "2026-12-18T06:57:34.893Z",
+  "status": "waiting_owner",
+  "summary": "Ручная доработка #557. Введён контроль исходного объёма и 23 ID. Исправлены имена и пиктограммы, клавиатурный фокус и состояния. Технически принято, продуктовая оценка 93, приватный стенд v85.",
+  "next_step": "Личная проверка владельцем на v85. Сохранять паузу, не сливать в main и не выпускать без отдельного решения.",
+  "stages": [
+    {
+      "role": "programmer",
+      "stage": "scope_control",
+      "acquired_at": "2026-12-18T05:57:41.267Z",
+      "completed_at": "2026-12-18T05:59:10.071Z",
+      "start_remaining_ms": 7090294,
+      "result_ref": "agent-work/results/20261218T055741Z-programmer-HX-OPS-SCOPE-20261218.json",
+      "outcome": "completed"
+    },
+    {
+      "role": "interviewer",
+      "stage": "alignment",
+      "acquired_at": "2026-12-18T05:59:34.472Z",
+      "completed_at": "2026-12-18T06:00:20.819Z",
+      "start_remaining_ms": 6977089,
+      "result_ref": "agent-work/results/20261218T055934Z-interviewer-HX-BL-159.json",
+      "outcome": "completed"
+    },
+    {
+      "role": "programmer",
+      "stage": "implementation",
+      "acquired_at": "2026-12-18T06:00:38.443Z",
+      "completed_at": "2026-12-18T06:35:19.948Z",
+      "start_remaining_ms": 6913118,
+      "result_ref": "agent-work/results/20261218T060038Z-programmer-HX-BL-159.json",
+      "outcome": "implementation_complete"
+    },
+    {
+      "role": "reviewer",
+      "stage": "technical_review",
+      "acquired_at": "2026-12-18T06:35:37.125Z",
+      "completed_at": "2026-12-18T06:41:53.030Z",
+      "start_remaining_ms": 4814436,
+      "result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "outcome": "accepted"
+    },
+    {
+      "role": "product_designer",
+      "stage": "product_review",
+      "acquired_at": "2026-12-18T06:42:12.032Z",
+      "completed_at": "2026-12-18T06:54:12.341Z",
+      "start_remaining_ms": 4419529,
+      "result_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+      "outcome": "accepted"
+    },
+    {
+      "role": "programmer",
+      "stage": "private_stand",
+      "acquired_at": "2026-12-18T06:54:30.940Z",
+      "completed_at": "2026-12-18T06:56:59.898Z",
+      "start_remaining_ms": 3680621,
+      "result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+      "outcome": "waiting_owner"
+    }
+  ],
+  "automation_run_id": null,
+  "checkpoints": [
+    {
+      "at": "2026-12-18T06:10:31.578Z",
+      "progress": "План 23 требований закреплён. Воспроизведены дефекты языка и Escape. Правки локально, этап открыт.",
+      "refs": [
+        "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/aac1b615b9f23d611ec5be13c4afc762f6044b1d",
+        "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/before.txt"
+      ],
+      "next_step": "Проверить две локали, дополнить реестр и передать точное дерево в Check.",
+      "open_ids": [
+        "HX-BL-159/requirements/1",
+        "HX-BL-159/requirements/2",
+        "HX-BL-159/acceptance_outline/1",
+        "HX-BL-159/acceptance_outline/2",
+        "HX-BL-110/requirements/1",
+        "HX-BL-110/requirements/2",
+        "HX-BL-110/acceptance_outline/1",
+        "HX-BL-110/acceptance_outline/2",
+        "HX-BL-152/requirements/1",
+        "HX-BL-152/acceptance_outline/1",
+        "shared/1",
+        "shared/2",
+        "shared/3",
+        "shared/4",
+        "shared/5",
+        "shared/6",
+        "shared/7",
+        "shared/8",
+        "CTRL-AC01",
+        "CTRL-AC02",
+        "CTRL-AC03",
+        "CTRL-AC04",
+        "CTRL-AC05"
+      ]
+    },
+    {
+      "at": "2026-12-18T06:25:39.187Z",
+      "progress": "42160b0. Исправлен лишний Tab на импорте. Реестр 934 определений, 409 пар RU/EN, 28 сравнений, отзыв прав и мобильный ввод. Check идёт. Локальный полный npm check прерван перезапуском окружения.",
+      "refs": [
+        "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/42160b088cd76065d5e1993415b39342e32d72e6",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/193f75bc704ed519fabfdb273801576f1a096a53"
+      ],
+      "next_step": "Сверить Check 50239318471, все журналы, передать те же 23 пункта на независимую проверку.",
+      "open_ids": [
+        "HX-BL-159/requirements/1",
+        "HX-BL-159/requirements/2",
+        "HX-BL-159/acceptance_outline/1",
+        "HX-BL-159/acceptance_outline/2",
+        "HX-BL-110/requirements/1",
+        "HX-BL-110/requirements/2",
+        "HX-BL-110/acceptance_outline/1",
+        "HX-BL-110/acceptance_outline/2",
+        "HX-BL-152/requirements/1",
+        "HX-BL-152/acceptance_outline/1",
+        "shared/1",
+        "shared/2",
+        "shared/3",
+        "shared/4",
+        "shared/5",
+        "shared/6",
+        "shared/7",
+        "shared/8",
+        "CTRL-AC01",
+        "CTRL-AC02",
+        "CTRL-AC03",
+        "CTRL-AC04",
+        "CTRL-AC05"
+      ]
+    },
+    {
+      "at": "2026-12-18T06:40:47.567Z",
+      "progress": "Независимо сверены 201 файл, все 934 определения и 409 пар, отзыв прав и фокус. Сценарии и снимки загружены. Этап открыт до записи вердикта.",
+      "refs": [
+        "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/42160b088cd76065d5e1993415b39342e32d72e6",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/20c8f26978826dbd0b5f518608dfbf10fa3f412d"
+      ],
+      "next_step": "Завершить заключение по 23 ID, проверить technical и при успехе передать на слепую продуктовую приёмку.",
+      "open_ids": [
+        "HX-BL-159/requirements/1",
+        "HX-BL-159/requirements/2",
+        "HX-BL-159/acceptance_outline/1",
+        "HX-BL-159/acceptance_outline/2",
+        "HX-BL-110/requirements/1",
+        "HX-BL-110/requirements/2",
+        "HX-BL-110/acceptance_outline/1",
+        "HX-BL-110/acceptance_outline/2",
+        "HX-BL-152/requirements/1",
+        "HX-BL-152/acceptance_outline/1",
+        "shared/1",
+        "shared/2",
+        "shared/3",
+        "shared/4",
+        "shared/5",
+        "shared/6",
+        "shared/7",
+        "shared/8",
+        "CTRL-AC01",
+        "CTRL-AC02",
+        "CTRL-AC03",
+        "CTRL-AC04",
+        "CTRL-AC05"
+      ]
+    },
+    {
+      "at": "2026-12-18T06:55:37.165Z",
+      "progress": "Check и обе приёмки подтверждены. Архив собран из 42160b0, совпали 201/201 файлов. Исходники Sites 0a8c4e0290b28d7bca1f914066e7fb1d928cf95e. Этап выкладки открыт.",
+      "refs": [
+        "agent-work/handoffs/20261218T064212Z-product_designer-HX-BL-159-programmer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/42160b088cd76065d5e1993415b39342e32d72e6",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/c412a19db8acaee1aefea4dd4d7d15cd0e70d895",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/f79fb30bbca3734bd86ebb15279be5b1bfb7283a"
+      ],
+      "next_step": "Сохранить и развернуть версию на текущем закрытом стенде. Подтвердить доступ, паузу, передать владельцу.",
+      "open_ids": [],
+      "pending": "private_stand deployment"
+    }
+  ],
+  "pr": 557,
+  "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+  "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+  "check_id": 50239318471,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+  "check_status": "success",
+  "check_wait": {
+    "started_at": "2026-12-18T06:31:17.436Z",
+    "ended_at": "2026-12-18T06:35:06.401Z",
+    "seconds": 226.479,
+    "method": "Два интервала опроса 165,002 + 61,477 с. Между ними подготовка второго интервала. Начало вычислено из длительности первого интервала.",
+    "outcome": "success",
+    "next_step": "technical_review"
+  },
+  "private_stand": {
+    "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+    "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+    "check_id": 50239318471,
+    "check_status": "success",
+    "pr": 557,
+    "task_id": "HX-BL-159",
+    "task_ids": [
+      "HX-BL-159"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployment_id": "appgdep_6b24d90bdf1c8191b100224b37243527",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_e9fca671556c8191b3faf7efc7760682",
+    "version": 85,
+    "site_source_sha": "0a8c4e0290b28d7bca1f914066e7fb1d928cf95e",
+    "artifact_hash": "sha256:8877cc42382f4f5c309c09c7a3b855716336b1b51d25d968e81ffd291fbecdee",
+    "manifest_sha256": "099256430ccead4c0b37ab24b45d5306b072309258e478aa9771ecb2963b1915",
+    "access": "owner_private",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-18T06:56:59.898Z",
+    "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+    "product_review_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+    "product_review_score": 93,
+    "result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+    "stand_owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "waiting_owner",
+    "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+    "archive_sha256": "644eac913e1099911c4ed3c5ad600d63b29b921f57bb0ceb3f7ef3c9773004a1",
+    "deployed_at": "2026-12-18T06:56:21.459413+00:00",
+    "manifest_matches": 201,
+    "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json"
+  },
+  "blockers": [],
+  "limitations": [
+    "Независимые агенты, Chromium, мобильная область имитирована.",
+    "При раскрытых кубиках нужна прокрутка. Раздельные номера в подсказке чата и назначении героя, отдельные ошибки гостя в EN на русском.",
+    "Локальный общий прогон прерван перезапуском среды, полный GitHub Check прошёл."
+  ],
+  "questions_for_owner": [
+    "Личная приёмка приватной версии 85."
+  ],
+  "release_authorized": false,
+  "automation_paused": true
+}

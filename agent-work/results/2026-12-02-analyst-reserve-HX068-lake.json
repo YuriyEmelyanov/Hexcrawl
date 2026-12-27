@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-reserve-HX068-lake",
+  "stage": "analyst_reserve",
+  "status": "reserve_draft_saved",
+  "head_sha": "9232cb7286992d3204d8c8143d0c09280a8d73d9",
+  "base_sha": "9232cb7286992d3204d8c8143d0c09280a8d73d9",
+  "execution_started_at": "2026-12-02T07:59:09.054Z",
+  "completed_at": "2026-12-02T08:33:05.290Z",
+  "draft_ref": "agent-work/specs/HX-BL-068-reserve-draft.md",
+  "draft_version": "R1",
+  "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX068-lake.json",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed"
+  },
+  "next_step": "После HX-BL-078 аналитик переносит R1 в штатную спецификацию, готовит показ действующих элементов интерфейса и проводит согласование GL-Q01–GL-Q04.",
+  "normal_route_preserved": true,
+  "required_decision_ids": [
+    "GL-Q01",
+    "GL-Q02",
+    "GL-Q03",
+    "GL-Q04"
+  ],
+  "score_forecast": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S01-C03",
+    "rule_id": "WAT-02",
+    "before_lake_points": 0,
+    "expected_delta": 0.6535947712418301,
+    "confirmed_delta": 0,
+    "level": "L1",
+    "rule_ref": "agent-work/score/rules/S01-C03.md"
+  },
+  "ui_preview_pending": true,
+  "ui_preview_owner": "business_analyst",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T08:31:14.721Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T08:33:05.290Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "execution": {
+    "generation": 1352,
+    "claim_ref": "agent-work/claims/2026-12-02-analyst-reserve-HX068-lake.json",
+    "remaining_ms_at_claim": 1663952
+  },
+  "result": "Резервный черновик R1 фиксирует создание внутреннего озера с островом одним действием, пять проходов приёмки и четыре развилки для штатного согласования."
+}

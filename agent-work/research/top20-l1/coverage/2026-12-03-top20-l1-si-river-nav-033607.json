@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-river-nav-033607",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:36:07.714Z",
+  "completed_at": "2026-12-03T03:37:18.678Z",
+  "game_id": "SI",
+  "operation_id": "SI-CYC-KNOWN-RIVER-L1",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI typed navigable river segment",
+    "why": "Следующий frontier после закрытия именованного морского маршрута; существующий runtime оставлял конкретный typed-property gap.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Source blocker unchanged in this run."
+      },
+      {
+        "task": "AWN typed relation",
+        "not_chosen": "Already statically closed as absent in previous stage."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104, Add Notable Locations, Location Details d100=98–100; с. 105, отметка известного результата на карте",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+    "locator": "с. 104, d100=98–100; с. 105",
+    "trigger_or_user_action": "Нанести известную реку R1→R2→устье M, отметить участок R2–M судоходным и сохранить карту.",
+    "inputs_and_units": {
+      "oracle": "d100=98–100 или прямой выбор",
+      "geometry": "связная речная линия до берега",
+      "navigable_segment": "один выбранный участок R2–M",
+      "unknown_upstream_place": "без координат"
+    },
+    "constraints": [
+      "Полноводность 1–5 не подменяет судоходность.",
+      "Пороги глубины/ширины источник не задаёт.",
+      "Броски плавания относятся к L2.",
+      "Свободная заметка не является типизированным свойством участка."
+    ],
+    "exact_output": "После save/reopen геометрия до M и судоходность R2–M остаются у той же реки; новая точка у R1 не создаётся.",
+    "acceptance": [
+      {
+        "given": "R1→R2→M, участок R2–M объявлен судоходным, место выше по течению неизвестно.",
+        "when": "Сохранить и открыть карту.",
+        "expected": "Линия и устье сохранены, R2–M имеет типизированный признак судоходности, у R1 нет новой точки."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/manualRivers.ts",
+      "sha": "79c1aafa5722c7c5982abbc1e4f74448a552f38c",
+      "lines": "6–11, 42–68, 109–112, 274–345",
+      "finding": "RiverGeometry хранит id/deltaParentRiverId/vertexPath; сектора хранят fullness 1–5; RiverFeatures допускает только rapids и waterfalls. Поля navigable/sailable нет."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "149–154, 180–207",
+      "finding": "Заметки сохраняются отдельно по гексу; river sectors валидируют fullness, features — только существующий RiverFeatures. Судоходность участка не валидируется и не сериализуется как типизированное поле."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "1242–1295, 1681–1758",
+      "finding": "UI/вычисления поддерживают полноводность, пороги/водопады и переправы; отдельной операции судоходности участка нет."
+    },
+    {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
+      "sha": "9cc97b61d545f14b4af43bee990112c04d28315c",
+      "finding": "Runtime подтвердил сохранение русла и устья, отсутствие новой точки выше по течению; судоходность была только текстом заметки."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "geometry_and_mouth": "implemented_for_saved_existing_river",
+    "no_invented_upstream_place": "passed_in_prior_runtime",
+    "typed_navigability": "not_implemented",
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Структурно сохраняются геометрия, устье, полноводность, пороги и водопады; типизированного свойства судоходности участка нет. Свободный текст не засчитывается.",
+    "recheck_trigger": "Опубликованный SHA с navigable flag/attribute, адресованным riverId+edgeKey, и save/import validation."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

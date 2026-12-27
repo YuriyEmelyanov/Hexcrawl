@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "from": "reviewer",
+  "to": "reviewer",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-PR522-hosted-2000.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-0b2081b/verification.json",
+  "status": "targeted_hosted_activation_diagnosis_required",
+  "next_step": "Проверяющему изолировать первый запрос вкладки мастера к /state и переход к /activate на PR №522. Сначала подтвердить гостевой доступ на отдельном запросе к Worker, затем сравнить с тем же пользовательским действием в локальной уже принятой сборке. Причину фиксировать на конкретном запросе; после устранения повторить один сквозной сценарий двух гостей, хода и восстановления.",
+  "scope": "Same immutable approved pilot and synthetic map only. Verify first-party policy is effective before launch. Compare browser request initiation/response to local accepted package; do not repeat a bare timeout. Keep third-party egress closed.",
+  "done_when": "Animation of browser wait is explained by first missing request or response, with evidence that identifies test transport versus hosted app. Then validate guests join, see the confirmed move and resume on same link. Confirm owner-only 401 after testing.",
+  "release_authorized": false
+}

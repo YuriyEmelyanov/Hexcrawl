@@ -1,0 +1,420 @@
+{
+  "task_id": "HX-BL-159",
+  "head_sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "846db87cff7f4cfb46cbb80c2931776a5bc7db39",
+  "technical_review_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
+  "independent_reviewer": "blindview557, отдельный агент",
+  "blind_task": "Найти обсуждение передвижения, открыть быстрый бросок, вернуться и перейти к герою с клавиатуры, определить адресата команды без смены гекса. Повторить на телефоне.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "С карты найти реплику мастера и открыть рядом быстрый бросок",
+      "start_hidden": true,
+      "actual": [
+        "Чат",
+        "Кубики"
+      ],
+      "baseline": [
+        "Чат",
+        "Кубики"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md"
+    },
+    {
+      "goal": "Из раскрытых кубиков вернуться на чат и с клавиатуры перейти на кнопку назначенного героя",
+      "start_hidden": true,
+      "actual": [
+        "Escape",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою"
+      ],
+      "baseline": [
+        "Повторное нажатие Кубики",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/new.log"
+    }
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d2.jpg",
+  "mobile_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "Реплика о монастыре и бросок одновременно видны. После возврата показана кнопка именно назначенного героя на обоих экранах.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 15,
+      "observation": "Облачко и многогранник узнаваемы. Для перехода к герою достаточно имени и значка людей.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "Два нажатия до чата с броском. Шесть клавиш от инструмента до кнопки героя, как в безопасном маршруте.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 5,
+      "observation": "Заливка вкладки отличима от рамки инструмента. После открытия карточки выделение героя остаётся, но адресат клавиатуры исчезает.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/new.log",
+      "loss_reason": "Уже в #556 после Enter нет фокуса, следующий Tab приходится проверять.",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 5,
+      "observation": "Пять вкладок и кубики по 40 px, различаются состоянием. При 844×390 обсуждение занимает 253,5 px против 136,5 px карты.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newhome844.jpg",
+      "loss_reason": "Нельзя вернуть место карте при заполненном обсуждении.",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Девять реплик сохраняются при переходе к персонажам. Escape из кубиков возвращает фокус одним действием.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 5,
+      "observation": "В портрете чат и кубики доступны касанием. При повороте на 844 ширины ручка остаётся, диапазон сводится к одной точке.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newlong.log",
+      "loss_reason": "Потеря доступного размера панели при повороте.",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "Tab восстанавливает фокус без перезапуска. Длинный черновик сохраняется после изменения доступной области.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 3,
+      "observation": "Иконка многогранника сообщает о доступном броске. Маркер раскрытия повторяет состояние уже видимых костей.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+      "loss_reason": "Вторая самостоятельная игровая подсказка, экономящая другой переход, не появилась.",
+      "checks": [
+        true,
+        false
+      ]
+    }
+  ],
+  "total": 83,
+  "critical_defects": [],
+  "limitations": [
+    "Браузерная имитация. Время Playwright не измеряет время человека.",
+    "Технический ввод и отзыв прав по материалам независимого технического прогона. Потеря фокуса после открытия карточки присутствует на обеих версиях."
+  ],
+  "before_after": {
+    "time_seconds": {
+      "desktop": [
+        0.076,
+        0.084
+      ],
+      "portrait": [
+        0.076,
+        0.094
+      ]
+    },
+    "actions": [
+      2,
+      2
+    ],
+    "errors": [
+      0,
+      0
+    ],
+    "first_try_success": true
+  },
+  "issues_before_owner": [
+    "При 844×390 без клавиатуры недоступно изменение размера чата."
+  ],
+  "owner_returns": 0,
+  "verdict": "rework",
+  "next_role": "programmer",
+  "next_step": "Восстановить рабочий диапазон высоты чата в 844×390 без клавиатуры. Проверить Home/End и перетаскивание, видимость соседних гексов, сохранение черновика и доступ к отправке при повторном вводе RU/EN.",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/verdict.md",
+  "comparison_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+  "control_audit": {
+    "scope": "Полоса игры, её индикаторы, сворачивание и ручка размера в портрете. Внутренние формы и карта проверены как соседние операции.",
+    "regression_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+    "states": {
+      "idle": {
+        "visible": [
+          "Стрелка",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Книга",
+          "Ползунки",
+          "Кубики",
+          "Разделитель",
+          "Нижняя метка"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+        "decisions": {
+          "Стрелка": {
+            "need": "Развернуть карту",
+            "removal_test": "Жест не заменяет кнопку клавиатуры",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "Перемещение",
+            "removal_test": "Нет прямого возврата к ходу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Обсуждение",
+            "removal_test": "Теряется доступ к репликам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "Герой",
+            "removal_test": "Отряд не заменяет личную карточку",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Справка",
+            "removal_test": "Нельзя открыть справочник",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настройки",
+            "removal_test": "Нет перехода к параметрам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "Быстрый бросок",
+            "removal_test": "Потребуется знать формулу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Размер карты",
+            "removal_test": "Свернуть нельзя без потери видимого чата",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          },
+          "Нижняя метка": {
+            "need": "Выбранный раздел",
+            "removal_test": "Останется лишь цвет",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+            "verdict": "keep"
+          }
+        }
+      },
+      "active": {
+        "visible": [
+          "Стрелка",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Книга",
+          "Ползунки",
+          "Кубики",
+          "Разделитель",
+          "Нижняя метка",
+          "Угол и контур"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+        "decisions": {
+          "Стрелка": {
+            "need": "Развернуть карту",
+            "removal_test": "Жест не заменяет кнопку клавиатуры",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "Перемещение",
+            "removal_test": "Нет прямого возврата к ходу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Обсуждение",
+            "removal_test": "Теряется доступ к репликам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "Герой",
+            "removal_test": "Отряд не заменяет личную карточку",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Справка",
+            "removal_test": "Нельзя открыть справочник",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настройки",
+            "removal_test": "Нет перехода к параметрам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "Быстрый бросок",
+            "removal_test": "Потребуется знать формулу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Размер карты",
+            "removal_test": "Свернуть нельзя без потери видимого чата",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Нижняя метка": {
+            "need": "Выбранный раздел",
+            "removal_test": "Останется лишь цвет",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          },
+          "Угол и контур": {
+            "need": "Раскрытый бросок",
+            "removal_test": "Неясно, что кубики работают рядом с чатом",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+            "verdict": "keep"
+          }
+        }
+      },
+      "returned": {
+        "visible": [
+          "Стрелка",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Книга",
+          "Ползунки",
+          "Кубики",
+          "Разделитель",
+          "Нижняя метка"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+        "decisions": {
+          "Стрелка": {
+            "need": "Развернуть карту",
+            "removal_test": "Жест не заменяет кнопку клавиатуры",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "Перемещение",
+            "removal_test": "Нет прямого возврата к ходу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Обсуждение",
+            "removal_test": "Теряется доступ к репликам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "Герой",
+            "removal_test": "Отряд не заменяет личную карточку",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Справка",
+            "removal_test": "Нельзя открыть справочник",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настройки",
+            "removal_test": "Нет перехода к параметрам",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "Быстрый бросок",
+            "removal_test": "Потребуется знать формулу",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Размер карты",
+            "removal_test": "Свернуть нельзя без потери видимого чата",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          },
+          "Нижняя метка": {
+            "need": "Выбранный раздел",
+            "removal_test": "Останется лишь цвет",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+            "verdict": "keep"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "role": "programmer",
+  "stage": "implementation",
+  "run_id": "20261215T060146Z-programmer-HX-BL-088",
+  "claim_ref": "agent-work/claims/20261215T060146Z-programmer-HX-BL-088.json",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "expected_head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+  "launch_started_at": "2026-12-15T06:00:23.933776Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+  "start_remaining_ms": 3517933,
+  "acquired_at": "2026-12-15T06:01:46Z",
+  "heartbeat_at": "2026-12-15T06:01:46Z",
+  "generation": 4447,
+  "status": "completed",
+  "execution_running": false,
+  "programmer_slot": true,
+  "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json",
+  "checkpoint": true,
+  "updated_at": "2026-12-15T06:28:48Z",
+  "head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+  "tree_sha": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+  "main_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "pr": 555,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647",
+  "check_status": "in_progress",
+  "feature_complete": false,
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "independent_acceptance": "pending",
+  "stand": "not_deployed",
+  "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "summary": "Лист Crows F2.0 собран в существующем черновике. Единая пешая скорость, права на связь с деревней, первый экран ресурсов и сохранение ввода при переключении проверены локально.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/self-check.md",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/test-change-summary.json",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-baseline.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-candidate.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-desktop.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-mobile.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-desktop.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-mobile.jpg"
+  ],
+  "next_role": "reviewer",
+  "next_step": "По завершении Check 49478600647 проверить точные head/base/tree #555, затем выполнить независимую техническую приёмку F2.0. При падении Check зарегистрировать конкретный дефект и вернуть программисту.",
+  "test_results": {
+    "typecheck": "success",
+    "build": "success",
+    "classic_core": "success",
+    "focused_node": "27/27",
+    "local_browser": [
+      "vtt-place-cards.mjs",
+      "party-journey.mjs"
+    ],
+    "local_vtt_static": "success with simulated WebRTC"
+  },
+  "completed_at": "2026-12-15T06:30:02Z",
+  "released_at": "2026-12-15T06:30:02Z",
+  "stage_outcome": "implementation_saved_waiting_check",
+  "findings": [],
+  "handoff_ref": "agent-work/handoffs/20261215T060146Z-programmer-HX-BL-088-reviewer.json",
+  "condition_to_continue": "Check 49478600647 на ee1f5d1 завершился успешно. При иной версии, отмене или сбое сначала сверить результат CI и назначить один корректный следующий шаг.",
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "other_ready": [
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "priority": null
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      }
+    ]
+  }
+}

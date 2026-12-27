@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "head_tree_sha": "1feaedf9ab909a49c51f7974f74c5f61824de289",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "decision_ref": "agent-work/decisions/owner-2026-12-05-HX068-river-conflict-dry-click.json",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "check": {
+    "id": 47505033925,
+    "conclusion": "success",
+    "jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ]
+  },
+  "focused": {
+    "passed": 13,
+    "command": "node --test --test-name-pattern='Great Lake|manual|merg|shore' test/regionGeneration.test.mjs test/manualWater.test.mjs"
+  },
+  "independent_second_review": {
+    "passed": 15,
+    "extra_file": "test/riverIntegration.test.mjs",
+    "reroll_preserved_original_click": true,
+    "reroll_advanced_rng": true,
+    "reimport": true,
+    "undo_redo": true,
+    "one_undo_item": true,
+    "blocking_findings": []
+  },
+  "probe": {
+    "click": {
+      "q": 3,
+      "r": -5
+    },
+    "landRegion": 7,
+    "adjacentFreshWater": [
+      "4,-6",
+      "3,-6"
+    ],
+    "unchangedRiverIds": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "totalRivers": 5,
+    "noDialog": true,
+    "reimport": true,
+    "undoRedo": true
+  },
+  "limitations": [
+    "В целевом воспроизведении использован штатный обработчик редактора в Node-среде. В CI прошли браузерные проверки проекта."
+  ],
+  "public_release_authorized": false
+}

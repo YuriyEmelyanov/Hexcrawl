@@ -1,0 +1,63 @@
+{
+  "task_id": "HX-BL-063",
+  "role": "programmer",
+  "stage": "implement_png_legend",
+  "run_id": "20261206T160919Z-programmer-HX-BL-063",
+  "launch_started_at": "2026-12-06T16:05:20Z",
+  "completed_at": "2026-12-06T16:22:04Z",
+  "head_sha": "b8b203974d102a7e2716a40d0bf3d0ff900a5c93",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "branch": "codex/hx063-png-legend",
+  "result_ref": "agent-work/results/20261206T160919Z-programmer-HX-BL-063.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T16:09:07Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T16:22:04Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "implementation_saved_checks_running",
+  "pr": 542,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/542",
+  "tree_sha": "353c0915c95fc300b24604fed179882ea5e80da2",
+  "spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
+  "workflow_run_id": 47672229977,
+  "checks": {
+    "classic_core": "passed",
+    "typescript": "passed",
+    "poi_png_browser": "passed",
+    "vtt_production_https": "passed_on_exact_head_after_initial_renderer_crash",
+    "sites_build": "passed",
+    "required_github_actions": "in_progress",
+    "local_unit_suite": "incomplete_at_handoff; concurrent run stopped two test processes, isolated retries running"
+  },
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-063/20261206T160919Z-programmer-HX-BL-063/editor-png.jpg",
+    "agent-work/evidence/HX-BL-063/20261206T160919Z-programmer-HX-BL-063/player-png.jpg"
+  ],
+  "user_walkthrough": {
+    "package_sha": "b8b203974d102a7e2716a40d0bf3d0ff900a5c93",
+    "before_release_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+    "shown_in_chat": true,
+    "shown_context": "Пример PNG игрока VTT показан в текущем чате.",
+    "scenarios": [
+      "В редакторе открыть меню «Выгрузить» и нажать PNG. Открыть файл и сверить обозначения.",
+      "Игрок на ширине 390px открывает «Карта игрока» и нажимает «Выгрузить PNG». Скрытый мастером монастырь отсутствует в файле, раскрытый появляется на карте и в легенде."
+    ],
+    "desktop_evidence": "agent-work/evidence/HX-BL-063/20261206T160919Z-programmer-HX-BL-063/editor-png.jpg",
+    "narrow_evidence": "agent-work/evidence/HX-BL-063/20261206T160919Z-programmer-HX-BL-063/player-png.jpg",
+    "reviewer_verification": "pending",
+    "known_limitations": [
+      "В гостевой комнате действующий интерфейс на русском. Редактор проверен на RU/EN.",
+      "Приватный стенд ещё не обновлён."
+    ]
+  },
+  "next_role": "reviewer",
+  "next_step": "После обязательных проверок CI независимо проверить PR №542 по F1 на точном SHA. Проверить размеры PNG и состав легенды на реальной карте редактора и на видимой проекции игрока.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T160919Z-programmer-HX-BL-063-reviewer.json"
+}

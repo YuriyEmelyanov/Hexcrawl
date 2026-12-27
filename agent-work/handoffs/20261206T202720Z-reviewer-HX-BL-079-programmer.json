@@ -1,0 +1,51 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "verify_explicit_heartbeat_and_cleanup",
+  "run_id": "20261206T202720Z-reviewer-HX-BL-079",
+  "launch_started_at": "2026-12-06T20:04:46Z",
+  "completed_at": "2026-12-06T20:31:25Z",
+  "branch": "agent/hx079-chat-transport",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "status": "accepted_code_scope_hosted_release_gate_pending",
+  "pr_number": 540,
+  "head_tree_sha": "2aa2993d20446670f70220cd982b7f41d7be6c60",
+  "workflow_run_id": 47691465939,
+  "verification_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
+  "hosting_release_gate": {
+    "status": "unverified",
+    "condition": "Use an authorized candidate host that actually invokes the scheduled Worker independently of room visits. After silent mobile departure, inspect the working VTT rows without polling the room.",
+    "stand_live_version": 37,
+    "stand_current_package_pr": 543,
+    "stand_automation_count": 0,
+    "stand_waiting_owner": true
+  },
+  "result_ref": "agent-work/results/20261206T202720Z-reviewer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T20:27:15Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T20:31:26Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "programmer",
+  "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json",
+  "from": "reviewer",
+  "to": "programmer",
+  "exact_pr": 540,
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+  "spec_version": "F1.2",
+  "integration_note": "Test eligible exact candidate plus scheduler in target environment after availability; production requires owner authorization.",
+  "hosted_acceptance_ids": [
+    "CHAT-LEAVE-AC03",
+    "CHAT-LEAVE-AC05"
+  ]
+}

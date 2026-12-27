@@ -1,0 +1,101 @@
+{
+  "task_id": "HX-BL-071",
+  "pr": 530,
+  "head_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+  "tree_sha": "78a63372c4c06b10ebcf25aca5d4ef832c06350c",
+  "comparison_base_sha": "43fd154e280ee14d5dfc2cef48f19c4b98b64999",
+  "previous_ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47022022758",
+  "scope": "Модуль regionGeometry строит граф границы и ищет, проверяет и ранжирует пути. regionCompletion замыкает затронутые истоки и устья, проверяет циклы и повторный вход в озеро, сохраняет уже принятые рёбра и полноводность. App использует эти же функции.",
+  "browser": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "seed": 42,
+    "mainland": {
+      "anchors": [
+        "-1,0",
+        "1,3"
+      ],
+      "new_region_sizes": [
+        38,
+        21
+      ],
+      "region_totals": [
+        6,
+        7,
+        8
+      ],
+      "semantic_sha256": [
+        "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+        "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30"
+      ]
+    },
+    "lake": {
+      "anchor": "4,-6",
+      "mode": "locality / auto",
+      "contacts": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectors": [
+        "1:sector:5",
+        "1:sector:6",
+        "1:sector:7",
+        "1:sector:8",
+        "1:sector:9"
+      ],
+      "fullness": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "semantic_sha256": "444912e210f40b5b367bf84dd2f9b2ea9bc7f48da4a3cf243abe43aafb91d457"
+    },
+    "undo_redo_exact": true,
+    "full_json_equal": "Предыдущая и новая сборки №530 и локальная совместная сборка дали одинаковые три выгрузки после исключения savedAt."
+  },
+  "integration": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "pr529_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "pr530_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+    "scope": "Isolated local three-way composition of both exact head diffs; conflicts in App types and helpers resolved by keeping one shared regionDocument geometry implementation; test harness combines both existing injection surfaces.",
+    "app_blob_sha": "02fac3b890b184994875abd3a5060f91001ac0a8",
+    "generation_blob_sha": "b8715053e3e6c8d73e1e89d385eee4342f65da50",
+    "harness_blob_sha": "7bf558a41df48eed4ff4243b8e5c3138ffc279bd",
+    "workflow_not_included": "No claimed VTT production/release proof of combined source; candidate GitHub CI pending."
+  },
+  "test_change_summary": {
+    "base_sha": "43fd154e280ee14d5dfc2cef48f19c4b98b64999",
+    "head_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node generation harness",
+    "source": "Exact single-step diff moves failure substitutions to the same production functions after module split; scenarios unchanged. Standalone comparison is diagnostic only.",
+    "ran": {
+      "standalone_node": {
+        "pass": 30,
+        "fail": 0
+      },
+      "native_endpoint_probe": {
+        "pass": 16,
+        "fail": 0
+      },
+      "combined_node": {
+        "pass": 42,
+        "fail": 0
+      },
+      "combined_rollback": {
+        "pass": 2,
+        "fail": 0
+      },
+      "typescript": "standalone and combined passed",
+      "build": "standalone and combined passed",
+      "chromium": "standalone and combined continuations and lake contact passed"
+    }
+  },
+  "limitations": [
+    "Общий вызов целого региона и построение нового русла остаются зависимыми от App. Прямые проверки относятся к выделенным операциям.",
+    "Предварительная оценка не начислялась."
+  ]
+}

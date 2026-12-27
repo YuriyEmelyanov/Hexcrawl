@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-197",
+  "title": "B03.1, B05.1 · Дать мастеру первое событие и описание места при старте",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Сверить источник видимых данных с HX-BL-242, проверить два состояния одного подхода и прежние вопросы о старте.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
+    "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "status": "Согласована",
+    "next_role": "business_analyst",
+    "next_step": "Собрать исходные правила появления событий, осмотра и раскрытия для выбранного режима, сверить прямой аналог и затем согласовать роль первого события. После анализа передать дизайнеру.",
+    "next_handoff_ref": "agent-work/handoffs/20261215T003317Z-business_analyst-HX-BL-197-business_analyst.json",
+    "latest_result_ref": "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json",
+    "spec_ref": "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
+    "execution_gate": {
+      "status": "waiting_owner",
+      "ref": "agent-work/handoffs/20261215T003317Z-business_analyst-HX-BL-197-business_analyst.json",
+      "condition": "Подтверждена постановка первого события: игровой режим, момент появления, участие мастера и источник скрытой детали. Исходный браузерный сценарий готов."
+    },
+    "product_cycle": {
+      "version": 1,
+      "category": "product",
+      "stage": "analysis",
+      "last_stage": "analysis",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
+        "agent-work/evidence/HX-BL-197/20261215T003317Z-business_analyst-HX-BL-197/baseline.json",
+        "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json"
+      ]
+    }
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
+    "agent-work/evidence/HX-BL-197/20261215T003317Z-business_analyst-HX-BL-197/baseline.json",
+    "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json"
+  ],
+  "expected_observation": [
+    "B03.1/4 · Нулевая подготовка стартовой ситуации с выбором",
+    "B05.1/1 · Есть первое описание с подхода",
+    "B05.1/2 · Есть видимая деталь для осмотра",
+    "B05.1/3 · Есть признак текущего состояния",
+    "B05.1/4 · Деталь согласована с окружающим биомом",
+    "B05.1/5 · После действия открывается второе описание",
+    "Старая углежогня. По первому описанию показать склад, печи и путь к лесу. Сопение локализуется у печи, содержимое тайника остаётся скрытым до осмотра. При пустом гексе сохранить исходный сценарий первого события."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

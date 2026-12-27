@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "pr": 555,
+  "head_sha": "e0ebbb2f7db2eaf9eaa1944304c006f4934377d0",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "merge_sha": "41ed50baaa264939c83722706356506c0173246e",
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "check": {
+    "id": 49252260583,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49252260583"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
+  "criteria": {
+    "AC15": {
+      "state": "partial",
+      "passed": [
+        "На три надетых кольца ограничение не действует, на четыре действует",
+        "Броня хранится отдельно, кольцо в рюкзаке не считается надетым",
+        "Гость не может увеличить число для закрытой карточки",
+        "Уменьшение остатка немедленно снимает лишнюю экипировку",
+        "Запрет виден в открытом листе мастера и гостя",
+        "После снятия четвёртого и восстановления в чистом профиле остаются три"
+      ],
+      "pending": [
+        "Повтор подтверждения конца DT начисляет раны один раз",
+        "Реальное действие отдыха отклоняет перегруженного героя"
+      ]
+    }
+  },
+  "assets": [
+    "agent-work/evidence/HX-BL-088/20261214T090407Z-programmer-HX-BL-088/wearables-desktop.jpg",
+    "agent-work/evidence/HX-BL-088/20261214T090407Z-programmer-HX-BL-088/wearables-mobile.jpg"
+  ],
+  "local": {
+    "tsc": "pass",
+    "unit": "35 passed",
+    "build": "pass",
+    "browser": "Classic and Crows passed",
+    "browser_transport": "loopback",
+    "full_run": "624/624, Node 24, checked first wearables checkpoint; exact final TypeScript, unit and browser rerun",
+    "full_exit": 0
+  },
+  "missing_consumers": [
+    {
+      "id": "HX-BL-096",
+      "scope": "Общий подтверждённый отдых"
+    },
+    {
+      "id": "HX-BL-097",
+      "scope": "Последствия отдыха Crows"
+    },
+    {
+      "id": "HX-BL-099",
+      "scope": "Подтверждённое завершение DT и расчёт ран"
+    }
+  ]
+}

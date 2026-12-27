@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-09T11:58:07.804904Z",
+  "launch_start_source": "recorded_current_run",
+  "first_self_recorded_utc": "2026-12-09T11:58:23Z",
+  "completed_at": "2026-12-09T12:04:24Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "ffe54f3d0872ff0bf0b989c5eb667575685bd539",
+  "dispatch_branch": "agent-operations",
+  "previous_launch_ref": "agent-work/results/20261209T105519Z-dispatch.json",
+  "remaining_at_close_ms": 3223804,
+  "stages": [
+    {
+      "task_id": "HX-BL-091",
+      "role": "business_analyst",
+      "stage": "reserve_route_after_chat_capacity_gap",
+      "status": "reserve_draft_revised",
+      "run_id": "20261209T120258Z-business_analyst-HX-BL-091",
+      "result_ref": "agent-work/results/20261209T120258Z-business_analyst-HX-BL-091.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261209T120258Z-business_analyst-HX-BL-091/analysis.json",
+      "draft_ref": "agent-work/specs/HX-BL-091-reserve-draft.md",
+      "draft_version": "R7",
+      "started_at": "2026-12-09T12:02:58Z",
+      "start_remaining_ms": 3309804,
+      "threshold_ms": 1200000,
+      "released_at": "2026-12-09T12:03:13Z"
+    }
+  ],
+  "claims_released": [
+    "20261209T120258Z-business_analyst-HX-BL-091"
+  ],
+  "next": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "status": "programmer_ownership_pending_result",
+    "role": "programmer",
+    "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "active_claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
+    "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+    "generation": 3685,
+    "last_heartbeat_at": "2026-12-09T09:06:07Z",
+    "next_step": "Получить подтверждение завершения прежнего исполнения F1.4/AC05 и восстановить передачу при необходимости. При подтверждённой остановке освободить владение по регламенту и продолжить с действующей передачи. Новый точный SHA передать независимому проверяющему.",
+    "release_authorized": false
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "status": "programmer_ownership_pending_result",
+      "role": "programmer",
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "active_claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+      "generation": 3685,
+      "last_heartbeat_at": "2026-12-09T09:06:07Z",
+      "next_step": "Получить подтверждение завершения прежнего исполнения F1.4/AC05 и восстановить передачу при необходимости. При подтверждённой остановке освободить владение по регламенту и продолжить с действующей передачи. Новый точный SHA передать независимому проверяющему.",
+      "release_authorized": false
+    }
+  ],
+  "stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
+  "open_pull_requests": [
+    {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/546",
+      "title": "VTT · Вкладки, история чата и расширенные броски"
+    },
+    {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+      "title": "HX-BL-079 · Чат, кубы и история перемещений по WebRTC"
+    }
+  ],
+  "queue_after_stage": "From https://github.com/YuriyEmelyanov/Hexcrawl\n * branch            agent-operations -> FETCH_HEAD\n8fd0e721f765d8fb85ae74ed29ebe86b4e1b802b\n{\"priority\":\"standard_queue\",\"ready\":[{\"task_id\":\"HX-BL-079\",\"next_role\":\"programmer\",\"next_handoff_ref\":\"agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json\"}]}\n{\"programmer_slot\":{\"run_id\":\"20261209T090607Z-programmer-HX-BL-079\",\"task_id\":\"HX-BL-079\",\"role\":\"programmer\",\"acquired_at\":\"2026-12-09T09:06:07Z\",\"generation\":3685},\"owners\":[\"2026-12-04-203102-islands\",\"20261209T090607Z-programmer-HX-BL-079\"]}\nagent-work/results/20261209T120258Z-business_analyst-HX-BL-091.json\n",
+  "reserve_candidates_checked": [
+    {
+      "task_id": "HX-BL-057",
+      "reason": "Владелец снял согласование."
+    },
+    {
+      "task_id": "HX-BL-066",
+      "reason": "Для уточнения русел в R13 нужен профильный источник или результат проверки."
+    },
+    {
+      "task_id": "HX-BL-079",
+      "reason": "Завершение запуска-владельца не подтверждено. Прежняя ветка без нового SHA, результата и новой передачи. Слот сохранён."
+    },
+    {
+      "task_id": "HX-BL-080",
+      "reason": "Первый вход и чат на v57 покрыты CROWS-RSV-AC21. Следующий сквозной прогон ждёт реализованных и согласованных контрактов маршрута и дорожного дня.",
+      "completed": "R6"
+    },
+    {
+      "task_id": "HX-BL-086",
+      "reason": "Повтор публикации по истечении окна транспорта покрыт REF-AC10. Следующие пункты требуют решений REF-Q05–Q06 или принятого контракта HX-BL-079.",
+      "completed": "R10"
+    },
+    {
+      "task_id": "HX-BL-087",
+      "reason": "R7 покрывает удаление связанной карточки. Следующий шаг зависит от готовности справочника и ответов STOCK-Q01–Q03."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "reason": "Связь героя с NPC домашней деревни проверена по Playtest 3. Дальше нужны решения по составу листа и переносимым данным либо новый источник."
+    },
+    {
+      "task_id": "HX-BL-089",
+      "reason": "Повторное открытие состава и места покрыто. Остались ROSTER-Q01–Q04 и совместимость транспорта с утверждёнными запасами."
+    },
+    {
+      "task_id": "HX-BL-091",
+      "reason": "Подготовлен ROUTE-AC11 и проверена граница 100 событий на v57. Дальнейший сквозной проход зависит от ROUTE-Q01–Q02 и записи вылазки.",
+      "completed": "R7"
+    },
+    {
+      "task_id": "HX-BL-092",
+      "reason": "Темп, EN и дорожные поправки уже трассированы в R7. Дальше нужны DAY-Q01–Q02 о совместном применении и минимальной дальности."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "reason": "Привязка открытия к существующему ID проверена по Playtest 3. Следующий шаг зависит от формата карточек справочника и доступа."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "reason": "R7 покрывает аудитории броска и последствия. Следующие пункты требуют решений SCENE-Q01–Q04 и принятого поведения доступа, места и чата."
+    },
+    {
+      "task_id": "HX-BL-095",
+      "reason": "Дорожные встречи и порог EN трассированы по Playtest 3. Нужны согласованные сцена, маршрут и совместное применение проверок."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "reason": "Условия и прерывание отдыха уже разобраны. Дальше нужны правила расхода запасов, состава группы и доступов к месту."
+    },
+    {
+      "task_id": "HX-BL-097",
+      "reason": "Три исхода сопротивления и восстановление в миазме разобраны. Дальше нужны согласованные механики отдыха и дорожного дня."
+    },
+    {
+      "task_id": "HX-BL-098",
+      "reason": "Перенос сцены и права при выдаче личной ссылки покрыты. Следующие пункты ждут LOCAL-Q01–Q04, доступов и журнала."
+    },
+    {
+      "task_id": "HX-BL-099",
+      "reason": "Время исследовательского хода и таймер разобраны по Playtest 3. Дальше нужны правила сцены и подтверждённые операции дорожного дня."
+    },
+    {
+      "task_id": "HX-BL-100",
+      "reason": "Срок эффекта при возврате часов покрыт. Дальше нужны MAG-Q01–Q04 и принятый контракт журнала."
+    },
+    {
+      "task_id": "HX-BL-101",
+      "reason": "Пауза и резерв боя описаны в R3. События раунда требуют BATTLE-Q01–Q03 и согласованных сцен и магии."
+    },
+    {
+      "task_id": "HX-BL-102",
+      "reason": "Замена героя при восстановлении описана в R3. Дальше нужны согласованные границы состава, вещей и правила развития."
+    },
+    {
+      "task_id": "HX-BL-103",
+      "reason": "Двадцатидневный цикл и очередь события описаны. Следующие пункты ждут решений по составу запасов и развитию героев или нового источника."
+    },
+    {
+      "task_id": "HX-BL-104",
+      "reason": "Потеря комнаты покрыта R3. Следующий сквозной шаг ждёт утверждённого комплекта Cornath и готовности дочерних механик."
+    }
+  ],
+  "programmer_ownership_check": {
+    "owner_request": "Проверь, завершился ли тот запуск. Если да, освободи слот.",
+    "status": "completion_unconfirmed_slot_preserved",
+    "run_id": "20261209T090607Z-programmer-HX-BL-079",
+    "launch_started_at": "2026-12-09T08:55:18.781660Z",
+    "acquired_at": "2026-12-09T09:06:07Z",
+    "heartbeat_at": "2026-12-09T09:06:07Z",
+    "record_state": "active",
+    "execution_running_in_claim": true,
+    "recorded_completed_at": null,
+    "recorded_released_at": null,
+    "result_ref": null,
+    "remote_pr_head": {
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "head": "agent/hx079-chat-transport",
+      "updated_at": "2026-12-09T08:14:32Z",
+      "state": "open"
+    },
+    "matching_terminal_history_record": null,
+    "legacy_automation_latest_record": {
+      "start": "2026-12-07T16:03:43.982222Z",
+      "end": "2026-12-07T16:18:54.834706Z",
+      "status": "completed"
+    },
+    "local_observation": "Доступная копия ветки управления содержит запись о взятии. Локальная проверка не устанавливает окончание исполнения в исходном окружении.",
+    "repository_observation": "Итогового файла запуска, результата, checkpoint или новой передачи для указанного владельца в актуальной ветке нет.",
+    "same_launch_analyst_result": "agent-work/results/20261209T090129Z-business_analyst-HX-BL-079.json",
+    "same_launch_analyst_result_scope": "Аналитик передал реализацию. Это не результат программиста.",
+    "release_performed": false
+  },
+  "current_private_stand": {
+    "schema_version": 1,
+    "task_id": "HX-BL-079",
+    "pr": 546,
+    "source_prs": [
+      540,
+      546
+    ],
+    "head_sha": "db448b6e017b4be1857b9d9039e0d47d95cbfdb4",
+    "head_tree_sha": "44081005e4e099ced274f286be3fda5586574cf0",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "previous_version": 56,
+    "version": 57,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101",
+    "deployment_status": "succeeded",
+    "site_source_sha": "db8bd3f9c670ffbbbf5a5e4fb5de1713c3ee9304",
+    "archive_hash": "sha256:1e626c6016a65ce3bd6f36ca30ec60507ee6015da537aaaba59797ac6040adf6",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployed_at": "2026-12-09T10:31:26.960380+00:00",
+    "access": "owner_only",
+    "status": "awaiting_acceptance",
+    "acceptance_scope": "Вкладки, прямой стартовый гекс, текущий чат с догрузкой за 120 секунд и формулы кубов",
+    "owner_quote": "Объедини и на тестовый стенд.",
+    "release_authorized": false,
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v57/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v57-owner.json",
+    "site_observation": {
+      "status": "active",
+      "access_mode": "custom",
+      "latest_version_number": 57,
+      "current_live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+    },
+    "seen_at": "2026-12-09T12:04:24Z",
+    "site_version_observation": {
+      "version_number": 57,
+      "source": {
+        "commit_sha": "db8bd3f9c670ffbbbf5a5e4fb5de1713c3ee9304"
+      },
+      "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101"
+    },
+    "deployment_observation": {
+      "status": "succeeded",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+      "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101"
+    },
+    "queued_other_pr_ready_only_waiting_for_stand": false,
+    "pause_conditions_met": false
+  },
+  "publications_this_run": [],
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T11:55:29.461877+00:00",
+      "status": "checked",
+      "at": "2026-12-09 11:58:38 UTC"
+    },
+    "end": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "status": "checked",
+      "enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T11:55:29.461877+00:00",
+      "at": "2026-12-09 12:03:51 UTC",
+      "matching_old_programmer_launch": null,
+      "run_history_coverage": null
+    },
+    "restoration_performed": false,
+    "pause_performed": false,
+    "errors": []
+  }
+}

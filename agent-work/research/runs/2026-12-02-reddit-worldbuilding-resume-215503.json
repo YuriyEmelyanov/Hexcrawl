@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume-215503",
+  "status": "checkpoint_with_verified_tool",
+  "stage": "r/worldbuilding comments before=1795725196",
+  "run_actual_start_utc": "2026-12-02T21:30:06.290Z",
+  "started_at": "2026-12-02T21:55:03.598Z",
+  "completed_at": "2026-12-02T22:03:54.878Z",
+  "objective": "Пройти ноябрьские окна 23–26 UTC и проверить новые инструменты по первоисточнику.",
+  "selection_basis": "Более высокий оставшийся приоритет по известным парам. Закрываем четыре соседних окна без повторения готовых страниц.",
+  "completion_condition_met": false,
+  "last_successful_step": "Проверены 4 458 новых комментариев, первичный HTML и встроенное демо Infinite Atlas, подтверждён новый цифровой инструмент.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "get narrow comments page at limit 100 and 30",
+    "safe_locator": "r/worldbuilding before=1795480375 and before=1795394068"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Сохранены два коротких заблокированных окна и ещё не выгруженный отрезок 1–22 ноября.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/competitors/registry.json"
+  ],
+  "outcome": {
+    "new_unique_comments": 4458,
+    "candidates_reviewed": 128,
+    "qualified_pairs": 0,
+    "registry_delta": 1,
+    "verified_new_tools": [
+      "infinite-atlas-mntronslien"
+    ],
+    "annual_confirmed_minimum": 204,
+    "november_confirmed_minimum": 19,
+    "conditional_annual_pairs": 212,
+    "conditional_november_pairs": 20,
+    "registry_total": 298
+  },
+  "exact_continuation": "r/dndnext comments before=1794668159. Для r/worldbuilding сохраняются отдельные окна до 1795480375, 1795394068 и 1795392000. r/DnD последним.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-resume-215503.json",
+  "needs_owner_action": false
+}

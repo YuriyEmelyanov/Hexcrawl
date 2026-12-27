@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "reviewer",
+  "stage_id": "2026-12-03-programmer-HX069-ci-3a76110-023655",
+  "state": "review_ready",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/required-ci.json",
+  "programmer_verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/README.md",
+  "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-3a76110-023655.json",
+  "prior_result_ref": "agent-work/results/2026-12-03-programmer-HX069-RV10-city-023655.json",
+  "prior_verification_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №528 на 3a76110, включая RV10 у Эйкбю, регрессии RV01–RV09 и F1-AC1–AC9.",
+  "checks": {
+    "run_id": 47021638224,
+    "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T02:55:30Z",
+    "jobs": [
+      {
+        "id": 143964526799,
+        "name": "world-random",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:48:02Z",
+        "steps": [
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964527063,
+        "name": "check",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:55:29Z",
+        "steps": [
+          {
+            "name": "Run npm run check",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964527176,
+        "name": "browser",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:51:48Z",
+        "steps": [
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964529269,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "completed_at": "2026-12-03T02:40:46Z",
+        "steps": []
+      }
+    ],
+    "scope": "Обязательные три задачи CI, браузерные шаги HTTPS и восстановления комнаты прошли на точном SHA."
+  },
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+  "review_ready": true,
+  "required_scenarios": [
+    "F1-AC1–AC9",
+    "RV01–RV10",
+    "HTTPS VTT и восстановление комнаты"
+  ],
+  "publication_authorized": false
+}

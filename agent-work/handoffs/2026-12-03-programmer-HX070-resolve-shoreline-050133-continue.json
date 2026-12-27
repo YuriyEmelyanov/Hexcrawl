@@ -1,0 +1,40 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "stage_id": "CORE02-complete",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "47978e06cf37797ebe71b9dcebb157ed6f2d1ca6",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-resolve-shoreline-050133.json",
+  "next_step": "После CI на 47978e0 продолжить отделение полной команды Classic. Вынести оставшийся расчёт итоговой карты и проверить прямой запуск AC01–AC05.",
+  "checks": {
+    "node": "24.22.3",
+    "tsc": "passed",
+    "build": "passed",
+    "node_focused": {
+      "suites": [
+        "regionGeneration",
+        "seaRecovery",
+        "tractSeaSource",
+        "riverEndpoints",
+        "lakeReentry",
+        "generationDiagnostics"
+      ],
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": 4,
+    "github_workflow": {
+      "workflow": "Check",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47040526679",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "status": "implementation_checkpoint",
+  "release_authorized": false
+}

@@ -1,0 +1,434 @@
+{
+  "task_id": "HX-BL-159",
+  "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+  "technical_review_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+  "independent_reviewer": "critic32b, независимый агент",
+  "blind_task": "В игре найдите обсуждение передвижения, откройте быстрый бросок, вернитесь к обсуждению и перейдите к герою с клавиатуры. Скажите, что открыто и куда попадёт следующая команда, не меняя выбранный гекс. Повторите на телефоне.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/first.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "ПК, с Гекскроула через скрытую реплику о мосте и бросок открыть Ирину и проверить адресата Enter",
+      "start_hidden": true,
+      "actual": [
+        "Чат",
+        "Кубики",
+        "Escape",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою",
+        "Enter"
+      ],
+      "baseline": [
+        "Чат",
+        "Кубики",
+        "Закрыть инструмент",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою",
+        "Enter"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/first.md"
+    },
+    {
+      "goal": "Телефон, с карты без переписки на экране найти мост в чате, закрыть бросок касанием и открыть Ивана клавиатурой",
+      "start_hidden": true,
+      "actual": [
+        "Чат",
+        "Кубики",
+        "Повторное касание кубика",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою",
+        "Enter"
+      ],
+      "baseline": [
+        "Чат",
+        "Кубики",
+        "Закрыть инструмент",
+        "Shift+Tab",
+        "Вправо",
+        "Tab к кубикам",
+        "Tab к размеру",
+        "Tab к герою",
+        "Enter"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/first.md"
+    }
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+  "mobile_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/rollM.jpg",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "На ПК открыт лист Ирины, на телефоне Ивана. Кольцо монастыря сохранилось, следующий Tab ведёт к созданию.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/first.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 15,
+      "observation": "Реплика и многогранник узнаны сразу. Достаточно темы передвижения и имени героя, соответствие силуэтов подтвердило имя вкладки.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "ПК и телефон по 9 действий до карточки, включая проход по доступным с клавиатуры инструментам. Без повторного ввода.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 10,
+      "observation": "Нижняя черта остаётся у чата, угол у кубика. После перехода к героям виден отдельный пунктир на вкладке.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/heroM.jpg",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 5,
+      "observation": "Пять вкладок и соседние команды одного масштаба. При минимуме в альбомной ориентации две реплики занимают около 40 px, меньше полосы с полем поиска.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/finalhome844.jpg",
+      "loss_reason": "При заполненном чате вспомогательные элементы выше видимой переписки.",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Черновик сохранился после смены вкладки. Одно Escape из кубиков возвращает к чату.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/back.jpg",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "В портрете обе цели достигаются касанием. После поворота инструмент доступен, после закрытия видны черновик и сообщение.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "Лишнее раскрытие отменяется Escape. При изменении размера вверх и обратно сохранились текст и выбранная вкладка.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/down.jpg",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 3,
+      "observation": "Кубики доступны поверх обсуждения перехода к мосту. По полосе нельзя определить, чей герой доступен.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/rollM.jpg",
+      "loss_reason": "Для проверки доступного героя требуется открыть персонажей. Введение новой подсказки не предлагаю.",
+      "checks": [
+        true,
+        false
+      ]
+    }
+  ],
+  "total": 93,
+  "critical_defects": [],
+  "limitations": [
+    "Браузерная имитация. Длительности Playwright не измеряют скорость игрока.",
+    "Для длинного ввода, 13 героев, отзыва прав и EN использован независимый технический прогон той же сборки.",
+    "Первичная настройка включала просмотр пустого чата до наполнения. Повтор на двух свежих гостях в compare.mjs."
+  ],
+  "before_after": {
+    "time_seconds": "Playwright ПК 0.131 → 0.140, телефон 0.161 → 0.149 до кубиков",
+    "actions": "2 → 2 до кубиков, 9 → 9 до героя при штатном закрытии",
+    "errors": "Escape и потеря фокуса на #556, обе исправлены",
+    "first_try_success": true
+  },
+  "issues_before_owner": [
+    "При минимальной высоте прокручивать до ввода.",
+    "На 320 px чату выделено на 74,7 px больше за счёт карты."
+  ],
+  "owner_returns": null,
+  "verdict": "accepted",
+  "next_role": "programmer",
+  "next_step": "После сверки main и Check подготовить приватный стенд для владельца. Слияние и публикация требуют отдельного решения.",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/verdict.md",
+  "comparison_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
+  "control_audit": {
+    "scope": "Полоса F2 игрока целиком и разделитель, включая индикаторы. Неизменные внутренние формы и виджеты карты вне полосы.",
+    "regression_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
+    "states": {
+      "idle": {
+        "visible": [
+          "Свернуть",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Справочник",
+          "Настройки",
+          "Кубики",
+          "Разделитель",
+          "Заливка и черта · Гекскроул"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+        "decisions": {
+          "Свернуть": {
+            "need": "освободить карту",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «освободить карту».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "проверить перемещение",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «проверить перемещение».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "читать маршрут",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «читать маршрут».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "выбрать своего героя",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «выбрать своего героя».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Справочник": {
+            "need": "свериться с записью",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «свериться с записью».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Настройки": {
+            "need": "открыть параметры",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «открыть параметры».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "открыть бросок без смены вкладки",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «открыть бросок без смены вкладки».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "изменить доступную высоту или ширину",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «изменить доступную высоту или ширину».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          },
+          "Заливка и черта · Гекскроул": {
+            "need": "Узнать выбранный раздел",
+            "removal_test": "Без черты выбор зависит от цвета, без заливки мелкую метку трудно найти.",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+            "verdict": "keep"
+          }
+        }
+      },
+      "active": {
+        "visible": [
+          "Свернуть",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Справочник",
+          "Настройки",
+          "Кубики",
+          "Разделитель",
+          "Заливка и черта · Чат",
+          "Угол и контур кубика"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+        "decisions": {
+          "Свернуть": {
+            "need": "освободить карту",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «освободить карту».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "проверить перемещение",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «проверить перемещение».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "читать маршрут",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «читать маршрут».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "выбрать своего героя",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «выбрать своего героя».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Справочник": {
+            "need": "свериться с записью",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «свериться с записью».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Настройки": {
+            "need": "открыть параметры",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «открыть параметры».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "закрыть бросок",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «закрыть бросок».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "изменить доступную высоту или ширину",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «изменить доступную высоту или ширину».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Заливка и черта · Чат": {
+            "need": "Узнать выбранный раздел",
+            "removal_test": "Без черты выбор зависит от цвета, без заливки мелкую метку трудно найти.",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          },
+          "Угол и контур кубика": {
+            "need": "Отличить открытый инструмент от вкладки",
+            "removal_test": "Одинаковая заливка выглядит вторым выбранным разделом.",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+            "verdict": "keep"
+          }
+        }
+      },
+      "returned": {
+        "visible": [
+          "Свернуть",
+          "Гекскроул",
+          "Чат",
+          "Персонажи",
+          "Справочник",
+          "Настройки",
+          "Кубики",
+          "Разделитель",
+          "Заливка и черта · Персонажи",
+          "Пунктир"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+        "decisions": {
+          "Свернуть": {
+            "need": "освободить карту",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «освободить карту».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Гекскроул": {
+            "need": "проверить перемещение",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «проверить перемещение».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "читать маршрут",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «читать маршрут».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Персонажи": {
+            "need": "выбрать своего героя",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «выбрать своего героя».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Справочник": {
+            "need": "свериться с записью",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «свериться с записью».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Настройки": {
+            "need": "открыть параметры",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «открыть параметры».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Кубики": {
+            "need": "открыть бросок без смены вкладки",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «открыть бросок без смены вкладки».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "изменить доступную высоту или ширину",
+            "removal_test": "Жест без видимой цели лишает клавиатурного пути к действию «изменить доступную высоту или ширину».",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Заливка и черта · Персонажи": {
+            "need": "Узнать выбранный раздел",
+            "removal_test": "Без черты выбор зависит от цвета, без заливки мелкую метку трудно найти.",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          },
+          "Пунктир": {
+            "need": "Показать адресата стрелки",
+            "removal_test": "Выбор сохраняется и при уходе фокуса, одной черты недостаточно.",
+            "evidence_ref": "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+            "verdict": "keep"
+          }
+        }
+      }
+    }
+  }
+}

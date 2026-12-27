@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-28-reviewer-HX078-sites-27a2be1-1800",
+  "claim_ref": "agent-work/claims/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
+  "generation": 1020,
+  "stage_id": "VTT-FIRST",
+  "implementation_slice_id": "VTT-RELEASE-1",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "head_tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+  "draft_integration_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+  "prior_accepted_main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "prior_accepted_integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46148461809",
+  "guest_audience_authorized": false,
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "previous_result_ref": "agent-work/results/2026-11-28-programmer-HX078-worker-d1-pilot-1600.json",
+  "status": "changes_requested",
+  "recorded_at": "2026-11-28T15:10:08.373Z",
+  "next_role": "programmer",
+  "next_step": "Исправить F521-RESUME-REVISION-001 в черновике №521. При одновременном повторном входе мастера и предложении игрока сохранять комнату, текущий ход и прежнюю ссылку. Отделить временный конфликт записи от реального несовпадения карты и передать новый SHA на независимую проверку.",
+  "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
+  "finding": {
+    "id": "F521-RESUME-REVISION-001",
+    "status": "confirmed",
+    "severity": "blocks_local_acceptance",
+    "requirements": [
+      "VTT-R06",
+      "VTT-R07"
+    ],
+    "acceptance_ids": [
+      "VTT-AC08"
+    ],
+    "actual": "При повторном открытии той же карты после поворота запрос мастера получает 409 Room changed, когда игрок успевает записать новое предложение хода. Редактор закрывает вкладку и показывает сообщение о другой карте. Повторное открытие после завершения записи возвращает 200 и тот же ключ комнаты с прежней ссылкой, позицией и предложением.",
+    "expected": "Сохранить выбранную комнату. Повторное открытие должно применить изменение ориентации к актуальному состоянию комнаты либо показать, что нужно повторить попытку, если параллельное обновление ещё продолжается. Сообщение о другой карте соответствует фактическому несовпадению карты.",
+    "sources": [
+      "scripts/vtt-sites/worker.mjs:98-107",
+      "src/App.tsx:16038-16042",
+      "src/App.tsx:18542"
+    ],
+    "diagnostic_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/resume-conflict.mjs",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json"
+  },
+  "limits": "Исправление в существующем локальном пилоте. Открытый вопрос гостевой аудитории блокирует только соответствующую проверку площадки и выпуск.",
+  "done_when": [
+    "На том же сохранении после поворота карты предложения игрока не дают ложного сообщения о другой карте.",
+    "Временный конфликт записи отделён от настоящего несовпадения карты. Ход, положение и прежняя ссылка сохраняются.",
+    "Новый точный SHA и проверка штатного пути и конфликта переданы проверяющему."
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json"
+}

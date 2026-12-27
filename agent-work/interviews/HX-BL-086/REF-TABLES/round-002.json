@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "stage_id": "REF-TABLES",
+  "round_id": "round-002",
+  "status": "resolved",
+  "draft_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F0.9.md",
+  "draft_spec_version": "F0.9",
+  "supersedes_for_open_questions": null,
+  "previous_round_ref": "agent-work/interviews/HX-BL-086/REF-TABLES/round-001.json",
+  "questions": [
+    {
+      "question_id": "REF-Q05",
+      "topic": "Перенос связанных карточек",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Определения таблиц и переносимые подписи"
+        },
+        {
+          "id": "B",
+          "effect": "Явно включаемые зависимые карточки в файл мастера"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q06",
+      "topic": "Строка, у которой осталась одна недоступная ссылка",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Отдельная подпись для нужной аудитории"
+        },
+        {
+          "id": "B",
+          "effect": "Общий текст «Карточка недоступна»"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC02"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q07",
+      "topic": "Восстановление комнаты из приватной копии",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Определения с новой историей бросков"
+        },
+        {
+          "id": "B",
+          "effect": "Определения и приватные снимки результатов и публикаций"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q08",
+      "topic": "Выпавшее значение без строки",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Состояние «Нет строки»"
+        },
+        {
+          "id": "B",
+          "effect": "Заполнить все грани перед включением таблицы"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC01"
+      ],
+      "always_allow_free_text": true
+    }
+  ],
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "REF-Q05",
+      "id": "B",
+      "answer": "REF-Q05 b",
+      "interpretation": "Мастер может явно включить зависимые карточки в отдельный файл таблиц. При импорте связи с включёнными карточками сопоставляются по перенесённым ID.",
+      "requirements": [
+        "REF-R01",
+        "REF-R06"
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T08:17:19.321Z"
+    },
+    {
+      "question_id": "REF-Q06",
+      "id": "B",
+      "answer": "REF-Q06 B",
+      "interpretation": "Для выпавшей строки без собственной подписи и с удалённой или недоступной карточкой показать «Карточка недоступна». Ранее показанная разрешённая подпись сохраняется.",
+      "requirements": [
+        "REF-R05"
+      ],
+      "acceptance_refs": [
+        "REF-AC02"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T05:38:18.974Z"
+    },
+    {
+      "question_id": "REF-Q07",
+      "id": "B",
+      "answer": "REF-Q07 B",
+      "interpretation": "Приватная совместимая копия восстанавливает определения, принятые результаты, видимость и отметки о состоявшихся публикациях. Старые события при восстановлении не рассылаются заново.",
+      "requirements": [
+        "REF-R06",
+        "REF-R07"
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T05:38:18.974Z"
+    },
+    {
+      "question_id": "REF-Q08",
+      "id": "A",
+      "answer": "REF-Q08 A",
+      "interpretation": "Для выпавшего значения без строки показать «Нет строки». Это не блокирует использование таблицы. Пересечения по-прежнему проверяются.",
+      "requirements": [
+        "REF-R02"
+      ],
+      "acceptance_refs": [
+        "REF-AC01"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T05:38:18.974Z"
+    }
+  ],
+  "ui_preview_ref": "agent-work/evidence/HX-BL-086/F0.9/reference-tables-preview.png",
+  "next_step": "Реализовать HX-BL-086 по F1.0 отдельным PR от актуального main. Выполнить REF-AC01–AC15 и передать точный SHA независимому проверяющему.",
+  "owner_clarifications": [
+    {
+      "question_id": "REF-Q05",
+      "owner_message": "REF-Q05 мы можем сделать систему внутренних ссылок, условно ссылка на таблицу с таким-тоигазванием. Если зашрузишь файл со ссылкой на таблицу с названием, ога будет работать?",
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "recorded_at": "2026-12-10T05:38:18.974Z",
+      "interpretation": "Владелец уточняет, можно ли связать объекты справочника, в частности таблицы, по названию из импортированного файла. Выбор состава экспортируемого файла по REF-Q05 пока не дан.",
+      "proposed_behavior": "В текущей кампании связь хранится по устойчивому ID. При импорте надёжно сопоставить ID перенесённой таблицы или выбрать единственное совпадение её названия среди допустимых таблиц в файле или кампании. При отсутствии цели или неоднозначности сохранить ссылку для разрешения мастером. Переименование после разрешения сохраняет связь. Открытие цели проверяет её видимость.",
+      "pending_decision": "Включать ли связанные карточки в файл по явному выбору мастера при переносе материалов в новую кампанию.",
+      "resolved_by": {
+        "question_id": "REF-Q05",
+        "id": "B",
+        "answered_at": "2026-12-10T08:17:19.321Z"
+      }
+    }
+  ],
+  "next_role": "programmer",
+  "interview_completed": true,
+  "recorded_at": "2026-12-10T05:38:18.974Z",
+  "updated_at": "2026-12-10T08:41:21.311Z",
+  "final_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+  "final_spec_version": "F1.0",
+  "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json"
+}

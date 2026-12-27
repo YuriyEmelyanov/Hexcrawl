@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "pr": 528,
+  "head_sha": "1d9a6b86801090d22e161d23fefd9998429df627",
+  "previous_head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+  "tree_sha": "b2b1c63a70c6a9376e861d5b62af8ee2681372a6",
+  "criteria": [
+    "F1-AC4",
+    "F1-AC7"
+  ],
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "nodeExact": {
+      "suite": "mapTransactions",
+      "passed": 1,
+      "log": "✔ Classic reroll keeps an edited confluence when the old regional connection disappears (18966.061949ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22504.772269"
+    },
+    "additionalTargeted": {
+      "passed": 12,
+      "limitation": "Исходник до эквивалентной замены Array.at индексом для целевой TS-библиотеки."
+    },
+    "browser": [
+      {
+        "seed": 42,
+        "indices": [
+          "0,0",
+          "0,2",
+          "3,-2",
+          "3,-3",
+          "2,-4",
+          "0,-4"
+        ],
+        "seam": "-72.746,-182",
+        "oldRegionSize": 10,
+        "newRegionSize": 6,
+        "endedAtOldJunction": true,
+        "exteriorCrossing": "1:0,0|0,1:1",
+        "oldInteriorCrossingRemoved": true,
+        "history": true,
+        "json": true,
+        "prompts": [
+          "Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\n«Отменить» восстановит прежнюю карту. Продолжить?"
+        ]
+      }
+    ],
+    "github": [
+      {
+        "id": 46992715647,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46992715647",
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46992715516,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46992715516",
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "previousCI": {
+      "id": 46982016783,
+      "node": "passed",
+      "browser_smoke": "passed",
+      "vtt_production_https": "passed",
+      "world_random": "passed",
+      "vtt_recovery": "cancelled_at_job_timeout"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+    "head_sha": "1d9a6b86801090d22e161d23fefd9998429df627",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Сохранить перенесённое вручную устье, внешнее русло и паром после исчезновения стыка с последним регионом. Удалить внутреннюю переправу на исчезнувшем ребре; проверить валидность, историю и JSON.",
+        "reuse_or_new_reason": "Прежний случай проверяет неизменённое слияние при редактировании внешнего русла."
+      }
+    ],
+    "count_source": "Логические test() в diff. Изменён существующий адаптер UI-настройки биома, сценарии в нём не добавлялись."
+  },
+  "confluence": {
+    "baseline": [
+      {
+        "t": "0,-196",
+        "i": 3,
+        "vertices": [
+          "-48.497,-280",
+          "-72.746,-266",
+          "-72.746,-238",
+          "-48.497,-224",
+          "-24.249,-238",
+          "0,-224",
+          "0,-196"
+        ],
+        "ok": true,
+        "error": null
+      },
+      {
+        "reference": "-48.497,-196",
+        "newConfluence": "0,-196",
+        "expected": [
+          "-48.497,-280",
+          "-72.746,-266",
+          "-72.746,-238",
+          "-48.497,-224",
+          "-24.249,-238",
+          "0,-224",
+          "0,-196"
+        ],
+        "s": [
+          [
+            5,
+            "lake",
+            "split"
+          ],
+          [
+            5,
+            "split",
+            "split"
+          ],
+          [
+            5,
+            "split",
+            "split"
+          ],
+          [
+            5,
+            "split",
+            "split"
+          ],
+          [
+            5,
+            "split",
+            "split"
+          ],
+          [
+            5,
+            "split",
+            "river_confluence"
+          ]
+        ],
+        "crossings": []
+      },
+      {
+        "actual": [
+          "-48.497,-280",
+          "-72.746,-266",
+          "-72.746,-238",
+          "-48.497,-224",
+          "-48.497,-196"
+        ],
+        "tip": "-48.497,-196",
+        "expected": "0,-196",
+        "replacementChanged": true,
+        "error": null
+      }
+    ],
+    "after": {
+      "mouth": "0,-196",
+      "obsolete_mouth": "-48.497,-196",
+      "old_junction": "-72.746,-182",
+      "exterior_ferry_preserved": true,
+      "obsolete_interior_crossing_removed": true,
+      "network_valid": true,
+      "undo_redo_and_reimport": true
+    }
+  },
+  "new_road_defect": {
+    "initial": [
+      {
+        "id": 1,
+        "regionId": 1,
+        "segments": [
+          {
+            "from": {
+              "q": 0,
+              "r": -1
+            },
+            "to": {
+              "q": 1,
+              "r": -1
+            },
+            "kind": "trail"
+          }
+        ]
+      }
+    ],
+    "before": [],
+    "after": [
+      {
+        "id": 1,
+        "regionId": 1,
+        "segments": [
+          {
+            "from": {
+              "q": 0,
+              "r": -1
+            },
+            "to": {
+              "q": 1,
+              "r": -1
+            },
+            "kind": "trail"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "regionId": 2,
+        "segments": [
+          {
+            "from": {
+              "q": -3,
+              "r": -3
+            },
+            "to": {
+              "q": -2,
+              "r": -4
+            },
+            "kind": "trail"
+          }
+        ]
+      }
+    ],
+    "restored": true,
+    "changed": true,
+    "error": null
+  }
+}

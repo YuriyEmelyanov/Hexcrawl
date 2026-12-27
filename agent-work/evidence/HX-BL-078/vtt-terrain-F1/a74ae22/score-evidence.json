@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "spec_version": "Terrain F1",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7",
+  "branch": "agent/hx078-vtt-terrain-f1",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "pr_check_merge_sha": "d9f9fdeab679e67694ee92d085df3fa637652750",
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/verification.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/score-evidence.json",
+  "before_after_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/README.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46950440543",
+  "checks_status": "ci_check_and_local_vtt_passed_browser_job_retried",
+  "publication_authorized": false,
+  "criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "level": "L2",
+      "before": null,
+      "expected_delta": null,
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/verification.json",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/README.md"
+      ],
+      "limitations": [
+        "Браузерная проверка новой функции в локальной HTTPS-среде собранного Sites Worker на SQLite. Первый браузерный job GitHub завершился по 15‑минутному пределу на последнем шаге гостевых комнат. Этот же шаг прошёл локально. Запрошен повтор только браузерного job.",
+        "Съёмка до/после на Classic seed 42, две гостевые ширины 900 и 420. Полная профильная независимая приёмка на следующем этапе."
+      ]
+    },
+    {
+      "criterion_id": "S02-C05",
+      "level": "L1",
+      "before": 7.407407407407407,
+      "expected_delta": 0,
+      "status": "score_neutral",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/verification.json"
+      ]
+    }
+  ]
+}

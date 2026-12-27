@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-072719-worldbuilding-february-week2",
+  "stage": "reddit_worldbuilding_february_week2",
+  "launch_started_at": "2026-12-04T07:27:19.460111Z",
+  "started_at": "2026-12-04T08:02:41Z",
+  "recorded_at": "2026-12-04T08:12:31Z",
+  "status": "checkpoint_saved",
+  "base_sha": "389b8ca1dd137b24800577c4390b8891df6320bc",
+  "last_successful_step": "Scoped resource and archive verification compared against known IDs and screened against the active competitor registry.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "verify remaining intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-february-week2-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 502: invalid JSON response"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Arctic Shift left exact disjoint intervals without bidirectional confirmation.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-february-week2-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-072719-worldbuilding-february-week2.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-february-week2-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "stats": {
+    "previous_records": 12501,
+    "observed_ids": 12935,
+    "distinct_ids_added": 12935,
+    "records": 25436,
+    "verified_seconds": 1002600,
+    "verified_seconds_added": 509400,
+    "windows_targeted": 168,
+    "windows_attempted": 168,
+    "windows_closed": 125,
+    "windows_partly_closed": 33,
+    "remaining_intervals": 115,
+    "newly_checked_stage_open_intervals": 53,
+    "first_stage_open": {
+      "from_epoch": 1770546600,
+      "to_epoch_exclusive": 1770548400
+    },
+    "text_unavailable_in_replay": 89,
+    "candidates": 71,
+    "new_ranked_pairs": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-02",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1769945400,
+      "to_epoch_exclusive": 1769947200
+    },
+    "open_intervals": 115,
+    "untraversed_from_epoch": 1771113600,
+    "preferred_after_this_stage": "Continue February comment archive from 2026-02-15T00:00:00Z, reusing the two prior weeks and retaining the exact open gaps. Separate crowdfunding continuation: CrowdRepublic × 2017."
+  },
+  "needs_owner_action": false
+}

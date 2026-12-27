@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-worldbuilding-retry-133357",
+  "status": "checkpoint",
+  "stage": "r_worldbuilding_november_archive",
+  "started_at": "2026-12-02T13:33:57.004Z",
+  "completed_at": "2026-12-02T13:40:07.372Z",
+  "objective": "Recover r/worldbuilding November 2026 posts/comments, run topic and 294-tool registry passes, and keep r/DnD last.",
+  "completion_condition": "Exhaust available November posts/comments or save exact source cursors and screened evidence at a real external blocker.",
+  "last_successful_step": "Screened 496 unique posts from five pages through 2026-11-26T06:54:30Z; no qualified regional-hex author-tool pair.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive",
+    "action": "paginate r/worldbuilding posts and comments",
+    "safe_locator": "r/worldbuilding November 2026 listing"
+  },
+  "observed_error": {
+    "posts": "curl: (28) Connection timed out after 8002 milliseconds",
+    "comments": "Timeout. Maybe slow down a bit"
+  },
+  "stop_reason": "archive_source_timeout",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comparison.json"
+  ],
+  "outcome": {
+    "records_screened": 496,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Resume r/worldbuilding posts at before=1795676071 and comments at before=1796083200; after that proceed to r/hexroll; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-retry-133357.json"
+}

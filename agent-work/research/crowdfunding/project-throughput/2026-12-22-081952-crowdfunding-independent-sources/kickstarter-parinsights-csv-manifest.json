@@ -1,0 +1,66 @@
+{
+  "run_id": "2026-12-22-081952-crowdfunding-independent-sources",
+  "status": "in_progress",
+  "previous_report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-riley-csv-manifest.json",
+  "recorded_at": "2026-12-22T08:37:41Z",
+  "source_scope": {
+    "platforms": [
+      "Kickstarter",
+      "BackerKit",
+      "Gamefound",
+      "Crowdfundr",
+      "Game On Tabletop",
+      "CrowdRepublic",
+      "Ulule",
+      "Planeta.ru",
+      "Boomstarter"
+    ],
+    "launch_years": [
+      2010,
+      2026
+    ],
+    "years_inclusive": true,
+    "outcomes": "all in agreed scope",
+    "period_start_utc": "2010-01-01T00:00:00Z",
+    "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+    "latest_year_partial": true
+  },
+  "numerator_before": 358349,
+  "reviewed_unique": 358364,
+  "new_reviewed_unique_this_batch": 15,
+  "new_reviewed_unique_this_run": 489,
+  "by_platform_and_utc_launch_year": {
+    "Kickstarter": {
+      "2011": 1,
+      "2014": 2,
+      "2015": 2,
+      "2016": 2,
+      "2017": 5,
+      "2018": 3
+    }
+  },
+  "refs": {
+    "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-parinsights-csv-manifest.json",
+    "verdicts": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-parinsights-csv-verdicts.json",
+    "pending": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-parinsights-csv-attempts.json"
+  },
+  "criteria": "Exact native launch and original funding-date anchor, with affirmative creator source about specific deliverable; ambiguity and missing text remain pending.",
+  "source": "https://github.com/ParInsights/Prediction-Kickstarter-Campaign-Success/blob/19247097d12e6ead40c30bcdfc54138288d6c43c/Data%20%26%20Codes/Kickstarter.csv",
+  "source_physical_lines": 3995,
+  "source_historical_area": "Archived Kickstarter creator pitch and funding metadata; original launch epoch.",
+  "input_export_rows": 3797,
+  "already_reviewed_native_copies": 2427,
+  "pending_unique": 1347,
+  "pending_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-parinsights-pending.json.gz",
+  "pending_format_bytes": 52963,
+  "reviewed_rule_set_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/review_csv.py",
+  "source_parser_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/extract_csv.py",
+  "cross_export_already_reviewed": [
+    307319299
+  ],
+  "counts_omitted": {
+    "outside_launch_window": 2,
+    "duplicate_rows": 5
+  },
+  "next_batch": "Native BackerKit Pintopia creator campaigns; reconcile platform routes and dates window, evaluate described deliverables before excluding."
+}

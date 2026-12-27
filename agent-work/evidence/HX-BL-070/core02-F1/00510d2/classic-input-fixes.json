@@ -1,0 +1,190 @@
+{
+  "task_id": "HX-BL-070",
+  "run_id": "20261203T190148Z-programmer-HX070-contract-fixes",
+  "baseline_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+  "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+  "tree_sha": "9c5bcef35e2212580299336ade4645fb5e0bae59",
+  "previous_commit": "25d2905af056563cfeacc3721146f3fa0d99eb86",
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "pr": 529,
+  "linked_pr": 530,
+  "findings_addressed": [
+    "HX070-F1-R1",
+    "HX070-F1-R2",
+    "HX070-F1-R3"
+  ],
+  "changes": [
+    "Categorical size draw happens once inside the shared detached generation with the unadvanced checkpoint. Numeric targets keep the existing semantics. Classic reroll retains its earlier draw order.",
+    "The shared add command validates the proposed identities before reporting success. On invalid generated IDs both routes return the same reason. The editor tells the user it could not assign object IDs and preserves the map.",
+    "Standalone buildRegion accepts only ordinary Classic inputs and cannot adopt internal action/mode switches from JavaScript."
+  ],
+  "verification": {
+    "exact_local_typecheck_on_algorithm_parent": "passed; final commit changes notice text only",
+    "exact_final_build": "passed",
+    "exact_final_direct_tests": {
+      "ran": 5,
+      "passed": 5
+    },
+    "algorithm_parent_local_regression_cohort": {
+      "ran": 102,
+      "passed": 102,
+      "suites": [
+        "classicRegionCommand",
+        "generationDiagnostics",
+        "riverEndpoints",
+        "riverIntegration",
+        "saveSafety"
+      ]
+    },
+    "actual_browser": {
+      "namedPoiUndoRedoReload": {
+        "browser": "158.0.8127.0",
+        "regions": [
+          6,
+          7,
+          8
+        ],
+        "manualPoi": {
+          "key": "poi:1:-1,1",
+          "kind": "ruins",
+          "name": {
+            "en": "Stone Watch",
+            "ru": "Каменный дозор"
+          }
+        },
+        "undo": true,
+        "redo": true,
+        "reload": true,
+        "pageErrors": []
+      },
+      "categoryAndOverflow": {
+        "browser": "158.0.8127.0",
+        "locality": {
+          "seed": 42,
+          "size": 9,
+          "biome": "deciduous_woodland",
+          "streams": {
+            "geography": 2200060437,
+            "poi": 1958658864
+          }
+        },
+        "overflow": {
+          "anchor": "-1,0",
+          "rejected": true,
+          "jsonUnchanged": true,
+          "message": "Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.\n×"
+        },
+        "errors": []
+      }
+    },
+    "lake_baseline_proof": {
+      "type": "lake",
+      "anchor": {
+        "q": 4,
+        "r": -6
+      },
+      "options": {
+        "sizeCategory": "locality"
+      },
+      "seq": [
+        [
+          "1:sector:5",
+          "region_boundary",
+          "lake",
+          3,
+          "72.746,-98",
+          "72.746,-70"
+        ],
+        [
+          "1:sector:6",
+          "lake",
+          "lake",
+          3,
+          "72.746,-70",
+          "48.497,-56"
+        ],
+        [
+          "1:sector:7",
+          "lake",
+          "lake",
+          3,
+          "48.497,-56",
+          "48.497,-28"
+        ],
+        [
+          "1:sector:8",
+          "lake",
+          "lake",
+          3,
+          "48.497,-28",
+          "24.249,-14"
+        ],
+        [
+          "1:sector:9",
+          "lake",
+          "region_boundary",
+          3,
+          "24.249,-14",
+          "-24.249,98"
+        ]
+      ],
+      "exportSHA256": "05cb73245ed88d1c9d5aed0f968e58580ca3145e6f39c4137cb72b597c645bd5"
+    },
+    "linked_VTT": {
+      "browser": "158.0.8127.0",
+      "fixture": "classic-six-regions-seed42.json",
+      "anchor": "4,-6",
+      "size": "locality",
+      "regions": [
+        6,
+        7
+      ],
+      "lakeRiverPorts": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectorFullness": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "sameEditorMap": true,
+      "guestOpened": true,
+      "position": "3,-6",
+      "pageErrors": []
+    },
+    "check": {
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47182780269",
+      "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+    "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/classicRegionCommand.test.mjs",
+    "scenarios": [
+      "Manual locality matches the clicked region and both RNG streams",
+      "Road-ID exhaustion returns one reason and preserves documents and history",
+      "Existing occupied-anchor case now also covers three unsupported private/internal options"
+    ],
+    "reuse_or_new_reason": "The earlier geography/allocation tests covered editor controls or Auto only. Added direct-versus-editor cases at the resulting command boundary and extended the existing rejection case.",
+    "count_source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/7afc86ec9a69e4bae6e5122927b45b12509c8cce...00510d213ee5b83b0503118499215b1e7c8ecfd7"
+  },
+  "score": {
+    "version": "1.3-rc8",
+    "criterion_id": "S02-C04",
+    "rules": [
+      "CORE-02",
+      "CORE-03"
+    ],
+    "assessment": "pending_independent_review"
+  },
+  "publication_authorized": false
+}

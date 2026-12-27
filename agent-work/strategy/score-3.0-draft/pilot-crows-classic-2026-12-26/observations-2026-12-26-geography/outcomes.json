@@ -1,0 +1,394 @@
+{
+  "CROWS": {
+    "G07.1": {
+      "outcome": "PASS",
+      "observation": "Actual native JSON download/import and full canonical map equivalence after local note edit: region IDs 1/2, 3/2 hexes, preserved profile and viewport scale 1.1; invalid viewport scale string and unsupported version999 refused without changing accepted save. Existing exact production travel tests distinguish Crows/Classic profile units, not treating viewport zoom as fictional mileage.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "prior": "../observations-2026-12-26-archive-rest/REPORT.md"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G03.1": {
+      "outcome": "PASS",
+      "observation": "Actual region open_plains retained; choose manual open_hills override only on 2,0; 1,0 read in Hex via actual map hit and unchanged local override, original region and terrain arrays exactly preserved. No forced table. Regional vs local labels verified separately with correct Crows environment visibility.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G06.4": {
+      "outcome": "PASS",
+      "observation": "Actual named note owner ID from exported JSON at 2,0 retained exactly at 3,0 across region1→2, source point removed, destination only one, dependent note by same ID. Invalid off-map target disabled and discarding leaves document identical.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G02.4": {
+      "outcome": "PASS",
+      "observation": "Actual POI move has same exported identity; invalid target disabled with no mutation. Delete at destination removes both point and its note owner; undo restores complete prior map, redo restores deletion, no orphan. Distinct from G06.4 because deletion/dependency/undo were exercised.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W01.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual separate hex note and point note saved under correct ID, edit does not touch adjacent geography/point; exact region/hex/point scope checked. Full structured inhabitants/traces/local properties as a composite scenario not established.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual add/type-edit/delete/undo correct POI in both profiles and stable existing identity proved. Full three archetypes with distinct IDs simultaneously in one hex not established in this profile; no claim that all types may coexist.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G02.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual local biome edit one hex and other hex unaffected; forbidden geometric intersection case tested on Classic only, not automatically credited to Crows.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "G07.1": {
+      "outcome": "PASS",
+      "observation": "Actual native JSON download/import and full canonical map equivalence after local note edit: region IDs 1/2, 3/2 hexes, preserved profile and viewport scale 1.1; invalid viewport scale string and unsupported version999 refused without changing accepted save. Existing exact production travel tests distinguish Crows/Classic profile units, not treating viewport zoom as fictional mileage.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "prior": "../observations-2026-12-26-archive-rest/REPORT.md"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G03.1": {
+      "outcome": "PASS",
+      "observation": "Actual region open_plains retained; choose manual open_hills override only on 2,0; 1,0 read in Hex via actual map hit and unchanged local override, original region and terrain arrays exactly preserved. No forced table. Regional vs local labels verified separately with correct Crows environment visibility.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G06.4": {
+      "outcome": "PASS",
+      "observation": "Actual named note owner ID from exported JSON at 2,0 retained exactly at 3,0 across region1→2, source point removed, destination only one, dependent note by same ID. Invalid off-map target disabled and discarding leaves document identical.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G02.4": {
+      "outcome": "PASS",
+      "observation": "Actual POI move has same exported identity; invalid target disabled with no mutation. Delete at destination removes both point and its note owner; undo restores complete prior map, redo restores deletion, no orphan. Distinct from G06.4 because deletion/dependency/undo were exercised.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W01.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual separate hex note and point note saved under correct ID, edit does not touch adjacent geography/point; exact region/hex/point scope checked. Full structured inhabitants/traces/local properties as a composite scenario not established.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        },
+        {
+          "path": "test/browser/workspace-hex-notes.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-hex-notes.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "2b99a003b4c9b65563e38599a432d145b4bee555",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "hex-notes-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual add/type-edit/delete/undo correct POI in both profiles and stable existing identity proved. Full three archetypes with distinct IDs simultaneously in one hex not established in this profile; no claim that all types may coexist.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/workspace-map-levels.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-map-levels.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e30f4d8e5add7135c410c3ede723d9141f8cf0ca",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "map-levels-exact.log"
+        },
+        {
+          "path": "test/browser/workspace-hex-notes.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/workspace-hex-notes.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "2b99a003b4c9b65563e38599a432d145b4bee555",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ],
+          "local_exact_recheck": "hex-notes-exact.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G04.1": {
+      "outcome": "PASS",
+      "observation": "Real Classic editor contact change land→two adjacent lake hexes, old region holds geometry and notes, chart shows water and shore; sea within region rendered exactly once. Invalid real road intersection blocked, document unchanged; manualWater unit vertex-only contact stays two bodies, protected registered cells refuse. Exact undo and reload persist surface.",
+      "evidence": [
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualWater.test.mjs",
+          "source_blob": "b55ad078594826b351dc5a903101211e6ee3d5f0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "geo-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G04.2": {
+      "outcome": "PASS",
+      "observation": "Actual Classic river edge selected via keyboard and physical rotated map hit, sector fullness change with needed crossing decision, direction reverse, endpoint waterfall conflict explicitly resolved, invalid empty replacement blocked without file mutation, delete and full undo/reload. Unit reach across region boundaries, delta parent/arm overlap rejected and river network validation. Generation validates river termini in same Classic mode.",
+      "evidence": [
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/generation.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/generation.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "9fc793fae839a622b5b3b3c3312906866279d1e0",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualRivers.test.mjs",
+          "source_blob": "7651936655a4e0363c26b37ea349a4e265d102d9",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "geo-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G02.3": {
+      "outcome": "PASS",
+      "observation": "Actual edit selected local biome only, region and neighbor unchanged (new targeted run); separate Classic local water change into adjacent lake, draft accepted-only, undo/redo exact, real connected road refusal leaves document unchanged. No unrelated change.",
+      "evidence": [
+        {
+          "path": "model3-geo-world.mjs",
+          "local_exact_recheck": "geo-save-move-delete-biome.log",
+          "exact_asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+        },
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualWater.test.mjs",
+          "source_blob": "b55ad078594826b351dc5a903101211e6ee3d5f0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "geo-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Classic expansion at candidate 3,-3 adds one region, old regions exactly equal, delete returns exact old map, constraint rejection retains counters; multiple generation modes validate termini. Old intersections/contents after expansion not explicitly compared as a complete same-fixture check.",
+      "evidence": [
+        {
+          "path": "test/browser/generation.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/generation.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "9fc793fae839a622b5b3b3c3312906866279d1e0",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "G04.3": {
+      "outcome": "PARTIAL",
+      "observation": "Unit explicit retained lake ID on merge, split allocates monotonic new ID and old body choice, vertex adjacency rejected; browser local water edit undo/reload exact, but UI actual merge/split of two existing waterbodies not repeated and not established by same-case evidence.",
+      "evidence": [
+        {
+          "path": "test/browser/save-history.smoke.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/save-history.smoke.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "43098b5fd984e26d18618d0d6b67bfb7a12635bc",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/manualWater.test.mjs",
+          "source_blob": "b55ad078594826b351dc5a903101211e6ee3d5f0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "geo-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}

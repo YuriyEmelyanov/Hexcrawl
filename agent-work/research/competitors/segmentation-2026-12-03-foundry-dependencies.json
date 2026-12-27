@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-competitor-vtt-external-072653",
+  "status": "completed_foundry_segment_audit",
+  "as_of": "2026-12-03T07:42:46Z",
+  "segmentation_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+  "previous_segmentation": {
+    "commit_sha": "b9cd753e0f29e35cdaaadc5567fa83bb5c2dfa75",
+    "blob_sha": "1d1e7776edd2115bf08f294ccaf416c1259eb9e7"
+  },
+  "active_segmentation": {
+    "commit_sha": "0b364577fd83681298504a6ad23d83c3c88ef554",
+    "blob_sha": "4edf19751b380a82dfb58121c30e6e581a13d915"
+  },
+  "summary": {
+    "foundry_hosted_rows": 16,
+    "reviewed_rows": 16,
+    "changed_rows": 6,
+    "geographic_region_generators_native_to_product": [
+      "augur-hexlands",
+      "vaarn-foundry-blyxx",
+      "world-weave"
+    ],
+    "space_region": "spacer-foundry-vtt",
+    "embedded_external_generation": "cartomancer-dimitroff",
+    "scene_gameplay_actions": 13,
+    "registry_delta": 0
+  },
+  "rows": [
+    {
+      "tool_id": "augur-hexlands",
+      "product": "Augur: Hexlands",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "procedural_region",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": true,
+      "operations": "Сгенерировать биомы и отредактировать рельеф, дороги и реки. Выбор визуального режима сохраняется в сцене и распространяется на подключённых игроков.",
+      "sources": [
+        "https://foundryvtt.com/packages/hexlands"
+      ],
+      "boundary": "Модуль для Foundry 13–14. Хост и подключение предоставлены Foundry."
+    },
+    {
+      "tool_id": "bernhardposselt-pf2e-kingmaker-tools",
+      "product": "Kingdom Building, Camping & Weather (PF2e Kingmaker Tools)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "В Edit Realm Tile назначить тайлу шахту, ферму или иной тип и сохранить данные участка для королевства.",
+      "sources": [
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools/blob/78708c750d8f308e7b28263a8eb05caa33772934/src/jsMain/kotlin/at/posselt/pfrpg2e/macros/EditRealmTile.kt",
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools"
+      ],
+      "source_blobs": {
+        "readme": "c32e4e054bd9c84f5f56e35ce70eea2d772eb582"
+      },
+      "boundary": "Назначение категории объекту существующей региональной карты подтверждено кодом; генерация географии неизвестна."
+    },
+    {
+      "tool_id": "cartomancer-dimitroff",
+      "product": "Cartomancer (DimitroffVodka)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "embedded_external_regional_generator",
+      "editing": "embedded_generator_edit_and_import",
+      "gameplay_operation_confirmed": false,
+      "operations": "Мастер запускает Perilous Shores внутри окна Foundry, оставляет правки из предпросмотра и импортирует совмещённую flat-top сцену, пины и журналы.",
+      "sources": [
+        "https://github.com/DimitroffVodka/cartomancer"
+      ],
+      "source_blobs": {
+        "readme": "7ba0c43504157b72a8cf5ac85af5e0c6e4739f5c"
+      },
+      "boundary": "Движок Perilous Shores принадлежит Watabou и скачивается при первом запуске. Импорт идёт в Foundry; автор отдельно отмечает режим полного раскрытия сцены."
+    },
+    {
+      "tool_id": "dragonsdrinkfree-sandbox-campaign-manager-public",
+      "product": "Sandbox Campaign Manager (DragonsDrinkFree)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "В Overland Map Manager обозначить регионы и назначить таблицы на уровнях карты, рельефа, района и гекса. Таблица запускается по выбранному игровому событию перехода.",
+      "sources": [
+        "https://github.com/DragonsDrinkFree/sandbox-campaign-manager-Public/blob/e0901a95609c8b951f3f36240d12fba5461b935d/README.md",
+        "https://github.com/DragonsDrinkFree/sandbox-campaign-manager-Public"
+      ],
+      "source_blobs": {
+        "readme": "8e3471c4cc00faba0aac957df04c0db0968f877d"
+      },
+      "boundary": "Преобразует существующую гекс-сцену в карту с областями и таблицами. Генерация топологии или рельефа неизвестна."
+    },
+    {
+      "tool_id": "foundry-pf2e-kingmaker-hex-exploration",
+      "product": "Pathfinder: Kingmaker — Hex Exploration (Foundry VTT)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "Отредактировать свойства конкретного гекса Stolen Lands и вручную раскрыть сведения игрокам.",
+      "sources": [
+        "https://foundryvtt.com/packages/pf2e-kingmaker"
+      ],
+      "boundary": "Поставляется готовая региональная карта и редактор её гексов внутри PF2e Kingmaker."
+    },
+    {
+      "tool_id": "hexagons-luan",
+      "product": "Hexagons (Foundry, luanpotter)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": false,
+      "operations": "На гекс-сцене раскрасить выбранный гекс, защёлкнуть линию вдоль сетки и установить значок в её ячейку.",
+      "sources": [
+        "https://foundryvtt.com/packages/hexagons"
+      ],
+      "boundary": "Документация подтверждает инструменты рисования и аннотаций. Отдельная автоматизация хода исследования не показана."
+    },
+    {
+      "tool_id": "hexplorer-theripper93",
+      "product": "Hexplorer (TheRipper93)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "Кистью назначить гексам цвет области, время пути и действие исследования. Игрок предлагает путь, мастер подтверждает перемещение, Foundry показывает время и изменения раскрытия.",
+      "sources": [
+        "https://wiki.theripper93.com/premium/hexplorer",
+        "https://foundryvtt.com/packages/hexplorer"
+      ],
+      "boundary": "Подготовка данных гекса и действий на существующей карте подтверждена. Географический генератор не установлен."
+    },
+    {
+      "tool_id": "lidarion-hexmap-studio",
+      "product": "Lidarion Hexmap Studio",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": true,
+      "operations": "Рисовать дискретную местность, объекты и области в редакторе сцены, затем при ходе партии раскрывать посещённый гекс.",
+      "sources": [
+        "https://lidariondnd.github.io/Hexmap-Studio-Introduction/05_gameplay_mechanics/exploration_and_travel.html",
+        "https://lidariondnd.github.io/Hexmap-Studio-Introduction/02_studio_cartography/tools_and_painting.html"
+      ],
+      "boundary": "Связаны первичные разделы картографии и путешествий. Отдельная карта генерирования географии не установлена."
+    },
+    {
+      "tool_id": "meusrex-pf2e-chex",
+      "product": "cHex (PF2e)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": true,
+      "operations": "Открыть гекс двойным кликом, отредактировать рельеф, владение, исследованность и улучшения. GM может разом раскрашивать рельеф или владения кистью.",
+      "sources": [
+        "https://github.com/MeusRex/pf2e-chex/blob/20075a29792ac1f7d9ce991f102788e86a1116ee/README.md",
+        "https://github.com/MeusRex/pf2e-chex"
+      ],
+      "source_blobs": {
+        "readme": "93a5cf09e611bbd9e4d77eefa73ef6272dc520e3"
+      },
+      "boundary": "Сохраняемые данные гекса существуют в сцене Foundry. Автоматический расчёт карты региона не показан."
+    },
+    {
+      "tool_id": "netango-global-map",
+      "product": "NETango — Global Map",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": true,
+      "operations": "Добавить карту мира в сцену, настроить рельеф кистью и туман, затем двигать токен группы по региональным гексам.",
+      "sources": [
+        "https://netango.net/en/modules/docs/global-map"
+      ],
+      "boundary": "Глобальная карта — режим сцены через Zone Editor. Хост делает Foundry."
+    },
+    {
+      "tool_id": "spacer-foundry-vtt",
+      "product": "Spacer for Foundry VTT",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "procedural_space_subsector",
+      "editing": "unknown",
+      "gameplay_operation_confirmed": false,
+      "operations": "Сгенерировать субсектор 8×10 гексов по правилам Spacer, создать Foundry Scene с масштабом 1 парсек на гекс, мирами и курьерскими маршрутами.",
+      "sources": [
+        "https://github.com/stories-with-dice/spacer-foundry-vtt/blob/main/module/tools/scene/scene.mjs",
+        "https://www.reddit.com/r/FoundryVTT/comments/1y54vsm/spacer_free_system_for_spacer_the_2d6_classic/",
+        "https://github.com/stories-with-dice/spacer-foundry-vtt",
+        "https://github.com/stories-with-dice/spacer-foundry-vtt/blob/main/module/tools/rules/subsector.mjs"
+      ],
+      "source_blobs": {
+        "readme": "882abe8f00e2c8933220a89b230725ae670fb7d5",
+        "subsector": "9f32e1aadb0e8ecd51027ddc79b62fe5f5721558",
+        "scene": "26657b3e2ad9d87fdc50f75a7c5ca5dd4d1902aa"
+      },
+      "boundary": "Подтверждена генерация космического региона, частичное пересечение с наземной географией. Собственное редактирование региона и автоматизация игровой подсистемы путешествия из проверенного кода не следуют."
+    },
+    {
+      "tool_id": "ultimateforge-hexforge",
+      "product": "UltimateForge (HexForge for Foundry VTT)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "feature_content_only",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "Назначить гексу биом, признак и ресурсы. При ходе партии JourneyForge читает эти данные для сцены путешествия. Выбранный гекс также служит входом генератора локального города.",
+      "sources": [
+        "https://github.com/gilshyran/Projet_UltimateForge/blob/main/ultimateforge/scripts/hexforge-app.mjs",
+        "https://github.com/gilshyran/Projet_UltimateForge",
+        "https://github.com/gilshyran/Projet_UltimateForge/blob/main/ultimateforge/scripts/journeyforge-app.mjs"
+      ],
+      "source_blobs": {
+        "manifest": "572894281848a050a09642d8b66b1ef8890b25b9",
+        "hexforge": "0e60ffc6ee2d44a6e197058a9305d1cc36cf33db",
+        "journeyforge": "687504294597dce329e9c0c3cb9eb157e2102ab3"
+      },
+      "boundary": "Источники подтверждают редактор и генерацию наполнения по выбранному гексу. Автоматического размещения регионального рельефа не показано."
+    },
+    {
+      "tool_id": "vaarn-foundry-blyxx",
+      "product": "Vaults of Vaarn for Foundry VTT 11 — Generate Region",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "procedural_region",
+      "editing": "generated_map_editor",
+      "gameplay_operation_confirmed": true,
+      "operations": "В Generate Region создать пустынный регион Vaults of Vaarn, исправить типы, названия и опасности в предпросмотре и сохранить сцену. Мастер раскрывает маршрут через Foundry.",
+      "sources": [
+        "https://itch.io/post/17518966",
+        "https://theoriginalmg.itch.io/vaults-of-vaarn-for-foundry-vtt-11"
+      ],
+      "boundary": "Редакция системы v0.2.0, Foundry 11.315. Регион доступен как сетка с масштабом одного дня пути на гекс."
+    },
+    {
+      "tool_id": "wastelander-vtt",
+      "product": "Wastelander (Fallout 2d20)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "feature_content_only",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "Назначить отдельному гексу рельеф, укрытие или POI и перенести настройки сцены. Движение жетона обрабатывает путешествие и записывает результат в журнал.",
+      "sources": [
+        "https://github.com/dorknightofthesole/wastelander-vtt/blob/main/docs/reference/hexcrawl-travel.md",
+        "https://github.com/dorknightofthesole/wastelander-vtt"
+      ],
+      "source_blobs": {
+        "readme": "f59e9987a12296b66f366ff88386fc2a9d2df5a4"
+      },
+      "boundary": "Географическая карта подготавливается средствами сцены. Генерация отдельных мест добычи и встреч описана отдельно от карты."
+    },
+    {
+      "tool_id": "world-weave",
+      "product": "World Weave",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "procedural_region",
+      "editing": "terrain_and_features",
+      "gameplay_operation_confirmed": true,
+      "operations": "Сгенерировать карту, исправить рельеф, дороги и объекты и открыть сцену Foundry. Игрок задаёт маршрут, мастер принимает, а сцена раскрывает гексы и продвигает время.",
+      "sources": [
+        "https://foundryvtt.com/packages/world-quill"
+      ],
+      "boundary": "Пакет Foundry world-quill. Редактор и генератор доступны внутри неё, а сама сетевая сессия обеспечивается хостом Foundry."
+    },
+    {
+      "tool_id": "zepedro0901-explorers-hexcrawl",
+      "product": "Explorer’s Hexcrawl (Foundry VTT)",
+      "network_host": "Foundry VTT",
+      "own_session": "unsupported_by_reviewed_evidence",
+      "generation": "unknown",
+      "editing": "existing_map_content",
+      "gameplay_operation_confirmed": true,
+      "operations": "Разметить трудные гексы и точки, затем передвинуть общий жетон и получить учёт времени, разведанных гексов и обнаруженных объектов.",
+      "sources": [
+        "https://github.com/zepedro0901/Explorer-s-Hexcrawl-for-Foundry-VTT",
+        "https://github.com/zepedro0901/Explorer-s-Hexcrawl-for-Foundry-VTT/blob/be6d9a32307c600a66bf86bf10e93a8740264d16/docs/landmarks.png"
+      ],
+      "source_blobs": {
+        "readme": "d71e6f3b6955388c49e999ecd460f6150861d55c"
+      },
+      "boundary": "Автоматизация исследования и отдельное картографическое наполнение; генерация географии не установлена."
+    }
+  ],
+  "csv_field_changes": [
+    {
+      "tool_id": "cartomancer-dimitroff",
+      "previous": {
+        "Генерация карты": "Не подтверждена",
+        "Что заменяет при создании карты": "Создать из региона Perilous Shores гекс-сцену Foundry с журналами локаций и метками мест.",
+        "Формат ведения или связи с VTT": "Функция или модуль Foundry VTT"
+      },
+      "current": {
+        "Генерация карты": "Региональная гекс-карта через встроенный сторонний генератор",
+        "Что заменяет при создании карты": "Мастер запускает Perilous Shores внутри окна Foundry, оставляет правки из предпросмотра и импортирует совмещённую flat-top сцену, пины и журналы.",
+        "Формат ведения или связи с VTT": "Генерация и импорт сцены в Foundry"
+      }
+    },
+    {
+      "tool_id": "dragonsdrinkfree-sandbox-campaign-manager-public",
+      "previous": {
+        "Редактирование карты": "Не подтверждено",
+        "Что заменяет при создании карты": "В Foundry закрасить регионы на гекс-карте путешествия и назначить конкретным гексам таблицы встреч."
+      },
+      "current": {
+        "Редактирование карты": "Да, объекты или содержимое на существующей карте",
+        "Что заменяет при создании карты": "В Overland Map Manager обозначить регионы и назначить таблицы на уровнях карты, рельефа, района и гекса. Таблица запускается по выбранному игровому событию перехода."
+      }
+    },
+    {
+      "tool_id": "hexplorer-theripper93",
+      "previous": {
+        "Редактирование карты": "Не подтверждено",
+        "Что заменяет при создании карты": "На карте с шагом 6 миль кистью назначить гексам регион, время прохождения болота и страницу журнала."
+      },
+      "current": {
+        "Редактирование карты": "Да, объекты или содержимое на существующей карте",
+        "Что заменяет при создании карты": "Кистью назначить гексам цвет области, время пути и действие исследования. Игрок предлагает путь, мастер подтверждает перемещение, Foundry показывает время и изменения раскрытия."
+      }
+    },
+    {
+      "tool_id": "spacer-foundry-vtt",
+      "previous": {
+        "Генерация карты": "Да, региональная гекс-карта",
+        "Что заменяет при создании карты": "Сгенерировать subsector и преобразовать его в сцену Foundry: гекс-карта, маркер каждого мира и маршруты перемещения.",
+        "Источник генерации или редактирования": "https://www.reddit.com/r/FoundryVTT/comments/1y54vsm/spacer_free_system_for_spacer_the_2d6_classic/"
+      },
+      "current": {
+        "Генерация карты": "Да, региональная гекс-карта",
+        "Что заменяет при создании карты": "Сгенерировать субсектор 8×10 гексов по правилам Spacer, создать Foundry Scene с масштабом 1 парсек на гекс, мирами и курьерскими маршрутами.",
+        "Источник генерации или редактирования": "https://github.com/stories-with-dice/spacer-foundry-vtt/blob/main/module/tools/scene/scene.mjs"
+      }
+    },
+    {
+      "tool_id": "ultimateforge-hexforge",
+      "previous": {
+        "Генерация карты": "Не подтверждена",
+        "Что заменяет при создании карты": "Кистью HexForge назначать гексам сцены регион, биом и особенность местности. В редакторе отдельного гекса задавать ресурсы и объекты, включая руины и аванпосты, и сохранять данные в сцене Foundry."
+      },
+      "current": {
+        "Генерация карты": "Только содержимое или отдельные гексы",
+        "Что заменяет при создании карты": "Назначить гексу биом, признак и ресурсы. При ходе партии JourneyForge читает эти данные для сцены путешествия. Выбранный гекс также служит входом генератора локального города."
+      }
+    },
+    {
+      "tool_id": "wastelander-vtt",
+      "previous": {
+        "Генерация карты": "Не подтверждена",
+        "Что заменяет при создании карты": "Отредактировать рельеф, места и направления перехода в отдельных гексах на карте пустоши. На авторском примере показан регион Concord."
+      },
+      "current": {
+        "Генерация карты": "Только содержимое или отдельные гексы",
+        "Что заменяет при создании карты": "Назначить отдельному гексу рельеф, укрытие или POI и перенести настройки сцены. Движение жетона обрабатывает путешествие и записывает результат в журнал."
+      }
+    }
+  ],
+  "limit": "Все 16 строк проверены для сценария модуля или игровой системы. Пакеты используют сетевой хост Foundry. Операции подтвердили документация и код, сетевые подключения не запускались. Срез Reddit сохраняет прежнюю численность и диапазоны мест. Региональная карта Spacer — космическая, а Cartomancer использует встроенный внешний генератор; эти оговорки важны при сравнении с наземными нативными генераторами."
+}

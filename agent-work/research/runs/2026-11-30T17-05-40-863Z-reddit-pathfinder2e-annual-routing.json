@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing",
+  "status": "checkpoint",
+  "created_at": "2026-11-30T17:06:50.795Z",
+  "base_sha": "374c023b99da8ce0ac03ad66d426b4622eead886",
+  "stage": "Проверка годового маршрута сбора r/Pathfinder2e",
+  "selected_task": "Проверить альтернативу мелким календарным срезам и скорректировать продолжение годового сбора.",
+  "selection_rationale": "При пяти днях за запуск на один год уходит около 73 запусков. Глобальная выгрузка архива за октябрь весит около 79 ГБ. В сочетании годового индекса постов и комментариев по ID веток есть измеряемый путь к релевантным случаям при меньшем числе запросов.",
+  "completion_condition": "Проверить источники на ограниченных проверках и закрепить годовой порядок работы. Годовой охват остаётся незавершённым.",
+  "last_successful_step": "Датированная выборка архива вернула 100 комментариев, загрузка по ID тематической ветки вернула 19 комментариев с ID и временем.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl",
+    "action": "Годовой полнотекстовый поиск постов r/Pathfinder2e",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/posts/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "http_status": 422,
+  "stop_reason": "Годовой полнотекстовый API-запрос не прошёл. Подтверждён доступ к спискам по датам и комментариям по ID ветки.",
+  "cause_status": "unknown",
+  "probes": [
+    {
+      "method": "prior weekly pilot + gap recovery",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-recovery-2026-10-25.json",
+      "posts": 222,
+      "comments": 5652,
+      "time_hours": {
+        "posts": 166,
+        "comments": 167.25
+      },
+      "limitations": "Четыре открытых интервала. Это показатель времени успешных запросов к архиву."
+    },
+    {
+      "method": "annual subreddit post full-text query",
+      "params": {
+        "query": "hexploration",
+        "limit": 100
+      },
+      "source": "https://arctic-shift.photon-reddit.com/api/posts/search",
+      "http_status": 422,
+      "observed_error": "Timeout. Maybe slow down a bit"
+    },
+    {
+      "method": "annual subreddit comment full-text query",
+      "params": {
+        "body": "hexcrawl.ru",
+        "limit": 20
+      },
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "observed_error": "curl: (28) Operation timed out after 16000 milliseconds with 0 bytes received"
+    },
+    {
+      "method": "date-only archive listing",
+      "params": {
+        "kind": "comments",
+        "after": "2026-10-18",
+        "before": "2026-10-19",
+        "limit": "auto",
+        "sort": "asc"
+      },
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "http_status": 200,
+      "returned_rows": 100,
+      "sample_only": true
+    },
+    {
+      "method": "comments by post ID",
+      "params": {
+        "link_id": "t3_1umfsv6",
+        "limit": 250
+      },
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "http_status": 200,
+      "records_with_id_and_created_utc": 19,
+      "collapsed_objects": 0
+    },
+    {
+      "method": "public web search across the year",
+      "source": "https://www.reddit.com/r/Pathfinder2e/comments/1umfsv6/",
+      "status": "thematic_thread_found",
+      "limit": "Discovery aid with unknown recall."
+    },
+    {
+      "method": "provider's published archives",
+      "source": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+      "full_reddit_monthly": true,
+      "separate_recent_subreddit_dump_verified": false
+    }
+  ],
+  "coverage_limit": "Обработка комментариев выбранных веток не подтверждает охват комментариев всего сабреддита. Для остальных прямых совпадений нужен самостоятельный тематический и реестровый проход. Результат поиска остаётся частичным до явной сверки охвата.",
+  "saved_results": [
+    "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md"
+  ],
+  "exact_continuation": "Продолжить r/Pathfinder2e годовым проходом 01.11.2025–31.10.2026 UTC. Собрать доступный индекс постов страницами, проверить тему и реестр названий/доменов (включая HexCrawl.ru), затем загрузить комментарии тематических и инструментальных веток по ID. Искать независимые свидетельства также за пределами этих веток. Сохранить точный охват, пропуски и кандидатов. Поштучные окна использовать для проверки существенных пропусков. При блокере собирать следующие сообщества независимо, вести дедупликацию и сводку по прежнему порядку.",
+  "needs_owner_action": false,
+  "registry_delta": 0,
+  "independent_pairs_admitted": 0,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "recorded_status": "completed",
+        "checked_at": "2026-11-30T17:06:50.795Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "recorded_status": "in_progress",
+        "checked_at": "2026-11-30T17:06:50.795Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "recorded_status": "completed",
+        "checked_at": "2026-11-30T17:06:50.795Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "recorded_status": "in_progress",
+        "checked_at": "2026-11-30T17:06:50.795Z"
+      }
+    ]
+  },
+  "main_sha_at_start": "3858b059ec940cc77c63b99c29ca17825268ab38"
+}

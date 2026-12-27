@@ -1,0 +1,72 @@
+{
+  "task_id": "HX-BL-095",
+  "title": "Дорожные встречи и разведка Crows",
+  "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Проведи разведку и встречу на маршруте. Отдели скрытую информацию мастера и действия игроков.",
+  "execution_gate": {
+    "status": "waiting_dependencies",
+    "ref": "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
+    "depends_on": [
+      "HX-BL-088",
+      "HX-BL-092",
+      "HX-BL-094"
+    ],
+    "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "prior_operations_sha": "ae7dc7e44ccc9a8fd3e4d65e883a511f6e2647b7",
+  "previous": {
+    "status": "Согласована",
+    "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "next_role": "business_analyst",
+    "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094 и подготовить спецификацию фичи.",
+    "ready_for_development": false,
+    "implementation_authorized": false,
+    "reserve_draft_ref": "agent-work/specs/HX-BL-095-reserve-draft.md",
+    "latest_result_ref": "agent-work/results/20261209T212248Z-business_analyst-HX-BL-095.json"
+  },
+  "existing_draft_pr": null,
+  "model_2": {
+    "gain": 5,
+    "criteria": {
+      "B08.4": {
+        "current": 0,
+        "max": 5,
+        "gain": 5
+      },
+      "D01.1": {
+        "current": 1.035714285714,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-231",
+          "HX-BL-232",
+          "HX-BL-233",
+          "HX-BL-234"
+        ]
+      },
+      "D01.2": {
+        "current": 0.04,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-237"
+        ]
+      },
+      "D01.4": {
+        "current": 0,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-236"
+        ]
+      }
+    }
+  },
+  "deliverable": "Потребность, исходный проход, два осложнения, правила и аналоги, оценка пригодности старых материалов по пунктам, критерии модели, задание без подсказок. Затем product_designer. Сохрани решения и подтверждённые границы.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

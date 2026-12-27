@@ -1,0 +1,30 @@
+{
+  "task_id": "HX-BL-088",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "2f8589284299c4b86b67c714f0595e2ce5627221",
+  "tree_sha": "b9126d1dfe6f2f030c94e4c4200be93217bcc497",
+  "pr": 555,
+  "check_id": 49572453201,
+  "next_role": "reviewer",
+  "next_step": "Сверить итог того же Check, повторить сценарии Back/X/Escape, отмену черновика, ручные лимиты 0 и 1, фокус и права. При ошибке Check передать конкретный сбой программисту.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/self-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/before-ru.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/after-ru.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/after-en.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/route.log"
+  ],
+  "stage": "technical_review",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "result_ref": "agent-work/results/20261215T150822Z-programmer-HX-BL-088.json",
+  "input_ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088",
+  "execution_gate": {
+    "status": "waiting_ci",
+    "ref": "agent-work/handoffs/20261215T150822Z-programmer-HX-BL-088-reviewer.json",
+    "condition": "Успешный Check 49572453201 для точных head/base/tree #555, затем независимая техническая приёмка с повтором маршрута и отмены настройки."
+  }
+}

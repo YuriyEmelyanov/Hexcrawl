@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from": "programmer",
+  "to": "reviewer",
+  "status": "ready_for_limited_independent_browser_verification",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "pr": 522,
+  "owner_pilot_approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-0b2081b/verification.json",
+  "baseline": {
+    "http_result": "passed",
+    "deployment_version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+    "active_private_deployment_id": "appgdep_6b0da5b594588191b0f89f9149d7bde6",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+  },
+  "blocker": {
+    "status": "blocked_auto_review",
+    "blocked_operation": "browser smoke test including unapproved analytics request",
+    "external_domain": "mc.yandex.ru",
+    "consequence": "The browser interaction, visual rendering and UI automatic refresh on the Sites deployment are unverified. The direct HTTPS smoke did not execute JavaScript or fetch analytics.",
+    "auto_review_reason": "Публичный browser smoke-тест вызывает запрос к стороннему mc.yandex.ru, вероятно отправляя аналитическую/браузерную метаинформацию; пользователь не разрешал такую передачу внешнему получателю."
+  },
+  "next_step": "Проверяющему независимо сверить точный пакет PR522 и пройти браузером на Sites вход двух гостей, ход и восстановление. До запуска исключить сетевые обращения к аналитике, сохранить проверку публичного URL и восстановление закрытого доступа.",
+  "done_when": "The browser run independently verifies the editor, master and two guest screens in the hosted pilot, one move and reload using an approved isolation method. After the guest test, verify anonymous HTTP 401 again. If no safe browser route is available, preserve the HTTP evidence and record the specific browser blocker.",
+  "publication_authorized": false
+}

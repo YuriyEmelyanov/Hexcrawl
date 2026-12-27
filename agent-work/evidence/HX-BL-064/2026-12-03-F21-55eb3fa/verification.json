@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "role": "programmer",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2.1",
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+  "tree_sha": "10a5ccb3ffd5174c313af45eb0dc07b0bd13ad1b",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-delete-no-confirmation.json",
+  "github_actions_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+  "recorded_at": "2026-12-03T14:39:40.521Z",
+  "result": "One press deletes the last Classic coastal turn and restores the checkpoint without a confirmation, including authored sea names or notes. Undo and Redo match full exported map, counters and generation state.",
+  "test_change_summary": {
+    "base_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+    "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Browser generation smoke",
+    "scenario": "COAST-AC07a–c. Reused the two-island browser scenario: name, disappearing note, previous note edited before reroll, and exact Undo/Redo."
+  },
+  "checks": {
+    "previous_head": "Reproduced: one confirmation in excess when deleting after name and a note",
+    "typecheck": "passed Node.js 24",
+    "build": "passed",
+    "generation_smoke": "passed without page errors",
+    "mobile_and_desktop": [
+      {
+        "view": "mobile",
+        "width": 390,
+        "height": 844,
+        "deletion": "no-dialog with authored name and note",
+        "undo": "restored island, name, and note",
+        "dialogs": [],
+        "errors": []
+      },
+      {
+        "view": "desktop",
+        "width": 1440,
+        "height": 900,
+        "deletion": "no-dialog with authored name and note",
+        "undo": "restored island, name, and note",
+        "dialogs": [],
+        "errors": []
+      }
+    ],
+    "site_build_inputs": {
+      "ok": true,
+      "count": 331,
+      "images": [
+        "f21-desktop-deleted.jpg",
+        "f21-desktop-restored.jpg",
+        "f21-mobile-deleted.jpg",
+        "f21-mobile-restored.jpg"
+      ]
+    }
+  },
+  "images": {
+    "commit": "29d62e5dfd6c4856f888a3b14c15b1fb257c61ef",
+    "paths": [
+      "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/f21-mobile-deleted.jpg",
+      "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/f21-mobile-restored.jpg",
+      "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/f21-desktop-deleted.jpg",
+      "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/f21-desktop-restored.jpg"
+    ]
+  },
+  "private_acceptance_site": {
+    "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+    "source_head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "version_number": 8,
+    "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+    "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_790cc412957881918037cbd0c9e91e1a",
+    "deployment_id": "appgdep_6b117ee1c7648191aff2947b1782c20c",
+    "site_source_commit": "b076a145cee659920c629c65af780b6b6e057bae",
+    "archive_hash": "sha256:63a0353f8c41cc3b7e8eb2ae74cd54d804ad19b68c873b2bde380d20ae776d6c",
+    "verified_status": "succeeded",
+    "access": "owner-only",
+    "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json",
+    "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json"
+  },
+  "publication_authorized": false
+}

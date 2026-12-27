@@ -1,0 +1,79 @@
+{
+  "task_id": "HX-BL-201",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "seed": 42,
+    "initialStream": 4,
+    "threeExpansions": true,
+    "exactDeterminism": true,
+    "steps": [
+      {
+        "i": 1,
+        "key": "2,3",
+        "action": "marine",
+        "landComponents": [
+          2,
+          2,
+          44
+        ],
+        "sea": 62,
+        "lake": 2,
+        "rivers": 2,
+        "biomes": [
+          "open_plains",
+          "open_hills",
+          "dead_woodland",
+          "deciduous_woodland",
+          "deciduous_forested_hills"
+        ]
+      },
+      {
+        "i": 2,
+        "key": "-2,-3",
+        "action": "land",
+        "landComponents": [
+          2,
+          2,
+          54
+        ],
+        "sea": 62,
+        "lake": 2,
+        "rivers": 4,
+        "biomes": [
+          "open_plains",
+          "open_hills",
+          "dead_woodland",
+          "deciduous_woodland",
+          "deciduous_forested_hills",
+          "deciduous_woodland"
+        ]
+      },
+      {
+        "i": 3,
+        "key": "-4,-2",
+        "action": "land",
+        "landComponents": [
+          2,
+          2,
+          60
+        ],
+        "sea": 62,
+        "lake": 2,
+        "rivers": 5,
+        "biomes": [
+          "open_plains",
+          "open_hills",
+          "dead_woodland",
+          "deciduous_woodland",
+          "deciduous_forested_hills",
+          "deciduous_woodland",
+          "hilly_woodland"
+        ]
+      }
+    ],
+    "browserProbe": "After first marine turn the next marine target was not available at the checked view. Completed matrix deliberately contains one marine and two regular land expansions."
+  },
+  "summary": "Две последовательности по три расширения дали одинаковые документы. Два острова сохранились при росте материка 44→54→60 гексов. Общий профиль климата, водоёмов и островов в этом пути отсутствует.",
+  "condition_to_continue": "Есть согласованный набор ограничений профиля и допустимых отклонений. Текущая воспроизводимость по seed подтверждена.",
+  "score_delta": 0
+}

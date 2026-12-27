@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "run_id": "20261210T010331Z-business_analyst-HX-BL-091",
+  "source_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/scripts/vtt-preview/room-model.mjs",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/test/vttPartyPlacement.test.mjs",
+    "agent-work/specs/HX-BL-091-confirmed-route-F0.9.md"
+  ],
+  "details": {
+    "acceptance": "ROUTE-AC14",
+    "test_layer": "local static room service and replay model of published main with controllable clock",
+    "observations": [
+      {
+        "profile": "classic",
+        "revisions": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "earliestReplayRevision": 4,
+        "atTenSeconds": 12,
+        "afterTenSeconds": "settled JSON",
+        "movementRows": 6,
+        "position": {
+          "q": 0,
+          "r": 1
+        }
+      },
+      {
+        "profile": "crows",
+        "revisions": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "earliestReplayRevision": 4,
+        "atTenSeconds": 12,
+        "afterTenSeconds": "settled JSON",
+        "movementRows": 6,
+        "position": {
+          "q": 0,
+          "r": 1
+        }
+      }
+    ],
+    "browser_verified": false
+  },
+  "implementation_verified": false
+}

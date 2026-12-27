@@ -1,0 +1,30 @@
+{
+  "pr": 542,
+  "head_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_tree_sha": "8a87982728081313c805cdef1bbbfd7c091a609f",
+  "workflow_run_id": 47685874946,
+  "checks": "check, browser, world-random green",
+  "method": "Independent clean exact checkout and Chromium downloads through normal editor/guest export.",
+  "passed": [
+    "One-mile routes: 47 road and 19 trail pieces, one legible entry each; 1883 × 1152 actual PNG.",
+    "Guest 390px complete Russian title, solid faded ford, hidden objects, remembered fog, rotation, omitted draft, empty/error/retry."
+  ],
+  "one_mile_png_sha256": "c6311caf724a02e1816a3c71772d1e51c1bac77dcb52707f2daf715cb61452cf",
+  "findings": [
+    {
+      "id": "LEGEND-AC01-one-mile-waterfall",
+      "actual": "Using the actual editor PNG menu, the same accepted waterfall appears in the six-mile drawing and legend, and in the one-mile drawing only. The one-mile legend omits it.",
+      "expected": "The one-mile legend includes a sample and localized label when the waterfall artwork is exported.",
+      "steps": [
+        "Load classic-six-regions-seed42.json with waterfall override vertex -169.741,-182 set to on.",
+        "Download PNG in six-mile editor, select one mile, and download again."
+      ],
+      "related_files": [
+        "src/OneMileArtwork.tsx",
+        "src/RefinedGeographyArtwork.tsx",
+        "src/rendering/mapPng.ts"
+      ]
+    }
+  ]
+}

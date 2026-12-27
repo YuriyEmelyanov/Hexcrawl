@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-pf1-nexthex-040559",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T04:06:35.221Z",
+  "completed_at": "2026-12-03T04:07:44.339Z",
+  "game_id": "PF1",
+  "operation_id": "PF1-UC-002-L1",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "PF1 selected start and exact next hex",
+    "why": "First current exact-SHA unknown in create-rank 16; distinguishes product region growth from the source's per-hex operation.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Archive source blocker unchanged."
+      },
+      {
+        "task": "PF1 d20 terrain rows",
+        "not_chosen": "Depend on the same per-hex target boundary and follow after it."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html — Random Map Generation, PRD 345–348",
+    "edition": "Pathfinder 1e Ultimate Campaign, 2013, Legacy PRD",
+    "locator": "Random Map Generation — starting hex and next hex",
+    "trigger_or_user_action": "Выбрать стартовый гекс и его тип; затем выбрать один соседний ещё не подготовленный гекс Q, не меняя H.",
+    "inputs_and_units": {
+      "start": "q/r",
+      "initial_type": "GM choice",
+      "next": "one adjacent q/r selected by direction",
+      "existing_content": "H geometry/POI/notes"
+    },
+    "constraints": [
+      "PF1 source procedure is per hex, not whole-map generation.",
+      "Existing Q is not rerolled without explicit edit.",
+      "Product region growth must not be mistaken for exact one-hex preparation."
+    ],
+    "exact_output": "H gets chosen type without hidden reroll; selecting Q changes exactly Q; reopening preserves H/Q until an explicit edit.",
+    "acceptance": [
+      {
+        "given": "H exists with manual hill and content; Q is an adjacent empty hex.",
+        "when": "Prepare Q, save and reopen.",
+        "expected": "Q is the only newly prepared cell; H/type/content unchanged and neither rerolls."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "12797–12858, 13292–13370",
+      "finding": "UI has selected start/candidate anchor, but addRegionToMap grows a connected region; regular path rejects size below 6 rather than preparing exactly one Q."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "13992–14110, 14130–14201",
+      "finding": "Extension appends region and records full snapshot, preserving existing regions/POI/rivers/roads/names/notes."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "16973–17030",
+      "finding": "Import restores accepted document without invoking generation/reroll."
+    },
+    {
+      "ref": "src/manualRegions.ts",
+      "sha": "97c413e41eba79f2342b12d6e8d28e22741c7d45",
+      "lines": "30–110",
+      "finding": "Manual region/biome editing is available, but is not an atomic PF1 start-hex resolver."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "selected_start_anchor": "implemented",
+      "manual_initial_biome_after_creation": "implemented_non_atomic",
+      "selected_adjacent_candidate_anchor": "implemented",
+      "preserve_existing_snapshot_during_extension": "implemented",
+      "save_reopen_without_reroll": "implemented",
+      "atomic_start_hex_with_chosen_type": "not_implemented",
+      "exact_single_next_hex_generation": "not_implemented",
+      "pf1_direction_to_one_hex_profile": "not_implemented"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Start/candidate anchors, manual terrain editing and preservation exist, but the product generates a multi-hex region/tract rather than exactly one PF1 next hex; chosen start type is not atomic.",
+    "recheck_trigger": "Published one-hex preparation profile/import proving exact Q-only change with explicit PF1 start type."
+  },
+  "diagnostic": {
+    "initial_claim_create_status": "recovered_after_one_CAS_reread",
+    "observed_error": "GitHub API error 409: branch head moved during create",
+    "cause_status": "confirmed_cas_conflict",
+    "result_loss": false
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

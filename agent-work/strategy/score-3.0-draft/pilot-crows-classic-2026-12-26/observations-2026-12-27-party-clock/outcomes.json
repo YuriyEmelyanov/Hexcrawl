@@ -1,0 +1,371 @@
+{
+  "CROWS": {
+    "H01.1": {
+      "outcome": "PASS",
+      "observation": "Actual two independently owned heroes, selected hex unchanged, both active profiles with distinct IDs, dog Milo added to Boris and master roster references exact original pet and hero IDs. Owner moves Boris out, GM rejoins, no foreign membership button, same hero/pet/stock and position after F5; no clone. Portable export deliberately remaps exported IDs, authoritative master and UI IDs remain exact.",
+      "evidence": [
+        {
+          "path": "model3-membership.mjs",
+          "local_exact_recheck": "membership.log",
+          "scope": "actual two guests, stable master/DOM hero and pet IDs, separately remapped portable IDs expected, one owner membership change and one local GM change, rest/resource and private authority readback"
+        },
+        {
+          "path": "test/commandRetry.test.mjs",
+          "source_blob": "b627b0e31c2b1af9be209f8cde694679276e30d3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H01.4": {
+      "outcome": "PASS",
+      "observation": "Actual owner removes own Boris with one command, foreign guest cannot change him, GM takes same hero back with one action; exactly two stable profiles, unchanged pre-rest card/stock, same position and original state after F5. Away hero and dog preserved; only active Ada recovered and spent one ration.",
+      "evidence": [
+        {
+          "path": "model3-membership.mjs",
+          "local_exact_recheck": "membership.log",
+          "scope": "actual two guests, stable master/DOM hero and pet IDs, separately remapped portable IDs expected, one owner membership change and one local GM change, rest/resource and private authority readback"
+        },
+        {
+          "path": "test/commandRetry.test.mjs",
+          "source_blob": "b627b0e31c2b1af9be209f8cde694679276e30d3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.4": {
+      "outcome": "PASS",
+      "observation": "Actual active Ada 2→1 ration and stamina3→7, excluded Boris ration3→3 and stamina3→3, not included in rest receipt; original dog ID/stamina9 and owner inventory unchanged. Return and F5 retain same hero, inventory and pet; no stock copied/deleted.",
+      "evidence": [
+        {
+          "path": "model3-membership.mjs",
+          "local_exact_recheck": "membership.log",
+          "scope": "actual two guests, stable master/DOM hero and pet IDs, separately remapped portable IDs expected, one owner membership change and one local GM change, rest/resource and private authority readback"
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H05.4": {
+      "outcome": "PASS",
+      "observation": "Actual helper required before guide, guest cannot roll blocked subsequent guide before predecessor, still-pending safe/risky roles automatically resolve on first accepted move, safe normal guide no dice, selected forage yields one fresh ration. GM EN adjustment +1→0, encounter schedule downstream; exact unit rejects foreign/duplicate role, wrong precedence, weather banes and incompatible cumulative effects.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-role-widget.mjs",
+          "source_blob": "663e32e90b183e0e4e68039107bd25466eb564cb",
+          "local_exact_recheck": "crows-role-widget.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-role-widget.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "source_blob": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+          "local_exact_recheck": "crows-day-procedure.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual GM creates capped torchbearer and random hireling, no arbitrary owner, three action assign/add party, exact same card visible only to assigned player and GM, battle action gated. Exact core refuses unauthorized or over-cap hire/replay; earlier wages verified separately. Full settlement-linked hire/service acceptance with balance/availability not demonstrated.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-hireling.mjs",
+          "source_blob": "9f4242727e600a389a7147b28ff85fea26d2ef40",
+          "local_exact_recheck": "crows-hireling.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-hireling.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "9f4242727e600a389a7147b28ff85fea26d2ef40",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsHireling.test.mjs",
+          "source_blob": "ef74e2378bccfc410484b1c65cb2df788ae1fe3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/browser/crows-r4-hireling-payment.mjs",
+          "source_blob": "430f4cc088544afa3005aaff8103395dc5301866",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-r4-hireling-payment.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "430f4cc088544afa3005aaff8103395dc5301866",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R04.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual selected forage role gives one fresh ration in day procedure, source applies derived food to rest; exact role outcome, shortages and repeated command checks. Not a traced inventory award to an individual holder, hence no full resource case.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-role-widget.mjs",
+          "source_blob": "663e32e90b183e0e4e68039107bd25466eb564cb",
+          "local_exact_recheck": "crows-role-widget.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-role-widget.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "source_blob": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+          "local_exact_recheck": "crows-day-procedure.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "D02.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual published candle can set 20/60/37 minutes, pause and hide/reveal without resetting, F5 retains paused countdown, resume and explicit next after expiry, calendar independent, end hides guest widget; no automatic fictional encounter or trigger linked in PR582. Original harness twice timed out waiting for save-state; isolated diagnostic verified 20 persists and equivalent stricter locator recheck passed full lifecycle. Unit verifies authoritative actual clock and replay.",
+      "evidence": [
+        {
+          "path": "model3-dungeon-clock-current.mjs",
+          "local_exact_recheck": "dungeon-clock-current.log",
+          "scope": "same original browser lifecycle except duration post-save condition uses explicit enabled input and disabled save locator + actual value equality; initial timeout twice, diagnostic confirmed value20 persisted after F5."
+        },
+        {
+          "path": "model3-dungeon-clock-diagnostic.mjs",
+          "local_exact_recheck": "dungeon-clock-diagnostic.log"
+        },
+        {
+          "path": "test/dungeonClock.test.mjs",
+          "source_blob": "cf4f00481389c8a5d0c56574f61f8209dd93a0ae",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P02.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual manual five signature roll grades, ±2 and tier-shift, keep modes, self/GM/public and F5; actual controlled role predecessor/outcome and privacy, one accepted guest roll. Source checks legal modifier and hides guide total/faces. Still missing one exact chosen sheet attribute + numeric modifier + result readback in same UI journey.",
+      "evidence": [
+        {
+          "path": "test/browser/chat-dice-crows.mjs",
+          "source_blob": "2a64c3f84fa4e2e92d209773b795aac85e3ef0e2",
+          "local_exact_recheck": "chat-dice-crows.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/chat-dice-crows.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "2a64c3f84fa4e2e92d209773b795aac85e3ef0e2",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowManualCheck.test.mjs",
+          "source_blob": "dcf2c35eade03f34369118294aec7fc2090ede27",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/browser/crows-role-widget.mjs",
+          "source_blob": "663e32e90b183e0e4e68039107bd25466eb564cb",
+          "local_exact_recheck": "crows-role-widget.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-role-widget.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "663e32e90b183e0e4e68039107bd25466eb564cb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "source_blob": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+          "local_exact_recheck": "crows-day-procedure.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "role-clock-unit.log"
+        }
+      ],
+      "previous": "PARTIAL"
+    }
+  },
+  "CLASSIC": {
+    "H01.4": {
+      "outcome": "PASS",
+      "observation": "Actual two owners Ada/Boris each distinct ID. Open Members, owner removes Boris, other guest has no foreign control, GM takes same hero back. Position, 9/12 explicit Hits and same Sword entry and entire master hero/inventory state unchanged; F5 retains original actor.",
+      "evidence": [
+        {
+          "path": "model3-classic-membership.mjs",
+          "local_exact_recheck": "classic-membership.log",
+          "scope": "actual two independent guest owners, explicit Classic Members view, unchanged master ID/item/position and F5, 9/12 manual Hits"
+        },
+        {
+          "path": "test/commandRetry.test.mjs",
+          "source_blob": "b627b0e31c2b1af9be209f8cde694679276e30d3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H01.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual two independent existing Classic heroes in selected hex, explicit membership and same unchanged ID/stock after exclusion/return, no foreign control. Separate existing Classic companion/pet UI verified, not the same complete party + pet membership scenario.",
+      "evidence": [
+        {
+          "path": "model3-classic-membership.mjs",
+          "local_exact_recheck": "classic-membership.log",
+          "scope": "actual two independent guest owners, explicit Classic Members view, unchanged master ID/item/position and F5, 9/12 manual Hits"
+        },
+        {
+          "path": "test/browser/classic-creature-companions.mjs",
+          "source_blob": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-creature-companions.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "8ff2aad6f98b853c073966ac50c096ebc6d14d07",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual Classic owner leaves and rejoins, original exact Sword entry and 9/12 Hits remain unchanged including F5; no duplicate, other guest denied. Exclusion from subsequent group resource use not directly exercised in neutral Classic.",
+      "evidence": [
+        {
+          "path": "model3-classic-membership.mjs",
+          "local_exact_recheck": "classic-membership.log",
+          "scope": "actual two independent guest owners, explicit Classic Members view, unchanged master ID/item/position and F5, 9/12 manual Hits"
+        },
+        {
+          "path": "test/commandRetry.test.mjs",
+          "source_blob": "b627b0e31c2b1af9be209f8cde694679276e30d3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P02.2": {
+      "outcome": "PARTIAL",
+      "observation": "Earlier actual Classic game chat d20 and audience; exact common dice keep/signed modifiers, private relay author and GM replay, no third guest leakage. No direct profile-specific attribute check with controlled modifier and linked destination.",
+      "evidence": [
+        {
+          "path": "test/vttChatRelay.test.mjs",
+          "source_blob": "77a38dc70a11820f42ef8acabe48991c808e0e94",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/browser/chat-text-privacy.mjs",
+          "source_blob": "1d70864ccc5224714ce88f8dd0b1ba7b8471a8b0",
+          "local_exact_recheck": "chat-text-privacy.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/chat-text-privacy.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "1d70864ccc5224714ce88f8dd0b1ba7b8471a8b0",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "scope": "Earlier Classic exact controlled game chat and d20."
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}

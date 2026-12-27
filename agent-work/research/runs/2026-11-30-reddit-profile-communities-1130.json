@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-profile-communities-1130",
+  "status": "profile_community_probe_completed",
+  "started_from_sha": "accec2529660b27dc214304717b8d5ebfa036861",
+  "source_sha": "42d8472844d7ef997d7947c9d429939e5036cc47",
+  "recorded_at": "2026-11-30T08:36:10.659Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-profile-communities-1130.json",
+  "selected_task": "Проверка доступности годового корпуса шести профильных сообществ Reddit",
+  "selection_basis": "Обязательная развилка после завершения очереди 3. Проверяет целесообразность выделения профильных сообществ перед годовым срезом r/WWN; работа с правилами топ-20 следует после исследования Reddit.",
+  "stage": "Сопоставление имени сообщества с инструментом и проверка архивного интервала",
+  "last_successful_step": "Для всех семи проверенных имён получена годовая выдача постов и комментариев; тематическая привязка r/hexroll подтверждена архивом.",
+  "recovered_or_observed_operations": [
+    {
+      "tool": "Reddit",
+      "action": "Чтение метаданных about",
+      "locator": "/r/<community>/about.json",
+      "observed_error": "HTTP Error 403: Forbidden",
+      "recovery": "Использованы архивный каталог, история постов и публичный поиск."
+    },
+    {
+      "tool": "Arctic Shift",
+      "action": "Первичный запрос постов",
+      "locator": "/api/posts/search",
+      "observed_error": "HTTP Error 400: Bad Request",
+      "recovery": "Повтор с параметрами предыдущей проверенной выгрузки вернул HTTP 200 для всех имён."
+    }
+  ],
+  "stop_reason": "Проверены все шесть инструментов; профильного корпуса в архиве за указанный период не извлечено.",
+  "observations": {
+    "confirmed_profile": "r/hexroll",
+    "historical_posts": 20,
+    "historical_comments": 9,
+    "in_period_posts": 0,
+    "in_period_comments": 0,
+    "unrelated_homonym": "r/Hexer",
+    "no_verified_dedicated_community": 4,
+    "wwn_first_page": 100
+  },
+  "research_impact": {
+    "new_author_tool_pairs": 0,
+    "cumulative_expansion_pairs": 68,
+    "new_registry_tools": 0,
+    "registry_external_count": 278,
+    "planned_communities_count_increment": 0,
+    "owner_unique_authors": 2,
+    "owner_expanded_place": "24–31"
+  },
+  "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/profile-communities-probe.json",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/profile-communities-probe.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/runs/2026-11-30-reddit-profile-communities-1130.json"
+  ],
+  "verification": {
+    "archive_positive_controls_passed": true,
+    "archive_window_end_exclusive": true,
+    "baseline_unchanged": true,
+    "ranking_comparison_unchanged": true
+  },
+  "next": {
+    "queue": 4,
+    "subreddit": "WWN",
+    "procedure": "Проверить r/WWN за 01.11.2025–31.10.2026 UTC одним срезом сообщества. Переиспользовать доступный архив, выгрузить посты и комментарии, провести тематический и реестровый проходы, проверить HexCrawl.ru и сохранить дедуплицированные годовое и помесячное сравнения. Контрольная страница архива доступна."
+  },
+  "exact_continuation": "Проверить r/WWN за 01.11.2025–31.10.2026 UTC одним срезом сообщества. Переиспользовать доступный архив, выгрузить посты и комментарии, провести тематический и реестровый проходы, проверить HexCrawl.ru и сохранить дедуплицированные годовое и помесячное сравнения. Контрольная страница архива доступна.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T08:31:51.744Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T08:31:51.607Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T08:36:10.658Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T08:36:10.203Z"
+      }
+    ]
+  }
+}

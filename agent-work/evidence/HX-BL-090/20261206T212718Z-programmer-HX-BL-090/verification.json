@@ -1,0 +1,60 @@
+{
+  "pr": 544,
+  "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+  "github_actions": {
+    "run_id": 47704355592,
+    "jobs": [
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "id": 146255365430
+      },
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "id": 146255365647
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "id": 146255365704
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "id": 146255366439
+      }
+    ]
+  },
+  "node": "24.22.3",
+  "local": {
+    "typescript": "passed",
+    "focused_tests": {
+      "passed": 30,
+      "failed": 0
+    },
+    "production_https_browser": "passed",
+    "full_check": "incomplete_parallel_duplicate"
+  },
+  "cases": [
+    "typed 31 January then February wheel, visible and persisted 28 February",
+    "typed month 2 then day wheel across month, visible 03 and persisted 1 March",
+    "invalid day 99 stays marked and prevents save when another wheel is changed",
+    "date-only and disabled clock cannot initialize time via display checkbox",
+    "unsupported minute syntax is rejected, decimal minute is accepted"
+  ],
+  "visual_evidence": [
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261206T212718Z-programmer-HX-BL-090/calendar-wheel-synchronized.jpg",
+      "sha256": "751db115bd5bbab293a4226d1547e16f0c3d0bf9759c08aa83227c5b3c40ce9d",
+      "commit": "d053a840e201d2533fea465a8702cdbf56feb8f7"
+    }
+  ],
+  "publication_authorized": false
+}

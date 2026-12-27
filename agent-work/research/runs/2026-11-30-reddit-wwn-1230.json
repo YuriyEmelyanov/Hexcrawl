@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-wwn-1230",
+  "status": "completed_all_accessible_wwn_period",
+  "source_sha": "b5212851e560a3d5148b97a8996d9eac840bbb03",
+  "started_from_sha": "a0bce021b29eb68a5f350c44f714d2e141f53dd6",
+  "started_at": "2026-11-30T09:34:08.819Z",
+  "recorded_at": "2026-11-30T09:42:20.003Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-wwn-1230.json",
+  "selected_task": "Годовой срез r/WWN по региональным гекс-картам НРИ.",
+  "selection_basis": "r/WWN указан следующим в контрольной точке. r/OSE следует за ним. Формализация L1 топ-20 имеет более низкий действующий приоритет.",
+  "stage": "Два прохода по годовому корпусу, проверка первичных свидетельств и годовая/помесячная дедупликация.",
+  "last_successful_step": "Все запланированные интервалы архива получены, сводки пересчитаны и сверены с исходным рейтингом.",
+  "stop_reason": "Условие завершения доступного годового среза выполнено.",
+  "observations": {
+    "archived_posts": 200,
+    "archived_comments": 1537,
+    "candidates": 81,
+    "evidence_rows": 25,
+    "new_independent_pairs": [
+      {
+        "tool": "worldographer",
+        "author": "ReapingKing",
+        "id": "1vphmvd",
+        "action": "campaign_preparation"
+      },
+      {
+        "tool": "foundry-vtt",
+        "author": "GeminiFactor",
+        "id": "19rq5kz62w9ut",
+        "action": "campaign_preparation"
+      }
+    ],
+    "registry": {
+      "added": [],
+      "total": 278
+    },
+    "hex_crawl_ru_in_wwn": 0,
+    "annual_before": [
+      {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 42,
+        "added": 5,
+        "total": 47,
+        "preparation_cases_expansion": 4,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "1"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "24–31"
+      }
+    ],
+    "annual_after": [
+      {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 42,
+        "added": 6,
+        "total": 48,
+        "preparation_cases_expansion": 5,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "1"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "24–31"
+      },
+      {
+        "tool_id": "foundry-vtt",
+        "tool": "Foundry Virtual Tabletop",
+        "baseline_place": "",
+        "baseline_authors": 0,
+        "added": 1,
+        "total": 1,
+        "preparation_cases_expansion": 1,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "32–72"
+      }
+    ],
+    "months_affected": [
+      {
+        "period_utc": "2026-08",
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 7,
+        "added": 1,
+        "total": 8,
+        "preparation_cases_expansion": 1,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "1"
+      },
+      {
+        "period_utc": "2026-10",
+        "tool_id": "foundry-vtt",
+        "tool": "Foundry Virtual Tabletop",
+        "baseline_place": "",
+        "baseline_authors": 0,
+        "added": 1,
+        "total": 1,
+        "preparation_cases_expansion": 1,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "7–15"
+      }
+    ],
+    "pending_l1_case": {
+      "unconfirmed_evidence_id": "nmv3thg",
+      "if_confirmed": "При подтверждении формата и связи конкретной карты добавится ещё одна годовая пара Worldographer, 49 авторов, место 1."
+    },
+    "november_followup": {
+      "tool": "wwn-world-builder-stories-with-dice",
+      "author": "Evening_Employer4878",
+      "published_utc": "2026-11-02T09:43:02.000Z",
+      "permalink": "https://www.reddit.com/r/WWN/comments/1xlsxm7/i_made_a_free_hexmap_world_builder_for_worlds/",
+      "id": "1xlsxm7",
+      "action": "creator",
+      "role": "Генерирует редактируемую региональную гекс-карту, географию и населённые пункты.",
+      "primary_url": "https://stories-with-dice.github.io/worlds-without-number-builder/",
+      "in_target_period": false,
+      "note": "Уже в едином реестре. Для отдельного обзора ноября 2026 UTC."
+    }
+  },
+  "next": {
+    "queue": 4,
+    "subreddit": "OSE",
+    "procedure": "Обработать годовой срез r/OSE за 01.11.2025–31.10.2026 UTC. Переиспользовать доступные архив и исходные Reddit-пары. Провести тематический поиск по региональным гекс-картам и реестровый проход по названиям и доменам, явно проверить HexCrawl.ru. Дедуплицировать пары, пересчитать диапазоны мест и сохранить свидетельства, охват и следующий сабреддит."
+  },
+  "refs": {
+    "checkpoint": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wwn-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wwn-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "monthly_comparison": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "registry": "agent-work/research/competitors/registry.json"
+  },
+  "scope_controls": {
+    "active_game_ranking_changed": false,
+    "score_changed": false,
+    "product_queue_changed": false,
+    "baseline_changed": false,
+    "top20_checkpoint_changed": false
+  },
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T09:34:08.395Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T09:34:08.166Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T09:42:20.003Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T09:42:19.973Z"
+      }
+    ]
+  }
+}

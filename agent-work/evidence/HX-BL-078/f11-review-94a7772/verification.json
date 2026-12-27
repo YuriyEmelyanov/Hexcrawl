@@ -1,0 +1,171 @@
+{
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "tree_sha": "c84e11823eb0bf9b792622444120b39ca2d39665",
+  "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "verdict": "changes_requested",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "recorded_at": "2026-11-30T06:03:20.240Z",
+  "findings": [
+    {
+      "id": "F522-F11-001",
+      "severity": "P2",
+      "title": "После неудачного запуска новой игры редактор теряет привязку к прежней комнате",
+      "criteria": [
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "expected": "Сохранять привязку и кэш прежней комнаты до подтверждённого создания новой; повторное открытие без нового явного выбора возвращает прежнюю игру.",
+      "observed": "После 503 на «Новая игра» перезагрузили редактор и нажали «Гекскроул». Получена новая ссылка, количество комнат выросло с 1 до 2. Два игрока остались по прежней ссылке в исходной комнате.",
+      "reproduction": [
+        "Создать комнату на Classic 5–6 миль, подключить двух игроков и подтвердить ход.",
+        "Во вкладке редактора при действующей привязке нажать «Новая игра» при временном ответе 503.",
+        "Вернуть сервис, обновить редактор, открыть «Гекскроул» и сравнить комнаты."
+      ],
+      "source": [
+        "src/App.tsx:16070–16078",
+        "src/App.tsx:16104–16106",
+        "src/App.tsx:16275–16289",
+        "src/vttMapCache.ts:62"
+      ],
+      "evidence": {
+        "case": "failed explicit new game followed by reload",
+        "nextInvitationChanged": true,
+        "previousRoomCount": 1,
+        "currentRoomCount": 2,
+        "originalPlayersStillInOriginalRoom": true,
+        "localWorkerD1": true,
+        "originalConfirmedPosition": "0,1"
+      },
+      "screenshot": "agent-work/evidence/HX-BL-078/f11-review-94a7772/new-game-service-error.jpg"
+    },
+    {
+      "id": "F522-F11-002",
+      "severity": "P2",
+      "title": "При обрыве связи после импорта мастер видит пустую карту и теряет доступ к сохранённой позиции",
+      "criteria": [
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "expected": "Показывать последнюю подтверждённую позицию из файла без управления до подтверждения актуального состояния и сообщать о потере связи. Подтверждение об открытии актуального состояния показывать после получения живого снимка.",
+      "observed": "Приватный файл содержал 0,0. Проверка права прошла, первый запрос состояния временно получил 503. Позиция показана как «—», карта пустая, при этом экран утверждает, что актуальное состояние открыто. После восстановления связи видна живая позиция 0,1 и прежняя ссылка.",
+      "reproduction": [
+        "Сохранить приватный JSON при позиции 0,0, затем сделать ход в 0,1.",
+        "Импортировать файл в чистом профиле. Пропустить проверку права и временно вернуть 503 для чтения состояния комнаты в этом профиле.",
+        "Сверить надпись и позицию до возвращения связи и после."
+      ],
+      "source": [
+        "src/App.tsx:16036–16042",
+        "src/App.tsx:16145–16151",
+        "scripts/vtt-preview/ui.mjs:26–41",
+        "scripts/vtt-preview/ui.mjs:400–420"
+      ],
+      "evidence": {
+        "case": "temporary room state outage immediately after successful private import verification",
+        "savedConfirmedPosition": "0,0",
+        "displayedWhileUnavailable": "—",
+        "livePositionAfterReconnect": "0,1",
+        "samePlayerLinkAfterReconnect": true
+      },
+      "screenshot": "agent-work/evidence/HX-BL-078/f11-review-94a7772/import-temporary-disconnect.jpg"
+    },
+    {
+      "id": "F522-F11-003",
+      "severity": "P3",
+      "title": "Инструкция пилота всё ещё требует старую настройку аккаунта",
+      "criteria": [
+        "VTT-AC01"
+      ],
+      "expected": "Инструкция отражает запуск без аккаунта, актуальные привязки DB/ASSETS и отдельное подтверждение размещённой среды.",
+      "observed": "README требует VTT_SITES_MASTER_USER_ID и вход через ChatGPT, хотя Worker в этом SHA больше их не использует.",
+      "source": [
+        "scripts/vtt-sites/README.md:9",
+        "scripts/vtt-sites/worker.mjs:53–60"
+      ]
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Playwright production HTTPS, test/browser/vtt-production-preview.mjs",
+    "scenario": "Classic fixture: older private master JSON in a clean browser retains the current position and invitation, while an invalid file stays in the editor. Ordinary JSON carries no master access.",
+    "reuse_or_new_reason": "Extended the one existing production HTTPS scenario that already used two independent games, cached restores and a stable invitation. No duplicate suite or case.",
+    "count_source": "Exact Git diff 6fbec195..94a7772: one edited existing executable browser scenario",
+    "scope": "PR diff",
+    "reviewer_changed_cases": 0,
+    "evaluation": "Одно расширение действующего HTTPS-сценария оправдано: оно ловит откат подтверждённого хода и потерю ссылки при загрузке старого файла. Оба подтверждённых сбоя находятся вне его успешной ветки ранее сохранённых проверок."
+  },
+  "checks": {
+    "ci": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "independent_browser": {
+      "mode": "Bundled Worker and Miniflare D1 on exact git checkout, Playwright and two independent guest profiles",
+      "temporary_diagnostic": true,
+      "executed": 2,
+      "reproduced": 2,
+      "passed_normal_flow": true,
+      "results": [
+        [
+          {
+            "case": "failed explicit new game followed by reload",
+            "nextInvitationChanged": true,
+            "previousRoomCount": 1,
+            "currentRoomCount": 2,
+            "originalPlayersStillInOriginalRoom": true,
+            "localWorkerD1": true,
+            "originalConfirmedPosition": "0,1"
+          },
+          {
+            "mode": "bundled Sites Worker and Miniflare D1",
+            "anonymousMaster": true,
+            "twoIndependentGuestBrowsers": true,
+            "cachedResume": true,
+            "privateFileLatestTurn": true,
+            "oldInvitationStillWorks": true,
+            "invalidPrivateFileKeepsEditor": true,
+            "failedNewGameDetachesExistingRoom": true,
+            "confirmedPosition": "0,1"
+          }
+        ],
+        [
+          {
+            "case": "temporary room state outage immediately after successful private import verification",
+            "savedConfirmedPosition": "0,0",
+            "displayedWhileUnavailable": "—",
+            "livePositionAfterReconnect": "0,1",
+            "samePlayerLinkAfterReconnect": true
+          }
+        ]
+      ]
+    },
+    "hosted_sites": "not_run_no_release_authorization"
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-94a7772/score-assessment.json"
+}

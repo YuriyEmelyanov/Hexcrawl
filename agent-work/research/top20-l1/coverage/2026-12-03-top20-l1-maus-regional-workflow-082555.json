@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-maus-regional-workflow-082555",
+  "game_id": "MAUS",
+  "status": "completed_bounded_product_verification",
+  "checked_at": "2026-12-03T08:49:32Z",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "source": "https://mausritter.com/srd/hexcrawl-toolbox/",
+  "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN без явно указанного номера версии",
+  "coverage_scope": "Пять ранее unknown операций карты и повтор компонента стартового масштаба. Весь авторский игровой свод на полноту новых правил этим этапом не заявлен.",
+  "selection": "Закрыть весь известный L1 по Mausritter на одном свежем SHA и не повторять проверку поселений. Срез Pathfinder 1 и сохранённая проверка островов SI имеют собственные результаты. r/DnD временно ограничен доступностью архива.",
+  "binding_registry_sha": "f4bb0500fff9b67585d72222253b929ba4e23422",
+  "common_rules_sha": "d53284a51d6fb726238f029909856ac18a652560",
+  "executed_probe": "agent-work/research/top20-l1/coverage/2026-12-03-maus-regional-082555.probe.mjs",
+  "stock_vtt_checks": {
+    "command": "node --test test/vttPlayerArchive.test.mjs test/vttMasterBackup.test.mjs",
+    "passed": 6
+  },
+  "scope_note": "Обработчики App и JSON проанализированы в локальном штатном стенде Node без DOM. Проверка VTT относится к сериализации уже отфильтрованной гостевой проекции. Доступность предыгрового действия проверена по пути экспорта и типам.",
+  "product_source_locators": [
+    "src/App.tsx#L14859",
+    "src/App.tsx#L17336",
+    "src/App.tsx#L17583",
+    "src/App.tsx#L17788",
+    "src/App.tsx#L18933",
+    "src/App.tsx#L18960",
+    "src/oneMile.ts#L14",
+    "src/vttPlayerArchive.ts#L110"
+  ],
+  "trace": {
+    "initial_cells": 271,
+    "fixed_visible_test_addresses": [
+      "-2,0",
+      "0,0",
+      "2,0",
+      "0,-2"
+    ],
+    "hidden_master_address": "0,2",
+    "expanded_cells": 1123,
+    "new_cells": 852,
+    "new_site": {
+      "address": "-11,-4",
+      "name": "New Trail Shrine"
+    },
+    "original_authored_records": 5,
+    "unsupported_patches_rejected": 5,
+    "roundtrips": 2,
+    "original_records_unchanged": true
+  },
+  "results": [
+    {
+      "id": "MAUS-obs-01",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Making a hexcrawl §1 Fill hexes",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Рекомендуемая начальная заготовка 5×5 с дружественным поселением в центре.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "supporting_source": {
+          "url": "https://mausritter.com/assets/static/mausritter-hexcrawl-template.0eeYbW34.pdf",
+          "locator": "PDF с. 1, лист Principality, визуальная проверка подписей 1–19",
+          "fact": "На отдельном авторском листе 19 пронумерованных гексов. Веб-процедура задаёт 5×5 (25 адресов)."
+        },
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "normative_kind": "procedure_with_GM_choices",
+        "applicability": "Подготовка региональной карты выбранной кампании",
+        "layer": "L1",
+        "trigger_or_user_action": "Создать стартовую область Mausritter",
+        "inputs_and_units": {
+          "rows": 5,
+          "columns": 5,
+          "scale": {
+            "value": 1,
+            "unit": "mile",
+            "axis": null
+          },
+          "center_index_1_based": [
+            3,
+            3
+          ]
+        },
+        "product_operation": "Создать стартовую область Mausritter",
+        "expected_output": "25 различимых адресов. На центральном адресе находится дружественное поселение.",
+        "constraints_and_exceptions": [
+          "Размер относится к стартовой области. Участок можно расширять. Источник не задаёт физическую ось измерения мили.",
+          "Бумажный Principality — отдельная заготовка на 19 гексов. В режиме по инструкции веб-SRD ожидаются 25, а использование иного шаблона — явный выбор мастера."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустой документ; стартовая область 5×5; шаг профиля 1 миля",
+            "when": "Создать область, сохранить и открыть",
+            "expected": "Доступны 25 уникальных адресов. Дружественное поселение в третьем ряду и третьем столбце; масштаб возвращён без подмены оси.",
+            "id": "MAUS-obs-01-AC01"
+          },
+          {
+            "given": "Мастер выбрал стартовую область по веб-SRD, доступен также печатный лист Principality.",
+            "when": "Создать новый регион по веб-процедуре.",
+            "expected": "25 одно-мильных ячеек, дружественное поселение в центральной. 19 пронумерованных ячеек бумажного листа число не меняют.",
+            "id": "MAUS-obs-01-AC02"
+          }
+        ],
+        "source_vs_product_interpretation": "Требование к подготовке карты. Входы тестов и хранение в приложении — предлагаемая проверка.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.physical_hex_scale"
+        ],
+        "unresolved_parameters": [
+          "Конвенция измерения 1 мили в SRD не указана. Координаты примера — индекс ряда и столбца, не требование к системе координат."
+        ]
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "map.physical_hex_scale"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": "MAUS-obs-01",
+      "related_criterion_ids": [
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S04-C04"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-01",
+        "method": "App callback replay and static source where indicated",
+        "finding": "Штатная одномильная сетка и явное имя центральной ячейки пережили импорт. В контрольной заготовке, полученной из стандартного тракта, 271 адрес, центральное место введено вручную. Отдельная стартовая операция 5×5 по Mausritter не подтверждена.",
+        "remaining": "Действие мастера создаёт ровно 25 адресов с дружественным поселением на центральном C3. Источник не определяет ось единицы."
+      },
+      "implementation_status": "partial",
+      "acceptance_results": [
+        {
+          "given": "Пустой документ; стартовая область 5×5; шаг профиля 1 миля",
+          "when": "Создать область, сохранить и открыть",
+          "expected": "Доступны 25 уникальных адресов. Дружественное поселение в третьем ряду и третьем столбце; масштаб возвращён без подмены оси.",
+          "id": "MAUS-obs-01-AC01",
+          "status": "partial",
+          "observed": "Обычный тракт после перехода к одной миле дал 271 ячейку. Имя в центральной 0,0 задано вручную и сохранено."
+        },
+        {
+          "given": "Мастер выбрал стартовую область по веб-SRD, доступен также печатный лист Principality.",
+          "when": "Создать новый регион по веб-процедуре.",
+          "expected": "25 одно-мильных ячеек, дружественное поселение в центральной. 19 пронумерованных ячеек бумажного листа число не меняют.",
+          "id": "MAUS-obs-01-AC02",
+          "status": "partial",
+          "observed": "Одномильная сетка есть, преднастроенной операции на 25 ячеек рядом с шаблоном на 19 не найдено."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-obs-02",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Making a hexcrawl §1; Hex contents → Hex type, Landmarks, Landmark details",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Тип и ориентир связаны таблицами. Мастер может бросить, выбрать или придумать результат и дать клетке краткое описание.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "normative_kind": "procedure_with_GM_choices",
+        "applicability": "Подготовка региональной карты выбранной кампании",
+        "layer": "L1",
+        "trigger_or_user_action": "Заполнить выбранный гекс типом, ориентиром и деталью",
+        "inputs_and_units": {
+          "hex_type": "1d6, 1–2 Countryside; 3–4 Forest; 5 River; 6 Human town",
+          "landmark": "1d20 по колонке типа",
+          "detail": "1d6; 1d8 только для строк с подтаблицей"
+        },
+        "product_operation": "Заполнить выбранный гекс типом, ориентиром и деталью",
+        "expected_output": "В выбранном гексе есть тип, подходящий ориентир, привязанная к нему деталь и краткое описание.",
+        "constraints_and_exceptions": [
+          "Разрешён ручной выбор. Деталь d6=1 ведёт к поселению без d8. Речная категория сама по себе не задаёт новое русло через соседние клетки.",
+          "Тип Human town задаёт колонку ориентиров. Отдельное мышиное поселение возникает при выборе соответствующей детали; эти два признака хранятся независимо. Выбор River не требует из одной строки автоматически вывести топологию русла."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустой гекс H; тип d6=5, ориентир d20=1, деталь d6=2 и d8=1",
+            "when": "Заполнить H и записать краткое описание, затем сохранить и открыть",
+            "expected": "H: River, Canal lock, Small mouse farm; деталь связана с этим ориентиром, описание H сохранено.",
+            "id": "MAUS-obs-02-AC01"
+          },
+          {
+            "given": "Выбрана деталь d6=1",
+            "when": "Применить результат",
+            "expected": "Выбран вариант мышиного поселения, d8 не запрошен.",
+            "id": "MAUS-obs-02-AC02"
+          },
+          {
+            "given": "Тип d6=6, ориентир d20=8, деталь d6=1; выбран размер мышиного поселения бросками 2 и 5.",
+            "when": "Записать данные и открыть сохранение.",
+            "expected": "Тип Human town, ориентир — мышиные руины, деталь — мышиное поселение Crossroads. Дополнительный d8 отсутствует.",
+            "id": "MAUS-obs-02-AC03"
+          }
+        ],
+        "source_vs_product_interpretation": "Требование к подготовке карты. Входы тестов и хранение в приложении — предлагаемая проверка.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.roll_table_resolution"
+        ],
+        "unresolved_parameters": []
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "content.roll_table_resolution"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": "MAUS-obs-02",
+      "related_criterion_ids": [
+        "S05-C01"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-02",
+        "method": "App callback replay and static source where indicated",
+        "finding": "На одномильную карту можно записать имя ориентира, тип обнаружения и краткую заметку. Точные параметры таблиц Mausritter не принимаются.",
+        "remaining": "Три связанных результата. Различить тип Human town и мышиное поселение; ветка d6=1 не запрашивает d8."
+      },
+      "implementation_status": "partial",
+      "acceptance_results": [
+        {
+          "given": "Пустой гекс H; тип d6=5, ориентир d20=1, деталь d6=2 и d8=1",
+          "when": "Заполнить H и записать краткое описание, затем сохранить и открыть",
+          "expected": "H: River, Canal lock, Small mouse farm; деталь связана с этим ориентиром, описание H сохранено.",
+          "id": "MAUS-obs-02-AC01",
+          "status": "partial",
+          "observed": "Имя шлюза и заметка о ферме сохраняются. Нет собственных полей type/landmark/detail и вычисления по броскам."
+        },
+        {
+          "given": "Выбрана деталь d6=1",
+          "when": "Применить результат",
+          "expected": "Выбран вариант мышиного поселения, d8 не запрошен.",
+          "id": "MAUS-obs-02-AC02",
+          "status": "not_implemented",
+          "observed": "Операции выбора детали с ветвлением d6→d8 нет."
+        },
+        {
+          "given": "Тип d6=6, ориентир d20=8, деталь d6=1; выбран размер мышиного поселения бросками 2 и 5.",
+          "when": "Записать данные и открыть сохранение.",
+          "expected": "Тип Human town, ориентир — мышиные руины, деталь — мышиное поселение Crossroads. Дополнительный d8 отсутствует.",
+          "id": "MAUS-obs-02-AC03",
+          "status": "not_implemented",
+          "observed": "Вход сохранения humanTown + mouseSettlement отклонён без изменений; значение категории отдельно от заметки не появилось."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-obs-03",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Making a hexcrawl §3 Detail adventure sites",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Мастер выбирает 2–4 разнесённых ориентира и назначает темы. Одно место раскрывается подробно сразу, остальные можно развить позднее.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "normative_kind": "procedure_with_GM_choices",
+        "applicability": "Подготовка региональной карты выбранной кампании",
+        "layer": "L1",
+        "trigger_or_user_action": "Назначить ориентиры местами приключений и подготовить ключ одного места",
+        "inputs_and_units": {
+          "selected_landmark_count": [
+            2,
+            4
+          ],
+          "fully_keyed_minimum": 1,
+          "test_hex_addresses": [
+            "H1",
+            "H3",
+            "H5"
+          ]
+        },
+        "product_operation": "Назначить ориентиры местами приключений и подготовить ключ одного места",
+        "expected_output": "Сохраняются три разных места с темами и адресами. Полный ключ привязан только к выбранному месту.",
+        "constraints_and_exceptions": [
+          "Места выбирает мастер. Геометрический минимум разнесения не задан. Подготовка внутренних сцен отложена.",
+          "Точное минимальное расстояние между ориентирами в милях не задано. Подробный ключ может быть привязан ссылкой к месту, без переноса плана комнат на региональную сетку."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Три ориентира на H1, H3, H5 и по теме для каждого",
+            "when": "Назначить их местами приключений, заполнить ключ H3, сохранить и открыть",
+            "expected": "Все три места доступны по старым адресам. Ключ H3 не добавлен к H1 или H5.",
+            "id": "MAUS-obs-03-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "Требование к подготовке карты. Входы тестов и хранение в приложении — предлагаемая проверка.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.site_density"
+        ],
+        "unresolved_parameters": [
+          "Порог расстояния между местами источник не задаёт."
+        ]
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "content.site_density"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": "MAUS-obs-03",
+      "related_criterion_ids": [
+        "S05-C01"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-03",
+        "method": "App callback replay and static source where indicated",
+        "finding": "У трёх мест на разных адресах можно записать раздельный авторский ключ. Полный текст с контрольной строкой присутствовал только у выбранной ячейки после нового импорта.",
+        "remaining": "Явный статус места приключения и структурный ключ, принадлежащий месту. Источник не задаёт минимальное расстояние и не требует переносить локальные комнаты на региональную карту."
+      },
+      "implementation_status": "partial",
+      "acceptance_results": [
+        {
+          "given": "Три ориентира на H1, H3, H5 и по теме для каждого",
+          "when": "Назначить их местами приключений, заполнить ключ H3, сохранить и открыть",
+          "expected": "Все три места доступны по старым адресам. Ключ H3 не добавлен к H1 или H5.",
+          "id": "MAUS-obs-03-AC01",
+          "status": "partial",
+          "observed": "Три разные записи в fineCellEdits сохранились, полный ключ в одном адресе. Свойство adventureSite отклонено. Идентичность ключа после переноса самого места этим компонентом не доказана."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-obs-04",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Making a hexcrawl §4 Seed rumours",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Мастер создаёт собственную таблицу на 6 исходов. Она даёт подсказки о местах или текущих делах фракций. SRD не задаёт общего текста строки №3.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "normative_kind": "procedure_with_GM_choices",
+        "applicability": "Подготовка региональной карты выбранной кампании",
+        "layer": "L1",
+        "trigger_or_user_action": "Записать в таблицу слух о выбранном месте",
+        "inputs_and_units": {
+          "table": "1d6",
+          "test_slot": 3,
+          "test_target_id": "POI-A",
+          "test_slot_role": "Номер 3 — произвольная строка тестовой таблицы, выбираемая мастером."
+        },
+        "product_operation": "Записать в таблицу слух о выбранном месте",
+        "expected_output": "В строке 3 сохранены текст слуха и однозначный адрес выбранного места.",
+        "constraints_and_exceptions": [
+          "Достаточна подсказка о месте. Разные записи могут вести к одной цели. Слухи о фракциях без места и выдача слуха на игре вне этого L1-теста."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Таблица на 6 исходов; строка 3 указывает на POI-A; POI-B имеет то же имя",
+            "when": "Переименовать POI-A, сохранить и открыть",
+            "expected": "Строка 3 ведёт к POI-A. POI-B не становится целью слуха.",
+            "id": "MAUS-obs-04-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "Требование к подготовке карты. Входы тестов и хранение в приложении — предлагаемая проверка.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.site_links"
+        ],
+        "unresolved_parameters": []
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "content.site_links"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": "MAUS-obs-04",
+      "related_criterion_ids": [
+        "S05-C02",
+        "S04-C04"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-04",
+        "method": "App callback replay and static source where indicated",
+        "finding": "Штатное хранилище содержит текстовые заметки по гексам. Операция не принимает авторскую строку таблицы с ссылкой на отдельный ID цели.",
+        "remaining": "Сохранить шесть исходов, связать строку 3 с ID выбранного места и сохранить её адресность при переименовании. Фактическая выдача слуха в игре остаётся L2."
+      },
+      "implementation_status": "not_implemented",
+      "acceptance_results": [
+        {
+          "given": "Таблица на 6 исходов; строка 3 указывает на POI-A; POI-B имеет то же имя",
+          "when": "Переименовать POI-A, сохранить и открыть",
+          "expected": "Строка 3 ведёт к POI-A. POI-B не становится целью слуха.",
+          "id": "MAUS-obs-04-AC01",
+          "status": "not_implemented",
+          "observed": "Передаваемый rumorTable со строкой 3 и стабильным адресом отклонён, документ в точности прежний. Стандартная заметка — текст, строка таблицы и ссылка не созданы. Тест переименования неприменим к отсутствующей строке."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-001",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Hexcrawl toolbox → Running a hexcrawl → Exploring the map, первый абзац",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "publisher_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "author_project_key": "isaac-williams:mausritter:srd",
+        "access_level": "official_public_srd",
+        "verification": "official_srd_sections_rechecked",
+        "recorded_facts": "Ведущий делает доступным пустой вариант карты с дружественным поселением, стартовым местом и несколькими общеизвестными местами.",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/ — Hexcrawl toolbox → Running a hexcrawl → Exploring the map, первый абзац",
+        "normative_kind": "preparation_guidance",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "Подготовить карту для игроков, выбрав известные им точки на карте мастера.",
+        "inputs_and_units": {
+          "visible": "поселение, стартовая точка и выбранные известные места",
+          "address": "исходный адрес гекса"
+        },
+        "product_operation": "Подготовить карту для игроков, выбрав известные им точки на карте мастера.",
+        "expected_output": "Карта для игроков показывает только выбранные отметки на правильных адресах. Карта мастера сохраняет остальные объекты.",
+        "constraints_and_exceptions": [
+          "Момент показа и последующее раскрытие относятся к L2.",
+          "Две дополнительные точки — пример проверки, не жёсткий лимит.",
+          "Первое представление карты и выбор показанных меток — подготовка материала. Автоматическое раскрытие заметного места при проходе оставлено L2. Для смысла blank не выбрана отдельная конвенция о показе рельефа."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Поселение C3, старт A1, известные точки B2 и D4, скрытая точка E5.",
+            "when": "Открыть предназначенное для игроков представление.",
+            "expected": "Видны четыре указанные отметки. Скрытая E5 и её описание доступны только на карте мастера.",
+            "id": "MAUS-SRD-L1-001-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "L1 создаёт начальную версию для игроков; в игре мастер решает, когда её показать.",
+        "canonical_rule_refs": [
+          "map.audience_views"
+        ],
+        "unresolved_parameters": []
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "map.audience_views"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": null,
+      "related_criterion_ids": [
+        "S04-C03",
+        "S05-C03",
+        "S04-C04"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-SRD-L1-001",
+        "method": "App callback replay and static source where indicated",
+        "finding": "Мастерский JSON хранит все пять отмеченных мест, включая скрытое в эталоне. Штатный PNG берёт текущий мастерский SVG, а переносимый архив игрока экспортирует уже отфильтрованную комнату. Шесть существующих тестов VTT прошли на свежем SHA.",
+        "remaining": "Предыгровой выбор известного набора на мастерской карте и отдельный материал без пятой точки. Правило не задаёт достаточно данных для решения, скрывать ли весь рельеф."
+      },
+      "implementation_status": "partial",
+      "acceptance_results": [
+        {
+          "given": "Поселение C3, старт A1, известные точки B2 и D4, скрытая точка E5.",
+          "when": "Открыть предназначенное для игроков представление.",
+          "expected": "Видны четыре указанные отметки. Скрытая E5 и её описание доступны только на карте мастера.",
+          "id": "MAUS-SRD-L1-001-AC01",
+          "status": "partial",
+          "observed": "В полном мастере четыре открытые по условию записи и пятая скрытая присутствуют по адресам. Поля выбора публичности нет. Переносимый архив проверен только для готовой гостевой проекции."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-002",
+      "game_id": "MAUS",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Hexcrawl toolbox → Running a hexcrawl → Expanding the map",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "publisher_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "author_project_key": "isaac-williams:mausritter:srd",
+        "access_level": "official_public_srd",
+        "verification": "official_srd_sections_rechecked",
+        "recorded_facts": "По мере появления новых зацепок автор предлагает добавлять места приключений и расширять начальную карту.",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/ — Hexcrawl toolbox → Running a hexcrawl → Expanding the map",
+        "normative_kind": "preparation_guidance",
+        "applicability": "existing_or_authored_regional_hex_map",
+        "layer": "L1",
+        "trigger_or_user_action": "Добавить гексы в край существующей карты и нанести новое место, связанное с новой зацепкой.",
+        "inputs_and_units": {
+          "scale": "1 миля на гекс стартовой карты",
+          "expansion": "выбранные мастером адреса гексов"
+        },
+        "product_operation": "Добавить гексы в край существующей карты и нанести новое место, связанное с новой зацепкой.",
+        "expected_output": "Новый гекс и место доступны по новым адресам. Стартовые 25 гексов и их ключи сохраняются.",
+        "constraints_and_exceptions": [
+          "Правило не задаёт точной формы расширения, числа добавлений или автоматической связи с зацепкой."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Есть карта 5×5 с поселением C3 и ключом A1; выбран свободный гекс F3.",
+            "when": "Мастер добавляет F3, помещает туда новое место и повторно открывает сохранение.",
+            "expected": "В карте 26 гексов, F3 содержит новое место; C3 и A1 сохранились.",
+            "id": "MAUS-SRD-L1-002-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "Запись расширения карты — L1. Игровая причина расширения не требует автоматического ведения зацепок.",
+        "canonical_rule_refs": [
+          "map.extend_preserving_content",
+          "content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "canonical_rule_ids": [
+        "map.extend_preserving_content",
+        "content.place_description"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_exact_binding_in_checked_registry",
+      "active_model_operation_id": null,
+      "related_criterion_ids": [
+        "S01-C01",
+        "S04-C04"
+      ],
+      "implementation": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-SRD-L1-002",
+        "method": "App callback replay and static source where indicated",
+        "finding": "Нажатие граничного кандидата сохранило пять исходных записей. После сохранения и импорта новое место осталось по адресу −11,−4. Одно нажатие добавило 852 отображаемых одномильных клетки через новый регион.",
+        "remaining": "Режим подтверждения именно выбранных адресов. Эталон 25→26 должен сохранить все предыдущие адреса и добавить только F3."
+      },
+      "implementation_status": "partial",
+      "acceptance_results": [
+        {
+          "given": "Есть карта 5×5 с поселением C3 и ключом A1; выбран свободный гекс F3.",
+          "when": "Мастер добавляет F3, помещает туда новое место и повторно открывает сохранение.",
+          "expected": "В карте 26 гексов, F3 содержит новое место; C3 и A1 сохранились.",
+          "id": "MAUS-SRD-L1-002-AC01",
+          "status": "partial",
+          "observed": "В существующей реализации получено 271→1123 ячейки. Новый адрес и пять исходных записей сохранились. Подходящий новый регион есть, одногексовой операции с ожидаемым выходом 25→26 нет."
+        }
+      ]
+    }
+  ],
+  "settlement_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json",
+  "summary": {
+    "operations": 10,
+    "requirements_ready_for_review": 10,
+    "acceptance_cases": 17,
+    "full_end_to_end_operations": 0,
+    "implementation": {
+      "partial": 7,
+      "not_implemented": 3
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-kickstarter-2017-pku",
+  "stage": "kickstarter-2017-pku",
+  "started_at": "2026-12-20T15:21:44Z",
+  "base_sha": "f23e928da6789b6504abc9d73d158d55e16be24c",
+  "completed_at": "2026-12-20T15:26:41Z",
+  "status": "checkpoint",
+  "readme": "Kickstarter 2017: сверены метаданные открытого набора PKU, файлы недоступны; год остаётся открыт.",
+  "last_successful_step": "Получены метаданные Dataverse, DOI 10.18170/DVN/LTF18B и список файлов; сверена исходная выборка Kickstarter 2017.",
+  "failed_operation": "PKU Dataverse legacy /api/access/datafile/{1935,1936,1937}; cloud browser dataset.xhtml?persistentId=doi:10.18170/DVN/LTF18B",
+  "observed_error": "API файлов: HTTP 500. Страница набора в браузере: HTTP 403, You don't have permission to access this resource.",
+  "cause_status": "unknown",
+  "stop_reason": "Доступны метаданные, сами наблюдения и наличие native project ID проверить невозможно.",
+  "next": "При появлении открытой выгрузки DOI 10.18170/DVN/LTF18B проверить sample.json, определить ключ сопоставления, сверить год запуска в UTC со сводными 52 631 ID 2017 года и первичными замерами 52 648–52 791. До этого искать независимый полный каталог другой ячейки.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "sources": [
+    {
+      "url": "https://doi.org/10.18170/DVN/LTF18B",
+      "license": "CC0",
+      "full_file": "dataset.dic",
+      "bytes": 95983574,
+      "file_id": 1936,
+      "md5": "86074bc2d29cb3af915666ca356f5aad",
+      "sample_file_id": 1935,
+      "description_file_id": 1937,
+      "scope": "2017 to start of 2018 per deposited description",
+      "known_key": "project name per metadata",
+      "native_id": "unverified"
+    }
+  ],
+  "other_checks": [
+    {
+      "operation": "legacy dataset ZIP",
+      "http": 403
+    },
+    {
+      "operation": "Wayback availability for sample",
+      "http": 503
+    }
+  ],
+  "coverage_delta": 0,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступны метаданные, сами наблюдения и наличие native project ID проверить невозможно.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-2017-pku.json",
+      "next": "При появлении открытой выгрузки DOI 10.18170/DVN/LTF18B проверить sample.json, определить ключ сопоставления, сверить год запуска в UTC со сводными 52 631 ID 2017 года и первичными замерами 52 648–52 791. До этого искать независимый полный каталог другой ячейки.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-2017-pku.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

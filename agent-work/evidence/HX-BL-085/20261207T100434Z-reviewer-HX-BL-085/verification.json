@@ -1,0 +1,57 @@
+{
+  "pr": 545,
+  "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "tree_sha": "da77b70d265d81243956f148f6801354d84cf0c7",
+  "verdict": "accepted_master_slice",
+  "required_CI": {
+    "run": 47771428307,
+    "jobs": [
+      [
+        "check",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "independent": {
+    "typecheck": "passed",
+    "unit_and_storage": {
+      "passed": 13
+    },
+    "production_https": "passed",
+    "git_diff_check": "passed",
+    "result_sha256": "e227b170c30a3f51a3e90d099b822ce28898cc6bfa4db9bd99de701bc5dffd51",
+    "scenarios": [
+      "Master create/edit/persist in 390 px",
+      "Portable batch to separate campaign with fresh IDs",
+      "Malformed batch rejected atomically",
+      "Guest gets standard map without hero cards or their IDs"
+    ]
+  },
+  "integration": {
+    "main": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+    "tree": "774ba0373d068a66b701827b37ee979de65f4e28",
+    "typecheck": "passed",
+    "focused_tests": 3,
+    "production_https": "passed",
+    "merge_conflicts": false
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/hero-cards-mobile.jpg",
+    "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/hero-card-batch-import.jpg"
+  ],
+  "scope_limit": "Принят только срез мастера. Назначения, права игроков и полный приватный резерв остаются штатной работой.",
+  "publication_authorized": false
+}

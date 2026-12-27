@@ -1,0 +1,56 @@
+{
+  "status": "review_ready",
+  "head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "pr": 533,
+  "branch": "agent/hx081-vtt-party-placement",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/verification.json",
+  "result": "Все три замечания исправлены. На реальной карте проверены явный старт, перенос, пошаговое движение в двух режимах видимости и восстановление комнаты.",
+  "addressed_findings": [
+    "HX081-REV-01",
+    "HX081-REV-02",
+    "HX081-REV-03"
+  ],
+  "checks": {
+    "node_targeted": 23,
+    "https_browser": "passed",
+    "vtt_modes": "passed",
+    "full_ci": "in_progress",
+    "ci_run": 47285093292,
+    "broad_local": "Initial parallel run had a test/mapTransactions subprocess failure, and the bounded duplicate was stopped after 467 passing checks in favor of exact-SHA GitHub Actions. Both local processes exited. Full CI remains outstanding."
+  },
+  "next_role": "reviewer",
+  "next_step": "Независимая повторная проверка PR №533 на ff82235: явный старт, видимость на каждом шаге, быстрый переход между режимами, перенос и регрессии восстановления комнаты. Организационное согласование и личная приёмка идут по отдельной передаче после технического результата.",
+  "next_handoff_ref": "agent-work/handoffs/20261204T063827Z-programmer-HX081-independent-fixes-reviewer.json",
+  "publication_authorized": false,
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "stage_id": "VTT-PARTY-PLACEMENT-REVIEW-FIXES",
+  "run_id": "20261204T063827Z-programmer-HX081-independent-fixes",
+  "launch_started_at": "2026-12-04T06:29:01Z",
+  "started_at": "2026-12-04T06:38:27Z",
+  "completed_at": "2026-12-04T06:59:20Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T06:29:08Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "stage_start": {
+      "checked_at": "2026-12-04T06:38:27Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-04T06:59:16Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

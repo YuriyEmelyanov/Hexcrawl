@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "run_id": "20261212T230457Z-dispatch",
+  "status": "completed",
+  "started_at": "2026-12-12T23:04:57Z",
+  "completed_at": "2026-12-12T23:52:24Z",
+  "deadline_at": "2026-12-13T00:04:57Z",
+  "dispatcher_ref": "agent-work/team/dispatch.md",
+  "dispatcher_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "authoritative_branch": "agent-operations",
+  "stages": [
+    {
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "separate_place_and_hex_notes_on_move",
+      "status": "implementation_checkpoint",
+      "result_ref": "agent-work/results/20261212T230609Z-programmer-HX-BL-093.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T230609Z-programmer-HX-BL-093/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261212T230609Z-programmer-HX-BL-093-programmer.json",
+      "acquired_at": "2026-12-12T23:06:09Z",
+      "completed_at": "2026-12-12T23:21:15Z",
+      "start_remaining_ms": 3528000,
+      "head_sha": "fadcffbace260cafaa31d2ef485eaa2eb6ed768b",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "result_commit": "9baad1d0266d4e22025532ea20a554ba1054709e"
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "place_personal_disclosure_and_recovery",
+      "status": "draft_check_failed",
+      "result_ref": "agent-work/results/20261212T232140Z-programmer-HX-BL-093.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T232140Z-programmer-HX-BL-093/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
+      "acquired_at": "2026-12-12T23:21:40Z",
+      "completed_at": "2026-12-12T23:51:41Z",
+      "start_remaining_ms": 2597000,
+      "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 553,
+      "check_run_id": 49040664510,
+      "result_commit": "78742fcba72ce54a6fe61aee9933f9ae97b5d3fa"
+    }
+  ],
+  "next": {
+    "task_id": "HX-BL-093",
+    "role": "programmer",
+    "status": "deferred_by_role_time_gate",
+    "stage": "fix_reopen_unchanged_room_revision",
+    "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+    "pr_number": 553,
+    "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
+    "step": "В том же PR #553 нормализовать пустые authorFields при сравнении в refreshPoiDetails и сохранить явную очистку описания. Добавить проверку, что открытие неизменённой комнаты после перезапуска не меняет ревизию. Прогнать vtt-room-preview, затем Check для обновлённого SHA и передать его на независимую приёмку.",
+    "checked_at": "2026-12-12T23:52:18Z",
+    "remaining_ms": 759000,
+    "threshold_ms": 1800000
+  },
+  "queue": {
+    "checked_at": "2026-12-12T23:52:18Z",
+    "programmer_slot": null,
+    "product_work_priority": {
+      "active_task_id": null,
+      "mode": "standard_queue",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "completed_task_id": "HX-BL-078",
+      "completed_at": "2026-12-02T21:05:55.386Z",
+      "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+    },
+    "reserve_used": false,
+    "reserve_reason": "Готова штатная правка. Порог времени запрещает её начать.",
+    "remaining_owners": [
+      [
+        "HX-RSR-001",
+        "2026-12-04-203102-islands"
+      ]
+    ]
+  },
+  "blockers": [
+    "Verify VTT room recovery and supported map modes: после сохранения и перезапуска неизменённой комнаты гостевая ревизия оказалась 4 вместо 3. Детерминированное воспроизведение подтверждает расхождение между пустыми authorFields {} в новом кандидате и отсутствующими authorFields в восстановленном состоянии."
+  ],
+  "stop_reason": "После сбоя Check до конца окна осталось 12 минут 39 секунд. Следующий этап требует строго больше 30 минут. Проверку неизменённого кандидата не повторяли. На приватном стенде нет пакета, ожидающего личной приёмки.",
+  "private_stand": {
+    "checked_at": "2026-12-12T23:52:18Z",
+    "confirmed": true,
+    "version": 66,
+    "last_packet": {
+      "pr": 552,
+      "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
+      "released_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "status": "public_release_verified"
+    },
+    "owner_acceptance_pending": false,
+    "pause_condition_met": false,
+    "pause_performed": false
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "is_enabled": true,
+      "status": "active",
+      "observed_after": "2026-12-12T23:04:57Z",
+      "observed_before": "2026-12-12T23:06:09Z"
+    },
+    "end": {
+      "checked_at": "2026-12-12T23:52:18Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+  "merged_or_released_in_this_run": false
+}

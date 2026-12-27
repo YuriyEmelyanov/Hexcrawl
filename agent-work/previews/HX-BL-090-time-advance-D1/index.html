@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Продвижение времени · Hexcrawl</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark; background:#0c1323; color:#e7eef9; font:16px system-ui,sans-serif}
+body {margin:0}
+main {display:grid; grid-template-columns:1fr 300px; min-height:100dvh}
+.map {position:relative; min-height:390px; display:grid; place-items:center}
+.map img {width:min(68%,500px); max-height:80dvh; object-fit:contain}
+.toolbar {position:absolute; left:16px; top:16px; display:flex; gap:7px}
+button,input,select {font:inherit; color:inherit; border:1px solid #415574; border-radius:8px; background:#121e31; min-height:41px; padding:7px 11px}
+button {cursor:pointer}
+button:hover,button:focus-visible {border-color:#a2caeb}
+.primary {background:#385b91}
+.widgets {position:absolute; top:16px; right:16px; display:grid; justify-items:end; gap:10px; width:min(386px,calc(100% - 32px)); z-index:1}
+#calendar {background:#17263b; color:#d6e9fa; font-weight:650}
+#clock {margin-left:.6em}
+form {width:100%; display:grid; gap:12px; padding:15px; background:#111b2a; border:1px solid #405677; border-radius:10px; box-shadow:0 8px 24px #040a1466}
+fieldset {border:0; margin:0; padding:0; min-width:0}
+legend {font-weight:700; font-size:17px; padding:0; margin-bottom:11px}
+h1 {font-size:19px; margin:0}
+.controls {display:flex; align-items:end; gap:8px; flex-wrap:wrap}
+label {display:grid; gap:5px; font-size:14px}
+label:has(input) {flex:1; min-width:100px}
+input {width:100%}
+.result {padding:10px 0; border-block:1px solid #2c3c54; margin:0; font-size:14px; line-height:1.6}
+.result strong {display:block; font-size:17px}
+aside {background:#111925; padding:16px; border-left:1px solid #303f58;}
+aside p {font-size:14px; color:#b7c7dd}
+.effect {display:grid; gap:5px; padding:12px; margin-top:14px; border:1px solid #394c68; border-radius:8px}
+.muted {color:#bbcadc}
+#feedback {margin:0; font-size:14px}
+[hidden] {display:none!important}
+@media (max-width:680px) {
+  main {grid-template-columns:1fr; grid-template-rows:minmax(542px,69dvh) auto}
+  .toolbar {left:10px; top:9px; gap:5px}
+  .toolbar button {font-size:13px; min-height:37px; padding:6px 8px}
+  .widgets {top:9px; right:10px; width:calc(100% - 20px)}
+  .widgets #calendar {font-size:14px; min-height:37px}
+  .map img {width:min(79%,330px); max-height:42dvh; transform:translateY(60px)}
+  aside {padding:13px; border-left:0; border-top:1px solid #303f58}
+}
+</style>
+<main>
+  <div class="map" aria-label="Карта кампании">
+    <img src="../HX-BL-085-hero-cards-D1/map.webp" alt="Карта с рекой и маркером отряда">
+    <div class="toolbar"><button type="button">Вся карта</button><button type="button" aria-label="Приблизить">+</button></div>
+    <div class="widgets">
+      <button id="calendar" type="button" aria-expanded="true" aria-controls="advance"><span id="date">31 янв. 0327</span><strong id="clock">23:30</strong></button>
+      <form id="advance">
+        <fieldset>
+          <legend>Продвинуть время</legend>
+          <div class="controls">
+            <button id="quick" type="button">+1 час</button>
+            <label>Интервал<input id="duration" type="number" min="1" max="1440" step="1" value="1" required></label>
+            <label>Единица<select id="unit"><option value="1">Минуты</option><option value="60" selected>Часы</option><option value="1440">Сутки</option></select></label>
+          </div>
+        </fieldset>
+        <p class="result">После применения<strong id="next"></strong><span id="due" class="muted"></span></p>
+        <div class="controls"><button class="primary" type="submit">Применить</button><button id="dismiss" type="button">Закрыть</button></div>
+        <p id="feedback" class="muted" role="status" hidden></p>
+      </form>
+    </div>
+  </div>
+  <aside><h1>Hexcrawl</h1><p>Мастер · отряд 0,0</p>
+    <div class="effect"><strong>Свет</strong><span class="muted">Срок · 1 февр. 0327, 00:15</span><span id="effectStatus">Активен</span></div>
+  </aside>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const form = get('advance');
+const start = new Date(0);
+start.setUTCFullYear(327, 0, 31);
+start.setUTCHours(23, 30, 0, 0);
+let current = start.getTime();
+const expires = current + 45 * 60_000;
+const date = new Intl.DateTimeFormat('ru', {day:'numeric',month:'short',timeZone:'UTC'});
+const time = new Intl.DateTimeFormat('ru', {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
+const day = timestamp => date.format(timestamp) + ' ' + String(new Date(timestamp).getUTCFullYear()).padStart(4,'0');
+const next = () => current + Number(get('duration').value) * Number(get('unit').value) * 60_000;
+function render() {
+  get('date').textContent = day(current);
+  get('clock').textContent = time.format(current);
+  get('next').textContent = day(next()) + ' · ' + time.format(next());
+  get('due').textContent = current < expires && next() >= expires ? 'Свет истечёт в 00:15' : '';
+  get('effectStatus').textContent = current >= expires ? 'Истёк' : 'Активен';
+}
+function toggle() {
+  form.hidden = !form.hidden;
+  get('calendar').setAttribute('aria-expanded',String(!form.hidden));
+}
+get('duration').oninput = render;
+get('unit').onchange = render;
+get('calendar').onclick = toggle;
+get('dismiss').onclick = toggle;
+get('quick').onclick = () => {get('duration').value = '1'; get('unit').value = '60'; render();};
+form.onsubmit = event => {
+  event.preventDefault();
+  current = next();
+  render();
+  get('feedback').hidden = false;
+  get('feedback').textContent = 'Время обновлено';
+};
+render();
+</script>
+</html>

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "business_analyst",
+  "run_id": "2026-12-01-analyst-HX078-split-route-acceptance",
+  "status": "reserve_invite_continuity_acceptance_prepared",
+  "started_at": "2026-12-01T15:08:34.529Z",
+  "completed_at": "2026-12-01T15:10:05.325Z",
+  "selection_reason": "Приоритет HX-BL-078. Штатная проверка боевой сборки ждёт HTTPS и принятого пакета. Спецификацию приёмки можно уточнить в резерве без доступа к живой комнате. Остальные штатные согласованные задачи остаются за условием завершения VTT.",
+  "claim_ref": "agent-work/claims/2026-12-01-analyst-HX078-split-route-acceptance.json",
+  "generation": 1266,
+  "pr": 522,
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "draft_ref": "agent-work/specs/HX-BL-078-reserve-draft.md",
+  "artifact_commit_sha": "92d76a32fd61645439a92f398e1013f6be15b7ba",
+  "outcome": "VTT-DNS-AC01 различает старый маршрут, ошибку TLS и возможную регрессию на принятой сборке. Один тестовый мастер и два гостя используют исходную ссылку до и после переключения, проверяют одну комнату и общий ход.",
+  "source_refs": [
+    "agent-work/evidence/HX-BL-078/production-cutover-793265e/public-sites-preflight.json",
+    "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json",
+    "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json"
+  ],
+  "verification": {
+    "draft_blob_sha": "fba7ff74664870c78a0de8e5e216d572b22b28db",
+    "draft_read_back": true,
+    "sites": {
+      "checked_at": "2026-12-01T15:05:42.024364+00:00",
+      "status": "pending",
+      "ssl_status": "pending_validation"
+    },
+    "public_https_observation": "2026-12-01T15:09:42.756824+00:00 200 github_pages=True asset=/assets/index-AW0A5eNV.js",
+    "limitations": "HTTP-наблюдение из одного маршрута. Сценарий комнаты и публикация в этом запуске не подтверждены."
+  },
+  "score_impact": "score-neutral",
+  "score_model_version": "1.3-rc8",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T15:05:10.307Z",
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T15:09:47.041Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "next_step": "После появления принятой версии по валидному HTTPS пройти боевой сценарий с мастером и двумя гостями, включая повторный вход по исходной ссылке, затем передать факт выпуска проверяющему.",
+  "next_step_authorization": "authorized_awaiting_production_tls_and_accepted_bundle"
+}

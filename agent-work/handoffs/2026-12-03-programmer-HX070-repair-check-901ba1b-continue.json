@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "state": "implementation_checkpoint",
+  "stage_id": "2026-12-03-programmer-HX070-repair-check-901ba1b",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "d68876f16bcdc5ebbddfe16a1196bfd21261876e",
+  "pr": 529,
+  "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "prior_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX070-classic-region-F1-programmer.json",
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/d68876f/ci-repair.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/README.md",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
+  "waiting_for_checks": {
+    "head_sha": "d68876f16bcdc5ebbddfe16a1196bfd21261876e",
+    "required": [
+      "check",
+      "browser",
+      "world-random"
+    ],
+    "run_id": 47011878681
+  },
+  "remaining_work": "После CI на 901ba1b57e679fbdc4dc91c82bd760a25a905236 отделить выполнение попыток построения Classic от состояния интерфейса. Подключить общую команду от принятого снимка до результата «регион», «урочище» или распознаваемого отказа. Сверить CORE02-AC01–AC05.",
+  "next_role": "programmer",
+  "next_step": "После обязательного CI на d68876f16bcdc5ebbddfe16a1196bfd21261876e продолжить отделение полной команды построения Classic от App и сверить CORE02-AC01–AC05.",
+  "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX070-repair-check-901ba1b.json",
+  "prior_result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47011878681",
+  "previous_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/verification.json"
+}

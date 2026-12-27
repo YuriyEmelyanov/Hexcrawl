@@ -1,0 +1,289 @@
+{
+  "task_id": "HX-BL-088",
+  "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+  "technical_review_ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json",
+  "independent_reviewer": "Отдельный критик, первый проход без доступа к коду и критериям",
+  "blind_task": "Началась игра. У одного игрока нет героя, у второго с бумаги известны имя и Разум. Подготовьте обоих к вылазке. Определите, что изменится, если раненый герой переложит вещь. После переподключения проверьте, кому принадлежат припасы и лошадь. Затем ведущий меняет название родной деревни обоих героев.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/first.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "Из игровой панели создать героя",
+      "actual": [
+        "Персонажи",
+        "Сгенерировать героя"
+      ],
+      "baseline": [
+        "Персонажи",
+        "Сгенерировать героя"
+      ],
+      "start_hidden": true,
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/pc-creating.png"
+    },
+    {
+      "goal": "Сохранить заметку после правки Разума мастером",
+      "start_hidden": true,
+      "actual": [
+        "Ввести заметку",
+        "Сохранить",
+        "Выбрать героя снова",
+        "Раскрыть лист",
+        "Повторить ввод (требуется, потеря подтверждена)"
+      ],
+      "baseline": [
+        "Ввести заметку",
+        "Сохранить"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/lost.png"
+    }
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/pc-creating.png",
+  "mobile_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-creating.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 10,
+      "observation": "4 и 2 рациона, Буран у Ивы подтверждены после возврата, независимая правка потеряна (rations, draft, lost).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "4 и 2 рациона, Буран у Ивы подтверждены после возврата, независимая правка потеряна (rations, draft, lost).",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 8,
+      "observation": "Внести с листа и генерация явно подписаны, получатель «Игрок 3 · 1» требует знать привязку (pc-transfer).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "Внести с листа и генерация явно подписаны, получатель «Игрок 3 · 1» требует знать привязку (pc-transfer).",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 8,
+      "observation": "Два действия для генерации, повтор заметки при конфликте (маршруты выше).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "Два действия для генерации, повтор заметки при конфликте (маршруты выше).",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 5,
+      "observation": "Владелец и количество видны в инвентаре, устаревшее значение не помечено до сохранения (owners, remote).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "Владелец и количество видны в инвентаре, устаревшее значение не помечено до сохранения (owners, remote).",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 0,
+      "observation": "English примыкает к созданию, ссылка на источник и новые герои занимают место над припасами. В mobile-owners не видно ни Буранa, ни рационов. Язык перенести в настройки с доступом оттуда, оставить причину и действие скорости.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "English примыкает к созданию, ссылка на источник и новые герои занимают место над припасами. В mobile-owners не видно ни Буранa, ни рационов. Язык перенести в настройки с доступом оттуда, оставить причину и действие скорости.",
+      "checks": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Гекскроул → Персонажи сохранил выбор Ивы и Новый Яр, возврат одним нажатием (tab-return).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "В 390×844 удалось создать, увидеть припасы и лошадь без боковой прокрутки. В 844×390 доступны вкладки и результат (landscape-id, mobile-rations). Только эмуляция.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 3,
+      "observation": "Повторный выбор без перезагрузки даёт 3, но теряет введённое (reject, lost).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": "Повторный выбор без перезагрузки даёт 3, но теряет введённое (reject, lost).",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Причина штрафа указывает слот, название деревни читается прямо в листе без перехода к карте (why, id-verified).",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    }
+  ],
+  "total": 59,
+  "critical_defects": [
+    "После дистанционной правки Разума и отказа сохранения повторный выбор героя уничтожает независимый локальный текст заметки."
+  ],
+  "limitations": [
+    "Chromium и эмуляция touch, нет открытой системной клавиатуры. Время человека не измерялось.",
+    "Оценка экспертная. Аудит ограничен участком листа. Критический дефект блокирует независимо от суммы."
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": null,
+    "errors": null,
+    "first_try_success": null
+  },
+  "issues_before_owner": [
+    "После дистанционной правки Разума и отказа сохранения повторный выбор героя уничтожает независимый локальный текст заметки.",
+    "Чистый открытый лист не обновил Разум автоматически."
+  ],
+  "owner_returns": null,
+  "verdict": "blocked",
+  "next_role": "product_designer",
+  "next_step": "Пересмотреть концепцию по порогу 0–69. На чистом листе отобразить актуальную версию без повторного выбора. При непересекающихся правках сохранить черновик с новым Разумом и прежней локальной заметкой. Конфликт одного поля не затирать. Повторить проверку отзыва и обе приёмки на новом SHA.",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": null,
+  "comparison_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+  "control_audit": {
+    "scope": "Область полей игрока вблизи деревни, до назначения, при вводе и после повторного открытия. Карта, панель вкладок и виджеты вне изменённой области.",
+    "regression_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/critique.md",
+    "states": {
+      "idle": {
+        "visible": [],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-before.png",
+        "decisions": {}
+      },
+      "active": {
+        "visible": [
+          "Примета",
+          "Заметки",
+          "Деревня",
+          "Житель",
+          "Отношение",
+          "Выгода связи"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png",
+        "decisions": {
+          "Примета": {
+            "need": "опознание героя",
+            "removal_test": "При удалении поля отсутствует опознание героя в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          },
+          "Заметки": {
+            "need": "ввод свободных сведений",
+            "removal_test": "При удалении поля отсутствует ввод свободных сведений в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          },
+          "Деревня": {
+            "need": "проверка исходного места",
+            "removal_test": "При удалении поля отсутствует проверка исходного места в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          },
+          "Житель": {
+            "need": "выбор контакта",
+            "removal_test": "При удалении поля отсутствует выбор контакта в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          },
+          "Отношение": {
+            "need": "контекст связи",
+            "removal_test": "При удалении поля отсутствует контекст связи в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          },
+          "Выгода связи": {
+            "need": "видимый эффект",
+            "removal_test": "При удалении поля отсутствует видимый эффект в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-stale.png"
+          }
+        }
+      },
+      "returned": {
+        "visible": [
+          "Примета",
+          "Заметки",
+          "Деревня",
+          "Житель",
+          "Отношение",
+          "Выгода связи"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png",
+        "decisions": {
+          "Примета": {
+            "need": "опознание героя",
+            "removal_test": "При удалении поля отсутствует опознание героя в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          },
+          "Заметки": {
+            "need": "ввод свободных сведений",
+            "removal_test": "При удалении поля отсутствует ввод свободных сведений в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          },
+          "Деревня": {
+            "need": "проверка исходного места",
+            "removal_test": "При удалении поля отсутствует проверка исходного места в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          },
+          "Житель": {
+            "need": "выбор контакта",
+            "removal_test": "При удалении поля отсутствует выбор контакта в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          },
+          "Отношение": {
+            "need": "контекст связи",
+            "removal_test": "При удалении поля отсутствует контекст связи в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          },
+          "Выгода связи": {
+            "need": "видимый эффект",
+            "removal_test": "При удалении поля отсутствует видимый эффект в листе. Другое видимое поле не заменяет его.",
+            "verdict": "keep",
+            "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/mobile-final.png"
+          }
+        }
+      }
+    }
+  }
+}

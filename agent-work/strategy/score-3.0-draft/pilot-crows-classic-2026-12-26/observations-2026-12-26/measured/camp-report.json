@@ -1,0 +1,601 @@
+{
+  "scenario": "camp",
+  "profile": "CROWS",
+  "runtime_commit": "7150e2211935e52858359b657768ed925c68aa48",
+  "merged_commit": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+  "tree": "dbd96cfde2b194e8cec78c66d4452b667f6edf98",
+  "asset": "/assets/editor-B26s6sSE.js",
+  "asset_sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b",
+  "environment": "LOCALHOST controlled loopback peer/relay; test fixture, not native WAN/production/human session",
+  "observations": [
+    {
+      "id": "fixture",
+      "mode": "crows",
+      "position": "2,0",
+      "actors": [
+        "GM desktop",
+        "A 390x844 touch",
+        "B 1100x800 desktop"
+      ],
+      "controlled_loopback": true,
+      "sha256": "d44047a0d477b3da9c2395adc41ff9087d3238ac7e50b7f64f60d614bd1f4f8b"
+    },
+    {
+      "id": "crows-actors",
+      "ids": {
+        "Fenn": "af9abaa5-6f99-43ed-ab7c-3d971116c22c",
+        "Gorse": "abd5f804-92fe-467c-95c2-737b0e242eab"
+      },
+      "distinct": true,
+      "initial_rations": {
+        "Fenn": 3,
+        "Gorse": 2
+      }
+    },
+    {
+      "id": "camp-cancel",
+      "before": [
+        {
+          "rations": 3,
+          "stamina": 3
+        },
+        {
+          "rations": 2,
+          "stamina": 3
+        }
+      ],
+      "cancelled": [
+        {
+          "rations": 3,
+          "stamina": 3
+        },
+        {
+          "rations": 2,
+          "stamina": 3
+        }
+      ],
+      "preconfirm_outcomes": 0,
+      "phase_cancelled": true
+    },
+    {
+      "id": "camp-confirm",
+      "before": [
+        {
+          "rations": 3,
+          "stamina": 3
+        },
+        {
+          "rations": 2,
+          "stamina": 3
+        }
+      ],
+      "cancelled": [
+        {
+          "rations": 3,
+          "stamina": 3
+        },
+        {
+          "rations": 2,
+          "stamina": 3
+        }
+      ],
+      "after": [
+        {
+          "rations": 2,
+          "stamina": 7
+        },
+        {
+          "rations": 1,
+          "stamina": 7
+        }
+      ],
+      "reload": [
+        {
+          "rations": 2,
+          "stamina": 7
+        },
+        {
+          "rations": 1,
+          "stamina": 7
+        }
+      ],
+      "receipts": [
+        "Итог вашего отдыха · 360 мин\nFenn · восстановился · Рационы 1",
+        "Итог вашего отдыха · 360 мин\nGorse · восстановился · Рационы 1"
+      ],
+      "commands": [
+        {
+          "kind": "expedition",
+          "op": "crow-camp-request",
+          "revision": 7,
+          "status": 200
+        },
+        {
+          "kind": "expedition",
+          "op": "crow-camp-request",
+          "revision": 9,
+          "status": 200
+        }
+      ],
+      "controlled_rng": ".999 on confirmation only",
+      "normal_primary_actions": "one player request, one GM confirm; evidence navigation separate"
+    }
+  ],
+  "case_results": [
+    {
+      "case_id": "H05.1",
+      "outcome": "PASS",
+      "reason": "Two owners at home protected fixture, guest request via actual tap, both observe pending, GM cancellation leaves exact stamina/rations and no roll; ordinary new request + one GM confirm, no manual rolls or per-hero confirms, own private receipts and exact rest/resource readback conserved after F5. No mocked rules, only controlled no-event RNG.",
+      "evidence": [
+        "camp-cancel",
+        "camp-confirm",
+        "camp-draft-before-cancel.png",
+        "camp-confirmed.png",
+        "camp-guest-receipt.png"
+      ],
+      "source_readback": "scripts/vtt-preview/crow-day-procedure.mjs:642-648 request/cancel only draft state; 865-881 confirm performs debit then continueRest(random), verified exact runtime source and UI no preconfirm outcomes/debit"
+    },
+    {
+      "case_id": "R04.1",
+      "outcome": "PARTIAL",
+      "reason": "Personal ration trigger/debit, cancelled no debit and F5 no double-charge verified; separate light/ammunition variant not exercised."
+    },
+    {
+      "case_id": "P04.2",
+      "outcome": "PARTIAL",
+      "reason": "Eligible protected-rest stamina/ration recovery verified; Miasma and ineligible actor/other restoration branches not exercised."
+    }
+  ],
+  "errors": [],
+  "harness_sha256": "4e056aa63540172eaa438794a320656eb8067c572e933718e58122a40fea028b",
+  "telemetry_sha256": "87a5fe63657ae7fcf31b3aac7e901070b2a63dea625d8b494ae3c2bddf8e7bd9",
+  "status": "SCRIPTED_WORKFLOW_COMPLETE",
+  "measurement": {
+    "method": {
+      "name": "trusted/synthetic browser DOM event observation of Playwright script",
+      "wall_time": "scripted step wall time incl automation/network/storage waits. This is NOT measured human time.",
+      "click_tap_key_counts": "Separate trusted click_mouse, click_touch (tap), click_pen, click_keyboard_or_unknown, keydown and repeat. Pointerdown/drag_start/drop/input/change diagnostics overlap clicks; do not sum all event types into a human action total.",
+      "programmatic": "fill/selectOption/setInputFiles/browser navigation may use synthetic or trusted input/change events without physical clicks/keypresses; scripted operations are separately tagged where directly observed. Do not equate synthetic events to people actions.",
+      "coverage": "Local controlled loopback peer/relay fixture, NOT native transport and NOT production. Explicit fixed RNG only in named roles/camp test phases. Step case IDs are references; case_results holds full/partial outcomes. Verification-only interactions separated.",
+      "privacy": "No key text, input content, selectors, URLs or access data collected by telemetry. Counts may undercount around sudden navigation/close; drain warnings retained."
+    },
+    "total_scripted_wall_seconds": 14.662,
+    "steps": [
+      {
+        "id": "step-001",
+        "profile": "CROWS",
+        "label": "exact artifact readback and fresh room/guest setup",
+        "case_ids": [
+          "G01.1",
+          "G07.1",
+          "P01.4"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_pointer_down_mouse": 4,
+            "trusted_click_mouse": 4
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "navigation.goto": 1,
+            "setInputFiles-map": 1
+          },
+          "A": {
+            "navigation.goto-invite": 1
+          },
+          "B": {
+            "navigation.goto-invite": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 5.621,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-002",
+        "profile": "CROWS",
+        "label": "import owned Crows heroes and choose party",
+        "case_ids": [
+          "P01.1",
+          "H01.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 5,
+            "trusted_click_mouse": 5
+          },
+          "A": {
+            "trusted_pointer_down_touch": 2,
+            "trusted_click_touch": 2,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "synthetic_input": 1,
+            "synthetic_change": 1,
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3,
+            "synthetic_click_keyboard_or_unknown": 1,
+            "synthetic_input": 1,
+            "synthetic_change": 1
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {
+            "setInputFiles-hero": 1
+          },
+          "B": {
+            "setInputFiles-hero": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 1.405,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-003",
+        "profile": "CROWS",
+        "label": "capture actual pre-camp inventory and health",
+        "case_ids": [
+          "H05.1",
+          "R04.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {},
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {
+            "download-hero-evidence": 1
+          },
+          "B": {
+            "download-hero-evidence": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.215,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-004",
+        "profile": "CROWS",
+        "label": "return from evidence exports to camp views",
+        "case_ids": [
+          "H05.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.301,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-005",
+        "profile": "CROWS",
+        "label": "guest request then GM cancellation without effect",
+        "case_ids": [
+          "H05.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "A": {
+            "trusted_pointer_down_touch": 1,
+            "trusted_click_touch": 1
+          },
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 1.74,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-006",
+        "profile": "CROWS",
+        "label": "cancelled plan income/health exact negative readback",
+        "case_ids": [
+          "H05.1",
+          "R04.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {},
+          "A": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 3,
+            "trusted_click_mouse": 3
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {
+            "download-hero-evidence": 1
+          },
+          "B": {
+            "download-hero-evidence": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.247,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-007",
+        "profile": "CROWS",
+        "label": "return from evidence exports to camp views a second time",
+        "case_ids": [
+          "H05.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {},
+          "A": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 2,
+            "trusted_click_mouse": 2
+          }
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 0.184,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-008",
+        "profile": "CROWS",
+        "label": "ordinary player request plus GM confirmation, no extra roll",
+        "case_ids": [
+          "H05.1",
+          "P04.2",
+          "R04.1"
+        ],
+        "phase_kind": "scripted_gameplay",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "A": {
+            "trusted_pointer_down_touch": 1,
+            "trusted_click_touch": 1
+          },
+          "B": {}
+        },
+        "script_operations": {
+          "GM": {},
+          "A": {},
+          "B": {}
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.176,
+        "status": "SCRIPTED_BOUNDARY_REACHED"
+      },
+      {
+        "id": "step-009",
+        "profile": "CROWS",
+        "label": "actual post-rest sheet balances and negative no re-debit F5",
+        "case_ids": [
+          "H05.1",
+          "P04.2",
+          "R04.1"
+        ],
+        "phase_kind": "verification_only",
+        "events": {
+          "GM": {
+            "trusted_pointer_down_mouse": 1,
+            "trusted_click_mouse": 1
+          },
+          "A": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6
+          },
+          "B": {
+            "trusted_pointer_down_mouse": 6,
+            "trusted_click_mouse": 6
+          }
+        },
+        "script_operations": {
+          "GM": {
+            "navigation.reload": 1
+          },
+          "A": {
+            "download-hero-evidence": 2,
+            "navigation.reload": 1
+          },
+          "B": {
+            "download-hero-evidence": 2,
+            "navigation.reload": 1
+          }
+        },
+        "human_effort_seconds": null,
+        "human_action_counts": null,
+        "full_case_result": "NOT_RUN_AS_FULL_MODEL_CASE",
+        "scripted_wall_seconds": 2.498,
+        "status": "SCRIPTED_WORKFLOW_COMPLETE"
+      }
+    ],
+    "notes": [
+      {
+        "step_id": "step-005",
+        "profile": "CROWS",
+        "case_ids": [
+          "H05.1"
+        ],
+        "kind": "legitimate_gm_decision",
+        "description": "GM chooses to refuse first proposed camp; this is legitimate adjudication, not bookkeeping."
+      },
+      {
+        "step_id": "step-008",
+        "profile": "CROWS",
+        "case_ids": [
+          "H05.1",
+          "P04.2",
+          "R04.1"
+        ],
+        "kind": "legitimate_gm_decision",
+        "description": "GM accepts ordinary default camp plan, no extra rule or resource input."
+      },
+      {
+        "step_id": "step-009",
+        "profile": "CROWS",
+        "case_ids": [
+          "H05.1",
+          "P04.2",
+          "R04.1"
+        ],
+        "kind": "external_bookkeeping_probe",
+        "description": "No external tool or manual bookkeeping was performed to complete this scripted sequence; evidence exports are verification only. Human real-table frequency/time and external bookkeeping requirement remain unmeasured.",
+        "performed_externally": false,
+        "external_action_count": null,
+        "external_seconds": null
+      }
+    ],
+    "unattributed_events": {
+      "GM": {},
+      "A": {},
+      "B": {}
+    },
+    "drain_warnings": [],
+    "human_effort_seconds": null,
+    "external_bookkeeping_actual_seconds": null,
+    "external_bookkeeping_actual_actions": null
+  },
+  "command_trace": [
+    {
+      "kind": "register-hero-player",
+      "status": 200
+    },
+    {
+      "kind": "register-hero-player",
+      "status": 200
+    },
+    {
+      "kind": "import-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "import-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-camp-request",
+      "revision": 7,
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "expedition",
+      "op": "crow-camp-request",
+      "revision": 9,
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    },
+    {
+      "kind": "export-crow-hero",
+      "status": 200
+    }
+  ]
+}

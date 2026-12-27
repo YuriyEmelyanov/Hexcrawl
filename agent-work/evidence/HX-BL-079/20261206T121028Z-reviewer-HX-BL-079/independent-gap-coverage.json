@@ -1,0 +1,51 @@
+{
+  "head_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "dd9e00a11b80523f89224f6fe4cbebcbd561cb06",
+  "pr": 540,
+  "independent": true,
+  "passed": [
+    "Full same-generation cache with relay gap:[3] shows no warning",
+    "Uncovered prefix still warns",
+    "All returned events expired but complete cache shows no warning",
+    "Preview actual durable restart and compiled Sites replacement still warn; draft and earlier/new order survive reload"
+  ],
+  "finding": {
+    "id": "HX079-REV-09",
+    "contract": [
+      "CHAT-R04",
+      "CHAT-AC02"
+    ],
+    "severity": "medium",
+    "observed": "Worker with individual expiry returns cursor 5, gap:true and [3,5] after position 1. Shared local cache already has 2, but neither tab has 4. Current client displays [1,2,3,5] without a warning because it checks only the prefix up to the first returned event.",
+    "expected": "Suppress the relay warning only if the merged cache and the new response cover the entire same-stream sequence interval through the returned cursor. Report an interior omission too.",
+    "steps": [
+      "A holds sampled :1, B saves :1/:2.",
+      "Accept :3 and :5 with +5s test drift, and :4 on ordinary Worker clock. Advance the simulated clock until ordinary events expire while :3 and :5 remain.",
+      "Release A. Its real compiled Sites Worker returns [3,5] and gap:true after :1. A’s rendered sequence [1,2,3,5] is missing :4 and warning is empty."
+    ]
+  },
+  "environment": "Exact compiled Sites Worker in Chromium with local SQLite D1 and per-request controlled time; real durable Preview restart",
+  "ci": [
+    [
+      "browser",
+      "in_progress",
+      null
+    ],
+    [
+      "check",
+      "in_progress",
+      null
+    ],
+    [
+      "world-random",
+      "in_progress",
+      null
+    ],
+    [
+      "engraved-map-comparison",
+      "completed",
+      "skipped"
+    ]
+  ]
+}

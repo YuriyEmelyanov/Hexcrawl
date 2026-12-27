@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX069-RV10-city-023655",
+  "status": "implementation_checkpoint",
+  "result": "RV10 воспроизведён на исходной версии и исправлен. Эйкбю, имя, заметка и порт внешней тропы остаются. На исходной карте сосед при перебросе меняется с 8 до 6 гексов.",
+  "pr": 528,
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+  "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "prior_review_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/README.md",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 21,
+      "total": 21
+    },
+    "negative_control": "failed on f5d4041 with DETAIL1 incomplete_route_coverage",
+    "chromium": {
+      "browser": true,
+      "seed": 6,
+      "newVariant": true,
+      "oldNeighbor": 8,
+      "newNeighbor": 6,
+      "cityId": "detail-poi:1",
+      "cityName": {
+        "en": "Eikby",
+        "ru": "Эйкбю",
+        "kind": "settlement",
+        "model": "germanic",
+        "revision": 0
+      },
+      "port": [
+        {
+          "kind": "route",
+          "routeKind": "trail",
+          "routeId": "road:1",
+          "accessNodeId": "port:1,0|2,0:11,0",
+          "entry": {
+            "x": 10.9,
+            "y": 0
+          }
+        }
+      ],
+      "roadName": {
+        "ru": "Западная тропа",
+        "en": "West trail"
+      },
+      "note": "Заметка мастера 🧭\nExact note",
+      "undo": true,
+      "redo": true,
+      "coldImport": true,
+      "dialogs": []
+    },
+    "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224"
+  },
+  "test_change_summary": {
+    "base_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node mapTransactions",
+    "scenario_risk": "Город с действующей внешней тропой и исчезающей при перебросе дорогой. Проверяются допустимый новый вариант, старый точный порт, отмена, повтор и JSON.",
+    "reuse_or_new_reason": "Предыдущий город проверяет несовместимое новое примыкание. Здесь старое примыкание существует до переброса и исчезает вместе с заменяемой дорогой.",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/3a761102737c15861c6d07ca91121972c0bb8d23"
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "После обязательного CI на 3a76110 передать на независимую повторную приёмку RV10 на карте Эйкбю плюс регрессии RV01–RV09.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-RV10-city-023655-ci.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:37:08.218Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:41:26.355Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:41:28.551Z"
+}

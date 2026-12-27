@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
+  "status": "completed",
+  "stage": "AWN-obs-02 no-enclave runtime verification",
+  "started_at": "2026-12-03T03:02:22.352Z",
+  "completed_at": "2026-12-03T03:12:32.759Z",
+  "base_sha": "9dd140a5aa66b80b3667c954f3d2553bd7a2a251",
+  "branch": "agent-operations",
+  "selection": {
+    "chosen": "Close the remaining independent AWN-obs-02 no-enclave save/reopen runtime case.",
+    "alternatives": [
+      {
+        "task": "Immediately retry r/DnD exact gap19",
+        "reason_not_chosen": "The same archive source had just returned repeat timeouts; its timestamp-safe checkpoint was already saved without cursor advance."
+      },
+      {
+        "task": "Start another broad top20 formalization slice",
+        "reason_not_chosen": "Not bounded enough for the remaining stage window and lower priority than closing a pre-defined acceptance case."
+      }
+    ]
+  },
+  "result_condition": "Exact JSON/UI evidence that a map without enclave preserves water and ruins without inventing settlement, or exact runtime blocker.",
+  "outcome": {
+    "condition_met": true,
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+    "new_knowledge": "The no-enclave branch of AWN-obs-02 passes live JSON round-trip: 0 settlements remain 0 while two ruins and lake terrain persist.",
+    "consequence": "AWN-obs-02 stays partial only because the typed enclave→water/resource relation is absent; the independent no-enclave uncertainty is closed.",
+    "rating_changed": false,
+    "score_changed": false,
+    "product_queue_changed": false
+  },
+  "saved_results": [
+    "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+    "agent-work/research/top20-l1/games/AWN.json",
+    "agent-work/research/top20-l1/index.json",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json"
+  ],
+  "exact_continuation": {
+    "primary": "Return to r/DnD exact gap19 after archive-source cooldown, preserving after=1795084631 and overlap ID 19sv8jf3snznk.",
+    "AWN_remaining": "Implement/verify a native typed relation enclave→water/resource ID, then round-trip E→W1,R with same-named W2."
+  },
+  "needs_owner_action": false,
+  "errors": [
+    {
+      "operation": "First file chooser attempts against the hidden native input and generated Choose File accessibility control",
+      "observed_error": "Timed out after 10000ms waiting for file chooser.",
+      "cause_status": "confirmed",
+      "resolution": "Used the visible Load JSON application control, which opened the chooser and completed import."
+    }
+  ]
+}

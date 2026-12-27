@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "stage": "product_review",
+  "from_role": "reviewer",
+  "to_role": "product_designer",
+  "next_role": "product_designer",
+  "at": "2026-12-19T12:08:58.453Z",
+  "source_ref": "agent-work/handoffs/20261219T111907Z-programmer-HX-BL-088-reviewer.json",
+  "source_result_ref": "agent-work/results/20261219T120707Z-reviewer-HX-BL-088.json",
+  "scope_ref": "agent-work/evidence/HX-BL-088/20261219T120707Z-reviewer-HX-BL-088/scope.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "final_spec_version": "F2.1",
+  "pr": 555,
+  "branch": "feature/hx-bl-088-crows-hero",
+  "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039",
+  "technical_review_ref": "agent-work/evidence/HX-BL-088/20261219T120707Z-reviewer-HX-BL-088/review.md",
+  "open_ids": [],
+  "open_question_ids": [],
+  "expected_observation": "Независимый первый проход и полная сверка продуктового результата с целями/сценариями F2.1 на той же точной сборке. Не использовать проверяющего, который делал концепцию или реализацию.",
+  "blind_prompt": {
+    "role": "Ведущий и игроки",
+    "initial_state": "Началась игра. У одного игрока нет героя, у второго с бумаги известны имя и Разум.",
+    "goal": "Подготовьте обоих к вылазке. Определите, что изменится, если раненый герой переложит вещь. После переподключения проверьте, кому принадлежат припасы и лошадь. Затем ведущий меняет название родной деревни обоих героев.",
+    "restriction": "На первой попытке не показывать авторскую методику, макеты, карту требований и результаты проверяющих."
+  },
+  "condition_to_continue": "Техническая приёмка пройдена на a45b268; продуктовый этап только после отдельного решения владельца. Текущим решением разрешены доводка и независимая техническая проверка; продуктовая приёмка, стенд и выпуск не открыты. При изменении head/base/tree сверить и заново подтвердить технический результат.",
+  "next_step": "После отдельного разрешения владельца провести независимую продуктовую приёмку HX-BL-088 на этой точной сборке. Первая попытка без авторских подсказок; затем сверка с требованиями. До нового разрешения этап не запускать.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261219T120707Z-reviewer-HX-BL-088/review.md",
+    "agent-work/evidence/HX-BL-088/20261219T120707Z-reviewer-HX-BL-088/scope.json",
+    "agent-work/evidence/HX-BL-088/20261219T120707Z-reviewer-HX-BL-088/score-assessment.json"
+  ],
+  "product_review_authorized": false,
+  "product_review_started": false,
+  "release_authorized": false
+}

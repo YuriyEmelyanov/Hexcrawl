@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-083300-worldbuilding-february-early-gaps",
+  "stage": "reddit_worldbuilding_february_early_gaps",
+  "launch_started_at": "2026-12-04T08:33:00.711375Z",
+  "started_at": "2026-12-04T08:55:34Z",
+  "recorded_at": "2026-12-04T09:04:28Z",
+  "status": "checkpoint_saved",
+  "base_sha": "bde6bbbc74f7252c9a4660c1b3100ef0ea25b498",
+  "last_successful_step": "Archive window partition verified against raw IDs and screened at pinned registry/evidence versions.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "confirm intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-early-gaps-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Selected exact gaps were rechecked with narrower fallback windows. Remaining intervals are recorded individually.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-early-gaps-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-083300-worldbuilding-february-early-gaps.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-early-gaps-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "stats": {
+    "previous_records": 49678,
+    "observed_ids": 5450,
+    "distinct_ids_added": 86,
+    "records": 49764,
+    "verified_seconds": 2182200,
+    "verified_seconds_added": 150000,
+    "windows_attempted": 115,
+    "windows_closed": 69,
+    "windows_partly_closed": 33,
+    "remaining_intervals": 195,
+    "newly_checked_stage_open_intervals": 95,
+    "text_unavailable_in_replay": 39,
+    "new_texts_recovered": 0,
+    "text_unavailable_cumulative": 348,
+    "candidates": 27,
+    "supplemental_duplicate_records": 0,
+    "new_ranked_pairs": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-02",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1769945400,
+      "to_epoch_exclusive": 1769946000
+    },
+    "open_intervals": 195,
+    "untraversed_from_epoch": null,
+    "preferred_after_this_stage": "Check the remaining exact February windows, favoring unattempted half-hours. Then take the next accessible non-DnD cell."
+  },
+  "needs_owner_action": false
+}

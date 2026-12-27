@@ -1,0 +1,39 @@
+{
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+  "tree_sha": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+  "cases": [
+    {
+      "suite": "node",
+      "added": 7,
+      "removed": 0,
+      "modified": 1,
+      "scenario": "Семь новых случаев в test/crowsHero.test.mjs. В одном уже существовавшем сценарии сервиса дополнена проверка Crows и оставлены Classic, Mythic и Knave.",
+      "reference": "test/crowsHero.test.mjs; test/vttStaticRoomService.test.mjs",
+      "reuse_or_new_reason": "В текущей базе эти случаи отсутствовали или не проверяли один источник скорости."
+    },
+    {
+      "suite": "browser",
+      "added": 0,
+      "removed": 0,
+      "modified": 4,
+      "scenario": "Расширены сценарий места и листа и 11 участников. Два унаследованных изменения черновика уточняют ожидание переключения автора хода и выбор summary в HTTPS-сценарии.",
+      "reference": "test/browser/vtt-place-cards.mjs; test/browser/party-journey.mjs; test/browser/vtt-static.mjs; test/browser/vtt-production-preview.mjs",
+      "reuse_or_new_reason": "Расширение существующих сценариев VTT, без нового скрипта."
+    }
+  ],
+  "source": "git diff --unified=0 b6cbe66437ee1048b93c3373dfb4bc500edaf990 5f88f986c438f60691a0d72585fe1d96431c4fd6 -- test",
+  "executed": {
+    "targeted_node": {
+      "executed": 27,
+      "passed": 27,
+      "skipped": 0
+    },
+    "targeted_browser": {
+      "executed": 2,
+      "passed": 2,
+      "skipped": 0
+    }
+  },
+  "notes": "Случаи в браузере считаются по двум существующим скриптам и не суммируются с Node. Полный suite отдельно в Check."
+}

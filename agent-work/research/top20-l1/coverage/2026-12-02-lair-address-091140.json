@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-lair-address-091140",
+  "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
+  "status": "published_tree_classic_browser_lair_checks",
+  "verified_at": "2026-12-02T09:16:47Z",
+  "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "publication_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
+  "release_source_blobs": {
+    "src/App.tsx": "cbd5778001abc6a84a9aff87be076b13f43e5366",
+    "src/manualPois.ts": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+    "src/saveValidation.ts": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530"
+  },
+  "method": {
+    "build": "npm run build; совпадающее дерево принятого и опубликованного коммитов подтверждено записью проверяющего PR524.",
+    "runtime": "Chromium 1500×1000, реальный импорт, редактор, перенос, экспорт файла JSON, перезагрузка страницы и повторный импорт на localhost.",
+    "fixtures": "Две синтетические карты Classic из восьми гексов, версия JSON 10, seed 42.",
+    "reproduce": "Сохранить runner_source как research-lair.mjs в корне, выбрать доступный Chromium, собрать дерево и поднять dist на 127.0.0.1:46983. Затем node research-lair.mjs.",
+    "runner_sha256": "a2d80f891bfef3cb96d8843b9fc030cd09a22ebd7de13d3d7af9ed6a17975216",
+    "runner_source": "import fs from 'node:fs/promises';\nimport assert from 'node:assert/strict';\nimport {chromium} from 'playwright';\nimport {regionFixture} from './test/helpers/region-fixture.mjs';\nimport {createGenerationState} from './src/worldRandom.ts';\n\nconst base = 'http://127.0.0.1:46983';\nconst browser = await chromium.launch({headless:true,executablePath:'/tmp/hx524-08-chromium',args:['--no-sandbox','--disable-dev-shm-usage']});\nconst coords = [[0,0],[1,0],[1,-1],[2,0],[2,-1],[3,0],[3,-1],[1,1]];\nconst toHex = ([q,r])=>({q,r});\nconst markerKeys = (map)=>map.regions[0].pointsOfInterest.map(h=>h.q+','+h.r).sort();\nconst fixtures = {\n  DND5:{note:'Хранители A — шесть гоблинов.', source:'2,0', target:'1,1', markers:coords.slice(1,7)},\n  OSE:{note:'Огры: 45. Броски 4 и 5, дикое логово.',source:'2,0',target:'1,0',markers:[[2,0]]}\n};\nfunction makeFixture(config) {\n  const doc=regionFixture();\n  doc.version = 10;\n  doc.generation=createGenerationState(42);\n  const region=doc.map.regions[0];\n  region.hexes=coords.map(toHex);\n  region.finalSize=coords.length;\n  region.biomeLandType='wild';\n  region.pointsOfInterest=config.markers.map(toHex);\n  region.pointOfInterestKinds=Object.fromEntries(config.markers.map(x=>[x.join(','),'lair']));\n  doc.map.regions=[region];\n  doc.map.seas=[];\n  doc.map.nextSeaId=1;\n  doc.map.gmNotesByHexKey=Object.fromEntries(config.markers.filter(x=>x.join(',')!==config.source).map((x,i)=>[x.join(','),'Заметка логова '+(i+1)]));\n  doc.map.editorNames=Object.fromEntries(config.markers.map((x,i)=>['poi:1:'+x.join(','),{ru:x.join(',')===config.source?'Логово A':'Логово '+(i+1),en:x.join(',')===config.source?'Lair A':'Lair '+(i+1)}]));\n  return doc;\n}\nasync function check(kind,c) {\n  const ctx=await browser.newContext({viewport:{width:1500,height:1000},acceptDownloads:true});\n  await ctx.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());\n  const p=await ctx.newPage();\n  p.setDefaultTimeout(9000);\n  const errors=[], dialogs=[];\n  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>{dialogs.push(d.message());return d.dismiss()});\n  const button=name=>p.getByRole('button',{name,exact:true});\n  const select=key=>p.locator('polygon.hex[data-hex-key=\"'+key+'\"]').click({force:true});\n  const read=async()=>{\n    const menu=p.locator('details.export-menu');\n    if(await menu.getAttribute('open')===null)await menu.locator('summary').click();\n    const [download]=await Promise.all([p.waitForEvent('download'),button('JSON').click()]);\n    const json=JSON.parse(await fs.readFile(await download.path(),'utf8'));\n    if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();\n    return json;\n  };\n  const load=async doc=>{\n    await p.locator('input[type=file]').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});\n    await p.locator('polygon.hex[data-hex-key=\"2,0\"]').waitFor();\n    await p.waitForFunction(()=>document.querySelector('.controls--transfer > button')&&!document.querySelector('.controls--transfer > button').disabled);\n  };\n  await p.goto(base);\n  if(await button('Переключить на русский').count())await button('Переключить на русский').click();\n  await load(makeFixture(c));\n  await select(c.source);\n  const initial=await read();\n  assert.equal(initial.map.editorNames['poi:1:'+c.source]?.ru,'Логово A','actual import preserved the fixture name');\n  assert.equal(markerKeys(initial.map).length,c.markers.length);\n  const edit=button('Редактировать');\n  if(await edit.count())await edit.click();\n  await button('Добавить заметку').click();\n  const text=p.getByRole('textbox',{name:'Заметки мастера'});\n  await text.fill(c.note);await text.press('Escape');\n  const before=await read();\n  assert.equal(before.map.gmNotesByHexKey[c.source],c.note);\n  await p.locator('[data-poi-move]').click();\n  const [q,r]=c.target.split(',');\n  await p.getByRole('textbox',{name:'Новый гекс q',exact:true}).fill(q);\n  await p.getByRole('textbox',{name:'Новый гекс r',exact:true}).fill(r);\n  assert.equal(await button('Готово').isEnabled(),true);\n  await button('Готово').click();\n  const moved=await read();\n  const key='poi:1:'+c.target, sourceKey='poi:1:'+c.source;\n  assert.equal(moved.map.regions[0].pointOfInterestKinds[c.target],'lair');\n  assert.equal(moved.map.editorNames[key]?.ru,'Логово A');\n  assert.equal(moved.map.editorNames[sourceKey],undefined);\n  assert.deepEqual(markerKeys(moved.map).filter(x=>x!==c.target),markerKeys(before.map).filter(x=>x!==c.source));\n  assert.deepEqual(Object.fromEntries(Object.entries(moved.map.editorNames).filter(([k])=>k!==key)),Object.fromEntries(Object.entries(before.map.editorNames).filter(([k])=>k!==sourceKey)));\n  assert.equal(moved.map.gmNotesByHexKey[c.source],c.note);\n  assert.equal(moved.map.gmNotesByHexKey[c.target],undefined);\n  assert.deepEqual(moved.map.gmNotesByHexKey,before.map.gmNotesByHexKey);\n  await p.reload();await load(moved);\n  await select(c.target);\n  const opened=await read();\n  assert.deepEqual(opened.map.editorNames,moved.map.editorNames);\n  assert.deepEqual(opened.map.gmNotesByHexKey,moved.map.gmNotesByHexKey);\n  assert.deepEqual(markerKeys(opened.map),markerKeys(moved.map));\n  assert.equal(opened.map.regions[0].pointOfInterestKinds[c.target],'lair');\n  assert.equal(await p.locator('.gm-notes').filter({hasText:c.note}).count(),0);\n  await select(c.source);\n  assert.equal(await p.locator('.gm-notes').filter({hasText:c.note}).count(),1);\n  const modes=await p.getByRole('combobox',{name:'Режим',exact:true}).locator('option').evaluateAll(options=>options.map(o=>({value:o.value,text:o.textContent.trim()})));\n  assert.deepEqual(errors,[]);assert.deepEqual(dialogs,[]);\n  await ctx.close();\n  return {kind,source:c.source,target:c.target,countBefore:markerKeys(before.map).length,countAfter:markerKeys(opened.map).length,nameMoved:true,typeMoved:true,otherNamesAndAddressesPreserved:true,noteBefore:before.map.gmNotesByHexKey,noteAfterReopen:opened.map.gmNotesByHexKey,importVersion:initial.version,exportVersion:opened.version,checkedDomAtOldAndNew:true,modes,oseHeadcountEnteredByTester:kind==='OSE'?45:null,checkedTypedCountOrRoll:false,errors,dialogs};\n}\nconst result=[];\ntry{\n  for(const [kind,c] of Object.entries(fixtures)){const r=await check(kind,c);result.push(r);console.log(JSON.stringify(r));}\n  await fs.writeFile('lair-evidence.json',JSON.stringify(result,null,2)+'\\n');\n}finally{await browser.close();}\n"
+  },
+  "tests": [
+    {
+      "kind": "DND5",
+      "source": {
+        "ref": "agent-work/market/rules/DND5-2014.json#DND5-2014-015",
+        "edition": "D&D 5e Dungeon Master's Guide 2014, русский перевод PHantom 2016",
+        "locator": "historical printed p108 Логова чудовищ"
+      },
+      "target": "1,1",
+      "countBefore": 6,
+      "countAfter": 6,
+      "nameMoved": true,
+      "typeMoved": true,
+      "otherNamesAndAddressesPreserved": true,
+      "noteBefore": {
+        "1,0": "Заметка логова 1",
+        "1,-1": "Заметка логова 2",
+        "2,-1": "Заметка логова 3",
+        "3,0": "Заметка логова 4",
+        "3,-1": "Заметка логова 5",
+        "2,0": "Хранители A — шесть гоблинов."
+      },
+      "noteAfterReopen": {
+        "1,0": "Заметка логова 1",
+        "1,-1": "Заметка логова 2",
+        "2,-1": "Заметка логова 3",
+        "3,0": "Заметка логова 4",
+        "3,-1": "Заметка логова 5",
+        "2,0": "Хранители A — шесть гоблинов."
+      },
+      "importVersion": 10,
+      "exportVersion": 10,
+      "checkedDomAtOldAndNew": true,
+      "oseHeadcountEnteredByTester": null,
+      "checkedTypedCountOrRoll": false,
+      "errors": [],
+      "dialogs": [],
+      "id": "DND5-2014-015-L1-v2-draft",
+      "disposition": "keep_L1",
+      "implementation": "partial",
+      "candidate_criteria": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "observed": "Шесть логовищ остались. У логова A имя и тип перешли из (2,0) в (1,1). Текст о его обитателях после повторного открытия остался в (2,0). Остальные пять адресов, имена и заметки остались прежними.",
+      "limit": "Проверен путь гексовой заметки. Формулировка и нормативность числа логовищ DMG 2014, с. 108 не сверены."
+    },
+    {
+      "kind": "OSE",
+      "source": {
+        "ref": "https://www.oldschoolessentials.necroticgnome.com/rules/doku.php?id=monsters:game_statistics",
+        "edition": "Old-School Essentials Online Rules Reference, редакция 2026",
+        "locator": {
+          "section": "Game Statistics / Number Appearing + Ogre; Designing a Wilderness, шаг 4",
+          "web_lines": [
+            313,
+            320
+          ],
+          "page_last_modified": "2026-08-02"
+        }
+      },
+      "target": "1,0",
+      "countBefore": 1,
+      "countAfter": 1,
+      "nameMoved": true,
+      "typeMoved": true,
+      "otherNamesAndAddressesPreserved": true,
+      "noteBefore": {
+        "2,0": "Огры: 45. Броски 4 и 5, дикое логово."
+      },
+      "noteAfterReopen": {
+        "2,0": "Огры: 45. Броски 4 и 5, дикое логово."
+      },
+      "importVersion": 10,
+      "exportVersion": 10,
+      "checkedDomAtOldAndNew": true,
+      "oseHeadcountEnteredByTester": 45,
+      "checkedTypedCountOrRoll": false,
+      "errors": [],
+      "dialogs": [],
+      "id": "OSE-ORR-2026-WILDERNESS-LAIR-L1",
+      "disposition": "keep_L1",
+      "implementation": "partial",
+      "candidate_criteria": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "observed": "Имя и тип логова перешли из (2,0) в (1,0). Введённая вручную запись о 45 ограх после повторного открытия осталась в (2,0).",
+      "limit": "Число введено вручную. Автоматическое вычисление 5 × (4 + 5) и отдельное поле численности не проверялись."
+    }
+  ],
+  "limitations": [
+    "Проверен путь гексовых заметок, показ и перенос имени и типа. Для отдельного числового поля и формулы исполнения не наблюдались.",
+    "Это исследовательский прогон. Баллы или поддержку приложения не переутверждает."
+  ]
+}

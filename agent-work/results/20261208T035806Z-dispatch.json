@@ -1,0 +1,173 @@
+{
+  "launch_started_at": "2026-12-08T03:58:06.898194Z",
+  "first_self_recorded_utc": "2026-12-08 03:58:48 UTC",
+  "launch_timestamp_source": "matching recorded current automation run",
+  "completed_at": "2026-12-08T04:09:43Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "stop_reason": "waiting_owner_or_host_after_material_reserve",
+  "stages": [
+    {
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "status": "private_owner_acceptance_ready",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "version": 51,
+      "result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
+      "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T040144Z-programmer-HX-BL-085/private-stand.json"
+    },
+    {
+      "task_id": "HX-BL-080",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R3",
+      "result_ref": "agent-work/results/20261208T040554Z-business_analyst-HX-BL-080.json",
+      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+      "summary": "Разделил пересчёт эффектов при откате игровых часов и сохранение подтверждённых действий вылазки, добавил проверки позднего входа и восстановления приватной копии."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R5",
+      "result_ref": "agent-work/results/20261208T040735Z-business_analyst-HX-BL-096.json",
+      "draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
+      "summary": "Исправил устаревшее правило в черновике лагеря. При возврате часов эффекты вновь активны в своём интервале, принятый лагерь и расход припаса остаются однократными."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R4",
+      "result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
+      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+      "summary": "Добавил приёмку повторного перехода через полночь после исправления часов и последствия для остатка пути, встреч и двух вариантов DAY-Q04."
+    }
+  ],
+  "waiting": [
+    {
+      "task_id": "HX-BL-079",
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "stage_readiness": "waiting_hosting_scheduler_and_private_slot",
+      "next_role": "programmer",
+      "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "stage_readiness": "waiting_owner_acceptance",
+      "next_role": "owner",
+      "next_step": "Принять карточки, назначения и восстановление кампании на приватном стенде v51 по сценарию. Для публичного выпуска требуется отдельное решение по проверенному пакету.",
+      "next_handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json"
+    }
+  ],
+  "verified_pr_heads": [
+    {
+      "number": 540,
+      "state": "open",
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 545,
+      "state": "open",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "draft": true,
+      "merged": false
+    }
+  ],
+  "release_checks": [
+    {
+      "run_id": "20261208T040144Z-programmer-HX-BL-085",
+      "in_register": false,
+      "released": true
+    },
+    {
+      "run_id": "20261208T040554Z-business_analyst-HX-BL-080",
+      "in_register": false,
+      "released": true
+    },
+    {
+      "run_id": "20261208T040735Z-business_analyst-HX-BL-096",
+      "in_register": false,
+      "released": true
+    },
+    {
+      "run_id": "20261208T040849Z-business_analyst-HX-BL-092",
+      "in_register": false,
+      "released": true
+    }
+  ],
+  "publications_this_run": [],
+  "current_private_stand": {
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+    "version": 51,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "awaiting_owner_acceptance",
+    "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T040144Z-programmer-HX-BL-085/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json"
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-08 04:00:28 UTC",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T21:39:48.136121+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-08T04:09:43Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T21:39:48.136121+00:00",
+      "error": null
+    },
+    "restored": false,
+    "replaced_automation": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": false,
+      "reason": "Owner directed pausing the old job after confirming its replacement; do not enable duplicate."
+    }
+  },
+  "latest_approval_blob": "935e20f40280e08bd274031887abb22f85252be3",
+  "next": {
+    "state": "waiting_owner_or_host",
+    "pr545": "Owner tests exact PR545 on v51; a later public release requires separate owner permission and independent acceptance of the exact release package.",
+    "pr540": "Use an authorized available host with genuine background Worker scheduler and independent D1 read without room requests.",
+    "reserve": "Re-evaluate on material new inputs."
+  },
+  "time_gate": {
+    "launch_started_at": "2026-12-08T03:58:06.898194Z",
+    "window_seconds": 3600,
+    "role_threshold_seconds_exclusive": {
+      "programmer": 1800,
+      "business_analyst": 1200,
+      "reviewer": 1200
+    },
+    "stage_claimed_at": [
+      {
+        "task_id": "HX-BL-085",
+        "at": "2026-12-08T04:01:44Z",
+        "remaining_ms": 3382898
+      },
+      {
+        "task_id": "HX-BL-080",
+        "at": "2026-12-08T04:05:54Z",
+        "remaining_ms": 3132898
+      },
+      {
+        "task_id": "HX-BL-096",
+        "at": "2026-12-08T04:07:35Z",
+        "remaining_ms": 3031898
+      },
+      {
+        "task_id": "HX-BL-092",
+        "at": "2026-12-08T04:08:49Z",
+        "remaining_ms": 2957898
+      }
+    ]
+  }
+}

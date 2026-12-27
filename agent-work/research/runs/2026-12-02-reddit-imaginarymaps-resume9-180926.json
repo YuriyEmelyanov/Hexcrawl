@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume9-180926",
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "status": "checkpoint_imaginarymaps_comments_partial",
+  "started_at": "2026-12-02T18:09:26.724Z",
+  "completed_at": "2026-12-02T18:13:33.842Z",
+  "base_sha": "01c59e08915de838d3656924245951cd701b2253",
+  "stage": "r/imaginarymaps November 2026 comments continuation",
+  "last_successful_step": "Screened 1 584 new unique comments and advanced exact cursor.",
+  "completion_condition": "One substantive cursor advance with all returned records screened or exact external blocker.",
+  "completion_condition_met": true,
+  "result_summary": {
+    "new_unique_comments_screened": 1584,
+    "candidates_reviewed": 6,
+    "qualified_local_pairs_added": 0,
+    "independent_pair_delta": 0,
+    "registry_delta": 0,
+    "persisted_posts": 983,
+    "persisted_comments": 11687,
+    "total_persisted_records": 12670,
+    "next_comments_before_epoch": 1794689078
+  },
+  "ranking": {
+    "annual_confirmed_minimum": 204,
+    "november_confirmed_minimum": 19,
+    "conditional_annual_with_partial_dnd": 212,
+    "conditional_november_with_partial_dnd": 20,
+    "registry_total": 297
+  },
+  "artifacts": {
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-comment-manifest.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-coverage.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-evidence.json",
+    "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-comparison.json",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  },
+  "archive_event": {
+    "failed_operation": {
+      "tool": "Arctic Shift API",
+      "action": "comments pagination",
+      "locator": "r/imaginarymaps next before=1794689078"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "saved_results": "All returned pages screened."
+  },
+  "selection": {
+    "chosen": "r/imaginarymaps comments continuation",
+    "why": "First incomplete non-r/DnD community; archive remained productive.",
+    "alternatives": [
+      {
+        "stage": "r/DMAcademy",
+        "reason": "Lower priority while imaginarymaps remains productive."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly kept last."
+      }
+    ]
+  },
+  "exact_continuation": "Continue r/imaginarymaps comments before=1794689078; posts complete. Keep r/DnD last.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": {
+      "checked_at": "2026-12-02T18:09:26.724Z",
+      "research": {
+        "enabled": true,
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "enabled": true,
+        "recorded_status": "in_progress"
+      }
+    },
+    "end": {
+      "checked_at": "2026-12-02T18:12:27.696Z",
+      "research": {
+        "enabled": true,
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "enabled": true,
+        "recorded_status": "in_progress"
+      }
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

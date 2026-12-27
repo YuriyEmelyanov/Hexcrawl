@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-19-222933-kickstarter-category-crosscheck",
+  "status": "verified_catalog_limits_and_support_signals",
+  "stage": "kickstarter_category_crosscheck",
+  "started_at": "2026-12-19T22:29:33Z",
+  "completed_at": "2026-12-19T22:32:10Z",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-19-222933-kickstarter-category-crosscheck.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Выгрузка завершений Kickstarter неполная для всех запусков. В сентябре 88 строк и 87 уникальных URL, неуспешные запуски в выгрузке не представлены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-19-222933-kickstarter-category-crosscheck.json",
+      "next": "Для Kickstarter × 2026 использовать обе категории и полный список первичных запусков, включая неуспешные и отменённые. Месячные выгрузки складывать по датам старта, нормализовать slug и сверять дубли с оригинальными карточками. NinjaDark пересмотреть при публикации карты Meido. Blood River сверить в момент выпуска по карте Foulwater Reach и правилам навигации.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-19-222933-kickstarter-category-crosscheck.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": "Для Kickstarter × 2026 использовать обе категории и полный список первичных запусков, включая неуспешные и отменённые. Месячные выгрузки складывать по датам старта, нормализовать slug и сверять дубли с оригинальными карточками. NinjaDark пересмотреть при публикации карты Meido. Blood River сверить в момент выпуска по карте Foulwater Reach и правилам навигации.",
+  "needs_owner_action": false,
+  "base_sha": "842220030771d6611e18561c3ef742fc5322b70a",
+  "conclusion": "NinjaDark добавляет свидетельство спроса на готовую региональную кампанию Shadowdark. Populated Hexes Monthly №59 добавляет повторный сигнал по готовому наполнению OSE. У независимой сентябрьской таблицы 88 строк Kickstarter и 87 уникальных ссылок. Только 24 строки относятся к стартам сентября.",
+  "stage_selection": "Проверка Kickstarter × 2026 опирается на новый доступный поимённый файл, а не повторяет выборку ключевых слов. Для Crowdfundr известен пропуск карточек в нативном каталоге. У Nomads Unbound основной раздел карт ещё недоступен.",
+  "catalogue_checks": {
+    "active_ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "research_index": "agent-work/research/games-index.json",
+    "previous_pass": "agent-work/research/crowdfunding/kickstarter-2026-2026-12-03.json",
+    "observed": "Названия NinjaDark, Blood River и Populated Hexes Monthly отсутствуют в проверенных текущем индексе, рейтинге и исходном проходе Kickstarter 2026. Сигналы двух прошедших отбор дополнений относятся к ранее включённым базовым играм."
+  },
+  "controls": [
+    {
+      "url": "https://docs.google.com/spreadsheets/d/1bk_TnWL6HnTVctZY3-pKxKZFKCNTzB2VM7QsVveFo_Y/edit",
+      "access": "public_xlsx_export",
+      "range": "Campaigns, A:P",
+      "checked_nonempty_campaign_rows": 113,
+      "kickstarter_rows": 88,
+      "kickstarter_distinct_canonical_urls": 87,
+      "kickstarter_start_month_row_counts": {
+        "2026-07": 4,
+        "2026-08": 60,
+        "2026-09": 24
+      },
+      "kickstarter_end_month_row_counts": {
+        "2026-09": 88
+      },
+      "observed_rows_below_goal": 0,
+      "duplicate": {
+        "url": "https://www.kickstarter.com/projects/557168934/maat-isfet-class-ified-2-dandd-original-classes",
+        "start_as_listed": "2026-08-17",
+        "conflicting_backer_counts": [
+          246,
+          249
+        ],
+        "conflicting_usd_amounts": [
+          2421,
+          2395
+        ]
+      },
+      "limitation": "Сентябрь в названии относится к завершению сбора. Уникальность проверена по нормализованным URL. Цифры дубликата сохраняются как конфликт источника."
+    },
+    {
+      "url": "https://www.wyrdfall.com/pnw-rpg-fest/",
+      "also": "https://www.kickstarter.com/pnw-rpg-fest",
+      "access": "public_organizer_and_platform",
+      "campaign_urls": 16,
+      "period_as_advertised": [
+        "2026-10-27",
+        "2026-11-19"
+      ],
+      "negative_control": {
+        "title": "Keep It Lit",
+        "category": "TTRPG",
+        "source": "https://www.kickstarter.com/projects/keepitlit/keep-it-lit-a-virtual-table-top-for-old-school-rpgs",
+        "observed_percent_of_goal": 7,
+        "type": "цифровой VTT, указан на фестивале и классифицируется отдельно от НРИ"
+      },
+      "limitation": "Поимённый ограниченный корпус фестиваля. Число проверено по уникальным ссылкам организатора, категория по карточкам первоисточника."
+    }
+  ],
+  "campaigns": [
+    {
+      "title": "NinjaDark: Five Strange Adventures",
+      "base_game": "Shadowdark",
+      "type": "стороннее дополнение",
+      "native_category": "TTRPG",
+      "dedup_key": "kickstarter:doyourworstgames/ninjadark-five-strange-adventures-for-shadowdark-rpg",
+      "url": "https://www.kickstarter.com/projects/doyourworstgames/ninjadark-five-strange-adventures-for-shadowdark-rpg",
+      "rules_locator": "Story, Why are these cool? и Designed for Shadowdark Core",
+      "story_snapshot": "https://www.backerkit.com/projects/1214277/redirect_to_platform",
+      "started_as_displayed": "2026-10-27",
+      "ended_as_displayed": "2026-11-19",
+      "native_ended_backers": 90,
+      "native_ended_usd": 1887,
+      "earlier_indexed_backers": 88,
+      "observed": "Пять самостоятельных приключений связывает шестая карточка мини-кампании Meido с ключами гекскроула. Одно из локальных приключений отдельно использует pointcrawl. Размер гекса и окончательная карта Meido пока не сверены.",
+      "assessment": "Повышает уверенность в спросе на готовые кампании Shadowdark и перенос ключей на карту. Общая генерация геометрии и отдельная аудитория гекскроула не подтверждены."
+    },
+    {
+      "title": "Populated Hexes Monthly №59",
+      "base_game": "Old-School Essentials / совместимые OSR",
+      "type": "выпуск серии дополнений",
+      "native_category": "Tabletop Games",
+      "dedup_key": "kickstarter:thirdkingdom/populated-hexes-monthly-issue-59",
+      "url": "https://www.kickstarter.com/projects/thirdkingdom/populated-hexes-monthly-issue-59",
+      "start_as_displayed": "2026-08-18",
+      "end_as_displayed": "2026-09-01",
+      "native_ended_backers": 70,
+      "native_ended_usd": 297,
+      "publisher_context": "https://www.backerkit.com/c/users/2035294/created_projects",
+      "compatibility_locator": "Populated Hexes Monthly Year Three, описание серии; авторское сообщение о выпуске №59 в OSR News Roundup RPGnet",
+      "observed": "Готовый материал для плато Ленг. Точные привязки отдельных локаций и правила масштаба выпуска требуют сверки с самим зинoм.",
+      "assessment": "Добавляет повторный сигнал по готовому наполнению OSE. Числа соседних выпусков не складываются в уникальных людей."
+    },
+    {
+      "title": "Blood River: Five Zines",
+      "base_game": "Shadowdark / Shadowfinder",
+      "type": "пять связанных приключенческих зинов",
+      "native_category": "TTRPG",
+      "dedup_key": "kickstarter:482738549/blood-river-five-zines-for-shadowfinder-and-shadowdark-rpg",
+      "url": "https://www.kickstarter.com/projects/482738549/blood-river-five-zines-for-shadowfinder-and-shadowdark-rpg",
+      "sources": [
+        "https://www.kickstarter.com/pnw-rpg-fest",
+        "https://first-backer.com/products/bloodriver",
+        "https://www.backerkit.com/c/users/1399140/created_projects"
+      ],
+      "reported_ended_backers": 140,
+      "reported_ended_usd": 8160,
+      "observed": "Обещаны карты и связанные этапы речного путешествия. Геометрия и процедура региональных гексов не раскрыты. Одноимённый гекскроул Brian Bình — другой автор и продукт.",
+      "assessment": "Сигнал спроса на речную кампанию Shadowdark. Пригодность для отдельного гекс-профиля не установлена."
+    }
+  ],
+  "new_standalone_games": [],
+  "rating_change_proposed": false
+}

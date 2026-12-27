@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-dnd-january-parquet-092606",
+  "subreddit": "DnD",
+  "status": "comments_archive_recovery_blocked",
+  "generated_at": "2026-12-02T09:27:54Z",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "scope": "Незакрытое январское окно комментариев r/DnD и первичная проверка альтернативного носителя.",
+  "previous_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+  "gap": {
+    "kind": "comments",
+    "status": "partial",
+    "window_start": "2026-01-15T18:00:00Z",
+    "window_end_exclusive": "2026-01-16T00:00:00Z",
+    "start_inclusive": "2026-01-15T22:20:09Z",
+    "end_exclusive": "2026-01-15T23:26:37Z",
+    "resume_after_utc": "2026-01-15T22:20:08Z",
+    "forward_overlap_ids": [
+      "nzt92f8"
+    ],
+    "reverse_overlap_ids": [
+      "nztm1zq"
+    ]
+  },
+  "checks": [
+    {
+      "method": "Arctic Shift API",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=DnD&after=2026-01-15T22:20:08Z&before=2026-01-15T23:26:37Z&limit=1",
+      "http_response_received": false,
+      "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+      "error_code": 28
+    },
+    {
+      "method": "Dk587/arctic Parquet",
+      "revision": "cd44b72",
+      "locator": "https://huggingface.co/datasets/Dk587/arctic/tree/main/data/comments",
+      "manifest": "https://huggingface.co/datasets/Dk587/arctic/blob/main/stats.csv",
+      "observation": "В опубликованном дереве комментариев указаны годы 2005–2012. Январский ряд 2026 в таблице готовых данных относится к submissions (93 фрагмента); январских comment-фрагментов не найдено. Обзорный диапазон карточки и размер .zst не подтверждают готовность Parquet.",
+      "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+      "tested_api": "https://huggingface.co/api/datasets/Dk587/arctic/tree/main/data/comments/2026/01"
+    },
+    {
+      "method": "ModelScope open-index/arctic",
+      "locator": "https://www.modelscope.cn/datasets/open-index/arctic",
+      "outcome": "Январские комментарии не подтверждены",
+      "observed_error": "curl: (22) The requested URL returned error: 405",
+      "http_status": 405
+    },
+    {
+      "method": "Arctic Shift monthly raw dump",
+      "locator": "https://github.com/ArthurHeitmann/arctic_shift/releases/tag/2026_01",
+      "distribution": "https://academictorrents.com/details/8412b89151101d88c915334c45d9c223169a1a60",
+      "filename": "RC_2026-01.zst",
+      "advertised_size_gb": 42.03,
+      "sha256_expected": "78a85e47aaa5701f4ff1adda0e07cb2e09b059b40892cffe6f14e3ae92b16cf3",
+      "outcome": "Файл заявлен и контрольная сумма опубликована. В рабочем разделе 15 084 433 408 байт свободно, поэтому полный файл туда не помещается. Данные не получены."
+    }
+  ],
+  "evidence_effect": {
+    "archive_ids_added": 0,
+    "windows_closed": 0,
+    "pairs_added": 0,
+    "jan_retained": 58537,
+    "jan_windows_open": 63,
+    "nov_windows_open": 52,
+    "annual_in_order_pairs": 308,
+    "annual_conditional_with_partial_dnd": 316
+  },
+  "exact_continuation": "r/DnD: Arctic Shift API, 15.01.2026 22:20:09–23:26:37 UTC, после 22:20:08 UTC с перекрытием nzt92f8 и nztm1zq. Альтернатива — проверяемый отфильтрованный январский архив r/DnD. Если появится ноябрьский дамп, сверить 52 открытых окна. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
+  "needs_owner_action": false
+}

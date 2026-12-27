@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-bsh-040349",
+  "status": "research_complete_no_development_started",
+  "game_id": "BSH",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "corpus_status": "keep_L1_complete_on_exact_sha",
+  "counts": {
+    "keep_L1_operations": 5,
+    "partial": 3,
+    "not_implemented": 2,
+    "implemented": 0,
+    "unknown": 0
+  },
+  "matrix_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json",
+  "operation_results": [
+    {
+      "operation_id": "BSH-obs-01",
+      "status": "partial",
+      "components": {
+        "stable_region_ids_and_geometry": "implemented",
+        "region_name_roundtrip": "implemented",
+        "rename_one_without_other": "implemented",
+        "name_search_catalog": "implemented",
+        "simultaneous_on_map_overview_labels": "not_implemented"
+      },
+      "reason": "Names persist and are searchable, but a rendered overview label layer is not proven/present."
+    },
+    {
+      "operation_id": "BSH-obs-02",
+      "status": "partial",
+      "components": {
+        "region_hex_membership": "implemented",
+        "manual_transfer_between_regions": "implemented",
+        "river_geometry_preservation_guard": "implemented",
+        "explicit_political_territory_layer": "not_implemented",
+        "semantic_boundary_to_river_ridge_relation": "not_implemented",
+        "neutral_unowned_land_hex": "not_implemented"
+      },
+      "reason": "Administrative region ownership can be edited; political territory/boundary relation and neutral land are not structural."
+    },
+    {
+      "operation_id": "BSH-obs-03",
+      "status": "partial",
+      "components": {
+        "addressed_named_poi": "implemented",
+        "generic_dungeon_entrance_or_structure_type": "implemented",
+        "bsh_d6_stronghold_resolver": "not_implemented",
+        "underground_stronghold_property": "not_implemented",
+        "mobile_caravan_no_poi_by_omission": "implemented_manual_behavior"
+      },
+      "reason": "A generic permanent POI can be placed, but the BSH table and underground property are absent."
+    },
+    {
+      "operation_id": "BSH-obs-04",
+      "status": "not_implemented",
+      "components": {
+        "addressed_cities": "implemented_as_independent_pois",
+        "typed_portal_links": "not_implemented",
+        "exact_three_distinct_destinations_validation": "not_implemented",
+        "incomplete_bundle_state": "not_implemented"
+      },
+      "reason": "No structured city-to-city portal relation; notes cannot substitute."
+    },
+    {
+      "operation_id": "BSH-obs-05",
+      "status": "not_implemented",
+      "components": {
+        "settlement_poi_kinds": "implemented",
+        "relative_unplaced_settlement_link": "not_implemented",
+        "travel_days_field": "not_implemented",
+        "bsh_d4_city_town_formula": "not_implemented",
+        "unresolved_destination_without_generated_hex": "not_implemented"
+      },
+      "reason": "No structured relative site link or travel-time formula/state."
+    }
+  ],
+  "requirement_readiness": "ready",
+  "implementation_readiness": "3_partial_2_not_implemented",
+  "owner_decision_needed": false,
+  "owner_impact": "BSH L1 unknown reduced 3→0 and old-SHA partials refreshed; no score/ranking/backlog change and no development started.",
+  "next_research_operation": {
+    "priority": "Reddit r/DnD gap19 when source recovers",
+    "independent_fallback": "next current top20-l1 game after BSH",
+    "completion_condition": "Do not reopen BSH without matching published evidence or owner scope change."
+  }
+}

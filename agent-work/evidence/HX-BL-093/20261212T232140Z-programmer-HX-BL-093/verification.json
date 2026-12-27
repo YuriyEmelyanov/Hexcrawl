@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+  "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+  "tree_sha": "a5133a06d120c4962d2bc57a6baa2aa4a1b6421b",
+  "merge_sha": "be96748ecdb6e7de8ff94071d6a185abaab67bfd",
+  "pr_number": 553,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/553",
+  "check_run_id": 49040664510,
+  "check_status": "failure",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49040664510",
+  "recorded_at": "2026-12-12T23:32:22Z",
+  "local_check": {
+    "exit_code": 0,
+    "summary": [
+      "663:ℹ tests 613",
+      "664:ℹ suites 0",
+      "665:ℹ pass 613",
+      "666:ℹ fail 0",
+      "667:ℹ cancelled 0",
+      "668:ℹ skipped 0",
+      "669:ℹ todo 0",
+      "670:ℹ duration_ms 529086.673806",
+      "701:✓ built in 11.10s"
+    ]
+  },
+  "ci": {
+    "at": "2026-12-12T23:50:12Z",
+    "workflow": {
+      "id": 49040664510,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 822,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49040664510/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49040664510/logs",
+      "workflow_id": 363737317
+    },
+    "jobs": [
+      {
+        "id": 150846022850,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150846023074,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Capture HX-BL-062 Classic and Knave discovery",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Compare river 1 and road 1 on the same map",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify static VTT with two players",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150846023145,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check Classic core dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150846024765,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "ci_facts": {
+    "checkout": "2026-12-12T23:32:12.3372247Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +be96748ecdb6e7de8ff94071d6a185abaab67bfd:refs/remotes/pull/553/merge",
+    "place": [
+      "2026-12-12T23:43:54.6156697Z PLACE-AC13 classic: master moved point, guest reloaded and exported the same revealed record without the private hex note.",
+      "2026-12-12T23:44:05.7130213Z PLACE-AC13 crows: master moved point, guest reloaded and exported the same revealed record without the private hex note."
+    ],
+    "lines": [
+      "2026-12-12T23:48:53.0653932Z (node:5914) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+      "2026-12-12T23:48:53.1521882Z Uploaded bytes 1712822",
+      "2026-12-12T23:48:53.1680760Z Finished uploading artifact content to blob storage!",
+      "2026-12-12T23:48:53.1682577Z SHA256 digest of uploaded artifact zip is 9ec86d9922336e047ed7f1d625a17cc27bd5d7c56a46135ec8847344f37bcf3c",
+      "2026-12-12T23:48:53.1683807Z Finalizing artifact upload",
+      "2026-12-12T23:48:53.4721017Z Artifact HX-BL-078-production-https.zip successfully finalized. Artifact ID 16645167312",
+      "2026-12-12T23:48:53.4722767Z Artifact HX-BL-078-production-https has been successfully uploaded! Final size is 1712822 bytes. Artifact ID is 16645167312",
+      "2026-12-12T23:48:53.4729310Z Artifact download URL: https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49040664510/artifacts/16645167312",
+      "2026-12-12T23:48:53.4925697Z ##[group]Run node test/browser/vtt-room-preview.mjs",
+      "2026-12-12T23:48:53.4926137Z \u001b[36;1mnode test/browser/vtt-room-preview.mjs\u001b[0m",
+      "2026-12-12T23:48:53.4958911Z shell: /usr/bin/bash -e {0}",
+      "2026-12-12T23:48:53.4959179Z ##[endgroup]",
+      "2026-12-12T23:48:55.8461717Z (node:5930) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+      "2026-12-12T23:48:55.8463088Z (Use `node --trace-warnings ...` to show where the warning was created)",
+      "2026-12-12T23:48:57.6547305Z [BABEL] Note: The code generator has deoptimised the styling of /home/runner/work/Hexcrawl/Hexcrawl/src/App.tsx as it exceeds the max of 500KB.",
+      "2026-12-12T23:49:02.4305567Z The request url \"/tmp/hexcrawl-vtt-F9TMnu/room.json\" is outside of Vite serving allow list.",
+      "2026-12-12T23:49:02.4306579Z ",
+      "2026-12-12T23:49:02.4306908Z - /home/runner/work/Hexcrawl/Hexcrawl",
+      "2026-12-12T23:49:02.4307287Z ",
+      "2026-12-12T23:49:02.4308286Z Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.",
+      "2026-12-12T23:49:02.4309165Z ",
+      "2026-12-12T23:49:10.8007071Z {\"mode\":\"classic\",\"fixture\":\"classic-six-regions-seed42.json\",\"contexts\":5,\"durableRoomRestart\":true,\"failedSavePreservedMove\":true,\"revokedOpenTabs\":2,\"closedAndRotatedLinksSurvivedRestart\":true,\"nativeLaunchFromSavedFineView\":true,\"nativeZoomRetainedAfterRecovery\":true,\"allCells\":52,\"firstCells\":7,\"afterCells\":6,\"from\":{\"q\":0,\"r\":1},\"to\":{\"q\":0,\"r",
+      "2026-12-12T23:49:11.9369644Z [BABEL] Note: The code generator has deoptimised the styling of /home/runner/work/Hexcrawl/Hexcrawl/src/App.tsx as it exceeds the max of 500KB.",
+      "2026-12-12T23:49:16.5609392Z {\"mode\":\"knave\",\"fixture\":\"classic-six-regions-seed42.json\",\"contexts\":3,\"durableRoomRestart\":false,\"failedSavePreservedMove\":false,\"allCells\":52,\"firstCells\":7,\"afterCells\":6,\"from\":{\"q\":0,\"r\":1},\"to\":{\"q\":0,\"r\":0},\"proposedDirection\":2,\"rotated\":false,\"matchedEngravings\":2,\"matchedBlends\":1,\"editorRoutes\":92,\"playerRoutesBefore\":7,\"playerRoutesAft",
+      "2026-12-12T23:49:17.6478508Z [BABEL] Note: The code generator has deoptimised the styling of /home/runner/work/Hexcrawl/Hexcrawl/src/App.tsx as it exceeds the max of 500KB.",
+      "2026-12-12T23:49:22.1900249Z {\"mode\":\"crows\",\"fixture\":\"classic-six-regions-seed42.json\",\"contexts\":3,\"durableRoomRestart\":false,\"failedSavePreservedMove\":false,\"allCells\":52,\"firstCells\":7,\"afterCells\":6,\"from\":{\"q\":0,\"r\":1},\"to\":{\"q\":0,\"r\":0},\"proposedDirection\":2,\"rotated\":false,\"matchedEngravings\":2,\"matchedBlends\":1,\"editorRoutes\":92,\"playerRoutesBefore\":7,\"playerRoutesAft",
+      "2026-12-12T23:49:23.2976696Z [BABEL] Note: The code generator has deoptimised the styling of /home/runner/work/Hexcrawl/Hexcrawl/src/App.tsx as it exceeds the max of 500KB.",
+      "2026-12-12T23:49:30.7862218Z {\"mode\":\"mythic\",\"fixture\":\"terrain-display-map.json\",\"contexts\":3,\"durableRoomRestart\":false,\"failedSavePreservedMove\":false,\"allCells\":206,\"firstCells\":7,\"afterCells\":7,\"from\":{\"q\":0,\"r\":1},\"to\":{\"q\":0,\"r\":0},\"proposedDirection\":2,\"rotated\":true,\"matchedEngravings\":5,\"matchedBlends\":1,\"editorRoutes\":398,\"playerRoutesBefore\":13,\"playerRoutesAfter\":",
+      "2026-12-12T23:49:31.9098114Z [BABEL] Note: The code generator has deoptimised the styling of /home/runner/work/Hexcrawl/Hexcrawl/src/App.tsx as it exceeds the max of 500KB.",
+      "2026-12-12T23:49:36.6770542Z node:internal/modules/run_main:107",
+      "2026-12-12T23:49:36.6771102Z     triggerUncaughtException(",
+      "2026-12-12T23:49:36.6771522Z     ^",
+      "2026-12-12T23:49:36.6771746Z ",
+      "2026-12-12T23:49:36.6772329Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+      "2026-12-12T23:49:36.6773062Z + actual - expected",
+      "2026-12-12T23:49:36.6773316Z ... Skipped lines",
+      "2026-12-12T23:49:36.6773460Z ",
+      "2026-12-12T23:49:36.6773538Z   {",
+      "2026-12-12T23:49:36.6773899Z     calendarDisplay: {",
+      "2026-12-12T23:49:36.6774321Z       day: 13,",
+      "2026-12-12T23:49:36.6774702Z       month: 1",
+      "2026-12-12T23:49:36.6775073Z     },",
+      "2026-12-12T23:49:36.6775402Z ...",
+      "2026-12-12T23:49:36.6775734Z     proposal: null,",
+      "2026-12-12T23:49:36.6776102Z +   revision: 4,",
+      "2026-12-12T23:49:36.6776686Z -   revision: 3,",
+      "2026-12-12T23:49:36.6777075Z     rotated: false,",
+      "2026-12-12T23:49:36.6777474Z     routes: [",
+      "2026-12-12T23:49:36.6777819Z       {",
+      "2026-12-12T23:49:36.6778141Z         faded: false,",
+      "2026-12-12T23:49:36.6778505Z         kind: 'road',",
+      "2026-12-12T23:49:36.6778776Z "
+    ]
+  },
+  "failed_source_line": "test/browser/vtt-room-preview.mjs:757",
+  "repro_probe": {
+    "candidate": {
+      "candidate_fields": {},
+      "restored_fields": null,
+      "before": 0,
+      "after": 1,
+      "in_place": false
+    },
+    "previous_checkpoint": {
+      "candidate_fields": null,
+      "restored_fields": null,
+      "before": 0,
+      "after": 0,
+      "in_place": true
+    }
+  },
+  "local_browser": {
+    "classic": "passed",
+    "crows": "passed",
+    "actors": "master and two guests",
+    "cases": [
+      "перенос места, повторный вход, свежая гостевая выгрузка",
+      "персональная выдача, редактирование для того же получателя и отзыв",
+      "сохранение личной заметки при переносе и отзыве",
+      "открытие связанной карточки в мастерском справочнике, отсутствие закрытых данных у гостя, удаление связи"
+    ]
+  },
+  "adjacent_inventory": "Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery.\n",
+  "local_build_hashes": [
+    "7d43c2e06bc35d1aa89d497bd6645d862784b54195e81be6aaa4c508b6c443e8  /tmp/hex093-230457-final-dist/index.html",
+    "da93363b85e9acb978149d164ba446d982a02571f242806f5abb8906e1f3788e  /tmp/hex093-230457-final-dist/vtt-play.html",
+    "3213ae3007f9dc9699a3b168bf99326e8f370d0da3c4cfc504bf8daedc3e6b6e  /tmp/hex093-230457-final-dist/assets/player-Dbeb42xh.js",
+    "c8d0ac048422a0836d56a964833eb860a8c927d67f8914eccea0b0f3c84571ad  /tmp/hex093-230457-final-dist/assets/editor-D0RsDi-9.js",
+    "a5133a06d120c4962d2bc57a6baa2aa4a1b6421b"
+  ],
+  "limitations": [
+    "Персональная ссылка после аварийного восстановления проверена на уровне службы комнаты.",
+    "Текущая модель HX-BL-086 допускает подпись карточки в чате, но не гостевое чтение самой карточки. Владелец видит разрешённый мастерский переход. Гостевой доступ к содержимому этим PR не добавлялся.",
+    "Независимая приёмка и приватный стенд ждут прохождения Check обновлённой версии."
+  ]
+}

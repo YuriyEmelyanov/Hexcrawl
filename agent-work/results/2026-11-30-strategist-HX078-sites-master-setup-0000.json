@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-strategist-HX078-sites-master-setup-0000",
+  "role": "strategist-manager",
+  "status": "sites_handoff_supplement_ready",
+  "role_selection_reason": "Приоритет владельца VTT. Исправления PR заняты прежним исполнителем; уточнение первичной настройки площадки по документации и текущему пакету не дублирует реализацию или браузерные прогоны.",
+  "recorded_at": "2026-11-29T21:03:14.453Z",
+  "stage": "VTT-RELEASE-1",
+  "pr": 521,
+  "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "branch": "agent/hx078-sites-pilot",
+  "result": "Зафиксирован пробел начальной конфигурации мастера и порядок доказуемой приёмки на закрытом Site. Отдельно выделена проверка входа игрока без аккаунта.",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-HX078-sites-master-setup.md",
+  "original_handoff_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
+  "review_handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
+  "site_observation": {
+    "count": 0,
+    "cursor": null,
+    "items": [],
+    "error": false,
+    "shape": [
+      "items",
+      "cursor"
+    ]
+  },
+  "queue_checked": {
+    "present_claim": "agent-work/claims/2026-11-29-programmer-HX078-signin-lifetime-1600.json",
+    "claim_generation": 1034,
+    "terminal_result_found": false,
+    "published_release_latest": 520,
+    "score_511": "completed",
+    "independent_approved_interviews": [
+      "HX-BL-064",
+      "HX-BL-069"
+    ],
+    "existing_candidate": {
+      "task_id": "HX-BL-068",
+      "status": "awaiting_owner_approval",
+      "reissued": false
+    }
+  },
+  "next_role": "programmer",
+  "next_step": "Программист завершает два замечания PR №521 после подтверждения прежней передачи. Для принятой версии на закрытом Sites сначала подтверждается серверная идентификация мастера, затем реальная игра и сохранность D1. Вход игрока без аккаунта остаётся отдельной проверкой аудитории.",
+  "authorization": "read_only_readiness_and_ops_handoff; existing PR corrections approved; hosted deployment and audience separately gated",
+  "score_delta": 0,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-29T21:01:04.394Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-29T21:03:14.453Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

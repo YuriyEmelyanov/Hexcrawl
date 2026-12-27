@@ -1,0 +1,18 @@
+{"party":["0,1"],"choice":0,"body":"‹\nHide controls and information panel\n›\nHide language and social buttons\nEN\nMap tools\nNew game\nSep 20\n🌬️\nMovement\nRoute\nRelocate party\nArchive\nFinish expedition\nLast move · Steps 1\nVisibility\nNow\nNow and earlier\nPlayer view\nSelect objects","errors":[]}
+Recovered the empty journal after a rollback.
+Preserved the explicitly selected branch after a rollback.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-vtt-section="files"]')
+
+    at exportBackup (test/browser/check-a.mjs:64:20)
+    at async file://test/browser/check-a.mjs:257:32 {
+  log: [ `  - waiting for locator('[data-vtt-section="files"]')` ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.24.0

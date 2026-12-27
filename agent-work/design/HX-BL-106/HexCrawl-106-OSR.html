@@ -1,0 +1,330 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>HexCrawl · Зандвард — макет HX-BL-106</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a1c;color:#f4ead4;font:14px/1.45 Arial,sans-serif;--gold:#eac17c;--line:#ffffff26;--dark:#192628;--red:#983422;--paper:#eee2c5}
+button,input,textarea,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:5px;padding:7px 10px;min-width:0}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;min-height:36px}
+button:hover{background:#b6996933}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #de8337;outline-offset:-3px}
+button.on,.cta{background:var(--gold);color:#192628;font-weight:bold}.cta:hover,button.on:hover{background:#ffdc99}button:disabled{opacity:.48;cursor:default}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:Georgia,'Times New Roman',serif;line-height:1.08}h1{font-size:30px}h2{font-size:22px}h3{font-size:18px}
+small,.dim{color:#aec0bb;font-size:12px}.cap{font:bold 11px Arial;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+.row,header,footer,nav,.tabs{display:flex;align-items:center;gap:8px}.spread{justify-content:space-between}.grow{flex:1;min-width:0}.stack{display:flex;flex-direction:column;gap:12px}
+header{height:54px;padding:0 12px;gap:14px;border-bottom:1px solid var(--line);background:#142022}
+.brand{font-size:22px;letter-spacing:.4px;color:var(--gold)}header .campaign{border-left:1px solid var(--line);padding-left:16px}header nav{gap:0;background:#0a1315;padding:3px;border-radius:6px}nav button{border:0;min-height:32px;padding:5px 15px}
+main{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#desk{position:relative;display:flex;min-height:0;flex:1}
+aside{width:clamp(280px,23vw,400px);overflow:auto;scrollbar-width:thin;background:var(--dark);position:relative;z-index:2}
+#left,.paper{background-color:var(--paper);color:#282821;--line:#62451f45;--gold:#973c27;}
+#left .dim,.paper .dim{color:#62563f}#left button.on,.paper .cta{background:#86331f;color:white}
+.tabs{gap:0;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;min-height:45px;flex:1;font-size:13px;padding:5px}
+.tabs button.active{border-color:var(--gold);color:var(--gold);font-weight:bold}
+.pad{padding:16px 18px}.part{border-top:1px solid var(--line);padding-top:13px}.wide{width:100%}textarea{width:100%;resize:vertical;min-height:72px}input,textarea{background:#0001}select option{color:#181c1d;background:#f2e6cb}
+#field{position:relative;flex:1;min-width:0;overflow:hidden;background:#b7ab87;isolation:isolate}
+#world{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hex{fill:transparent;stroke:#49361c61;stroke-width:1.1;cursor:pointer}
+.hex:hover,.hex:focus-visible{fill:#fff9;outline:0;stroke:#451e15;stroke-width:3}
+#field:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 55px #25170966}
+#widgets,.edge,#actions,#scale{position:absolute;z-index:1}
+#widgets{top:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+#widgets button,.edge,#actions,#scale{background:#102022ed;color:#fff4d9;box-shadow:0 3px 10px #1c10092b}
+#widgets button{flex-direction:column;gap:2px;white-space:nowrap;min-width:75px;font-size:13px;padding:7px}
+#widgets small{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#dbc292}
+.edge{top:12px;font-size:20px;padding:4px 8px;min-height:43px}#le{left:0;border-radius:0 5px 5px 0}#ri{right:0;border-radius:5px 0 0 5px}
+#actions{bottom:13px;left:50%;transform:translateX(-50%);padding:6px;border-radius:8px;width:max-content;max-width:98%;display:flex;gap:4px;align-items:center;overflow:auto;scrollbar-width:thin}
+#actions button{font-size:13px;min-height:42px;white-space:nowrap;padding:6px 9px}kbd{color:var(--gold);font:11px monospace}
+#scale{bottom:84px;left:12px;padding:4px 8px;border-radius:4px;font-size:12px}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;width:clamp(300px,25vw,420px)}
+#right .scroll{flex:1;min-height:105px;overflow:auto;scrollbar-width:thin}
+.avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border:1px solid #e9c27a77;border-radius:50%;background:#344a44;font:bold 18px Georgia;color:#fee5b8}
+.msg{display:flex;gap:10px;align-items:start;margin-bottom:17px;overflow-wrap:anywhere}.msg p{margin-top:4px;color:#dedfd8}.msg b{color:#edd7b3}
+.roll{padding:10px 12px;border:1px solid #b69b6244;background:#101b1b;border-radius:4px;margin-top:6px}
+.dice{display:flex;gap:4px}.dice button{flex:1;padding:2px;font-size:13px;background:#ffffff08}.dice button:hover{color:var(--gold)}
+.window{position:fixed;width:min(440px,96vw);max-width:98vw;max-height:85dvh;overflow:auto;resize:both;box-shadow:0 18px 60px #0008;border:1px solid #8c795a;border-radius:7px;z-index:10}
+.handle{background:#263736;color:#fff2d6;cursor:move;touch-action:none;padding:6px 10px;position:sticky;top:0;z-index:1}.handle button{min-width:34px;padding:3px}
+#tray{position:fixed;bottom:4px;right:4px;z-index:6;display:flex;flex-wrap:wrap;max-width:90%}#tray button,#notice{background:#142122;color:#ffe2a5}
+#notice{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:5px;z-index:1000;pointer-events:none;text-align:center}
+[hidden]{display:none!important}.stat{padding:6px;flex:1;border:1px solid var(--line);text-align:center;border-radius:4px}.stat b{display:block;font: bold 23px Georgia}
+blockquote{margin:0;border-left:3px solid #a6432b;padding:4px 12px;background:#a6432b0b;font:italic 16px/1.38 Georgia,serif}
+.art{display:block;width:100%;height:auto}.icon{width:18px;height:18px;flex:none}.muted{opacity:.72}
+@media(max-width:1120px){#actions kbd,.campaign,.extra{display:none}#actions button{font-size:12px;padding:5px}header{gap:6px}}
+@media(max-width:999px){aside,#right{position:absolute;top:0;bottom:0;width:min(365px,calc(100% - 51px));box-shadow:0 0 32px #0007}#right{right:0}#left{left:0}#desk:has(#left:not([hidden])) #ri,#desk:has(#right:not([hidden])) #le{z-index:3}#widgets button{min-width:62px;font-size:12px;padding:4px}#actions{bottom:7px}button{min-height:42px}#tray{bottom:72px}#actions button{min-height:44px}}
+@media(max-width:640px){#actions button{flex-shrink:0}.brand span,header .dim,.optional,.extra{display:none}header{height:50px;padding:0 6px;justify-content:space-between}header button,nav button{padding:4px 8px;min-height:38px}#actions{gap:2px;padding:4px}#actions button{flex-direction:column;gap:2px;font-size:11px;padding:4px 6px}#scale{bottom:74px}#widgets small{font-size:9px}#widgets{gap:3px}#widgets button{min-width:0;padding:6px}#notice{width:88%}.window{resize:none}.edge{min-width:38px}}
+</style>
+<main><header></header><div id="desk"><aside id="left"></aside><section id="field">
+<svg id="world" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="widgets"></div><button class="edge" id="le" onclick="toggle('left')"></button><button class="edge" id="ri" onclick="toggle('right')"></button>
+<div id="scale" aria-live="polite"></div><div id="actions"></div></section><aside id="right"></aside></div></main><div id="tray"></div><div id="notice" hidden></div>
+<script>
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id)
+const paths={map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15',walk:'M4 20 12 4l8 16-8-4Z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1 5-3-10-1v14',gear:'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',dice:'M3 3h18v18H3zM7 7h1m8 10h1m-6-5h1m4-5h1M7 17h1',camp:'M2 20 14 3M22 20 10 3M3 19h18m-13 0 4-7 4 7',eye:'M2 12q10-15 20 0-10 15-20 0M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',send:'M3 3l18 9-18 9 3-9zM6 12h14',open:'M13 4h7v7m0-7-10 10M9 5H4v15h15v-5'}
+const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(label,action,cl='',extra='')=>`<button class="${cl}" onclick="${action}" ${extra}>${label}</button>`
+let seed=37
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const ink='#212c26'
+function pine(x,y,h,c=ink){
+ let d='M0 -100'
+ for(let side of [1,-1]){
+ d+='M0 -100'
+ for(let n=1;n<12;n++)d+=' L'+side*(3+n*1.8+rand()*5)+' '+(-98+8*n)+' l'+(-side*(n+5))+' -3'
+ d+=' L0 -9Z'}
+ return `<g transform="translate(${x} ${y}) scale(${h/100})" fill="${c}"><path d="${d}"/><path d="M-2 0v-92h4V0"/></g>`
+}
+function stone(x,y,s){
+ return `<g transform="translate(${x} ${y}) scale(${s})" stroke="#202621" stroke-width="2" fill="#ede0bd"><path d="M-17 0l4-77 12-19 13 19 6 77z"/><path fill="#202621" d="M-1-96 12-77 18 0H2L0-76Z M-16-2l3-28 4 9 5-4-3 15 6 8Z"/><path fill="none" stroke-width="1" d="M-13-77H1M-7-66v25m-4-18 8 8m0-8-8 8M-12-72v9m10 22v13M-12-38v5"/><path fill="#202621" d="M-28 0l7-6 6 3 5-6 9 7 12-7 11 6 9 3Z"/></g>`
+}
+function art(){
+ seed=12
+ let scene='<circle cx="182" cy="58" r="48" fill="#b3492e"/>'
+ for(let i=0;i<70;i++)scene+=pine(rand()*340,117,25+rand()*50,'#91886b')
+ for(let i=0;i<60;i++){let x=rand()*340;scene+=pine(x,126,16+Math.abs(x-170)*rand()*.75)}
+ scene+=stone(159,115,1.09)+'<path fill="#212c26" d="M0 106l78 12 77-9 91 10 94-18v42H0Z"/>'
+ for(let i=0;i<85;i++)scene+=`<path stroke="#d4c7a2" stroke-width=".7" d="M${rand()*330} ${121+rand()*21}l${rand()*19} -2"/>`
+ return '<svg class="art" viewBox="0 0 340 141">'+scene+'<path d="M78 30q8-2 12 6 0-8 10-9-7 3-10 13zM109 22q5 0 8 4 0-6 8-6l-8 9zM228 34l9 4 8-7-8 10z"/></svg>'
+}
+const keys=[],cells={},names={'0,0':'Обелиск','-1,0':'Вольвендам','0,1':'Озеро Данмир','1,-1':'Сторожевая башня','-2,1':'Монастырь','1,1':'Каменный брод','0,-2':'Перевал','-1,-1':'Чёрный бор','2,0':'Старый тракт'}
+const pos=k=>{let [q,r]=k.split(',').map(Number);return [104*(q+r/2),90*r]}
+function distance(a,b){let [x,y]=a.split(',').map(Number),[u,v]=b.split(',').map(Number);return Math.max(Math.abs(x-u),Math.abs(y-v),Math.abs(x-u+y-v))}
+for(let r=-5;r<=5;r++)for(let q=-7;q<=7;q++){
+ let k=q+','+r
+ if(Math.abs(pos(k)[0])>550)continue
+ keys.push(k)
+ cells[k]=r<=-2&&(q*7+r*5)%4!==0?'Горы':(q+r*3)%3===0||q<0?'Лес':'Равнина'
+}
+Object.assign(cells,{'0,0':'Равнина','0,1':'Озеро','-1,0':'Равнина','1,-1':'Лес','1,0':'Лес'})
+const title=k=>names[k]||cells[k],coord=k=>k.split(',').map((v,i)=>Number(v)+[3,-1][i]).join(' / ')
+const points='0,-60 52,-30 52,30 0,60 -52,30 -52,-30'
+let party='-1,0',selected='0,0',play=true,player=false,tool='Выбор',leftTab='Гекс',rightTab='Чат',hour=15,weather='Туман',grid=true,showWidgets=true,effect=true,secret=true,zoom=1,dx=0,dy=0,notes={},historyStack=[],log=[],draft='',formula='2d6+1',hp=9,actionId=0
+let explored=new Set(keys.filter(k=>distance(k,party)<=2)),visited=[party]
+function mountain(x,y,h){
+ let d=''
+ for(let i=1;i<17;i++)d+=`M${i*1.3} ${i*3}l${-i*1.5} ${i*.83}`
+ return `<g transform="translate(${x} ${y}) scale(${h/60})" stroke="#423d2c"><path fill="#d1bf95" stroke-width="2" d="M-41 59-19 29-11 23 0 0 8 8 19 27 25 29 40 58"/><path fill="#645f48" d="M0 1 8 8 19 27 25 29 40 58 19 40 23 50 3 28 6 24Z"/><path fill="none" d="M-23 34-5 13-9 27 0 17 12 31M-34 55-20 41-25 52M${d.slice(1)}"/></g>`
+}
+function scenery(k){
+ let a='',kind=cells[k]
+ if(kind==='Горы')a=mountain(-19,-20,36+rand()*17)+mountain(17,-31,43+rand()*20)+mountain(-13+rand()*19,-48,55+rand()*21)
+ if(kind==='Лес')for(let n=0;n<24;n++){let x=rand()*78-39,y=n*2.4-15;if(names[k]&&Math.abs(x)<21)continue;a+=pine(x,y,14+rand()*25,['#364635','#46553d','#263d32'][n%3])}
+ if(kind==='Равнина')for(let n=0;n<18;n++)a+='<path stroke="#786f4c" stroke-width=".8" fill="none" d="M'+(rand()*80-40)+' '+(rand()*65-30)+'l-2-3m3 3 1-5m0 5 3-2"/>'
+ if(kind==='Озеро')a+='<path d="M-45-18Q-18-19-13-40Q6-56 23-29T42 8Q20 50-14 33T-45-18" fill="#779695" stroke="#465e58" stroke-width="2"/><path stroke="#e0d9b9" d="M-25-8h22m-8 6h25m-9 7h18"/>'
+ return a
+}
+function place(k){
+ let a=''
+ if(k==='0,0')a=stone(0,14,.59)
+ if(k==='1,-1')a='<path fill="#ede0bd" stroke="#29291f" stroke-width="3" d="M-13 13L-10-21H10L13 13Z"/><path fill="#29291f" d="M-17-19L0-40 17-19Z M-3 13v-12h6v12Z M-2-13h4v8h-4Z"/>'
+ if(['-1,0','-2,1'].includes(k))for(let x of [-15,14,0])a+=`<g transform="translate(${x},${x?0:-11})" stroke="#282b21" stroke-width="2"><path fill="#e4cf9f" d="M-10 12V-7H9V12Z"/><path fill="#2a3025" d="M-13-6 0-22 13-6Z M-3 12V2H3V12Z"/></g>`
+ if(names[k]&&k!=='-1,-1')a+=`<text y="30" text-anchor="middle" font-size="12" font-weight="bold" font-family="Georgia,serif" stroke="#e7d8b0" stroke-width="4" paint-order="stroke" fill="#29291f">${names[k]}</text>`
+ return a
+}
+const river='M-196 -580 Q-45-250-104-183 T-45-75 C-12-33-88-32-52 9 S-45 56 52 90 Q110 111 91 168 T170 290L210 540'
+function map(){
+ seed=42
+ let terrain='',labels='',hexes='',fog=''
+ for(let k of keys){
+ let [x,y]=pos(k),group='<g transform="translate('+x+' '+y+')">'
+ seed=42761+keys.indexOf(k)*2321
+ terrain+=group+scenery(k)+'</g>'
+ labels+=group+place(k)+'</g>'
+ let known=!play||!player||explored.has(k)
+ if(!known||play&&distance(k,party)>1)fog+=group+`<polygon points="${points}" fill="${known?'#233436':'#263735'}" opacity="${known?(player?.46:.14):1}"/>`+'</g>'
+ if(known)hexes+=group+`<polygon class="hex" style="${grid?'':'stroke-opacity:0'}" points="${points}" role="button" tabindex="0" aria-label="${title(k)} ${coord(k)}" onclick="choose('${k}')" onkeydown="if(event.key==='Enter')choose('${k}',true)"/>`+'</g>'
+ }
+ let [x,y]=pos(selected),[u,v]=pos(party)
+ let route=play&&distance(selected,party)===1
+ let overlay=`<g pointer-events="none"><polygon transform="translate(${x} ${y}) scale(.962)" points="${points}" stroke="#ab361e" stroke-width="4" fill="#ffba4216"/>`
+ if(play)overlay+=`<polyline points="${visited.map(pos).join(' ')}" stroke="#952b19" stroke-width="3" fill="none"/>`+(route?`<path d="M${u} ${v}L${x} ${y}" stroke="#a63723" stroke-dasharray="6 5" stroke-width="4"/>`:'')+`<g transform="translate(${u} ${v})"><circle r="21" fill="#182929" stroke="#f8e2a9" stroke-width="3"/><path fill="#f9db95" d="M0-14 12 11 0 5-12 11Z"/></g>`
+ let road='M-570 170 Q-200 148-156 90 T-104 0 Q-35-17 0 0 T156-90L460-220'
+ el('world').innerHTML=`<defs><radialGradient id="land"><stop stop-color="#f4e3b7"/><stop offset=".72" stop-color="#cec096"/><stop offset="1" stop-color="#847e5c"/></radialGradient><filter id="grain"><feTurbulence baseFrequency=".44" numOctaves="3" stitchTiles="stitch"/></filter></defs>
+ <rect x="-700" y="-600" width="1400" height="1200" fill="url(#land)"/>${terrain}<path d="${river}" stroke="#435e5e" stroke-width="13" fill="none"/><path d="${river}" stroke="#87aaa4" stroke-width="9" fill="none"/><path d="${river}" stroke="#dfdac2" stroke-width="1.3" fill="none"/><path d="${road}" stroke="#ebd7a6" stroke-width="7" fill="none"/><path d="${road}" stroke="#7a462b" stroke-width="3" stroke-dasharray="7 4" fill="none"/>${labels}${fog}<rect x="-630" y="-530" width="1260" height="1060" filter="url(#grain)" opacity=".22" style="mix-blend-mode:multiply"/>${hexes}${overlay}</g>`
+ view()
+}
+function view(){
+ let f=el('field'),w=f.clientWidth,h=f.clientHeight
+ let scale=Math.min(970/w,870/h,Math.max(475/w,590/h))/zoom
+ dx=Math.max(w*scale/2-610,Math.min(610-w*scale/2,dx))
+ dy=Math.max(h*scale/2-500,Math.min(500-h*scale/2,dy))
+ el('world').setAttribute('viewBox',[dx-w*scale/2,dy-h*scale/2,w*scale,h*scale].join(' '))
+}
+let drag=null,moved=false
+el('world').onpointerdown=e=>{drag=[e.clientX,e.clientY,dx,dy];moved=false}
+el('world').onpointermove=e=>{
+ if(!drag)return
+ let x=e.clientX-drag[0],y=e.clientY-drag[1]
+ if(Math.hypot(x,y)<6)return
+ moved=true
+ let ratio=el('world').viewBox.baseVal.width/el('world').clientWidth
+ dx=drag[2]-x*ratio;dy=drag[3]-y*ratio;view()
+}
+window.addEventListener('pointerup',()=>drag=null)
+let touchStart=null
+el('world').addEventListener('touchstart',e=>{
+ if(e.touches.length===2){drag=null;moved=true;touchStart=[gap(e),zoom]}
+})
+function gap(e){let [a,b]=e.touches;return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+el('world').addEventListener('touchmove',e=>{
+ if(e.touches.length===2&&touchStart){zoom=Math.max(1,Math.min(2.7,touchStart[1]*gap(e)/touchStart[0]));view()}
+})
+el('world').onwheel=e=>{e.preventDefault();zoom=Math.min(2.7,Math.max(1,zoom-e.deltaY*.001));view()}
+new ResizeObserver(view).observe(el('field'))
+function tell(s){el('notice').textContent=s;el('notice').hidden=false;clearTimeout(actionId);actionId=setTimeout(()=>el('notice').hidden=true,2600)}
+function choose(k,key=false){
+ if(moved&&!key)return
+ selected=k;leftTab='Гекс'
+ if(!play&&tool!=='Выбор'){historyStack.push([k,cells[k]]);cells[k]=tool==='Случайно'?['Лес','Равнина','Горы'][Math.floor(Math.random()*3)]:tool}
+ render()
+ if(key)document.querySelector('[aria-label="'+title(k)+' '+coord(k)+'"]')?.focus()
+}
+const narrow=()=>innerWidth<1000
+let proposal=null,wasSmall=narrow()
+let opened={left:!narrow(),right:!narrow()}
+function toggle(side){
+ if(narrow())opened[side==='left'?'right':'left']=false
+ opened[side]=!opened[side];edges()
+}
+function edges(){
+ for(let side of ['left','right']){
+ let show=opened[side],left=side==='left',b=el(left?'le':'ri')
+ el(side).hidden=!show
+ b.hidden=narrow()&&!show&&opened[left?"right":"left"]
+ b.innerHTML=narrow()?(show?'×':icon(left?'book':'dice')):show===left?'‹':'›'
+ b.title=(show?'Свернуть ':'Открыть ')+(left?'сведения о мире':'чат и персонажей')
+ b.setAttribute('aria-label',b.title)
+ if(narrow()&&show){b.style[left?'left':'right']='min(365px, calc(100% - 51px))';b.style.zIndex=5}
+ else b.removeAttribute('style')
+ }
+}
+function tabs(items,side,active){return '<div class="tabs">'+items.map(t=>btn(t,side+"Tab='"+t+"';"+side+"Panel()",active===t?'active':'')).join('')+'</div>'}
+const lore={'0,0':'На камне нет мха. Из трещины у основания тянет тёплым воздухом. В траве лежит свежий птичий череп.','-1,0':'Над крышами стелется дым. У колодца сушат сети, хотя до озера целый переход.','0,1':'Среди камышей покачивается лодка. Верёвка аккуратно перерезана.','1,-1':'С башни свисает колокольная верёвка. Ветер дёргает её, но звона нет.'}
+const clues=['Две вороны кружат над тропой.','В траве идёт по следу раненый олень.','Странник просит назвать день недели.','Из тумана доносится звон цепи.','На дороге брошена телега с солью.','По воде движется огонёк.']
+function info(k){
+ return `<div class="row spread"><span class="cap">${cells[k]}</span><span class="dim">${coord(k)}</span></div><h1>${title(k)}</h1><p>${lore[k]||'Под ногами хрустит сланец. На север тянется цепочка следов.'}</p>`+(k==='0,0'?'<blockquote>«Когда тень камня коснётся воды, под ним откроется ход».</blockquote>':'')
+}
+function memo(k,v){
+ notes[k]=v
+ document.querySelectorAll('[data-memo]').forEach(t=>{if(t.dataset.memo===k&&t.value!==v)t.value=v})
+}
+function secretInfo(k){return player?'':`<div class="stack part"><span class="cap">Только мастеру</span><p>${k==='0,0'?'На закате под плитой видны ступени. Первый звук разбудит сторожа.':'По сумеркам здесь проходит дозор.'}</p><textarea placeholder="Заметки мастера" data-memo="${k}" oninput="memo('${k}',this.value)" >${esc(notes[k]||'')}</textarea></div>`}
+function leftPanel(){
+ let body=leftTab==='Гекс'?(selected==='0,0'?art():'')+`<div class="pad stack">${info(selected)}${btn(icon('open')+' Полная карточка',"win('Место')")}${!player?btn(icon('dice')+' Встречи в пути',"win('Таблицы')"):''}${secretInfo(selected)}</div>`:
+ leftTab==='Регион'?`<div class="pad stack"><span class="cap">Северный предел</span><h1>Зандвард</h1><p>Старый тракт огибает Данмир. За перевалом уже три зимы никто не поддерживает сигнальные огни.</p><h3>Места</h3>${Object.keys(names).filter(k=>!player||explored.has(k)).map(k=>btn(title(k),"focusPlace('"+k+"')")).join('')}</div>`:
+ `<div class="pad stack"><h2>Дневник</h2>${visited.map((k,i)=>'<p>'+(i+1)+' · '+title(k)+'</p>').join('')}<textarea placeholder="Запись о путешествии" oninput="notes.journal=this.value">${esc(notes.journal||'На постоялом дворе слышали про свет у воды.')}</textarea></div>`
+ el('left').innerHTML=tabs(['Регион','Гекс','Дневник'],'left',leftTab)+body
+}
+function focusPlace(k){[dx,dy]=pos(k);selected=k;leftTab='Гекс';render();if(narrow()&&opened.left)toggle('left')}
+log=[['Мастер','К вечеру туман с озера закрыл дорогу. Камень всё ещё виден.'],['Мира','Проверяю следы у развилки.','1d20 + 2 → 16'],['Торн','Обойдём топь с севера?'],['Мира','Предлагаю идти к Обелиску, пока светло.']]
+function add(msg,roll='',hidden=false){log.push([player?'Мира':'Мастер',msg,roll,hidden]);rightTab='Чат';rightPanel()}
+function diceBar(){
+ return `<div class="stack part"><div class="row spread"><span class="cap">Кубы</span>${player?'':btn(secret?'Только мне':'Всем','secret=!secret;rightPanel()','dim')}</div><div class="dice">${[4,6,8,10,12,20].map(n=>btn('d'+n,"roll('1d"+n+"')")).join('')}</div><form class="row" onsubmit="event.preventDefault();roll(formula)"><input aria-label="Формула" class="grow" value="${esc(formula)}" oninput="formula=this.value"><button class="cta">${icon('dice')} Бросить</button></form></div>`
+}
+function rightPanel(){
+ let body=rightTab==='Чат'?`<div class="pad scroll" id="messages">${log.filter(m=>!player||!m[3]).map(([who,msg,dice,priv])=>`<div class="msg"><div class="avatar">${who==='Мастер'?'✦':who[0]}</div><div class="grow"><div class="row spread"><b>${who}</b><small>${priv?'Скрыто':' '}</small></div><p>${esc(msg)}</p>${dice?'<div class="roll">'+esc(dice)+'</div>':''}</div></div>`).join('')}</div><div class="pad stack"><form class="row" onsubmit="event.preventDefault();send()"><input class="grow" placeholder="Сообщение…" aria-label="Сообщение" value="${esc(draft)}" oninput="draft=this.value"><button aria-label="Отправить">${icon('send')}</button></form>${diceBar()}</div>`:
+ rightTab==='Отряд'?`<div class="pad stack"><h2>Путники</h2>${character()}${btn('Открыть лист ↗',"win('Мира')")}<div class="part"><h3>Торн</h3>Следопыт · 11 / 11 ОЗ</div></div>`:
+ `<div class="pad stack"><h2>Справочники</h2>${btn('Встречи в пути ↗',"win('Таблицы')")}${btn('Погода ↗',"win('Погода')")}</div>`
+ el('right').innerHTML=tabs(player?['Чат','Отряд']:['Чат','Отряд','Таблицы'],'right',rightTab)+body
+ if(el('messages'))el('messages').scrollTop=el('messages').scrollHeight
+}
+function send(){let s=draft.trim();draft='';if(s)add(s)}
+function roll(f){
+ let m=f.replace(/\s/g,'').match(/^(\d{0,2})[dд](\d{1,3})([+-]\d{1,4})?$/i)
+ if(!m||+m[2]<2||m[1]==='0')return tell('Пример формулы — 2d6+1')
+ let values=Array.from({length:+m[1]||1},()=>1+Math.floor(Math.random()*m[2]))
+ let total=values.reduce((a,b)=>a+b,Number(m[3]||0))
+ add(f,values.join(' + ')+(m[3]||'')+' = '+total,secret&&!player);tell((secret&&!player?'Скрыто · ':'')+f+' → '+total)
+}
+function character(){
+ return `<h2>Мира</h2><p>Воровка · уровень 3</p><div class="row"><span class="stat">ОЗ<b data-hp>${hp} / 12</b></span><span class="stat">КБ<b>14</b></span><span class="stat">Удача<b>1</b></span></div><div class="row">${btn('− ОЗ','health(-1)')}${btn('+ ОЗ','health(1)')}</div>`
+}
+function health(n){hp=Math.max(0,Math.min(12,hp+n));document.querySelectorAll('[data-hp]').forEach(e=>e.textContent=hp+' / 12')}
+function advance(n){hour+=n;controls();if(el('wВремя'))win('Время')}
+function clock(){return ((hour%24+24)%24).toString().padStart(2,'0')+':00'}
+function dateText(){return new Date(Date.UTC(2026,9,21+Math.floor(hour/24))).toLocaleDateString('ru',{month:'short',day:'numeric'})}
+function controls(){
+ let route=distance(selected,party)===1
+ $('header').innerHTML=`<div class="brand row">${icon('map')}<span>HexCrawl</span></div><span class="campaign">Зандвард</span><div class="grow"></div><nav>${player?'':btn('Карта','mode(false)',play?'':'on')}${btn('Игра','mode(true)',play?'on':'')}</nav><div class="grow"></div>${btn(player?'Игрок':'Мастер','changeRole()')}${btn(icon('gear'),"win('Настройки')",'','aria-label="Настройки"')}</header>`
+ el('widgets').innerHTML=showWidgets?(play?btn('<small>'+dateText()+'</small>'+clock(),"win('Время')")+btn('<small>Погода</small>'+weather,"win('Погода')")+(effect?btn('<small>Эффект</small>Светоч',"win('Эффекты')"):''):btn('Сетка '+(grid?'✓':''),'grid=!grid;render()')+btn('6 миль','tell("Масштаб макета — 6 миль")')):''
+ el('actions').innerHTML=play?
+ btn(icon('walk')+(player?'Предложить':'Идти')+'<kbd>1</kbd>','moveParty()','cta',route?'':'disabled')+
+ btn(icon('eye')+' Осмотр<kbd>2</kbd>',"win('Место')")+
+ (player?'':btn(icon('camp')+' Отдых<kbd>3</kbd>',"win('Отдых')")+btn(icon('book')+' Таблицы<kbd>4</kbd>',"win('Таблицы')"))+
+ btn(icon('dice')+' Кубы<kbd>5</kbd>',"showChat()"):
+ ['Выбор','Лес','Горы','Равнина','Случайно'].map((t,i)=>btn(t+' <kbd>'+(i+1)+'</kbd>',"tool='"+t+"';controls()",tool===t?'on':'')).join('')+btn('↶','undo()','','title="Отменить"')
+ el('scale').textContent=play?(route?'➤  '+title(selected)+' · 6 миль':title(selected)+' · '+(selected===party?'Отряд здесь':'Выберите соседний гекс')):'Зандвард · '+coord(selected)
+ edges()
+}
+function showChat(){opened.right=true;if(narrow())opened.left=false;rightTab='Чат';rightPanel();edges();$('[aria-label="Формула"]').focus()}
+function mode(v){play=v;tool='Выбор';selected=party;render()}
+function changeRole(){
+ document.querySelectorAll('.window').forEach(w=>w.remove());el('notice').hidden=true;el('tray').innerHTML=''
+ player=!player;rightTab='Чат';play=true;selected=proposal||party;draft='';[dx,dy]=pos(selected);render()
+}
+function moveParty(){
+ if(distance(selected,party)!==1)return
+ if(player){proposal=selected;add('Предлагаю переход в гекс «'+title(selected)+'».');tell('Предложение в чате');return}
+ proposal=null;let old=party;party=selected;visited.push(party)
+ keys.filter(k=>distance(k,party)<=1).forEach(k=>explored.add(k))
+ ;[dx,dy]=pos(party)
+ add(title(old)+' → '+title(party)+' · 6 миль');render()
+}
+function undo(){let h=historyStack.pop();if(h){cells[h[0]]=h[1];render()}else tell('История пуста')}
+function render(){leftPanel();rightPanel();controls();map()}
+let z=10
+function win(id){
+ let w=el('w'+id),k=selected
+ if(w&&id==='Таблицы'){w.hidden=false;w.style.zIndex=++z;el('t'+id)?.remove();return}
+ if(!w){
+ w=document.createElement('section');w.id='w'+id;w.className='window paper'
+ w.style.left=Math.max(4,Math.min(innerWidth-453,(id==='Мира'?innerWidth-455:id==='Таблицы'?15:innerWidth*.19)))+'px'
+ w.style.top=Math.min(innerHeight*.13,70+document.querySelectorAll('.window').length*24)+'px'
+ document.body.append(w)
+ w.onpointerdown=()=>w.style.zIndex=++z
+ }
+ w.hidden=false;w.style.zIndex=++z;el('t'+id)?.remove()
+ let content={
+ 'Место':info(k)+'<h3>Пути из гекса</h3>'+keys.filter(j=>distance(j,k)===1&&(!player||explored.has(j))).map(j=>btn(title(j)+' · '+coord(j),"focusPlace('"+j+"');win('Место')")).join('')+secretInfo(k),
+ 'Мира':character()+'<h3>Проверки</h3><div class="row" style="flex-wrap:wrap">'+['СИЛ +1','ЛОВ +3','ТЕЛ +0','ИНТ +1','МДР +2','ХАР −1'].map(t=>btn(t,"roll('1d20"+t.slice(-2).replace('−','-')+"')")).join('')+'</div><h3>Снаряжение</h3><p>Фонарь · Верёвка · Мел · 3 пайка</p><textarea placeholder="Записи" oninput="notes.mira=this.value">'+esc(notes.mira||'Найти пропавшего звонаря.')+'</textarea>',
+ 'Таблицы':'<h2>Встречи в пути</h2>'+clues.map((c,i)=>'<div class="part" id="clue'+i+'">'+(i+1)+'　'+c+'</div>').join('')+btn('Бросить d6 скрыто','encounter()','cta')+'<div id="result"></div>',
+ 'Время':'<h1>'+dateText()+' · '+clock()+'</h1>'+(player?'':btn('− 1 час','advance(-1)')+btn('+ 1 час','advance(1)')),
+ 'Погода':player?weather:['Туман','Ясно','Ливень','Ветер'].map(t=>btn(t,"weather='"+t+"';controls();el('wПогода').remove()",weather===t?'cta':'')).join(''),
+ 'Эффекты':'<h2>Светоч</h2><p>Пламя фонаря не гаснет на ветру.</p>'+(player?'':btn('Завершить',"effect=false;controls();el('wЭффекты').remove()")),
+ 'Отдых':'<p>Сделать привал и перевести часы вперёд?</p>'+[1,8].map(n=>btn(n+' ч',"advance("+n+");add('Привал · "+n+" ч');el('wОтдых').remove()")).join(''),
+ 'Настройки':'<h2>Вид экрана</h2>'+[['grid','Сетка',grid],['showWidgets','Виджеты',showWidgets],...player?[]:[['effect','Светоч',effect]]].map(([a,t,v])=>'<label><input type="checkbox" '+(v?'checked':'')+' onchange="'+a+'=this.checked;render()"> '+t+'</label>').join('')+btn('Вернуть карту к центру','dx=dy=0;zoom=1;view()')+'<p>1–5 · действия снизу<br>Esc · закрыть окно<br>Колесо · масштаб<br>Перетаскивание · сдвиг карты</p><small class="dim">HX-BL-106 · Локальный макет. Пример игры сбрасывается при перезагрузке.</small>'
+ }[id]
+ w.innerHTML=`<div class="handle row"><strong class="grow">${id}</strong>${btn('−',"minimize('"+id+"')",'','aria-label="Свернуть"')}${btn('×','this.closest(\'section\').remove()','','aria-label="Закрыть"')}</div><div class="pad stack">${content}</div>`
+ let h=w.firstChild
+ h.onpointerdown=e=>{
+ if(e.target.closest('button'))return
+ let x=e.clientX-w.offsetLeft,y=e.clientY-w.offsetTop
+ h.setPointerCapture(e.pointerId)
+ h.onpointermove=a=>{w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,a.clientX-x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight,a.clientY-y))+'px'}
+ h.onlostpointercapture=()=>h.onpointermove=null
+ }
+}
+function minimize(id){
+ el('w'+id).hidden=true
+ el('tray').insertAdjacentHTML('beforeend',btn(id,"el('w"+id+"').hidden=false;el('w"+id+"').style.zIndex=++z;this.remove()",'','id="t'+id+'"'))
+}
+function encounter(){
+ let n=Math.floor(Math.random()*6)
+ add(clues[n],'d6 → '+(n+1),true)
+ el('result').innerHTML='<strong>'+(n+1)+' · '+clues[n]+'</strong>'+btn('Показать игрокам','add(clues['+n+']);this.disabled=true;this.textContent=\'Показано\'','wide')
+ el('result').scrollIntoView({block:'nearest'})
+}
+window.onkeydown=e=>{
+ if(e.key==='Escape'){
+ let top=[...document.querySelectorAll('.window:not([hidden])')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+ if(top)top.remove();else if(narrow()){opened.left=opened.right=false;edges()}
+ return}
+ if(e.target.matches('textarea,input,select')||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ for(let k of document.querySelectorAll('#actions kbd'))if(k.textContent===e.key)k.parentNode.click()
+}
+window.onresize=()=>{
+ if(narrow()&&!wasSmall)opened.left=opened.right=false
+ if(!narrow()&&wasSmall)opened.left=opened.right=true
+ wasSmall=narrow()
+ edges()
+ for(let w of document.querySelectorAll('.window')){w.style.left=Math.max(2,Math.min(innerWidth-w.offsetWidth-4,w.offsetLeft))+'px';w.style.top=Math.max(2,Math.min(innerHeight-w.offsetHeight-2,w.offsetTop))+'px'}
+}
+render()
+</script></html>

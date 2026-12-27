@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "status": "completed_analyst_reserve",
+  "launch_started_at": "2026-12-10T02:03:44Z",
+  "launch_start_source": "first_utc_clock_in_current_execution",
+  "first_self_recorded_utc": "2026-12-10T02:03:44Z",
+  "completed_at": "2026-12-10T02:21:04Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "3332546f35c456c220629345315aa8b67d0afb65",
+  "dispatch_initial_head": "641043bfbf7cf57097a0765a5f79ba5f66d4dc5f",
+  "previous_launch_ref": "agent-work/results/20261210T005934Z-dispatch.json",
+  "queue_head": "846aa6ef0d27322d9d9557992dad42640875ed6b",
+  "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "remaining_at_close_ms": 2560000,
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-080",
+      "role": "business_analyst",
+      "stage": "reserve_epic_release_dependencies_and_first_verifiable_increment",
+      "run_id": "20261210T020601Z-business_analyst-HX-BL-080",
+      "claim_ref": "agent-work/claims/20261210T020601Z-business_analyst-HX-BL-080.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "641043bfbf7cf57097a0765a5f79ba5f66d4dc5f",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:06:51Z",
+      "start_remaining_ms": 3463000,
+      "status": "reserve_draft_revised",
+      "summary": "Вывел точную последовательность готовности дочерних этапов Crows. Выпуск справочника открывает штатный анализ запасов и мест, история маршрута нужна для дорожного дня вместе с листом и составом.",
+      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+      "reserve_draft_version": "R9",
+      "evidence_ref": "agent-work/evidence/HX-BL-080/20261210T020601Z-business_analyst-HX-BL-080/analysis.json",
+      "next_step": "После REF-Q05–Q08 завершить справочник F0.9. После его выпуска заново проверить готовность HX-BL-087 и HX-BL-093. Маршрут идёт по своей передаче.",
+      "result_ref": "agent-work/results/20261210T020601Z-business_analyst-HX-BL-080.json",
+      "started_at": "2026-12-10T02:06:01Z",
+      "released_at": "2026-12-10T02:07:04Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-093",
+      "role": "business_analyst",
+      "stage": "reserve_backup_policy_for_newer_note_and_older_reveal",
+      "run_id": "20261210T020743Z-business_analyst-HX-BL-093",
+      "claim_ref": "agent-work/claims/20261210T020743Z-business_analyst-HX-BL-093.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "4841b2d24c9a3110b67888a5426da8cd9e8196a6",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:08:51Z",
+      "start_remaining_ms": 3361000,
+      "status": "reserve_draft_revised",
+      "summary": "Выявил второй путь раскрытия описания при восстановлении старой карты с режимом «Сохранить более новые записи». Зафиксировал восемь проверок по режимам и политике восстановления.",
+      "draft_ref": "agent-work/specs/HX-BL-093-reserve-draft.md",
+      "reserve_draft_version": "R10",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261210T020743Z-business_analyst-HX-BL-093/analysis.json",
+      "next_step": "В штатном анализе уточнить PLACE-Q02 для более новой закрытой редакции. Если владелец вынесет исправление отдельно, проверить перенос POI и явное восстановление одним набором кандидата.",
+      "result_ref": "agent-work/results/20261210T020743Z-business_analyst-HX-BL-093.json",
+      "started_at": "2026-12-10T02:07:43Z",
+      "released_at": "2026-12-10T02:09:05Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-093",
+      "role": "business_analyst",
+      "stage": "reserve_browser_reproduction_of_newer_note_restore",
+      "run_id": "20261210T020937Z-business_analyst-HX-BL-093",
+      "claim_ref": "agent-work/claims/20261210T020937Z-business_analyst-HX-BL-093.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "9ac6a490af7ccd90c4220a230623f588467ce3f9",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:11:21Z",
+      "start_remaining_ms": 3247000,
+      "status": "reserve_draft_revised",
+      "summary": "Подтвердил через интерфейс Chromium оба способа восстановления. При «Сохранить более новые записи» закрытый новый текст попадает в карточку и файл игрока, при полном восстановлении возвращается старый публичный текст.",
+      "draft_ref": "agent-work/specs/HX-BL-093-reserve-draft.md",
+      "reserve_draft_version": "R11",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json",
+      "next_step": "Согласовать объём защиты для PLACE-Q02 и PLACE-Q04. На кандидате проверить оба способа восстановления и перенос POI в Classic и Crows.",
+      "result_ref": "agent-work/results/20261210T020937Z-business_analyst-HX-BL-093.json",
+      "started_at": "2026-12-10T02:09:37Z",
+      "released_at": "2026-12-10T02:11:35Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-087",
+      "role": "business_analyst",
+      "stage": "reserve_crows_carried_body_slots_and_equipment",
+      "run_id": "20261210T021206Z-business_analyst-HX-BL-087",
+      "claim_ref": "agent-work/claims/20261210T021206Z-business_analyst-HX-BL-087.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "eb044dd153e5d5cef28ecba769168eebb1ff1c81",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:12:35Z",
+      "start_remaining_ms": 3098000,
+      "status": "reserve_draft_revised",
+      "summary": "Уточнил перенос тела и снаряжения в запасах Crows. Добавил STOCK-AC16 с проверкой вместимости и двумя разными местами хранения.",
+      "draft_ref": "agent-work/specs/HX-BL-087-reserve-draft.md",
+      "reserve_draft_version": "R12",
+      "evidence_ref": "agent-work/evidence/HX-BL-087/20261210T021206Z-business_analyst-HX-BL-087/analysis.json",
+      "next_step": "После допуска запасов и листа связать размещение груза с завершением боя и расчётом места в транспорте.",
+      "result_ref": "agent-work/results/20261210T021206Z-business_analyst-HX-BL-087.json",
+      "started_at": "2026-12-10T02:12:06Z",
+      "released_at": "2026-12-10T02:12:49Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-101",
+      "role": "business_analyst",
+      "stage": "reserve_crows_knockout_and_waking_at_dungeon_turn",
+      "run_id": "20261210T021306Z-business_analyst-HX-BL-101",
+      "claim_ref": "agent-work/claims/20261210T021306Z-business_analyst-HX-BL-101.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "a251f7433fcf2f34dc569e508394e07737f9d7e9",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:13:39Z",
+      "start_remaining_ms": 3038000,
+      "status": "reserve_draft_revised",
+      "summary": "Разобрал нокаут вместо смертельного исхода Crows. Добавил BATTLE-AC11 для решения ведущего, ресурса Stamina и пробуждения на границе DT.",
+      "draft_ref": "agent-work/specs/HX-BL-101-reserve-draft.md",
+      "reserve_draft_version": "R8",
+      "evidence_ref": "agent-work/evidence/HX-BL-101/20261210T021306Z-business_analyst-HX-BL-101/analysis.json",
+      "next_step": "После допуска боевой сцены и листа связать запрос нокаута с принятым исходом атаки и событием окончания DT.",
+      "result_ref": "agent-work/results/20261210T021306Z-business_analyst-HX-BL-101.json",
+      "started_at": "2026-12-10T02:13:06Z",
+      "released_at": "2026-12-10T02:13:53Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-103",
+      "role": "business_analyst",
+      "stage": "reserve_crows_village_contact_loan_limit_and_repayment",
+      "run_id": "20261210T021422Z-business_analyst-HX-BL-103",
+      "claim_ref": "agent-work/claims/20261210T021422Z-business_analyst-HX-BL-103.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "d9653e2df7c083af95583d78168b2795129464e7",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:14:51Z",
+      "start_remaining_ms": 2962000,
+      "status": "reserve_draft_revised",
+      "summary": "Разобрал деревенскую связь Money Bags. Добавил VILL-AC12 для лимита займа по процветанию, запрета повторного займа и погашения.",
+      "draft_ref": "agent-work/specs/HX-BL-103-reserve-draft.md",
+      "reserve_draft_version": "R10",
+      "evidence_ref": "agent-work/evidence/HX-BL-103/20261210T021422Z-business_analyst-HX-BL-103/analysis.json",
+      "next_step": "После допуска запасов и листа связать выдачу и погашение с принятой валютой и выбранным набором деревенских действий.",
+      "result_ref": "agent-work/results/20261210T021422Z-business_analyst-HX-BL-103.json",
+      "started_at": "2026-12-10T02:14:22Z",
+      "released_at": "2026-12-10T02:15:05Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-086",
+      "role": "business_analyst",
+      "stage": "reserve_pair_table_coverage_and_conflict_cases",
+      "run_id": "20261210T021535Z-business_analyst-HX-BL-086",
+      "claim_ref": "agent-work/claims/20261210T021535Z-business_analyst-HX-BL-086.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "0d1998297774d3817d95463c909e58af68770df5",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:16:12Z",
+      "start_remaining_ms": 2889000,
+      "status": "reserve_draft_revised",
+      "summary": "Вывел контрольную таблицу для REF-Q08. В таблице пары d6 → d12 число строк может быть 72, хотя одна пара отсутствует и другая повторена.",
+      "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
+      "reserve_draft_version": "R14",
+      "evidence_ref": "agent-work/evidence/HX-BL-086/20261210T021535Z-business_analyst-HX-BL-086/analysis.json",
+      "next_step": "После REF-Q08 включить выбранное поведение при неполном покрытии и обнаружение конфликта до броска в чистовую спецификацию.",
+      "result_ref": "agent-work/results/20261210T021535Z-business_analyst-HX-BL-086.json",
+      "started_at": "2026-12-10T02:15:35Z",
+      "released_at": "2026-12-10T02:16:28Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "business_analyst",
+      "stage": "reserve_crows_typed_conditions_and_duplicate_application",
+      "run_id": "20261210T021650Z-business_analyst-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261210T021650Z-business_analyst-HX-BL-088.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "fa6d65e778a664e94dd4a2f224a0db7baa181d58",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:17:24Z",
+      "start_remaining_ms": 2814000,
+      "status": "reserve_draft_revised",
+      "summary": "Развёл типизированные состояния Crows и произвольные записи эффектов. Добавил CROW-HERO-AC16 для повторного наложения и независимых последствий.",
+      "draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
+      "reserve_draft_version": "R12",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261210T021650Z-business_analyst-HX-BL-088/analysis.json",
+      "next_step": "После допуска листа связать состояния с источником эффекта и принятым DT. Согласовать срок при повторном наложении из второго источника.",
+      "result_ref": "agent-work/results/20261210T021650Z-business_analyst-HX-BL-088.json",
+      "started_at": "2026-12-10T02:16:50Z",
+      "released_at": "2026-12-10T02:17:38Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-092",
+      "role": "business_analyst",
+      "stage": "reserve_foraging_hunting_and_day_en_separate_outputs",
+      "run_id": "20261210T021808Z-business_analyst-HX-BL-092",
+      "claim_ref": "agent-work/claims/20261210T021808Z-business_analyst-HX-BL-092.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "b49266a5f7e6d32a6e63d7eabe3e41657c6a7d85",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:18:40Z",
+      "start_remaining_ms": 2736000,
+      "status": "reserve_draft_revised",
+      "summary": "Разобрал безопасный сбор еды и рискованную охоту Crows. Добавил DAY-AC16 для отдельных изменений припасов, EN и числа проверок.",
+      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+      "reserve_draft_version": "R12",
+      "evidence_ref": "agent-work/evidence/HX-BL-092/20261210T021808Z-business_analyst-HX-BL-092/analysis.json",
+      "next_step": "После допуска запасов и дорожного дня выбрать получателя добычи и связать подтверждение задачи с EN и оставшимися проверками.",
+      "result_ref": "agent-work/results/20261210T021808Z-business_analyst-HX-BL-092.json",
+      "started_at": "2026-12-10T02:18:08Z",
+      "released_at": "2026-12-10T02:18:52Z",
+      "threshold_ms": 1200000
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-100",
+      "role": "business_analyst",
+      "stage": "reserve_crows_spellbook_crit_and_selected_lower_tier",
+      "run_id": "20261210T021909Z-business_analyst-HX-BL-100",
+      "claim_ref": "agent-work/claims/20261210T021909Z-business_analyst-HX-BL-100.json",
+      "launch_started_at": "2026-12-10T02:03:44Z",
+      "base_sha": "2285c508e45d7e61ff6fcfb46fbb5a96833b0897",
+      "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "completed_at": "2026-12-10T02:19:36Z",
+      "start_remaining_ms": 2675000,
+      "status": "reserve_draft_revised",
+      "summary": "Разобрал выбор более низкого исхода заклинания и исключение броска ресурса книги при Crit. Добавил MAG-AC14 с сохранением исходного броска.",
+      "draft_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
+      "reserve_draft_version": "R10",
+      "evidence_ref": "agent-work/evidence/HX-BL-100/20261210T021909Z-business_analyst-HX-BL-100/analysis.json",
+      "next_step": "После допуска журнала и листа связать выбранный исход с отдельным ресурсом книги. Сочетание Crit и пониженного исхода сверить при выборе окончательной редакции.",
+      "result_ref": "agent-work/results/20261210T021909Z-business_analyst-HX-BL-100.json",
+      "started_at": "2026-12-10T02:19:09Z",
+      "released_at": "2026-12-10T02:19:49Z",
+      "threshold_ms": 1200000
+    }
+  ],
+  "claims_released": 10,
+  "next": {
+    "status": "owner_decisions_needed",
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-091"
+    ],
+    "handoffs": [
+      "agent-work/handoffs/20261209T210340Z-business_analyst-HX-BL-086-owner.json",
+      "agent-work/handoffs/20261209T210740Z-business_analyst-HX-BL-091-owner.json"
+    ],
+    "next_step": "Применить решения REF-Q05–Q08 и ROUTE-Q01–Q02 к собственным черновикам и передать готовые спецификации в разработку.",
+    "followup": {
+      "task_id": "HX-BL-093",
+      "status": "owner_priority_and_scope_needed",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json",
+      "related_result_ref": "agent-work/results/20261210T011506Z-business_analyst-HX-BL-093.json",
+      "next_step": "Согласовать объём защиты закрытого текста при переносе точки и восстановлении с более новыми записями. Проверить обе ситуации на точном SHA кандидата в Classic и Crows."
+    }
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-086",
+      "status": "Согласована",
+      "next_role": null,
+      "next_step": "После решений REF-Q05–Q08 применить ответы к черновику F0.9, сверить макет и завершить спецификацию справочника.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T210340Z-business_analyst-HX-BL-086-owner.json",
+      "unpublished_dependencies": [],
+      "reserve_draft_version": "R14",
+      "execution_state": null
+    },
+    {
+      "task_id": "HX-BL-091",
+      "status": "Согласована",
+      "next_role": null,
+      "next_step": "После решений ROUTE-Q01–Q02 сверить объём хранения и восстановления с макетом и завершить спецификацию журнала маршрута.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T210740Z-business_analyst-HX-BL-091-owner.json",
+      "unpublished_dependencies": [],
+      "reserve_draft_version": "R10",
+      "execution_state": null
+    }
+  ],
+  "stop_reason": "standard_stages_wait_for_decisions_and_dependencies_available_reserve_work_completed",
+  "reserve_candidates_checked": [
+    {
+      "task_id": "HX-BL-057",
+      "head_draft_version": "R1",
+      "remaining_reason": "В действующей карточке снято согласование.",
+      "unpublished_dependencies": [],
+      "latest_result_ref": null
+    },
+    {
+      "task_id": "HX-BL-066",
+      "head_draft_version": "R13",
+      "remaining_reason": "Для дальнейшего выбора решения требуется согласовать источник уклона по RELIEF-RSV-Q02. Проверка того же кода и того же образца уже зафиксирована.",
+      "unpublished_dependencies": [],
+      "latest_result_ref": null
+    },
+    {
+      "task_id": "HX-BL-080",
+      "head_draft_version": "R9",
+      "remaining_reason": "Уточнён путь готовности действующих фич. Сквозная браузерная проверка дня и лагеря требует реализации дочерних контрактов.",
+      "unpublished_dependencies": [],
+      "latest_result_ref": "agent-work/results/20261210T020601Z-business_analyst-HX-BL-080.json"
+    },
+    {
+      "task_id": "HX-BL-086",
+      "head_draft_version": "R14",
+      "remaining_reason": "На контрольных парах подготовлено покрытие. Чистовой договор и приёмка требуют REF-Q05–Q08.",
+      "unpublished_dependencies": [],
+      "latest_result_ref": "agent-work/results/20261210T021535Z-business_analyst-HX-BL-086.json"
+    },
+    {
+      "task_id": "HX-BL-087",
+      "head_draft_version": "R12",
+      "remaining_reason": "Контроль размещения тела со снаряжением описан. Следующий шаг требует формата вещей, допустимой ёмкости и согласованной видимости.",
+      "unpublished_dependencies": [
+        "HX-BL-086"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021206Z-business_analyst-HX-BL-087.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "head_draft_version": "R12",
+      "remaining_reason": "Состояния рассмотрены. Для реализации нужны контракты листа и запасов; продление из второго источника зависит от решения по профилю.",
+      "unpublished_dependencies": [
+        "HX-BL-086",
+        "HX-BL-087"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021650Z-business_analyst-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-089",
+      "head_draft_version": "R9",
+      "remaining_reason": "Уточнена граница допустимого ездового существа. Дальше нужны контракты запасов и листа, решение о посадке пассажира.",
+      "unpublished_dependencies": [
+        "HX-BL-087"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T010625Z-business_analyst-HX-BL-089.json"
+    },
+    {
+      "task_id": "HX-BL-091",
+      "head_draft_version": "R10",
+      "remaining_reason": "Воспроизведение и очередь чата проверены. Сохраняемый объём подтверждённых ходов определяется ROUTE-Q01–Q02.",
+      "unpublished_dependencies": [],
+      "latest_result_ref": "agent-work/results/20261210T010331Z-business_analyst-HX-BL-091.json"
+    },
+    {
+      "task_id": "HX-BL-092",
+      "head_draft_version": "R12",
+      "remaining_reason": "Добыча и дорожные модификаторы уточнены. Нужны контракты дневного расчёта, журнал маршрута и выбранный получатель запасов.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-089",
+        "HX-BL-091"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021808Z-business_analyst-HX-BL-092.json"
+    },
+    {
+      "task_id": "HX-BL-093",
+      "head_draft_version": "R11",
+      "remaining_reason": "Подтверждена браузерная выдача закрытого текста и в карточке, и в файле после восстановления с новыми записями. Дальше требуется решение о приоритете и границах PLACE-Q02/PLACE-Q04.",
+      "unpublished_dependencies": [
+        "HX-BL-086"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T020937Z-business_analyst-HX-BL-093.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "head_draft_version": "R11",
+      "remaining_reason": "Один бросок на несколько целей описан. Дальше нужна согласованная схема журнала SCENE-Q01–Q04 и допуск мест.",
+      "unpublished_dependencies": [
+        "HX-BL-093"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T002258Z-business_analyst-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-095",
+      "head_draft_version": "R8",
+      "remaining_reason": "Исходы выслеживания источниково проверены. Дальше требуется допуск дорожного дня и согласованный режим открытия улик и обходов.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T011031Z-business_analyst-HX-BL-095.json"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "head_draft_version": "R11",
+      "remaining_reason": "Цикл костра и свет описаны. Отображение требует локальной сцены, расход дров — принятого правила и запасов.",
+      "unpublished_dependencies": [
+        "HX-BL-087",
+        "HX-BL-089",
+        "HX-BL-093"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T002157Z-business_analyst-HX-BL-096.json"
+    },
+    {
+      "task_id": "HX-BL-097",
+      "head_draft_version": "R9",
+      "remaining_reason": "Исключение Good Night’s Rest уточнено. Для сквозного сценария нужны выпущенные лист, дорожный день и лагерь.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-096"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T001855Z-business_analyst-HX-BL-097.json"
+    },
+    {
+      "task_id": "HX-BL-098",
+      "head_draft_version": "R10",
+      "remaining_reason": "Траектории Push и Slide уточнены. Дальше нужны разметка локальной сцены и согласованные события реакций и последствий.",
+      "unpublished_dependencies": [
+        "HX-BL-093",
+        "HX-BL-094"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T010927Z-business_analyst-HX-BL-098.json"
+    },
+    {
+      "task_id": "HX-BL-099",
+      "head_draft_version": "R9",
+      "remaining_reason": "Свет и проверки деталей уточнены. Для следующего шага требуются совместимые локальная сцена, разметка и события DT.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094",
+        "HX-BL-098"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T002353Z-business_analyst-HX-BL-099.json"
+    },
+    {
+      "task_id": "HX-BL-100",
+      "head_draft_version": "R10",
+      "remaining_reason": "Выбор уровня и ресурс книги описаны. Для приёмки нужны допущенные лист, журнал и контракт применения.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-094"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021909Z-business_analyst-HX-BL-100.json"
+    },
+    {
+      "task_id": "HX-BL-101",
+      "head_draft_version": "R8",
+      "remaining_reason": "Нокаут и событие пробуждения описаны. Для принятия требуется локальная сцена, лист и решение по BATTLE-Q01–Q04.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094",
+        "HX-BL-098",
+        "HX-BL-100"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021306Z-business_analyst-HX-BL-101.json"
+    },
+    {
+      "task_id": "HX-BL-102",
+      "head_draft_version": "R7",
+      "remaining_reason": "Замена после гибели и границы TXP уточнены. Дальше требуется выбранный момент ввода замены и доступность листа.",
+      "unpublished_dependencies": [
+        "HX-BL-088",
+        "HX-BL-089"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T000908Z-business_analyst-HX-BL-102.json"
+    },
+    {
+      "task_id": "HX-BL-103",
+      "head_draft_version": "R10",
+      "remaining_reason": "Контроль займа готов. Нужны модель запасов и согласованный состав услуг и связей.",
+      "unpublished_dependencies": [
+        "HX-BL-087",
+        "HX-BL-093",
+        "HX-BL-102"
+      ],
+      "latest_result_ref": "agent-work/results/20261210T021422Z-business_analyst-HX-BL-103.json"
+    },
+    {
+      "task_id": "HX-BL-104",
+      "head_draft_version": "R5",
+      "remaining_reason": "Адреса контрольной карты и отрицательная проверка подтверждены. Следующая работа требует выбора разрешённых материалов, политики восстановления и готовности дочерних фич.",
+      "unpublished_dependencies": [
+        "HX-BL-095",
+        "HX-BL-097",
+        "HX-BL-099",
+        "HX-BL-101",
+        "HX-BL-103"
+      ],
+      "latest_result_ref": "agent-work/results/20261209T230951Z-business_analyst-HX-BL-104.json"
+    }
+  ],
+  "queue_after_stage": {
+    "priority": {
+      "active_task_id": null,
+      "mode": "standard_queue",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "completed_task_id": "HX-BL-078",
+      "completed_at": "2026-12-02T21:05:55.386Z",
+      "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+    },
+    "standard_ready": [],
+    "programmer_slot": null,
+    "remaining_owners": [
+      {
+        "task_id": "HX-RSR-001",
+        "run_id": "2026-12-04-203102-islands",
+        "generation": 3079
+      }
+    ]
+  },
+  "current_private_stand": {
+    "pr": 540,
+    "version": 59,
+    "status": "accepted_and_released",
+    "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+    "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+    "site_source_sha": "6ef7197f5749d59d147e418f873a54ade9876c19",
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_caf5b350dd2c8191bb96d982b2b314c1",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+    "release_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-09-PR540-v59-release.json",
+    "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+    "site_observation": {
+      "latest_version_number": 59,
+      "status": "active",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+    },
+    "site_version_observation": {
+      "version_number": 59,
+      "deployment_id": "appgdep_6b196cbab4848191b8099980b4fba659",
+      "source_sha": "6ef7197f5749d59d147e418f873a54ade9876c19",
+      "deployment_status": "succeeded"
+    },
+    "checked_at": "2026-12-10T02:20:33Z",
+    "owner_acceptance_pending": false,
+    "pause_condition_met": false,
+    "pause_policy_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json"
+  },
+  "open_pull_requests": [],
+  "publications_this_run": [],
+  "verification": {
+    "completed_stage_results": 10,
+    "claims_all_released": true,
+    "draft_acceptance_ids_and_local_links_checked": true,
+    "published_main_ref_unchanged": true,
+    "executed_local_baseline_probes": [
+      "HX-BL-093"
+    ],
+    "browser_baseline_reproduction": {
+      "task_id": "HX-BL-093",
+      "modes": [
+        "Classic",
+        "Crows"
+      ],
+      "transport": "local loopback fixture",
+      "exact_checkout": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "private_stand_behavior_retested": false,
+      "screenshots_hashes_verified": true
+    },
+    "new_product_acceptance_performed": false
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "checked_at": "2026-12-10T02:04:32Z",
+      "status": "checked"
+    },
+    "end": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "status": "checked",
+      "checked_at": "2026-12-10T02:20:33Z"
+    },
+    "restoration_performed": false,
+    "pause_performed": false
+  }
+}

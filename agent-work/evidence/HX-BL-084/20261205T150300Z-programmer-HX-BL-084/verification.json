@@ -1,0 +1,67 @@
+{
+  "task_id": "HX-BL-084",
+  "pr": 538,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/538",
+  "branch": "agent/hx084-biome-fill",
+  "head_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+  "head_tree_sha": "8dc6eeb55bff3e0832ce8c3e83eeb6dfec7d4e95",
+  "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+  "integration_tree_sha": "db7b25389108e81a6ed73b99857c07ddfceb4a0c",
+  "spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
+  "spec_version": "F1",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-05-HX084-biome-fill.json",
+  "release_authorized": false,
+  "git_worktree_base": "e11740559e1e635791d579fe38bce22ec0636553",
+  "ancestry": "Clean merge into the current main. PR 534 merged during the work; branch integration was exercised.",
+  "checks": {
+    "hosted": {
+      "workflow": "Check",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47534980693",
+      "status": "in_progress"
+    },
+    "local": {
+      "browser_coast": "Passed seven exact computed fills, no engravings on those tiles, deep depth, remaining dunes, POI, 390 px, PNG layers and JSON",
+      "browser_fine": "Passed on Classic seed 42, add small lake at 10,-9, both lake layers and PNG use #5D919C with zero engraving refs",
+      "browser_vtt": "Full HTTPS suite passed on branch product source with base e117. Integrated suite passed the new desert and existing note-disclosure checks, then one local Chromium process crashed in later room-recovery exercises.",
+      "browser_forest": "Passed after replacing the obsolete lake-decoration assertion with fill and unchanged surrounding engravings",
+      "browser_poi": "Passed PNG pixels and old-save POI checks",
+      "previous_ci": "First run exposed obsolete forest water engraving assertion and transient wait for retrieved VTT notes; both checks updated without changing runtime code. Final Check restarted.",
+      "npm_check_local": "Started with Node 24. Type check and build pass. Aggregate test process encountered a local file-level failure; authoritative exact merged Check will decide."
+    }
+  },
+  "test_changes": {
+    "files_updated": 7,
+    "standalone_suites_added": 0,
+    "reason": "Existing browser coverage updated to verify intentional rendering changes plus new acceptance scenarios."
+  },
+  "user_walkthrough": {
+    "package_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+    "before_release_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+    "asset_commit": "8436d2ea3fd4115febcbd262e7381381dd78c250",
+    "shown_in_chat": true,
+    "actions": [
+      "Открыть прибрежный Classic seed 42 с подготовленными биомами.",
+      "Сравнить смежные гексы пустыни/полупустыни и разделение воды.",
+      "Переключить масштаб на совместимой карте, открыть PNG и вид игрока."
+    ],
+    "assets": [
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/desktop-before.webp",
+        "sha256": "17a55bb738b529868a5abcc3273c9f0be782563d18c861efed018ba67bf5ff88"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/desktop-after.webp",
+        "sha256": "d8e4a34f4c348aee8242a8b7cf923d964509bebcb4a22bddc7d49ae8897735f1"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/mobile-before.webp",
+        "sha256": "07141be6a670b865325f0ce3bd530f8d0500880242da382cc859415f41224b83"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/mobile-after.webp",
+        "sha256": "66701e3c4001fafabf2919d66ba4bd1b8ebce8680e79173bdc55de5fd2e0f575"
+      }
+    ],
+    "visual_note": "Captured against the exact integrated product source. Last commit changed only browser checks. Renderer bytes are equivalent to captured integrated runtime."
+  }
+}

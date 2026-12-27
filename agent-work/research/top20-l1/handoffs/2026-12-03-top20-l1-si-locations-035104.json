@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-locations-035104",
+  "status": "research_complete_no_development_started",
+  "game_id": "SI",
+  "operation_id": "SI-obs-04",
+  "criterion_ids": [
+    "S05-C01"
+  ],
+  "disposition": "keep_L1",
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104–105, шаг 5 Add Notable Locations",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, июнь 2024, EN",
+    "locator": "с. 104–105",
+    "trigger_or_user_action": "Выбрать 1–3 стартовые локации; известные нанести на конкретный сухопутный/морской гекс, неизвестную позицию не материализовать на карте.",
+    "inputs_and_units": {
+      "location_count": "1–3 локации стартового упражнения",
+      "known_location": "q/r гекс + имя + тип",
+      "shore_position": "при необходимости конкретная береговая грань",
+      "unknown_location": "нет координат; может остаться внешним слухом"
+    },
+    "constraints": [
+      "Диапазон 1–3 относится к стартовому упражнению.",
+      "Не назначать неизвестной локации случайный гекс.",
+      "Отдельная подсистема слухов не требуется.",
+      "Типы ограничены словарём продукта; неизвестный SI-тип нельзя считать доказанным."
+    ],
+    "exact_output": "После save/reopen известные локации сохраняют адрес, имя и тип; неизвестная не получает маркер/координаты; тип воды/суши не меняется.",
+    "acceptance": [
+      {
+        "given": "Морской гекс W с кораблекрушением и сухопутный A с руинами; третья локация неизвестна.",
+        "when": "Сохранить и открыть карту.",
+        "expected": "W/A сохраняют разные адреса, имена и типы; третьего маркера нет; surface не изменена."
+      }
+    ]
+  },
+  "implementation": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "addressed_land_poi": "implemented",
+      "addressed_water_poi": "implemented",
+      "poi_type_from_product_vocabulary": "implemented",
+      "poi_authored_name": "implemented",
+      "save_reopen_identity": "implemented",
+      "surface_compatibility_validation": "implemented",
+      "startup_quota_1_to_3": "not_implemented",
+      "arbitrary_si_location_type": "not_implemented",
+      "shore_edge_address": "not_implemented",
+      "no_fabricated_unknown_marker_by_omission": "implemented_manual_behavior",
+      "structured_unlocated_rumor": "not_required_by_scope"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Известные сухопутные и морские ориентиры с адресом, типом из словаря и именем сохраняются; неизвестный маркер не создаётся, если пользователь его не наносит. Но нет профиля стартовой квоты 1–3, произвольного SI-типа и адресации береговой грани.",
+    "recheck_trigger": "Опубликованный SHA с optional SI starting-area profile enforcing 1–3 and typed/extendable location metadata; shore-edge address only if product accepts that granularity."
+  },
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-locations-035104.json",
+  "owner_impact": "Базовая адресация известных land/water ориентиров доказана; профиль упражнения и точная грань берега не реализованы. Отдельный rumor subsystem не предлагается; разработка не запущена.",
+  "next_research_operation": {
+    "operation_id": "SI-corpus-reconciliation",
+    "focus": "свести все keep_L1 SI операции и проверить, что unknown не осталось без точного frontier",
+    "completion_condition": "Единая immutable матрица требований/реализации на одном SHA и точный следующий game frontier."
+  }
+}

@@ -1,0 +1,40 @@
+✖ newer names follow surviving objects, including a point that moved since the backup (8.874204ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.557369
+
+✖ failing tests:
+
+test at test/vttMasterBackup.test.mjs:93:1
+✖ newer names follow surviving objects, including a point that moved since the backup (8.874204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      'poi:1:0,0': {
+  +     en: 'old point name',
+  +     ru: 'old point name'
+  -     en: 'new point name',
+  -     ru: 'new point name'
+      },
+  -   'road:1': {
+  -     en: 'First name for a surviving road',
+  -     ru: 'First name for a surviving road'
+  -   }
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/fd477fbbe9b3/hx078-f31-review-fixes/test/vttMasterBackup.test.mjs:119:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'poi:1:0,0': { ru: 'old point name', en: 'old point name' } },
+    expected: { 'poi:1:0,0': { ru: 'new point name', en: 'new point name' }, 'road:1': { ru: 'First name for a surviving road', en: 'First name for a surviving road' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

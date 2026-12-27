@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-kickstarter-replication",
+  "stage": "kickstarter-replication",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "4da94d7a057850c8ee53ebc875f3e8efd87dae23",
+  "completed_at": "2026-12-20T15:06:16Z",
+  "status": "checkpoint_saved_new_verified_catalogue_and_candidate",
+  "readme": "Краудфандинг — 65/153 (42,5%). Архив Berkeley дал 408 637 строк Kickstarter с датами запуска. Остатки до опубликованных годовых счётчиков составляют 420, 356 и 205 за 2010–2012. Подтверждён сеттинг Primeval Thule с примером игры по 10-мильной региональной гекс-карте. [Сверка и карточка](crowdfunding/2026-12-20-143022-kickstarter-replication.json).",
+  "last_successful_step": "Скачана CC0 база Berkeley, проверены размеры и суммы двух томов, успешно сверена целостность ZIP. Прочитана полная таблица project из 408 637 записей, дедуплицирована по native ID и сведена с прежними пятью выгрузками. Проведён скрининг новых строк 2010–2012 и проверена карточка Primeval Thule.",
+  "failed_operation": "Подтверждение полноты Kickstarter × 2010–2012 сравнением поимённого корпуса с опубликованными календарными числами запусков.",
+  "observed_error": "Сверка оставила арифметические разрывы 420/356/205; загрузка Berkeley завершилась успешно. Публикации Chung & Lee и Zhou et al. описывают выборки, открытой выдачи их исходных строк не обнаружено.",
+  "cause_status": "confirmed",
+  "stop_reason": "Доступный архив Berkeley расширяет охват, однако совмещённые годовые списки дают 10 710, 26 730 и 41 560 проектов против 11 130, 27 086 и 41 765 соответственно. При равном или большем счётчике дополнительно потребовалась бы сверка различий охвата, статусов, даты отсечения и пустых карточек.",
+  "next": "Проверить административный публичный файл ICPSR 38050 DS1 на сопоставимые календарные знаменатели по датам старта и статусам для 2013–2018. Если поимённые строки отсутствуют, использовать только агрегаты. Для 2010–2012 искать новые нативные ID, сопоставимые с остатками 420, 356 и 205, без повторного сбора этих выгрузок.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "dataset": {
+    "doi": "10.7910/DVN/EOYBXM",
+    "publisher": "Harvard Dataverse",
+    "author": "Guan-Cheng Li, University of California, Berkeley",
+    "version": 2,
+    "license": "CC0-1.0",
+    "locator": "SQLite project table (columns id, state, launched_at, name, blurb, category_id, url_project, pledged, currency, backers_count), joins only category metadata",
+    "metadata_url": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/EOYBXM",
+    "format": "split ZIP, one SQLite member hdd/kickstarter.db, 13 137 892 352 bytes, CRC32 2247200854",
+    "files": [
+      {
+        "id": 3349503,
+        "file": "kickstarter.z01",
+        "bytes": 2097152000,
+        "md5": "57a1c3b42fbc9cd6e88ef4a349d5d7de"
+      },
+      {
+        "id": 3349504,
+        "file": "kickstarter.zip",
+        "bytes": 1433008742,
+        "md5": "83e1cd180870ed261e49a0bfa1329d08"
+      }
+    ],
+    "project_records": 408637,
+    "undated_project_rows": 0,
+    "years": {
+      "2009": 1345,
+      "2010": 10710,
+      "2011": 26730,
+      "2012": 41560,
+      "2013": 46057,
+      "2014": 67990,
+      "2015": 68130,
+      "2016": 52881,
+      "2017": 49475,
+      "2018": 40772,
+      "2019": 2987
+    },
+    "new_early_keyword_matches": {
+      "strong_regional_hex": 0,
+      "broad": 2,
+      "broad_exclusions": [
+        "A Journey of Dragons, fantasy novel",
+        "Ahii 2.0, fantasy novel"
+      ]
+    }
+  },
+  "coverage_comparison": {
+    "controls": {
+      "2010": {
+        "old": 10629,
+        "berkeley": 10710,
+        "joined": 10710,
+        "new_vs_old": 81,
+        "arithmetic_gap": 420,
+        "control": 11130,
+        "year_move_ids_to_year": [],
+        "year_move_ids_from_year": []
+      },
+      "2011": {
+        "old": 26527,
+        "berkeley": 26730,
+        "joined": 26730,
+        "new_vs_old": 203,
+        "arithmetic_gap": 356,
+        "control": 27086,
+        "year_move_ids_to_year": [],
+        "year_move_ids_from_year": []
+      },
+      "2012": {
+        "old": 41412,
+        "berkeley": 41560,
+        "joined": 41560,
+        "new_vs_old": 148,
+        "arithmetic_gap": 205,
+        "control": 41765,
+        "year_move_ids_to_year": [],
+        "year_move_ids_from_year": []
+      }
+    },
+    "cutoff_and_dedup": "unique project.id globally; native UNIX epoch preferred; earlier snapshots with UTC preferred over Europe/Paris inference for Mouillé; official stats' timezone not documented; 2012 historical archive console's previous local recount had 41 414 vs this global normalization's 41 412 pre-merge, neither affects the 41 560 result",
+    "source_2010_2011": "https://www.kickstarter.com/blog/2011-the-stats",
+    "source_2012": "https://www.wired.com/2013/01/kickstarter-backers-2012/",
+    "changed_years_closed": []
+  },
+  "other_research_controls": [
+    {
+      "source": "https://doi.org/10.1007/s10796-016-9723-1",
+      "raw_projects": 183648,
+      "analytical_rows": 151752,
+      "excluded_cancelled_purged_suspended": 15736,
+      "locator": "§4.1 and table 2, no public project rows surfaced."
+    },
+    {
+      "source": "https://doi.org/10.1145/2700171.2791045",
+      "raw_projects": 168851,
+      "analytical_rows": 151608,
+      "locator": "§2 and table 1, derived from Kicktraq, 2009–2014; access to original project rows was not found in the paper or institutional dissertation page."
+    },
+    {
+      "source": "https://www.kicktraq.com/archive/",
+      "observed": "Public archive landing points bulk researchers to Web Robots snapshots; CDX historical collection 2012–2015 gives 177 HTML captures, 41 distinct paginated URLs, not a calendar census."
+    }
+  ],
+  "candidate_evidence": {
+    "title": "Primeval Thule",
+    "kind": "published multi-system campaign setting; 2015 edition is a separate 5e adaptation",
+    "catalog": "Exact title absent from the active game index and proposal register at baseline; no new game insertion because it is a setting.",
+    "campaigns": [
+      {
+        "url": "https://www.kickstarter.com/projects/sasquatchgamestudio/primeval-thule",
+        "start": "2013-07-02",
+        "stop": "2013-08-01",
+        "native_project_id": 454195859,
+        "backers": 822,
+        "pledged_usd_public_display": 75232,
+        "pledged_usd_berkeley": 75232.5,
+        "goal_usd": 60000,
+        "systems": [
+          "Pathfinder RPG original / PF1",
+          "13th Age",
+          "D&D 4e"
+        ]
+      },
+      {
+        "url": "https://www.kickstarter.com/projects/sasquatchgamestudio/primeval-thule-5e",
+        "start": "2015-07-16",
+        "stop": "2015-08-19",
+        "backers": 870,
+        "pledged_usd_public_display": 52811,
+        "goal_usd": 15000,
+        "systems": [
+          "D&D 5e"
+        ]
+      }
+    ],
+    "rules_and_practice": [
+      {
+        "url": "https://www.sasquatchgamestudio.com/products/primeval-thule/",
+        "note": "Publisher confirms setting scope, system editions and the two separate campaigns."
+      },
+      {
+        "url": "https://simonsprimevalthule.blogspot.com/2019/01/primeval-thule-campaign.html",
+        "locator": "Dated 2019 campaign, map caption Quodeth Region at 10 miles/hex, entries with campaign starting dates",
+        "note": "Independent original table report shows the author mapped and played the region in D&D 5e with a 10-mile hex overlay."
+      }
+    ],
+    "potential": "Two distinct crowdfunding signals for the setting and one concrete example of placing Quodeth and its surroundings on a 10-mile hex map for an actual 5e campaign. This supports reuse of ready maps and regional keying. The original book's requirement to create a hex map, current audience, and allocation of original backers among the three systems are unknown."
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступный архив Berkeley расширяет охват, однако совмещённые годовые списки дают 10 710, 26 730 и 41 560 проектов против 11 130, 27 086 и 41 765 соответственно. При равном или большем счётчике дополнительно потребовалась бы сверка различий охвата, статусов, даты отсечения и пустых карточек.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-replication.json",
+      "next": "Проверить административный публичный файл ICPSR 38050 DS1 на сопоставимые календарные знаменатели по датам старта и статусам для 2013–2018. Если поимённые строки отсутствуют, использовать только агрегаты. Для 2010–2012 искать новые нативные ID, сопоставимые с остатками 420, 356 и 205, без повторного сбора этих выгрузок.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-replication.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

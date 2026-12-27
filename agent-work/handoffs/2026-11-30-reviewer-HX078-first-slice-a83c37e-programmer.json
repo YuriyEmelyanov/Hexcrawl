@@ -1,0 +1,64 @@
+{
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-reviewer-HX078-first-slice-a83c37e",
+  "pr": 522,
+  "head_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+  "tree_sha": "ef2d3b2f92fd217fc5d75e56dffa45a1c66943d6",
+  "verdict": "changes_requested_first_slice_ac03",
+  "status": "changes_requested_first_slice_ac03",
+  "role": "reviewer",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-first-slice-a83c37e.json",
+  "previous_ref": "agent-work/results/2026-11-30-programmer-HX078-map-fog-parity.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/first-slice-review-a83c37e/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-first-slice-a83c37e-programmer.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46484008345",
+  "next_role": "programmer",
+  "next_step": "Исправить VTT-AC03 в PR522: в гексе с двумя сохранёнными POI отрисовать один разрешённый значок в штатном размере и центре по правилу редактора. Сохранить обе точки и независимые права видимости. Передать новый SHA на повторную проверку карты, затем проверить пилот, включая игру из России без VPN и фактический отклик.",
+  "release_authorized": false,
+  "review_ready": false,
+  "blocking_criterion": "VTT-AC03",
+  "regional_availability": "unverified_from_russian_network",
+  "score_assessment_status": "insufficient_evidence",
+  "review_finding": {
+    "criterion": "VTT-AC03",
+    "status": "failed",
+    "fixture": "test/fixtures/lake-reentry-map.json",
+    "hex_key": "-3,11",
+    "actual_ru": "Редактор рисует одну полноразмерную хижину. Мастер и оба гостя в том же гексе получают два уменьшенных, разнесённых значка: хижину и скалы.",
+    "expected_ru": "В данных и предусмотренной информации остаются обе точки. На карте в штатном размере по центру показывается только первый разрешённый значок, с приоритетом сухопутной точки при двух доступных.",
+    "sources": [
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/a83c37e028c49490c8e02cfc638cafd2d543ba19/docs/poi-editor-data.md",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/a83c37e028c49490c8e02cfc638cafd2d543ba19/test/browser/save-history.smoke.mjs#L762",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/a83c37e028c49490c8e02cfc638cafd2d543ba19/src/App.tsx#L18101",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/a83c37e028c49490c8e02cfc638cafd2d543ba19/scripts/vtt-preview/ui.mjs#L307"
+    ]
+  },
+  "regional_network_check": {
+    "status": "unverified_from_russian_network",
+    "pilot_mutated": false,
+    "prior_pilot_head": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "limitations": [
+      "Exact candidate failed local functional acceptance. Existing private pilot was left untouched.",
+      "Local Chromium and GitHub CI are not Russian network evidence.",
+      "Public ChatGPT Sites support anonymous viewing. Cloudflare reports ISP-level load failures in Russia, without proof this pilot is affected."
+    ],
+    "verification": [
+      "Use the accepted candidate and authorized temporary guest access with a synthetic map.",
+      "Exercise the master and two anonymous guests from Russian fixed-line and mobile connections without VPN.",
+      "Wait for the map to load, confirm one turn, time its visibility for both guests and reopen the same link.",
+      "Record the ISP, connection type, tested SHA and results. Do not record guest links, access secrets or user maps."
+    ],
+    "sources": [
+      "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites#understand-sign-in-on-sites",
+      "https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/service-disruption/"
+    ]
+  },
+  "authorization": "Approved Release 1 defect correction. Acquire the single executor slot and confirm the current SHA.",
+  "required_checks": [
+    "Import lake-reentry-map.json. Compare editor, master and both guests in -3,11 with both records preserved.",
+    "With both allowed, draw one centered Hut. With only water allowed, draw one centered Rocks with its label. With neither allowed, draw neither.",
+    "Verify ordinary and rotated markers, retained room and authorized-only player data.",
+    "Hand back the new exact SHA. After acceptance, validate hosted timing and recovery by the original link including the Russian-network scenario."
+  ]
+}

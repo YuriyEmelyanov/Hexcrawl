@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "spec_version": "F1.0",
+  "spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json",
+  "branch": "agent/hx086-reference-tables",
+  "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "pr": 548,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/548",
+  "head_sha": "e674d72176eb90f36231273729bc55c2e5a222f2",
+  "head_tree_sha": "450cc5b7ffb0cdb960f8b5692dcec0f89527ebf0",
+  "checks": {
+    "node": "24.22.3",
+    "npm_check": {
+      "status": "passed",
+      "tests": 599,
+      "typecheck": "passed",
+      "build": "passed"
+    },
+    "focused_room_model_chat_tests": {
+      "status": "passed",
+      "tests": 28
+    },
+    "browser_mock": {
+      "status": "passed",
+      "command": "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium VTT_TEST_MOCK_RTC=1 node test/browser/vtt-static.mjs"
+    },
+    "native_local": {
+      "status": "blocked_by_connection_to_guest_before_reference_flow"
+    },
+    "native_ci": {
+      "status": "in_progress_at_handoff",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48510728037"
+    }
+  },
+  "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-10-HX-BL-086-private-stand.json",
+  "release_authorized": false,
+  "role": "programmer",
+  "status": "review_ready",
+  "run_id": "20261210T084735Z-programmer-HX-BL-086",
+  "claim_ref": "agent-work/claims/20261210T084735Z-programmer-HX-BL-086.json",
+  "completed_at": "2026-12-10T09:05:26.365Z",
+  "next_role": "reviewer",
+  "next_handoff_ref": "agent-work/handoffs/20261210T084735Z-programmer-HX-BL-086-reviewer.json",
+  "summary": "Справочник, режимы бросков, импорт и выгрузка с карточками, сохранение и приватное восстановление подключены к основным путям VTT."
+}

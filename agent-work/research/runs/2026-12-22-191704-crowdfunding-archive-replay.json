@@ -1,0 +1,63 @@
+{
+  "run_id": "2026-12-22-191704-crowdfunding-archive-replay",
+  "status": "checkpoint_saved",
+  "started_at": "2026-12-22T19:17:04Z",
+  "recorded_at": "2026-12-22T20:15:25Z",
+  "result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/summary.json",
+  "project_throughput": {
+    "reviewed_unique": 382858,
+    "new_reviewed_unique": 2799,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-22T20:15:25Z"
+  },
+  "scope_denominator": {
+    "kind": "unknown",
+    "total": null,
+    "verified_minimum": 768527,
+    "minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "denominator_evidence_ref": null,
+    "exact_progress_pct": null,
+    "conservative_upper_limit_on_current_pct": 49.81711768096632,
+    "conservative_upper_limit_change_pp_holding_floor_fixed": 0.3642032095163865,
+    "target_50_pct_reached": false,
+    "target_50_pct_ruled_out_by_current_minimum": true,
+    "minimum_additional_verdicts_needed": 1406
+  },
+  "needs_owner_action": false,
+  "failed_operation": {
+    "tool": "GitHub update_ref",
+    "action": "fast-forward branch CAS",
+    "safe_locator": "YuriyEmelyanov/Hexcrawl agent-operations"
+  },
+  "observed_error": "Action failed",
+  "recovery": "A single fresh-head retry succeeded and was read back. No result file remained unpublished from that operation.",
+  "error_code": null,
+  "stop_reason": "Run execution window reached its final persistence and verification interval. The 50% project criterion remains unmet even against the proven lower bound for the overall population.",
+  "cause_status": "confirmed",
+  "failure_cause_status": "unknown"
+}

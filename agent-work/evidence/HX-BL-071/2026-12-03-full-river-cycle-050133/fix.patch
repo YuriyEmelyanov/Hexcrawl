@@ -1,0 +1,161 @@
+--- a/src/riverModel/regionCompletion.ts
++++ b/src/riverModel/regionCompletion.ts
+@@ -1,8 +1,8 @@
+ import { key as hexKey, neighbors as getHexNeighbors, type Hex as AxialHex, type GenerationMode } from '../modes/kingdoms.ts';
+-import type { EditableRiver as River, EditableRiverSector as RiverSector, RiverVertexValue as RiverVertex } from '../manualRivers.ts';
++import { directedRiverCycles, type EditableRiver as River, type EditableRiverSector as RiverSector, type RiverVertexValue as RiverVertex } from '../manualRivers.ts';
+ import type { RiverFullness } from '../riverFullness.ts';
+ import { buildRiverGraphForRegion, findRiverPath, getRegionExteriorVertices } from './regionGeometry.ts';
+-import { createInitialRiverSectors, edgeKey, getHexCornerPoints, getLakesForRegions, getNextLakeIdFromTerrain, getRiverSectorFullnessByEdge, getSeaHexKeys, getSeaVertexKeysFromSeaKeys, mergeAdjacentLakeIds, reconcileRegionRiverModel, type HexTerrainData, type Lake } from './generation.ts';
++import { buildRegionRiverNetwork, createInitialRiverSectors, edgeKey, getHexCornerPoints, getLakesForRegions, getNextLakeIdFromTerrain, getRiverSectorFullnessByEdge, getSeaHexKeys, getSeaVertexKeysFromSeaKeys, mergeAdjacentLakeIds, reconcileRegionRiverModel, type HexTerrainData, type Lake } from './generation.ts';
+ 
+ type Region = Parameters<typeof reconcileRegionRiverModel>[2] & { generationMode?: GenerationMode };
+ 
+@@ -69,6 +69,8 @@
+     if (!frontier.has(vertex.key)) affected.add(vertex.key);
+   }
+   for (const key of forcedClosedEnds) { frontier.delete(key); affected.add(key); }
++  const previousRegions = regions.filter(r => r.id !== region.id);
++  let previousCycles: Set<string> | undefined;
+   let budget = 128;
+   let lastReason = 'No compatible river termination';
+   const search = (current: River[], currentTerrain: Map<string, HexTerrainData>, depth: number): ReturnType<typeof reconcileRegionRiverModel> => {
+@@ -103,11 +105,26 @@
+       const result = reconcileRegionRiverModel(current, previous, region, regions, candidates, currentTerrain, true, affected);
+       if (result.success) {
+         const violation = getNewRiverLakeReentryViolation(result.rivers, regions, result.terrain,
+-          previous, regions.filter(r => r.id !== region.id), previousTerrain);
++          previous, previousRegions, previousTerrain);
+         if (violation) {
+           lastReason = `river_lake_reentry: river ${violation.riverId}, lake ${violation.lakeId}, vertex ${violation.vertexKey}`;
+           return { success: false, reason: lastReason };
+         }
++        // The local solver clips unchanged reaches. In the full graph several
++        // rivers can form a cycle through lakes without a geometric loop.
++        if (previous.length > 0) {
++          const full = buildRegionRiverNetwork(result.rivers, [], regions, candidates, result.terrain, true);
++          const cycles = directedRiverCycles(full.network);
++          if (cycles.size > 0) {
++            const acceptedCycles = previousCycles ??= directedRiverCycles(
++              buildRegionRiverNetwork(previous, [], previousRegions, previousCandidates, previousTerrain, true).network
++            );
++            if ([...cycles].some(cycle => !acceptedCycles.has(cycle))) {
++              lastReason = 'RIV-016: new directed river cycle';
++              return { success: false, reason: lastReason };
++            }
++          }
++        }
+       } else lastReason = result.reason;
+       return result;
+     }
+--- a/src/riverModel/generation.ts
++++ b/src/riverModel/generation.ts
+@@ -283,27 +283,30 @@
+   // A changed lake must account for all its ports, including fixed old rivers.
+   for (const [key, lake] of internalLakeEdges) if (!previousEdges.has(key)) active.add(lake);
+   const network: ModelNetwork = { nodes: [], edges: [] };
++  const incoming = new Map<string, number>(), outgoing = new Map<string, number>();
+   for (const { edge } of physical.values()) {
+     if (!active.has(edge.from) && !active.has(edge.to)) continue;
+     const from = active.has(edge.from) ? edge.from : `fixed:start:${edge.id}`;
+     const to = active.has(edge.to) ? edge.to : `fixed:end:${edge.id}`;
+     network.edges.push({ ...edge, from, to });
++    outgoing.set(from, (outgoing.get(from) ?? 0) + 1);
++    incoming.set(to, (incoming.get(to) ?? 0) + 1);
+     if (from !== edge.from) network.nodes.push({ id: from, kind: 'open' });
+     if (to !== edge.to) network.nodes.push({ id: to, kind: 'open' });
+   }
+   for (const id of active) {
+-    const ins = network.edges.filter(e => e.to === id), outs = network.edges.filter(e => e.from === id);
+-    if (!ins.length && !outs.length) continue;
++    const ins = incoming.get(id) ?? 0, outs = outgoing.get(id) ?? 0;
++    if (!ins && !outs) continue;
+     if (lakeHexes.has(id)) network.nodes.push({ id, kind: 'lake', lakeHexCount: lakeHexes.get(id)!.size });
+     else if (sea.has(id)) {
+-      if (outs.length) issues.push(`River flows out of sea at ${id}`);
++      if (outs) issues.push(`River flows out of sea at ${id}`);
+       network.nodes.push({ id, kind: 'sea' });
+-    } else if (ins.length + outs.length === 1 && frontier.has(id)) network.nodes.push({ id, kind: 'open' });
+-    else if (ins.length === 0 && outs.length === 1) network.nodes.push({ id, kind: 'source' });
+-    else if (ins.length === 1 && outs.length === 0) {
++    } else if (ins + outs === 1 && frontier.has(id)) network.nodes.push({ id, kind: 'open' });
++    else if (ins === 0 && outs === 1) network.nodes.push({ id, kind: 'source' });
++    else if (ins === 1 && outs === 0) {
+       // A closed inland mouth needs a real sink lake, never an invented open border.
+       network.nodes.push({ id, kind: 'lake', lakeHexCount: 0 });
+-    } else network.nodes.push({ id, kind: ins.length === 2 && outs.length === 1 ? 'confluence' : 'continuation' });
++    } else network.nodes.push({ id, kind: ins === 2 && outs === 1 ? 'confluence' : 'continuation' });
+   }
+   return { network, issues, vertices, previousEdges, internalLakeEdges };
+ }
+--- a/src/manualRivers.ts
++++ b/src/manualRivers.ts
+@@ -206,7 +206,7 @@
+   for(const id of order.reverse())if(!seen.has(id)){
+     const ids=new Set<string>(),queue=[id];
+     while(queue.length){const key=queue.pop()!;if(seen.has(key))continue;seen.add(key);ids.add(key);queue.push(...(incoming.get(key)??[]).filter(k=>!seen.has(k)));}
+-    if(ids.size>1||network.edges.some(e=>e.from===id&&e.to===id))cycles.add(JSON.stringify(['RIV-016','CYCLE',[...ids].sort(),sortedEdges(network,ids)]));
++    if(ids.size>1||outgoing.get(id)?.includes(id))cycles.add(JSON.stringify(['RIV-016','CYCLE',[...ids].sort(),sortedEdges(network,ids)]));
+   }
+   return cycles;
+ }
+--- a/test/riverEndpoints.test.mjs
++++ b/test/riverEndpoints.test.mjs
+@@ -174,3 +174,41 @@
+   assert.equal(g.reconcileRegionRiverModel(result.rivers,previous,added,regions,[],result.terrain,false).success,true);
+   for(const [key,f] of Object.entries(oldEdges(previous))) assert.equal(oldEdges(result.rivers)[key],f);
+ });
++
++test('RIV-016 refuses a new cycle through two lakes and unchanged river reaches', () => {
++  const h = createGenerationHarness(), g = h.geometry;
++  const closedFrontier = { q: 4, r: 0 };
++  const oldHexes = Array.from({ length: 7 }, (_, q) =>
++    Array.from({ length: 5 }, (_, r) => ({ q: q - 1, r: r - 2 }))).flat()
++    .filter(hex => g.hexKey(hex) !== g.hexKey(closedFrontier));
++  const vertices = new Map(oldHexes.flatMap(hex => g.getHexCornerPoints(hex).map(vertex => [vertex.key, vertex])));
++  // The old rivers have disjoint geometric paths. A new lake connects their
++  // remaining open ends, which closes a loop through the existing upstream lake.
++  const paths = [
++    ['24.249,-14', '48.497,-28', '48.497,-56', '72.746,-70', '96.995,-56', '121.244,-70',
++      '145.492,-56', '169.741,-70', '193.99,-56', '218.238,-70', '242.487,-56', '242.487,-28', '218.238,-14'],
++    ['218.238,14', '242.487,28', '242.487,56', '218.238,70', '193.99,56', '169.741,70',
++      '145.492,56', '145.492,28', '121.244,14', '96.995,28', '72.746,14', '48.497,28', '24.249,14']
++  ];
++  const acceptedRivers = paths.map((keys, index) => {
++    const id = index + 1;
++    const vertexPath = keys.map(key => vertices.get(key));
++    assert.ok(vertexPath.every(Boolean));
++    return { id, vertexPath, regionId: 1, sectors: g.createInitialRiverSectors(id, vertexPath, 1, {}, 1) };
++  });
++  const oldRegion = { id: 1, hexes: oldHexes, heightLevel: 1 };
++  const added = { id: 2, hexes: [closedFrontier], heightLevel: 1 };
++  const oldWater = new Map([['0,0', { terrainOverride: 'lake', lakeId: 1 }]]);
++  const trialWater = new Map([...oldWater, ['4,0', { terrainOverride: 'lake', lakeId: 2 }]]);
++  const before = JSON.stringify([acceptedRivers, [...oldWater], [...trialWater]]);
++  const result = g.completeRegionRiverEnds(acceptedRivers, acceptedRivers, added, [oldRegion, added],
++    [], trialWater, [closedFrontier], oldWater);
++  assert.equal(result.success, false);
++  assert.equal(result.reason, 'RIV-016: new directed river cycle');
++  assert.equal(JSON.stringify([acceptedRivers, [...oldWater], [...trialWater]]), before);
++
++  const independent = { id: 3, hexes: [{ q: 12, r: 0 }], heightLevel: 1 };
++  const inherited = g.completeRegionRiverEnds(acceptedRivers, acceptedRivers, independent,
++    [oldRegion, added, independent], [], trialWater, [], trialWater);
++  assert.equal(inherited.success, true, inherited.reason);
++});
+--- a/docs/river-model.md
++++ b/docs/river-model.md
+@@ -319,6 +319,13 @@
+ перегенерация; прежняя локальная проверка пропускала CYCLE (RIV-016).
+ Проверка: test/mythicKingdom.test.mjs, validateRiverNetwork на полной сети.
+ 
++### Общая проверка циклов при построении региона Classic
++
++В Classic после расчёта нового региона или урочища проверяется полный граф,
++включая старые русла и озёра. Если предлагаемый вариант замыкает новый
++направленный цикл, он отклоняется до записи карты. Уже сохранённый цикл
++разрешает только неизменное наследование и не даёт допуска другому циклу.
++
+ ### Уточнение RIV-014/015/017: урочища Mythic Bastionland — 11 октября 2026
+ 
+ Урочище в Mythic не создаёт внутренний исток заранее. После определения

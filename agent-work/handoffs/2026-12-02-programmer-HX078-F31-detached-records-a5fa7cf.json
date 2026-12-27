@@ -1,0 +1,49 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "tree_sha": "33c705efdbc46770c531fbff314d0d62a48ceba4",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "publication_authorized": false,
+  "published": false,
+  "role": "programmer",
+  "status": "programmer_continuation_ready",
+  "findings": [
+    {
+      "id": "F31-REV-04",
+      "severity": "blocking",
+      "requirement": "F3-R05",
+      "title": "Повторный перенос откреплённых записей на одном гексе теряет первую запись",
+      "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+      "steps": [
+        "Сохранить S0 с точкой A на 0,1.",
+        "Заменить её на точку B с собственным описанием. Восстановить S0, выбрав сохранение более новых записей.",
+        "Заменить восстановленную A на другую точку C с другим описанием. Снова восстановить S0 с сохранением новых записей."
+      ],
+      "expected": "Закрытые записи B и C видны мастеру отдельно. Старые записи сохраняются при повторном восстановлении. Игрок видит разрешённые данные A.",
+      "observed": "После первого восстановления B находится в списке. После второго сервер возвращает HTTP 200 со списком, содержащим только запись C, хотя B и C имеют разные стабильные ID.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/repeated-detached-records.json"
+    }
+  ],
+  "implementation_authorized": true,
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/score-assessment.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/independent-verdict.json",
+  "acceptance": [
+    "После двух последовательных замен в одной клетке и восстановлений обе разные записи доступны мастеру; стабильная идентичность записей не зависит только от координат.",
+    "Снимок и текущая комната с одной и той же откреплённой записью не удваивают её, совместимость с уже сохранёнными записями сохраняется.",
+    "Обе записи читаются в интерфейсе мастера и сохраняются в мастерском JSON. У гостя и в его JSON ни одна не раскрывается.",
+    "Сверить исправления F31-REV-01/02/03, обе политики и точный пакет."
+  ],
+  "next_step": "Исправить потерю мастерских записей при двух заменах на одном гексе. Доказать сохранность обеих записей и отсутствие дублирования при повторном импорте, прежнюю приватность и корректный список мастера.",
+  "previous_validated_findings": [
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-next-available-124903",
+  "status": "checkpoint",
+  "stage": "reddit_next_available_communities",
+  "started_at": "2026-12-02T12:49:02.916Z",
+  "completed_at": "2026-12-02T12:56:40.437Z",
+  "base_sha": "ec6cd198a97ba75bb6c54b7510e34d3e5038c32b",
+  "objective": "Screen the next communities in queue without retrying timed-out sources; leave r/DnD last.",
+  "completion_condition": "Save exact coverage and candidates for every available first page, with resume cursors and no unsupported completeness claim.",
+  "last_successful_step": "Screened 779 available records and classified regional-hex L1 candidates.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-comparison.json"
+  ],
+  "outcome": {
+    "records_screened": 779,
+    "confirmed_independent_pairs_added": 0,
+    "creator_cases": 3,
+    "registry_delta": 0
+  },
+  "stop_reason": "Archive responses were partial or timed out; checkpoint preserves exact continuation.",
+  "cause_status": "confirmed_for_observed_source_errors_only",
+  "needs_owner_action": false,
+  "exact_continuation": "Paginate r/DungeonMasters from the saved before epochs, then FoundryVTT, onednd and Roll20. Keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-next-available-124903.json"
+}

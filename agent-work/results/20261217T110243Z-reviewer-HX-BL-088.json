@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "role": "reviewer",
+  "stage": "technical_review",
+  "run_id": "20261217T110243Z-reviewer-HX-BL-088",
+  "claim_ref": "agent-work/claims/20261217T110243Z-reviewer-HX-BL-088.json",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
+  "tree_sha": "2e600a02f559b869b6bb3ec84373d0dbd812505e",
+  "launch_started_at": "2026-12-17T11:01:23.383316Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
+  "acquired_at": "2026-12-17T11:02:43.582Z",
+  "heartbeat_at": "2026-12-17T11:02:43.582Z",
+  "generation": 4580,
+  "status": "changes_requested",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json",
+  "start_remaining_ms": 3519801,
+  "completed_at": "2026-12-17T11:09:32.584Z",
+  "pr": 555,
+  "result_ref": "agent-work/results/20261217T110243Z-reviewer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261217T110243Z-reviewer-HX-BL-088-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Исправить восстановление совместимого черновика после смены права на деревню. Повторить безопасный повторный выбор и сохранение Разума без ввода заново, сохранность закрытой записи, отзыв и реальный конфликт другого поля. Действующий PR #555, без расширения F2.0.",
+  "condition_to_continue": "Исправить восстановление совместимого черновика после смены права на деревню. Повторить безопасный повторный выбор и сохранение Разума без ввода заново, сохранность закрытой записи, отзыв и реальный конфликт другого поля. Действующий PR #555, без расширения F2.0.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/findings.md",
+    "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/village-final.log",
+    "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/village-review.mjs",
+    "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/adjacent.log",
+    "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/ru-390-conflict.png",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986"
+  ],
+  "release_authorized": false,
+  "summary": "На 0513db4 скрытая привязка и данные мастера защищены; при привязке деревни посреди ввода рекомендованное повторное открытие уничтожает совместимую правку Разума. Воспроизведено на RU/EN и 390/1363 px.",
+  "independent_review": {
+    "verdict": "changes_requested",
+    "execution_agent": "review555_dec17",
+    "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5"
+  },
+  "check_id": 50028213986,
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "confirmed_increment": 0,
+    "open": [
+      "B09.1",
+      "B09.3"
+    ]
+  }
+}

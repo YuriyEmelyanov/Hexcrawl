@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-070620-worldbuilding-january-gap-retry",
+  "stage": "r/worldbuilding January exact-gap retry",
+  "base_sha": "61d9b9284410a2a5b5c30d296c540f963c6793b7",
+  "launch_started_at": "2026-12-04T06:34:46.218727566Z",
+  "started_at": "2026-12-04T07:06:20Z",
+  "recorded_at": "2026-12-04T07:12:36Z",
+  "status": "checkpoint_saved",
+  "last_successful_step": "Retried first 20 chronological January exact gaps; 17 now bidirectionally verified and screened.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "Verify three target half-hour windows in both directions",
+    "locator": [
+      {
+        "from_epoch": 1767290400,
+        "to_epoch_exclusive": 1767292200
+      },
+      {
+        "from_epoch": 1767398400,
+        "to_epoch_exclusive": 1767400200
+      },
+      {
+        "from_epoch": 1767402000,
+        "to_epoch_exclusive": 1767403800
+      }
+    ]
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received; HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit; HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Bounded first chronological 20 gaps retried; three target windows remained archive-blocked and 230 later exact gaps remain.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-070620-worldbuilding-january-gap-retry-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-070620-worldbuilding-january-gap-retry.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "counts": {
+    "targeted": 20,
+    "closed": 17,
+    "still_open_targeted": 3,
+    "january_exact_open": 233,
+    "retry_unique_ids": 2598,
+    "new_l1_pairs": 0
+  },
+  "rank_effect": "none",
+  "registry_effect": "none",
+  "next": {
+    "subreddit": "worldbuilding",
+    "kind": "comments",
+    "month_utc": "2026-01",
+    "exact_open_windows": 233,
+    "first_open": {
+      "from_epoch": 1767290400,
+      "to_epoch_exclusive": 1767292200
+    },
+    "alternative": "Proceed to next available non-DnD community window if archive errors persist."
+  },
+  "needs_owner_action": false
+}

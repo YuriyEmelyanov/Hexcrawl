@@ -1,0 +1,56 @@
+{
+  "task_id": "HX-BL-065",
+  "source_spec": "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
+  "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+  "scope": "R5 static acceptance supplement",
+  "sources": [
+    "agent-work/evidence/HX-BL-074/decision-witness/seed44-delta.json",
+    "agent-work/evidence/HX-BL-074/review-e860943/verification.json",
+    "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/delta.mjs",
+    "agent-work/score/rules/S01-C02.md"
+  ],
+  "historical_geometry_control": {
+    "seed": 44,
+    "region_size": 9,
+    "parent_id": 1,
+    "fork_vertex": "96.995,-28",
+    "parent_mouth": "121.244,-14",
+    "other_mouth": "96.995,-56",
+    "technical_probe_arm_id": 3,
+    "accepted_manual_arm_id": 4,
+    "scope": "Controls extracted from saved evidence, separate execution origins."
+  },
+  "required_evidence": {
+    "before": [
+      "source_sha",
+      "mode",
+      "seed",
+      "size",
+      "coast",
+      "anchor",
+      "json_export"
+    ],
+    "after": [
+      "json_export_after_the_stock_click",
+      "directed_parent_and_arm_paths",
+      "parent_and_arm_mouth_keys",
+      "sea_support_for_both_mouths",
+      "one_display_png",
+      "official_river_validation"
+    ],
+    "roundtrip": [
+      "reopened_json_graph",
+      "undo_pre_state",
+      "redo_accepted_state"
+    ]
+  },
+  "negative_controls": [
+    "identical terminal vertex keys",
+    "unrelated rivers without common junction",
+    "same fork and outlet pair already present before the click",
+    "manual restoration present only after editor operation"
+  ],
+  "remaining_owner_decision": "DELTA-AUTO-Q01",
+  "additional_runtime_sampling": false,
+  "score_applied": false
+}

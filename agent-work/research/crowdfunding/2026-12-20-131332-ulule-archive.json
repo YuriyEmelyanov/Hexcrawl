@@ -1,0 +1,658 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-ulule-archive",
+  "stage": "ulule_2010_native_archive_and_first_campaign_bounds",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "dd7dcec022fd918d4b56152976e4920b53220361",
+  "completed_at": "2026-12-20T13:39:22Z",
+  "status": "checkpoint_saved",
+  "last_successful_step": "Recovered platform-native 2010 status listings and launch-period campaign cards from Wayback. Deduplicated 61 project URLs observed in 25 preserved 2010 listing snapshots.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Fetch current public Ulule project index for a cross-check",
+    "locator": "https://api.ulule.com/v1/projects/"
+  },
+  "observed_error": "HTTP 403",
+  "cause_status": "confirmed",
+  "stop_reason": "Archived status pages show current and successful projects at intermittent dates, with pagination gaps and no full failed/cancelled inventory or all-status annual total. The modern API was unavailable on this attempt.",
+  "next": "Check the first crowdfunding year of Gamefound against the preserved original category routes and first-year platform totals. Return to Ulule 2010 if a launch-date index covering all outcomes becomes available.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "coverage_effect": 0,
+  "calendar_note": "July listings precede official public October promotion. Earliest archived listing is a latest-possible date for first visibility, not an exact launch date. January and February pages are cross-check only.",
+  "sources": [
+    {
+      "url": "https://web.archive.org/cdx/search/cdx?url=www.ulule.com%2Fprojects%2Fstatus%2F*&from=2010&to=201103&output=json",
+      "scope": "Wayback index covering active and successful native lists, discontinuous pages."
+    },
+    {
+      "url": "https://pixelnest.io/tutorials/2d-game-unity/",
+      "scope": "Developer identifies The Great Paper Adventure as original XNA horizontal shoot-'em-up."
+    }
+  ],
+  "screening": {
+    "project_paths_2010": {
+      "-panda-dub": [
+        "Panda Dub",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "fleurs-de-foin": [
+        "Fleurs de foin",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "10-seconds-of-happiness": [
+        "10 seconds of happiness",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "jumpingbook": [
+        "Mike Hedge's Jumping Book",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "urbatectures": [
+        "'Urbatectures' - vinyle project",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "croulants-troisieme-numero": [
+        "Croulants",
+        "20100710081656",
+        "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/"
+      ],
+      "audas-short-film": [
+        "Audas (Court métrage)",
+        "20100718182559",
+        "https://web.archive.org/web/20100718182559id_/http://www.ulule.com:80/"
+      ],
+      "dawar-1er-album": [
+        "DAWAR 1er Album",
+        "20100718182559",
+        "https://web.archive.org/web/20100718182559id_/http://www.ulule.com:80/"
+      ],
+      "sleepbot": [
+        "SleepBot",
+        "20100818014812",
+        "https://web.archive.org/web/20100818014812id_/http://www.ulule.com:80/"
+      ],
+      "its-my-dream-in-a-box": [
+        "It's my dream in a box",
+        "20100818014812",
+        "https://web.archive.org/web/20100818014812id_/http://www.ulule.com:80/"
+      ],
+      "made-in-coorg-the-story-of-indian-coffee": [
+        "Made in Coorg - the story of Indian Coffee",
+        "20100927034428",
+        "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?"
+      ],
+      "the-experience": [
+        "The Experience",
+        "20100927034428",
+        "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?"
+      ],
+      "north-atlantic-row": [
+        "North Atlantic Row",
+        "20100927034428",
+        "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?"
+      ],
+      "titus": [
+        "TITUS",
+        "20100927034428",
+        "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?"
+      ],
+      "lappland-project": [
+        "Lappland project",
+        "20100927034428",
+        "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?"
+      ],
+      "tournee-zenfan-soley": [
+        "Solkèr",
+        "20101006081321",
+        "https://web.archive.org/web/20101006081321id_/http://www.ulule.com/"
+      ],
+      "nopnz": [
+        "NOP.nz - Joystick Orchestra",
+        "20101006081321",
+        "https://web.archive.org/web/20101006081321id_/http://www.ulule.com/"
+      ],
+      "green-smoothie-revolution": [
+        "Green Smoothie Dreaming",
+        "20101017125337",
+        "https://web.archive.org/web/20101017125337id_/http://www.ulule.com:80/"
+      ],
+      "le-raid-humanitart": [
+        "Le Raid Humanit’Art",
+        "20101017125337",
+        "https://web.archive.org/web/20101017125337id_/http://www.ulule.com:80/"
+      ],
+      "the-blood": [
+        "The Blood",
+        "20101031172707",
+        "https://web.archive.org/web/20101031172707id_/http://fr.ulule.com:80/?"
+      ],
+      "supercalifragilistick": [
+        "Supercalifragilistick",
+        "20101031172707",
+        "https://web.archive.org/web/20101031172707id_/http://fr.ulule.com:80/?"
+      ],
+      "ateliers-photo-pour-les-enfants-des-rues-de-lima-1": [
+        "Ateliers photo pour les enfants des rues de Lima",
+        "20101031172707",
+        "https://web.archive.org/web/20101031172707id_/http://fr.ulule.com:80/?"
+      ],
+      "inconscience-le-livre-des-dormeurs-autour-du-monde": [
+        "Unconsciousness (The book of sleepers around the world)",
+        "20101128213859",
+        "https://web.archive.org/web/20101128213859id_/http://www.ulule.com/"
+      ],
+      "danceeducational": [
+        "Dance Educational",
+        "20101128213859",
+        "https://web.archive.org/web/20101128213859id_/http://www.ulule.com/"
+      ],
+      "lapse": [
+        "Lapse",
+        "20101216211413",
+        "https://web.archive.org/web/20101216211413id_/http://www.ulule.com:80/"
+      ],
+      "sneak-around": [
+        "Sneak Around",
+        "20101216211413",
+        "https://web.archive.org/web/20101216211413id_/http://www.ulule.com:80/"
+      ],
+      "the-great-paper-adventure": [
+        "The Great Paper Adventure",
+        "20101216211413",
+        "https://web.archive.org/web/20101216211413id_/http://www.ulule.com:80/"
+      ],
+      "the-doodlemeisters": [
+        "The Doodlemeisters",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "stories4change": [
+        "stories4change",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "shave-da-gasp": [
+        "shave da gasp",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "zanzicode": [
+        "Zanzicode",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "exposition-photos-du-basculement": [
+        "Le Basculement, exposition photos",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "careersters": [
+        "Career Day, Every Day for the Learning 2.0 Generation",
+        "20100710154459",
+        "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "ma-fille-sera-une-artiste": [
+        "Ma fille sera une artiste",
+        "20100722212144",
+        "https://web.archive.org/web/20100722212144id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "exit-exit": [
+        "Exit Exit",
+        "20100722212144",
+        "https://web.archive.org/web/20100722212144id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "princess-peche": [
+        "Princess' Pêche",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "bloody-playland": [
+        "Bloody Playland",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "iphoneinabottle": [
+        "iPhone in a Bottle",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "le-voisinoscope": [
+        "Le Voisinoscope",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "ecolos-globe-trotters-sur-la-piste-des-aigles": [
+        "Ecolos globe-trotters sur la piste des aigles.",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "solidarit_haiti": [
+        "Solidar'IT à Haïti (Reportages)",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "maxcornette": [
+        "Un CD en 80 Jours",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "strongwoman": [
+        "Strongwoman",
+        "20100911081947",
+        "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "birthday-birds-tattoo": [
+        "Birthday Birds Tattoo",
+        "20100929155209",
+        "https://web.archive.org/web/20100929155209id_/http://www.ulule.com:80/projects/status/success/"
+      ],
+      "cqtm-septembre": [
+        "CQTM Septembre",
+        "20100929155209",
+        "https://web.archive.org/web/20100929155209id_/http://www.ulule.com:80/projects/status/success/"
+      ],
+      "lieek": [
+        "LieeK",
+        "20101030074725",
+        "https://web.archive.org/web/20101030074725id_/http://www.ulule.com:80/projects/tags/video-games/"
+      ],
+      "from-outa-space-they-come": [
+        "From Outa Space (They Come)",
+        "20101030074725",
+        "https://web.archive.org/web/20101030074725id_/http://www.ulule.com:80/projects/tags/video-games/"
+      ],
+      "le-margouter-de-margounnette": [
+        "Le margoûter de Margounnette",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "annso-m-2-nouveaux-titres": [
+        "Projet Ann'so M - Enregistrer 2 nouveaux titres",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "id-visites": [
+        "ID-visites",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "clippez-ask-the-dust": [
+        "Clippez Ask the Dust",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "thewall": [
+        "The Wall",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "copula": [
+        "Copula",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "jokofficial": [
+        "Jok",
+        "20101110213216",
+        "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/"
+      ],
+      "vicky-franco-suisse-tasting": [
+        "14th of OCTOBER: Vicky Franco-Suisse Tasting",
+        "20101129010254",
+        "https://web.archive.org/web/20101129010254id_/http://www.ulule.com:80/projects/status/success/"
+      ],
+      "vicky-beaujolais-nouveau-tasting": [
+        "18 NOVEMBRE - Vicky Beaujolais and Nouveau Tasting",
+        "20101129010254",
+        "https://web.archive.org/web/20101129010254id_/http://www.ulule.com:80/projects/status/success/"
+      ],
+      "activites-pedagogiques-a-madagascar": [
+        "Cap sur Madagascar",
+        "20101129010254",
+        "https://web.archive.org/web/20101129010254id_/http://www.ulule.com:80/projects/status/success/"
+      ],
+      "carl-crawford": [
+        "Send a \"Thank You\" to Carl Crawford",
+        "20101206093321",
+        "https://web.archive.org/web/20101206093321id_/http://www.ulule.com:80/projects/status/currently/?"
+      ],
+      "comedie-musicale_pieces_en_delire": [
+        "Comédie musicale : Pièces en délire",
+        "20101206093321",
+        "https://web.archive.org/web/20101206093321id_/http://www.ulule.com:80/projects/status/currently/?"
+      ],
+      "clikclk": [
+        "Stick Clikclk",
+        "20101206093321",
+        "https://web.archive.org/web/20101206093321id_/http://www.ulule.com:80/projects/status/currently/?"
+      ],
+      "galimaci-website": [
+        "Galimaci WEBSITE",
+        "20101206093321",
+        "https://web.archive.org/web/20101206093321id_/http://www.ulule.com:80/projects/status/currently/?"
+      ]
+    },
+    "selected_cards": {
+      "-panda-dub": {
+        "name": "Panda Dub",
+        "url": "http://www.ulule.com/-panda-dub/",
+        "blurb": "Panda Dub veut presser 500 vinyles, plein de basses rondes et duveteuses pour oreilles amicales.",
+        "tag": "",
+        "archive_image_ids": [
+          "62"
+        ],
+        "funding_label": "63€ / 1100€",
+        "ref": "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/",
+        "at": "20100710081656"
+      },
+      "fleurs-de-foin": {
+        "name": "Fleurs de foin",
+        "url": "http://www.ulule.com/fleurs-de-foin/",
+        "blurb": "Parrainez Lovely, Mowgli, Gaston, Pauline ou Pompon pour l'hiver 2010. Cette petite adoption servira à compléter leur nourriture.",
+        "tag": "",
+        "archive_image_ids": [
+          "68"
+        ],
+        "funding_label": "40€ / 500€",
+        "ref": "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/",
+        "at": "20100710081656"
+      },
+      "titus": {
+        "name": "TITUS",
+        "url": "http://www.ulule.com/titus/",
+        "blurb": "TITUS is a dark and cynical political simulation game. It's full of cheap shots, corruption and 3D mini-games for your iPhone and iPod Touch.",
+        "tag": "",
+        "archive_image_ids": [
+          "58"
+        ],
+        "funding_label": "€578 / €1500",
+        "ref": "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?",
+        "at": "20100927034428"
+      },
+      "the-great-paper-adventure": {
+        "name": "The Great Paper Adventure",
+        "url": "http://www.ulule.com/the-great-paper-adventure/",
+        "blurb": "",
+        "tag": "Video Games",
+        "archive_image_ids": [
+          "596"
+        ],
+        "funding_label": "€ 386 / € 350",
+        "ref": "https://web.archive.org/web/20101216211413id_/http://www.ulule.com:80/",
+        "at": "20101216211413"
+      },
+      "lieek": {
+        "name": "LieeK",
+        "url": "http://www.ulule.com/lieek/",
+        "blurb": "",
+        "tag": "Video Games",
+        "archive_image_ids": [
+          "431"
+        ],
+        "funding_label": "€ 0 / € 50",
+        "ref": "https://web.archive.org/web/20101030074725id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20101030074725"
+      },
+      "from-outa-space-they-come": {
+        "name": "From Outa Space (They Come)",
+        "url": "http://www.ulule.com/from-outa-space-they-come/",
+        "blurb": "",
+        "tag": "Video Games",
+        "archive_image_ids": [
+          "318"
+        ],
+        "funding_label": "€ 2 / € 900",
+        "ref": "https://web.archive.org/web/20101030074725id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20101030074725"
+      }
+    },
+    "snapshots": [
+      {
+        "ref": "https://web.archive.org/web/20100710081656id_/http://www.ulule.com:80/",
+        "at": "20100710081656",
+        "sha256": "b766c93fec53c1db09ec0747b586b026d37e4630a526e41dd48dd4ad210b4e60",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20100718182559id_/http://www.ulule.com:80/",
+        "at": "20100718182559",
+        "sha256": "c956df985d096848687a93565bf12cdf9683c72bc3126623bcab715648a67619",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20100720023425id_/http://www.ulule.com:80/",
+        "at": "20100720023425",
+        "sha256": "e708c3327567b0a16a94ad3b7a766b3499ca42893ee909aeb16793c9bc764ffa",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20100818014812id_/http://www.ulule.com:80/",
+        "at": "20100818014812",
+        "sha256": "605eb8b2aa46d586031fc8943c405079b52ef1ee2a7dfa9faf10f9e70e2deb7a",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20100927034428id_/http://www.ulule.com:80/?",
+        "at": "20100927034428",
+        "sha256": "ce66fd12804a87548401da7b8ac99b5850f5228fc8581a4d6fa487a44a9aff16",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101006081321id_/http://www.ulule.com/",
+        "at": "20101006081321",
+        "sha256": "ed121632cd2eb9a9a8f8ba9e1adc8755375703d20e375f0fa1ce9ef63c9408d9",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101009125802id_/http://fr.ulule.com:80/",
+        "at": "20101009125802",
+        "sha256": "7b5be5104deea909a6db54d0a76649b203733403c882cff7bd79b43603a52922",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101017125337id_/http://www.ulule.com:80/",
+        "at": "20101017125337",
+        "sha256": "9384e54678e6e5563ae09429d4a4d84eaf1619e6e04244da00b967f80dc0d603",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101031172707id_/http://fr.ulule.com:80/?",
+        "at": "20101031172707",
+        "sha256": "c94df8b7c38c79700b460d9fd2b8e36c1aa302de0da4a1790b2fa5174b85f8f7",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101128213859id_/http://www.ulule.com/",
+        "at": "20101128213859",
+        "sha256": "59a982eb7c834db5a02bdb567ca27c2c6e7aceef0832e3bee40187836a49ef80",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20101216211413id_/http://www.ulule.com:80/",
+        "at": "20101216211413",
+        "sha256": "3c328e19bff32527b6350ea030ca6a67ec253ca026875b72f860d5aa768f194f",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110108132623id_/http://www.ulule.com/",
+        "at": "20110108132623",
+        "sha256": "d6d0abd9e09e969b7da836f17ba8842adc126f04e52c633b96679f78e5ba9a06",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110116021537id_/http://www.ulule.com/",
+        "at": "20110116021537",
+        "sha256": "d4b458faa82de8817e304713db45961a82772cdb4550da44c0166618f596b268",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110129162305id_/http://www.ulule.com/",
+        "at": "20110129162305",
+        "sha256": "9660c48786ab11cf2454ea3f2e0ea331e47f23f69e9a2908a81172247bd4badc",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110131234530id_/http://www.ulule.com/",
+        "at": "20110131234530",
+        "sha256": "74907dd37098a92dd662548e1853f9edcce594c6d55c5c419faf27b62e5a2404",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110201033834id_/http://www.ulule.com/",
+        "at": "20110201033834",
+        "sha256": "31a3e9780a27db8491e2676d0ea6f57fb19c4a687c63e36505bb6d2ce9375d4b",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110215042201id_/http://www.ulule.com/",
+        "at": "20110215042201",
+        "sha256": "d6250d52a3d572f786d3da9de3bafbc812b3cc0afbac085a5f6e43145050a44a",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20110215132725id_/http://www.ulule.com:80/",
+        "at": "20110215132725",
+        "sha256": "06963d149dfa3046fdd25e0294f245bd054ac37aada6a3c4fa83804a91816de9",
+        "cards": 6
+      },
+      {
+        "ref": "https://web.archive.org/web/20100710154459id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20100710154459",
+        "sha256": "14a13432e7bdcbea38236fa790197317ee6ace0c8cabeb9341bc3a26f51a9524",
+        "cards": 15
+      },
+      {
+        "ref": "https://web.archive.org/web/20100712141302id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20100712141302",
+        "sha256": "607e2e4218e9f5fcd03fa7fb916133de575e2b5a3a27bb995f1faf283dd5a6d0",
+        "cards": 15
+      },
+      {
+        "ref": "https://web.archive.org/web/20100722212144id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20100722212144",
+        "sha256": "a3f22585963181fd0fa406e01e950e5424cb92e894acdbca6fea3deca5ed2353",
+        "cards": 17
+      },
+      {
+        "ref": "https://web.archive.org/web/20100731065446id_/http://www.ulule.com:80/projects/status/success/",
+        "at": "20100731065446",
+        "sha256": "8faca3dd3ea32c1a23dcb6e1b4b6dbbf7cc436fa102baaa775001e3415d0113b",
+        "cards": 2
+      },
+      {
+        "ref": "https://web.archive.org/web/20100803114416id_/http://www.ulule.com:80/projects/status/success/",
+        "at": "20100803114416",
+        "sha256": "c71f9d17ffbf19c3a27292ab70a5abf96cff49133e97650fa7d270a4203d4a05",
+        "cards": 2
+      },
+      {
+        "ref": "https://web.archive.org/web/20100828062701id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20100828062701",
+        "sha256": "9d69dd0754a8aad23030b88e0c5024b68bf3ed310c20b0289e24e6663e1979ce",
+        "cards": 1
+      },
+      {
+        "ref": "https://web.archive.org/web/20100830140158id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20100830140158",
+        "sha256": "a7fe1cc474288e3ceaca6190e6b7c9cf1e73e5e5cf8cc20f603e76282f7014fd",
+        "cards": 1
+      },
+      {
+        "ref": "https://web.archive.org/web/20100911081947id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20100911081947",
+        "sha256": "4ada1cb7583436ab010cd756ccdc81ef6afcb00dff6e044131cba3e17694970d",
+        "cards": 18
+      },
+      {
+        "ref": "https://web.archive.org/web/20100929155209id_/http://www.ulule.com:80/projects/status/success/",
+        "at": "20100929155209",
+        "sha256": "1ab76f4dd12ec2be83e544b89a01e343800fab85d5a2a7e6f63aed72dbe86cf4",
+        "cards": 10
+      },
+      {
+        "ref": "https://web.archive.org/web/20101030074725id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20101030074725",
+        "sha256": "49fe3a041275c93f8055058d4031569ba7f3e432a868432d1602f8157d6e74ec",
+        "cards": 3
+      },
+      {
+        "ref": "https://web.archive.org/web/20101110213216id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20101110213216",
+        "sha256": "e1948d60fce5ff37f4e5172e2afdbb8cf12bcc1383c4225e450426e9303004e7",
+        "cards": 18
+      },
+      {
+        "ref": "https://web.archive.org/web/20101113075508id_/http://www.ulule.com:80/projects/status/success/2/",
+        "at": "20101113075508",
+        "sha256": "8c7c0475c73a1e0eed974564d70fe1a0ec9cb91af638e10a04369058e23c2c06",
+        "cards": 1
+      },
+      {
+        "ref": "https://web.archive.org/web/20101129010254id_/http://www.ulule.com:80/projects/status/success/",
+        "at": "20101129010254",
+        "sha256": "6ba9bd342440a8a040b4744085a2b7e6e72f2f796a76ab19e32d62bdc2fa4cd1",
+        "cards": 18
+      },
+      {
+        "ref": "https://web.archive.org/web/20101206093321id_/http://www.ulule.com:80/projects/status/currently/?",
+        "at": "20101206093321",
+        "sha256": "2c115977915aabbf2ae4b124866debc425164014db9fe61168c3dc42db7900d8",
+        "cards": 18
+      },
+      {
+        "ref": "https://web.archive.org/web/20101230151405id_/http://www.ulule.com:80/projects/tags/video-games/",
+        "at": "20101230151405",
+        "sha256": "4f0361bba4c705643e781067c9078074817c60acf3c877fef3f74eb95b2b4cc0",
+        "cards": 3
+      },
+      {
+        "ref": "https://web.archive.org/web/20110103164623id_/http://www.ulule.com:80/projects/status/success/3/",
+        "at": "20110103164623",
+        "sha256": "02ee4f93134ff391123240fb7b06b4b313c9f5802bc40a84b92a5854d28e5c15",
+        "cards": 8
+      },
+      {
+        "ref": "https://web.archive.org/web/20110110155926id_/http://www.ulule.com:80/projects/status/currently/",
+        "at": "20110110155926",
+        "sha256": "dccb443ded227a473a959b2af1e848385a1d3718ab21a6d90016ff492ccca6d2",
+        "cards": 18
+      },
+      {
+        "ref": "https://web.archive.org/web/20110128074422id_/http://www.ulule.com:80/projects/status/success/",
+        "at": "20110128074422",
+        "sha256": "dee5aa06bde98b5f5825f5a543312cb9dc620820e946d978ed62fa533f567f5b",
+        "cards": 18
+      }
+    ],
+    "conclusion": "Paper Adventure and TITUS are video games. Two other projects had only video game tag evidence in the checked observations. No additional eligible standalone game confirmed. Coverage cannot be inferred from this sample."
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Archived status pages show current and successful projects at intermittent dates, with pagination gaps and no full failed/cancelled inventory or all-status annual total. The modern API was unavailable on this attempt.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-ulule-archive.json",
+      "next": "Check the first crowdfunding year of Gamefound against the preserved original category routes and first-year platform totals. Return to Ulule 2010 if a launch-date index covering all outcomes becomes available.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-ulule-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

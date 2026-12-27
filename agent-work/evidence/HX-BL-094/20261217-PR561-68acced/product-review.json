@@ -1,0 +1,266 @@
+{
+  "task_id": "HX-BL-094",
+  "head_sha": "68acced2bc303012e3bdf6afa8e2685091ff782a",
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "tree_sha": "714b5310383b21c0b59207e22ef28e4db8802c22",
+  "technical_review_ref": "report.md",
+  "independent_reviewer": "review561",
+  "blind_task": "В открытом чате определить, куда ушли из 0,1, и общий бросок указанного участника. Продолжить черновик.",
+  "first_attempt_ref": "first.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "ПК из 0,1 найти (0,0) СЗ",
+      "start_hidden": true,
+      "actual": [
+        "Фокус Search chat",
+        "Ввести 0,1"
+      ],
+      "baseline": [
+        "Фокус Search chat",
+        "Ввести 0,1"
+      ],
+      "evidence_ref": "desktop-step.png"
+    },
+    {
+      "goal": "Телефон выбрать общий результат 30 среди бросков Игрока 4",
+      "start_hidden": true,
+      "actual": [
+        "Касание поиска",
+        "Ввести Player 4"
+      ],
+      "baseline": [
+        "Касание поиска",
+        "Ввести Player 4"
+      ],
+      "evidence_ref": "mobile-player.png"
+    },
+    {
+      "goal": "Телефон найти (1,0) СВ с заданной опечаткой",
+      "start_hidden": true,
+      "actual": [
+        "Касание поиска",
+        "Ввести 0,11",
+        "Backspace"
+      ],
+      "baseline": [
+        "Касание поиска",
+        "Ввести 0,11",
+        "Backspace"
+      ],
+      "evidence_ref": "mobile-fixed.png"
+    },
+    {
+      "goal": "ПК отличить 28 от закрытого 60",
+      "start_hidden": true,
+      "actual": [
+        "Фокус Search chat",
+        "Ввести Player 3"
+      ],
+      "baseline": [
+        "Фокус Search chat",
+        "Ввести Player 3"
+      ],
+      "evidence_ref": "desktop-direct.png"
+    }
+  ],
+  "desktop_ref": "desktop-step.png",
+  "mobile_ref": "mobile-player.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "На ПК из (0,1) ушли в (0,0). В другой партии общий бросок Игрока 4 равен 30, закрытый 57.",
+      "evidence_ref": "first.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 15,
+      "observation": "Поле с лупой прямо подписано «Поиск в чате» (mobile-before.png). Достаточно имени Player 4, хотя интерфейс показывает Игрок 4.",
+      "evidence_ref": "mobile-player.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "В обоих первых независимых запросах фокус и ввод дали ответ за два действия. С заданной опечаткой добавляется одно стирание, как и в расчётной базе.",
+      "evidence_ref": "first.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 10,
+      "observation": "Стрелка движения отличает переход от бросков, закрытый результат подписан (mobile-step.png). Условия public и Личные видны рядом с сообщением о нулевой выдаче.",
+      "evidence_ref": "mobile-private.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 10,
+      "observation": "Строка, фильтр и выход одинаковой высоты. В покое и после выхода только поле. Высота списка 131 px против 34 px строки на mobile-many.png.",
+      "evidence_ref": "regression.md",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "«Проверим путь» и адресат сохранены после одного × (mobile-return.png). Черновик продолжен. На ПК работает Esc (desktop-return.png).",
+      "evidence_ref": "mobile-after.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "В портрете касание и ввод дают результат без боковой прокрутки (mobile-player.png). Поворот сохраняет запрос, оба результата, выход и черновик.",
+      "evidence_ref": "mobile-turned.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "Backspace исправляет 0,11 из mobile-typo.png без перезапуска (mobile-step.png). Выбор «Путь» сохраняет запрос 0,1.",
+      "evidence_ref": "mobile-path.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Направление NW и переправа по мосту видны одновременно. Проверять реку на карте не пришлось.",
+      "evidence_ref": "desktop-step.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    }
+  ],
+  "total": 100,
+  "critical_defects": [],
+  "limitations": [
+    "Chromium 1363×936 и touch 390×844 / 844×390, агент по кадрам и действиям Playwright. Экранная клавиатура в отдельной HTML-оболочке, не системная.",
+    "Формулы известны из настройки. Результаты и направления заранее не были известны. Во второй партии уже знаком принцип поиска.",
+    "В эмуляции меню справа частично обрезано, выбор касанием не подтверждён. Уточнение проверено клавишами и selectOption.",
+    "В запросе 0,1 есть также броски. При большем числе совпадений может потребоваться уточнение."
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": null,
+    "errors": null,
+    "first_try_success": null
+  },
+  "issues_before_owner": [
+    "mobile-filters.png и mobile-tap.png — ограничение проверки нативного списка."
+  ],
+  "owner_returns": null,
+  "verdict": "exemplar_candidate",
+  "next_role": "product_owner",
+  "next_step": "До решения о публикации сверить меню типов на физическом телефоне.",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": "keyboard.png",
+  "comparison_ref": "regression.md",
+  "control_audit": {
+    "scope": "Строка поиска чата целиком, включая значки и встроенные подписи. Соседние вкладки, лента, дата карты, адресат и ввод сверены на полных снимках.",
+    "regression_ref": "regression.md",
+    "states": {
+      "idle": {
+        "evidence_ref": "mobile-before.png",
+        "visible": [
+          "Поле с лупой"
+        ],
+        "decisions": {
+          "Поле с лупой": {
+            "need": "Найти вход по подписи",
+            "removal_test": "Без прямого ввода потребуется дополнительный вход. Прокрутка не отбирает записи по имени.",
+            "evidence_ref": "mobile-before.png",
+            "verdict": "keep"
+          }
+        }
+      },
+      "active": {
+        "evidence_ref": "mobile-many.png",
+        "visible": [
+          "Поле с лупой",
+          "Уточнение типа",
+          "×"
+        ],
+        "decisions": {
+          "Поле с лупой": {
+            "need": "Видеть и исправлять запрос",
+            "removal_test": "Без прямого ввода потребуется дополнительный вход. Прокрутка не отбирает записи по имени.",
+            "evidence_ref": "mobile-many.png",
+            "verdict": "keep"
+          },
+          "Уточнение типа": {
+            "need": "Изолировать путь или личные броски",
+            "removal_test": "Без выбора типа поиск Ведущий оставляет 43 строки вместо одной. Для клавиатуры работает выбор стрелками.",
+            "evidence_ref": "mobile-filtered.png",
+            "verdict": "keep"
+          },
+          "×": {
+            "need": "Сброс и возврат касанием",
+            "removal_test": "Esc на ПК работает, на сенсорном экране нет видимой клавиши Esc. Стирание вручную требует повторного фокуса после фильтра.",
+            "evidence_ref": "mobile-long-return.png",
+            "verdict": "keep"
+          }
+        }
+      },
+      "returned": {
+        "evidence_ref": "mobile-return.png",
+        "visible": [
+          "Поле с лупой"
+        ],
+        "decisions": {
+          "Поле с лупой": {
+            "need": "Начать новый запрос из чата",
+            "removal_test": "Без прямого ввода потребуется дополнительный вход. Прокрутка не отбирает записи по имени.",
+            "evidence_ref": "mobile-return.png",
+            "verdict": "keep"
+          }
+        }
+      }
+    }
+  }
+}

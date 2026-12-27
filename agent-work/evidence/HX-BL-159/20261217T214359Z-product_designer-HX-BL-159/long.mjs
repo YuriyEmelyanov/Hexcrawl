@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {createVttLoopbackFixture} from '../hc557-view/test/browser/vtt-loopback-fixture.mjs';
+import {chooseVttStart} from '../hc557-view/test/browser/vtt-start.mjs';
+import {clickVttNeighbor} from '../hc557-view/test/browser/vtt-movement.mjs';
+
+const server = await preview({
+  ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
+  preview:{host:'127.0.0.1',port:0}
+});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback = createVttLoopbackFixture();
+const origin = server.resolvedUrls.local[0];
+const fixture = JSON.parse(await readFile(new URL('../hc557-view/test/fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8'));
+fixture.ui.selectedHex = {q:0,r:1};
+const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
+async function openPage(viewport, hasTouch = false) {
+  const context = await browser.newContext({viewport,hasTouch,isMobile:hasTouch});
+  await loopback.attach(context);
+  return context.newPage();
+}
+try {
+  const [master, guest, other] = await Promise.all([
+    openPage({width:1363,height:936}),openPage({width:1366,height:900}),openPage({width:390,height:844},true)
+  ]);
+  for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
+  await master.goto(origin);
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(fixture))});
+  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await chooseVttStart(master);
+  await tab(master,'settings');
+  const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+  assert.ok(invite);
+await guest.goto(invite);await other.goto(invite);
+const g=guest,m=master,r=(a,name)=>a.getByRole('button',{name,exact:true}),t=(a,name)=>a.getByRole('tab',{name,exact:true}),k=key=>g.keyboard.press(key),tag=process.env.TAG,f=async()=>console.log((await g.locator(':focus').count())?await g.locator(':focus').ariaSnapshot():'no focus'),shot=n=>g.screenshot({path:'../blindview/'+tag+n+'.jpg',quality:86});
+await g.getByText('Ход не предложен').waitFor();
+await t(m,'Chat').click();await t(g,'Чат').click();
+for(let i=1;i<=9;i++){await m.getByRole('textbox',{name:'Message'}).fill('Маршрут к монастырю '+i);await r(m,'Send').click();await g.getByText('Маршрут к монастырю '+i,{exact:false}).first().waitFor()}
+for(const dim of [[390,844],[844,390],[320,640]]){
+await g.setViewportSize({width:dim[0],height:dim[1]});await g.waitForTimeout(300);
+await shot('filled'+dim[0]);const sep=g.getByRole('separator');await sep.focus();await k('Home');await g.waitForTimeout(300);
+console.log(dim,await sep.evaluate(e=>[e.getAttribute('aria-valuemin'),e.getAttribute('aria-valuemax'),e.getBoundingClientRect().y]),await g.getByRole('listitem').count());
+await shot('home'+dim[0]);await t(g,'Персонажи').click();await t(g,'Чат').click();console.log((await g.getByRole('listitem').allTextContents()).length)}
+}finally{await browser.close();await server.close()}

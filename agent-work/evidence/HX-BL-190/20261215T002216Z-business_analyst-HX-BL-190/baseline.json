@@ -1,0 +1,49 @@
+{
+  "task_id": "HX-BL-190",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "browser": "158.0.8127.0",
+    "channel": "simulated",
+    "rows": [
+      {
+        "class": "import",
+        "change": {
+          "jsonPointer": "/version",
+          "value": 2147483647
+        },
+        "rejected": true,
+        "unchanged": true,
+        "message": "Не удалось загрузить JSON: некорректные данные (version: unknown value). Текущая карта сохранена."
+      },
+      {
+        "class": "connection",
+        "validSyntheticInvite": true,
+        "hostClosedBeforeJoin": true,
+        "lookedForPositionMs": 7000,
+        "noConfirmedHostPosition": true,
+        "defaultPositionField": "—",
+        "status": [
+          "Ожидание подключения мастера…"
+        ]
+      }
+    ],
+    "sourceCases": [
+      {
+        "id": "case-01",
+        "source": "agent-work/results/20261215T000141Z-business_analyst-HX-BL-187.json"
+      },
+      {
+        "id": "case-03",
+        "source": "agent-work/results/20261214T224811Z-business_analyst-HX-BL-179.json"
+      },
+      {
+        "id": "case-05",
+        "source": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json"
+      }
+    ],
+    "independentReplay": false
+  },
+  "summary": "Подготовлены пять обезличенных пакетов для воспроизведения. На точной сборке проверены отрицательные сценарии импорта и входа без мастера. Для генерации, записи и синхронизации приложены сохранённые доказательства.",
+  "condition_to_continue": "Доступен независимый проверяющий точного SHA. Для двух сетевых сценариев доступен настоящий RTC; авторские контроли имеют границы имитации.",
+  "score_delta": 0
+}

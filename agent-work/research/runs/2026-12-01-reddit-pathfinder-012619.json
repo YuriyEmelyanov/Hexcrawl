@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-pathfinder-012619",
+  "branch": "agent-operations",
+  "status": "checkpoint",
+  "stage": "Проверены два интервала комментариев Pathfinder, найден цифровой модуль L1",
+  "started_at": "2026-12-01T01:26:19.325Z",
+  "completed_work_at": "2026-12-01T01:33:25.915Z",
+  "base_sha": "89c9ecf44804b6e00cf462437bd397f4f3317fa9",
+  "claim_ref": "agent-work/claims/2026-12-01-reddit-pathfinder-012619.json",
+  "started_marker_commit_sha": "4506144807e64fc6d4f4ac0c701023522ab0953e",
+  "selection": "Проверка годового остатка первых двух позиций очереди Reddit с переиспользованием годовых индексов. Приоритет Reddit выше формализации L1 топ-20. Ноябрь 2026 уже ведётся отдельно.",
+  "last_successful_step": "Постраничная выборка и сверка 15 646 комментариев и 20 290 сохранённых постов. Первичная документация и исходная ветка подтверждают специализированный редактор гексов Kingmaker.",
+  "failed_operation": null,
+  "observed_error": null,
+  "cause_status": "confirmed",
+  "stop_reason": "Два больших годовых корпуса комментариев ещё открыты. Проверенные окна имеют точные UTC-курсоры. На этапе постраничного чтения в этом проходе не зафиксировано ошибок.",
+  "saved_results": [
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-012619.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-012619.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-012619.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-context-012619.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-012619.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-01-reddit-pathfinder-012619.json"
+  ],
+  "exact_continuation": "r/Pathfinder2e остаётся первым в очереди, r/Pathfinder_RPG вторым. Продолжить комментарии Pathfinder2e с 4 ноября 2025 20:26:14 UTC и 4 декабря 2025 03:12:48 UTC. Для Pathfinder_RPG продолжить с 14 ноября 2025 14:12:10 UTC и 17 декабря 2025 13:30:05 UTC. Остальные месяцы комментариев и ID перекрытия перечислены в отчётах. Не повторять закрытые индексы постов. После годового охвата последовательно применить дедупликацию. Ноябрь 2026 продолжать отдельно по собственной контрольной точке.",
+  "needs_owner_action": false,
+  "owner_action": null,
+  "communities": {
+    "Pathfinder2e": {
+      "subreddit": "Pathfinder2e",
+      "status": "annual_post_index_complete_comments_partial",
+      "posts": 15677,
+      "post_months": 12,
+      "comments_page_pass": 7823,
+      "comment_months_complete": 0,
+      "previous_targeted_comments": 1109,
+      "matched_older_cached_tree_ids": 57,
+      "registry_names_domains_screened": 288,
+      "hexcrawl_ru_hits": 0,
+      "new_confirmed_pairs": 0,
+      "prior_confirmed_pairs_for_ordered_merge": 7,
+      "registry_delta": 1,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-012619.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-012619.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-012619.json",
+      "cursors": [
+        {
+          "month": "2025-11",
+          "after_utc": "2025-11-04T20:26:14Z",
+          "dedup_ids_at_boundary": [
+            "nn487oh"
+          ],
+          "rows": 4060,
+          "pages": 41,
+          "started": true
+        },
+        {
+          "month": "2025-12",
+          "after_utc": "2025-12-04T03:12:48Z",
+          "dedup_ids_at_boundary": [
+            "ns6nvki"
+          ],
+          "rows": 3763,
+          "pages": 38,
+          "started": true
+        }
+      ]
+    },
+    "Pathfinder_RPG": {
+      "subreddit": "Pathfinder_RPG",
+      "status": "annual_post_index_complete_comments_partial",
+      "posts": 4613,
+      "post_months": 12,
+      "comments_page_pass": 7823,
+      "comment_months_complete": 0,
+      "previous_targeted_comments": 127,
+      "matched_older_cached_tree_ids": 5,
+      "registry_names_domains_screened": 288,
+      "hexcrawl_ru_hits": 0,
+      "new_confirmed_pairs": 0,
+      "prior_confirmed_pairs_for_ordered_merge": 1,
+      "registry_delta": 0,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-012619.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-context-012619.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-012619.json",
+      "cursors": [
+        {
+          "month": "2025-11",
+          "after_utc": "2025-11-14T14:12:10Z",
+          "dedup_ids_at_boundary": [
+            "not7ns6"
+          ],
+          "rows": 3961,
+          "pages": 40,
+          "started": true
+        },
+        {
+          "month": "2025-12",
+          "after_utc": "2025-12-17T13:30:05Z",
+          "dedup_ids_at_boundary": [
+            "nuibbt5"
+          ],
+          "rows": 3862,
+          "pages": 39,
+          "started": true
+        }
+      ]
+    }
+  },
+  "rank_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-012619.json",
+  "official_annual_new_pairs": 0,
+  "official_expansion_pairs": 76,
+  "registry_size": 288,
+  "registry_delta": 1,
+  "registry_new_tools": [
+    "foundry-pf2e-kingmaker-hex-exploration"
+  ],
+  "november_2026_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/r-hexcrawl-003151.json",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "6704fb3a-5018-8321-b228-b14d6c90920e",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T01:30:00Z",
+          "started_at": "2026-12-01T01:25:25.150876Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T01:26:24.604Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "477a2ce2-1d34-8320-bf64-1d894f02232a",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T01:00:00Z",
+          "started_at": "2026-12-01T00:59:44.666498Z",
+          "completed_at": "2026-12-01T01:06:25.684496Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T01:26:24.549Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "6704fb3a-5018-8321-b228-b14d6c90920e",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T01:30:00Z",
+          "started_at": "2026-12-01T01:25:25.150876Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T01:31:49.503Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "477a2ce2-1d34-8320-bf64-1d894f02232a",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T01:00:00Z",
+          "started_at": "2026-12-01T00:59:44.666498Z",
+          "completed_at": "2026-12-01T01:06:25.684496Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T01:31:49.471Z"
+      }
+    ]
+  }
+}

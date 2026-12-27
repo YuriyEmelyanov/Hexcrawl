@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-programmer-HX078-publish-main-PR523",
+  "evidence_recorded_at": "2026-12-01T18:00:51.882Z",
+  "package": {
+    "pr": 523,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/523",
+    "head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "main_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "release_tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
+    "site_source_sha": "7aedde7008ea1740eb78a49443e1d9db5b3f492d",
+    "site_source_tree_sha": "5eae6e8ef94251ec6be986b42328d7f2614a2714",
+    "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
+    "site_version_number": 2,
+    "site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
+    "previous_site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "published_at": "2026-12-01T17:58:56.209919+00:00",
+    "app_url": "https://app.hexcrawl.ru/",
+    "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR523-main-production.json"
+  },
+  "source_match": {
+    "remote_main_sha_confirmed": true,
+    "reviewed_head_is_main_ancestor": true,
+    "main_tree_match": true,
+    "sites_mirror_only_path_difference": ".openai/hosting.json project_id",
+    "database_binding": "D1 DB",
+    "migrations_unchanged": true,
+    "archive_files_compared": 205,
+    "archive_diff_against_previous_site": [
+      "dist/client/vtt-room.page"
+    ],
+    "archive_sha256": "59a967a461fa2b1fef2f125f6d17bb1cefe8a84dafc6d93d5b3d14d3e0869ef2",
+    "title_file_sha256": "c91daf6fa1bc10c73f909d02e10510d5655649242e1ef58189a3beb9587d139b",
+    "worker_sha256": "7f15af8ab172eceb068a2d5360e98251cb0a6fe348eb8b023cab1dcad1056970",
+    "editor_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99"
+  },
+  "sites_domain": {
+    "hostname": "app.hexcrawl.ru",
+    "status": "active",
+    "ssl": "active",
+    "cname": "custom-domains.chatgpt.site.",
+    "dns_modified": false,
+    "access_mode": "public",
+    "deployment_status": "succeeded"
+  },
+  "browser": {
+    "test_profile": "Cloud Chrome; one master and two guest tabs in one test profile",
+    "map": "Classic 5–6 miles, synthetic seed 42",
+    "before": {
+      "position": "4,-2",
+      "guest_cells_each": 11,
+      "guest_title": "HexCrawl · изолированный прогон VTT"
+    },
+    "after": {
+      "position": "4,-2",
+      "guest_cells_each": 11,
+      "exact_same_guest_cell_sets": true,
+      "guest_title": "HexCrawl · Карта игроков",
+      "same_invitation": true,
+      "master_reopened": true
+    },
+    "confirmed_move_after_update": {
+      "from": "4,-2",
+      "to": "5,-2",
+      "verified_windows": 3
+    },
+    "cleanup": {
+      "guest_invitation_revoked": true,
+      "guest_map_cleared_in_both_tabs": true
+    }
+  },
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46703584689",
+  "acceptance_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/verification.json",
+  "score_forecast_delta_for_title_only": 0,
+  "limitations": [
+    "Only a synthetic room was used. Guest tabs were different tabs of the same isolated test profile. The main and published Sites are linked by exact product source comparison with the required deployment manifest overlay."
+  ]
+}

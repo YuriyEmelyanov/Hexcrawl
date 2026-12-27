@@ -1,0 +1,60 @@
+{
+  "pr": 540,
+  "head_sha": "0e43ab08e337ce769d9b0634ebf114902eb7d7fc",
+  "head_tree_sha": "00351fa5be4508cc7b693526f01f8c2cbbdd2a30",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "previous_head_sha": "9d17d732951edb930893c2c71ba3b4932c4499d6",
+  "previous_review_ref": "agent-work/results/20261206T101209Z-reviewer-HX-BL-079.json",
+  "fixes": [
+    {
+      "id": "HX079-REV-01",
+      "result": "Migration reindexes by oldest event. On the next chat activity, even in another room, old payload is physically removed while later roll, profile and cursor survive.",
+      "remaining": "No physical guarantee without any qualifying chat request. In an inactive-room simulation the expired payload still existed at +30 days before a new chat request. Existing release blocked pending explicit durable cleanup decision."
+    },
+    {
+      "id": "HX079-REV-02",
+      "result": "Proposal identity stays in the room revision state; profile metadata must match it. A late player A write cannot replace the active proposal attribution for player B."
+    }
+  ],
+  "checks": {
+    "build_worker": "passed",
+    "compiled_worker_reproducer": "passed partial cleanup, stale attribution, bridge visibility and movement under chat outage",
+    "unit_targeted": "5 passed",
+    "local_production_https": "pass",
+    "local_vtt_room_validation": "pass",
+    "hosted": "pending",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47637859649",
+    "previous_unrelated_failure": "At 9d17d73 the hosted generic browser suite reported exact PNG mismatch after engraving retry, independently of VTT suite. Await this exact head before classifying."
+  },
+  "log_sha256": [
+    [
+      "cd6f3fa5a0ac612b077c4f2aa509d9b252256e8b5b7e892a9c14cb84f374177f",
+      "hx540-dec06-hard-probe.log"
+    ],
+    [
+      "3ba151f814e537aa2d98c56c3b3f413f60f210c026968fa9af437655379f0608",
+      "hx540-dec06-hard-targeted.log"
+    ],
+    [
+      "3d2f65af605d9927f3b6ed5095ada945355ab1c5af195af20053bde9af133b1c",
+      "hx540-dec06-hard-https.log"
+    ],
+    [
+      "e0f8084319e4bc99cbb360176c80fe07ca50d6b8aac30004bd4a3c6cf2f7dc81",
+      "hx540-dec06-hard-room.log"
+    ]
+  ],
+  "stand": {
+    "version": 35,
+    "source_sha": "c9ab9aacbb1f772bce8dc5c516b21d3bcffa00d4",
+    "deployment_id": "appgdep_6b152cd6220c819183003e57f3c14a0a",
+    "exact_previous_pr_head": "69645fa444d55c5172f790efedd8ce0a51c59a67",
+    "diff_non_hosting_current": [
+      "src/vttChat.ts",
+      "test/browser/vtt-production-preview.mjs",
+      "test/browser/vtt-room-preview.mjs"
+    ],
+    "private_status": "custom_access",
+    "current_head_exact_match": false
+  }
+}

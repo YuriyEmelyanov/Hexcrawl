@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "business_analyst",
+  "stage": "Classic headless region command specification",
+  "run_id": "2026-12-02-analyst-HX070-classic-region-F1",
+  "handoff": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-070-analyst.json",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "branch": "agent-operations",
+  "min": 20,
+  "claim_ref": "agent-work/claims/2026-12-02-analyst-HX070-classic-region-F1.json",
+  "acquired_at": "2026-12-02T23:40:21.058Z",
+  "heartbeat_at": "2026-12-02T23:40:21.058Z",
+  "dispatch_started_at": "2026-12-02T23:04:51Z",
+  "generation": 1649,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "final_spec_ready",
+  "outcome": "Чистовая F1 задаёт один и тот же вызов для редактора Classic и Node.js 24. Описаны успешное построение, продолжение на карте из шести регионов, результат с урочищем, отказ на занятой клетке, история и холодный JSON. Прежние замеры и контрольные входы включены, существенных развилок владельца в этом объёме нет.",
+  "spec_version": "F1",
+  "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "reserve_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
+  "gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+  "positive_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-02-classic-continuation.json",
+  "negative_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-02-stale-candidate-control.json",
+  "open_question_ids": [],
+  "questions_check": {
+    "status": "no_material_questions",
+    "basis": "CORE-02 задаёт форму результата и входы; старые пользовательские действия остаются инвариантами, внутренние типы делегированы разработчику. Сравнение использует существующие наблюдаемые исходы."
+  },
+  "criteria": [
+    "CORE02-AC01",
+    "CORE02-AC02",
+    "CORE02-AC03",
+    "CORE02-AC04",
+    "CORE02-AC05"
+  ],
+  "score_forecast": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S02-C04",
+    "rule": "CORE-02",
+    "current_percent_of_criterion": 0,
+    "expected_percent_of_criterion": 30,
+    "conditional_delta_l1": 3.7037037037037037
+  },
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "Реализовать первый сквозной ход CORE02-F1. На одном пустом документе Classic показать равенство прямой команды Node.js 24 и штатного действия в редакторе, затем проверить продолжения и атомарный отказ.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX070-classic-region-F1-programmer.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T23:40:17Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T23:42:23Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T23:42:27.076Z"
+}

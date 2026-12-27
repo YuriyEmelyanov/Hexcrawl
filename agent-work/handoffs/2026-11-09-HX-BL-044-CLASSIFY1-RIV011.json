@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-044",
+  "stage_id": "CLASSIFY1-RIV011-diagnostic",
+  "role": "programmer",
+  "status": "capture_completed_reviewed_bounded_risk_disposition_pending",
+  "head_sha": "9dab995f3d7740baf1a18f0aa28af2ffadb485bb",
+  "scope": "Failure capture in existing checker and one controlled verification; no river algorithm change or random-until-green loop",
+  "inputs": [
+    "agent-work/evidence/HX-BL-044-CLASSIFY1/ci-r4-browser-negative.json",
+    "agent-work/evidence/HX-BL-044-CLASSIFY1/classification-rng-lake-source-audit.json",
+    "agent-work/evidence/HX-BL-044-CLASSIFY1/validation.json",
+    "agent-work/evidence/HX-BL-044-CLASSIFY1/independent-review.json"
+  ],
+  "finding": {
+    "id": "CLASSIFY1-VALIDATION-RIV011",
+    "status": "open_cause_unknown",
+    "kind": "confirmed_failed_validation_evidence_not_yet_reproducible_product_defect",
+    "rule": "RIV-011",
+    "ci_run": 42612175536,
+    "job_id": 129143080882,
+    "head_sha": "6fd58bd14e47b1c9c7463f96965801cb9efeb15b",
+    "message": "LAKE_AREA positive integer, node72.746,-14",
+    "failed_input_available": false,
+    "direct_classification_cause_found": false,
+    "same_input_baseline_comparison": "not_possible_without_original_seed_save",
+    "evidence_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/ci-r4-browser-negative.json",
+    "source_audit_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/classification-rng-lake-source-audit.json",
+    "local_full_browser": "passed8of8",
+    "green_local_or_retry_does_not_erase_negative": true
+  },
+  "next_step": "Use existing saved snapshots/source only; one bounded deterministic fixture for closed inland mouth and exact same-input main/head adapter+validator comparison. Trace whether real accepted handler topology can reach it and distinguish adapter assertion artifact from invalid accepted map. Do not invent original72.746,-14 save, rerun random workflows, alter RNG/river rules or add paid spend.",
+  "completion_criteria": "One finite evidence report states what fixture proves, whether product cause is established, and remaining uncertainty. If no definitive cause can be established, present concrete exact9dab package and unresolved risk for owner's release decision; do not repeat samples until green.",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "new_permanent_cases_required": false,
+  "other_approved_work": {
+    "task_id": "HX-BL-051",
+    "pr": 496,
+    "status": "paused_existing_claim",
+    "handoff_ref": "agent-work/handoffs/2026-11-09-PR497-DETAIL1-D.json",
+    "integration_dependency": "Reconcile JSONv11 physical-grid work with optional map.classification; neither feature may be discarded."
+  },
+  "review_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/review-9dab995/independent-review.json",
+  "capture_completed": true,
+  "random_rerun_authorized": false,
+  "automatic_random_rerun_allowed": false,
+  "current_ci_passed": true,
+  "allowed_resolution_paths": "Before marking release handoff ready, record a reasoned risk disposition for this exact package: deterministic source/fixture explanation with justified acceptance or approved fix/new exact-SHA review, OR owner's explicit acceptance of the named unresolved risk as part of concrete package publication decision. Lost input cannot be demanded indefinitely and is not silently waived.",
+  "team_next_task": "HX-BL-051",
+  "team_next_role": "programmer",
+  "team_next_handoff_ref": "agent-work/handoffs/2026-11-09-PR497-DETAIL1-D.json"
+}

@@ -1,0 +1,72 @@
+{
+  "pr": 541,
+  "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "head_tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
+  "previous_head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "tests": {
+    "base_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+    "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+    "added": 0,
+    "removed": 0,
+    "modified": 3,
+    "suite": "Two existing Playwright scripts",
+    "scenario_risk": [
+      "HTTPS pending edit stays read-only",
+      "Mythic room camera fits, zooms with wheel, pans with keyboard and fits again on reload",
+      "Offline editor restore keeps position, blocks movement and resumes original room"
+    ],
+    "reuse_or_new_reason": "Update three existing scenarios in their original file, preserve all user-facing negative assertions, align overlapping hunks with PR540 exact 0597aa4.",
+    "count_source": "git diff of the two existing browser scripts from 294c367 to ec0c6c6"
+  },
+  "previous_ci": {
+    "id": 47653659416,
+    "timeout_locations": [
+      "vtt-production-preview.mjs:1177 isDisabled waits for absent confirm control",
+      "vtt-room-preview.mjs:317 waits for old camera button"
+    ]
+  },
+  "local_reproduction": {
+    "both_identical_timeouts": true,
+    "uncovered_after_fix": "verifyEditorRestore used the helper that waits for live controls during deliberate disconnection",
+    "prior_product_browser_artifacts_identical_to_base": true,
+    "asset_hash_list_sha256": "3f3f261a77ec8a35f7593716e5a105c389ee9e5b5e0925edb8fb5a936a2c27b6",
+    "build_vtt_url": "https://127.0.0.1:38451"
+  },
+  "exact_local": {
+    "chromium": "158.0.8127.0",
+    "node": "24.22.3",
+    "https": "exit 0",
+    "room": "exit 0, ten cases; retry used --renderer-process-limit=4 after two local renderer exits at different points",
+    "log_shas": "0bc3c65319e8f9820575ac0a74c7a02549d64998987939122ba5183f4fe645b7  /tmp/hx541-exact-room-lowmem.log\nea619a97bb7992915e4374504f26c68ec8545e2f9cf032c05b8e990bfaffb065  /tmp/hx541-exact-production.log\n",
+    "node_check": "Started fresh on intermediate acc9387, whose Node, build and dependency-check inputs equal ec0c6c6. Prior 294c367 Node full 555/555. Required exact hosted result pending at transfer."
+  },
+  "ci": {
+    "run": 47658618409,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47658618409",
+    "jobs": [
+      [
+        "world-random",
+        "in_progress",
+        null
+      ],
+      [
+        "check",
+        "in_progress",
+        null
+      ],
+      [
+        "browser",
+        "in_progress",
+        null
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "release_authorized": false,
+  "private_stand_changed": false
+}

@@ -1,0 +1,131 @@
+{
+  "task_id": "HX-BL-088",
+  "head_sha": "861c85214cf661ef24388f0fe46d0cd7e0c9edc5",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "tree_sha": "1e67bab080ac5457be4ad0c50534708da8e71fa0",
+  "technical_review_ref": "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/review.md",
+  "independent_reviewer": "blind555_861c",
+  "blind_task": "Приготовить двух разных героев Crows, сравнить скорость после переноса вещи, проверить владельцев припасов и лошади после переподключения и переименовать деревню",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/first-attempt.md",
+  "observed_by_human": false,
+  "scenarios": [
+    "Готовый герой и ручной Mind",
+    "Перенос вещи и скорость 5→4→5",
+    "Переподключение двух игроков с припасами и лошадью",
+    "Выдача, переименование и отзыв видимости деревни",
+    "Изменение характеристики клавиатурой на 320 px"
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/06-generate.png",
+  "mobile_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/52-mobile-390x844.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 18,
+      "observation": "Создание, частичный лист, перенос вещи при ране, имущество и связанная деревня прошли.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": "Дополнительное подтверждение старта и ручной диапазон хода пришлось найти."
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 11,
+      "observation": "После переноса видны прежний слот раны и восстановленная скорость.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/13-expedition-open.png",
+      "loss_reason": "Кнопка транспорта до старта выглядит рабочей. Получатель припасов показан через техническое имя игрока."
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 12,
+      "observation": "Генерация создаёт героя с комплектом одним действием.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/06-generate.png",
+      "loss_reason": "Ручное поле и назначенный герой требуют дополнительных раскрытий, раны, вещи и транспорт разнесены."
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 8,
+      "observation": "Комплект и состояние скорости доступны в карточке.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/first-events.txt",
+      "loss_reason": "При вводе нового героя рядом мог оставаться инвентарь предыдущего."
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 7,
+      "observation": "В длинной панели сохранена основная функциональность.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/52-mobile-390x844.png",
+      "loss_reason": "Узкий виджет обрезает надпись скорости. Повторные кнопки инвентаря затрудняют просмотр."
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 9,
+      "observation": "После переподключения распределение сохранилось, смена имени деревни отразилась у двух игроков.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/45-renamed-visible.png",
+      "loss_reason": "Лошадь видна в отряде, а не рядом с общим разделом имущества героя."
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 7,
+      "observation": "На 390 px доступны лист и транспорт. На 320 px число изменено клавиатурой и сохранено.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/48-mobile-320-keyboard.png",
+      "loss_reason": "Подпись причины скорости обрезана, длинный лист требует вертикальной прокрутки."
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 4,
+      "observation": "Переподключение, неизвестная характеристика, ручная дальность и отзыв имени деревни отработали.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/46-revoked-mobile.png",
+      "loss_reason": "До подтверждения старта у кнопки Expedition нет обратной связи."
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Раны, вещи и родная деревня участвуют в практической подготовке отряда.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T113550Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null
+    }
+  ],
+  "total": 81,
+  "critical_defects": [],
+  "limitations": [
+    "Агентный Chromium и локальная связь. Физических пользователей и устройств не было.",
+    "Main не позволял пройти эквивалентный путь создания полного листа, поэтому сопоставимое время отсутствует.",
+    "Унаследованная кнопка транспорта воспроизведена на main и PR, после старта существует штатный обход."
+  ],
+  "before_after": {
+    "time_seconds": {
+      "baseline": null,
+      "candidate_two_heroes": 14.1,
+      "candidate_ready_with_manual_range": 187.7,
+      "method": "хронология инструментов, не измерение с человеком"
+    },
+    "actions": {
+      "before_minimal_card": 3,
+      "after_generated_complete_hero": 1,
+      "after_manual_mind": 5
+    },
+    "errors": {
+      "baseline": "полный эквивалент отсутствует",
+      "candidate": "первый клик в транспорт до старта без ответа"
+    },
+    "first_try_success": {
+      "baseline": false,
+      "candidate": "после самостоятельного поиска обхода"
+    }
+  },
+  "issues_before_owner": [
+    "Вкладка персонажей предлагает рабочую на вид кнопку Expedition до выбора стартового гекса.",
+    "Объяснение скорости обрезано на телефоне.",
+    "Получателя припасов трудно узнать по подписи игрока."
+  ],
+  "owner_returns": null,
+  "verdict": "rework",
+  "next_role": "programmer",
+  "next_step": "Дать ведущему рабочий путь к транспорту из подготовленного листа до первого подтверждённого гекса, сохраняя игровое состояние. Уместить статус неизвестной скорости при 320/390 px. Повторить путь готового и частичного листа."
+}

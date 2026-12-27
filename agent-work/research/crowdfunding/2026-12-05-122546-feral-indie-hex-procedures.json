@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-122546-feral-indie-hex-procedures",
+  "stage": "feral_indie_regional_hex_support_evidence",
+  "status": "completed_individual_support_proposal",
+  "checked_at": "2026-12-05T12:48:22.655Z",
+  "base_sha": "bb9a47e53db1c4d648f4145e79039afb30d3a9b6",
+  "comparison": "В ранней части запуска исходные даты Crowdfundr подтверждены, но нативный индекс пропускает публичные карточки. В Game On Tabletop снята неопределённость по геометрии Vast Kaviya, а годовой архив недоступен. В двух книгах Feral Indie заранее найдены проверяемые региональные правила и нативные количественные результаты, что позволяет закончить узкое предложение.",
+  "candidate_proposal_ref": "agent-work/research/proposals/2026-12-05-122546-feral-indie-hex-procedures-v0.1.md",
+  "scope": {
+    "independent_games_added": 0,
+    "supplements_verified": 2,
+    "year_cell_closed": false,
+    "current_ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "current_cohorts_ref": "agent-work/score/cohorts-2026-11-15.json",
+    "catalog_ref": "agent-work/research/games-index.json",
+    "linked_source_for_optional_use": "agent-work/research/market/KNAVE2-map-practice-2026-11-14.json#KN2-HIS-F2"
+  },
+  "cards": [
+    {
+      "project_id": "kickstarter:appalachia-gothic/the-vast-in-the-dark-exploring-ruins-in-an-infinite-world",
+      "edition_key": "feral-indie:vast-in-the-dark:original-zine",
+      "title": "The Vast in the Dark",
+      "type": "системно-нейтральный сеттинг и набор правил",
+      "publisher": "Feral Indie Studio",
+      "sources": [
+        {
+          "url": "https://www.kickstarter.com/projects/appalachia-gothic/the-vast-in-the-dark-exploring-ruins-in-an-infinite-world",
+          "locator": "Funding period / Backers",
+          "role": "platform_primary"
+        },
+        {
+          "url": "https://feral-indie-studios.itch.io/vast-in-the-dark",
+          "locator": "No-Prep World Generation / separate original and Expanded files",
+          "role": "author_release"
+        },
+        {
+          "url": "https://www.feralindiestudio.com/store/p/the-vast-in-the-dark-expanded-pre-order",
+          "locator": "original publication year and separate system-neutral Expanded",
+          "role": "publisher_release"
+        },
+        {
+          "url": "https://files.spawningpool.net/docs/tabletop-gaming-magazines/The%20Vast%20in%20the%20Dark/The%20Vast%20in%20the%20Dark.pdf#page=10",
+          "locator": "original zine, printed pp. 6–10, PDF pp. 8–12",
+          "role": "printed_rules_via_public_indexed_reproduction"
+        }
+      ],
+      "market": {
+        "displayed_campaign_start": "2021-02-01",
+        "displayed_end": "2021-02-15",
+        "currency": "USD",
+        "pledged": 22388,
+        "project_backers": 2346,
+        "goal": 500
+      },
+      "signal": "Спрос на комплект с явно заявленной подготовкой вложенной карты. По данным издателя исходный цифровой зин опубликован в 2020. Отдельная расширенная редакция не участвует в сравнении финансирования.",
+      "operational_requirement": {
+        "source_rule_ref": "The Vast in the Dark, original zine, Generating the Vast, pp. 8–9",
+        "normative_kind": "издательская процедура наполнения существующей гекс-сетки",
+        "applicability": "6-мильная региональная сетка, выбранная ведущим для The Vast",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать участок региональной сетки и задать карту результатов d6 по гексам. Затем при необходимости открыть локальный слой выбранного региона.",
+        "inputs_and_units": {
+          "region_scale_miles": 6,
+          "local_scale_miles": 1,
+          "assigned_roll": "d6 по гексу, в примере по одному результату на гекс"
+        },
+        "product_operation": "Сопоставить указанные результаты типам местности и записать их в выбранных гексах. При открытии дочернего слоя сохранить привязку к выбранному родителю.",
+        "expected_output": "Выбранный регион содержит пустоши, руины или колонны. Дочерняя 1-мильная карта может храниться отдельно от исходных значений 6-мильной карты.",
+        "constraints_and_exceptions": [
+          "Гексы с 1 и гексы без попадания являются пустошами внутри выбранной области генерации.",
+          "При конфликте нескольких костей механизм разрешения в прочитанном фрагменте не установлен.",
+          "Локальная таблица зависит от типа родительского гекса. Подземный pointcrawl оставлен вне проверки."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "В области три 6-мильных гекса A, B, C. В A выпало 2, в B — 5, C пуст.",
+            "when": "Ведущий применяет результаты и заново открывает сохранённую карту.",
+            "expected": "A — руины, B — колонны, C — пустошь. Сохранённый 1-мильный слой, если создан для A, доступен из A."
+          }
+        ],
+        "source_vs_product_interpretation": "Геометрия масштаба и таблица — источник. Ввод результата по координате и повторное открытие — проверяемое применение к продукту. 6 миль не заменяются существующим режимом того же порядка без решения владельца.",
+        "canonical_rule_refs": [
+          "map.physical_hex_scale",
+          "map.nested_scales",
+          "map.terrain_distribution",
+          "map.generate_on_discovery"
+        ],
+        "unresolved_parameters": [
+          "Точный алгоритм разметки и коллизий костей.",
+          "Соответствие исходному тексту расширенной редакции.",
+          "Прохождение проверки в текущем билде."
+        ],
+        "disposition": "keep_L1",
+        "runtime_evidence": "unknown"
+      }
+    },
+    {
+      "project_id": "kickstarter:wetinkgames/into-the-wyrd-and-wild-revised-and-reprinted",
+      "edition_key": "feral-indie:into-the-wyrd-and-wild:2021-revised",
+      "related_original": "kickstarter:appalachia-gothic/into-the-wyrd-and-wild",
+      "title": "Into the Wyrd and Wild",
+      "type": "системно-нейтральное дополнение к приключенческим системам OSR/5e; фактическое применение к Knave документировано отдельно",
+      "sources": [
+        {
+          "url": "https://www.kickstarter.com/projects/wetinkgames/into-the-wyrd-and-wild-revised-and-reprinted",
+          "locator": "Funding period / Backers / Late Pledge Here",
+          "role": "platform_primary"
+        },
+        {
+          "url": "https://www.kickstarter.com/projects/appalachia-gothic/into-the-wyrd-and-wild",
+          "locator": "Funding period / Backers",
+          "role": "separate_original_campaign"
+        },
+        {
+          "url": "https://feral-indie-studios.itch.io/into-the-wyrd-and-wild",
+          "locator": "publisher release and revised edition",
+          "role": "publisher_primary"
+        },
+        {
+          "url": "https://www.scribd.com/document/527461193/Into-the-Wyrd-and-Wild-Revised-Edition",
+          "locator": "revised 2021, printed pp. 191–197",
+          "role": "printed_rules_via_public_indexed_reproduction"
+        },
+        {
+          "url": "https://auguryignored.wordpress.com/2024/05/11/knaves-of-hisagol-an-osr-mosaic-of-retrospective-and-reviews/",
+          "locator": "The Woods Do Not Care For You",
+          "role": "independent_actual_use_of_pointcrawl_in_mixed_game"
+        }
+      ],
+      "market": {
+        "displayed_campaign_start": "2021-05-04",
+        "displayed_end": "2021-05-27",
+        "currency": "USD",
+        "pledged": 115367,
+        "project_backers": 2601,
+        "goal": 10000,
+        "earlier_campaign": {
+          "displayed_start": "2018-12-03",
+          "pledged": 59284,
+          "project_backers": 1542,
+          "currency": "USD"
+        }
+      },
+      "signal": "Два наблюдения спроса в разные годы. Пересечение участников неизвестно. BackerKit был поздней фазой, а не ещё одним независимым запуском.",
+      "operational_requirement": {
+        "source_rule_ref": "Into the Wyrd and Wild Revised, The Dungeon of Tree and Stone, pp. 191–197",
+        "normative_kind": "издательская процедура размещения маршрута и мест на региональной сетке",
+        "applicability": "Два смежных 6-мильных гекса лесного района с уже нанесёнными областями/входами",
+        "layer": "L1",
+        "trigger_or_user_action": "Добавить соседний лесной гекс и соединить ближайшие области или входы выбранной тропой.",
+        "inputs_and_units": {
+          "region_scale_miles": 6,
+          "local_grid_miles": 1,
+          "required_map_elements": [
+            "смежные гексы",
+            "области или входы на двух сторонах",
+            "тип тропы"
+          ]
+        },
+        "product_operation": "Привязать пользовательскую тропу к двум выбранным точкам в соседних гексах и сохранить маршрут вместе с гексами.",
+        "expected_output": "После открытия карты тропа всё ещё связывает исходные области в двух смежных гексах. Содержимое ранее созданного гекса сохраняется.",
+        "constraints_and_exceptions": [
+          "Внутригексовый граф и тактическая карта отделены от проверяемой операции связи двух гексов.",
+          "Разрешение неоднозначности результата 4 на таблице троп не требуется для ручного выбора"
+        ],
+        "acceptance_cases": [
+          {
+            "given": "В двух смежных 6-мильных гексах A и B выбраны области у общей границы.",
+            "when": "Ведущий соединяет их тропой, сохраняет и заново открывает карту.",
+            "expected": "Есть ровно одна сохранённая связь между указанными областями A и B. Другие тропы и точки сохранены."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт межгексовый переход по тропе. Хранение сущности и повторное открытие — предлагаемый критерий проверки, не новая заявка на разработку.",
+        "canonical_rule_refs": [
+          "map.physical_hex_scale",
+          "map.nested_scales",
+          "map.routes_and_barriers",
+          "map.extend_preserving_content"
+        ],
+        "unresolved_parameters": [
+          "Равные расстояния между областями.",
+          "Точное значение строки d8=4 для будущей автоматизации.",
+          "Прохождение проверки в текущем билде."
+        ],
+        "disposition": "keep_L1",
+        "runtime_evidence": "unknown"
+      }
+    }
+  ],
+  "impact": {
+    "existing_supported_scenarios": "Два разных движения данных в L1: стратифицированное наполнение и сохранение связи между соседями. Отдельная сигнализация L2 по путешествию/погоде не заменяет базовую механику ни одной игры.",
+    "market_sensitivity": "Допущение о полном или нулевом пересечении участников двух кампаний Into одинаково оставляет вывод о наличии повторного интереса. Ни один из сценариев не ставит новый нижний предел по числу уникальных ведущих. Сравнение охвата создания и наполнения не переносится на места действующего рейтинга.",
+    "numeric_rating_change": false
+  },
+  "next": "Перейти к следующему подтверждаемому годовому каталогу. Для Kickstarter 2021 две кампании подтверждены поимённо, знаменатель запусков остаётся открытым. Для Planeta.ru 2012 сравнить даты и определения в годовых источниках и искать датированный поимённый архив. Wicked Dungeons проверить по первичной финальной версии."
+}

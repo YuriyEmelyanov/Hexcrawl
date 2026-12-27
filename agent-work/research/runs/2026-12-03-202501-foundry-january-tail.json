@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-202501-foundry-january-tail",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT January 12–31 comments: traverse the unscanned UTC tail",
+  "base_sha": "5bfb576c246ce34acc4146613460fa68d2f44320",
+  "launch_started_at": "2026-12-03T20:25:01.968401Z",
+  "recorded_at": "2026-12-03T20:56:19Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-202501-foundry-january-tail-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-foundry-january-tail.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4859,
+      "new_ids": 3338,
+      "open_epochs": [
+        {
+          "from_epoch": 1768204800,
+          "to_epoch_exclusive": 1768212000
+        },
+        {
+          "from_epoch": 1768233600,
+          "to_epoch_exclusive": 1768240800
+        },
+        {
+          "from_epoch": 1768240800,
+          "to_epoch_exclusive": 1768248000
+        },
+        {
+          "from_epoch": 1768449600,
+          "to_epoch_exclusive": 1768456800
+        },
+        {
+          "from_epoch": 1768716000,
+          "to_epoch_exclusive": 1768723200
+        },
+        {
+          "from_epoch": 1768860000,
+          "to_epoch_exclusive": 1768867200
+        },
+        {
+          "from_epoch": 1768888800,
+          "to_epoch_exclusive": 1768896000
+        },
+        {
+          "from_epoch": 1769004000,
+          "to_epoch_exclusive": 1769011200
+        },
+        {
+          "from_epoch": 1769068800,
+          "to_epoch_exclusive": 1769076000
+        },
+        {
+          "from_epoch": 1769097600,
+          "to_epoch_exclusive": 1769104800
+        },
+        {
+          "from_epoch": 1769356800,
+          "to_epoch_exclusive": 1769364000
+        },
+        {
+          "from_epoch": 1769364000,
+          "to_epoch_exclusive": 1769371200
+        },
+        {
+          "from_epoch": 1769378400,
+          "to_epoch_exclusive": 1769385600
+        },
+        {
+          "from_epoch": 1769385600,
+          "to_epoch_exclusive": 1769392800
+        },
+        {
+          "from_epoch": 1769392800,
+          "to_epoch_exclusive": 1769400000
+        },
+        {
+          "from_epoch": 1769421600,
+          "to_epoch_exclusive": 1769428800
+        },
+        {
+          "from_epoch": 1769443200,
+          "to_epoch_exclusive": 1769450400
+        },
+        {
+          "from_epoch": 1769450400,
+          "to_epoch_exclusive": 1769457600
+        },
+        {
+          "from_epoch": 1769457600,
+          "to_epoch_exclusive": 1769464800
+        },
+        {
+          "from_epoch": 1769472000,
+          "to_epoch_exclusive": 1769479200
+        },
+        {
+          "from_epoch": 1769479200,
+          "to_epoch_exclusive": 1769486400
+        },
+        {
+          "from_epoch": 1769486400,
+          "to_epoch_exclusive": 1769493600
+        },
+        {
+          "from_epoch": 1769529600,
+          "to_epoch_exclusive": 1769536800
+        },
+        {
+          "from_epoch": 1769536800,
+          "to_epoch_exclusive": 1769544000
+        },
+        {
+          "from_epoch": 1769558400,
+          "to_epoch_exclusive": 1769565600
+        },
+        {
+          "from_epoch": 1769565600,
+          "to_epoch_exclusive": 1769572800
+        },
+        {
+          "from_epoch": 1769630400,
+          "to_epoch_exclusive": 1769637600
+        },
+        {
+          "from_epoch": 1769803200,
+          "to_epoch_exclusive": 1769810400
+        },
+        {
+          "from_epoch": 1769810400,
+          "to_epoch_exclusive": 1769817600
+        },
+        {
+          "from_epoch": 1769832000,
+          "to_epoch_exclusive": 1769839200
+        },
+        {
+          "from_epoch": 1769839200,
+          "to_epoch_exclusive": 1769846400
+        },
+        {
+          "from_epoch": 1769889600,
+          "to_epoch_exclusive": 1769896800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 223,
+    "annual_confirmed": 226,
+    "annual_delta": 3,
+    "annual_tools": 67,
+    "annual_conditional": 234,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 309,
+    "rows_added": 3,
+    "tool_changes": [
+      {
+        "tool_id": "worldographer",
+        "before": [
+          32,
+          1,
+          1
+        ],
+        "after": [
+          34,
+          1,
+          1
+        ]
+      },
+      {
+        "tool_id": "foundry-vtt",
+        "before": [
+          3,
+          16,
+          20
+        ],
+        "after": [
+          4,
+          13,
+          16
+        ]
+      }
+    ]
+  },
+  "covered": 783,
+  "total": 888,
+  "next": {
+    "subreddit": "worldbuilding",
+    "selection": "Traverse remaining May/August/September 2026 post windows inside bounded archive blocks; preserve exact FoundryVTT 32 January residual intervals for follow-up."
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 546,
+  "source_prs": [
+    540,
+    546
+  ],
+  "head_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
+  "head_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+  "previous_version": 57,
+  "version": 58,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7b84c9cf06688191a86debef358feefc",
+  "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "deployment_id": "appgdep_6b194db714f08191a36aa3d018f0da0f",
+  "deployment_status": "succeeded",
+  "site_source_sha": "e02253f7e86da3cdf08f8ae4ec24f447f58a3650",
+  "archive_hash": "sha256:9b54abcda4da9243f7668d8771afecfb78045719e0de9534ea274789365985ad",
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "deployed_at": "2026-12-09T12:46:59.741814+00:00",
+  "access": "owner_only",
+  "status": "awaiting_acceptance",
+  "acceptance_scope": "Иконки вкладок рядом со сворачиванием, броски внутри реплик, лоток кубов из любой вкладки, адресация бросков мастера и игроков",
+  "owner_quote": "Вкладки должны быть на уровне, где сворачивалка панели. … Отдельное текстовое поле для кубов убери. … Бросок игрока гм — должны видеть этот игрок и гм.",
+  "release_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v58/private-stand.json",
+  "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v58-owner.json",
+  "verification": {
+    "independent": {
+      "verdict": "pass_for_scoped_private_acceptance",
+      "reviewed_head_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
+      "reviewed_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
+      "original_review_head_sha": "60de2d517579cc160b8bce9e42f4cb353fc957aa",
+      "exact_head_reconciliation": "Независимо проверена точная верхушка PR. От проверенной локальной сборки отличаются две строки браузерного теста. Исполняемые файлы идентичны.",
+      "browser": {
+        "emulated_webrtc": true,
+        "master_width_px": 1366,
+        "guest_width_px": 320,
+        "checks": [
+          "Ряд вкладок и сворачивание",
+          "Лоток вне чата",
+          "Семь типов кубов и результат",
+          "Приватная ошибочная формула остаётся в поле",
+          "Корректный закрытый бросок попадает мастеру"
+        ]
+      },
+      "relay_tests": {
+        "passed": 15,
+        "failed": 0
+      },
+      "parser_cases": 11
+    },
+    "integrated_static_browser": {
+      "status": "passed",
+      "emulated_webrtc": true,
+      "guests": 3,
+      "scope": [
+        "inline arbitrary dice and unchanged prose",
+        "drawer with closed chat on guest mobile",
+        "dice quantity plus/minus and keep",
+        "private author/master delivery and reconnect",
+        "existing room movement and link flows"
+      ]
+    },
+    "vtt_node_tests": {
+      "passed": 69,
+      "failed": 0
+    },
+    "github_actions": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48304661720",
+    "hosted_http": {
+      "pages": {
+        "/": {
+          "owner": 200,
+          "anonymous": 401
+        },
+        "/vtt-play.html": {
+          "owner": 200,
+          "anonymous": 401
+        }
+      },
+      "assets": {
+        "/assets/editor-BDp-4T3v.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "5c78b50229d91bd3f89daa0c64f0fef67857082a62e7d671efb082a2105b099f"
+        },
+        "/assets/player-D0yVvj3C.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "6c620a9f3de0005d8d0efb4d9f9cbc15696fb87d45a6b5b79bf1b2525db2d827"
+        },
+        "/assets/chat-relay-C90f9I5p.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "2e6cc8953cdbbcdc120a692c0549aef10c687403f430bd47d7ccf0d1e6b6fbad"
+        }
+      }
+    },
+    "package_comparison": {
+      "asset_files": 11,
+      "source_files": 594,
+      "archive_sha256": "9b54abcda4da9243f7668d8771afecfb78045719e0de9534ea274789365985ad"
+    }
+  },
+  "open_scope": "F1.4 AC05 — отправка после закрытия последней вкладки мастера",
+  "team_pause_decision_ref": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json"
+}

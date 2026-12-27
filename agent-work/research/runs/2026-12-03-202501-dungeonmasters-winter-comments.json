@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-202501-dungeonmasters-winter-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters January–March 2026 comment archive gaps",
+  "base_sha": "9f4d1373ba951950585f1fcbba644d49c1ef0f67",
+  "launch_started_at": "2026-12-03T20:25:01.968401Z",
+  "recorded_at": "2026-12-03T20:40:55Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-202501-dungeonmasters-winter-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-dungeonmasters-winter-comments.json",
+  "changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 8138,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768341600,
+          "to_epoch_exclusive": 1768348800
+        },
+        {
+          "from_epoch": 1768572000,
+          "to_epoch_exclusive": 1768575600
+        },
+        {
+          "from_epoch": 1768597200,
+          "to_epoch_exclusive": 1768600800
+        },
+        {
+          "from_epoch": 1768600800,
+          "to_epoch_exclusive": 1768608000
+        },
+        {
+          "from_epoch": 1768813200,
+          "to_epoch_exclusive": 1768816800
+        },
+        {
+          "from_epoch": 1768816800,
+          "to_epoch_exclusive": 1768824000
+        },
+        {
+          "from_epoch": 1768986000,
+          "to_epoch_exclusive": 1768989600
+        },
+        {
+          "from_epoch": 1768989600,
+          "to_epoch_exclusive": 1768996800
+        },
+        {
+          "from_epoch": 1769450400,
+          "to_epoch_exclusive": 1769457600
+        },
+        {
+          "from_epoch": 1769464800,
+          "to_epoch_exclusive": 1769472000
+        }
+      ]
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 5583,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1769918400,
+          "to_epoch_exclusive": 1769925600
+        },
+        {
+          "from_epoch": 1771048800,
+          "to_epoch_exclusive": 1771056000
+        }
+      ]
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 2041,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1772416800,
+          "to_epoch_exclusive": 1772424000
+        },
+        {
+          "from_epoch": 1772546400,
+          "to_epoch_exclusive": 1772553600
+        },
+        {
+          "from_epoch": 1772647200,
+          "to_epoch_exclusive": 1772654400
+        }
+      ],
+      "untraversed_utc_tail": {
+        "from_epoch": 1773273600,
+        "to_epoch_exclusive": 1775001600
+      }
+    }
+  ],
+  "rank": {
+    "annual_before": 223,
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67,
+    "annual_conditional": 231,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 309,
+    "rows_added": 1,
+    "tool_changes": []
+  },
+  "covered": 783,
+  "total": 888,
+  "next": {
+    "subreddit": "FoundryVTT",
+    "selection": "Traverse January comments from 2026-01-12 00:00 to 2026-02-01 00:00 UTC. DungeonMasters March has three earlier gaps and an untraversed tail from 2026-03-12 to 2026-04-01 UTC."
+  },
+  "needs_owner_action": false
+}

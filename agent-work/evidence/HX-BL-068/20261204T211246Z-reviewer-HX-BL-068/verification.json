@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "role": "reviewer",
+  "pr": 532,
+  "head_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+  "head_tree_sha": "4b6f3177a0677ac90da81a8aa4d6e2f26dd60a32",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "previous_accepted_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "ci_checkout_sha": "7356914ca9c03a18847e295b05b056db47967d3e",
+  "ci_tree_equals_head": true,
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47423641388",
+  "checks": {
+    "node": {
+      "executed": 528,
+      "passed": 528,
+      "failed": 0,
+      "skipped": 0,
+      "source": "GitHub Check / check"
+    },
+    "browser": {
+      "generation": "passed",
+      "production_https": "passed",
+      "room_recovery": "passed",
+      "source": "GitHub Check / browser"
+    },
+    "rng": {
+      "status": "passed",
+      "source": "GitHub Check / world-random"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+    "head_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+    "suite": "browser / generation.smoke",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "scenario_risk": "Existing Great Lake scenario checks Regenerate after changing biome to Auto, exact Undo/Redo of the exported map and RNG, and a second regenerate.",
+    "reuse_or_new_reason": "Extends the existing real generated Great Lake case using the existing export helper. The pre-fix handler sends this exact click to dry-land region generation.",
+    "count_source": "git diff 130cf8d84ec5abfde7a0b3dad8154055c42460ca..215c66cf0cad94c8cf59e057a0c21cdb21dc599c -- test/browser/generation.smoke.mjs"
+  },
+  "main_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "main_integration_tree": "280831a2f8c23a366578a7559720a355b52dda5b",
+  "main_integration_scope": "Read-only merge simulation. Production candidate has a different tree and needs its own verification.",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "verdict": "changes_requested",
+  "conclusion": "Перегенерация остаётся Великом озером, но удаление после повторного слияния портит сохранение.",
+  "browser_comparison_ref": "agent-work/evidence/HX-BL-068/20261204T211246Z-reviewer-HX-BL-068/browser-comparison.json",
+  "observed_in_built_browser": {
+    "chromium": "158.0.8127.0",
+    "node": "v24.22.3",
+    "mapEvents": [
+      {
+        "name": "direct-delete-control",
+        "anchorStillExists": false,
+        "orphanNote": null,
+        "restoredRng": true,
+        "dialogs": [
+          {
+            "kind": "confirm",
+            "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nGM notes will be removed (1) at 0,0.\n\nDelete the region? Undo restores the map."
+          }
+        ],
+        "reloadAlerts": []
+      },
+      {
+        "name": "note-rollback-defect",
+        "anchorStillExists": false,
+        "orphanNote": "Basin note",
+        "restoredRng": false,
+        "dialogs": [
+          {
+            "kind": "confirm",
+            "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nDelete the region? Undo restores the map."
+          }
+        ],
+        "reloadAlerts": [
+          "Failed to load JSON: invalid map data (map.gmNotesByHexKey[\"0,0\"]: note requires an existing hex). Your current map is intact."
+        ]
+      }
+    ],
+    "errors": [],
+    "diagnostics": [
+      {
+        "tag": "direct-delete-control",
+        "message": "Failed to load resource: net::ERR_FAILED"
+      },
+      {
+        "tag": "direct-delete-control-reload",
+        "message": "Failed to load resource: net::ERR_FAILED"
+      },
+      {
+        "tag": "note-rollback-defect",
+        "message": "Failed to load resource: net::ERR_FAILED"
+      },
+      {
+        "tag": "note-rollback-defect-reload",
+        "message": "Failed to load resource: net::ERR_FAILED"
+      },
+      {
+        "tag": "note-rollback-defect-reload",
+        "message": "JSON import failed {stage: validation, path: map.gmNotesByHexKey[\"0,0\"]}"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "HX068-RV-LAKE-ROLLBACK",
+      "severity": "blocking",
+      "original_report": "HX-FB-032",
+      "scenario": "Два соседних озера с ID 1 и 2. Создать Великое озеро в (0,0), сохранить ID 2, подтвердить потери. Добавить заметку на (0,0), повторить перегенерацию, выбрать ID 2 и удалить последний регион.",
+      "actual": "(0,0) исчезает, заметка остаётся. JSON не открывается в чистом браузере. RNG не соответствует контрольной точке до первого строительства.",
+      "expected": "Вернуть воду, геометрию, записи и RNG предшествующей контрольной точки. Отмена удаления возвращает озеро и заметку целиком. Вышедший JSON открывается в чистом сеансе.",
+      "reproduction_ref": "agent-work/evidence/HX-BL-068/20261204T211246Z-reviewer-HX-BL-068/note-checkpoint.mjs",
+      "location": "src/App.tsx greatLakeDocument, greatLakeGenerationSource and deleteLastRegion"
+    }
+  ],
+  "score_assessment": {
+    "status": "prior_assessment_not_reassigned_to_rejected_head",
+    "model_version": "1.3-rc8",
+    "rule": "WAT-02",
+    "published_l1": 222.44260024516217,
+    "applied_delta": 0
+  },
+  "private_deployment_authorized": false,
+  "public_release_authorized": false
+}

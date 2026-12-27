@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "status": "completed_specifications",
+  "execution_mode": "manual_owner_request",
+  "launch_started_at": "2026-12-10T08:34:58Z",
+  "completed_at": "2026-12-10T08:43:11.547Z",
+  "stages": [
+    {
+      "task_id": "HX-BL-086",
+      "role": "business_analyst",
+      "stage": "finalize_specification",
+      "run_id": "20261210T083557Z-business_analyst-HX-BL-086",
+      "result_ref": "agent-work/results/20261210T083557Z-business_analyst-HX-BL-086.json",
+      "status": "completed_handoff_to_programmer",
+      "spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json",
+      "handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+      "completed_at": "2026-12-10T08:41:21.311Z"
+    },
+    {
+      "task_id": "HX-BL-091",
+      "role": "business_analyst",
+      "stage": "finalize_specification",
+      "run_id": "20261210T083557Z-business_analyst-HX-BL-091",
+      "result_ref": "agent-work/results/20261210T083557Z-business_analyst-HX-BL-091.json",
+      "status": "completed_handoff_to_programmer",
+      "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+      "handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-091-programmer.json",
+      "completed_at": "2026-12-10T08:41:21.311Z"
+    }
+  ],
+  "artifact_commit_sha": "ebfa5a9aa8a7f61c2c6b40cec79d9176f63868a9",
+  "execution_lock_release_commit": "114f61a06dbb3457f5477db9a87775549d7460b5",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-10T08:34:58Z",
+      "status": "checked",
+      "is_enabled": false,
+      "schedule_status": "paused"
+    },
+    "end": {
+      "checked_at": "2026-12-10T08:43:11.547Z",
+      "status": "checked",
+      "is_enabled": false,
+      "schedule_status": "paused"
+    },
+    "restoration_performed": false,
+    "pause_performed": false,
+    "decision_ref": "agent-work/decisions/owner-2026-12-10-team-manual-pause-045536.json",
+    "errors": []
+  },
+  "private_stand_queue": {
+    "open_pr_numbers": [],
+    "last_known_accepted_pr": 540,
+    "acceptance_pending": false
+  },
+  "next": {
+    "task_id": "HX-BL-086",
+    "role": "programmer",
+    "status": "ready_after_owner_pause",
+    "step": "Реализовать HX-BL-086 по F1.0 отдельным PR от актуального main. Выполнить REF-AC01–AC15 и передать точный SHA независимому проверяющему.",
+    "handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+    "result_ref": "agent-work/results/20261210T083557Z-business_analyst-HX-BL-086.json"
+  }
+}

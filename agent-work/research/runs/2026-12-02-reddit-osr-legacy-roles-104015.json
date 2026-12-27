@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-osr-legacy-roles-104015",
+  "status": "completed_bounded_legacy_source_triage",
+  "stage": "Перепроверить первичные свидетельства Worldographer и Hex Kit в исходной выборке r/osr",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:40:15.659Z",
+  "base_sha": "18557e12c9f50ae39e63bb7fb25e2a689a857ec3",
+  "generated_at": "2026-12-02T10:42:39.326Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-osr-legacy-roles-104015-started.json",
+  "selection_rationale": "r/osr стоит первым в очереди и даёт много исторических ссылок. Второй запрос в тот же недоступный архив r/DnD не восстанавливает распределение ролей. Выбраны два лидера, чтобы быстро проверить конкретные факты подготовки региональных карт.",
+  "completion_condition": "Размечены точные строки r/osr, где есть действие мастера и роль инструмента. Пересчитаны год и месяцы.",
+  "last_successful_step": "12 строк из 70 дали 11 уникальных независимых пар. Сверены границы архивных первоисточников, две половины ранжирования воспроизведены локальным Node.",
+  "failed_operation": null,
+  "observed_error": null,
+  "stop_reason": "Проверенный срез сохранён; остальные случаи требуют отдельного доступа к источнику.",
+  "cause_status": "confirmed",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-osr-legacy-roles-104015-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-osr-legacy-roles-104015-policy.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-osr-legacy-roles-104015-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-osr-legacy-roles-104015-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-osr-legacy-roles-104015-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. При недоступном архиве продолжать первичную разметку старых строк. В r/osr остались 11 неоднозначных локаторов Worldographer/Hex Kit вне ранее выделенных советов и смешанных записей; затем r/rpg и r/mapmaking.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "counts": {
+    "confirmed_minimum_before": 119,
+    "confirmed_minimum_after": 130,
+    "net_pairs": 11,
+    "worldographer": [
+      "worldographer",
+      "Worldographer",
+      20,
+      1,
+      1
+    ],
+    "hex_kit": [
+      "hex-kit",
+      "Hex Kit",
+      11,
+      3,
+      3
+    ],
+    "owner_product": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      1,
+      22,
+      42
+    ]
+  }
+}

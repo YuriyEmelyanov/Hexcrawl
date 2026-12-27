@@ -1,0 +1,63 @@
+{
+  "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "ce936826888d6710fd7d9dc77343740f5ae4e664",
+  "check": {
+    "id": 47648988075,
+    "jobs": [
+      {
+        "id": 146080537251,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146080537438,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146080537454,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 146080538565,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "worker": {
+    "path": "scripts/vtt-sites/worker.mjs",
+    "http_fetch": true,
+    "scheduled_handler": false,
+    "storage": "scripts/vtt-sites/chat-storage.mjs",
+    "prune": "chatTransaction only; known call sites include roomChat and movement event writes"
+  },
+  "private_site": {
+    "version": 35,
+    "site_source_sha": "c9ab9aacbb1f772bce8dc5c516b21d3bcffa00d4",
+    "exact_previous_pr_head": "69645fa444d55c5172f790efedd8ce0a51c59a67",
+    "linked_schedules": [],
+    "custom_access": true,
+    "runtime_minute_cron_supported": null,
+    "managed_db_recovery_retention_days": null,
+    "mutations": 0
+  },
+  "local_repro_evidence": [
+    "agent-work/evidence/HX-BL-079/20261206T122413Z-reviewer-HX-BL-079/independent-pretrim-review.json",
+    "agent-work/evidence/HX-BL-079/20261206T101710Z-programmer-HX-BL-079/chat-expiry-and-author.json",
+    "agent-work/evidence/HX-BL-079/20261206T103314Z-reviewer-HX-BL-079/chat-clear-recheck.json"
+  ],
+  "provider_refs": [
+    "https://developers.cloudflare.com/workers/configuration/cron-triggers/",
+    "https://developers.cloudflare.com/workers/examples/cron-trigger/",
+    "https://developers.cloudflare.com/d1/reference/time-travel/"
+  ],
+  "limited": "There is no confirmed native periodic cleanup for this managed deployment. Cloudflare documentation does not establish access to schedule configuration or backup retention for the Site-managed database.",
+  "written_at": "2026-12-06T13:19:28Z"
+}

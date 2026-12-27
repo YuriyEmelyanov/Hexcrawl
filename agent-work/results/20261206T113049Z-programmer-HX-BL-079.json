@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "stage": "retain_chat_stream_order_through_delayed_restart_response",
+  "run_id": "20261206T113049Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:04:54Z",
+  "completed_at": "2026-12-06T11:34:47Z",
+  "status": "implementation_complete",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "previous_head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
+  "claim_ref": "agent-work/claims/20261206T113049Z-programmer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T113049Z-programmer-HX-BL-079/late-stream-response.json",
+  "checks": {
+    "sites_build": "passed",
+    "typescript": "passed",
+    "transport_tests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "classic_browser": "passed including the permanent delayed response across real Preview restart scenario",
+    "preview_durable_room_restart_chromium": "passed, old then new live and after reload",
+    "compiled_worker_sqlite_restart_chromium": "passed, old then new live and after reload",
+    "chromium_skewed_same_stream": "passed in both old and new streams with reused sequence",
+    "compiled_worker_delayed_sibling_and_draft": "passed in both tabs after reload",
+    "hosted_status": "in_progress",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302"
+  },
+  "test_change_summary": {
+    "base_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+    "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-room-preview.mjs / existing Classic case",
+    "scenario": "A sibling saves the first event of the replacement relay while another tab has an older response already sampled but delayed. Both streams must stay ordered after unloading/reloading.",
+    "reuse_or_new_reason": "Uses the existing real durable-room preview restart helper and browser tabs. Independent prior exact baseline failed live and after reload, while current passes against both Preview and compiled Worker."
+  },
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T11:30:48Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-06T11:34:48Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false
+  },
+  "findings_addressed": [
+    "HX079-REV-06"
+  ],
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 8b298f1 с поздним ответом старого потока после перезапуска в двух вкладках. Сверить порядок внутри каждого потока, черновик, локальную очистку, перезагрузку и точные проверки CI.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T113049Z-programmer-HX-BL-079-reviewer.json",
+  "private_stand_updated": false,
+  "published": false,
+  "release_authorized": false
+}

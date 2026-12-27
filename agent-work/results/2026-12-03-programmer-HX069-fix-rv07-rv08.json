@@ -1,0 +1,84 @@
+{
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "head_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
+  "previous_head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "typescript": "passed",
+  "build": "passed",
+  "test_change_summary": {
+    "base_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "head_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
+    "added": 3,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node mapTransactions",
+    "scenario_risk": "Новая тропа на прежнем ребре; сохранённая переправа на изменённом русле; удалённое имя водопада на смешанной реке.",
+    "reuse_or_new_reason": "Сохранён контроль снятого моста. Добавлены три независимо воспроизведённых варианта. Подготовка речного входа общая.",
+    "source": "Diff test/mapTransactions.test.mjs"
+  },
+  "tests": {
+    "node": {
+      "passed": 18,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 1,
+      "undo_redo": true,
+      "import": true
+    }
+  },
+  "verification": {
+    "rv07_named": "{\"id\":3,\"before\":{\"roads\":[{\"id\":2,\"regionId\":2,\"segments\":[{\"from\":{\"q\":-1,\"r\":-3},\"to\":{\"q\":-2,\"r\":-3},\"kind\":\"trail\"},{\"from\":{\"q\":-2,\"r\":-3},\"to\":{\"q\":-3,\"r\":-2},\"kind\":\"trail\"}]},{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{\"road:3\":{\"en\":\"New trail\",\"ru\":\"Новая тропа\"}}},\"after\":{\"sameKey\":[{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{\"road:3\":{\"en\":\"New trail\",\"ru\":\"Новая тропа\"}}},\"pending\":true,\"error\":null,\"generationError\":null,\"changed\":true,\"undoDelta\":1}\n",
+    "rv07_unnamed": "{\"id\":3,\"before\":{\"roads\":[{\"id\":2,\"regionId\":2,\"segments\":[{\"from\":{\"q\":-1,\"r\":-3},\"to\":{\"q\":-2,\"r\":-3},\"kind\":\"trail\"},{\"from\":{\"q\":-2,\"r\":-3},\"to\":{\"q\":-3,\"r\":-2},\"kind\":\"trail\"}]},{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{}},\"after\":{\"sameKey\":[{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{}},\"pending\":true,\"error\":null,\"generationError\":null,\"changed\":true,\"undoDelta\":1}\n",
+    "rv08": "{\"crossingAfterManualEdit\":[{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"}],\"crossingAfterReroll\":[{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"}],\"oldCrossing\":{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"},\"id\":1,\"original\":[\"24.249,-14\",\"24.249,14\"],\"edited\":[\"24.249,-14\",\"24.249,14\",\"0,28\"],\"final\":[\"-48.497,-28\",\"-48.497,-56\",\"-24.249,-70\",\"0,-56\",\"0,-28\",\"24.249,-14\",\"24.249,14\",\"0,28\"],\"retained\":false,\"reroll\":true,\"prompts\":0,\"error\":null}\n",
+    "rv09_app": "{\"crossing\":false,\"secondAnchor\":{\"q\":-1,\"r\":0},\"owner\":\"waterfall:24.249,14\",\"edges\":[\"24.249,-14\",\"24.249,14\"],\"before\":null,\"after\":null,\"dialogs\":[]}\n",
+    "rv09_chromium": "{\"sectors\":[{\"id\":1,\"edges\":[\"24.249,-14|24.249,14\"]},{\"id\":2,\"edges\":[\"0,28|24.249,14\",\"-24.249,14|0,28\",\"-24.249,-14|-24.249,14\",\"-24.249,-14|-48.497,-28\"]},{\"id\":2,\"edges\":[\"-48.497,-28|-72.746,-14\"]}],\"cells\":[{\"q\":-1,\"r\":0},{\"q\":0,\"r\":-1},{\"q\":1,\"r\":-2},{\"q\":0,\"r\":-2},{\"q\":-1,\"r\":1},{\"q\":-2,\"r\":1},{\"q\":1,\"r\":-3},{\"q\":0,\"r\":1},{\"q\":-2,\"r\":2},{\"q\":-1,\"r\":-1}]}\n{\"browser\":true,\"owner\":\"waterfall:24.249,14\",\"anchor\":\"-1,0\",\"before\":null,\"after\":null,\"sizes\":[10,7],\"prompts\":[\"Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\\n«Отменить» восстановит прежнюю карту. Продолжить?\"],\"undoRedo\":true,\"import\":true}\n",
+    "node": "✔ E6 delete restores water but Classic reroll preserves a removed exterior lake (904.569964ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (4947.225588ms)\n✔ Classic reroll protects a moved named point by its current region (22419.814014ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1404.220774ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6369.156659ms)\n✔ Classic reroll preserves an edited independent exterior river (1392.954305ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (13082.55389ms)\n✔ Classic reroll keeps an edited confluence when the old regional connection disappears (12857.719405ms)\n✔ Classic reroll does not restore a removed exterior trail or its named ferry (254.895406ms)\n✔ Classic reroll preserves a new independent exterior lake and its water point (311.736657ms)\n✔ Classic reroll keeps a newly edited exterior lake connected to its river (307.571753ms)\n✔ Classic reroll preserves an authored split and names on a separate exterior coast (2332.449938ms)\n✔ Classic reroll keeps the remaining segment of a manually shortened exterior trail (275.706105ms)\n✔ Classic reroll uses current ownership and metadata at a manually edited region boundary (7296.077961ms)\n✔ Classic reroll leaves a manual dry shore beside the replacement area (181.265216ms)\n✔ Classic reroll retains a newly recreated named exterior trail on the same edge (6055.124054ms)\n✔ Classic reroll keeps the edited exterior river reach and its existing bridge (1174.427992ms)\n✔ Classic reroll retains a cleared exterior waterfall name on a mixed river (1165.117351ms)\nℹ tests 18\nℹ suites 0\nℹ pass 18\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85270.979522\n",
+    "typescript": "",
+    "build": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> hexcrawl-mvp@0.1.0 build\n> node scripts/verify-engraving-catalog.mjs && vite build\n\nVerified 36 engraving PNGs against the catalog.\nvite v5.4.21 building for production...\ntransforming...\n✓ 138 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                                      1.35 kB │ gzip:   0.78 kB\ndist/assets/automaticOneMile.worker-CUk9lXmC.js    228.73 kB\ndist/assets/index-BQhMCFwm.css                      35.36 kB │ gzip:   7.52 kB\ndist/assets/automaticOneMileJob-DthylB6P.js          0.37 kB │ gzip:   0.26 kB\ndist/assets/mythMaterialData-CYKefgRu.js           279.70 kB │ gzip: 109.54 kB\ndist/assets/index-NNnoGkWp.js                    1,265.76 kB │ gzip: 393.47 kB\n\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n✓ built in 13.51s\n",
+    "rv09_reviewer": "{\"sectors\":[{\"id\":1,\"edges\":[\"24.249,-14|24.249,14\"]},{\"id\":2,\"edges\":[\"0,28|24.249,14\",\"-24.249,14|0,28\",\"-24.249,-14|-24.249,14\",\"-24.249,-14|-48.497,-28\"]},{\"id\":2,\"edges\":[\"-48.497,-28|-72.746,-14\"]}],\"cells\":[{\"q\":-1,\"r\":0},{\"q\":0,\"r\":-1},{\"q\":1,\"r\":-2},{\"q\":0,\"r\":-2},{\"q\":-1,\"r\":1},{\"q\":-2,\"r\":1},{\"q\":1,\"r\":-3},{\"q\":0,\"r\":1},{\"q\":-2,\"r\":2},{\"q\":-1,\"r\":-1}]}\n{\"browser\":true,\"owner\":\"waterfall:24.249,14\",\"anchor\":\"-1,0\",\"before\":null,\"after\":{\"en\":\"Silver cascade\",\"ru\":\"Серебряный каскад\"},\"sizes\":[10,7],\"prompts\":[\"Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\\n«Отменить» восстановит прежнюю карту. Продолжить?\"],\"undoRedo\":true,\"import\":true}\n",
+    "reviewer_final": "# Приёмка HX-BL-069, PR №528\n\nПроверенный head — 8037dbff9879fff88d659d8267ab73e9832942e4. GitHub на момент проверки указывал base e8aa93e910e1d32c7e7902338956e34d4b4cbf0b. Хэши runtime: src/App.tsx 3a5ad7bf4caee0fc5defb23df1524e04649219a1, test/mapTransactions.test.mjs 410097130658399590ab04ae5d77c3772710629b. CI run 47003309914. Вердикт: changes_requested, новый подтверждённый сбой RV09.\n\n| ID | Шаги | Ожидание и результат |\n|---|---|---|\n| RV01 | Chromium. Импорт partial-trail-input, «Местность», «Материк», добавить в −2,−3, удалить участок 0,−1\\|1,−1 тропы №1 и перебросить. | PASS. Новый вариант. До и после у «Развилки» только 1,−1\\|1,0, двуязычное имя сохранено. Undo/Redo точны. |\n| RV02 | Обработчики App, Classic 42, подготовить регион и внешний мост на 0,0\\|1,0. После добавления второго заменить 24.249,−14→24.249,14 на 24.249,14→0,28, подтвердить снятие моста, перебросить. | PASS. Появился новый вариант. Только новое внешнее русло, старого моста нет. |\n| RV03 | Обработчики App, seed 1, размеры 8+8, якоря 0,0 и 1,−1. Поменять регион 1 с хвойного редколесья на открытые равнины той же высоты, перебросить второй. | PASS. open_plains в семантических данных до и после, одна история. Отображение отдельно не проверял. |\n| RV04 | Обработчики App, seed 1, назвать road:2 на обоих языках до добавления второго региона, очистить оба поля после добавления, перебросить. | PASS. Запись отсутствует до и после, второй изменился, одна история. |\n| RV05 | Обработчики App, seed 1, два отдельных прогона. Передать 2,1 из региона 2 в 1, назначить снег. Обратный прогон — передать 1,0 из региона 1 в 2. | PASS. 2,1 остался в первом со snow_plains. 1,0 не вернулся в первый и в этом прогоне остался во втором. |\n| RV06 | Обработчики App, seaFixture и авторское sea:7. Достроить в −2,3 один гекс. Изменить −1,2 на сушу и перебросить. | PASS. Клетка осталась сушей, идентичность и контур моря те же, новый регион получен. |\n\nРечной стык: Chromium, Classic 42, «Местность», шесть якорей 0,0 → 0,2 → 3,−2 → 3,−3 → 2,−4 → 0,−4. Выбрать «Материк», «Открытые равнины» и перебросить; 10→6 гексов. На −72.746,−182 появился допустимый исток, наружное русло и переправа 1:0,0|0,1:1 сохранены, исчезнувшее внутреннее пересечение убрано. Undo/Redo и JSON проверены. Ручное устье и внешний паром дополнительно проверяет целевой встроенный тест.\n\nPOI: Chromium, Classic 42, «Местность», «Материк», 0,0 → 1,0 → −1,0. Переименованные руины «Каменный дозор» / Stone Watch вынесены из −1,0 в −1,1 и отдельно перенесены обратно. Наружу — остались один раз с именем и типом. Внутрь — предупреждение и отказ атомарны, после согласия прежней внешней копии нет. Для обоих пройдены Undo/Redo, экспорт и повторное открытие JSON. Обнаружение и VTT source ID в браузерном сценарии отдельно не сравнивались.\n\nГород: подготовленная карта classic-reroll-border-city, seed 6, у первого региона создать соседний с якорем 3,0 и восстановить подготовленный ручной контур на границе. Эйкбю / Eikby сохранил detail-poi:1, семь клеток, якорь, размер 2 мили, заметку и поддержку гекса 3,0 при изменении соседа. Undo/Redo и холодный JSON точны. В контрольной карте с контуром внутри первого региона те же координаты/имя и заметка, появился допустимый подъезд road:2. У пограничного fixture изначально пустые attachments, поэтому сохранение уже существующего внешнего подъезда им не покрыто.\n\n## RV09 — имя внешнего водопада восстанавливается\n\nКарта Classic seed 42. Старый регион содержит 0,0 и 1,0. Через редактор создать реку 24.249,−14→24.249,14 с полноводностью 2. В конечной вершине включить ручной водопад и назвать «Серебряный каскад» / Silver cascade. Добавить новый регион в −1,0. Открыть водопад, очистить оба поля, сохранить. Экспорт перед перебросом подтверждает отсутствие editorNames[waterfall:24.249,14]. Перебросить второй регион.\n\nОжидается, что водопад и его ручная отметка останутся, имя останется пустым. Фактически новый регион успешно принимается, но прежнее имя возвращается. Точные Undo/Redo и холодный импорт воспроизводят принятый результат с ошибочным именем.\n\nВ Chromium импортирована одно-регионная waterfall-name-import.json, затем использовались обычные кнопки, настройки «Местность»/«Материк». Последний регион 10→7, внешнее ребро в регионе 1, русло продолжается в новый регион. Принято предупреждение о восстановлении русла, которое не упоминает возвращение удалённого имени. В отдельном App-прогоне с полностью внешней рекой и добавленным урочищем (обработчик addFallbackTractToMap) восстановление имени происходит без диалога.\n\nВстроенные тесты по фильтру Classic reroll: 15 пройдено. Публикация, полное npm run check и смежные профили отдельно не проверялись в этой независимой проверке.\n"
+  },
+  "ci": {
+    "id": 47011411624,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47011411624",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "resolved": [
+    "RV07",
+    "RV08",
+    "RV09"
+  ],
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/README.md",
+  "previous_review_ref": "agent-work/evidence/HX-BL-069/review/8037dbf/verification.json",
+  "supplementary_review_ref": "agent-work/evidence/HX-BL-069/review/8037dbf/rv09-supplement.json",
+  "limitations": "Допустимое продолжение вверх по течению может добавить внутренний участок. Ручные внешние рёбра сверены последовательностью. Полный CI и независимая приёмка нового SHA впереди. Для старого сценария Эйкбю проверены имя, состав и граница, контроль карты имел отсутствующую исходную внешнюю привязку.",
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX069-fix-rv07-rv08",
+  "result": "fixed_exterior_identity_and_geometry",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:21:52.978Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:26:28.585Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T01:26:32.618Z",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Сверить CI нового SHA b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7 и передать повторную независимую приёмку RV07–RV09, регрессии RV01–RV06, обе стороны границы и текущий маршрут города.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json"
+  }
+}

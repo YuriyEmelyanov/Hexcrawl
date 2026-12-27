@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-pathfinder2e-1830",
+  "status": "checkpoint",
+  "base_sha": "0a38a69ec6452d114422aa61995ab8e8c9b5fdf9",
+  "created_at": "2026-11-30T15:44:14.196Z",
+  "stage": "Проверка альтернативной выгрузки и локальный проход по реестру",
+  "selected_task": "Проверить практическую доступность годового архива r/Pathfinder2e на одной неделе и сохранить точные границы охвата.",
+  "selection_rationale": "Следующий крупный сабреддит по checkpoint. Датированная выгрузка уменьшает зависимость от полнотекстового поиска. r/Pathfinder_RPG остаётся следующим по порядку итоговой дедупликации.",
+  "completion_condition": "Зафиксировать результат недельной выгрузки, локального фильтра и точный список пропусков при тайм-аутах.",
+  "last_successful_step": "Дата-ориентированная выборка: 173 поста и 3895 комментариев. Проверены две ветки и идентифицирован кейс создателя существующего инструмента.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl",
+    "action": "Download remaining date windows for r/Pathfinder2e",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "additional_errors": [
+    "Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 15003 milliseconds",
+    "curl: (28) Connection timed out after 15002 milliseconds"
+  ],
+  "stop_reason": "Некоторые окна недели не выгрузились. Годовой проход остаётся незавершённым.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/arctic-date-window-scan.py",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1830.json"
+  ],
+  "exact_continuation": "Продолжить r/Pathfinder2e по сохранённым интервалам UTC: сначала закрыть пропуски 25–31 октября короткими запросами Arctic без полнотекстового фильтра, затем пройти остальные даты. Повторять поиск по словарю локально. После сверки контекста и дедупликации пересчитать исследовательские сравнения и перейти к r/Pathfinder_RPG.",
+  "needs_owner_action": false,
+  "result_summary": {
+    "posts": 173,
+    "comments": 3895,
+    "matching_records": 80,
+    "completed_windows": 62,
+    "failed_windows": 22,
+    "pairs_added": 0,
+    "registry_delta": 0,
+    "registry_external": 283,
+    "cumulative_expansion_pairs": 76,
+    "communities_completed": 12
+  },
+  "automation_health": {
+    "start": [
+      true,
+      true
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "last": "in_progress",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "last": "completed",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+      }
+    ]
+  },
+  "main_sha_at_start": "3858b059ec940cc77c63b99c29ca17825268ab38"
+}

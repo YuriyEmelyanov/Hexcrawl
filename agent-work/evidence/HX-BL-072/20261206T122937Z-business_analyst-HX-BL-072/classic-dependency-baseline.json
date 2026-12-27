@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-072",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "node": "24.22.3",
+  "measurement": "TypeScript AST and compiler resolver of the project, scan from production entry, stop before the editor boundary. Edge totals include visited imports and explicit type imports, excluding JSON nodes from traversal.",
+  "graph": {
+    "entry": "src/classicRegionCommand.ts",
+    "combined": {
+      "modules": 80,
+      "edges": 318,
+      "violations": [
+        [
+          {
+            "from": "src/classicRegionCommand.ts",
+            "line": 3,
+            "specifier": "./regionConstruction.ts",
+            "kind": "runtime"
+          },
+          {
+            "from": "src/regionConstruction.ts",
+            "line": 3,
+            "specifier": "./App.tsx",
+            "kind": "type"
+          }
+        ]
+      ],
+      "neutral": [
+        "src/rendering/manualBiomes.ts",
+        "src/rendering/baseHexArtwork.ts",
+        "src/rendering/forestStyle.ts"
+      ]
+    },
+    "runtime": {
+      "modules": 44,
+      "edges": 121,
+      "violations": [],
+      "neutral": [
+        "src/rendering/manualBiomes.ts",
+        "src/rendering/baseHexArtwork.ts",
+        "src/rendering/forestStyle.ts"
+      ]
+    }
+  },
+  "checks": {
+    "standalone_classic_no_editor_harness": "passed",
+    "classicRegionCommand": {
+      "passed": 8,
+      "failed": 0
+    },
+    "current_ci": "Existing Check invokes npm run check; the architecture-specific stage is pending implementation."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-backerkit-first-year",
+  "stage": "BackerKit × 2022: сверка 42 проектов первого года с нативным индексом",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "1dba3190f746bb66116bc8149d64addd8d625874",
+  "completed_at": "2026-12-20T13:43:04Z",
+  "status": "checkpoint_saved",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The visible discovery corpus is stable between the December and February snapshots after removing 2023 starts, but the archive demonstrably omits earlier launch attempts and no platform total for all statuses through December 31 or complete removed-card history is available.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-backerkit-first-year.json",
+      "next": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Cross-checked the 43 Dec 24 archive records against the following archived discovery page. All 43 recur. All 27 additional records on Feb 7 classify in 2023 using native campaign records, the official 20-title Jan 17 Pintopia list, the Feb 8/9 campaign newsletter and the Jan 4 Dusk Sport announcement.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Query the independent Common Crawl index for a dated 2022 year-end full archive of original crowdfunding",
+    "locator": "https://index.commoncrawl.org/CC-MAIN-2023-06-index?url=www.backerkit.com%2Fc&showNumPages=true"
+  },
+  "observed_error": "HTTP Error 504: Gateway Timeout",
+  "cause_status": "unknown",
+  "stop_reason": "The visible discovery corpus is stable between the December and February snapshots after removing 2023 starts, but the archive demonstrably omits earlier launch attempts and no platform total for all statuses through December 31 or complete removed-card history is available.",
+  "next": {
+    "crowdfunding": {
+      "step": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available."
+    }
+  },
+  "needs_owner_action": false
+}

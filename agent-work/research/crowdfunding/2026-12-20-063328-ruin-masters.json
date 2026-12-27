@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "proposal_id": "HX-RSR-CF-RUIN-MASTERS",
+  "version": "0.1",
+  "run_id": "2026-12-20-063328-ruin-masters",
+  "status": "verified_qualitative_candidate",
+  "checked_at": "2026-12-20T06:38:09Z",
+  "title": "Ruin Masters",
+  "publisher": "RiotMinds",
+  "language": "en",
+  "kind": "standalone_rpg",
+  "catalog_match": {
+    "active_ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "research_index": "agent-work/research/games-index.json",
+    "canonical_bindings": "agent-work/rules/game-bindings.json",
+    "compared_at_sha": "612e180c02e03a7ad7098a6cb827bb2611e51ba1",
+    "exact_match": false,
+    "edition_note": "Англоязычная переработка RiotMinds связана со шведской Drakar och Demoner. Отдельная редакция с собственным Kickstarter и правилами Caldarox. Кампания не объединяется со строкой Dragonbane (DB)."
+  },
+  "demand": {
+    "dedup_key": "kickstarter:riotminds/ruin-masters",
+    "source": "https://www.kickstarter.com/projects/riotminds/ruin-masters",
+    "locator": "Campaign heading, funding period and final total",
+    "access": "native_campaign",
+    "starts": "2019-03-20",
+    "ends": "2019-04-19",
+    "backers": 979,
+    "pledged": {
+      "amount": 615744,
+      "currency": "SEK"
+    },
+    "unknown": "Размер активной аудитории мастеров, тираж и доля регионального режима.",
+    "gamefound_copy": {
+      "url": "https://gamefound.com/en/projects/riotminds/ruin-masters",
+      "access": "public_project",
+      "locator": "Story and What's included?",
+      "classification": "associated_pledge_surface_standalone_launch_unverified",
+      "evidence": "Доступна карточка с тем же издателем, названием и коробкой. Собственное окно старта и отдельный сбор не найдены; деньги и аудитория не прибавляются."
+    }
+  },
+  "map_fit": {
+    "source": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/296168-sample.pdf#page=3",
+    "access": "publisher_retail_public_preview",
+    "locator": "PDF page 3, Large-scale Hex Mode, Detailed Hex, Random Encounters",
+    "regional": "Группа перемещается между гексами Калдарокса. На региональном уровне ведущий использует таблицу встреч либо заранее подготовленное место или сцену. В движении по дорогам и через лес указаны разные таблицы.",
+    "map": "Издательская карточка коробки включает карту региона Caldarox.",
+    "excluded": "Detailed Hex Mode описывает локальные планы. В данном источнике генерация географии, масштаб, размер гекса и полный график бросков неизвестны."
+  },
+  "potential": {
+    "before": "Самостоятельная строка в просмотренном активном списке отсутствует.",
+    "proposed": "Проверенный кандидат для play_now и узкого develop: настроить выбор таблиц на готовой карте и доступ к заранее подготовленному месту. Сценарий create пока не подтверждён.",
+    "comparison": "Forbidden Lands ближе по работе с готовой региональной гекс-картой. Первые кампании двух англоязычных систем: 979 и 3399 спонсоров соответственно. Значения характеризуют разные кампании, не размер игроков или ведущих.",
+    "numeric_change_proposed": false
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/296168-sample.pdf#page=3",
+    "normative_kind": "conditional_table_selection",
+    "applicability": "RiotMinds, English Ruin Masters, regional Large-scale Hex Mode",
+    "layer": "L2",
+    "trigger_or_user_action": "Ведущий открывает проверку случайной встречи во время перехода отряда по дороге либо через лес.",
+    "inputs_and_units": {
+      "route_context": "road or wild forest",
+      "position": "regional hex",
+      "table": "existing named encounter table from the game"
+    },
+    "product_operation": "Подставить таблицу выбранного контекста в панель ведущего; по подтверждению показать выход броска для текущего гекса.",
+    "expected_output": "Дорога вызывает дорожную таблицу, лес вызывает таблицу дикого леса; запись результата относится к указанному гексу.",
+    "constraints_and_exceptions": [
+      "Подготовленную сцену можно запускать отдельно, если ведущий выбирает эту ветку.",
+      "Локальный тактический режим вне этой проверки.",
+      "Вероятность встреч и порядок выбора в спорных ситуациях требуют полного источника."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "Открытая региональная карта с дорожным переходом и отдельным лесным переходом; у дорожной и лесной таблиц уникальные контрольные записи.",
+        "when": "Ведущий подтверждает проверку с одним и тем же тестовым результатом броска на каждом переходе.",
+        "expected": "На первом переходе берётся контрольная запись дорожной таблицы, на втором — лесной. Каждая запись привязана к соответствующему гексу."
+      }
+    ],
+    "source_vs_product_interpretation": "Правила подтверждают выбор таблицы по пути. Контрольные записи и показ в интерфейсе — предложенный тест продукта.",
+    "canonical_rule_refs": [
+      "mechanics.encounters",
+      "travel.party_position"
+    ],
+    "unresolved_parameters": [
+      "Точный масштаб гекса, график проверок, единицы времени и взаимодействие подготовленной сцены с броском."
+    ],
+    "disposition": "defer_L2",
+    "implementation_evidence": "unknown"
+  }
+}

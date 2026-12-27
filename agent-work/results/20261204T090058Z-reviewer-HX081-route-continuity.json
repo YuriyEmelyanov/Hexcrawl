@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "role": "reviewer",
+  "run_id": "20261204T090058Z-reviewer-HX081-route-continuity",
+  "pr": 533,
+  "reviewed_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_version": "F1",
+  "status": "changes_requested",
+  "finding": {
+    "id": "HX081-REV-06",
+    "criterion_ids": [
+      "POS-R04",
+      "POS-AC04"
+    ],
+    "status": "still_blocking_on_single_step_followup",
+    "steps": [
+      "Classic seed 42: два гостя, один опрос /state задержан на 900 мс.",
+      "Подтвердить маршрут [0,3,0,3,0,3,0,3,0,2,2], затем предложить [5] и подтвердить в момент доступности кнопки."
+    ],
+    "observed": "Задержавшийся гость пропускает прибытие первого маршрута (1,-1). У мастеров и быстрого гостя все шаги видны.",
+    "expected": "После прихода в (1,-1) показать одиночный переход в (1,0). Показывать шаги первого маршрута в обоих режимах тумана.",
+    "cause": "У одиночного подтверждения нет записи воспроизведения, поэтому защита доступа прекращает выдачу ещё активного первого маршрута."
+  },
+  "independence": "Separate reviewer with independent exact source build and Chromium; test harness uses SQLite with D1-compatible interface.",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ff2094a/independent/verification.json",
+  "handoff_ref": "agent-work/handoffs/20261204T090058Z-reviewer-HX081-route-continuity-programmer.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T09:09:00Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-04T09:11:21Z",
+      "is_enabled": true
+    },
+    "restored": false,
+    "errors": []
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "source_ref": "agent-work/score/current-score.json",
+    "status": "insufficient_evidence",
+    "criterion_ids": [
+      "S02-C05",
+      "S04-C03"
+    ],
+    "L1": "score-neutral",
+    "L2_before": null,
+    "L2_after": null,
+    "confirmed_delta": 0,
+    "reason": "Open POS-R04 fault and no reviewed publication."
+  },
+  "publication_authorized": false
+}

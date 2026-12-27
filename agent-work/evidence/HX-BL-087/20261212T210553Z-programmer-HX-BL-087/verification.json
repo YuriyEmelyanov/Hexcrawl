@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
+  "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+  "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+  "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
+  "pr_number": 552,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
+  "check_run_id": 49026467891,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49026467891",
+  "recorded_at": "2026-12-12T21:09:01Z",
+  "local_check": {
+    "exit_code": 0,
+    "summary": [
+      "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "> hexcrawl-mvp@0.1.0 check",
+      "> tsc --noEmit && npm test && npm run build",
+      "fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.",
+      "fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.",
+      "fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.",
+      "fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.",
+      "ℹ tests 608",
+      "ℹ pass 608",
+      "ℹ fail 0",
+      "✓ built in 11.42s"
+    ]
+  },
+  "ci": {
+    "at": "2026-12-12T21:25:06Z",
+    "workflow": {
+      "id": 49026467891,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 821,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49026467891/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49026467891/logs",
+      "workflow_id": 363737317
+    },
+    "jobs": [
+      {
+        "id": 150800039242,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Capture HX-BL-062 Classic and Knave discovery",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Compare river 1 and road 1 on the same map",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify static VTT with two players",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150800039583,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check Classic core dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150800039592,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150800040727,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "ci_facts": [
+    [
+      "2026-12-12T21:08:23.9848602Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +391e3a3b165075c3666c64bba1717236b256b63e:refs/remotes/pull/552/merge",
+      "2026-12-12T21:08:24.7446296Z  * [new ref]         391e3a3b165075c3666c64bba1717236b256b63e -> pull/552/merge",
+      "2026-12-12T21:08:24.9488605Z 391e3a3b165075c3666c64bba1717236b256b63e",
+      "2026-12-12T21:18:36.6702478Z Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery."
+    ],
+    [
+      "2026-12-12T21:08:21.9182627Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +391e3a3b165075c3666c64bba1717236b256b63e:refs/remotes/pull/552/merge",
+      "2026-12-12T21:08:22.9940693Z  * [new ref]         391e3a3b165075c3666c64bba1717236b256b63e -> pull/552/merge",
+      "2026-12-12T21:08:23.0985770Z 391e3a3b165075c3666c64bba1717236b256b63e",
+      "2026-12-12T21:23:24.6189145Z ℹ tests 608",
+      "2026-12-12T21:23:24.6190041Z ℹ pass 608",
+      "2026-12-12T21:23:24.6190446Z ℹ fail 0"
+    ]
+  ],
+  "local_build_hashes": [
+    "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb  /tmp/hex087-210456-dist/index.html",
+    "c7c10614fa254742036b484897dc5fdc1416bf8077f972d300fdfebeabfc206f  /tmp/hex087-210456-dist/vtt-play.html",
+    "a4111fdafa6ea08874fd02ebf0d25aa5a53efec1022fcc1a054e41a3273eca46  /tmp/hex087-210456-dist/assets/player-CYsn67gb.js",
+    "ac33945e89aff9e9a0654cf6a92a107b7b7170e8"
+  ],
+  "reproduction": {
+    "prior_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+    "prior": "FAILED: 8500 ms wait for guest spend form to close; master had already committed",
+    "candidate": "PASSED: successful reply dropped, form closed after same-operation retry, all balances zero, one matching receipt, private restore verified"
+  },
+  "limitations": [
+    "Fault coverage discards first successful response in a controlled local peer channel. Independent acceptance remains pending."
+  ],
+  "screenshots": [
+    "ac03-lost-response-390.png",
+    "inventory-player-390.png",
+    "inventory-master-980.png"
+  ]
+}

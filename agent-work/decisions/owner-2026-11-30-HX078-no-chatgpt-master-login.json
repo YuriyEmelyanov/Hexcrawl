@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-11-30-HX078-no-chatgpt-master-login",
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "status": "active",
+  "date_local": "2026-11-30",
+  "recorded_at": "2026-11-29T21:34:51.628Z",
+  "source": "existing HexCrawl team chat, direct response to mandatory ChatGPT login for the VTT master",
+  "owner_quote": "такой вариант мне не подходит.",
+  "requirement": "Мастер должен иметь возможность создать и продолжить игру в VTT без входа в ChatGPT.",
+  "interpretation_scope": "Отклонён обязательный вход мастера через ChatGPT. Это не выбор нового хостинга и не решение о способе доступа мастера. Прежний выбор ChatGPT Sites сохраняется условно, если выбранный вариант обеспечивает вход мастера и игроков без аккаунта ChatGPT.",
+  "preserved": [
+    "Игроки входят по игровой ссылке без аккаунта ChatGPT.",
+    "Права мастера отделены от ссылки игрока и от файла карты.",
+    "Восстановление подтверждённого состояния и той же ссылки при продолжении одной игры. Разные комнаты на одинаковой карте остаются независимыми.",
+    "VTT — первый приоритет. Правило одного исполнителя сохраняется."
+  ],
+  "superseded_requirement_refs": [
+    "agent-work/handoffs/2026-11-30-HX078-sites-master-setup.md"
+  ],
+  "hosting_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "authorization": {
+    "publish": false,
+    "change_audience": false,
+    "spend": false,
+    "owner_approved_new_mechanism": false
+  },
+  "next_role": "interviewer",
+  "next_step": "Зафиксировать выбор доступа мастера по VTT-AUTH-Q01, затем уточнить контракт и приёмку VTT-R01/R02/R07/R08/R10. Обязательный вход в ChatGPT исключён. Для ChatGPT Sites подтвердить доступ без аккаунта на целевой площадке до согласования выпуска.",
+  "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-003-master-access.json"
+}

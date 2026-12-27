@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-085",
+  "stage_id": "VTT-HERO-CARDS",
+  "round_id": "round-003",
+  "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md",
+  "draft_spec_version": "F1.1",
+  "trigger": "После ответа CARD-Q01 B нужно выбрать вход, доступный приглашённым игрокам.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CARD-Q04",
+      "topic": "Доступ к карточкам по аккаунту",
+      "scenario": "Алёна вступает по общей ссылке и хочет редактировать двух назначенных героев. Карту она уже может смотреть в обычном режиме.",
+      "requirement_refs": [
+        "CARD-R02",
+        "CARD-R03",
+        "CARD-R07",
+        "CARD-R08",
+        "CARD-AC01",
+        "CARD-AC02",
+        "CARD-AC04"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Использовать существующий вход через аккаунт ChatGPT. Для просмотра карты вход не требуется. Для карточек нужен аккаунт ChatGPT; восстановление привязки проверяется в пределах одного сайта."
+        },
+        {
+          "id": "B",
+          "effect": "Поддержать отдельный вход HexCrawl, чтобы игроки могли редактировать карточки без аккаунта ChatGPT. Нужны поставщик, условия получения и восстановления аккаунта и проверка на целевом хостинге."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Действующий хостинг поддерживает вход на уровне платформы и устойчивую идентичность внутри сайта. Это сокращает настройку для мастера. Доступность для игроков без ChatGPT влияет на выбор."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": {
+        "id": "B",
+        "effect": "B с уточнением: вход по ссылке, восстановление через кэш браузера или загрузку JSON. Полноценный аккаунт отложен.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-q04.json"
+      }
+    }
+  ],
+  "source_round_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json",
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "id": "CARD-Q04",
+      "answer": "B с уточнением: вход по ссылке, восстановление через кэш браузера или загрузку JSON. Полноценный аккаунт отложен.",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-q04.json"
+    }
+  ],
+  "status": "resolved",
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "ui_preview_ref": "agent-work/previews/HX-BL-085-hero-cards-D3/index.html",
+  "ui_preview_status": "presented_proposal",
+  "created_at": "2026-12-07T07:14:00Z",
+  "answered_at": "2026-12-07T09:49:40.959Z",
+  "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
+  "interview_completed": true,
+  "ui_preview_pending": true,
+  "ui_preview_owner": "programmer",
+  "services": {
+    "account": "deferred",
+    "entry": "personal_link",
+    "restore": [
+      "browser_cache",
+      "private_access_json"
+    ],
+    "scope": "same_room"
+  }
+}

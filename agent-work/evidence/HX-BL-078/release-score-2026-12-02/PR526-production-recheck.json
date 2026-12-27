@@ -1,0 +1,34 @@
+{
+  "pr": 526,
+  "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "accepted_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+  "release_tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
+  "site_source_sha": "ab98fc5db739a9e275e1cb1c882ed2475775cb71",
+  "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_31f824a161688191b832c29b5d360e27",
+  "site_version_number": 5,
+  "site_deployment_id": "appgdep_6b106a03867081918fc0b4ef92338441",
+  "published_at": "2026-12-02T18:57:20.975493+00:00",
+  "provider_archive_hash": "sha256:50e031ca3f4404709583ecd70f99c7ff027c55ee1bcf782cdf47cb2aab551ebc",
+  "provider_archive_file_count": 209,
+  "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/score-assessment.json",
+  "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/production.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46937841826",
+  "checked_at": "2026-12-02T19:12:11.502Z",
+  "production_url": "https://app.hexcrawl.ru/",
+  "release_target": "main",
+  "head_parent": true,
+  "main_tree_and_accepted_tree_match": true,
+  "deployment_status": "succeeded",
+  "independently_rebuilt_command": "npm run build:vtt-sites",
+  "public_asset_matches": {
+    "/assets/index-BmNE0QUw.js": "63dadec8e084ac2c1a6e3dd814ea4fd94cf492f0d11b7df09fe670e43df9ae0a",
+    "/ui.mjs": "f59514558cf8df953784da885edd912611c723965ad40c4bd5e87cdf364d1003",
+    "/ (after removing the single CDN-injected script)": "2e19e0ef95c4210385770828eeb4b58b9d5378d20cad0d2524ab4298b9007d65"
+  },
+  "local_server_sha256": "c68b37f60dccbf246bec24cf7ca1285c409091edeefcfdecdedffd9e355c4ec8",
+  "limitations": [
+    "Побайтово сверены опубликованные редактор и гостевой JS со свежей сборкой совпадающего дерева. Главный HTML отличается только вставкой Cloudflare, после её удаления совпадает.",
+    "Служебный SHA Sites отображается в API, GitHub вернул 404. Серверный файл независимо пересобран локально, его опубликованные байты и управляемый D1 напрямую не исследовались. Рабочие комнаты не изменялись.",
+    "В модели нет утверждённого численного итога L2. Изменений в приёмке общего валидатора L1 нет."
+  ]
+}

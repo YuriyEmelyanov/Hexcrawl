@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "role": "programmer",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-programmer-HX078-legacy-memory",
+  "review_ready": true,
+  "published": false,
+  "publication_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Проверяющему повторить VTT2-REV-05 и VTT2-CI-01 на 0c6dd2c: прежняя ссылка и наблюдения после импорта комнаты PR №523, скрытие ранее увиденных объектов у двух игроков в обоих режимах и после перезапуска, полный Check.",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-legacy-memory.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-legacy-memory-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+  "reviewed_parent_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "prior_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-f21-recheck-c0a3563.json",
+  "addressed_findings_pending_review": [
+    "VTT2-REV-05",
+    "VTT2-CI-01"
+  ],
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+  "before_after_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/README.md",
+  "checks": {
+    "github": {
+      "id": 46806736360,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46806736360",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 143206535817,
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run build",
+            "Run npx playwright install --with-deps chromium",
+            "Run npm run test:browser:rng",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206536079,
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run build",
+            "Run npx playwright install --with-deps chromium",
+            "Run npm run test:browser",
+            "Verify VTT production build over HTTPS",
+            "Run actions/upload-artifact@v4",
+            "Verify VTT room recovery and supported map modes",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206536173,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run check",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206538555,
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "succeeded": []
+        }
+      ]
+    },
+    "local_npm_check": {
+      "tests": 471,
+      "pass": 471,
+      "fail": 0,
+      "skipped": 0,
+      "command": "npm run check",
+      "node": "24.22.3",
+      "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293"
+    },
+    "targeted_node": {
+      "executed": 8,
+      "passed": 8
+    },
+    "sites_build": "passed",
+    "old_room_two_guests": "passed",
+    "capacity": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 506303,
+        "confirmedSteps": 830,
+        "requestedSteps": 830,
+        "rememberedAreas": 416,
+        "maxSnapshotBytes": 694316,
+        "capBytes": 1048576,
+        "maxConfirmMs": 259,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 1061668,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 342309,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 206,
+        "maxSnapshotBytes": 464756,
+        "capBytes": 1048576,
+        "maxConfirmMs": 120,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 694927,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "local_room_browser_attempt": "First Chromium attempt stopped in Mythic. Retried with a renderer process limit on unchanged source; all 10 scenarios passed. GitHub Actions confirmed the suite on the same tree."
+  },
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "status": "release_2_legacy_memory_review_ready",
+  "completed_at": "2026-12-02T04:15:17.350Z",
+  "started_at": "2026-12-02T03:57:13.985Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T03:56:32.743Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T04:15:17.350Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "expected_delta": "unknown",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+        "acceptance": [
+          "VTT-AC04",
+          "VTT-AC07"
+        ]
+      },
+      {
+        "criterion_id": "S02-C05",
+        "expected_delta": "unknown",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+        "acceptance": [
+          "VTT-AC06"
+        ]
+      }
+    ],
+    "limitations": [
+      "Предварительные баллы определяет проверяющий. Снимки и восстановление проверены локально на Worker/SQLite."
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+    "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+    "added": 1,
+    "removed": 0,
+    "modified": 4,
+    "suites": [
+      {
+        "suite": "node --test test/vttRoutes.test.mjs",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "risk": "Legacy room observations lose visibility controls after importing the same map.",
+        "baseline_reproduced": true,
+        "executed": 8,
+        "passed": 8
+      },
+      {
+        "suite": "node test/browser/vtt-room-preview.mjs",
+        "added": 0,
+        "removed": 0,
+        "modified": 4,
+        "cases": [
+          "classic",
+          "knave",
+          "crows",
+          "mythic"
+        ],
+        "risk": "Guest camera and response contract changed. Retain checks for the exact public fields and complete visible crossing geometry.",
+        "unchanged_scenarios": 6
+      }
+    ],
+    "count_source": "Diff against the reviewed c0a3563 head. Four invocations of the changed parameterized browser scenario count separately. Scratch browser probes are excluded."
+  },
+  "result": "После восстановления старой комнаты «Скрыть» убирает ранее увиденную точку и речной фрагмент у двух игроков в обоих режимах, в том числе после перезапуска. Прежняя ссылка, позиция и остальные наблюдения сохранены. Обязательные проверки прошли на точном коммите.",
+  "selection_reason": "HX-BL-078 priority and the review handoff for VTT2-REV-05 and VTT2-CI-01.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-legacy-memory.json",
+    "generation": 1332,
+    "programmer_slot": true
+  }
+}

@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-kickstarter-public-controls",
+  "stage": "kickstarter-public-controls",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "69420e9621bdba2fbac7e775626dad1eb279f4d7",
+  "completed_at": "2026-12-20T15:16:19Z",
+  "status": "checkpoint_saved_exact_2016_control",
+  "readme": "Краудфандинг — 65/153 (42,5%). Найден официальный итог Kickstarter × 2016, 57 515 запусков. В объединённом каталоге 57 382, четыре дополнительно проверенные архивные выгрузки не добавили ID. [Сверка 2014–2018 и продолжение](crowdfunding/2026-12-20-143022-kickstarter-public-controls.json).",
+  "last_successful_step": "Найден первичный календарный знаменатель Kickstarter × 2016. Сняты 24 официальных архивных счётчика вокруг шести новогодних границ. Сверены пять годовых объединений. Две ячейки с наименьшими расхождениями проверены по четырём дополнительным полным снимкам Web Robots, новых ID нет.",
+  "failed_operation": "GET NADAC ICPSR 38050 v3, DS1 и документация. Проведена сверка полных выгрузок, но доступный календарный поимённый список всех статусов для 2016/2017 не восстановлен.",
+  "observed_error": "HTTP Error 403: Forbidden на официальных путях карточки ICPSR, DS1 и документации. Оператор указывает обязательный бесплатный вход для доступа к публичным данным. Первичная потоковая загрузка четырёх Web Robots архивов: Compressed file ended before the end-of-stream marker was reached. Повторный стандартный HTTP Range 206 проверен и полностью распакован для всех четырёх.",
+  "cause_status": "confirmed",
+  "stop_reason": "Kickstarter × 2016: 57 382 доступных уникальных записей при 57 515 запусках в отчёте платформы, арифметический остаток 133. Для 2017 объединение содержит 52 631 запись при условном диапазоне 52 648–52 791 по пограничным накопленным счётчикам. Точный календарный контроль и полный поимённый набор 2017 не получены. Для остальных проверенных лет зазор больше.",
+  "next": "Первое достижимое продолжение — Kickstarter × 2016, остаток 133. Выбрать независимый архив, содержащий недостающие первоначальные запуски по всем статусам. Как конкретный источник проверить доступность первичных строк выборки 54 160 запусков марта 2016 — февраля 2017 из исследования INSEAD и её правила отбора. Пересекать ID с сохранённым перечнем, не заменять ею календарь. Для Kickstarter × 2017 сначала найти точный календарный счётчик. DS1 ICPSR полезен только для дат и агрегатов. К уже проверенным Web Robots и Berkeley возвращаться только при новой версии или дополнительных записях.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "annual_control": {
+    "url": "https://www.kickstarter.com/year/2016/benefit-statement",
+    "locator": "Full report, §1.a Data, 57,515 launches in 2016",
+    "year": 2016,
+    "official_newly_launched_projects": 57515,
+    "preserved_unique_ids": 57382,
+    "arithmetic_difference": 133
+  },
+  "nadac": {
+    "doi": "10.3886/ICPSR38050.v3",
+    "provider_documentation": "https://www.icpsr.umich.edu/sites/nadac/data/analyze-data-online",
+    "public_file": "DS1, 610015 projects, includes launch/end dates, category and status",
+    "names_and_abstracts": "DS2 restricted with titles, summaries and project URLs",
+    "study_access_403": [
+      "https://doi.org/10.3886/ICPSR38050.v3",
+      "https://www.icpsr.umich.edu/web/NADAC/studies/38050/datasets/0001",
+      "https://www.icpsr.umich.edu/web/NADAC/studies/38050/datadocumentation"
+    ],
+    "data_downloaded": false
+  },
+  "archive_method": {
+    "kind": "Wayback captures of Kickstarter Help / Stats only. Counts read from first table's All/Total/全 rows and games row. Bound of launches in a year = target year's end cumulative before boundary minus start cumulative after boundary for lower; inverted choices for upper. This is conditional on comparable, monotone cumulative launch metric and no revisions. Compared unique native ID and UTC launch year across Berkeley, Mouillé, and four historical Web Robots dumps. Exact 2016 independent annual total used where available.",
+    "boundaries": [
+      {
+        "before": {
+          "year": 2014,
+          "time": "20131231171512",
+          "source": "https://web.archive.org/web/20131231171512id_/http://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 127558,
+          "games_cumulative": 8001,
+          "categories": 13
+        },
+        "after": {
+          "year": 2014,
+          "time": "20140101173042",
+          "source": "https://web.archive.org/web/20140101173042id_/http://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 127654,
+          "games_cumulative": 8013,
+          "categories": 13
+        },
+        "samples": [
+          {
+            "year": 2014,
+            "time": "20131230150814",
+            "source": "https://web.archive.org/web/20131230150814id_/http://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 127434,
+            "games_cumulative": 7991,
+            "categories": 13
+          },
+          {
+            "year": 2014,
+            "time": "20131231171512",
+            "source": "https://web.archive.org/web/20131231171512id_/http://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 127558,
+            "games_cumulative": 8001,
+            "categories": 13
+          },
+          {
+            "year": 2014,
+            "time": "20140101173042",
+            "source": "https://web.archive.org/web/20140101173042id_/http://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 127654,
+            "games_cumulative": 8013,
+            "categories": 13
+          },
+          {
+            "year": 2014,
+            "time": "20140102185732",
+            "source": "https://web.archive.org/web/20140102185732id_/http://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 127745,
+            "games_cumulative": 8021,
+            "categories": 13
+          }
+        ]
+      },
+      {
+        "before": {
+          "year": 2015,
+          "time": "20141231164520",
+          "source": "https://web.archive.org/web/20141231164520id_/https://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 196812,
+          "games_cumulative": 14093,
+          "categories": 15
+        },
+        "after": {
+          "year": 2015,
+          "time": "20150102002519",
+          "source": "https://web.archive.org/web/20150102002519id_/https://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 196961,
+          "games_cumulative": 14106,
+          "categories": 15
+        },
+        "samples": [
+          {
+            "year": 2015,
+            "time": "20141230094407",
+            "source": "https://web.archive.org/web/20141230094407id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 196664,
+            "games_cumulative": 14082,
+            "categories": 15
+          },
+          {
+            "year": 2015,
+            "time": "20141231164520",
+            "source": "https://web.archive.org/web/20141231164520id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 196812,
+            "games_cumulative": 14093,
+            "categories": 15
+          },
+          {
+            "year": 2015,
+            "time": "20150102002519",
+            "source": "https://web.archive.org/web/20150102002519id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 196961,
+            "games_cumulative": 14106,
+            "categories": 15
+          },
+          {
+            "year": 2015,
+            "time": "20150102202101",
+            "source": "https://web.archive.org/web/20150102202101id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 197068,
+            "games_cumulative": 14116,
+            "categories": 15
+          }
+        ]
+      },
+      {
+        "before": {
+          "year": 2016,
+          "time": "20151231133336",
+          "source": "https://web.archive.org/web/20151231133336id_/https://www.kickstarter.com/help/stats",
+          "label": "Total",
+          "total_cumulative": 274761,
+          "games_cumulative": 21554,
+          "categories": 15
+        },
+        "after": {
+          "year": 2016,
+          "time": "20160102000544",
+          "source": "https://web.archive.org/web/20160102000544id_/https://www.kickstarter.com/help/stats",
+          "label": "Total",
+          "total_cumulative": 274946,
+          "games_cumulative": 21586,
+          "categories": 15
+        },
+        "samples": [
+          {
+            "year": 2016,
+            "time": "20151230031822",
+            "source": "https://web.archive.org/web/20151230031822id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 274628,
+            "games_cumulative": 21540,
+            "categories": 15
+          },
+          {
+            "year": 2016,
+            "time": "20151231133336",
+            "source": "https://web.archive.org/web/20151231133336id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 274761,
+            "games_cumulative": 21554,
+            "categories": 15
+          },
+          {
+            "year": 2016,
+            "time": "20160102000544",
+            "source": "https://web.archive.org/web/20160102000544id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 274946,
+            "games_cumulative": 21586,
+            "categories": 15
+          },
+          {
+            "year": 2016,
+            "time": "20160103095742",
+            "source": "https://web.archive.org/web/20160103095742id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 275059,
+            "games_cumulative": 21599,
+            "categories": 15
+          }
+        ]
+      },
+      {
+        "before": {
+          "year": 2017,
+          "time": "20161231142619",
+          "source": "https://web.archive.org/web/20161231142619id_/https://www.kickstarter.com/help/stats",
+          "label": "Total",
+          "total_cumulative": 332347,
+          "games_cumulative": 28545,
+          "categories": 15
+        },
+        "after": {
+          "year": 2017,
+          "time": "20170101150842",
+          "source": "https://web.archive.org/web/20170101150842id_/https://www.kickstarter.com/help/stats",
+          "label": "Total",
+          "total_cumulative": 332396,
+          "games_cumulative": 28550,
+          "categories": 15
+        },
+        "samples": [
+          {
+            "year": 2017,
+            "time": "20161230132440",
+            "source": "https://web.archive.org/web/20161230132440id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 332270,
+            "games_cumulative": 28535,
+            "categories": 15
+          },
+          {
+            "year": 2017,
+            "time": "20161231142619",
+            "source": "https://web.archive.org/web/20161231142619id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 332347,
+            "games_cumulative": 28545,
+            "categories": 15
+          },
+          {
+            "year": 2017,
+            "time": "20170101150842",
+            "source": "https://web.archive.org/web/20170101150842id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 332396,
+            "games_cumulative": 28550,
+            "categories": 15
+          },
+          {
+            "year": 2017,
+            "time": "20170102154222",
+            "source": "https://web.archive.org/web/20170102154222id_/https://www.kickstarter.com/help/stats",
+            "label": "Total",
+            "total_cumulative": 332481,
+            "games_cumulative": 28560,
+            "categories": 15
+          }
+        ]
+      },
+      {
+        "before": {
+          "year": 2018,
+          "time": "20171231184107",
+          "source": "https://web.archive.org/web/20171231184107id_/https://www.kickstarter.com/help/stats",
+          "label": "すべて",
+          "total_cumulative": 385044,
+          "games_cumulative": 35521,
+          "categories": 15
+        },
+        "after": {
+          "year": 2018,
+          "time": "20180101193429",
+          "source": "https://web.archive.org/web/20180101193429id_/https://www.kickstarter.com/help/stats",
+          "label": "すべて",
+          "total_cumulative": 385138,
+          "games_cumulative": 35533,
+          "categories": 15
+        },
+        "samples": [
+          {
+            "year": 2018,
+            "time": "20171230182222",
+            "source": "https://web.archive.org/web/20171230182222id_/https://www.kickstarter.com/help/stats",
+            "label": "すべて",
+            "total_cumulative": 385007,
+            "games_cumulative": 35519,
+            "categories": 15
+          },
+          {
+            "year": 2018,
+            "time": "20171231184107",
+            "source": "https://web.archive.org/web/20171231184107id_/https://www.kickstarter.com/help/stats",
+            "label": "すべて",
+            "total_cumulative": 385044,
+            "games_cumulative": 35521,
+            "categories": 15
+          },
+          {
+            "year": 2018,
+            "time": "20180101193429",
+            "source": "https://web.archive.org/web/20180101193429id_/https://www.kickstarter.com/help/stats",
+            "label": "すべて",
+            "total_cumulative": 385138,
+            "games_cumulative": 35533,
+            "categories": 15
+          },
+          {
+            "year": 2018,
+            "time": "20180102204832",
+            "source": "https://web.archive.org/web/20180102204832id_/https://www.kickstarter.com/help/stats",
+            "label": "すべて",
+            "total_cumulative": 385257,
+            "games_cumulative": 35555,
+            "categories": 15
+          }
+        ]
+      },
+      {
+        "before": {
+          "year": 2019,
+          "time": "20181231134138",
+          "source": "https://web.archive.org/web/20181231134138id_/https://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 429161,
+          "games_cumulative": 42318,
+          "categories": 15
+        },
+        "after": {
+          "year": 2019,
+          "time": "20190101141828",
+          "source": "https://web.archive.org/web/20190101141828id_/https://www.kickstarter.com/help/stats",
+          "label": "All",
+          "total_cumulative": 429251,
+          "games_cumulative": 42324,
+          "categories": 15
+        },
+        "samples": [
+          {
+            "year": 2019,
+            "time": "20181231015526",
+            "source": "https://web.archive.org/web/20181231015526id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 429147,
+            "games_cumulative": 42317,
+            "categories": 15
+          },
+          {
+            "year": 2019,
+            "time": "20181231134138",
+            "source": "https://web.archive.org/web/20181231134138id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 429161,
+            "games_cumulative": 42318,
+            "categories": 15
+          },
+          {
+            "year": 2019,
+            "time": "20190101141828",
+            "source": "https://web.archive.org/web/20190101141828id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 429251,
+            "games_cumulative": 42324,
+            "categories": 15
+          },
+          {
+            "year": 2019,
+            "time": "20190102150458",
+            "source": "https://web.archive.org/web/20190102150458id_/https://www.kickstarter.com/help/stats",
+            "label": "All",
+            "total_cumulative": 429356,
+            "games_cumulative": 42338,
+            "categories": 15
+          }
+        ]
+      }
+    ],
+    "range_union": {
+      "by_source": {
+        "mouille.csv": {
+          "2013": 44851,
+          "2014": 67748,
+          "2015": 77296,
+          "2016": 57182,
+          "2017": 52201,
+          "2018": 121
+        },
+        "web2014.zip": {
+          "2013": 29761,
+          "2014": 10065
+        },
+        "web2015.zip": {
+          "2013": 9277,
+          "2014": 14717,
+          "2015": 19308
+        },
+        "web2018.gz": {
+          "2013": 17983,
+          "2014": 33748,
+          "2015": 38280,
+          "2016": 25325,
+          "2017": 22409,
+          "2018": 1304
+        },
+        "web2024.gz": {
+          "2013": 473,
+          "2014": 1988,
+          "2015": 2497,
+          "2016": 2241,
+          "2017": 2050,
+          "2018": 1761,
+          "2019": 2049
+        },
+        "Harvard Dataverse EOYBXM": {
+          "2013": 46057,
+          "2014": 67990,
+          "2015": 68130,
+          "2016": 52881,
+          "2017": 49475,
+          "2018": 40772,
+          "2019": 2987
+        }
+      },
+      "annual": {
+        "2014": {
+          "public_archives_joined_unique_launch_ids": 68872,
+          "archived_stats_conditional_minimum": 69158,
+          "archived_stats_conditional_maximum": 69403,
+          "distance_to_minimum": 286
+        },
+        "2015": {
+          "public_archives_joined_unique_launch_ids": 77497,
+          "archived_stats_conditional_minimum": 77800,
+          "archived_stats_conditional_maximum": 78134,
+          "distance_to_minimum": 303
+        },
+        "2016": {
+          "public_archives_joined_unique_launch_ids": 57382,
+          "archived_stats_conditional_minimum": 57401,
+          "archived_stats_conditional_maximum": 57635,
+          "distance_to_minimum": 19
+        },
+        "2017": {
+          "public_archives_joined_unique_launch_ids": 52631,
+          "archived_stats_conditional_minimum": 52648,
+          "archived_stats_conditional_maximum": 52791,
+          "distance_to_minimum": 17
+        },
+        "2018": {
+          "public_archives_joined_unique_launch_ids": 40826,
+          "archived_stats_conditional_minimum": 44023,
+          "archived_stats_conditional_maximum": 44207,
+          "distance_to_minimum": 3197
+        }
+      }
+    },
+    "additional_snapshot_urls": {
+      "2016-12-15": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2016-12-15T22_20_52_411Z.json.gz",
+      "2017-01-15": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2017-01-15T22_21_04_985Z.json.gz",
+      "2017-07-15": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2017-07-15T22_20_48_951Z.json.gz",
+      "2017-12-15": "https://s3.amazonaws.com/weruns/forfun/Kickstarter/Kickstarter_2017-12-15T10_20_51_610Z.json.gz"
+    },
+    "additional_snapshot_comparison": {
+      "download_and_inflate": {
+        "2016-12-15": {
+          "bytes": 134821692,
+          "new_relative_to_fixed_baseline": {}
+        },
+        "2017-01-15": {
+          "bytes": 136176118,
+          "new_relative_to_fixed_baseline": {}
+        },
+        "2017-07-15": {
+          "bytes": 148324130,
+          "new_relative_to_fixed_baseline": {}
+        },
+        "2017-12-15": {
+          "bytes": 150830527,
+          "new_relative_to_fixed_baseline": {}
+        }
+      },
+      "old_counts": {
+        "2016": 57382,
+        "2017": 52631
+      },
+      "latest_counts": {
+        "2016": 57382,
+        "2017": 52631
+      },
+      "new_records_by_year": {},
+      "targeted_shortlist": [],
+      "other_new_keys": {}
+    },
+    "non_recurrence": "Four dated slices recovered and verified through gzip to EOF, no new ID. Do not fetch them again for missing 2016/17 launches."
+  },
+  "previous_stage_results": [
+    {
+      "path": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+      "sha": "8f74793ab155e0cad2ea58f798b15f38aad0e079"
+    },
+    {
+      "path": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
+      "sha": "6a4468a7044a55124096a57fe0a155c75c001b55"
+    },
+    {
+      "path": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
+      "sha": "a0c8448dfce1819a9e900bd38d8d2068774e4e71"
+    },
+    {
+      "path": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+      "sha": "98ee0a37a109500beb097f8f81f4918f446ba9e4"
+    },
+    {
+      "path": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-replication.json",
+      "sha": "7164222b4f65ff70c2dfa60c6a6c076512a478ff"
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Kickstarter × 2016: 57 382 доступных уникальных записей при 57 515 запусках в отчёте платформы, арифметический остаток 133. Для 2017 объединение содержит 52 631 запись при условном диапазоне 52 648–52 791 по пограничным накопленным счётчикам. Точный календарный контроль и полный поимённый набор 2017 не получены. Для остальных проверенных лет зазор больше.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-public-controls.json",
+      "next": "Первое достижимое продолжение — Kickstarter × 2016, остаток 133. Выбрать независимый архив, содержащий недостающие первоначальные запуски по всем статусам. Как конкретный источник проверить доступность первичных строк выборки 54 160 запусков марта 2016 — февраля 2017 из исследования INSEAD и её правила отбора. Пересекать ID с сохранённым перечнем, не заменять ею календарь. Для Kickstarter × 2017 сначала найти точный календарный счётчик. DS1 ICPSR полезен только для дат и агрегатов. К уже проверенным Web Robots и Berkeley возвращаться только при новой версии или дополнительных записях.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-public-controls.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

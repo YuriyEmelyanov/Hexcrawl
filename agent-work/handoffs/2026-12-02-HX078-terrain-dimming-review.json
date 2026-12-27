@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "branch": "agent/hx078-vtt-terrain-f1",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+  "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+  "previous_head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "pr_check_merge_sha": "a04f35bb798b352b16537815a66327c4fd242857",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "spec_version": "Terrain F1",
+  "status": "terrain_dimming_review_ready",
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/verification.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/score-evidence.json",
+  "browser_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/README.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+  "ci_status": "completed",
+  "ci_conclusion": "success",
+  "review_ready": true,
+  "publication_authorized": false,
+  "ui_actual_shown": true,
+  "test_change_summary": {
+    "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+    "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "GitHub base→head and previous a74ae22→head comparison. Previously added two Node cases and one extended production browser case.",
+    "suites": [
+      {
+        "suite": "Node vttRoutes",
+        "added": 2,
+        "modified": 0,
+        "scenario": "Геометрия обзора и снимок скрытого гекса"
+      },
+      {
+        "suite": "test:browser:vtt-production",
+        "added": 0,
+        "modified": 1,
+        "scenario": "Затемнение по rememberedKeys и совпадение текущей и запомненной карты на двух экранах и у мастера"
+      }
+    ],
+    "stage_delta": {
+      "from_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+      "added": 0,
+      "removed": 0,
+      "modified": 1
+    },
+    "ran": {
+      "node_full": {
+        "tests": 486,
+        "pass": 486,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 845140.898222
+      },
+      "production_https": "passed",
+      "room_recovery_and_modes": "passed",
+      "targeted_compiled_sites": "passed"
+    }
+  },
+  "role": "reviewer",
+  "next_step": "Независимо перепроверить VTT-TERRAIN-REV-01 на точном SHA PR №527. Сверить затемнение с rememberedKeys на двух гостевых экранах и у мастера, текущий обзор, область изменения и проверки. При принятии подготовить запрос раздельного разрешения на выпуск.",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-terrain-dimming.json",
+  "required_recheck": [
+    "VTT-TERRAIN-REV-01"
+  ]
+}

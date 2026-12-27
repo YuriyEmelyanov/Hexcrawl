@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-f21-review-fixes",
+  "status": "review_ready",
+  "review_ready": true,
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-f21-review-fixes.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/verification.json",
+  "walkthrough_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/README.md",
+  "previous_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-scoped-F21.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/verification.json",
+  "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/score-assessment.json",
+  "claims": {
+    "run_id": "2026-12-02-programmer-HX078-f21-review-fixes",
+    "generation": 1324,
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-f21-review-fixes.json"
+  },
+  "findings_addressed_pending_verification": [
+    "VTT2-REV-01",
+    "VTT2-REV-02",
+    "VTT2-REV-03",
+    "VTT2-REV-04"
+  ],
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "check_summary": {
+    "npm_check": {
+      "status": "passed",
+      "suite": "npm run check",
+      "node": "24.22.3",
+      "tests": 470,
+      "pass": 470,
+      "fail": 0,
+      "skipped": 0,
+      "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02"
+    },
+    "node_vtt_routes": {
+      "status": "passed",
+      "executed": 7,
+      "passed": 7,
+      "skipped": 0,
+      "baseline_new_expectations_failed": 2
+    },
+    "production_browser": {
+      "status": "passed",
+      "suite": "npm run test:browser:vtt-production",
+      "runner": "Chromium on local HTTPS",
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "sites_build": {
+      "status": "passed",
+      "suite": "npm run build:vtt-sites",
+      "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02"
+    },
+    "actual_worker": {
+      "status": "passed",
+      "ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/worker-verification.json",
+      "legacy_baseline": "38b83127e00ae31617fc35678d3634af4c16bfb1"
+    },
+    "ci": {
+      "run_id": 46795408035,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035"
+    }
+  },
+  "next_role": "reviewer",
+  "next_step": "Повторить независимую проверку PR №524 на c0a3563: воспроизвести VTT2-REV-01–04, проверить штатное перемещение, проекцию двух игроков, ссылки и вместимость Classic/Mythic, затем вынести вердикт и предварительную оценку.",
+  "acceptance": "На новом SHA независимо повторить VTT2-REV-01–04, штатный сценарий F2.1, Classic 830/830 при 1 МиБ, Mythic 410/410, вид двух гостей и прежние ссылки. Сценарий с действительно устаревшей редакцией карты выделен в evidence как унаследованный; не ослаблять защиту от перезаписи карты.",
+  "execution_authorized": true,
+  "publication_authorized": false,
+  "limitations": [
+    "Browser runs used local production bundles. The built Sites Worker used local SQLite, not live production D1.",
+    "The draft package awaits independent recheck. A stale file with a different editor map still follows existing rejection rules."
+  ]
+}

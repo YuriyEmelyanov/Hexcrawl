@@ -1,0 +1,87 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1500",
+  "status": "ready_for_approved_fix",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "head_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "tree_sha": "291d022c2e9f90beb76dc07717ffa097838da756",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1500.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1500-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/score-assessment.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
+  "programmer_result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-staged-room-retry.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46409487113",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T11:59:36.597Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T12:07:46.964Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-009: после временного сбоя проверки уже активной игры обычное открытие редактора в новой вкладке того же браузера возвращает в неё с тем же приглашением и последним подтверждённым ходом. Сохранить изоляцию комнат между открытыми вкладками. Проверить первую игру и вторую при наличии прежней, затем передать точный SHA на независимую проверку.",
+  "source_role": "reviewer",
+  "scope": {
+    "id": "F522-F11-009",
+    "severity": "P2",
+    "status": "open_blocks_acceptance",
+    "classification": "preexisting_reproduced_on_ad0bd23_not_introduced_by_26e3c2a",
+    "criteria": [
+      "VTT-R02",
+      "VTT-R07",
+      "VTT-AC08"
+    ],
+    "cause": "Редактор записывает черновик в IndexedDB, но ключ поиска привязан к sessionStorage одной вкладки. После закрытия этой вкладки новый редактор обращается к предыдущему подтверждённому указателю либо не находит карту вообще.",
+    "source": [
+      "src/vttMapCache.ts:82–132",
+      "src/App.tsx:16178–16197",
+      "src/App.tsx:16401–16432",
+      "scripts/vtt-preview/ui.mjs:349–358"
+    ],
+    "expected": "После закрытия вкладок и нового открытия в том же браузере мастер продолжает активную игру без JSON и без входа, получает исходное приглашение и последний ход. Другая явно открытая комната и её ссылка продолжают работать; обычный вход не создаёт комнату повторно.",
+    "variants": [
+      {
+        "name": "Сначала существующая комната, затем новая",
+        "setup": "Создать A, дождаться сохранения привязки. Запустить B на той же карте. Вернуть 503 только на редакторский HEAD /open до закрытия вкладок. В B подтвердить ход 0,1 → 0,0; оба игрока открыли её ссылку.",
+        "action": "Закрыть вкладки мастера и редактора. В том же профиле открыть URL редактора в новой вкладке без opener после окончания ошибки. Нажать «Гекскроул».",
+        "observed": "Мастер попадает в A на 0,1 по другому приглашению. Два игрока B остаются на 0,0. В D1 две комнаты, дубль в этом варианте не появляется.",
+        "exact_shas": [
+          "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+          "ad0bd23c4cd55abcda61280fcc7984dc941051c8"
+        ]
+      },
+      {
+        "name": "Первая игра",
+        "setup": "Создать первую комнату. Удержать 503 только на проверку редактора, дождаться приглашения, входа двух игроков и подтверждения хода 0,1 → 0,0.",
+        "action": "Закрыть вкладки мастера и редактора, открыть URL редактора в новой вкладке того же профиля после окончания ошибки.",
+        "observed": "Карта игры не восстанавливается. Исходная комната по-прежнему есть в D1, два игрока остаются на 0,0.",
+        "exact_shas": [
+          "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f"
+        ]
+      }
+    ]
+  },
+  "authorization": "approved_existing_HX078_F11_restoration",
+  "acceptance": [
+    "На новом точном SHA воспроизвести обе ветки после уже подтверждённого хода при временном 503 у редактора и полном закрытии связанных вкладок. Первая игра и новая игра при ранее существующей открываются с прежним приглашением и последней позицией; число комнат от обычного входа не растёт.",
+    "Добавить этот путь к подходящему существующему браузерному сценарию, если риск ранее не покрыт. Сохранять изоляцию двух открытых вкладок и явный запуск отдельной игры.",
+    "Тем же пакетом проверить закрытый F522-F11-008, подтверждённое истечение резерва, отказ активации, восстановление из старого приватного JSON и ошибки хранения. Передать SHA, результаты CI и наблюдаемое до/после."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+  "build_worker_sha256": "d966312bb8b9924fc35a050b91a621421ae27d736151f7827eb0d262d3136a17",
+  "build_editor_html_sha256": "a9378f29f727dc05ee780562f891b915e8a07d95194f992b25df0e4e674b2859",
+  "method": [
+    "Локальный HTTPS, точный Sites bundle, Node 24, Chromium, один мастер и два изолированных гостя. D1-совместимый SQLite с двумя миграциями, все запросы локальные.",
+    "Загрузили test/fixtures/classic-six-regions-seed42.json. Старт 0,1. После предложения направления 2 и одного подтверждения отряд в 0,0.",
+    "Размер снимка через SQLite length(CAST(snapshot AS BLOB)), размеры тел HTTP по UTF-8 байтам без сжатия. Счётчик приращения SELECT snapshot за 3 секунды после синхронизации, одно наблюдение."
+  ],
+  "map_cells": 52,
+  "routes": 92,
+  "sizes": {
+    "room_create_wire_bytes": 94647,
+    "stored_snapshot_initial_bytes": 79973,
+    "stored_snapshot_after_turn_bytes": 79987,
+    "master_state_initial_bytes": 79731,
+    "guest_state_initial_bytes": 3720,
+    "master_state_after_turn_bytes": 79740,
+    "guest_state_after_turn_bytes": 3664,
+    "sample_seconds": 3,
+    "full_snapshot_reads": 34,
+    "editor_polls_minimum_interval_ms": 500,
+    "guest_polls_minimum_interval_ms": 200,
+    "per_room_nominal_polls_per_second_ceiling": 12,
+    "assumed_max_snapshot_bytes": 1048576
+  },
+  "capacity": {
+    "configured_pilot_count": 64,
+    "initial_proposed_stored_room_ceiling": 1000,
+    "storage_budget_bytes": 2147483648,
+    "raw_snapshot_ceiling_for_target_bytes": 1048576000,
+    "raw_with_conservative_2x_budget_bytes": 2097152000,
+    "documented_platform_database_upper_bound": "10 GB per Site, account shared limits also apply",
+    "official_ref": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+    "active_acceptance_target_rooms": 5,
+    "active_acceptance_target_tabs": 15,
+    "nominal_request_ceiling_per_second_at_target": 60,
+    "local_measured_one_room_request_rate": 11.333333333333334,
+    "full_response_network_model_per_room_bytes_per_second": 196662,
+    "full_response_network_model_five_rooms_bytes_per_second": 983310,
+    "production_simultaneous_capacity": null,
+    "limitations": [
+      "Это расчётный стартовый потолок хранения, не подтверждение доступной квоты аккаунта или полного хостингового бюджета.",
+      "Нагрузка активных комнат и реальный трафик зависят от карты, платформы, интервала и сжатия. Число одновременных игр подтверждается отдельным замером на целевом временном стенде."
+    ]
+  },
+  "variant_note": "Пилотная комната и её аудитория не затрагивались. Дополнительные расходы не согласованы."
+}

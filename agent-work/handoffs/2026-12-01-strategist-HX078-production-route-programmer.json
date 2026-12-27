@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "strategist_manager",
+  "to_role": "programmer",
+  "status": "awaiting_owner_approval",
+  "proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
+  "result_ref": "agent-work/results/2026-12-01-strategist-HX078-production-route.json",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "scope": "Подготовить отдельный боевой проект на Sites и ограниченно доработать жизненный цикл комнат до повторной приёмки. Сохранить текущий app.hexcrawl.ru до отдельного разрешения точного боевого пакета и переключения DNS.",
+  "authorization": {
+    "type": "approve_HX078_production_preparation_on_Sites",
+    "task_id": "HX-BL-078",
+    "proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
+    "status": "proposed",
+    "scope": "Подготовить отдельный боевой проект на Sites и ограниченно доработать жизненный цикл комнат до повторной приёмки. Сохранить текущий app.hexcrawl.ru до отдельного разрешения точного боевого пакета и переключения DNS.",
+    "question": "Согласовать подготовку отдельной боевой сборки HexCrawl на ChatGPT Sites в указанных границах?",
+    "dns_switch_authorized": false,
+    "public_release_authorized": false,
+    "additional_spend_authorized": false
+  },
+  "inputs": [
+    "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
+    "agent-work/handoffs/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2-production-route.json",
+    "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json"
+  ],
+  "next_step": "После согласования программист на отдельном адресе Sites готовит пакет на базе принятого PR №522, проверяет ёмкость и доступность комнат, откат на Pages и отдаёт на независимую проверку до боевого переключения DNS.",
+  "acceptance": [
+    "Рабочая версия редактора и Worker/D1 на одном HTTPS-адресе с точным head/tree и миграциями. Проверенная сборка отличается от исходной только утверждённым исправлением для боевой готовности и конфигурацией размещения.",
+    "На временном адресе работают штатный редактор и тот же документ. Создать комнату на Classic 5–6 миль, войти по ссылке из двух чистых браузеров, изменить регион и точку, подтвердить ход и восстановить комнату после перезагрузки. У гостей только видимая карта. Отдельно снять задержку одного хода и явно записать результат по HX-FB-024.",
+    "Проверить на синтетических комнатах переполнение и восстановление возможности создания. Ссылки продолжающихся игр сохраняются. Новые публичные расходы не возникают без согласования.",
+    "Перед переключением сохранить прежний CNAME и подтверждённую работающую сборку Pages, проверить статус домена и сертификата Sites. После переключения повторить короткий сквозной сценарий на app.hexcrawl.ru. При ошибке приложения, TLS или гостевого входа вернуть прежний CNAME и проверить восстановление редактора из независимого резолвера. Учесть время DNS-кэша."
+  ],
+  "estimate": {
+    "preparation_and_independent_check_active_runs": [
+      2,
+      4
+    ],
+    "assumptions": "Есть доступ к рабочему проекту Sites и доступна нужная возможность домена, исправление вместимости ограниченное.",
+    "excludes": "Ожидание решения, доступа к Reg.ru, подтверждения домена и DNS. При выявлении отдельного дефекта обновить прогноз.",
+    "confidence": "medium"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-resume5-163910",
+  "subreddit": "worldbuilding",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "baseline_reconciliation": {
+    "stale_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "queue_cursors_seen": {
+      "posts": 1794877860,
+      "comments": 1795994341
+    },
+    "latest_actual_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-coverage.json",
+    "latest_actual_cursors": {
+      "posts": 1793967354,
+      "comments": 1795942245
+    },
+    "decision": "Use latest immutable resume6 as dedup baseline; do not count overlapping records returned from stale checkpoint cursors."
+  },
+  "fetches": {
+    "posts": [
+      {
+        "before": 1794877860,
+        "result": "backend_timeout_before_page",
+        "rows": 0
+      },
+      {
+        "before": 1794877860,
+        "result": "partial",
+        "unique_rows_within_chunk": 694,
+        "min_created_utc": 1794245644,
+        "max_created_utc": 1794877859,
+        "sorted_ids_sha256": "675f16034894c5c531b512849a395cb7ff928cb9f43535ad6cf65a37b2cb69b0"
+      },
+      {
+        "before": 1794245645,
+        "result": "partial",
+        "unique_rows_within_chunk": 496,
+        "min_created_utc": 1793735677,
+        "max_created_utc": 1794245644,
+        "sorted_ids_sha256": "93e85a32c5decb7f6acd7f9c9d68594f50ce74d1c20211abd8a29f731b9a6802"
+      }
+    ],
+    "comments": [
+      {
+        "before": 1795994341,
+        "result": "partial",
+        "unique_rows_within_chunk": 199,
+        "min_created_utc": 1795984727,
+        "max_created_utc": 1795994340,
+        "sorted_ids_sha256": "7da6d8ca209b17113cb5a24e9c1fd62d8d35d6383e3b06bc7cf57fe0376be632"
+      },
+      {
+        "before": 1795984728,
+        "result": "backend_timeout_before_page",
+        "rows": 0
+      },
+      {
+        "before": 1795984728,
+        "result": "partial",
+        "unique_rows_within_chunk": 496,
+        "min_created_utc": 1795953979,
+        "max_created_utc": 1795984727,
+        "sorted_ids_sha256": "8be042aa6a4b9764ade6827e0c252026e0d51ad7812a2ea2e851105f32a59cc4"
+      }
+    ]
+  },
+  "dedup": {
+    "unique_records_returned_across_fetch_chunks": 1883,
+    "previously_covered_records_conservatively_excluded": 1685,
+    "new_unique_posts_counted": 198,
+    "new_unique_comments_counted": 0,
+    "boundary_rule": "Records with created_utc >= 1793967353 were treated as already covered by resume6; comments never crossed the prior resume5 cursor 1795942245."
+  },
+  "new_exact_cursors": {
+    "posts_before_epoch": 1793735678,
+    "comments_before_epoch": 1795942245
+  },
+  "generated_at": "2026-12-02T16:45:06.269Z"
+}

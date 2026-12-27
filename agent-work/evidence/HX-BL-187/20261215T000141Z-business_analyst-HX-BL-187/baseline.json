@@ -1,0 +1,195 @@
+{
+  "task_id": "HX-BL-187",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "modeSummary": {
+      "crows": {
+        "counts": {
+          "ok": 200
+        },
+        "p95Ms": 3784,
+        "maxMs": 5582,
+        "atomicFailures": 0
+      },
+      "mythic": {
+        "counts": {
+          "ok": 200
+        },
+        "p95Ms": 4396,
+        "maxMs": 5352,
+        "atomicFailures": 0
+      },
+      "mile": {
+        "counts": {
+          "ok": 166,
+          "adapt": 14,
+          "continue": 20
+        },
+        "p95Ms": 6318,
+        "maxMs": 9981,
+        "atomicFailures": 34
+      }
+    },
+    "browser": {
+      "crows": [
+        {
+          "seed": 1,
+          "regions": 1,
+          "starterGranted": true,
+          "home": 1,
+          "starterBuildings": 6
+        },
+        {
+          "seed": 42,
+          "regions": 1,
+          "starterGranted": true,
+          "home": 1,
+          "starterBuildings": 6
+        },
+        {
+          "seed": 200,
+          "regions": 1,
+          "starterGranted": true,
+          "home": 1,
+          "starterBuildings": 6
+        }
+      ],
+      "switch": [
+        {
+          "seed": 1,
+          "stage": "fine",
+          "ms": 355,
+          "regions": 1,
+          "statuses": []
+        },
+        {
+          "seed": 2,
+          "stage": "error",
+          "ms": 233,
+          "regions": 1,
+          "statuses": [
+            "One-mile scene preparation failed Error: river_mouth: 24.249,14, nonterminal_lake_incidence"
+          ],
+          "error": "1-мильная карта не открылась. Причина — геометрия исходной карты несовместима с одномильной сеткой. Исходная карта сохранена.",
+          "sourceUnchanged": true
+        },
+        {
+          "seed": 3,
+          "stage": "fine",
+          "ms": 319,
+          "regions": 1,
+          "statuses": []
+        },
+        {
+          "seed": 7,
+          "stage": "fine",
+          "ms": 674,
+          "regions": 1,
+          "statuses": []
+        },
+        {
+          "seed": 16,
+          "stage": "fine",
+          "ms": 633,
+          "regions": 1,
+          "statuses": []
+        }
+      ],
+      "continuation": [
+        {
+          "seed": 54,
+          "stage": "fine",
+          "ms": 1141,
+          "regions": 1,
+          "statuses": [],
+          "target": "-29,-4",
+          "regionsAfter": 1,
+          "sourceUnchanged": true,
+          "messages": [
+            "Не удалось создать регион из-за ошибки. Прежняя карта сохранена. Можно повторить попытку.×"
+          ]
+        },
+        {
+          "seed": 1,
+          "stage": "fine",
+          "ms": 348,
+          "regions": 1,
+          "statuses": [],
+          "target": "-11,14",
+          "regionsAfter": 2,
+          "sourceUnchanged": false,
+          "messages": []
+        },
+        {
+          "seed": 7,
+          "stage": "fine",
+          "ms": 616,
+          "regions": 1,
+          "statuses": [],
+          "target": "-29,14",
+          "regionsAfter": 2,
+          "sourceUnchanged": false,
+          "messages": []
+        }
+      ]
+    },
+    "reasonSamples": [
+      {
+        "seed": 109,
+        "step": "continue",
+        "generationError": {
+          "kind": "programming-error",
+          "reason": "Error: river_mouth: prepare_incomplete_budget"
+        },
+        "diagnostics": [],
+        "priorDocumentUnchanged": true,
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + actual - expected  + {",
+        "ms": 8094,
+        "ok": false
+      },
+      {
+        "seed": 54,
+        "step": "continue",
+        "generationError": {
+          "kind": "programming-error",
+          "reason": "Error: river_mouth: [2,\"-290.985,-28|-290.985,-56\"]"
+        },
+        "diagnostics": [],
+        "priorDocumentUnchanged": true,
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + actual - expected  + {",
+        "ms": 4487,
+        "ok": false
+      },
+      {
+        "seed": 69,
+        "step": "continue",
+        "generationError": {
+          "kind": "programming-error",
+          "reason": "Error: river_mouth: -121.244,238, nonterminal_lake_incidence"
+        },
+        "diagnostics": [],
+        "priorDocumentUnchanged": true,
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + actual - expected  + {",
+        "ms": 3949,
+        "ok": false
+      },
+      {
+        "seed": 73,
+        "step": "continue",
+        "generationError": {
+          "kind": "programming-error",
+          "reason": "Error: river_mouth: prepare_incomplete_budget"
+        },
+        "diagnostics": [],
+        "priorDocumentUnchanged": true,
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + actual - expected  + {",
+        "ms": 7690,
+        "ok": false
+      }
+    ],
+    "scope": "Instrumented production generation callbacks, plus exact released browser controls; no score update"
+  },
+  "summary": "600 входов: Mythic и Crows 200/200 каждый. На 1 миле 166/200, 14 отказов переключения и 20 продолжения, все атомарны. Браузер подтвердил seed 2 и 54.",
+  "condition_to_continue": "Решение на реализацию ограниченного технического исправления и подтверждённая причина по обоим классам. Для двух зелёных режимов возможна независимая сверка зафиксированной матрицы.",
+  "score_delta": 0
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "PR528 CI verification and transfer",
+  "run_id": "2026-12-03-programmer-HX069-verify-ci-16fb6ed",
+  "handoff": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-connected-water-verify-ci.json",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+  "generation": 1660,
+  "acquired_at": "2026-12-03T00:05:56.053Z",
+  "heartbeat_at": "2026-12-03T00:05:56.053Z",
+  "dispatch_started_at": "2026-12-03T00:04:18Z",
+  "claim_ref": "agent-work/claims/2026-12-03-programmer-HX069-verify-ci-16fb6ed.json",
+  "status": "completed",
+  "execution_running": false,
+  "head_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+  "pr": 528,
+  "stage_status": "review_ready",
+  "outcome": "CI exact head: check, browser, world-random all passed. Draft transferred to independent acceptance.",
+  "checks": {
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46996363021",
+    "head_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+    "completed_at": "2026-12-02T23:51:04Z",
+    "jobs": [
+      {
+        "id": 143876956564,
+        "name": "check",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:51:03Z"
+      },
+      {
+        "id": 143876956938,
+        "name": "world-random",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:47:08Z"
+      },
+      {
+        "id": 143876957026,
+        "name": "browser",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:50:10Z"
+      },
+      {
+        "id": 143876958672,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "completed_at": "2026-12-02T23:38:17Z"
+      }
+    ]
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/16fb6ed/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/16fb6ed/README.md",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T00:04:32.879Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T00:06:13.230Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "reviewer",
+    "step": "Независимо принять F1 на точном SHA 16fb6ed5a03ab2af1e252a9de67924d7b1859c66 по критериям F1-AC1–AC9. Воспроизвести реальные сценарии и пограничные водные правки.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-verify-ci-16fb6ed-review.json"
+  }
+}

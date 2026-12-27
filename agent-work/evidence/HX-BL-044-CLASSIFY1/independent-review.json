@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "role": "independent_reviewer",
+  "task_id": "HX-BL-044",
+  "stage_id": "CLASSIFY1",
+  "reviewed_at": "2026-11-09 14:36:19 UTC",
+  "status": "review_completed_feature_accepted_release_risk_unresolved",
+  "reviewed_public_sha": "9dab995f3d7740baf1a18f0aa28af2ffadb485bb",
+  "reviewed_local_sha": "9dab995f3d7740baf1a18f0aa28af2ffadb485bb",
+  "tree_sha": "5e241777047cfd606ed091b94bdc757afa25c66c",
+  "base_sha": "90afe931d9e9f8a2482febf77eaed20b401ceece",
+  "independence": {
+    "fresh_context_child_agent": true,
+    "detached_worktree": "/workspace/scratch/50f278832674/classify-final-review",
+    "tracked_product_source_modified": false,
+    "github_writes": false,
+    "shared_operations_writes": false,
+    "random_map_generations": 0,
+    "new_full_browser_runs": 0,
+    "mass_measurements": 0,
+    "extra_paid_spend": 0,
+    "dependency_symlink_only": true
+  },
+  "authorization": "Parent supplied latest explicit owner instruction «Реализуй» overriding original analysis-only wording; implementation review authorized, release/merge not authorized.",
+  "sources": [
+    "AGENTS.md",
+    "docs/index.md",
+    "docs/development-workflow.md",
+    "docs/strategy/vision.md",
+    "docs/terrain-discovery.md",
+    "ops/agent-work/specs/HX-BL-044-CLASSIFY1.md",
+    "ops/agent-work/decisions/owner-direction-2026-11-09-CLASSIFY1.json",
+    "ops/agent-work/strategy/score-model.md",
+    "ops/agent-work/score/current-score.json"
+  ],
+  "findings": [
+    {
+      "id": "CLASSIFY1-RV1",
+      "priority": "P1",
+      "title": "Clue-only edit lost authored legacy discovery mode",
+      "first_observed_sha": "00735ae01a4c15c3130e6ac7e14af6ba2179cbb6",
+      "first_observed_public_sha": "b54e74eefc34aa256c2f1acbcb8c1d1f9157edae",
+      "source": "src/App.tsx original15043-15057",
+      "reproduction": "Canonical v10 map.knave.discoveryByPoi['poi:1:2,0']={mode:'interaction',clueText:'Original clue'}; edit only clue; accept. Original target exports common mode:auto/Revised clue and deletes legacy interaction.",
+      "evidence": [
+        "legacy-clue-repro.json",
+        "bounded-probes-00735.json"
+      ],
+      "resolution": "Initialize effective common-or-legacy draft fields; compare semantic changes before replacing legacy data.",
+      "fixed_in_local_sha": "1379b851b5ab991ac0e09e65225c6b205974d118",
+      "verified_in_final": true,
+      "status": "resolved"
+    },
+    {
+      "id": "CLASSIFY1-RV2",
+      "priority": "P2",
+      "title": "Empty common envelope unnecessarily forced v11",
+      "first_observed_sha": "00735ae01a4c15c3130e6ac7e14af6ba2179cbb6",
+      "source": "src/App.tsx createSaveData / finishKnaveDraft; src/classification.ts retainClassification",
+      "reproduction": "Remove final override using Auto; original exports11 with empty maps. R1 fixes editor path but deleting final annotated POI still exports11.",
+      "evidence": [
+        "bounded-probes-00735.json",
+        "empty-after-delete-1379b85.json"
+      ],
+      "resolution": "Omit empty editor layer; normalize retained empty layer to undefined and choose export11 only for nonempty annotation maps.",
+      "fixed_in_local_sha": "b4f0cf57eedf9262a5056d5cb6487863cf70eed5",
+      "verified_in_final": true,
+      "status": "resolved"
+    }
+  ],
+  "open_findings": [
+    "CLASSIFY1-VALIDATION-RIV011"
+  ],
+  "checks": {
+    "run_id": 42623025393,
+    "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/42623025393",
+    "head_sha": "9dab995f3d7740baf1a18f0aa28af2ffadb485bb",
+    "attempt": 1,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "updated_at": "2026-11-09T13:17:32Z",
+    "method": "Independent run API, run jobs API and all three decoded job logs; not programmer counts.",
+    "node": "v24.22.2",
+    "jobs": [
+      {
+        "id": 129179821475,
+        "name": "check",
+        "conclusion": "success",
+        "evidence": "npm run check completed TypeScript, Node suite and build; log summary tests367/pass367/fail0/skipped0",
+        "node_cases": {
+          "executed": 367,
+          "passed": 367,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": 129179821763,
+        "name": "browser",
+        "conclusion": "success",
+        "logical_workflows": {
+          "executed": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "evidence": "Unchanged package.json chains eight existing browser workflows; command and job succeed. Generation JSON reports19clicks/coast6/auto6/mainland6/regeneration/undo/jsonReload/errorRecovery true/pageErrors[]. Nested water/Knave/material lifecycle pass messages inspected.",
+        "diagnostic_artifact_upload": "generation-failure-inputs skipped because job passed; absence of this artifact is expected."
+      },
+      {
+        "id": 129179821077,
+        "name": "world-random",
+        "conclusion": "success",
+        "evidence": "Eight mode×seed scenarios logged passed (classic/mythic ×0/1/123456789/4294967295); R2 and AC06/08/09 logs pass. Kept separate from Node/browser counts."
+      }
+    ],
+    "unrelated_workflow": {
+      "id": 42623025321,
+      "name": "HX-FB-001 UI acceptance",
+      "conclusion": "skipped",
+      "interpretation": "Not one of required three jobs; no success claimed."
+    }
+  },
+  "test_necessity_assessment": {
+    "base_sha": "90afe931d9e9f8a2482febf77eaed20b401ceece",
+    "head_sha": "9dab995f3d7740baf1a18f0aa28af2ffadb485bb",
+    "count_source": "Independent complete base..head test diff and unchanged package.json runner mapping. Counts are logical cases/workflows, not changed lines or files.",
+    "node": {
+      "added": 4,
+      "removed": 0,
+      "modified": 2,
+      "added_file": "test/classification.test.mjs",
+      "modified_cases": [
+        "E8 v8 authored POI names use real import,exact export and UndoRedo without touching hex notes",
+        "SEA v2-v8 metadata migration and strict v9 refusal use the real atomic importer"
+      ],
+      "rationale": [
+        "New shared24-biome policy boundary had no prior shared-layer test.",
+        "Context/semantic IDs independent from localized text are distinct from terrain defaults.",
+        "Strictv11 ownership/remap differs from existing legacy layer contract.",
+        "Actual common-layer document/history integration is distinct from pure functions.",
+        "Existing E8 regression extended for actual P1 clue edit instead of new suite.",
+        "Existing version-refusal probe11→12 preserves rejection boundary after v11 support."
+      ],
+      "limitation": "First test's family-name expectation resembles implementation grouping and does not itself prove concrete risk text or game correctness; those use separate source/UI evidence. No whole-suite static regex count substituted for runner367."
+    },
+    "browser": {
+      "added": 0,
+      "removed": 0,
+      "modified_logical_runner_workflows": 3,
+      "total_logical_runner_workflows": 8,
+      "modified_files": 5,
+      "runner_mapping": [
+        {
+          "workflow": "generation",
+          "files": [
+            "test/browser/generation.smoke.mjs"
+          ],
+          "reason": "Existing profiling wait strengthened to actual events; exact failing-input capture added to unchanged fatal assertion."
+        },
+        {
+          "workflow": "save-history",
+          "files": [
+            "test/browser/save-history.smoke.mjs",
+            "test/browser/water-lifecycle.mjs"
+          ],
+          "reason": "Authorized edit-only form changes absolute offsets/Surface row visibility; retained information-row height/gaps and E6 functionality."
+        },
+        {
+          "workflow": "tags",
+          "files": [
+            "test/browser/knave-properties-lifecycle.mjs",
+            "test/browser/myth-material-lifecycle.mjs"
+          ],
+          "reason": "Extend existing common/legacy draft/export/history UI case; pointer helper scrolls and verifies physical target rather than clicking outside viewport."
+        }
+      ],
+      "distinction": "Five modified browser files are not five runner workflows. Three feature-expectation files (Knave,save-history,water), two diagnostic/pointer files (generation,myth-material). Generation file itself also has the earlier profiler expectation change.",
+      "nonduplication": "No parallel permanent browser suite added; existing lifecycles reused. Assertions retained/updated to approved behavior; diagnostic failure remains fatal."
+    },
+    "temporary_reviewer_diagnostics": {
+      "new_permanent_cases": 0,
+      "vm_fault_modes": 3,
+      "random_runs": 0
+    },
+    "execution_counts_separate": {
+      "fresh_node_fixture_cases": 5,
+      "ci_node_cases": 367,
+      "ci_browser_workflows": 8,
+      "ci_rng_scenarios": "8mode×seed plus separately logged R2/AC06/08/09; not added to Node or browser count"
+    }
+  },
+  "limitations": [
+    "This fresh reviewer did not repeat full browser workflow or random generation and did not claim original failing input reproduced.",
+    "Historic UI/runtime report was read and bridged by exact unchanged src/docs; historic screenshots not freshly visually inspected.",
+    "No physical mobile, complete WCAG, expert geography corpus or whole-game cohort audit.",
+    "Finite CI success does not prove absence of all generation errors.",
+    "Report is a review artifact for parent to preserve in existing authorized operational paths; this reviewer did not publish GitHub review or alter shared claims."
+  ],
+  "score_assessment_ref": "score_assessment1.2.json",
+  "automation_health_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/review-9dab995/automation-health.json",
+  "release_approved": false,
+  "merge_performed": false,
+  "product_runtime_evidence_sha": "b4f0cf57eedf9262a5056d5cb6487863cf70eed5",
+  "test_only_followup_ref": "r4-test-delta-review.json",
+  "test_only_followup": {
+    "src_tree": "f950137399cd6dbcf9de001e8e114670ee51d1d1",
+    "docs_tree": "e40deb64b62a356340d398bbaaba01b21c80db34",
+    "same_as_independently_runtime_tested_R2": true
+  },
+  "prior_r2_review_ref": "independent-review-r2.json",
+  "followup_automation_health_ref": "automation-health-r3.json",
+  "external_validation_negative_evidence_ref": "large-navigation-limitation.json",
+  "ci_negative_evidence_ref": "ci-r4-browser-negative.json",
+  "tag_pointer_diagnosis_ref": "tag-pointer-diagnosis.json",
+  "navigation_pointer_automation_health_ref": "automation-health-navigation-pointer.json",
+  "prior_r3_review_ref": "independent-review-r3.json",
+  "test_inventory": {
+    "new_node_top_level_cases": 4,
+    "modified_existing_node_top_level_cases": 2,
+    "new_browser_workflows": 0,
+    "modified_browser_workflows": 3,
+    "total_existing_browser_workflows": 8,
+    "modified_browser_workflow_names": [
+      "generation",
+      "save-history (water lifecycle nested)",
+      "tags (Knave properties and myth material nested)"
+    ]
+  },
+  "r4_rng_lake_source_audit_ref": "classification-rng-lake-source-audit.json",
+  "open_validation_findings": [
+    {
+      "id": "CLASSIFY1-VALIDATION-RIV011",
+      "status": "open_historic_negative_cause_unknown",
+      "priority": "release_risk_disposition_required",
+      "confirmed_current_CLASSIFY_defect": false,
+      "current_CI_pass_does_not_resolve": true
+    }
+  ],
+  "test_only_followup_history_refs": [
+    "r3-test-delta-review.json",
+    "r4-test-delta-review.json"
+  ],
+  "r4_automation_health_ref": "automation-health-r4.json",
+  "verdict": {
+    "bounded_feature_review": "accepted_with_stated_limits",
+    "diagnostic_change_review": "accepted",
+    "current_mandatory_ci": "all_three_required_jobs_pass",
+    "current_confirmed_CLASSIFY_functional_defects": [],
+    "release_handoff": "held_for_explicit_disposition_of_historic_RIV011_risk_and_required_actual_walkthrough",
+    "release_authorized": false,
+    "merged": false,
+    "published": false,
+    "explanation": "Current exact-tree CI passes and no current CLASSIFY implementation defect was established. Historic failed invariant remains genuine negative evidence with unknown cause. Capture support improves future evidence but does not fix or explain the earlier failure. Green CI does not justify relabeling that failure fixed, preexisting or flaky."
+  },
+  "source_bridge": {
+    "local_exact_head_and_tree_confirmed": true,
+    "github_pr_head_and_base_confirmed": true,
+    "github_git_commit_head_tree": "5e241777047cfd606ed091b94bdc757afa25c66c",
+    "ci_checkout_sha": "7d0f9a03c13b2620ee08d35a956119c785a40d2d",
+    "ci_checkout_tree": "5e241777047cfd606ed091b94bdc757afa25c66c",
+    "ci_synthetic_merge_tree_equals_public_head": true,
+    "proof": "Independently fetched both GitHub git/commits APIs; merge parents are exact base and exact reviewed head. CI logs name synthetic merge checkout. Run API head_sha equals reviewed head.",
+    "unchanged_source_bridge": {
+      "compared_public_sha": "6fd58bd14e47b1c9c7463f96965801cb9efeb15b",
+      "src_tree": "f950137399cd6dbcf9de001e8e114670ee51d1d1",
+      "docs_tree": "e40deb64b62a356340d398bbaaba01b21c80db34",
+      "full_diff_src_docs_empty": true,
+      "only_changed_since6fd": [
+        ".github/workflows/check.yml",
+        "test/browser/generation.smoke.mjs"
+      ],
+      "prior_independent_runtime_local_sha": "b4f0cf57eedf9262a5056d5cb6487863cf70eed5",
+      "prior_runtime_attribution": "Read prior independent report and runtime result JSON. Its recorded identical src/docs subtrees bridge bounded observations only; this reviewer did not rerun or visually inspect those historic screenshots.",
+      "capture_prior_local_sha": "7f732cc54189639a8f2e16efb3fb3da833c7fb0b",
+      "capture_prior_complete_tree": "5e241777047cfd606ed091b94bdc757afa25c66c"
+    }
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "checked_at": "2026-11-09T14:25:54.335Z",
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-11-09 14:39:48 UTC",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek",
+      "errors": []
+    },
+    "restoration_performed": false,
+    "errors": [],
+    "independent_reviewer": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "checked_at": "2026-11-09 14:27:56 UTC",
+        "method": "actual automations.peek",
+        "is_enabled": true
+      },
+      "end": {
+        "checked_at": "2026-11-09 14:35:44 UTC",
+        "is_enabled": true,
+        "method": "actual automations.peek",
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "restore_performed": false,
+        "errors": []
+      },
+      "restore_performed": false,
+      "errors": [],
+      "limitation": "Actual point-in-time enabled observations; next_run_time null and recorded in_progress do not prove worker liveness or future service behavior. No automation schedule/prompt changed."
+    },
+    "limitation": "Actual point-in-time start/end observations only; no guarantee against later service disablement. Reason for earlier disablement not inferred; schedule/prompt unchanged.",
+    "prior_end_observation": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-11-09 14:36:19 UTC",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek",
+      "errors": []
+    }
+  },
+  "independent_exact_review_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/review-9dab995/independent-review.json",
+  "prior_review_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/review-9dab995/prior-review.json",
+  "historic_RIV011": {
+    "run_id": 42612175536,
+    "job_id": 129143080882,
+    "original_head": "6fd58bd14e47b1c9c7463f96965801cb9efeb15b",
+    "independently_retrieved_log": true,
+    "log_time": "2026-11-09T11:51:15.8300853Z",
+    "exact_issue": {
+      "code": "LAKE_AREA",
+      "rule": "RIV-011",
+      "message": "Lake area must be a positive integer.",
+      "nodeId": "72.746,-14"
+    },
+    "original_seed_save_streams": "unavailable",
+    "disposition": "Genuine failed invariant; cause and impact unresolved. No classification cause proven; no justified fixed/preexisting/flaky claim.",
+    "source_facts": "Current and main buildRegionRiverNetwork are byte-identical and explicitly create lakeHexCount0 sentinel for closed inland one-input/no-output mouth without real lake. Core validator/RNG/manual water/rivers unchanged. This explains a possible diagnostic path, not original input reachability or safe product state.",
+    "new_evidence": "Current CI independently passes same assertions; capture guard does not weaken them. Prior38-snapshot sample and one19-click diagnostic success do not reproduce original; no new random sample run here.",
+    "remaining_gate": "Before marking release handoff ready, record a reasoned risk disposition for this exact package: deterministic source/fixture explanation with justified acceptance or approved fix/new exact-SHA review, OR owner's explicit acceptance of the named unresolved risk as part of concrete package publication decision. Lost input cannot be demanded indefinitely and is not silently waived."
+  },
+  "release_readiness": false,
+  "next_task_id": "HX-BL-051",
+  "next_role": "programmer",
+  "next_step": "Программист продолжает утверждённую HX-BL-051/DETAIL1, этап D: проверить владение существующим paused claim 2026-11-09T0500, интегрировать модули A/BC с опубликованным main90afe931, реальной картой, документом, историей и импортом/экспортом по готовой передаче PR496. Сохранить оба слоя JSONv11: classification и physicalGrid. Результат — точный SHA и evidence для независимой проверки; публикация требует отдельного разрешения.",
+  "handoff_ref": "agent-work/handoffs/2026-11-09-HX-BL-044-CLASSIFY1-PR498.json",
+  "ui_walkthrough_context": {
+    "source_tree_matches_prior_presented_UI": true,
+    "actual_UI_evidence_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/ui-actual.json",
+    "no_UI_changes_after_b4_source_tree": true,
+    "publication_walkthrough_must_show_actual_before_after_and_limitations": true,
+    "no_extra_design_approval_gate": true
+  }
+}

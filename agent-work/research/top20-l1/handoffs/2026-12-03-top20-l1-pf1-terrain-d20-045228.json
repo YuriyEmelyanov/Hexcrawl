@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-pf1-terrain-d20-045228",
+  "game_id": "PF1",
+  "operation_id": "PF1-UC-003-L1",
+  "status": "research_complete_no_backlog_mutation",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-pf1-terrain-d20-045228.json",
+  "implementation_status": "not_implemented",
+  "decision_for_owner": "Current generic terrain generator must not be counted as PF1 Ultimate Campaign d20 support.",
+  "acceptance_cases": [
+    {
+      "id": "AC01",
+      "input": "roll=14",
+      "expected": "settlement",
+      "observed": "No PF1 d20 resolver/profile exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC02",
+      "input": "roll=17 and 20; previous_type=marsh",
+      "expected": "marsh without reroll",
+      "observed": "No typed previous_type or repeat outcome exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC03",
+      "input": "roll=17; previous_type unknown",
+      "expected": "needs_previous",
+      "observed": "No needs_previous state exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC04",
+      "input": "0,21,1.5",
+      "expected": "reject without map mutation",
+      "observed": "No PF1 roll input exists to validate.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC05",
+      "input": "all integers 1..20",
+      "expected": "one exact PF1 range each",
+      "observed": "No PF1 range table exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC06",
+      "input": "all 1..20 with previous_type=plain",
+      "expected": "no desert; 14 settlement; 17–20 plain",
+      "observed": "Generic weighted biome generation is unrelated; manual biome override can choose terrain but stores no PF1 roll/profile provenance.",
+      "status": "not_implemented"
+    }
+  ],
+  "needs_owner_decision": "Whether to implement a PF1 profile with exact ranges, explicit previous_type/needs_previous and saved provenance."
+}

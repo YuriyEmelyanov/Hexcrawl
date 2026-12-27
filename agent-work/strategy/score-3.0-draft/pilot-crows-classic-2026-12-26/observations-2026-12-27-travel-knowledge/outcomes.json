@@ -1,0 +1,602 @@
+{
+  "CROWS": {
+    "H01.3": {
+      "outcome": "PASS",
+      "observation": "Actual flat role list by character, own check only, no duplicate accordion, other roles hidden, risky result appears and persists F5; source checks exact predecessor order/unique role conflict/foreign player refusal and safe route auto-check on movement without additional dice.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-flat-roles.mjs",
+          "source_blob": "42c57d4b78b32a692c8d41cf0f01daaaceabc0c7",
+          "local_exact_recheck": "crows-flat-roles.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-flat-roles.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "42c57d4b78b32a692c8d41cf0f01daaaceabc0c7",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "PARTIAL"
+    },
+    "H02.1": {
+      "outcome": "PASS",
+      "observation": "Actual guest proposes adjacent known hex, GM confirms move to 1,0, day budget becomes0/1. Then known unaffordable leg sends no proposal, unknown route is adjudication only and exact route does not move on rejection. F5 retains limit. Source verifies illegal route consumes neither movement nor RNG.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-guest-travel-privacy.mjs",
+          "source_blob": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+          "local_exact_recheck": "crows-guest-travel-privacy.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-guest-travel-privacy.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsGuestTravelPrivacy.test.mjs",
+          "source_blob": "f25cbd12caace4e65be4092fd7737909e341fe4d",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H02.2": {
+      "outcome": "PASS",
+      "observation": "Actual two players and GM share normal default, player changes pace once and GM can override; risk roll locks all. Actual day limit 1→0 after accepted move and no unaffordable second debit; source verifies auto-role effects, exact movement budget, one receipt only, real slowest mounted/own travel speed.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-player-pace.mjs",
+          "source_blob": "b4c3dafa195bafc1f871f13b3a95e6d69806643c",
+          "local_exact_recheck": "crows-player-pace.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-player-pace.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "b4c3dafa195bafc1f871f13b3a95e6d69806643c",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-guest-travel-privacy.mjs",
+          "source_blob": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+          "local_exact_recheck": "crows-guest-travel-privacy.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-guest-travel-privacy.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsTravelAssignment.test.mjs",
+          "source_blob": "216999f49ec3291b978cf590ea32b1948649918e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H03.4": {
+      "outcome": "PASS",
+      "observation": "Actual scout finds only one travelled search POI, master acknowledges/reveals and secret/future items remain absent. Source verifies proposal alone gives no finding, hidden or stale or wrong-target disclosures refused, accepted target removed from queue, next target separate and no old-day reuse; scout-danger EN only valid for current planned encounters.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-scout-findings.mjs",
+          "source_blob": "9794835f8d57ee51aec278325a92b265ea1400d4",
+          "local_exact_recheck": "crows-scout-findings.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-scout-findings.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "9794835f8d57ee51aec278325a92b265ea1400d4",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H04.1": {
+      "outcome": "PASS",
+      "observation": "Actual master accepts roles/turn and encounter results; prior natural postrelease d10→d100 encounter anchored to actual movement with GM adjudication, no automatic fight. Exact model proves auto after roles, EN3 three dice only once, cancelled check never assigned a location, private rolled effects and no RNG for impossible route, later battle same check/location.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-scout-findings.mjs",
+          "source_blob": "9794835f8d57ee51aec278325a92b265ea1400d4",
+          "local_exact_recheck": "crows-scout-findings.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-scout-findings.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "9794835f8d57ee51aec278325a92b265ea1400d4",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W02.4": {
+      "outcome": "PASS",
+      "observation": "Actual cave with L4 smithy and L1 inn, services invisible before explicit current visit, allowed priced services selectable, manual repair request private no debit and disappears after leave. Exact unit gated capstones at L4/P10, lower level limited, invalid/foreign/stale visit rejected; no actual transaction execution credited.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-institution-visit.mjs",
+          "source_blob": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+          "local_exact_recheck": "crows-institution-visit.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-institution-visit.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsInstitutionVisit.test.mjs",
+          "source_blob": "b4f62cae373a92a0ce1584678c44fa62587d6971",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsVillageServicesRestore.test.mjs",
+          "source_blob": "ec7ce6ca762dedc9278bf1c08992283b89d4e410",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W05.4": {
+      "outcome": "PASS",
+      "observation": "Actual separately disclosed name and description assigned to selected guest only, updates persist on same point ID, hidden other guest export; explicit grant/revoke and later secret update not leaked; earlier export remains old content. Room test preserves previously seen artwork rather than replacing it with hidden edits.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-place-cards.mjs",
+          "source_blob": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+          "local_exact_recheck": "vtt-place-cards.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-place-cards.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H01.2": {
+      "outcome": "PARTIAL",
+      "observation": "Source verifies actual mounted or walking creature limits party speed and no duplicate pooled legacy seats; current browser pace and route changes verified, but a whole composition/vehicle→cargo→recomputed movement session not repeated here.",
+      "evidence": [
+        {
+          "path": "test/crowsTravelAssignment.test.mjs",
+          "source_blob": "216999f49ec3291b978cf590ea32b1948649918e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/browser/crows-player-pace.mjs",
+          "source_blob": "b4c3dafa195bafc1f871f13b3a95e6d69806643c",
+          "local_exact_recheck": "crows-player-pace.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-player-pace.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "b4c3dafa195bafc1f871f13b3a95e6d69806643c",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H02.4": {
+      "outcome": "PARTIAL",
+      "observation": "Source Lost outcome holds position, preserves private guide result, stale rejected and confirmed actual direction without new RNG. Actual guest unknown path does not disclose master budget. Different intended vs actual directions end-to-end including cancelled path and guest projection not independently established together.",
+      "evidence": [
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/browser/crows-guest-travel-privacy.mjs",
+          "source_blob": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+          "local_exact_recheck": "crows-guest-travel-privacy.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-guest-travel-privacy.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "025a43bf3b986fc43780b655b1e730ee52d944f9",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H03.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual search POI revelation and lost connection after traversing; source no disclosure from merely proposed route and stale or hidden findings rejected. Full search/track costs and tracker loss/reacquisition procedure not established together.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-scout-findings.mjs",
+          "source_blob": "9794835f8d57ee51aec278325a92b265ea1400d4",
+          "local_exact_recheck": "crows-scout-findings.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-scout-findings.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "9794835f8d57ee51aec278325a92b265ea1400d4",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsScoutFindings.test.mjs",
+          "source_blob": "4cba02aafc96d3bad5c4e395082b8acf7c35010e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H04.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual blizzard weather bane applied exactly once to risk roll, private guide and later changed weather does not reroll. Miasma effects, end conditions and status supported by exact unit. Complete adverse environment event through timed damage/expiry across relevant profiles not tested in one journey.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-weather-roles.mjs",
+          "source_blob": "4bdca13aaebd4a9f7b796702e9411ff17cb0e3bb",
+          "local_exact_recheck": "crows-weather-roles.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-weather-roles.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "4bdca13aaebd4a9f7b796702e9411ff17cb0e3bb",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsDayProcedure.test.mjs",
+          "source_blob": "d92ab5296236ea92de8d9ae95eb25fdb9cd9dda3",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsMiasma.test.mjs",
+          "source_blob": "34a9fa2edbc1ff69e8f8ed0d1ca4729858eb9cd7",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        },
+        {
+          "path": "test/vttWeather.test.mjs",
+          "source_blob": "e4fe32074993d9cb179c42563ac106876c5bf6a1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual standalone cave holds two distinct institutions, service level/prosperity applied without home village; exact ordinary village default and visit identity. Territory/resource link for full settlement ecosystem not measured.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-institution-visit.mjs",
+          "source_blob": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+          "local_exact_recheck": "crows-institution-visit.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-institution-visit.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsInstitutionVisit.test.mjs",
+          "source_blob": "b4f62cae373a92a0ce1584678c44fa62587d6971",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/crowsVillageServicesRestore.test.mjs",
+          "source_blob": "ec7ce6ca762dedc9278bf1c08992283b89d4e410",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W01.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual map POI links selected compendium record by ID through picker, drag/link/unlink, navigation and permissions; name moves with point not coordinates. End-to-end link to correct battle/dungeon scene not part of this source feature.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-place-cards.mjs",
+          "source_blob": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+          "local_exact_recheck": "vtt-place-cards.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-place-cards.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H06.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual current cave entry and explicit departure with hero inventory unchanged and service gating; hidden entrance refused, saved visit ID. Complete dungeon entrance-to-procedure absent on published PR582; new branch not credited.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-institution-visit.mjs",
+          "source_blob": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+          "local_exact_recheck": "crows-institution-visit.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-institution-visit.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsInstitutionVisit.test.mjs",
+          "source_blob": "b4f62cae373a92a0ce1584678c44fa62587d6971",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W06.3": {
+      "outcome": "PARTIAL",
+      "observation": "Actual owner requests eligible repair, GM private message confirms request and no money/item change. This is not completed service; actual accepted price/payment and repair transaction still absent.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-institution-visit.mjs",
+          "source_blob": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+          "local_exact_recheck": "crows-institution-visit.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-institution-visit.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "95a207e0fd267a96b5c63a604cb993114dfe773b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        },
+        {
+          "path": "test/crowsVillageServicesRestore.test.mjs",
+          "source_blob": "ec7ce6ca762dedc9278bf1c08992283b89d4e410",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "H02.1": {
+      "outcome": "PASS",
+      "observation": "Prior exact actual controlled Classic two-owner party movement: proposal separate from confirmed move to 1,0, same coordinates all clients and F5, manual system-independent route. Exact current unit confirms three-step route, intermediate observations, unauthorized/stale/removed-cell route refused without altering position/history; movement distance in declared hex steps.",
+      "evidence": [
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttPartyPlacement.test.mjs",
+          "source_blob": "9978c340144cddd8a89cc458be03dc9aa409f11f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W05.4": {
+      "outcome": "PASS",
+      "observation": "Actual Classic specifically disclosed POI fields, selected recipient only, same ID after rename/move, prior export unchanged; revoke removes later content and private note remains, other guest never receives secret. Exact unit remembers previously seen artwork without revealing replacement geometry.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-place-cards.mjs",
+          "source_blob": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+          "local_exact_recheck": "vtt-place-cards.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-place-cards.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "W01.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual explicit compendium record linked by stable ID, linked navigation, distinct private ownership and revoke; exact location renamed/moved without losing ID. Full reference to a related battle/dungeon scene not established.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-place-cards.mjs",
+          "source_blob": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+          "local_exact_recheck": "vtt-place-cards.log",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-place-cards.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e95650b7b8c791cb73cce028c37c8f150d48e654",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/vttReferenceLibrary.test.mjs",
+          "source_blob": "8f8ddbaa46965138772232632502ba42b3c6c19c",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "world-unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H02.4": {
+      "outcome": "PARTIAL",
+      "observation": "Exact route intent (proposedRoute) distinct from confirmed coordinates, stale/invalid refused; prior actual guest direct movement and F5. No distinct secret actual direction vs proposed route with full cancellation/replay test in neutral profile.",
+      "evidence": [
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        },
+        {
+          "path": "test/vttRoutes.test.mjs",
+          "source_blob": "d66f5096931ccd56156216924acf09bc752f47d1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        },
+        {
+          "path": "test/vttPartyPlacement.test.mjs",
+          "source_blob": "9978c340144cddd8a89cc458be03dc9aa409f11f",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H04.2": {
+      "outcome": "PARTIAL",
+      "observation": "Actual prior Classic weather manual control and source weather choices remain independent of Crows penalties, save restore; full user-selected neutral conditions with actual sheet consequence and expiry not integrated.",
+      "evidence": [
+        {
+          "path": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md",
+          "commit": "787fd5bb10b089ee270f8f512bd6d5ffa860acec",
+          "scope": "published exact artifact controlled actual Classic and Crows movement"
+        },
+        {
+          "path": "test/vttWeather.test.mjs",
+          "source_blob": "e4fe32074993d9cb179c42563ac106876c5bf6a1",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "unit.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}

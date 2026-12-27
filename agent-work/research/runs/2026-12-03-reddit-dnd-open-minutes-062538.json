@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-open-minutes-062538",
+  "status": "checkpoint_archive_access_blocked",
+  "stage": "r/DnD — сверка 14 открытых минут",
+  "started_at": "2026-12-03T06:25:38.427513Z",
+  "completed_at": "2026-12-03T06:28:44Z",
+  "base_sha": "37229a3a043f6864a7f9fbc35715ab777ed4e109",
+  "selection": {
+    "chosen": "Свежая точка r/DnD, 14 открытых минут в первом получасе",
+    "later": "Исторические пропуски r/DnD и сверка 37 сообществ после ноября",
+    "fallback": "Проверить связность разметки конкурентов с реестром"
+  },
+  "last_successful_step": "Сверены checkpoint и список из поручения. Курсор 1795092862 совпал. Перечитан публичный каталог дампов.",
+  "failed_operation": {
+    "tool": "curl / public Arctic Shift archive API; Python urllib",
+    "action": "Получить комментарии r/DnD с альтернативными перекрывающимися границами asc и desc",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "sample_window": [
+      1795092863,
+      1795092923
+    ]
+  },
+  "observed_errors": [
+    {
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "http_status": 422,
+      "attempts": 2
+    },
+    {
+      "observed_error": "error code: 1010\n",
+      "http_status": 403,
+      "error_code": 1010,
+      "attempts": 8,
+      "slice_plans": [
+        "expanded asc",
+        "overlapping split desc"
+      ]
+    }
+  ],
+  "stop_reason": "Архив вернул 422 для исходной минуты и 403 при альтернативной выгрузке. Рабочая выгрузка не получена. Ноябрьского дампа в текущем публичном каталоге нет.",
+  "cause_status": "unknown",
+  "source_catalog": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+  "prior_owner_report": {
+    "segment": [
+      1795092863,
+      1795094663
+    ],
+    "matching_minutes": 16,
+    "open_minutes": 14,
+    "unique_comments_screened": 79,
+    "in_matching_minutes": 43,
+    "qualification": "Первичный текстовый поиск без совпадений. Это показатели предыдущей проверки, наборы ID в поручении не предоставлены."
+  },
+  "new_archive_records": 0,
+  "new_closed_minutes": 0,
+  "open_exact_windows": 33,
+  "cursor_advanced": false,
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "needs_owner_action": false,
+  "impact": {
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_delta": 0,
+    "ranking_changed": false
+  }
+}

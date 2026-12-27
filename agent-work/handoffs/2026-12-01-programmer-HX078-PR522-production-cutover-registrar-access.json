@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-programmer-HX078-PR522-production-cutover",
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "PRODUCTION-DOMAIN-BINDING",
+  "role": "programmer",
+  "status": "production_domain_binding_prepared_awaiting_reg_ru_sign_in",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "source_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integrated_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+  "site_release": {
+    "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+    "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+    "hostname": "app.hexcrawl.ru",
+    "status": "pending",
+    "provider_status": "pending",
+    "ssl_status": "initializing",
+    "validation_records": [
+      {
+        "record_type": "TXT",
+        "name": "_openai-site-verification.app.hexcrawl.ru",
+        "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+      },
+      {
+        "record_type": "TXT",
+        "name": "_cf-custom-hostname.app.hexcrawl.ru",
+        "value": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+      }
+    ],
+    "traffic_record": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "custom-domains.chatgpt.site."
+    },
+    "rollback": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "yuriyemelyanov.github.io.",
+      "observed_recursive_ttl_seconds": 21354,
+      "previous_nameservers": [
+        "ns1.reg.ru.",
+        "ns2.reg.ru."
+      ],
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "verified_https_status": 200
+    }
+  },
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/preflight.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
+  "next_role": "programmer",
+  "next_step": "Войти в кабинет Рег.ру с правом редактирования зоны hexcrawl.ru. Внести две TXT-записи для валидации, сверить результат в DNS и Sites, затем выполнить согласованный публичный выпуск и смену только CNAME app с проверкой HTTPS и игрового сценария. При сбое вернуть сохранённый CNAME GitHub Pages.",
+  "next_step_authorization": "authorized_awaiting_registrar_authenticated_session",
+  "production_release_authorized": true,
+  "release_authorized": true,
+  "owner_decision_required_for_next_step": false,
+  "published": false,
+  "from_role": "programmer",
+  "to_role": "programmer",
+  "production_blocker": {
+    "id": "HX078-PRODUCTION-REG-RU-SIGN-IN",
+    "status": "blocked_external",
+    "summary": "Доступ к редактированию DNS-зоны hexcrawl.ru требует входа владельца в Рег.ру. В доступной сессии открылась форма с логином и паролем, авторизованного кабинета нет.",
+    "registrar": "Рег.ру",
+    "access_page": "https://www.reg.ru/user/account/",
+    "required_capability": "Авторизованная сессия владельца с правом управления зоной hexcrawl.ru",
+    "separate_release_approval_required": false
+  },
+  "steps": [
+    "После входа проверить полномочия на зону hexcrawl.ru и сохранить снимок текущих записей. CNAME app и основную зону сверить с планом отката.",
+    "Добавить только выданные Sites TXT для app. Подтвердить их в DNS и актуализировать состояние Sites. Последовательность смены трафика согласовать с фактическим состоянием сертификата и минимальным окном переключения.",
+    "В момент готовности маршрута включить гостевой доступ на принятой версии и изменить только app CNAME. Проверить TLS, совпадение сборки, открытие редактора, мастерский и два гостевых браузера, ход и восстановление по прежней ссылке. Тестовую ссылку отозвать.",
+    "При неприемлемой ошибке вернуть app CNAME на предыдущий адрес и проверить восстановленный HTTPS, сохраняя Sites D1; если не состоялся выпуск, вернуть режим Sites только для владельца."
+  ],
+  "complete_when": "Боевая версия совпадает с принятой и гостевой сценарий подтверждён по app.hexcrawl.ru, либо применён и проверен откат."
+}

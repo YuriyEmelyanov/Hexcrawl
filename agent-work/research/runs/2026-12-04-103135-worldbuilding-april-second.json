@@ -1,0 +1,68 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-04-103135-worldbuilding-april-second",
+  "stage": "reddit_worldbuilding_april_comments_apr08_apr14",
+  "launch_started_at": "2026-12-04T10:31:35.363935Z",
+  "started_at": "2026-12-04T10:50:46.943Z",
+  "recorded_at": "2026-12-04T11:00:40.595Z",
+  "base_sha": "6c0692b6d694fd1aa4fc6115010a9aa45fe51924",
+  "last_successful_step": "Bounded April archive enumeration and context decisions from the canonical registry.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "ascending/descending archive searches",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Limited date interval completed. Source gaps and remaining UTC date range are preserved.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-103135-worldbuilding-april-second.json"
+  ],
+  "stats": {
+    "previous_records": 11243,
+    "distinct_ids_added": 9855,
+    "records": 21098,
+    "verified_seconds": 990000,
+    "verified_seconds_added": 536400,
+    "verified_records_added": 8269,
+    "windows_attempted": 168,
+    "windows_expected": 168,
+    "verified_windows": 189,
+    "unattempted": 0,
+    "remaining_intervals": 122,
+    "remaining_unverified_seconds": 219600,
+    "text_unavailable_in_replay": 136,
+    "candidates": 91,
+    "unresolved_context_cases": 5,
+    "rank_events": 1,
+    "new_ranked_pairs": 1
+  },
+  "rank_update_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-103135-worldbuilding-april-second-summary.json",
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-04",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1775005200,
+      "to_epoch_exclusive": 1775007000
+    },
+    "open_intervals": 122,
+    "untraversed_from_epoch": 1776211200,
+    "preferred_after_this_stage": "Continue April ascending from the untraversed cursor with exact gaps retained.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "from_inclusive_epoch": 1776211200,
+      "to_exclusive_epoch": 1776816000
+    }
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-region-004-044904",
+  "game_id": "AWN",
+  "operation_id": "AWN-REGION-L1-004",
+  "status": "research_complete_no_backlog_mutation",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-region-004-044904.json",
+  "decision_for_owner": "The L1 component is not implemented; current portable player archive is produced from L2 live-room projection. Keep operation overall partial and do not score it as full.",
+  "development_acceptance": {
+    "given": "Master map содержит город E, известную руину R и неизвестную базу B.",
+    "when": "Мастер до игры выбирает E и R и экспортирует player artifact; затем повторно открывает master map.",
+    "expected": "Player artifact содержит E и R без B; master map содержит E, R и B."
+  },
+  "needs_owner_decision": "Whether to add a master-side pre-session known-place allowlist export. No active queue change was made."
+}

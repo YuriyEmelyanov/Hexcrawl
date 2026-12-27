@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-reviewer-HX078-ford-restore-d967df8",
+  "task_id": "HX-BL-078",
+  "next_role": "programmer",
+  "pr": 522,
+  "head_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "finding": {
+    "id": "HX078-AC03-FORD-LEGACY-RESUME",
+    "severity": "P2",
+    "status": "open",
+    "requirement": "VTT-R04",
+    "acceptance_ids": [
+      "VTT-AC03",
+      "VTT-AC08",
+      "VTT-AC12"
+    ],
+    "title": "Обычная дорога перекрывает брод в сохранённой комнате",
+    "source_refs": [
+      "4edfbbd:src/App.tsx:11076–11101,17954–18005",
+      "d967df88:scripts/vtt-preview/routes.mjs:35–47,108–133",
+      "d967df88:scripts/vtt-preview/ui.mjs:249–269"
+    ],
+    "observed": {
+      "legacy_player_road_strokes": 4,
+      "legacy_master_road_strokes": 5,
+      "v4_player_road_strokes": 2,
+      "v4_master_road_strokes": 3,
+      "shared_direct_and_private_geometry": true,
+      "duplicate_central_stroke_fixed": true,
+      "overlap_by_opaque_stroke": {
+        "beforePlayer": [
+          7.000000000000007,
+          7.000000000000007,
+          0
+        ],
+        "afterPlayer": [
+          0
+        ],
+        "beforeMaster": [
+          14,
+          14,
+          0,
+          0
+        ],
+        "afterMaster": [
+          0,
+          0
+        ]
+      }
+    },
+    "expected": "Один полупрозрачный штрих брода и отдельный подход от каждого берега. Оба способа восстановления дают ту же видимость и прозрачность, что запуск из редактора. Игровая ссылка и состояние комнаты сохраняются.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json"
+  },
+  "next_step": "Программисту завершить HX078-AC03-FORD-LEGACY-RESUME: восстановить брод и обе границы его подходов из старого рисунка v3. На прежней ссылке и через приватный JSON форма и прозрачность брода должны совпадать с повторным запуском из редактора. Сохранить состояние комнаты и смежные штрихи. Передать точный новый SHA на независимую приёмку.",
+  "authority_status": "approved_existing_scope_only",
+  "acceptance": [
+    "Открыть исходный снимок v3 по ссылке мастера и импортировать старый приватный JSON. Два игрока по прежней ссылке видят тот же брод, что при запуске из редактора: слой обычной дороги заканчивается у границы полупрозрачного штриха.",
+    "Сохранить историю, позицию, неподтверждённый ход и ссылку. Проверить свежие комнаты, паром и отдельные соседние участки дорог или троп.",
+    "Расширить существующий сценарий восстановления двумя полными группами старой геометрии и проверить вид игрока и мастера."
+  ],
+  "release_authorized": false
+}

@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "game_id": "DCC",
+  "research_sha": "f1171afb87ada1e372fb15812746aac73dec5cb7",
+  "game_matrix_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/DCC.json",
+  "rows": [
+    {
+      "id": "DCC-obs-01",
+      "game_id": "DCC",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Dungeon Crawl Classics #84.1: The Rock Awakens, Terry Olson, Goodman Games, © 2015, EN",
+        "primary_url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/164946-sample.pdf",
+        "source_ref": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/164946-sample.pdf",
+        "locator": "DCC #84.1 The Rock Awakens, Terry Olson, Goodman Games, © 2015, с. 2, Adventure Summary",
+        "access_level": "official_pdf_preview",
+        "author_project_key": "goodman-games:terry-olson:dcc-84-1-the-rock-awakens",
+        "recorded_facts": "Мастер может поставить Crescent Cliff и его разрушенный город в любом месте пустошей плато Purple Planet. Видимость Ancestor Peaks предпочтительна. С. 2 не задаёт координаты, ширину гекса, радиус, алгоритм видимости или требование соседства с горами.",
+        "verification": "selected_source_sections_rechecked"
+      },
+      "model": {
+        "game_unit_id": "DCC",
+        "operation_id": "DCC-obs-01",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/DCC.json#DCC-obs-01",
+        "related_common_criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "legacy_related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05"
+        ],
+        "criterion_fit": {
+          "status": "bounded_component_only",
+          "basis": "Применим только пространственный шаг переноса места на карту этой кампании. Близость к горам в старой строке уточнена до предпочтительной видимости из источника; это не проверка линии видимости приложения и не общее правило DCC.",
+          "model_operation_id": "DCC-obs-01"
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "common_rule_ids": [
+          "content.landmarks",
+          "content.place_description"
+        ],
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422"
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/164946-sample.pdf (DCC #84.1 The Rock Awakens, Terry Olson, Goodman Games, © 2015, с. 2, Adventure Summary)",
+        "normative_kind": "module_specific_authored_site_placement",
+        "applicability": "Мастер готовит региональную гекс-карту кампании Purple Planet с площадкой из модуля #84.1.",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать гекс в обозначенных пустошах плато и поставить на нём точку руин.",
+        "inputs_and_units": {
+          "region": "ID авторской области пустошей плато",
+          "anchor": "выбранные q/r в гексах",
+          "site": "тип руины, имя по выбору мастера и имя ориентира Crescent Cliff",
+          "mountain_preference": "оценка видимости Ancestor Peaks самим мастером; числовой порог отсутствует"
+        },
+        "product_operation": "Поставить и сохранить конкретную точку руин в явно выбранном гексе с сохранением существующего типа местности.",
+        "expected_output": "После открытия одна точка руин имеет заданное имя, тип и координаты внутри выбранных пустошей. Контуры плато, пустошей и гор не изменились.",
+        "constraints_and_exceptions": [
+          "Место подбирает мастер; правило относится к частному модулю, а не базовой книге DCC.",
+          "Видимость гор — рекомендация, не условие обязательной смежности. Автоматическое поле видимости, генерация города или перенос готовой карты не нужны.",
+          "Если исходная карта не размечена как пустоши плато, мастер сначала выбирает или сам размечает область; из названий местностей редактор не должен выводить размещение автоматически."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Мастер выбрал гекс H в пустошах плато, обозначил Ancestor Peaks и считает их видимыми из H.",
+            "when": "Поставить Crescent Cliff как точку руин и повторно открыть карту.",
+            "expected": "Точка находится в H, имеет имя и тип руин; исходная местность H и геометрия гор совпадают."
+          },
+          {
+            "given": "Гекс Q принадлежит выбранным пустошам, но мастер не подтверждал видимость гор.",
+            "when": "Явно выбрать Q и поставить в нём точку.",
+            "expected": "Руины сохраняются в Q. Предпочтение вида на горы не переписывает выбор и не переносит объект в соседнюю клетку."
+          }
+        ],
+        "source_vs_product_interpretation": "Размещение в пустошах и предпочтение наблюдать горы следуют из модуля. Координаты, тип точки и сохранение после открытия — критерий переноса в продукт.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.landmarks",
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "model_fixture": {
+        "user_action": "Поместить руины у Crescent Cliff в выбранное место пустошей плато.",
+        "expected_output": "Руины сохраняют свой тип, имя и положение внутри выбранной пустоши. Близость к горам предпочтительна по модулю.",
+        "previous_checks": null
+      },
+      "implementation": {
+        "current_status": "implemented",
+        "historical_evidence": {
+          "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-017-L1-v2-draft",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Тип руин, авторское имя, биом и адрес поддерживаются. Совместный сценарий с плато и расположением относительно гор в этой карте модуля не воспроизведён.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": "DND5-2014-017-L1-v2-draft"
+        },
+        "adjacent_evidence": [
+          {
+            "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+            "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-017-L1-v2-draft",
+            "scope": "other_game_analogy",
+            "finding": "В DND5 подтверждено сохранение типа руин, имени и адреса. Выбранный участок пустошей Purple Planet в этой пробе не использовался."
+          }
+        ],
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC-obs-01",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "modelled_module_fixture_on_chosen_basemap",
+          "finding": "В двух независимых картах мастер поставил Crescent Cliff в выбранном гексе пустоши. Имя, тип и адрес остались после выгрузки и повторного импорта. Окрестные гексы и горы совпадают. Автоматический расчёт видимости не входит в требование."
+        }
+      },
+      "open_checks": [
+        "Тест использует авторскую региональную фикстуру. Полный оригинальный разворот #84 проверяется отдельно."
+      ],
+      "disposition_reason": "Применим только пространственный шаг переноса места на карту этой кампании. Близость к горам в старой строке уточнена до предпочтительной видимости из источника; это не проверка линии видимости приложения и не общее правило DCC."
+    },
+    {
+      "id": "DCC84-FIXED-HEX-KEY-L1",
+      "game_id": "DCC",
+      "disposition": "keep_L1",
+      "disposition_reason": "Позволяет подготовить адресуемые места и их вложенные ключи с содержимым для ведущего.",
+      "source": {
+        "edition": "Harley Stroh, Goodman Games, Dungeon Crawl Classics #84, оригинальный модуль ©2014, EN",
+        "primary_url": "https://files.spawningpool.net/docs/Vault2.0.-.TTRPG-Gamebooks/Dungeon%20Crawl%20Classics/Modules/DCC%20-%2084%20Peril%20on%20the%20Purple%20Planet%20-%20Box%20Set/DCC84-Purple-Planet.pdf",
+        "source_ref": "https://files.spawningpool.net/docs/Vault2.0.-.TTRPG-Gamebooks/Dungeon%20Crawl%20Classics/Modules/DCC%20-%2084%20Peril%20on%20the%20Purple%20Planet%20-%20Box%20Set/DCC84-Purple-Planet.pdf",
+        "publisher_listing_url": "https://store.paizo.com/dungeon-crawl-classics-84-peril-on-the-purple-planet-pdf/",
+        "locator": "с. 2, Introduction / Summary of Key Plot Elements; ссылки на A-1 (с. 7) и B-5g (с. 25)",
+        "author_project_key": "goodman-games:harley-stroh:dcc-84-purple-planet",
+        "access_level": "indexed_primary_text_on_third_party_host",
+        "verification": "selected_section_read",
+        "recorded_facts": "Модуль использует региональные гексы с ключами. Пирамида древних содержит место портала A-1. Один из целых зелёных камней находится в укреплении дома Cotcyst, запись B-5g. Это вложенные ключи мест, а не числовые адреса региональных гексов."
+      },
+      "model": {
+        "game_unit_id": "DCC",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "candidate_game_operation",
+          "basis": "Позволяет подготовить адресуемые места и их вложенные ключи с содержимым для ведущего."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "common_rule_ids": [
+          "content.place_description",
+          "map.reference_labels"
+        ]
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://files.spawningpool.net/docs/Vault2.0.-.TTRPG-Gamebooks/Dungeon%20Crawl%20Classics/Modules/DCC%20-%2084%20Peril%20on%20the%20Purple%20Planet%20-%20Box%20Set/DCC84-Purple-Planet.pdf — с. 2, Introduction / Summary of Key Plot Elements; ссылки на A-1 (с. 7) и B-5g (с. 25)",
+        "normative_kind": "module_specific_map_preparation",
+        "applicability": "Региональная карта плато для DCC #84, вручную подготовленная мастером",
+        "layer": "L1",
+        "trigger_or_user_action": "На карте плато назначить два отдельных гекса для пирамиды и крепости, сохранить их ключи и содержимое.",
+        "inputs_and_units": {
+          "hex_addresses": "два различных гекса, адреса выбирает мастер или берёт с проверенного разворота",
+          "site_keys": [
+            "A-1",
+            "B-5g"
+          ],
+          "place_records": "типы и имена мест, связанное содержимое"
+        },
+        "product_operation": "Создать две точки, привязать A-1 к записи пирамиды, B-5g и наличие одного целого зелёного камня к записи крепости.",
+        "expected_output": "При повторном открытии карта выводит два разных объекта по прежним адресам. Портал находится в записи пирамиды, камень — в записи крепости, локальные ключи сохранены.",
+        "constraints_and_exceptions": [
+          "Строки A-1 и B-5g различаются с адресами региональных гексов.",
+          "Летающая цитадель и перемещающееся существо не закрепляются в подготовленной карте как неподвижные источники камней.",
+          "Активация портала, расход камней и разрешение столкновений относятся к ведению."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "На тестовой карте мастер выбрал H1 для пирамиды, H2 для крепости.",
+            "when": "Сохранить две записи с ключами A-1 и B-5g и заново открыть карту.",
+            "expected": "H1 содержит пирамиду и ключ портала A-1, H2 — крепость, ключ B-5g и один целый зелёный камень."
+          },
+          {
+            "given": "Мастер меняет содержимое записи крепости, сохраняя привязку к H2.",
+            "when": "Открыть список ключей гексов после сохранения.",
+            "expected": "Изменение видно только в H2, а A-1 остаётся связан с H1."
+          }
+        ],
+        "source_vs_product_interpretation": "Факты модуля привязаны к гексам мастером. Конкретные действия сохранения и образцы адресов относятся к продуктовой проверке.",
+        "canonical_rule_refs": [
+          "content.place_description",
+          "map.reference_labels"
+        ],
+        "unresolved_parameters": [
+          "Не подтверждены региональные координаты и полный список мест на развороте."
+        ]
+      },
+      "implementation": {
+        "current_status": "partial",
+        "verified_sha": null,
+        "evidence": [],
+        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась.",
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC84-FIXED-HEX-KEY-L1",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "fixed_hex_pois_and_immutable_neighbour_note",
+          "finding": "Два POI с разными адресами, именами и типами переживают повторное открытие. A-1 и B-5g записаны в заметках своих гексов. Правка B-5g не изменила A-1. Проиндексированный структурированный ключ, вложенная привязка A-1/B-5g к POI и поведение при переносе этих ключей не подтверждены."
+        }
+      },
+      "open_checks": [
+        "Сверить реальное размещение и масштаб по DCC84-GatefoldMap.pdf и печатным с. 7, 11, 13–18, 19–30.",
+        "Структурированная запись ключа и содержание POI не выводятся из сохранности обычной заметки."
+      ]
+    },
+    {
+      "id": "DCC84-TERRAIN-TAGS-L1",
+      "game_id": "DCC",
+      "disposition": "keep_L1",
+      "disposition_reason": "Мастер фиксирует вид местности на гексе при подготовке, и ему доступна категория для чтения модуля.",
+      "source": {
+        "edition": "DCC #84, Purple Planet Judge Screen Interior, EN, приложение к оригинальному набору; самостоятельная дата страницы не указана",
+        "primary_url": "https://www.scribd.com/document/775985609/PP-Judge-Screen-Interior",
+        "source_ref": "https://www.scribd.com/document/775985609/PP-Judge-Screen-Interior",
+        "publisher_listing_url": "https://store.paizo.com/dungeon-crawl-classics-84-peril-on-the-purple-planet-pdf/",
+        "locator": "внутренняя панель Random Encounters by Terrain, столбцы; отсылка к с. 13–18 модуля",
+        "author_project_key": "goodman-games:harley-stroh:dcc-84-purple-planet",
+        "access_level": "indexed_primary_text_on_third_party_host",
+        "verification": "selected_section_read",
+        "recorded_facts": "Для таблицы различены пустоши, пересечённые холмы, грибные джунгли и Ancestor Peaks. Это четыре категории этой таблицы, а полный перечень ландшафта карты не извлечён."
+      },
+      "model": {
+        "game_unit_id": "DCC",
+        "operation_id": null,
+        "operation_ref": null,
+        "related_common_criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "criterion_fit": {
+          "status": "candidate_game_operation",
+          "basis": "Мастер фиксирует вид местности на гексе при подготовке, и ему доступна категория для чтения модуля."
+        }
+      },
+      "canonical": {
+        "binding_id": null,
+        "candidate_binding": true,
+        "binding_status": "no_exact_game_binding_at_baseline",
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "common_rule_ids": [
+          "map.terrain_zones"
+        ]
+      },
+      "formalization": "new_primary_verified_draft",
+      "operational_requirement": {
+        "source_rule_ref": "https://www.scribd.com/document/775985609/PP-Judge-Screen-Interior — внутренняя панель Random Encounters by Terrain, столбцы; отсылка к с. 13–18 модуля",
+        "normative_kind": "module_specific_map_preparation",
+        "applicability": "Региональная карта плато для DCC #84, вручную подготовленная мастером",
+        "layer": "L1",
+        "trigger_or_user_action": "Назначить группе гексов плато категории местности из ключа кампании.",
+        "inputs_and_units": {
+          "hex_addresses": "идентификаторы гексов",
+          "terrain_values": [
+            "wastes",
+            "broken_hills",
+            "mushroom_jungle",
+            "ancestor_peaks"
+          ],
+          "unit": "одна категория на гекс в тесте"
+        },
+        "product_operation": "Хранить и показывать категорию каждого явно помеченного гекса в ключе карты, чтобы мастер мог подобрать соответствующую колонку.",
+        "expected_output": "В ключе сохраняется выбранная категория. Пустой гекс без выбранного типа остаётся без классификации из этого профиля.",
+        "constraints_and_exceptions": [
+          "Категории интерфейса могут отображаться локализованно. Сходный рисунок биома сам по себе не подтверждает нужную категорию.",
+          "Бросок 3d5 по столбцу относится к L2. Случайные встречи не становятся постоянными POI.",
+          "Без разворота нельзя вывести исходное распределение категорий или размеры зон."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "H1–H4 последовательно помечены четырьмя категориями, H5 без пометки.",
+            "when": "Сохранить карту, открыть её снова и проверить карточки пяти гексов.",
+            "expected": "H1–H4 сохраняют четыре исходных значения; H5 без пометки, размещённых встреч нет."
+          },
+          {
+            "given": "Гекс H3 меняется с грибных джунглей на пустошь.",
+            "when": "Проверить карточку H3 и открыть сохранение.",
+            "expected": "H3 показывает пустошь, а прежняя категория в соседних гексах сохраняется."
+          }
+        ],
+        "source_vs_product_interpretation": "Факты модуля привязаны к гексам мастером. Конкретные действия сохранения и образцы адресов относятся к продуктовой проверке.",
+        "canonical_rule_refs": [
+          "map.terrain_zones"
+        ],
+        "unresolved_parameters": [
+          "Нужен разворот с ключом для сверки границ местностей и полноты их перечня."
+        ]
+      },
+      "implementation": {
+        "current_status": "not_implemented",
+        "verified_sha": null,
+        "evidence": [],
+        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась.",
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC84-TERRAIN-TAGS-L1",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "dedicated_field_in_classic_editor",
+          "finding": "Из четырёх категорий DCC ни одна не предлагается как соответствующее значение ключа. Встроенный список содержит общие биомы, включая грибной лес. Ручные строки живут в заметках, не создают структурированного поля категории."
+        }
+      },
+      "open_checks": [
+        "Распределение категорий и полный ключ на исходной карте неизвестны.",
+        "Вывод ограничен опубликованным редактором Classic и точными значениями DCC; сопоставление общих биомов отдельно может быть предложено после исходной карты."
+      ]
+    }
+  ],
+  "latest_formalization_base_sha": "16dc0198b476116cae7fa11053e29570775fbe6f",
+  "latest_formalization_run_id": "2026-11-25-top20-l1-dcc84-1330",
+  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-dcc84-1330.json",
+  "latest_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json"
+}

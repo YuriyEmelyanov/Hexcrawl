@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "branch": "agent/hx078-f11-resume",
+  "input_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
+  "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "reviewed_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "reviewed_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "status": "review_changes_requested_stale_editor_map",
+  "execution_state": "review_changes_requested_stale_editor_map",
+  "review_ready": false,
+  "review_ready_sha": null,
+  "review_completed": true,
+  "review_status": "changes_requested",
+  "review_verdict": "changes_requested",
+  "release_ready": false,
+  "release_authorized": false,
+  "release_approved": false,
+  "publication_authorized": false,
+  "published": false,
+  "next_role": "programmer",
+  "next_step": "Программисту устранить HX078-RV-STALE-EDITOR-MAP. При записи правки сверять версию карты, с которой работает мастер, отдельно от текущей игровой ревизии. Устаревшей вкладке дать безопасный отказ с возможностью обновить карту. Повторная приёмка проверит две уже открытые вкладки, сохранение региона и POI, обе гостевые вкладки и пройденные сценарии потери ответа.",
+  "next_step_authorization": "approved_existing_HX078_review_fixes",
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_review_score_assessment_status": "insufficient_evidence_for_numeric_delta",
+  "checks_status": "recovery_fix_passed_stale_editor_loss_reproduced",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179",
+  "current_review_package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+    "source_tree_sha": "0573cd453064341bcc79b0db7cf91379d5cbf136",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "3a653bd1a3415af3d305f65ea8b2bc0dd15bac2b",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "ffe5672027845ff5fbe2a97a5b1e782c24b82c7a",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179"
+  },
+  "visible_progress": "Исправление потери ответа подтверждено на точном пакете. После обрыва мастер вернулся к принятой карте по прежней ссылке и подтвердил следующий ход для двух гостей. Отдельно воспроизведена потеря сохранённого региона при записи из второй, давно открытой вкладки мастера.",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-map-edit-recovery.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-map-edit-recovery-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-map-edit-recovery-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json",
+  "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-map-edit-recovery.json",
+  "review_evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/score-assessment.json",
+  "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/score-assessment.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "open_review_findings": [
+    "HX078-RV-STALE-EDITOR-MAP"
+  ],
+  "addressed_findings_pending_review": [],
+  "resolved_findings": [
+    "HX078-RV-EDIT-ACK-LOSS"
+  ],
+  "reviewed_at": "2026-12-01T09:06:06.622Z",
+  "findings": [
+    {
+      "id": "HX078-RV-STALE-EDITOR-MAP",
+      "severity": "release_blocker",
+      "status": "confirmed",
+      "criteria": [
+        "VTT-R07",
+        "VTT-R09",
+        "VTT-UI-AC01"
+      ],
+      "title": "Отправка из уже открытой устаревшей вкладки мастера стирает подтверждённые правки",
+      "repro": [
+        "Открыть одну комнату Classic в двух вкладках мастера и подключить двух гостей.",
+        "В первой добавить регион и точку интереса, применить. У обоих гостей виден доступный гекс и точка.",
+        "Во второй дождаться обновления игрового состояния без перезагрузки карты. Повернуть карту и применить. Второе воспроизведение меняло точку интереса вместо поворота."
+      ],
+      "observed": "Сервис принимает старую карту, поскольку проверяется обновившаяся игровая ревизия. Регион, уже подтверждённый в первой вкладке, исчезает у обоих гостей по той же ссылке. В проходе с поворотом также исчезла точка интереса.",
+      "expected": "Сохранить ранее подтверждённые регион, POI и игровое состояние. Устаревшей вкладке показать понятный конфликт и путь к обновлению карты. Поздняя команда не должна незаметно заменять принятые данные.",
+      "attribution": {
+        "is_new_regression_from_ack_fix": false,
+        "also_reproduced_on": "5ffbca495fd841cef55eb16dafd2af7613fc63c5"
+      },
+      "code_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9/src/App.tsx#L16257-L16275",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9/scripts/vtt-preview/room-model.mjs#L31-L39"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json"
+    }
+  ],
+  "scope": "Запретить молчаливую запись карты из устаревшей вкладки, сохранить локальный черновик и штатный сценарий обновления. Не расширять объём VTT.",
+  "acceptance": [
+    "Две уже открытые вкладки. После принятой правки первой вкладки поворот или редактирование другой точки во второй не удаляет регион и POI первой. Оба гостя остаются в комнате с принятой картой.",
+    "После обновления второй вкладки её правку можно повторить. Положение отряда, игровое предложение и ссылка сохраняются.",
+    "Ход гостя меняет игровую ревизию и не делает карту устаревшей. Пройти исходные четыре сценария потери запроса, ответа, конкуренции и открытия второй вкладки."
+  ],
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json",
+    "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/score-assessment.json"
+  ],
+  "test_change_summary": {
+    "base_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+    "added": 4,
+    "removed": 0,
+    "modified": 1,
+    "current_reviewer_changes": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "count_source": "Git diff от 5ffbca4 до fb2ee8f и четыре значения параметра fault в testMapEditRecovery.",
+    "assessment": "Четыре варианта испытывают разные наблюдаемые сбои. Существующий сценарий двух вкладок проверяет открытие второй после отправки первой. Для следующего исправления использовать тот же сценарий и добавить вариант, где обе были открыты заранее.",
+    "suites": [
+      {
+        "suite": "Chromium production and Worker fault variants",
+        "added": 4,
+        "executed": 4,
+        "passed": 4,
+        "skipped": 0
+      },
+      {
+        "suite": "room model Node",
+        "modified": 1,
+        "ci": "passed"
+      }
+    ],
+    "diagnostics": "Самостоятельные диагностические сценарии проверяющего не изменяли исходники."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "task_id": "HX-BL-071",
+  "role": "owner",
+  "run_id": "20261203T203704Z-reviewer-HX071-ce87d85-combined",
+  "status": "awaiting_private_stand_destination",
+  "completed_at": "2026-12-03T21:06:07Z",
+  "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "execution_running": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T21:03:31Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-03T21:06:07Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "linked_task_id": "HX-BL-070",
+  "pr": 530,
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "combined_pr": 529,
+  "combined_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "tree_sha": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "technical_acceptance_ref": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
+  "core02_technical_acceptance_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-ce87d85/technical-acceptance.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-ce87d85/score-assessment.json",
+  "core02_score_assessment_ref": "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/score-assessment.json",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+  "next_step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+  "private_stand": {
+    "status": "awaiting_owner_destination",
+    "checked_sites": [
+      [
+        "hexcrawl-great-lake-pr532",
+        "custom",
+        "https://hexcrawl-great-lake-pr532.peppyhull9.chatgpt.site"
+      ],
+      [
+        "hexcrawl-coast-pr531",
+        "custom",
+        "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site"
+      ],
+      [
+        "hexcrawl-vtt-release-1",
+        "public",
+        "https://app.hexcrawl.ru"
+      ],
+      [
+        "hexcrawl-vtt-pilot-522",
+        "custom",
+        "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+      ]
+    ],
+    "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json"
+  },
+  "private_acceptance_scenarios": [
+    "Classic seed 42 six regions: mainland -1,0 then 1,3, compare old river1 and restored names/notes via Undo and reload.",
+    "Classic locality 4,-6: river crosses existing lake and map opens as player in VTT.",
+    "Sea-pocket seed1 mainland 3,-3: with note on 3,-5 refuses, without note continues; export and re-open."
+  ],
+  "publication_authorized": false,
+  "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
+}

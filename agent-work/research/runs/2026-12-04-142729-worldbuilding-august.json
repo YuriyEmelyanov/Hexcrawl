@@ -1,0 +1,87 @@
+{
+  "run_id": "2026-12-04-142729-worldbuilding-august",
+  "stage": "reddit_annual_archive",
+  "status": "checkpoint_saved",
+  "started_at": "2026-12-04T14:27:29.257983Z",
+  "base_sha": "788b83146a42dd16cc48b0162221e7ce7ed03f72",
+  "recorded_at": "2026-12-04T15:00:27.801Z",
+  "last_successful_step": "Compared ascending and descending archive IDs on the exact UTC slice. Screened accessible comment texts by current tool aliases and topics, then reviewed plausible regional hex workflows.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Search comment archive over exact bounded UTC intervals",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": {
+    "HTTP 422: Timeout. Maybe slow down a bit": 126
+  },
+  "cause_status": "unknown",
+  "stop_reason": "The first August slice has saved exact not-yet-verified intervals and the precise continuation point.",
+  "needs_owner_action": false,
+  "rank_pending": null,
+  "ranking": null,
+  "progress": {
+    "reddit": {
+      "closed": 654,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 48,
+      "total": 153
+    }
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-worldbuilding-august.json",
+    "result_ref": null,
+    "blocker": "Exact UTC gaps and records with unavailable substantive text remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-08",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1785544200,
+      "to_epoch_exclusive": 1785546000
+    },
+    "open_intervals": 122,
+    "untraversed_from_epoch": 1786752000,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "from_inclusive_epoch": 1786752000,
+      "to_exclusive_epoch": 1787356800
+    }
+  },
+  "stats": {
+    "expected_requests": 336,
+    "initial_windows_attempted": 336,
+    "unattempted": [],
+    "trailing_unattempted": null,
+    "records": 28944,
+    "verified_records": 22397,
+    "unavailable_text": 275,
+    "verified_windows": 395,
+    "attempted_seconds": 1209600,
+    "verified_seconds": 990000,
+    "observed_errors": {
+      "HTTP 422: Timeout. Maybe slow down a bit": 126
+    },
+    "start_epoch": 1785542400,
+    "stop_epoch": 1786752000,
+    "planned_stop_epoch": 1786752000,
+    "screened_candidates": 212,
+    "accepted_events": 0,
+    "open_intervals": 122
+  },
+  "speed_benchmark_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-screen-benchmark.json",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-worldbuilding-august.json"
+  ]
+}

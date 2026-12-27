@@ -1,0 +1,104 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "head_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+  "tree_sha": "fe5abbddd97f4b5d87d5db96d5f13c820e9d0a2c",
+  "checks": {
+    "workflow_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47192564798",
+    "conclusion": "success",
+    "node": {
+      "executed": 513,
+      "passed": 513,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": "success",
+    "world_random": "success"
+  },
+  "exact_bundle": {
+    "path": "/assets/index-NSSY6rr4.js",
+    "sha256": "a96323eacd953452aacb0da9dc460f25eeaf0224d3861842e2962f5cc88eba33",
+    "same_bytes_as_rebuilt_exact_product": true,
+    "browser_results": [
+      {
+        "browser": "158.0.8127.0",
+        "locality": {
+          "seed": 42,
+          "size": 9,
+          "biome": "deciduous_woodland",
+          "streams": {
+            "geography": 2200060437,
+            "poi": 1958658864
+          }
+        },
+        "overflow": {
+          "anchor": "-1,0",
+          "rejected": true,
+          "jsonUnchanged": true,
+          "message": "Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.\n×"
+        },
+        "errors": []
+      },
+      {
+        "browser": "158.0.8127.0",
+        "regions": [
+          6,
+          7,
+          8
+        ],
+        "manualPoi": {
+          "key": "poi:1:-1,1",
+          "kind": "ruins",
+          "name": {
+            "en": "Stone Watch",
+            "ru": "Каменный дозор"
+          }
+        },
+        "undo": true,
+        "redo": true,
+        "reload": true,
+        "pageErrors": []
+      }
+    ]
+  },
+  "independent": {
+    "node_direct": {
+      "executed": 5,
+      "passed": 5
+    },
+    "rollback_fixtures": {
+      "executed": 2,
+      "passed": 2
+    },
+    "tract": {
+      "seed": 2,
+      "prior_tract": {
+        "q": 0,
+        "r": 0
+      },
+      "candidate": {
+        "q": 1,
+        "r": 0
+      },
+      "targetSize": 8,
+      "coastalPreference": "coast",
+      "rejections": 30,
+      "reason": "coastal_river_endpoints_incompatible",
+      "result": "tract",
+      "same_coarse_map": true,
+      "original_unchanged": true,
+      "streams": {
+        "geography": 2560978679,
+        "poi": 1198940840
+      },
+      "method": "Fresh reviewer compared standalone call to production Classic rule selection through real App handler; no generator stub."
+    }
+  },
+  "acceptance": {
+    "AC01": "ordinary and direct headless first region; locality parity under seed 42",
+    "AC02": "named POI, two accepted turns, exact undo/redo",
+    "AC03": "atomic occupied/ID exhaustion controls and expected hydraulic rejection covered by green tests",
+    "AC04": "independent actual tract parity after 30 configured failures",
+    "AC05": "editor JSON reload and next continuation direct suite"
+  }
+}

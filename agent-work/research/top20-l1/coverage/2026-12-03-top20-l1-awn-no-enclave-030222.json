@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
+  "game_id": "AWN",
+  "operation_id": "AWN-obs-02",
+  "status": "completed",
+  "started_at": "2026-12-03T03:02:22.352Z",
+  "completed_at": "2026-12-03T03:12:32.759Z",
+  "target": "No-enclave acceptance case: preserve water and ruins across JSON save/reopen without inventing a settlement.",
+  "source_operation_ref": "agent-work/research/top20-l1/games/AWN.json#AWN-obs-02",
+  "product_context": {
+    "static_main_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "live_url": "https://app.hexcrawl.ru/",
+    "live_build_sha": "unknown",
+    "save_schema": "hexcrawl-map v15",
+    "exported_at": "2026-12-03T03:08:28.694Z"
+  },
+  "fixture": {
+    "preparation": [
+      "Removed the village POIs at 2,-2 and 2,-1.",
+      "Replaced the town POI at 3,-2 with ruins.",
+      "Retained the existing ruins at 7,-2 and lake terrain at 3,0."
+    ],
+    "expected": {
+      "settlement_count": 0,
+      "ruins": [
+        "3,-2",
+        "7,-2"
+      ],
+      "lake_hex": "3,0"
+    }
+  },
+  "evidence": {
+    "pre_export_ui": {
+      "settlement_count": 0,
+      "ruins_count": 2,
+      "lake_engraving_count": 1
+    },
+    "export_json": {
+      "sha256": "e16c5d2e747f8a4a4f351a0c34baab7ea2bfab2983caf469d69dba008241301e",
+      "bytes": 38973,
+      "version": 15,
+      "central_poi_kind_region_1": "ruins",
+      "other_ruins_hex": "7,-2",
+      "terrain_by_hex_key_3_0": {
+        "terrainOverride": "lake",
+        "lakeId": 1
+      },
+      "forbidden_settlement_kinds_found": [],
+      "note": "Normalized facts recorded; the browser-local download itself is not treated as a durable repository artifact."
+    },
+    "reopened_ui": {
+      "method": "Load JSON control, same exported document",
+      "status_text": "Game map restored.",
+      "settlement_count": 0,
+      "ruins_hexes": [
+        "3,-2",
+        "7,-2"
+      ],
+      "lake_engraving_count": 1
+    }
+  },
+  "acceptance": {
+    "given": "After the Fall map with water and ruins and no stable enclave.",
+    "when": "Export JSON and load that exact JSON again.",
+    "expected": "No stable enclave is invented; water and ruins persist.",
+    "observed": "Passed exactly: 0 settlement POIs, ruins at 3,-2 and 7,-2, and one lake engraving after reopen.",
+    "verdict": "passed"
+  },
+  "implementation_conclusion": {
+    "operation_status": "partial",
+    "passed_component": "no_enclave_save_reopen",
+    "remaining_component": "Native typed enclave→specific water/resource relation remains absent on the verified main schema.",
+    "score_or_rating_change": false,
+    "backlog_change": false
+  },
+  "limitations": [
+    "Live page did not expose a build SHA; product SHA is retained from the same-run static current-main audit, while live runtime evidence is URL+time+schema bounded.",
+    "This result proves the no-enclave branch only; it does not satisfy the separate W1/R versus same-named W2 structural-link case."
+  ]
+}

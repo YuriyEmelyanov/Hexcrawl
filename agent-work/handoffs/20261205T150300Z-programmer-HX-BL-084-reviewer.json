@@ -1,0 +1,50 @@
+{
+  "task_id": "HX-BL-084",
+  "pr": 538,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/538",
+  "branch": "agent/hx084-biome-fill",
+  "head_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+  "head_tree_sha": "8dc6eeb55bff3e0832ce8c3e83eeb6dfec7d4e95",
+  "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+  "integration_tree_sha": "db7b25389108e81a6ed73b99857c07ddfceb4a0c",
+  "spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
+  "spec_version": "F1",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-05-HX084-biome-fill.json",
+  "release_authorized": false,
+  "role": "reviewer",
+  "stage": "independent_biome_fill_acceptance",
+  "evidence_ref": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/verification.json",
+  "result_ref": "agent-work/results/20261205T150300Z-programmer-HX-BL-084.json",
+  "full_check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47534980693",
+  "user_walkthrough": {
+    "package_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+    "before_release_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+    "asset_commit": "8436d2ea3fd4115febcbd262e7381381dd78c250",
+    "shown_in_chat": true,
+    "actions": [
+      "Открыть прибрежный Classic seed 42 с подготовленными биомами.",
+      "Сравнить смежные гексы пустыни/полупустыни и разделение воды.",
+      "Переключить масштаб на совместимой карте, открыть PNG и вид игрока."
+    ],
+    "assets": [
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/desktop-before.webp",
+        "sha256": "17a55bb738b529868a5abcc3273c9f0be782563d18c861efed018ba67bf5ff88"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/desktop-after.webp",
+        "sha256": "d8e4a34f4c348aee8242a8b7cf923d964509bebcb4a22bddc7d49ae8897735f1"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/mobile-before.webp",
+        "sha256": "07141be6a670b865325f0ce3bd530f8d0500880242da382cc859415f41224b83"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/mobile-after.webp",
+        "sha256": "66701e3c4001fafabf2919d66ba4bd1b8ebce8680e79173bdc55de5fd2e0f575"
+      }
+    ],
+    "visual_note": "Captured against the exact integrated product source. Last commit changed only browser checks. Renderer bytes are equivalent to captured integrated runtime."
+  },
+  "next_step": "Независимо проверить PR №538 8992479 по FILL-AC01–04 на текущей базе main. Собрать и проверить семь заливок, малое озеро на сетке 1 миля, PNG и VTT. Проверить полный Check точного SHA до передачи на приватный стенд."
+}

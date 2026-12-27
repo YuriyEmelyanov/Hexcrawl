@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage_id": "REROLL",
+  "state": "implementation_checkpoint",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/541e61a/verification.json",
+  "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-exterior-rivers.json",
+  "remaining_work": [
+    "Случай, когда первоначальный речной стык действительно смещён либо исчез, пока не закрыт. Отдельно проверить изменения точки слияния или зависимости внешней переправы.",
+    "Для смешанной реки в этом проходе покрыт один непрерывный внешний отрезок с сохраняемыми точками контакта с дорогой и сетью.",
+    "Полный CI и независимая приёмка всего F1 идут отдельными шагами. Публикация этого SHA не согласована."
+  ],
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №528 с проверки смещения или исчезновения старого речного стыка. Получить новый регион с сохранённым внешним руслом и допустимыми соединением и переправами по F1-AC4 и F1-AC7. Затем полный CI и независимая приёмка.",
+  "implementation_authorized": true,
+  "publication_authorized": false
+}

@@ -1,0 +1,21 @@
+{
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "status": "ready_for_revision",
+  "pr": 533,
+  "head_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "branch": "agent/hx081-vtt-party-placement",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/20261204T162741Z-reviewer-HX-BL-081-legacy-https.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47372081846/job/145177332900",
+  "issue": {
+    "type": "test_fixture",
+    "observed": "HTTPS прогон на точном SHA получил 409 на первом предложении маршрута в старой тестовой комнате.",
+    "expected": "Старая комната в сценарии миграции уже содержит отряд на 0,1, поэтому принимает маршрут, а проверка новой комнаты сохраняет обязательную ручную постановку.",
+    "cause": "Фикстуры берут тело первого /open новой комнаты, в котором F2 передаёт position:null. Наследуемые сценарии обновления рисунка и восстановления копии должны явно задавать старую позицию 0,1.",
+    "implementation_scope": "Только вид подготовки двух фикстур в HTTPS-прогоне. Сохранить главную ветку поведения и проверки миграции/restore."
+  },
+  "next_step": "В HTTPS-прогоне явно создать уже размещённый отряд на 0,1 для старого снимка и обеих политик восстановления. Повторить тест, включая неизменность запрета движения до первого размещения.",
+  "release_authorized": false
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-release1-18a0f5e",
+  "next_role": "programmer",
+  "pr": 522,
+  "head_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-release1-18a0f5e.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release1-18a0f5e/verification.json",
+  "authority_status": "approved_existing_scope_only",
+  "finding": {
+    "id": "HX078-AC03-FORD-LEGACY-RESUME",
+    "severity": "P2",
+    "status": "open",
+    "title": "В старой комнате смешанные копии дороги и тропы рисуют брод дважды",
+    "requirement": "VTT-R04",
+    "acceptance_ids": [
+      "VTT-AC03",
+      "VTT-AC08",
+      "VTT-AC12"
+    ],
+    "observed": {
+      "restored_player_strokes": 5,
+      "restored_master_strokes": 6,
+      "editor_player_strokes": 2,
+      "editor_master_strokes": 3,
+      "restoreByLink": 2,
+      "restoreByFile": 2,
+      "openFromEditor": 1,
+      "roomStatePreserved": true
+    },
+    "expected": "Один брод со штатными подходами у мастера и игроков на обоих путях восстановления. Сохраняется игровое состояние и прежнее приглашение.",
+    "source_refs": [
+      "src/saveValidation.ts:168–178",
+      "src/App.tsx:12831–12843",
+      "scripts/vtt-preview/routes.mjs:43–54,89–118"
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release1-18a0f5e/verification.json"
+  },
+  "next_step": "Программисту завершить HX078-AC03-FORD-LEGACY-RESUME: распознать полный архивный дубликат брода дороги и тропы по одному знаку переправы и общим границам участка. Восстановленный рисунок должен сохранить форму, тип и направление первой копии как редактор. Сверить оба порядка, отдельные пути, дорогу и тропу по отдельности, паром, прежнюю ссылку и игровое состояние. Передать новый SHA на независимую приёмку.",
+  "acceptance": [
+    "На архивной копии одной дороги с обратным сегментом типа тропа проверить восстановление по ссылке и через старый приватный JSON. Повторить в обратном порядке копий. Рисунок игрока и мастера совпадает с запуском из редактора.",
+    "Сопоставить полные группы с одной отметкой брода и общими внешними концами по наблюдаемым данным. Сохранить отдельный соседний участок и игровое состояние. Повторить контроль однородных копий, парома и старого файла.",
+    "Расширить существующую проверку архива смешанными данными и передать новый SHA с браузерным evidence."
+  ],
+  "release_authorized": false
+}

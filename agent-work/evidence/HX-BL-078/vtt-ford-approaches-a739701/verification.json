@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-1",
+  "pr": 522,
+  "head_sha": "a739701dd76a405b9dd7710603d9932fe546d2de",
+  "base_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "prior_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
+  "finding_id": "HX078-AC03-FORD-LEGACY-RESUME",
+  "scope": [
+    "VTT-R04",
+    "VTT-AC03",
+    "VTT-AC08",
+    "VTT-AC12"
+  ],
+  "result": "В сохранённых комнатах исправлены брод и границы подходов. Для дороги и тропы восстановление по прежней ссылке мастера и через старый приватный JSON совпало с повторным запуском из редактора. Подходы заканчиваются на границе брода. Сохранены позиция, история, ревизия, неподтверждённый ход и старая ссылка игрока.",
+  "method": "Матчинг полных сохранённых групп «подход, брод, подход» по стилю и совпадающим границам. У повторно сохранённого рисунка допускается совпадающая пара без второго брода. При восстановлении сохраняется направление первого сохранённого участка, включая фазу тропы.",
+  "checks": {
+    "node": {
+      "status": "passed",
+      "executed": 2,
+      "passed": 2,
+      "skipped": 0
+    },
+    "browser": {
+      "status": "passed",
+      "fixture": "test/fixtures/e5-river-editor.json with reversed duplicate segment",
+      "road": {
+        "geometry": {
+          "checkpoint": "actual-road-artwork",
+          "directAndPrivateMatch": true,
+          "matchesEditor": true,
+          "playerRouteStrokes": 2,
+          "masterRouteStrokes": 3
+        },
+        "state": {
+          "beforeArtwork": 3,
+          "afterArtwork": 4,
+          "afterDirectReload": 1,
+          "afterPrivateImport": 1,
+          "afterEditorReopen": 1,
+          "playerLinkPreserved": true,
+          "positionPreserved": true,
+          "revisionPreserved": true,
+          "historyPreserved": true,
+          "proposalPreserved": true,
+          "secondCleanPlayer": true
+        },
+        "identical_screenshot_sha256": "7ae531c588bd033f53b7c3c8bff320c99e09cc659362e5ed2a23a67452838545"
+      },
+      "trail": {
+        "geometry": {
+          "checkpoint": "actual-road-artwork",
+          "directAndPrivateMatch": true,
+          "matchesEditor": true,
+          "playerRouteStrokes": 2,
+          "masterRouteStrokes": 3
+        },
+        "state": {
+          "beforeArtwork": 3,
+          "afterArtwork": 4,
+          "afterDirectReload": 1,
+          "afterPrivateImport": 1,
+          "afterEditorReopen": 1,
+          "playerLinkPreserved": true,
+          "positionPreserved": true,
+          "revisionPreserved": true,
+          "historyPreserved": true,
+          "proposalPreserved": true,
+          "secondCleanPlayer": true
+        },
+        "identical_screenshot_sha256": "ffdf0a2b1efe8a5d9f6c5139dcd04fb31bf864b21f5852ad2ff28c78180348c9"
+      },
+      "production_assets_verified_by": "same patched route source verified against remote tree",
+      "browser_local": true
+    },
+    "sites_bundle": {
+      "status": "passed",
+      "command": "npm run build:vtt-sites",
+      "exact_head": "a739701dd76a405b9dd7710603d9932fe546d2de"
+    },
+    "full_local_check": {
+      "status": "incomplete_timeout",
+      "exit_code": 124,
+      "replacement": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46542546316"
+    },
+    "ci": {
+      "run_id": 46542546316,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": []
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46542546316",
+      "exact_head": "a739701dd76a405b9dd7710603d9932fe546d2de"
+    },
+    "integration": {
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+      "tree_sha": "2b46ba8288983205499b863b75b568f27aa00a1d"
+    },
+    "hosted": {
+      "status": "not_verified_for_exact_head"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
+    "head_sha": "a739701dd76a405b9dd7710603d9932fe546d2de",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node test/vttRoutes.test.mjs",
+    "scenario": "Один существующий сценарий восстановления проверяет полные архивные тройки дороги и тропы у мастера и игрока. Два входных состояния каждой геометрии: исходный снимок и снимок после удаления второго штриха. Сохраняются соседняя дорога и состояние.",
+    "risk": "Старый тест считал штрихи, но пропускал перекрытие брода подходами с неверными концами.",
+    "reuse_or_new_reason": "Расширен существующий тест восстановления. Прогон Chromium с реальными сохранениями временный.",
+    "count_source": "git diff d967df88abbb456d00ab587cd8033e4f87a0b349..a739701dd76a405b9dd7710603d9932fe546d2de -- test/vttRoutes.test.mjs",
+    "executed": 2,
+    "passed": 2,
+    "skipped": 0,
+    "baseline": {
+      "executed": 2,
+      "passed": 1,
+      "failed_expected": 1
+    }
+  },
+  "screens": [
+    "agent-work/evidence/HX-BL-078/vtt-ford-approaches-a739701/previous-restore.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-ford-approaches-a739701/restored-ford.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-ford-approaches-a739701/restored-trail.jpg"
+  ],
+  "recorded_at": "2026-12-01T00:10:00.795Z"
+}

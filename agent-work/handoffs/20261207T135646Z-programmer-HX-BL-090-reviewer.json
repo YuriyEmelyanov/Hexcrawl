@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "programmer",
+  "stage": "preserve_effect_list_position_when_leaving_editor",
+  "run_id": "20261207T135646Z-programmer-HX-BL-090",
+  "launch_started_at": "2026-12-07T13:55:42Z",
+  "completed_at": "2026-12-07T14:05:29Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "status": "completed",
+  "pr": 544,
+  "head_tree_sha": "930834d00635997cc412dff29ae80fb3cf9f639a",
+  "summary": "Список эффектов сохраняет положение и видимость редактируемой строки после отмены или Escape.",
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T135646Z-programmer-HX-BL-090/verification.json",
+  "checks": {
+    "npm_check": "pass",
+    "unit_total": 561,
+    "production_https": "pass",
+    "sites_build": "pass",
+    "sites_worker_classic_and_crows": "pass",
+    "required_ci": {
+      "id": 47836891251,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 785,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47836891251/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47836891251/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "release_authorized": false,
+  "result_ref": "agent-work/results/20261207T135646Z-programmer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T13:56:45Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T14:05:30Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "После GitHub Check независимо подтвердить TIME-AC14 на точном SHA PR №544. После приёмки обновить общий приватный стенд.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T135646Z-programmer-HX-BL-090-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md",
+  "required_check": "Check",
+  "case": "TIME-AC14",
+  "next_after_acceptance": "programmer updates shared owner-only private site from v42",
+  "private_site": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "private_baseline_version": 42
+}

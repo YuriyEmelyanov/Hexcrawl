@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap18-020035",
+  "status": "partial_source_blocked",
+  "stage": "r/DnD eighteenth exact November comment gap recovery",
+  "started_at_utc": "2026-12-03T01:25:53.162Z",
+  "stage_started_at_utc": "2026-12-03T02:00:53.578Z",
+  "checkpointed_at_utc": "2026-12-03T02:01:50.117Z",
+  "goal": "Close r/DnD comments 2026-11-18T23:09:28Z–2026-11-19T00:00:00Z.",
+  "last_successful_step": "Reverse limit=5 returned five rows and established the upper-side archive is reachable.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments search",
+    "action": "forward pagination",
+    "safe_locator": "r/DnD after=1795043367 limit=10 then limit=5 sort=asc"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Forward boundary could not produce the first page; exact completeness cannot be claimed.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-020035-source-check.json"
+  ],
+  "exact_continuation": "Retry forward after=1795043367 with limit=5 after cooldown, then paginate to 1795046400 and reconcile with the saved reverse boundary.",
+  "needs_owner_action": false,
+  "result": {
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "open_windows_unchanged": 35
+  },
+  "refs": {
+    "source_check": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-020035-source-check.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-020035.json"
+  }
+}

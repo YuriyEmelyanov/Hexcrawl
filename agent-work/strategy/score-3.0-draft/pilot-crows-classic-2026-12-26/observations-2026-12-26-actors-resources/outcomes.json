@@ -1,0 +1,522 @@
+{
+  "CROWS": {
+    "P01.4": {
+      "outcome": "PASS",
+      "observation": "Actual owner hero/avatar 40 possibilities, choice synchronized owner→GM and GM→owner, third player has no portrait trigger/hero card; authoritative assignment/revocation revisions independent, stale and guest assign reject. Avatar and controller are separate.",
+      "evidence": [
+        {
+          "path": "test/browser/hero-avatar.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/hero-avatar.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "fd0b5979e89625d4e81a859aeeca89e20ea28c89",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/vttHeroCards.test.mjs",
+          "source_blob": "9d66479ff67c98c5816fc431da6b4895241d4fa5",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/heroAvatar.test.mjs",
+          "source_blob": "e0b3758a40c3185a56f239967380040c0b676010",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P03.2": {
+      "outcome": "PASS",
+      "observation": "Actual owner creates dog and named cat with distinct independent IDs/profile and icons, F5 retains, other player no private sheet or pet source; dog placed as separate battle actor, cannot mount, independent token movement; actual horse/elephant mount, capacity and passenger/dismount on separate tokens, no ordinary pet treated as mount.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-ordinary-pets.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-ordinary-pets.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "1c10d8db8fe0f781ab94a087c83d143d96c1baa7",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-battle-mount.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-mount.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "8670cd8dc181a97e241b4d0be7ef2f6d25704f0e",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P04.1": {
+      "outcome": "PASS",
+      "observation": "Actual 99→100 XP threshold, before rest level buttons blocked; after rest increase max and level, no XP debit; trait 500+1000, spending1500 of2000 cumulative XP, same level, same perks after F5. Unit atomic permission+rest gate, no duplicate, cumulative level continues past10.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-advancement.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-advancement.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "3759913068ae457164c0bcd35e0573333be72503",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsAdvancement.test.mjs",
+          "source_blob": "b019bd0374494b0cb728c60c00cbca4700b20c8e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/crowsAdvancementRoom.test.mjs",
+          "source_blob": "73dcf2bd0b063ea7ac24653def47e15ea0848cac",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R02.2": {
+      "outcome": "PASS",
+      "observation": "Actual carried shortbow both hands, one authorized shot despite lost response, exact arrow debit once, Fire Hands from actively held book, packed item has no action. Actual foreign guest token action hidden. Unit weapon/UD/AMMO authoritative item, depleted/no compatible ammo rejected, replay unchanged, no imagined target mutation.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-item-activation-catalog.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation-catalog.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-item-activation.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "b4859fbbb1ed77b057b4373f7265fc87bc11f57f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crow-item-activation.test.mjs",
+          "source_blob": "319f4d6e4d8277a3f757e49de986cf8386d4cc0e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/battle-hero-actions.test.mjs",
+          "source_blob": "18bb8e8ea7b9c19ada4843ee453cbbcf57fe8a3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R02.3": {
+      "outcome": "PASS",
+      "observation": "Actual same Crows suit+shield AD3+2=5→4+2=6, selected armor piece edit via battle and guest sheet reflects6/10; unarmored no AD. Unit selected repair chosen suit only, shield separate, ordinary rest no repair exact from prior targeted case.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-crow-vital-chain.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-vital-chain.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a117f3d5f0ad7ce3e70fcd97e5bd56aec0309118",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsEquipment.test.mjs",
+          "source_blob": "3c9334376514c290d3f6a13ed94e68cf17e1fc64",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "prior": "../observations-2026-12-26-archive-rest/rest-no-repair.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R03.1": {
+      "outcome": "PASS",
+      "observation": "Actual two owners ration transfer while existing rest draft open, giver3→2 receiver0→1 with distinct split ID, one accepted command; stash transfer exact item ID retained. Unit whole/partial transfer no copies, recipient no room/permission rejects nonmutating, replay idempotent and restores.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r6-resources.mjs",
+          "source_blob": "fb9670d80d2eaf394ddf5171ba8b20741d4d9170",
+          "local_exact_recheck": "crows-r6-resources.log"
+        },
+        {
+          "path": "test/crowsInventoryTrade.test.mjs",
+          "source_blob": "78f55e3b0e34163bd192d10ee9d9b282b948d343",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R04.2": {
+      "outcome": "PASS",
+      "observation": "Actual per-owner 3→2+0→1 ration transfer only after voluntary action; no private stock disclosed, open plan recalculates. Ordinary unit eligible/debit no recovery for unfed, no forced access, guest cannot edit other watch/own provision. Authorized inn meal only one per visit and no second debit on interruption.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r6-resources.mjs",
+          "source_blob": "fb9670d80d2eaf394ddf5171ba8b20741d4d9170",
+          "local_exact_recheck": "crows-r6-resources.log"
+        },
+        {
+          "path": "test/browser/crows-day-procedure.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-day-procedure.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "0d44d9daf3a8e934a4f05a26f6fc8245062a75b5",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/crowsInventoryTrade.test.mjs",
+          "source_blob": "78f55e3b0e34163bd192d10ee9d9b282b948d343",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "prior": "../observations-2026-12-26-archive-rest/rest-no-repair.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R05.4": {
+      "outcome": "PASS",
+      "observation": "Actual GM wage outstanding after rest; no auto charge, fake item named gc cannot fund; insolvent option disables, authorized payer13→3, single paid receipt, F5 unchanged and guest has no GM controls. Unit explicit unpaid/debt/settled exactly once, no repeat or uncontained arbitrary money charge.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-r4-hireling-payment.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-r4-hireling-payment.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "430f4cc088544afa3005aaff8103395dc5301866",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsRestR4.test.mjs",
+          "source_blob": "9b1835261e97457ee60000f6b50335b564534ba0",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H06.2": {
+      "outcome": "PASS",
+      "observation": "Actual linked overland encounter creates scene with exact rolled composition+same hero, private until GM shares; repeated link/F5 stable IDs. Combat stamina change read back by guest; hide/return then ordinary intended regional movement to2,0 and resolve encounter, camp restores same hero. Production exact follow-up controlled natural combat confirmed. This is local fight integration, not full dungeon loop.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        },
+        {
+          "postrelease": "agent-work/evidence/releases/2026-12-26-pr582/postrelease-qa/REPORT.md"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Same actor/resources across hero sheets and battle, actual guest/GM two-way stamina update, other guest blocked. New linked dungeon in development is not credited to current production.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Current stamina and combat/sheet readback 2→4→6 and privacy pass; bounded invalid current/max update and override not explicitly verified in this fixture.",
+      "evidence": [
+        {
+          "path": "test/browser/vtt-battle-hero-quick.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-battle-hero-quick.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "cb407f1c5ca277f8c28e053759bc7508163ac440",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-crow-vital-chain.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-vital-chain.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a117f3d5f0ad7ce3e70fcd97e5bd56aec0309118",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P05.2": {
+      "outcome": "PARTIAL",
+      "observation": "Canonical worn armor and held shield derive actual protection, battle reads same per-item values. No whole live equip/remove→already linked battle roundtrip yet.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-item-activation.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "b4859fbbb1ed77b057b4373f7265fc87bc11f57f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/vtt-crow-vital-chain.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/vtt-crow-vital-chain.mjs",
+              "job_id": 160725948431,
+              "blob_sha": "a117f3d5f0ad7ce3e70fcd97e5bd56aec0309118",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948431"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsEquipment.test.mjs",
+          "source_blob": "3c9334376514c290d3f6a13ed94e68cf17e1fc64",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R02.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual held/packed shield and wardrobe toggles, canonical armor negative on invalid slots; linked live combat action update after don/removal not established in one workflow.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-item-activation.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "b4859fbbb1ed77b057b4373f7265fc87bc11f57f",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/browser/crows-wearables.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-wearables.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "e6590f9286c0c2830f6a92291c041178dfae4e19",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crowsEquipment.test.mjs",
+          "source_blob": "3c9334376514c290d3f6a13ed94e68cf17e1fc64",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/battle-hero-actions.test.mjs",
+          "source_blob": "18bb8e8ea7b9c19ada4843ee453cbbcf57fe8a3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "R02.4": {
+      "outcome": "PARTIAL",
+      "observation": "Crows weapon two-hand, belt ammo and slot constraints pass; source applicability remains partial for broad generic equipment condition, no full-case credit.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-item-activation-catalog.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-item-activation-catalog.mjs",
+              "job_id": 160725948580,
+              "blob_sha": "24783ada8ffd46de49eca5fb1a8204ab708b692d",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948580"
+            }
+          ]
+        },
+        {
+          "path": "test/crow-item-activation.test.mjs",
+          "source_blob": "319f4d6e4d8277a3f757e49de986cf8386d4cc0e",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        },
+        {
+          "path": "test/crowsEquipment.test.mjs",
+          "source_blob": "3c9334376514c290d3f6a13ed94e68cf17e1fc64",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "H04.4": {
+      "outcome": "PARTIAL",
+      "observation": "Actual rolled composition linked, not forced until GM shares; exact actors retained; applicable protections at transition not independently verified.",
+      "evidence": [
+        {
+          "path": "test/browser/crows-encounter-battle.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/crows-encounter-battle.mjs",
+              "job_id": 160725948508,
+              "blob_sha": "2970ed2181c343cbb44e540c1551c2d53bf81c0b",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948508"
+            }
+          ]
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  },
+  "CLASSIC": {
+    "R02.2": {
+      "outcome": "PASS",
+      "observation": "Actual Classic sword selected directly from held inventory, exactly one chat result and same actor in linked battle after stale response; foreign player sees no attack, no Crows formula/damage. Unit request binds actual entry ID; empty pack exposes only neutral basic actions, exact actor/item retry checks.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/battle-hero-actions.test.mjs",
+          "source_blob": "18bb8e8ea7b9c19ada4843ee453cbbcf57fe8a3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    },
+    "P05.1": {
+      "outcome": "PARTIAL",
+      "observation": "Actual same original actor across sheet, equipment, private archive and linked battle, stale action retry exact; no full dungeon context or all characteristic readback yet.",
+      "evidence": [
+        {
+          "path": "test/browser/classic-hero-shell.mjs",
+          "ci_receipts": [
+            {
+              "command": "node test/browser/classic-hero-shell.mjs",
+              "job_id": 160725948096,
+              "blob_sha": "5eea822169195a506c79d2f083726b432ef35ed6",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948096"
+            }
+          ]
+        },
+        {
+          "path": "test/battle-hero-actions.test.mjs",
+          "source_blob": "18bb8e8ea7b9c19ada4843ee453cbbcf57fe8a3a",
+          "ci_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51983701239/job/160725948467",
+          "local_recheck": "hero-recheck.log"
+        }
+      ],
+      "previous": "NOT_RUN"
+    }
+  }
+}

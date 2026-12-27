@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-dnd-gapfix-233848",
+  "subreddit": "DnD",
+  "generated_at": "2026-12-02T23:45:39.533Z",
+  "status": "exact_gap_complete_comments_still_partial",
+  "previous_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+  "previous_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-november-comment-patch-manifest.json",
+  "recovered_window": {
+    "start_inclusive": "2026-11-03T22:49:22Z",
+    "end_exclusive": "2026-11-03T22:54:22Z"
+  },
+  "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-233848-gap-manifest.json",
+  "source": {
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "query_shape": "after-only, sort=asc, limit=100; exact upper boundary applied locally",
+    "result": "200; 100 raw rows; 11 retained",
+    "boundary_proof": {
+      "raw_rows": 100,
+      "raw_first_created_utc": 1793746162,
+      "raw_last_created_utc": 1793747821,
+      "raw_last_after_window_end": true,
+      "retained_rows": 11,
+      "first_retained_created_utc": 1793746162,
+      "last_retained_created_utc": 1793746461,
+      "complete": true
+    },
+    "diagnostic": "The earlier two-sided after+before query timed out. Removing before avoided the query-shape timeout; the returned page crossed the exact end boundary."
+  },
+  "screening": {
+    "rows": 11,
+    "registry_entries_checked": 298,
+    "registry_matches": 0,
+    "thematic_matches": 0,
+    "strict_l1_candidates": 0,
+    "accepted_pairs": 0
+  },
+  "annual_effect": {
+    "strict_unique_author_tool_pairs_before": 204,
+    "strict_unique_author_tool_pairs_after": 204,
+    "november_pairs_before": 19,
+    "november_pairs_after": 19,
+    "registry_before": 298,
+    "registry_after": 298
+  },
+  "remaining": {
+    "november_comment_coverage": "partial",
+    "open_windows_before": 52,
+    "open_windows_after": 51,
+    "next_exact_window": {
+      "start_inclusive": "2026-11-06T17:42:31Z",
+      "end_exclusive": "2026-11-06T18:00:00Z",
+      "resume_after_epoch": 1793986950
+    }
+  },
+  "limitations": [
+    "Only the exact five-minute interval is newly closed; other r/DnD November comment windows remain open.",
+    "Arctic Shift is an independent archive index, not Reddit completeness proof beyond cursor and returned-page boundary checks.",
+    "Deleted records or images without textual tool attribution can remain unattributed."
+  ]
+}

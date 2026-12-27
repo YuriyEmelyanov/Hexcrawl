@@ -1,0 +1,116 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "run_id": "2026-12-03T163554Z-programmer-HX070-classic-command",
+  "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-classic-command.json",
+  "launch_started_at": "2026-12-03T16:35:54Z",
+  "completed_at": "2026-12-03T16:54:24Z",
+  "status": "implementation_checkpoint",
+  "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-classic-command-continue.json",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "1007b2c3dcff40160b3f7d537fb368db49d5aac5",
+  "tree_sha": "4b2c94ab5ac942a3c3daeec04464ca79d5c0b12e",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T16:44:08Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T16:54:24Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "implementation_completed": false,
+  "review_ready": false,
+  "release_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/c775f2c/verification.json",
+  "verification": {
+    "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+    "tree_sha": "4b2c94ab5ac942a3c3daeec04464ca79d5c0b12e",
+    "parent_sha": "1007b2c3dcff40160b3f7d537fb368db49d5aac5",
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "ci": {
+      "id": 47155790191,
+      "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191"
+    },
+    "local_node": "24.22.3",
+    "typecheck": "passed",
+    "build": "passed",
+    "focused_node": {
+      "passed": 29,
+      "total": 29,
+      "suites": [
+        "generationDiagnostics",
+        "seaRecovery",
+        "riverEndpoints"
+      ],
+      "method": "unchanged cases and harness on extracted command"
+    },
+    "native_command_and_editor": {
+      "cases": [
+        "first land region, full prior-HEAD equivalence",
+        "two continuations on seed42, authored note, full prior-HEAD equivalence",
+        "exact undo and redo, occupied anchor refusal leaves state",
+        "ordinary attempts with a controlled too-small footprint go to real tract after 30 attempts",
+        "fresh JSON import and next accepted geographic proposal"
+      ],
+      "command": "node compare-command.mjs <parent checkout> <candidate checkout>",
+      "scope": "The command's runtime import is native Node. Real legacy biome/river rule functions are passed from the verified VM harness. Production editor uses the same command with the same rule functions; final autonomous composition still needs the extracted river/biome module bindings.",
+      "stdout_ref": "agent-work/evidence/HX-BL-070/core02-F1/c775f2c/command-parity.stdout.txt"
+    },
+    "browser": {
+      "clicks": 19,
+      "completed": [
+        {
+          "mode": "coast",
+          "regions": 6
+        },
+        {
+          "mode": "auto",
+          "regions": 6
+        },
+        {
+          "mode": "mainland",
+          "regions": 6
+        }
+      ],
+      "regeneration": true,
+      "undo": true,
+      "jsonReload": true,
+      "errorRecovery": true,
+      "pageErrors": []
+    },
+    "test_change_summary": {
+      "base_sha": "1007b2c3dcff40160b3f7d537fb368db49d5aac5",
+      "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+      "added": 0,
+      "removed": 0,
+      "modified": 0,
+      "suite": "Node generation",
+      "scenario": "Shared command loader preserves VM rule injections and seeded world; logical cases unchanged."
+    },
+    "score": {
+      "criterion": "S02-C04",
+      "row": "CORE-02",
+      "applied_delta": 0,
+      "reason": "Private command architecture checkpoint. Autonomous exact standalone full package required."
+    }
+  },
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191",
+  "no_writing_processes_running": true,
+  "next_role": "programmer",
+  "next_step": "После зелёного Check на c775f2c подключить отдельные правила биомов и рек из PR №530 к перенесённой команде. Предъявить полный вызов из Node.js 24 без загрузки App и сверить всю карту, RNG, отказ и Undo/Redo."
+}

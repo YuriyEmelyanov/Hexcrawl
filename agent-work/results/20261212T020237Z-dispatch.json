@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "status": "completed_reserve_and_recorded_blocked_regular_queue",
+  "launch_started_at": "2026-12-12T02:02:37Z",
+  "launch_start_source": "first recorded UTC clock observation",
+  "completed_at": "2026-12-12T02:14:22Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "8ca7bf50fda0d0428f548f1218839b314e75a278",
+  "previous_launch_ref": "agent-work/results/20261212T003714Z-dispatch.json",
+  "product_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-109",
+      "role": "business_analyst",
+      "stage": "analyst_reserve_specification",
+      "run_id": "20261212T020506Z-business_analyst-HX-BL-109",
+      "claim_ref": "agent-work/claims/20261212T020506Z-business_analyst-HX-BL-109.json",
+      "launch_started_at": "2026-12-12T02:02:37Z",
+      "acquired_at": "2026-12-12T02:05:06Z",
+      "start_remaining_ms": 3451000,
+      "completed_at": "2026-12-12T02:06:45Z",
+      "status": "reserve_draft_revised",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Сравнил 300, 320 и 340 px слева и справа на существующем макете. Отделил площадь всего окна от рабочей зоны: по всему окну текущий макет даёт 69,12–71,89% открытым и 92,87–93,03% свёрнутым. Подготовил сценарий проверки ширины и выбранного гекса.",
+      "draft_ref": "agent-work/specs/HX-BL-109-reserve-draft.md",
+      "evidence_ref": "agent-work/evidence/HX-BL-109/20261212T020506Z-business_analyst-HX-BL-109/analysis.json",
+      "next_step": "Применить измеренные варианты и единый знаменатель после выбора компоновки. Затем сверить длинные RU/EN подписи и площадь на рабочем интерфейсе.",
+      "published": false,
+      "result_ref": "agent-work/results/20261212T020506Z-business_analyst-HX-BL-109.json",
+      "released_at": "2026-12-12T02:06:56Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-114",
+      "role": "business_analyst",
+      "stage": "analyst_reserve_specification",
+      "run_id": "20261212T020744Z-business_analyst-HX-BL-114",
+      "claim_ref": "agent-work/claims/20261212T020744Z-business_analyst-HX-BL-114.json",
+      "launch_started_at": "2026-12-12T02:02:37Z",
+      "acquired_at": "2026-12-12T02:07:44Z",
+      "start_remaining_ms": 3293000,
+      "completed_at": "2026-12-12T02:11:16Z",
+      "status": "reserve_draft_revised",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "На опубликованном VTT воспроизвёл отсутствие кнопки движения на первом экране 844×390 и уход поля чата из видимой области при уменьшении высоты. Добавил отделённые проверки геометрии, касания, клавиатуры и нативного соединения.",
+      "draft_ref": "agent-work/specs/HX-BL-114-reserve-draft.md",
+      "evidence_ref": "agent-work/evidence/HX-BL-114/20261212T020744Z-business_analyst-HX-BL-114/analysis.json",
+      "next_step": "Сверить обнаруженное поведение на реальном телефоне и применить сценарии к выбранному мобильному виду после решения по HX-BL-108.",
+      "published": false,
+      "result_ref": "agent-work/results/20261212T020744Z-business_analyst-HX-BL-114.json",
+      "released_at": "2026-12-12T02:11:28Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-110",
+      "role": "business_analyst",
+      "stage": "analyst_reserve_specification",
+      "run_id": "20261212T021204Z-business_analyst-HX-BL-110",
+      "claim_ref": "agent-work/claims/20261212T021204Z-business_analyst-HX-BL-110.json",
+      "launch_started_at": "2026-12-12T02:02:37Z",
+      "acquired_at": "2026-12-12T02:12:04Z",
+      "start_remaining_ms": 3033000,
+      "completed_at": "2026-12-12T02:13:25Z",
+      "status": "reserve_draft_revised",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Собрал начальный каталог семи кнопок VTT и проверил подписи RU/EN, доступные имена, выбранную вкладку и клавиатурный фокус на ПК и 320 px. Все области измерены на опубликованной сборке.",
+      "draft_ref": "agent-work/specs/HX-BL-110-reserve-draft.md",
+      "evidence_ref": "agent-work/evidence/HX-BL-110/20261212T021204Z-business_analyst-HX-BL-110/analysis.json",
+      "next_step": "Сверить набор с согласованной компоновкой и дополнить состояния недоступных действий, знаки карты и виджетов.",
+      "published": false,
+      "result_ref": "agent-work/results/20261212T021204Z-business_analyst-HX-BL-110.json",
+      "released_at": "2026-12-12T02:13:36Z"
+    }
+  ],
+  "claims_released": true,
+  "next": {
+    "task_id": "HX-BL-091",
+    "role": "reviewer",
+    "status": "review_env_blocked",
+    "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+    "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
+    "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
+    "readiness_probe": {
+      "local_real_webrtc": "0 ICE candidates from each peer; no delivery",
+      "ci_workflow_ref": ".github/workflows/check.yml",
+      "workflow_dispatch_on_exact_sha": 0,
+      "launch_blocker": "CLI has no authenticated GitHub session; browser is signed out and provides no Run workflow action.",
+      "continuation": "Run existing Check on feature/hx-bl-091-confirmed-route using authorized workflow access; verify the exact head SHA and use remaining ROUTE AC matrix."
+    }
+  },
+  "stop_reason": "native_review_blocked_no_further_concrete_reserve_step_in_current_inputs",
+  "time_gate": null,
+  "reserve_candidates": [
+    {
+      "task_id": "HX-BL-109",
+      "status": "completed_in_this_launch",
+      "result_ref": "agent-work/results/20261212T020506Z-business_analyst-HX-BL-109.json"
+    },
+    {
+      "task_id": "HX-BL-114",
+      "status": "completed_in_this_launch",
+      "result_ref": "agent-work/results/20261212T020744Z-business_analyst-HX-BL-114.json"
+    },
+    {
+      "task_id": "HX-BL-110",
+      "status": "completed_in_this_launch",
+      "result_ref": "agent-work/results/20261212T021204Z-business_analyst-HX-BL-110.json"
+    },
+    {
+      "task_id": "HX-BL-057",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-066",
+      "status": "skipped_after_review",
+      "reason": "R13 уже проверил обход класса рельефа. Для контролей водораздел/долина нужен подтверждённый источник стока RELIEF-RSV-Q02."
+    },
+    {
+      "task_id": "HX-BL-080",
+      "status": "skipped_after_review",
+      "reason": "Эпик агрегирует дочерние передачи. Следующие самостоятельные варианты уже в дочерней очереди."
+    },
+    {
+      "task_id": "HX-BL-087",
+      "status": "skipped_after_review",
+      "reason": "F0.9 содержит варианты состава запасов, передачи и приватного файла. Следующая редакция зависит от STOCK-Q01–Q04."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "status": "skipped_after_review",
+      "reason": "R13 уже учитывает новое правило закрытых вещей. Точная механика листа требует чистовых запасов и выбора профиля."
+    },
+    {
+      "task_id": "HX-BL-089",
+      "status": "skipped_after_review",
+      "reason": "R10 уже связан с принятым маршрутом. Объём исторического состава и мест определяется ROSTER развилками."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "status": "skipped_after_review",
+      "reason": "R13 уже покрывает согласованную запись припасов и EN. Следующие варианты расчёта зависят от DAY и STOCK."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "status": "skipped_after_review",
+      "reason": "F0.9 содержит макеты, HX-FB-034 и сценарии контроля. Для чистовой версии остались PLACE-Q01–Q03."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "status": "skipped_after_review",
+      "reason": "R13 уже уточняет доступ к месту из журнала. Остаток зависит от выбранного поведения карточек места."
+    },
+    {
+      "task_id": "HX-BL-095",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-097",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-098",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-099",
+      "status": "skipped_after_review",
+      "reason": "DUN-AC13 уже покрывает выбор клетки без раскрытия токена. Открыта точность текста результата и связь с видом локальной сцены."
+    },
+    {
+      "task_id": "HX-BL-100",
+      "status": "skipped_after_review",
+      "reason": "MAG-AC15 уже задаёт доступные начальные клетки и набор целей. Следующая уточняемая часть требует выбранной локальной геометрии."
+    },
+    {
+      "task_id": "HX-BL-101",
+      "status": "skipped_after_review",
+      "reason": "Последний резерв проверяет действия питомца. Дальнейший проход требует принятого бюджета хода и правил состава."
+    },
+    {
+      "task_id": "HX-BL-102",
+      "status": "skipped_after_review",
+      "reason": "PROGRESS-AC11 уже связывает рост и допустимую специализацию. Следующая чистовая часть зависит от правил листа и отдыха."
+    },
+    {
+      "task_id": "HX-BL-103",
+      "status": "skipped_after_review",
+      "reason": "VILL-AC13 проверяет закрытие и прежний ID. Отдельная реакция на ранее принятый заказ ждёт политики деревенского цикла."
+    },
+    {
+      "task_id": "HX-BL-104",
+      "status": "skipped_after_review",
+      "reason": "R5 содержит карту и адреса двух сессий. Состав материалов ждёт CORNATH-Q01–Q03."
+    },
+    {
+      "task_id": "HX-BL-106",
+      "status": "skipped_after_review",
+      "reason": "R1 этого цикла измерил клавиатурное изменение размера. Целевая компоновка и дальнейшее сравнение варианта ждут оценки макета."
+    },
+    {
+      "task_id": "HX-BL-107",
+      "status": "skipped_after_review",
+      "reason": "Следующий сценарий перестройки генератора зависит от выбора навигации и расположения основных команд."
+    },
+    {
+      "task_id": "HX-BL-108",
+      "status": "skipped_after_review",
+      "reason": "Следующий сквозной проход зависит от выбранной архитектуры единой панели и рабочей среды гостевого WebRTC."
+    },
+    {
+      "task_id": "HX-BL-111",
+      "status": "skipped_after_review",
+      "reason": "Критерии действий по роли уже заданы. Дальнейший проход требует выбранного размещения команд и источника допуска."
+    },
+    {
+      "task_id": "HX-BL-112",
+      "status": "skipped_after_review",
+      "reason": "Текущая палитра и проверки актуального выпуска зафиксированы. Для нового сравнения требуется согласованный набор сцен карты и приоритет слоёв."
+    },
+    {
+      "task_id": "HX-BL-113",
+      "status": "skipped_after_review",
+      "reason": "Следующий шаг требует выбранных правил видимости деталей при изменении масштаба. Базовая совместимость масштаба повторена на HX-BL-057."
+    },
+    {
+      "task_id": "HX-BL-115",
+      "status": "skipped_after_review",
+      "reason": "Основной следующий результат — проверка с новыми пользователями по S04-C01, для неё требуется фактическая выборка и согласованный протокол."
+    },
+    {
+      "task_id": "HX-BL-116",
+      "status": "skipped_after_review",
+      "reason": "Следующему сравнению нужен выбранный набор изображений и проверяемый биом в рамках действующих исключений."
+    },
+    {
+      "task_id": "HX-BL-117",
+      "status": "skipped_after_review",
+      "reason": "Следующий вариант требует правил приоритета подписей и контрольной сцены с согласованным набором длинных названий."
+    },
+    {
+      "task_id": "HX-BL-118",
+      "status": "skipped_after_review",
+      "reason": "Дальше нужен выбранный набор новых вариантов оформления сверх уже выпущенного экспорта с легендой."
+    },
+    {
+      "task_id": "HX-BL-119",
+      "status": "skipped_after_review",
+      "reason": "Следующее сравнение требует выбранных состояний обратной связи в согласованной компоновке."
+    },
+    {
+      "task_id": "HX-BL-120",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    },
+    {
+      "task_id": "HX-BL-121",
+      "status": "skipped_after_review",
+      "reason": "Действующее уточнение уже внесено в резервный черновик. Для следующей содержательной части нужны входные данные, указанные в карточке."
+    }
+  ],
+  "current_private_stand": {
+    "pr": 549,
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-122"
+    ],
+    "version": 62,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_16799875eeb88191ab2f718d5562c627",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "site_source_sha": "7c4d004181246294cbde209a810986f658a14cc4",
+    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+    "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+    "deployment_verified": true,
+    "owner_acceptance_pending": false,
+    "observed_at": "2026-12-12T02:14:22Z",
+    "observed_current_version": 62,
+    "deployment_status": "succeeded",
+    "main_matches_public_release": true,
+    "pause_condition_met": false
+  },
+  "open_pull_requests": [],
+  "publications_this_run": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T02:02:52Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-12T02:14:22Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false,
+    "recovery_performed": false,
+    "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
+  }
+}

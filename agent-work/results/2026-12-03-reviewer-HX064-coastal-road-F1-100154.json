@@ -1,0 +1,33 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "reviewer",
+  "run_id": "2026-12-03-reviewer-HX064-coastal-road-F1-100154",
+  "generation": 1972,
+  "pr": 531,
+  "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T10:17:01.886Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T10:22:18.002Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "verdict": "changes_requested",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-coastal-road-100154/checks.json",
+  "next": {
+    "task_id": "HX-BL-064",
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-road-F1-100154-programmer.json",
+    "step": "Исправить HX064-REV-ROAD-ORDER в №531. Определить конец по геометрии сегментов, сохранить старые рёбра, повторить перестановку и одиночный разворот и передать новый SHA."
+  },
+  "result": "Дорога строится на исходной карте. Два независимых запуска воспроизвели отсутствие цели на той же геометрии, когда меняется порядок хранения сегментов. Возвращено на точечное исправление по COAST-AC02b."
+}

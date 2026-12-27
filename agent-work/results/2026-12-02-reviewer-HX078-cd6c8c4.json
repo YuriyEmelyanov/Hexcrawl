@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+  "tree_sha": "826ea939552a621033056bf242514de7014293fd",
+  "role": "reviewer",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-cd6c8c4",
+  "status": "release_2_cd6c8c4_changes_requested",
+  "next_role": "programmer",
+  "next_step": "Исправить VTT2-REV-08 и VTT2-REV-09 одним пакетом миграции памяти. Воспроизвести старую комнату с правкой полноводности, проверить показ прежней формы и скрытие только этой реки, отдельно проверить различимость ранее посещённого гекса для мастера без выдачи гостю. Затем повторить поворот старой вкладки, общий брод, приватный импорт и полный Check на новом SHA.",
+  "review_ready": false,
+  "publication_authorized": false,
+  "execution_authorized": true,
+  "rework_from_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/score-assessment.json",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-cd6c8c4.json",
+  "findings": [
+    {
+      "id": "VTT2-REV-08",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R05",
+        "VTT2-R06"
+      ],
+      "title": "Река остаётся в памяти игрока после ручного скрытия, если мастер менял полноводность до восстановления комнаты",
+      "reproduction": "На сборке PR №523 открыть 5–6-мильную карту с рекой №1 в гексе 0,0. Оставить вкладку мастера открытой при обновлении сервиса до PR №524. Пройти четыре хода к 4,0 до обновления формата комнаты. В старой вкладке через «Создание карты» поменять полноводность с 2 на 4, сохраняя ID и русло. Вернуться в VTT, выгрузить приватный JSON и открыть его в новом мастере. Включить «Сейчас и ранее», выделить реку на карте, нажать «Скрыть». Проверить гостя по прежней ссылке, в том числе после перезагрузки.",
+      "actual": "Редактор изменил ширину с 5.33472 до 8.72954. Мастер получил 200 и отметку «Скрыто вручную». На карте игрока и после перезагрузки остался тот же штрих с прежней шириной 5.33472.",
+      "expected": "До скрытия игрок видит именно ранее показанную ширину. После скрытия эта же река целиком исчезает из гостевой памяти без удаления других рек или троп. Готовность проверяется одним сквозным сценарием смены версии, редактирования, скрытия и повторного входа.",
+      "source": [
+        "scripts/vtt-preview/map-memory.mjs:13",
+        "scripts/vtt-preview/routes.mjs:334"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+      "images": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-after-hide.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/guest-after-hide.jpg"
+      ]
+    },
+    {
+      "id": "VTT2-REV-09",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R04",
+        "VTT2-R06"
+      ],
+      "title": "После импорта старой комнаты мастер видит «Ещё не видели» на ранее посещённом гексе",
+      "reproduction": "В комнате PR №523 с картой Classic seed 42 начать на 0,0, пройти четыре подтверждённых хода, пока 0,0 уйдёт из обзора. В новой версии открыть ту же комнату через приватный JSON, включить «Сейчас и ранее». Сверить карту мастера и карту игрока по прежней ссылке.",
+      "actual": "Гекс 0,0 остаётся в истории до и после миграции. На карте мастера метка «Ещё не видели». Игроку гекс правильно не выдаётся, поскольку достоверного снимка нет.",
+      "expected": "На полной карте мастер должен отличать известный посещённый гекс от гекса, которого игроки ещё не видели. До нового наблюдения существующий запрет выдачи актуального содержимого гостю сохраняется.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:169",
+        "src/App.tsx:19619"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+      "images": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-legacy-history.jpg"
+      ]
+    }
+  ],
+  "confirmed_previous_findings": [
+    "VTT2-REV-05",
+    "VTT2-REV-06",
+    "VTT2-REV-07",
+    "VTT2-CI-01"
+  ],
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "acceptance": "Обе блокировки воспроизвести на этом SHA и исправить на одном новом. Сравнить скрытие конкретной реки с рядом расположенным самостоятельным объектом. Для ранее посещённого гекса без снимка мастер видит историю, а гость не получает свежих данных. Перепроверить сохранённые сценарии и полный Check.",
+  "verdict": "changes_requested",
+  "completed_at": "2026-12-02T07:11:57.748Z",
+  "result": "Закрыты два предыдущих замечания. При расширенной проверке совместимости воспроизведены два блокера миграции: скрытая река остаётся в памяти после правки полноводности, а посещённый гекс старой комнаты помечается как «Ещё не видели».",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-cd6c8c4-fixes.json",
+  "checks": {
+    "sites_build": "successful",
+    "node_targeted": {
+      "passed": 12,
+      "executed": 12,
+      "skipped": 0
+    },
+    "precise_checkout": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab"
+  },
+  "check_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46821901906",
+  "test_change_summary": {
+    "base_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+    "head_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+    "pr_base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/0c6dd2cde5171b62d1c955043efe5b338b51c389...cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+    "suites": [
+      {
+        "suite": "Node:test",
+        "path": "test/vttRoutes.test.mjs",
+        "added": 2,
+        "removed": 0,
+        "modified": 0,
+        "scenarios": [
+          {
+            "finding": "VTT2-REV-06",
+            "scenario": "Поворот той же карты из вкладки прежней версии, сохранение скрытия после перезапуска и отказ изменённой карте",
+            "reason": "Соседний тест обычного редактирования проверяет актуальный формат и не включает скрытие. Переиспользованы API модели и существующий набор."
+          },
+          {
+            "finding": "VTT2-REV-07",
+            "scenario": "Миграция двух встречных троп через общий брод и скрытие одной после пройденных ходов",
+            "reason": "Соседние тесты защищают форму брода и независимые объекты, но не различимость совпадающих участков пунктирных троп. Переиспользованы помощники модели и существующий набор."
+          }
+        ]
+      }
+    ],
+    "targeted": {
+      "executed": 12,
+      "passed": 12,
+      "skipped": 0
+    },
+    "prior_package_regression": {
+      "test_cases": 10,
+      "failed_exactly_new_cases": 2
+    },
+    "temporary_browser_diagnostics_counted": false,
+    "assessment": "Оба новых случая необходимы и чувствительны к прежним дефектам: первая проверка пересекает границу формата комнаты, вторая отличает наложенные встречные тропы. Они дополняют существующий набор. В новом запуске сравнены 12 узких проверок, все успешны. Смена полноводности до миграции и метка исторического гекса не покрыты этими тестами.",
+    "reviewer_targeted": {
+      "executed": 12,
+      "passed": 12,
+      "skipped": 0
+    },
+    "temporary_browser_diagnostic_counted": false
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T07:03:31.680Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T07:11:57.748Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "limitations": [
+    "Воспроизведение выполнено в Chromium на собранных версиях PR №523 и №524. Среда Sites эмулирована локально с SQLite-адаптером D1.",
+    "VTT2-Q02 о промежуточном рельефе вынесен за F2.1.",
+    "Независимый агент со свежим контекстом повторил ошибку сопоставления русла на модели и проверил источник метки истории. Основной проверяющий независимо подтвердил оба сценария в браузере."
+  ],
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-cd6c8c4.json",
+    "generation": 1344
+  },
+  "independent_peer": {
+    "used": true,
+    "scope": "read-only model reproduction and source review"
+  }
+}

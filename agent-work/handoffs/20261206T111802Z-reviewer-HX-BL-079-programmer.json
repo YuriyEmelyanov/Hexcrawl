@@ -1,0 +1,49 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "reviewer",
+  "to": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "0e64984c0957e1feff3817800c27cb255d799894",
+  "result_ref": "agent-work/results/20261206T111802Z-reviewer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T111802Z-reviewer-HX-BL-079/independent-review.json",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47642292273",
+  "finding": {
+    "id": "HX079-REV-05",
+    "severity": "medium",
+    "contract": "CHAT-AC02",
+    "introduced_in": "af38e332674b41aa91430eefecba41c6f7352122",
+    "file": "src/vttChat.ts",
+    "line": 107,
+    "observed": "With different Worker timestamps, accepted sequence 2 appeared before sequence 1 in a live player chat and after reload.",
+    "expected": "All clients display the relay’s accepted sequence consistently before and after reload; keep post-clear sibling history and drafts.",
+    "reproduction": {
+      "source": "Independent Chromium run on a fresh archive of exact tree, built Sites Worker and SQLite D1 adapter. Controlled POST-scoped clock offsets, actual Worker responses and app rendering.",
+      "sequence_1_at": 1796556076118,
+      "sequence_2_at": 1796556074729,
+      "live_order": [
+        2,
+        1
+      ],
+      "reload_order": [
+        2,
+        1
+      ]
+    }
+  },
+  "next_step": "Исправить HX079-REV-05 в PR №540: сохранять серверный порядок сообщений по sequence в пределах одного потока, в том числе при несовпадении времён Worker, и сохранить исправления черновика/очистки между вкладками. Повторить независимую проверку точного SHA.",
+  "expected_tests": [
+    "Worker sequence vs timestamp mismatch, live and reloaded",
+    "Same-context overlapping polls, retained post-clear event and draft",
+    "Previous cleared events absent and other browsers unchanged"
+  ],
+  "remaining_outside_this_fix": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false
+}

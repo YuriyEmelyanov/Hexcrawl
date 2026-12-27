@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-6fbec19-1400",
+  "claim_ref": "agent-work/claims/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
+  "generation": 1032,
+  "pr": 521,
+  "pr_number": 521,
+  "parent_pr": 519,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
+  "draft_integration_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
+  "date": "2026-11-29",
+  "recorded_at": "2026-11-29T11:13:23.385Z",
+  "role_selection_reason": "Review-ready exact SHA after programmer addressed two prior Sites findings; execution registry had no live conflicting owner.",
+  "status": "changes_requested",
+  "result": "Независимая приёмка подтвердила исправление сообщения о ненастроенном мастере, но выявила два блокирующих сценария: черновик входа удаляется до успешного открытия комнаты, а импорт той же карты после входа ошибочно возвращает старую комнату.",
+  "findings": [
+    "F521-SITES-SIGNIN-DRAFT-001",
+    "F521-SITES-MASTER-SETUP-002",
+    "F521-SITES-SIGNIN-ROOM-BINDING-003"
+  ],
+  "resolved_findings": [
+    "F521-SITES-MASTER-SETUP-002"
+  ],
+  "open_findings": [
+    "F521-SITES-SIGNIN-DRAFT-001",
+    "F521-SITES-SIGNIN-ROOM-BINDING-003"
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
+  "preliminary_score_delta": 0,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-29T11:06:40.392Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-29T11:13:23.385Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46245281368",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "test_change_summary": {
+    "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "One-shot sign-in draft loss and accidental reattachment to an old room.",
+    "reuse_or_new_reason": "The exact diff changes no permanent tests. Independent temporary Chromium, SQLite and Miniflare diagnostics prove two distinct regressions. The fix should extend existing VTT production coverage.",
+    "count_source": "git diff --name-status 1f2e1a5..6fbec19",
+    "executed": {
+      "github_ci": {
+        "jobs": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "temporary_chromium": {
+        "scenarios": 5,
+        "acceptance_passed": 3,
+        "blocking_findings": 2
+      },
+      "temporary_worker_sqlite": {
+        "scenarios": 1,
+        "passed": 1
+      },
+      "temporary_miniflare": {
+        "scenarios": 1,
+        "passed": 1
+      }
+    }
+  },
+  "next_role": "programmer",
+  "next_step": "На ветке PR №521 удерживать черновик входа до успешного /open и записи подтверждённого снимка; передавать явное намерение resume/new-room, не восстанавливать старый masterKey после импорта той же карты. Расширить существующий VTT production browser test двумя регрессиями и передать новый точный SHA на независимую проверку.",
+  "next_handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
+  "next_step_authorization": "approved_existing_HX078_review_fixes",
+  "owner_decision_required_for_next_step": false,
+  "limitations": [
+    "The sign-in HTTP redirect was locally simulated. Actual ChatGPT Sites sign-in, Cloudflare D1/ASSETS bindings, closed-site audience and account-isolated cache remain a later hosted validation.",
+    "No deployment or publication was performed."
+  ]
+}

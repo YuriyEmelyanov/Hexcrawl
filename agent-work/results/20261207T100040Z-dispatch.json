@@ -1,0 +1,233 @@
+{
+  "launch_started_at": "2026-12-07T10:00:40Z",
+  "completed_at": "2026-12-07T10:26:58Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T10:01:04Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T10:26:58Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
+    },
+    "restored": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "task_id": "HX-BL-090",
+      "role": "programmer",
+      "stage": "deploy_reviewed_calendar_to_private_stand",
+      "status": "private_owner_acceptance_ready",
+      "result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T100201Z-programmer-HX-BL-090/private-stand.json"
+    },
+    {
+      "sequence": 2,
+      "task_id": "HX-BL-085",
+      "role": "reviewer",
+      "stage": "independent_master_hero_cards_vtt",
+      "status": "master_slice_independently_accepted",
+      "result_ref": "agent-work/results/20261207T100434Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T100434Z-reviewer-HX-BL-085-business_analyst.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T100434Z-reviewer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 3,
+      "task_id": "HX-BL-085",
+      "role": "business_analyst",
+      "stage": "finalize_hero_link_and_restore_spec",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T100946Z-business_analyst-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T100946Z-business_analyst-HX-BL-085-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T100946Z-business_analyst-HX-BL-085/specification.json"
+    },
+    {
+      "sequence": 4,
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "stage": "implement_live_hero_link_and_assignments",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T101040Z-programmer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T101040Z-programmer-HX-BL-085-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T101040Z-programmer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 5,
+      "task_id": "HX-BL-087",
+      "role": "business_analyst",
+      "stage": "reserve_inventory_permissions_via_room_invitation",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T102159Z-business_analyst-HX-BL-087.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-087-reserve-draft.md"
+    },
+    {
+      "sequence": 6,
+      "task_id": "HX-BL-088",
+      "role": "business_analyst",
+      "stage": "reserve_crows_profile_after_personal_link_recovery",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T102258Z-business_analyst-HX-BL-088.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-088-reserve-draft.md"
+    },
+    {
+      "sequence": 7,
+      "task_id": "HX-BL-089",
+      "role": "business_analyst",
+      "stage": "reserve_outing_party_access_after_invitation_changes",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T102350Z-business_analyst-HX-BL-089.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-089-reserve-draft.md"
+    },
+    {
+      "sequence": 8,
+      "task_id": "HX-BL-094",
+      "role": "business_analyst",
+      "stage": "reserve_scene_journal_participant_after_link_recovery",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T102444Z-business_analyst-HX-BL-094.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-094-reserve-draft.md"
+    },
+    {
+      "sequence": 9,
+      "task_id": "HX-BL-098",
+      "role": "business_analyst",
+      "stage": "reserve_local_scene_reconnect_and_revoked_invitation",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261207T102543Z-business_analyst-HX-BL-098.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-098-reserve-draft.md"
+    }
+  ],
+  "stop_reason": "waiting_on_required_checks_and_owner_gates_after_available_reserves",
+  "next": {
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "722a2d4d49cacd5b7131957eb4abc067936f31b1",
+    "role": "reviewer",
+    "step": "После успешного Check на точном SHA независимо проверить назначения, вход по ссылке и JSON, сохранение, переназначение и отзыв. Затем передать реализацию полного восстановления комнаты по CARD-R07.",
+    "handoff_ref": "agent-work/handoffs/20261207T101040Z-programmer-HX-BL-085-reviewer.json",
+    "checked_at": "2026-12-07T10:26:58Z",
+    "remaining_seconds": 2022,
+    "min_remaining_seconds_exclusive": 1200,
+    "blocking_jobs": [
+      "browser",
+      "check"
+    ],
+    "workflow": {
+      "id": 47798913023,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 777,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47798913023/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47798913023/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-090",
+      "pr": 544,
+      "role": "owner",
+      "next_step": "Личная приёмка игрового времени PR №544 на общем приватном стенде v41. Перед публичным выпуском сверить актуальную базу и отдельное разрешение.",
+      "handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json",
+      "site_version": 41
+    },
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "role": "programmer",
+      "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    }
+  ],
+  "check_summary": {
+    "queue_ref": "agent-work/backlog.json",
+    "approvals_ref": "agent-work/approvals.json",
+    "locks_ref": "agent-work/execution-locks.json",
+    "locks_released": true,
+    "required_545_jobs": [
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "actual_pr_head": "722a2d4d49cacd5b7131957eb4abc067936f31b1",
+    "previous_public_release_verified": 542
+  },
+  "new_public_releases": [],
+  "private_deployments": [
+    {
+      "pr": 544,
+      "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+      "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+      "tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+      "verified_at": "2026-12-07T10:04:05Z",
+      "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "site_version": 41,
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_27db8919b8b08191b59516503b242abd",
+      "deployment_id": "appgdep_6b16847954308191969322173da7d04f",
+      "source_commit_sha": "6870e5b9da44cfc2d41ab1075e843e1b21c24b71",
+      "deployment_status": "succeeded",
+      "access": "owner-only",
+      "predecessor": {
+        "pr": 542,
+        "version": 40,
+        "release_ref": "agent-work/results/20261207-reviewer-HX063-PR542-release.json"
+      },
+      "hosting_only_differences": [
+        ".openai/hosting.json",
+        "drizzle/0004_vtt_chat.sql",
+        "drizzle/meta/_journal.json"
+      ],
+      "verification": {
+        "exact_code_tree": true,
+        "typescript": "passed",
+        "engraving_catalog": "passed",
+        "sites_build": "passed",
+        "github_required_run": 47704355592,
+        "independent_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json"
+      },
+      "scenario": [
+        "В VTT задайте 31 января, 23:30, и добавьте эффект «Свет» на 45 минут.",
+        "Скройте календарь и прибавьте 1 час. После возврата календаря должно быть 1 февраля, 00:30, а эффект должен истечь.",
+        "Переведите время назад. Эффект должен остаться истёкшим."
+      ],
+      "publication_authorized": false
+    }
+  ],
+  "active_project_claims": [
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-04-203102-islands"
+    }
+  ]
+}

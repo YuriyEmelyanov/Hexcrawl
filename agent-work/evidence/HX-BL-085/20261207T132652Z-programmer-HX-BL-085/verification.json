@@ -1,0 +1,40 @@
+{
+  "pr": 545,
+  "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+  "head_tree_sha": "5e38469b1d1d209f20dbb2f0eb810c11de33f00c",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "prior_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
+  "addressed_findings": [
+    "HX085-REV04"
+  ],
+  "criteria": [
+    "Delayed old read after 409 cannot clear the replacement token or cache",
+    "Reload opens assigned hero with the replacement access",
+    "Previously saved hero remains intact"
+  ],
+  "proof": {
+    "exact_red_green_module": "Old cache loss reproduced. The new implementation retained the replacement token, cache and assigned cards.",
+    "module_probe_sha256": "d4f88a437f7401422f3bcc4892d751edd64934d976279d2f8f6f72d1416b0957",
+    "browser_exact": "pass",
+    "browser_integrated": "pass",
+    "browser_result_sha256": "24d659382aeb58f18204c0b65432bf83c657218de2f79f32849f2cca7360ac49",
+    "initial_chromium_failures": "Renderer crashed before the test under concurrent load. Separate runs with a bounded Chromium renderer pool passed.",
+    "npm_check": "pass",
+    "unit_count": 562,
+    "vtt_unit": 45,
+    "worker_build": "pass",
+    "integrated_main": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+    "integrated_tree": "19733bedb76d96a98cbcbb92b5bb13e3a247d1db",
+    "required_ci": {
+      "id": 47831495518,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 783,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "release_authorized": false
+}

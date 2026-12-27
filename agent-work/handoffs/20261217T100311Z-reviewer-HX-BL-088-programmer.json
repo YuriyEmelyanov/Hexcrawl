@@ -1,0 +1,23 @@
+{
+  "task_id": "HX-BL-088",
+  "pr": 555,
+  "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "b33686df22da77504dab8cba11dbf3f2a325ddb0",
+  "check_status": "success",
+  "check_id": 50024163093,
+  "verdict": "changes_requested",
+  "finding": "HERO-06/04. RU 390. Гость создаёт героя с Разумом 2. Мастер связывает его с деревней 2,0 без открытия имени. Гость перезагружает страницу и вносит Тихий брод и Разум 1. После сохранения форма закрывается. При повторном входе Разум 1, поле деревни пустое. У мастера сохранён ID, запись пуста. hero-access.mjs скрывает данные, crow-sheet.mjs разрешает ввод, room-model.mjs игнорирует его. Нельзя молча терять ввод. Закрытое название, существующие записи и ID защитить.",
+  "reviewer": "review555",
+  "evidence_root": "agent-work/evidence/HX-BL-088/20261217T100311Z-reviewer-HX-BL-088/",
+  "next_step": "Исправить потерю вводимого игроком названия деревни при скрытой привязке без выдачи скрытых данных и перезаписи записи мастера. Повторить с привязкой и без, после отзыва, переподключения и восстановления. Проверить RU/EN.",
+  "next_role": "programmer",
+  "release_authorized": false,
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
+    "status": "changes_requested",
+    "awarded_delta": 0
+  },
+  "result_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json"
+}

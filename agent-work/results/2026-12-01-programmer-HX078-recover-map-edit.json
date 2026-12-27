@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-01-programmer-HX078-recover-map-edit",
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-recover-map-edit.json",
+  "claim_generation": 1206,
+  "role_selection_reason": "Прямое поручение владельца исправить подтверждённый блокирующий сбой в принятой разработке HX-BL-078.",
+  "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "implementation_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "candidate_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "status": "review_ready_map_edit_recovery",
+  "execution_state": "review_ready_map_edit_recovery",
+  "review_ready": true,
+  "review_ready_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+  "review_completed": false,
+  "review_verdict": "pending",
+  "review_status": "pending_independent_review",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему принять исправление HX078-RV-EDIT-ACK-LOSS на точном SHA fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9 и дереве ffe5672027845ff5fbe2a97a5b1e782c24b82c7a. Повторить обрыв после записи, обрыв до записи и опоздавший запрос, конкурирующий ход и вторую вкладку. Подтвердить прежнюю комнату, ссылку и актуальную правку на двух гостях. Целевой HTTPS-проход и отдельное разрешение выпуска сохраняются.",
+  "next_step_authorization": "approved_existing_task_independent_review",
+  "release_approved": false,
+  "release_authorized": false,
+  "release_ready": false,
+  "publication_authorized": false,
+  "published": false,
+  "checks_status": "passed",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179",
+  "current_review_package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+    "source_tree_sha": "0573cd453064341bcc79b0db7cf91379d5cbf136",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "3a653bd1a3415af3d305f65ea8b2bc0dd15bac2b",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "ffe5672027845ff5fbe2a97a5b1e782c24b82c7a",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179"
+  },
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_review_score_assessment_status": "pending_independent_acceptance",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-recover-map-edit.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/map-edit-recovery-fb2ee8f/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/map-edit-recovery-fb2ee8f/score-evidence.json",
+  "prior_review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-inline-minimum.json",
+  "visible_progress": "Сервер подтвердил правку после потери ответа. Мастер вернулся с правильной картой и прежней ссылкой, оба гостя увидели правку. При обрыве до записи мастер восстановил прежнюю карту, поздняя отправка отклонена, а правку можно повторить. Конкурирующее предложение гостя сохранено. Пока состояние нельзя проверить, мастер видит подтверждённую карту только для чтения. Вторая вкладка ждёт отправку из первой.",
+  "open_review_findings": [
+    "HX078-RV-EDIT-ACK-LOSS"
+  ],
+  "addressed_findings_pending_review": [
+    "HX078-RV-EDIT-ACK-LOSS"
+  ],
+  "branch": "agent/hx078-f11-resume",
+  "scope_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json",
+  "test_change_summary": {
+    "base_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+    "added": 4,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "Git diff 5ffbca4..fb2ee8f -- test/; 4 отдельных параметризованных браузерных случая и 1 существующий Node test.",
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "added": 4,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Независимые браузерные случаи: потеря ответа после записи с автономным чтением, потеря запроса до записи с поздним повтором, конфликт с предложением гостя, перезагрузка второй вкладки мастера во время записи."
+      },
+      {
+        "suite": "test/vttRoutes.test.mjs",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Существующий тест правки комнаты проверяет подтверждение и отказ, сохранность позиции и предложения, закрытие старой ревизии и безопасный повтор сверки."
+      }
+    ],
+    "reuse_or_new_reason": "В текущий HTTPS-сценарий добавлены новые развилки сетевого сбоя и параллельной работы. Существующая проверка модели комнаты дополнена инвариантами той же операции."
+  },
+  "checks": {
+    "run_id": 46606807179,
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "3a653bd1a3415af3d305f65ea8b2bc0dd15bac2b",
+    "integration_tree": "ffe5672027845ff5fbe2a97a5b1e782c24b82c7a",
+    "ci": [
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15466003517,
+        "name": "HX-BL-078-production-https",
+        "digest": "sha256:a7606818a689281a0e3492a7a33d85467d1fd9b51c420314336d341688e9f89c",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179/artifacts/15466003517"
+      }
+    ],
+    "integration_check": {
+      "status": "passed",
+      "command": "npm run check",
+      "node": "24.22.3",
+      "executed": 464,
+      "passed": 464,
+      "failed": 0,
+      "skipped": 0,
+      "typescript": "passed",
+      "build": "passed"
+    },
+    "https_preview": {
+      "status": "passed",
+      "suite": "test/browser/vtt-production-preview.mjs",
+      "new_cases_executed": 4,
+      "new_cases_passed": 4,
+      "whole_suite_passed": true,
+      "baseline_identical_reproducer": "Before fix: guest room advances, original invitation cannot be reopened after master reload."
+    },
+    "worker": {
+      "status": "passed",
+      "environment": "Exact merged client and Worker over local HTTPS with production D1 SQL migrations and SQLite adapter.",
+      "cases": [
+        {
+          "scenario": "lost-reply",
+          "verified": true,
+          "guestContexts": 2,
+          "sameInvitation": true,
+          "position": "-1,1"
+        },
+        {
+          "scenario": "lost-request",
+          "verified": true,
+          "guestContexts": 2,
+          "sameInvitation": true,
+          "position": "-1,1"
+        },
+        {
+          "scenario": "stale-revision",
+          "verified": true,
+          "guestContexts": 2,
+          "sameInvitation": true,
+          "position": "-1,1"
+        },
+        {
+          "scenario": "second-master-tab",
+          "verified": true,
+          "guestContexts": 2,
+          "sameInvitation": true,
+          "position": "-1,1"
+        }
+      ],
+      "confirmed_turn_before_lost_edit_reply": {
+        "scenario": "lost-reply",
+        "verified": true,
+        "guestContexts": 2,
+        "sameInvitation": true,
+        "position": "-1,1",
+        "confirmed_prior_turn": true
+      },
+      "classic_same_map_edit_and_two_guests": "passed",
+      "runtime_note": "Chromium renderer crashed in the grouped local attempt. All four scenarios passed when started independently on the same tree; broad Chromium preview also passed in local and CI environments."
+    }
+  },
+  "limitations": [
+    "На точном интегрированном дереве сборки Worker и клиента использовали локальный HTTPS и SQLite с тем же SQL-контрактом D1. Версию на согласованной площадке ChatGPT Sites предстоит подтвердить отдельно.",
+    "В Chromium браузерная блокировка согласует отправку и восстановление между вкладками одного профиля и одного origin. В браузерах без Web Locks сервер по-прежнему проверяет ревизию и отклоняет запоздавшую запись.",
+    "Программист передал исправление и проверяемые результаты для независимой приёмки. Пакет не опубликован."
+  ],
+  "forecast": {
+    "remaining_runs": [
+      1,
+      3
+    ],
+    "confidence": "low",
+    "next_visible_result": "Независимая сверка восстановления той же комнаты и двух гостевых вкладок на точном пакете.",
+    "excludes_owner_wait": true
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T08:11:13.455Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T08:39:37.406Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-01T08:39:37.406Z"
+}

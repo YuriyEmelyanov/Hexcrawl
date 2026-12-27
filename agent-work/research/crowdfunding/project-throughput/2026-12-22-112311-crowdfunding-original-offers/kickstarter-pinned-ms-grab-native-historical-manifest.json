@@ -1,0 +1,98 @@
+{
+  "run_id": "2026-12-22-112311-crowdfunding-original-offers",
+  "previous_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-all-outcome-dates-manifest.json",
+  "recorded_at": "2026-12-22T12:06:46Z",
+  "source_scope": {
+    "platforms": [
+      "Kickstarter",
+      "BackerKit",
+      "Gamefound",
+      "Crowdfundr",
+      "Game On Tabletop",
+      "CrowdRepublic",
+      "Ulule",
+      "Planeta.ru",
+      "Boomstarter"
+    ],
+    "launch_years": [
+      2010,
+      2026
+    ],
+    "years_inclusive": true,
+    "outcomes": "all in agreed scope",
+    "period_start_utc": "2010-01-01T00:00:00Z",
+    "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+    "latest_year_partial": true
+  },
+  "reviewed_unique": 363976,
+  "new_reviewed_unique_this_batch": 232,
+  "new_reviewed_unique_this_run": 2228,
+  "decision_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-ms-grab-native-historical-decisions.json",
+  "pending_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-ms-grab-native-historical-pending.json",
+  "by_platform_year": {
+    "Kickstarter": {
+      "2012": 1,
+      "2013": 1,
+      "2014": 3,
+      "2015": 4,
+      "2016": 4,
+      "2017": 18,
+      "2018": 50,
+      "2019": 112,
+      "2020": 36,
+      "2021": 3
+    }
+  },
+  "source_blobs": {
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/K2019.csv": "244e33513ba69d221f0de8a4dd46fc6b6841f210",
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter001.csv": "2d6f9204dc68476e078f067a70edc7d1ba270dd3",
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter002.csv": "daff56cc87beefac0b6425a2dc5fb7512a425d1e",
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter003.csv": "1026701dc6d3a8c84f2ac510d8102c543e785617"
+  },
+  "archive_inventory": {
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/K2019.csv": {
+      "physical_csv_records": 4255,
+      "input_eligible_rows": 3157,
+      "known_native_id": 1098,
+      "identity_conflicts": 0,
+      "reviewed": 123,
+      "unresolved": 3001,
+      "duplicate_rows": 33
+    },
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter001.csv": {
+      "physical_csv_records": 3691,
+      "input_eligible_rows": 1374,
+      "known_native_id": 2314,
+      "no_eligible_identity_and_launch": 3,
+      "identity_conflicts": 0,
+      "reviewed": 41,
+      "unresolved": 1330,
+      "duplicate_rows": 3
+    },
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter002.csv": {
+      "physical_csv_records": 3693,
+      "known_native_id": 2342,
+      "input_eligible_rows": 1349,
+      "no_eligible_identity_and_launch": 2,
+      "identity_conflicts": 0,
+      "reviewed": 34,
+      "unresolved": 1311,
+      "duplicate_rows": 4
+    },
+    "https://github.com/m-s-grab/crowdfunding_research/blob/bfe80abfc02517b1f8780f7069654d475138eb9c/data/Kickstarter003.csv": {
+      "physical_csv_records": 3688,
+      "input_eligible_rows": 1477,
+      "known_native_id": 2206,
+      "no_eligible_identity_and_launch": 5,
+      "identity_conflicts": 0,
+      "reviewed": 36,
+      "unresolved": 1437,
+      "already_reviewed_native_id": 2,
+      "duplicate_rows": 2
+    }
+  },
+  "method": "Exact native ID, original UTC launch with creator title and blurb across all categories, and explicit description of a funded consumer, board, miniature, dice, film, or independently identifiable non-game book product. Unclear RPG wording and combined formats held. Baseline ID set and in-run exact IDs subtracted.",
+  "rule_script_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/review-native-csv-offers.py",
+  "unique_pending": 7062,
+  "additional_manual_holds": 2
+}

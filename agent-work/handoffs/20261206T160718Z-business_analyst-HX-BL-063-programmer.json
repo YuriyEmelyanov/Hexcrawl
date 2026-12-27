@@ -1,0 +1,49 @@
+{
+  "task_id": "HX-BL-063",
+  "role": "business_analyst",
+  "stage": "finalize_png_legend_spec",
+  "run_id": "20261206T160718Z-business_analyst-HX-BL-063",
+  "launch_started_at": "2026-12-06T16:05:20Z",
+  "completed_at": "2026-12-06T16:08:42Z",
+  "head_sha": null,
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "branch": "main",
+  "result_ref": "agent-work/results/20261206T160718Z-business_analyst-HX-BL-063.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T16:06:06Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T16:08:42Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "final_spec_saved",
+  "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
+  "final_spec_version": "F1",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+  "score": {
+    "level": "L1",
+    "criterion": "S04-C04",
+    "baseline": 226.20730612751512,
+    "applied_delta": 0,
+    "expected_release_delta": "unknown"
+  },
+  "checks": [
+    "Проверена штатная цепочка SVG → PNG редактора на main.",
+    "Проверено, что проекция игрока используется существующим экспортом JSON, а PNG нужно добавить.",
+    "Четыре решения владельца связаны с критериями приёмки."
+  ],
+  "next_role": "programmer",
+  "next_step": "Реализовать F1 и передать точный SHA на независимую приёмку. Начать с PNG штатного редактора и проекции гостя на реальной карте.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T160718Z-business_analyst-HX-BL-063-programmer.json",
+  "from": "business_analyst",
+  "to": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
+  "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
+  "release_authorized": false,
+  "acceptance_environment": "local browser, then shared private stand"
+}

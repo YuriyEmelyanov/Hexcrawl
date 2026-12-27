@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "status": "implementation_checkpoint",
+  "run_id": "2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4",
+  "reason": "Приоритет HX-BL-069 по бэклогу; точный CI выявил падение HTTPS перед повторной независимой приёмкой.",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "pr": 528,
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
+  "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+  "result": "Изменён только HTTPS-сценарий: дождаться применения редактором текущей ревизии комнаты, подтвердить её в запросе замены и проверить новую идентичность точки. Полный production HTTPS сценарий прошёл локально.",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/f5d4041/https-ci.json",
+  "prior_evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
+  "test_change_summary": {
+    "base_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Playwright production HTTPS",
+    "scenario_risk": "Замена точки VTT на той же клетке после изменений комнаты, совместимость заметки игрока.",
+    "reuse_or_new_reason": "Точка синхронизации перенесена из зелёного PR №530; проверка идентичности и обязательные утверждения сохранены.",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/f5d4041af335f26d31b5eec84ccd7f72967c7b89"
+  },
+  "local_https": {
+    "mode": "production-https",
+    "editorOrigin": true,
+    "separateMasterAndPlayerOrigins": true,
+    "productionEntry": true,
+    "confirmedMove": true,
+    "roomRestart": true,
+    "samePlayerLink": true,
+    "authorisedProjectionAfterRestart": true,
+    "publicBundleSecretFree": true,
+    "isolatedRooms": true,
+    "sameMapEditorRecovery": true,
+    "linkedEditorTabsIsolated": true,
+    "privateMasterFileReopened": true,
+    "guestCameraOnWideAndNarrowScreens": true,
+    "legacyPrivateImportUpgradesObjectSelection": true,
+    "failedNewGameKeepsExistingRoom": true,
+    "delayedNewGameKeepsImportedEditorIndependent": true,
+    "delayedNewGameReservationReleased": true,
+    "copiedTabPreservesPendingPrivateImport": true,
+    "freshEditorFollowsExplicitImport": true,
+    "explicitGameOutranksEarlierFailedRecovery": true,
+    "firstExpiredReservationKeepsMapAcrossTabs": true,
+    "lostEditReplyRestoresCommittedMap": true,
+    "lostEditRequestKeepsConfirmedMap": true,
+    "competingProposalSurvivesRejectedEdit": true,
+    "secondEditorWaitsForActiveEdit": true,
+    "staleEditorCannotOverwriteMap": true,
+    "rejectedEditKeepsRoomAccessible": true,
+    "lostRejectionUsesCompactRecovery": true,
+    "pendingEditOfflineReadOnly": true,
+    "olderSavePreservesLatestTurn": true,
+    "restoreBothMasterPolicies": true,
+    "restoreCancellationAndRevisionConflict": true,
+    "sameSlotReplacementHasNewIdentity": true,
+    "originalInvitationForTwoPlayers": true,
+    "invalidSaveKeepsMap": true,
+    "from": "0,1",
+    "to": "0,0"
+  },
+  "waiting_for_checks": {
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "run_id": 47017332751,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
+    "latest": [
+      {
+        "name": "browser",
+        "conclusion": null,
+        "status": "in_progress"
+      },
+      {
+        "name": "check",
+        "conclusion": null,
+        "status": "in_progress"
+      },
+      {
+        "name": "world-random",
+        "conclusion": null,
+        "status": "in_progress"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "status": "completed"
+      }
+    ]
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:05:08.354Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:11:26.297Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "После обязательного CI на f5d4041 сверить точный пакет №528 и передать повторную независимую приёмку RV07–RV09 и регрессий RV01–RV06.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4-ci.json"
+  },
+  "publication_authorized": false,
+  "ownership_consistency": {
+    "claim": "agent-work/claims/2026-12-02-reddit-next-available-124903.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-next-available-124903.json",
+    "release_commit_sha": "ba0ec382156ebfe46bf0bf71bca18038364a3389",
+    "release_status": "released",
+    "scope": "Исторический исследовательский claim закрыт отдельным commit с released_at и проверенным итогом; в реестре не владеет ни задачей, ни слотом программиста."
+  },
+  "saved_at": "2026-12-03T02:11:29.339Z"
+}

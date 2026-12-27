@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-programmer-HX078-f21-review-fixes",
+  "role": "programmer",
+  "status": "release_2_review_fixes_ready",
+  "verdict": "pending_independent_review",
+  "started_at": "2026-12-02T02:19:34.665Z",
+  "completed_at": "2026-12-02T02:37:16.619Z",
+  "selection_reason": "Owner's exclusive VTT priority; reviewer handed off four specific defects on exact draft head; programmer slot was free.",
+  "result": "Исправлены четыре замечания PR №524. Удалённая скрытая точка не возвращается, устаревший штрих общей границы исчезает при первом повторном наблюдении, игрок может открыть всю увиденную карту, импорт старой комнаты восстанавливает выбор объектов с прежней ссылкой и состоянием.",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-f21-review-fixes.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-f21-review-fixes-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-f21-review-fixes-reviewer.json",
+  "next_role": "reviewer",
+  "next_step": "Повторить независимую проверку PR №524 на c0a3563: воспроизвести VTT2-REV-01–04, проверить штатное перемещение, проекцию двух игроков, ссылки и вместимость Classic/Mythic, затем вынести вердикт и предварительную оценку.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-f21-review-fixes.json",
+    "generation": 1324,
+    "programmer_slot": true
+  },
+  "review_ready": true,
+  "publication_authorized": false,
+  "published": false,
+  "findings_addressed_pending_verification": [
+    "VTT2-REV-01",
+    "VTT2-REV-02",
+    "VTT2-REV-03",
+    "VTT2-REV-04"
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/verification.json",
+  "walkthrough_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/README.md",
+  "checks": {
+    "npm_check": {
+      "status": "passed",
+      "suite": "npm run check",
+      "node": "24.22.3",
+      "tests": 470,
+      "pass": 470,
+      "fail": 0,
+      "skipped": 0,
+      "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02"
+    },
+    "node_vtt_routes": {
+      "status": "passed",
+      "executed": 7,
+      "passed": 7,
+      "skipped": 0,
+      "baseline_new_expectations_failed": 2
+    },
+    "production_browser": {
+      "status": "passed",
+      "suite": "npm run test:browser:vtt-production",
+      "runner": "Chromium on local HTTPS",
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "sites_build": {
+      "status": "passed",
+      "suite": "npm run build:vtt-sites",
+      "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02"
+    },
+    "actual_worker": {
+      "status": "passed",
+      "ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/worker-verification.json",
+      "legacy_baseline": "38b83127e00ae31617fc35678d3634af4c16bfb1"
+    },
+    "ci": {
+      "run_id": 46795408035,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
+    "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+    "added": 2,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "Node:test",
+        "added": 1,
+        "removed": 0,
+        "modified": 1,
+        "scenario_risk": [
+          "Reobserving an edited shared river edge while preserving its continuation",
+          "A hidden, then removed off-view point stays hidden across restart"
+        ],
+        "reuse_or_new_reason": "Extend the existing room-memory test for hidden targets and add a separate shared-edge geometry scenario."
+      },
+      {
+        "suite": "Playwright production HTTPS script",
+        "added": 1,
+        "removed": 0,
+        "modified": 1,
+        "scenario_risk": [
+          "Legacy room import restores per-object visibility without replacing gameplay state",
+          "Navigation through the guest's remembered projection on wide and narrow screens"
+        ],
+        "reuse_or_new_reason": "Extend the existing two-guest scenario for camera; reuse its first captured editor map in a separate legacy import scenario."
+      }
+    ],
+    "count_source": "Logical scenario diff from previous reviewed head to current head in test/vttRoutes.test.mjs and test/browser/vtt-production-preview.mjs. The browser scenario has two viewport variants. Scratch diagnostics and repeated runs are excluded."
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "awaiting_independent_assessment",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "delta": "unknown",
+        "evidence": [
+          "VTT2-REV-01",
+          "VTT2-REV-02",
+          "VTT2-REV-03"
+        ],
+        "ac": [
+          "VTT-AC04",
+          "VTT-AC07"
+        ]
+      },
+      {
+        "criterion_id": "S02-C05",
+        "delta": "unknown",
+        "evidence": [
+          "VTT2-REV-04"
+        ],
+        "ac": [
+          "VTT-AC06"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Browser runs used local production bundles. The built Sites Worker used local SQLite, not live production D1.",
+    "The draft package awaits independent recheck. A stale file with a different editor map still follows existing rejection rules."
+  ],
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T02:17:38.011Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T02:37:16.619Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

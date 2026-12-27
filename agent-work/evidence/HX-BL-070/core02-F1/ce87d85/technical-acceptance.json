@@ -1,0 +1,47 @@
+{
+  "task_id": "HX-BL-070",
+  "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "tree_sha": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "protocol": "Exact source matched across 248 source/test/config blobs; new independent controls and exact full CI.",
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+    "run_attempt": 2,
+    "conclusion": "success",
+    "jobs": [
+      [
+        "browser",
+        144589037210,
+        "success"
+      ],
+      [
+        "check",
+        144589041139,
+        "success"
+      ],
+      [
+        "world-random",
+        144589120588,
+        "success"
+      ]
+    ],
+    "node": {
+      "executed": 514,
+      "passed": 514,
+      "failed": 0
+    }
+  },
+  "scope": {
+    "AC01": "Editor vs direct first step and manual-size RNG regression passed in full check.",
+    "AC02": "Named point survives two turns and direct/App parity passed in full check; addition to existing approved geography uses unchanged generation logic.",
+    "AC03": "Previously rejected road ID and occupied cases pass; separate sea-note orphan regression verified independently on existing, displaced and mixed authored notes.",
+    "AC04": "Earlier exact tract witness at 7a1ccde and unannotated recovery still accepted on corrected head; production generation/tract logic unchanged by the shared note guard.",
+    "AC05": "JSON reload and next turn checks pass; independent control result on retained sea note validates for import."
+  },
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/independent-browser-retry.json",
+    "agent-work/evidence/HX-BL-070/core02-F1/7a1ccde/independent-acceptance.json",
+    "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/notes-sea-recovery.json"
+  ],
+  "limitations": "Technical scope CORE-02 only. CORE-03, owner private acceptance and publication are separate steps."
+}

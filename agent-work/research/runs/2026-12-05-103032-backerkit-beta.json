@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-backerkit-beta",
+  "stage": "backerkit_2022_beta_roster",
+  "base_sha": "389436c378387c92b0df44d7a76387d70070bbef",
+  "started_at": "2026-12-05T10:30:32.658144Z",
+  "status": "checkpoint_source_limited",
+  "last_successful_step": "Сверены декабрьские числа площадки и контрпример незавершённого сбора Carrion Lands.",
+  "failed_operation": {
+    "tool": "HTTPS GET",
+    "action": "read native sitemap and launch listing",
+    "locator": "https://www.backerkit.com/sitemap.xml"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Публичные счётчики используют разные единицы и не раскрывают полный перечень запусков.",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-103032-backerkit-beta.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-103032-crowdrepublic-2015-matrix.json",
+    "closed": 54,
+    "total": 153,
+    "delta": 0,
+    "new_games": 0,
+    "blocker": "BackerKit 2022 не имеет подтверждённого полного перечня запусков; нужны доступные каталоги оставшихся лет."
+  },
+  "next": "Переключиться на площадку с доступным деноминатором; вернуться только при появлении полного списка нативных запусков по исходным датам.",
+  "needs_owner_action": false
+}

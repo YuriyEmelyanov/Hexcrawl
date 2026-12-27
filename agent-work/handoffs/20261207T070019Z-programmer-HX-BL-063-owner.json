@@ -1,0 +1,77 @@
+{
+  "task_id": "HX-BL-063",
+  "role": "programmer",
+  "stage": "deploy_reviewed_legend_to_private_stand",
+  "run_id": "20261207T070019Z-programmer-HX-BL-063",
+  "launch_started_at": "2026-12-07T06:58:17Z",
+  "completed_at": "2026-12-07T07:03:41Z",
+  "branch": "codex/hx063-png-legend",
+  "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "status": "private_owner_acceptance_ready",
+  "pr_number": 542,
+  "verification_ref": "agent-work/evidence/HX-BL-063/20261207T070019Z-programmer-HX-BL-063/private-stand.json",
+  "private_acceptance": {
+    "pr": 542,
+    "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+    "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+    "tree_sha": "d588daf96587afc0c1cc1de5570fa2a539da2374",
+    "verified_at": "2026-12-07T07:03:40Z",
+    "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_version": 40,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_dbbd7e8aa6748191bdf1db5b1d83c180",
+    "deployment_id": "appgdep_6b165a20934c8191bcc2cb063542aeb3",
+    "status": "succeeded",
+    "source_commit_sha": "3cd8b2cc6dea63dcccbe583e425babac2f704092",
+    "access": "owner-only",
+    "previous_site_version": 39,
+    "previous_pr": 543,
+    "hosting_only_differences": [
+      ".openai/hosting.json",
+      "drizzle/0004_vtt_chat.sql",
+      "drizzle/meta/_journal.json"
+    ],
+    "verification": {
+      "tree_blobs_compared": true,
+      "typescript": "passed",
+      "engraving_catalog_36": "passed",
+      "sites_production_build": "passed",
+      "exact_pr_workflow": 47689607728,
+      "independent_result_ref": "agent-work/evidence/HX-BL-063/20261206T192759Z-reviewer-HX-BL-063/verification.json"
+    },
+    "scenario": [
+      "Открыть редактор на приватном стенде и создать карту; выгрузить PNG с легендой.",
+      "Сверить обозначения с элементами карты, проверить водопад в масштабе одной мили, затем убрать его и повторить выгрузку.",
+      "В режиме игрока проверить, что скрытые объекты не появляются ни на PNG, ни в легенде."
+    ],
+    "public_release_authorized": false
+  },
+  "result_ref": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T07:00:19Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T07:03:44Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "owner",
+  "next_step": "Провести личную приёмку PNG-легенды PR №542 на общем приватном стенде v40. Публичный выпуск требует отдельного разрешения.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T070019Z-programmer-HX-BL-063-owner.json",
+  "from": "programmer",
+  "to": "owner",
+  "pr": 542,
+  "exact_reviewed_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+  "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "scenario": [
+    "Открыть редактор на приватном стенде и создать карту; выгрузить PNG с легендой.",
+    "Сверить обозначения с элементами карты, проверить водопад в масштабе одной мили, затем убрать его и повторить выгрузку.",
+    "В режиме игрока проверить, что скрытые объекты не появляются ни на PNG, ни в легенде."
+  ]
+}

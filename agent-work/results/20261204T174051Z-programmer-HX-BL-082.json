@@ -1,0 +1,47 @@
+{
+  "status": "implementation_complete_awaiting_ci",
+  "summary": "Confirmed a minute-accurate start calendar on Classic seed 42 in both VTT Preview and compiled Sites Worker. Draft remains private and a lost confirmation response reconciles with the same room.",
+  "pr": 536,
+  "head_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+  "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "evidence_ref": "agent-work/evidence/HX-BL-082/daeae27/time-F2.json",
+  "handoff_ref": "agent-work/handoffs/20261204T174051Z-programmer-HX-BL-082-reviewer.json",
+  "test_change_summary": {
+    "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "head_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT",
+    "scenario": "Calendar RNG and leap dates, atomic authorized placement and guest projection, signed backup and legacy compatibility",
+    "reuse_or_new_reason": "Calendar persistence and validation are a separate contract. Tests reuse the Classic seed 42 map fixture and existing room model entry points.",
+    "count_source": "Logical test() declarations in added test/vttCalendar.test.mjs",
+    "executed": 36,
+    "passed": 36,
+    "skipped": 0
+  },
+  "score_effect": "L1 score-neutral, S04-C03 L2 unknown pending review",
+  "task_id": "HX-BL-082",
+  "role": "programmer",
+  "run_id": "20261204T174051Z-programmer-HX-BL-082",
+  "claim_ref": "agent-work/claims/20261204T174051Z-programmer-HX-BL-082.json",
+  "claim_generation": 2979,
+  "launch_started_at": "2026-12-04T17:31:48Z",
+  "started_at": "2026-12-04T17:40:51Z",
+  "completed_at": "2026-12-04T17:48:27Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:40:49Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:48:24Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

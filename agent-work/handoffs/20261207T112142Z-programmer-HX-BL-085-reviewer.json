@@ -1,0 +1,73 @@
+{
+  "task_id": "HX-BL-085",
+  "role": "programmer",
+  "stage": "fix_hero_access_revision_and_same_tab_invitation",
+  "run_id": "20261207T112142Z-programmer-HX-BL-085",
+  "launch_started_at": "2026-12-07T10:59:53Z",
+  "completed_at": "2026-12-07T11:27:00Z",
+  "branch": "codex/hx085-vtt-hero-cards",
+  "head_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "status": "completed",
+  "pr": 545,
+  "head_tree_sha": "774de72941d32bee0d971cada2c7186a09dd055f",
+  "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-085/20261207T112142Z-programmer-HX-BL-085/verification.json",
+  "summary": "У назначений и приглашений теперь собственная ревизия. Новая личная ссылка обрабатывается в открытой вкладке. Оба сценария прошли на исходном дереве PR и вместе с актуальным main.",
+  "addressed_findings": [
+    "HX085-REV01",
+    "HX085-REV02"
+  ],
+  "checks": {
+    "typescript": "pass",
+    "vtt_unit": 45,
+    "production_https": "pass",
+    "sites_worker_and_client": "pass",
+    "worker_sqlite": "pass",
+    "integration_browser": "pass",
+    "required_ci": {
+      "id": 47810102056,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 779,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47810102056/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47810102056/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "remaining_scope": "Независимая перепроверка исправлений, затем полный резерв потерянной комнаты CARD-R07.",
+  "release_authorized": false,
+  "result_ref": "agent-work/results/20261207T112142Z-programmer-HX-BL-085.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T11:21:40Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T10:28:37.119094+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T11:27:03Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T10:28:37.119094+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "После успешного GitHub Check независимо подтвердить HX085-REV01 и HX085-REV02 на новом SHA PR №545. При успешной проверке передать полный резерв потерянной комнаты по CARD-R07.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T112142Z-programmer-HX-BL-085-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "requirements": [
+    "CARD-R02",
+    "CARD-R03",
+    "CARD-R09"
+  ],
+  "findings_addressed": [
+    "HX085-REV01",
+    "HX085-REV02"
+  ],
+  "scope": "Проверить независимость ревизий, сохранение конфликта между двумя вкладками мастера, повторное открытие после отзыва и отсутствие полной перезагрузки.",
+  "previous_review_ref": "agent-work/evidence/HX-BL-085/20261207T111355Z-reviewer-HX-BL-085/verification.json",
+  "remaining_after_review": "CARD-R07"
+}

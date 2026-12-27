@@ -1,0 +1,172 @@
+{
+  "run_id": "2026-12-03-162510-onednd-january-autumn",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/onednd — остаток января, август–октябрь",
+  "base_sha": "5fe19f26695ef0ff085b5449eb29a49e409687ba",
+  "completed_at": "2026-12-03T16:34:08Z",
+  "last_successful_step": "Checked date bounds, archive ID sets, thematic and registry matches and context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm remaining UTC intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "onednd",
+        "month_utc": "2026-08",
+        "kind": "posts",
+        "from_epoch": 1787464800,
+        "to_epoch_exclusive": 1787486400,
+        "asc": null,
+        "desc": null,
+        "errors": {
+          "asc": "curl: (28) Connection timed out after 10002 milliseconds",
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": [
+          "1vv9gff",
+          "1vvarle",
+          "1vvbngn",
+          "1vvcf4v",
+          "1vvoi1m",
+          "1vvydgt",
+          "1vvyl5z",
+          "1vvzrv6",
+          "1vvzu32",
+          "1vw3c66",
+          "1vvzrv6",
+          "1vvzu32",
+          "1vw3c66"
+        ]
+      },
+      {
+        "community": "onednd",
+        "month_utc": "2026-09",
+        "kind": "posts",
+        "from_epoch": 1790704800,
+        "to_epoch_exclusive": 1790812800,
+        "asc": 19,
+        "desc": null,
+        "errors": {
+          "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "onednd",
+        "month_utc": "2026-10",
+        "kind": "posts",
+        "from_epoch": 1791136800,
+        "to_epoch_exclusive": 1791244800,
+        "asc": 7,
+        "desc": null,
+        "errors": {
+          "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "onednd",
+        "month_utc": "2026-10",
+        "kind": "posts",
+        "from_epoch": 1791352800,
+        "to_epoch_exclusive": 1791460800,
+        "asc": 25,
+        "desc": null,
+        "errors": {
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder remains open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-onednd-january-autumn-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-onednd-january-autumn.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-onednd-january-autumn-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-onednd-january-autumn.json",
+  "cell_changes": [
+    {
+      "community": "onednd",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 366,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "onednd",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 423,
+      "new_ids": 423,
+      "open_epochs": [
+        {
+          "from_epoch": 1787464800,
+          "to_epoch_exclusive": 1787486400
+        }
+      ]
+    },
+    {
+      "community": "onednd",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 505,
+      "new_ids": 505,
+      "open_epochs": [
+        {
+          "from_epoch": 1790704800,
+          "to_epoch_exclusive": 1790812800
+        }
+      ]
+    },
+    {
+      "community": "onednd",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 429,
+      "new_ids": 429,
+      "open_epochs": [
+        {
+          "from_epoch": 1791136800,
+          "to_epoch_exclusive": 1791244800
+        },
+        {
+          "from_epoch": 1791352800,
+          "to_epoch_exclusive": 1791460800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 217,
+    "annual_confirmed": 217,
+    "annual_conditional": 225,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 307,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": {
+    "subreddit": "dndnext",
+    "selection": "Finish February and March post gaps and check April–May posts."
+  },
+  "needs_owner_action": false
+}

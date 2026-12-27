@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "run_id": "20261212T160951Z-programmer-HX-BL-091",
+  "status": "draft_ci_passed",
+  "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+  "pr": {
+    "number": 551,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/551",
+    "draft": true
+  },
+  "check": {
+    "id": 48996109615,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48996109615",
+    "status": "completed",
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "conclusion": "success",
+    "verified_at": "2026-12-12T16:28:00Z"
+  },
+  "published_baseline_pr": 550,
+  "published_baseline_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+  "release_authorized": false,
+  "independent_accepted": false,
+  "stand_ready": false,
+  "scope": "HX091-R5-01",
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "ci_jobs": [
+    {
+      "id": 150701581058,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture HX-BL-062 Classic and Knave discovery",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Compare river 1 and road 1 on the same map",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify static VTT with two players",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701581317,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check Classic core dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701581347,
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run test:browser:rng",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150701582955,
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "local_typescript": true,
+  "local_build": true,
+  "targeted_node_tests": 23,
+  "targeted_browser": "Recovered the last confirmed settings and route after a change without movement.\nShowed the latest confirmed position offline when the full backup was stale.\nRecovered from the cache alone.\nRecovered the later cache with an older compatible file.\nRecovered the empty journal after a rollback.\nPreserved the explicitly selected branch after a rollback.\nRecovered the empty journal after retrying an aborted cache transaction.\n",
+  "visual_proof_shown_in_chat": true,
+  "screenshots": [
+    "agent-work/evidence/HX-BL-091/20261212T160951Z-programmer-HX-BL-091/weather-before.png",
+    "agent-work/evidence/HX-BL-091/20261212T160951Z-programmer-HX-BL-091/weather-after.png"
+  ],
+  "browser_fixture": "Chromium, isolated rooms, loopback signaling fixture, no real player data; native smoke separately covered by Check"
+}

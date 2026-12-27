@@ -1,0 +1,178 @@
+{
+  "result_ref": "agent-work/results/20261217T093931Z-dispatch.json",
+  "launch_started_at": "2026-12-17T09:39:31Z",
+  "completed_at": "2026-12-17T10:23:59.351444Z",
+  "status": "completed",
+  "next_task_id": "HX-BL-088",
+  "selected_role": "reviewer",
+  "stand_owner_acceptance_pending": false,
+  "automation_enabled": true,
+  "stop_reason": "remaining_time_below_reviewer_threshold",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": null,
+  "trigger": "manual_inline",
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "step": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка.",
+        "handoff": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "product_designer",
+        "step": "Сравнить вход через место и через отряд на актуальном main на ПК и телефоне. Проверить проход без подсказок и границу видимости. Передать варианты LOCAL-Q01–05 интервьюеру.",
+        "handoff": "agent-work/handoffs/20261217T100047Z-business_analyst-HX-BL-098-product_designer.json"
+      }
+    ],
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088",
+          "HX-BL-092"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "waiting_owner",
+        "resume_on": "CAMP-INT-Q01"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "waiting_dependencies",
+        "resume_when_published": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      }
+    ],
+    "initial_routes": [
+      "HX-BL-088 implementation",
+      "HX-BL-094 release_accounting"
+    ],
+    "selected": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "result_ref": "agent-work/results/20261217T094406Z-programmer-HX-BL-088.json",
+        "status": "completed_waiting_ci"
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "reviewer",
+        "stage": "release_accounting",
+        "result_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+        "status": "completed"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "result_ref": "agent-work/results/20261217T100047Z-business_analyst-HX-BL-098.json",
+        "status": "completed"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "technical_review",
+        "result_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
+        "status": "completed"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "result_ref": "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
+        "status": "completed"
+      }
+    ]
+  },
+  "checks": {
+    "local_tests": 644,
+    "failed": 0,
+    "roster": "passed",
+    "private_history": "passed",
+    "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986",
+    "conclusion": "success",
+    "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5"
+  },
+  "results": [
+    "#555 объединён с main, сохранены права и поиск, исправлен тайм-аут перехода браузера. Независимая проверка выявила потерю названия деревни. Исправление прошло CI, повторная приёмка впереди.",
+    "#561 учтён как опубликованный, прежнее ожидание #559 закрыто.",
+    "HX-BL-098 передан дизайнеру после анализа."
+  ],
+  "next_step": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка.",
+  "remaining_at_queue_check_seconds": 945,
+  "queue_checked_at": "2026-12-17T10:23:46Z",
+  "minimum_required_exclusive_seconds": 1200,
+  "next_run": "2026-12-17T14:00:00+03:00",
+  "questions": [],
+  "blockers": [
+    "PR #555 требует повторной независимой технической и затем продуктовой приёмки на новом SHA."
+  ],
+  "stand": "Нет PR, ожидающих владельца. #561 опубликован, #555 не размещён.",
+  "release_authorized": false
+}

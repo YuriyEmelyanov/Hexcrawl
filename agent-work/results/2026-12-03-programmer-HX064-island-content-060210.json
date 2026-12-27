@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "role": "programmer",
+  "stage_id": "MARINE-ISLAND-CONTENT",
+  "run_id": "2026-12-03-programmer-HX064-island-content-060210",
+  "generation": 1835,
+  "dispatch_started_at": "2026-12-03T06:02:10Z",
+  "completed_at": "2026-12-03T06:53:48.050Z",
+  "status": "implementation_complete_review_ready",
+  "selection_reason": "Готовая передача HX-BL-064 после сохранённого мелководного POI. Островной ход проверялся через штатные действия редактора.",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "increment_base_sha": "6a63d8beb33780fa45b98adfb2bc00798edbc745",
+  "head_sha": "173f5854b0044c5951eb561e39e4546c89091922",
+  "branch": "agent/hx064-coastal-growth-f1",
+  "pr": 531,
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "approval_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "result": "Появились необязательные острова Classic. На варианте исходной карты seed 42 новый участок состоит из 44 морских и 9 островных гексов, включая 2 реки, тропу и 3 наземные точки. Водное логово появилось на берегу (6,1). От острова (7,1) продолжает сушу, а (6,5) продолжает море. Подтверждены вариант без острова и отдельный остров с озером №2 при сохранённом озере №1.",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-island-content-060210/README.md",
+  "evidence_sha": "d3f6a0b50ea91f8c6ad98435422ff1031df65f7b",
+  "evidence_url": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/d3f6a0b50ea91f8c6ad98435422ff1031df65f7b/agent-work/evidence/HX-BL-064/2026-12-03-island-content-060210/README.md",
+  "checks": {
+    "typescript": "passed",
+    "vite_build": "passed",
+    "existing_generation_smoke": "passed",
+    "chromium_desktop_mobile": "passed",
+    "rng_local": "see GitHub Check",
+    "node_local": "see GitHub Check",
+    "map_history": {
+      "deleteRestored": true,
+      "undoRestored": true,
+      "rerolledAt": {
+        "q": 6,
+        "r": 2
+      },
+      "originalSea": 50,
+      "changedSea": [],
+      "geography": 3542664397,
+      "errors": [],
+      "dialogs": [
+        "Будет восстановлена вода и берег из контрольной точки. Также будут восстановлены её POI, названия, теги, заметки и счётчики. Изменённые реки: нет. Undo вернёт текущую карту точно.\n\nУдалить регион? Отмена действия восстановит карту."
+      ]
+    },
+    "authored_object_names": {
+      "activeSeaId": 12,
+      "existingSeaName": {
+        "ru": "Седое море",
+        "en": "Grey Sea"
+      },
+      "oldShipName": {
+        "ru": "Старый корабль",
+        "en": "Old Ship"
+      },
+      "oldShipType": "shipwreck",
+      "island": true,
+      "errors": []
+    },
+    "ci": {
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47051458298",
+      "id": 47051458298,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47051458298/job/144064328152"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47051458298/job/144064328452"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47051458298/job/144064328557"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47051458298/job/144064329560"
+        }
+      ]
+    }
+  },
+  "implementation_choices": {
+    "island_size_category": "locality (6–10)",
+    "island_attempt_chance": "1/3 before physical validation",
+    "ordinary_contents_attempt_limit": 3
+  },
+  "test_change_summary": {
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "head_sha": "173f5854b0044c5951eb561e39e4546c89091922",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test/browser/generation.smoke.mjs",
+    "scenario_risk": "Optional island generation, original map preservation, real land/sea continuations, and Undo/Redo/JSON",
+    "reuse_or_new_reason": "Adds one independent composed coastal case to the existing browser suite. Existing land and sea-pocket cases do not exercise marine growth.",
+    "source": "exact PR diff against main; one standalone scenario added, one data fixture"
+  },
+  "limits": [
+    "Режим Classic в 5–6 милях, морской рост от существующего берега.",
+    "При невозможной островной геометрии остаётся акватория. Варианты острова и воды подтверждены.",
+    "Боевая публикация требует принятого точного пакета и отдельного разрешения владельца."
+  ],
+  "next": {
+    "task_id": "HX-BL-064",
+    "role": "reviewer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-island-content-060210-review.json",
+    "step": "Независимо проверить PR №531 на 173f585 по COAST-AC01–05 и предварительно оценить критерии 1.3-rc8. Сверить сквозные сценарии и доказательства."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T06:26:33.505Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T06:53:47.390Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_status": "awaiting_independent_acceptance"
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-coverage-matrix-072653",
+  "status": "completed_coverage_reconciliation_annual_work_open",
+  "stage": "Reddit. Матрица подтверждённого охвата 37 сообществ",
+  "started_at": "2026-12-03T07:26:53.913442Z",
+  "completed_at": "2026-12-03T07:34:26Z",
+  "base_sha": "fed37d0a02dc9fca01c7eeea80a26c86b7761c1b",
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+  "findings": {
+    "communities": 37,
+    "cells": 888,
+    "available_november_posts_and_comments_enumerated": 36,
+    "annual_both_kinds_available_or_counter_residual": [
+      "osr",
+      "MythicBastionland",
+      "rpg",
+      "mapmaking",
+      "Solo_Roleplaying",
+      "shadowdark",
+      "inkarnate",
+      "Pathfinder2e",
+      "dungeondraft",
+      "wonderdraft",
+      "FantasyMapGenerator",
+      "Mausritter",
+      "Dolmentown",
+      "Pathfinder_RPG",
+      "crowsrpg",
+      "FantasyMaps",
+      "PirateBorg",
+      "WWN",
+      "ForbiddenLands",
+      "HexCrawl",
+      "OSE",
+      "hexroll",
+      "KnaveRPG",
+      "legendkeeper",
+      "WorldAnvil"
+    ],
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "DnDBehindTheScreen",
+      "dndnext",
+      "DungeonMasters",
+      "FantasyGrounds",
+      "FoundryVTT",
+      "onednd",
+      "OwlbearRodeo",
+      "Roll20",
+      "DnD"
+    ],
+    "cell_status_histogram": {
+      "available_archive_enumerated": 608,
+      "available_archive_counter_or_text_residual": 5,
+      "no_monthly_archive_traversal_verified": 228,
+      "partially_enumerated": 4,
+      "archive_listing_empty": 24,
+      "archive_ids_enumerated_some_text_unavailable": 1,
+      "targeted_only_archive_not_verified": 18
+    },
+    "new_evidence_pairs": 0
+  },
+  "decision": "Для 12 сообществ полный годовой охват архивом не подтверждён. Маркировка annual_archive_screened у Roll20 относится к подтверждённой выгрузке ноября. Для FoundryVTT годовая декларация в завершающем манифесте не подкреплена историческими окнами.",
+  "exact_continuation": {
+    "priority_dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    },
+    "historical_archives": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "DnDBehindTheScreen",
+      "dndnext",
+      "DungeonMasters",
+      "FantasyGrounds",
+      "FoundryVTT",
+      "onednd",
+      "OwlbearRodeo",
+      "Roll20"
+    ],
+    "source_access": "Использовать доступный архив со свидетельствами глубины пагинации и UTC-датами. Прямой повтор заблокирован ранее."
+  },
+  "rating_effect": "Матрица фиксирует покрытие, новых пар нет.",
+  "needs_owner_action": false
+}

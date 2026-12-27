@@ -1,0 +1,95 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "tree_sha": "33c705efdbc46770c531fbff314d0d62a48ceba4",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "publication_authorized": false,
+  "published": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/verification.json",
+  "commit_verified": true,
+  "checks": {
+    "full": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": "v24.22.3",
+      "total": 484,
+      "passed": 484,
+      "failed": 0,
+      "skipped": 0,
+      "screenshot": false,
+      "typescript": true,
+      "production_build": true
+    },
+    "focused": {
+      "command": "node --test test/vtt*.test.mjs",
+      "status": "passed",
+      "total": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "packaged_sites": {
+      "status": "passed",
+      "bundle_sha256": "2b98cb67b3f28c86749dcaedd215d21f9fedbc50427817e374fdfe644083b7ae",
+      "site": "local HTTPS and SQLite-backed Sites Worker",
+      "policy_cases": 2,
+      "previous_controls": 4,
+      "orig_case": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/8f29524d305d09ac7833af2b3695dca7cfd40e68/agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/privacy-reproduction.json"
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed_on_retry",
+      "initial_failure": "Timeout in testMapEditRecovery waiting for a request; fresh serial run passed."
+    },
+    "github_actions": {
+      "status": "no_exact_workflow_run_observed",
+      "events": [
+        {
+          "event": "pull_request",
+          "runs": []
+        },
+        {
+          "event": "workflow_dispatch",
+          "runs": []
+        }
+      ]
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node.js",
+    "source": "test/vttMasterBackup.test.mjs",
+    "scenario": "Replace point on same hex, then restore older save with shared original description using both policies.",
+    "risk": "Closed replacement text appears under an older object's grants.",
+    "reuse_or_new_reason": "Existing tests cover replacement and restore individually; their combination exposed an independently reproduced defect."
+  },
+  "limits": [
+    "The packaged application ran via Chromium and a local SQLite D1-compatible adapter; managed D1 wasn't exercised.",
+    "Independent review of this new SHA remains pending."
+  ],
+  "before_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/verification.json",
+  "reference_scoped_result_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/verification.json",
+  "attached_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/player-restored-keep-newer.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/player-restored-replace-all.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/replacement-privacy-keep-newer.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/replacement-privacy-replace-all.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/targeted-tests.log",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/reproduce-restore-privacy.mjs",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/production-https.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/production-https-initial-attempt.log",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/prior-regressions.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/regression-before.txt",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/npm-check-summary.txt",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/changed-files.txt"
+  ]
+}

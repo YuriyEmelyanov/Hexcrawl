@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-pathfinder2e-2130",
+  "status": "checkpoint",
+  "base_sha": "3ad5f3985e04de89cc211e19d91f351b36d1a6db",
+  "created_at": "2026-11-30T18:41:02.510Z",
+  "started_marker_ref": "agent-work/claims/2026-11-30-reddit-pathfinder2e-2130.json",
+  "stage": "Годовой индекс постов r/Pathfinder2e и первичный индекс r/Pathfinder_RPG",
+  "selected_task": "Снять ограничение охвата годового исследования Pathfinder по UTC-курсорам",
+  "completion_condition": "Выбрать максимальный доступный корпус, извлечь проверяемые случаи и сохранить точный остаток при недоступном годовом поиске комментариев.",
+  "selection_rationale": "Сбор r/Pathfinder2e продолжен первым по очереди, с переиспользованием уже проверенных страниц. Независимый сбор r/Pathfinder_RPG использовал доступные архивные ответы параллельно с ожиданием предыдущего среза. Правила топ-20 остаются в очереди за Reddit.",
+  "last_successful_step": "По r/Pathfinder2e 15677 уникальных постов и 391 комментариев в 32 ветках. Сверены дубли семи подтверждённых и одной условной пары. В r/Pathfinder_RPG найдено применение World Anvil в кампании Kingmaker.",
+  "failed_operation": {
+    "tool": "Arctic Shift API через curl",
+    "action": "Годовой тематический поиск комментариев вне отобранных веток по Worldographer, HEXROLL и HexCrawl.ru",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "additional_observed_errors": {
+    "pathfinder-rpg-time-series-retry.json": {
+      "http": "422",
+      "error": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    "pf2-external-hexcrawl-ru-retry.json": {
+      "http": "422",
+      "error": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    "pf2-external-hexroll-retry.json": {
+      "http": "422",
+      "error": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    "pf2-external-worldographer-retry.json": {
+      "http": "000",
+      "error": "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received"
+    }
+  },
+  "stop_reason": "Доступ к целевым веткам есть, вневеточные полнотекстовые годовые запросы завершились тайм-аутами. Корпус комментариев остаётся частичным.",
+  "cause_status": "confirmed",
+  "cause_scope": "Наблюдались HTTP 422 и curl 28. Первопричина на стороне архива unknown.",
+  "coverage": {
+    "post_index_unique": 15677,
+    "new_posts_since_prior": 9782,
+    "archive_post_estimate": 15676,
+    "complete_post_months": [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "comments_checked_in_targeted_trees": 391,
+    "new_comments_since_prior": 220,
+    "comment_trees": 32,
+    "thematic_post_hits": 163,
+    "registry_post_hits": 360,
+    "registry_external_tools_screened": 283,
+    "owner_product_hits": 0,
+    "confirmed_pairs_pending": 7,
+    "conditional_pairs_pending": 1,
+    "independent_pairs_added": 0,
+    "registry_new_tools": 0,
+    "registry_total": 283
+  },
+  "parallel_staging": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-annual-index-2026-11-30-2130.json",
+    "summary": {
+      "post_index_unique": 1582,
+      "complete_post_months": [
+        "2025-11",
+        "2025-12",
+        "2026-01"
+      ],
+      "comment_trees": 4,
+      "comments": 29,
+      "owner_product_hits": 0,
+      "registry_external_tools_screened": 283,
+      "provisional_independent_author_tool_pairs": [
+        "zorbic|world-anvil"
+      ]
+    }
+  },
+  "comparison": {
+    "published_changed": false,
+    "completed_communities": 12,
+    "cumulative_pairs": 76,
+    "hexcrawl_ru_rank": "24–31",
+    "projection": {
+      "base_count": 77,
+      "scope": "условные места только для найденных пар r/Pathfinder2e",
+      "strict": [
+        {
+          "id": "worldographer",
+          "authors": 51,
+          "range": "1"
+        },
+        {
+          "id": "hexroll",
+          "authors": 17,
+          "range": "3–4"
+        },
+        {
+          "id": "inkarnate",
+          "authors": 17,
+          "range": "3–4"
+        },
+        {
+          "id": "gimp",
+          "authors": 10,
+          "range": "6–7"
+        },
+        {
+          "id": "wonderdraft",
+          "authors": 11,
+          "range": "5"
+        },
+        {
+          "id": "hexcrawl-ru",
+          "authors": 2,
+          "range": "24–32"
+        },
+        {
+          "id": "heroes-of-might-and-magic-iii-map-editor",
+          "authors": 1,
+          "range": "33–78"
+        },
+        {
+          "id": "foundry-vtt",
+          "authors": 2,
+          "range": "24–32"
+        }
+      ],
+      "with_conditional_gimp": [
+        {
+          "id": "worldographer",
+          "authors": 51,
+          "range": "1"
+        },
+        {
+          "id": "hexroll",
+          "authors": 17,
+          "range": "3–4"
+        },
+        {
+          "id": "inkarnate",
+          "authors": 17,
+          "range": "3–4"
+        },
+        {
+          "id": "gimp",
+          "authors": 11,
+          "range": "5–6"
+        },
+        {
+          "id": "wonderdraft",
+          "authors": 11,
+          "range": "5–6"
+        },
+        {
+          "id": "hexcrawl-ru",
+          "authors": 2,
+          "range": "24–32"
+        },
+        {
+          "id": "heroes-of-might-and-magic-iii-map-editor",
+          "authors": 1,
+          "range": "33–78"
+        },
+        {
+          "id": "foundry-vtt",
+          "authors": 2,
+          "range": "24–32"
+        }
+      ]
+    }
+  },
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30-2130.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-annual-index-2026-11-30-2130.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/arctic-annual-post-resume.py",
+    "agent-work/research/state.json"
+  ],
+  "exact_continuation": "Индекс постов r/Pathfinder2e пройден. Догрузить комментарии непроверенных релевантных веток из годового индекса и проверить комментарии вне этих веток по теме и названиям/доменам, включая HexCrawl.ru. Вневеточные годовые запросы зависают, поэтому при проверенном альтернативном архиве использовать его. Продолжать r/Pathfinder_RPG с курсора февраля 2026 независимо и фиксировать прирост по порядку после закрытия r/Pathfinder2e.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b427460f-de3c-8325-b476-22f67386db75",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T18:30:00Z",
+          "started_at": "2026-11-30T18:28:04.703616Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-11-30T18:28:29.518Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "523e77bf-3f0c-8325-ada4-ce5d2a57ac80",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T18:00:00Z",
+          "started_at": "2026-11-30T17:55:45.755757Z",
+          "completed_at": "2026-11-30T18:04:52.644301Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-11-30T18:28:29.468Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b427460f-de3c-8325-b476-22f67386db75",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T18:30:00Z",
+          "started_at": "2026-11-30T18:28:04.703616Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-11-30T18:41:02.431Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "523e77bf-3f0c-8325-ada4-ce5d2a57ac80",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T18:00:00Z",
+          "started_at": "2026-11-30T17:55:45.755757Z",
+          "completed_at": "2026-11-30T18:04:52.644301Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-11-30T18:41:02.497Z"
+      }
+    ]
+  }
+}

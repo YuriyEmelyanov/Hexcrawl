@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "programmer",
+  "stage_id": "MARINE-SHALLOW-POI",
+  "run_id": "2026-12-03-programmer-HX064-shallow-poi-060210",
+  "generation": 1832,
+  "dispatch_started_at": "2026-12-03T06:02:10Z",
+  "completed_at": "2026-12-03T06:25:37.325Z",
+  "status": "checkpoint_verified_shallow_water_poi",
+  "selection_reason": "После подтверждённого морского клика есть независимый участок утверждённого F1: настроить штатные водные точки для новой береговой географии. Тот же расчёт применим после добавления островов.",
+  "pr": 531,
+  "branch": "agent/hx064-coastal-growth-f1",
+  "base_sha": "3da68b205c8d95a7342af9457cc884d5ed791bea",
+  "head_sha": "6a63d8beb33780fa45b98adfb2bc00798edbc745",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "approval_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "result": "Classic seed 42 создаёт одну подводную пещеру на новом прибрежном гексе (1,4), глубокие гексы без новых POI. Именованная старая точка, обычный рост суши и атомарная отмена сохранены.",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-shallow-poi-060210/README.md",
+  "evidence_sha": "b2b4206d04189cfc8afabd56ad216cb3f18b5e49",
+  "evidence_url": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b2b4206d04189cfc8afabd56ad216cb3f18b5e49/agent-work/evidence/HX-BL-064/2026-12-03-shallow-poi-060210/README.md",
+  "previous_evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-first-060210/README.md",
+  "checks": {
+    "typescript": "passed",
+    "vite_build": "passed",
+    "chromium": {
+      "desktop": "passed",
+      "mobile_390": "passed",
+      "ref": "agent-work/evidence/HX-BL-064/2026-12-03-shallow-poi-060210/chromium.json"
+    },
+    "ci": {
+      "status": "in_progress",
+      "conclusion": null,
+      "id": 47049795369,
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47049795369"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "3da68b205c8d95a7342af9457cc884d5ed791bea",
+    "head_sha": "6a63d8beb33780fa45b98adfb2bc00798edbc745",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "product test files",
+    "source": "exact GitHub diff, App.tsx only",
+    "scenario_risk": "Water POI restricted to the new shallow cells; previous manually named POIs remain intact",
+    "reuse_or_new_reason": "Current slice verified in real editor diagnostics; complete implementation will cover the same invariant for islands."
+  },
+  "limitation": "Острова, их сухопутное наполнение и комплексная приёмка ещё впереди.",
+  "next": {
+    "task_id": "HX-BL-064",
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-shallow-poi-060210-continue.json",
+    "step": "В PR №531 на 6a63d8b добавить необязательный остров по обычным правилам Classic. На карте показать остров на краю, сухопутное продолжение и отдельное морское, водные точки у берега острова."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T06:22:37.815Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T06:25:26.498Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_status": "draft"
+}

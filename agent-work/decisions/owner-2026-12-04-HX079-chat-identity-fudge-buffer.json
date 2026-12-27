@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "recorded_at": "2026-12-04T05:52:35Z",
+  "owner_quote": "Автоматом Игрок1 с возможностью редактировать, задавать цвет игроку, все действия по цвету должны читаться. Кубы и кнопки и формулы, fudge дайсы не забудь. Давай короткий буфер. История пусть сохраняется в кэше.",
+  "source": "current_chat",
+  "answers": {
+    "CHAT-Q01": {
+      "option_id": "owner_variant",
+      "interpretation": "Имена «Игрок 1», «Игрок 2» выдаются автоматически. Игрок может поменять своё имя и цвет. Действия узнаваемы по цвету и текстовой подписи.",
+      "refs": [
+        "CHAT-R07",
+        "CHAT-AC07"
+      ]
+    },
+    "CHAT-Q02": {
+      "option_id": "owner_variant",
+      "interpretation": "Быстрые кнопки и поле формулы. Включить кубики Fudge: кнопка 4dF и формулы NdF с необязательным модификатором.",
+      "refs": [
+        "CHAT-R02",
+        "CHAT-AC01",
+        "CHAT-AC08"
+      ]
+    },
+    "CHAT-Q03": {
+      "option_id": "B",
+      "interpretation": "Короткий оперативный буфер для переподключения с удалением по истечении короткого окна. Технический стартовый предел зафиксирован в F1 как допущение.",
+      "refs": [
+        "CHAT-R04",
+        "CHAT-AC02",
+        "CHAT-AC04"
+      ]
+    },
+    "CHAT-Q04": {
+      "option_id": "owner_variant",
+      "interpretation": "История хранится в кэше браузера. Автоистечение по времени не запрошено. Показать исчерпание местной квоты явно.",
+      "refs": [
+        "CHAT-R03",
+        "CHAT-AC03"
+      ]
+    }
+  },
+  "implementation_defaults": {
+    "volatile_buffer_ttl_seconds": 120,
+    "volatile_buffer_max_events_per_room": 100,
+    "local_history_ttl": null
+  },
+  "release_authorized": false
+}

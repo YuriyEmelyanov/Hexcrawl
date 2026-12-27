@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "status": "checkpoint_catalog_unreconciled",
+  "run_id": "2026-12-05-112602-gamefound-2021-catalog-check",
+  "stage": "gamefound_2021_original_launch_catalog",
+  "started_at": "2026-12-05T11:26:02.338067Z",
+  "base_sha": "d4c07d94bea7314cf80fd9f91c993b51162397a0",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-112602-gamefound-2021-catalog-check.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "result_ref": null,
+    "closed": 65,
+    "total": 153,
+    "blocker": "Gamefound не подтвердил полный список запусков 2021 года. Именные карточки имеют исходные даты, а выдача Oldest не упорядочена по исходному запуску."
+  },
+  "closed_before": 65,
+  "closed_after": 65,
+  "delta": 0,
+  "new_games": 0,
+  "last_successful_step": "Сверены нативный каталог и документированный API. Подтверждены точная дата и итоговые поля Vast Grimm. Сохранены точные границы доступных страниц и контрпример порядку Oldest.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "GET",
+    "safe_locator": "https://gamefound.com/en/projects/search?includeClosedProjects=true&sortType=Oldest&pageIndex=2"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "error_code": 403,
+  "stop_reason": "Годовая когорта не восстанавливается из проверенной выдачи без пропусков: сортировка Oldest не гарантирует исходную дату, часть страниц недоступна, API не выдаёт список исторических проектов.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "agent-work/research/crowdfunding/2026-12-05-112602-gamefound-2021-catalog-check.json"
+  ],
+  "next": "Искать полный годовой каталог другой площадки. Для Gamefound × 2021 возобновить только при наличии полного перечня завершённых и отменённых запусков беты. После восстановления перечня подтверждать исходную дату и отделять pledge manager через getCrowdfundingProject. Для Vast Grimm отдельно проверить карту I Want Your Skulls, если появится публичный полный разворот.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-065",
+  "role": "business_analyst",
+  "run_id": "2026-12-03-analyst-reserve-HX065-delta-eligibility-023655",
+  "status": "reserve_draft_updated",
+  "result": "Добавлена матрица входных условий DELTA-AUTO-AC04. Отдельно проверены появление новых морских клеток, владелец русла, нижняя полноводность и свободный второй выход.",
+  "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-065/2026-12-03-automatic-delta-eligibility.json",
+  "source_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "formal_draft_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
+  "open_question_ids": [
+    "DELTA-AUTO-Q01"
+  ],
+  "new_questions": [],
+  "next": {
+    "task_id": "HX-BL-065",
+    "role": "owner",
+    "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:52:42.409Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:53:29.737Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "implementation_authorized": false,
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:53:31.777Z",
+  "method": "Static inspection of accepted source and historical witness; no new runtime sampling.",
+  "sources": [
+    {
+      "path": "src/App.tsx",
+      "lines": [
+        11224,
+        11293
+      ]
+    },
+    {
+      "path": "src/App.tsx",
+      "lines": [
+        14004,
+        14021
+      ]
+    }
+  ],
+  "eligibility": {
+    "requires_new_sea_cells": true,
+    "parent_region": "new_region",
+    "minimum_parent_vertices": 3,
+    "requires_sea_mouth": true,
+    "arms_requested_by_downstream_fullness": {
+      "4": 1,
+      "5": 2
+    },
+    "distinct_unused_target": true,
+    "distributary_edge_must_not_be_sea": true
+  },
+  "historical_source": "agent-work/evidence/HX-BL-074/decision-witness/seed44-delta.json",
+  "historical_case": {
+    "game_mode": "Classic",
+    "scale": "5–6 миль",
+    "seed": 44,
+    "coastal": true,
+    "start_region_cells": 9,
+    "main_river_id": 1,
+    "existing_example_arm_id": 3,
+    "source_ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/weighted.md",
+    "probe_ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/delta.mjs",
+    "recorded_vertices": {
+      "fork": {
+        "x": 96.995,
+        "y": -28
+      },
+      "existing_mouth": {
+        "x": 121.244,
+        "y": -14
+      },
+      "second_mouth": {
+        "x": 96.995,
+        "y": -56
+      }
+    },
+    "nearest_case_note": "Обе конечные вершины независимо сверены с берегом морских гексов в сохранённом прогоне. Числа округлены источником."
+  }
+}

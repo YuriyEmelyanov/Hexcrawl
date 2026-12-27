@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dungeonmasters-125711",
+  "status": "checkpoint",
+  "stage": "r_DungeonMasters_november_pagination",
+  "started_at": "2026-12-02T12:57:11.310Z",
+  "completed_at": "2026-12-02T13:00:51.165Z",
+  "base_sha": "f0be41d8e7f2e527947b8aa5ef6e30da6b3edc2d",
+  "objective": "Continue the next accessible subreddit from exact saved cursors; leave r/DnD last.",
+  "completion_condition": "Screen all pages returned before the first source error and save exact resume cursors.",
+  "last_successful_step": "Screened 298 additional posts across three pages; total available r/DungeonMasters coverage is 398 posts and 100 comments.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "fetch next posts and comments pages",
+    "locator": "r/DungeonMasters November 2026; posts before=1794556821; comments before=1795976495"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Archive backend returned a timeout; no retry in this stage.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-comparison.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 298,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Resume posts before=1794556821 and comments before=1795976495 in a later run; next current-run stage may move to another accessible community.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dungeonmasters-125711.json"
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "pr_head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "pr_tree_sha": "a09688ed3cce3189c6b97038a46281e67496eddb",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "verified_stand": {
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_608a09bbd9448191b9fd08f740599cf3",
+    "version_number": 6,
+    "deployment_id": "appgdep_6b12fa52a184819185c0c05dd2adf62d",
+    "site_source_commit": "7b6569792e82f700f3e4470aeb64e10e19e779cd",
+    "status": "succeeded",
+    "access": "owner-only"
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
+  "technical_acceptance_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
+  "previous_stand": {
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7eb5a929aa20819188df3bb50e023185",
+    "version_number": 5,
+    "deployment_id": "appgdep_6b12c22d917081918b8aa7c6b480a76d",
+    "site_source_commit": "90dd519a590e8eec0843fa670d753e0da962bdd6",
+    "status": "succeeded",
+    "access": "owner-only"
+  },
+  "source_tree_delta": [
+    ".openai/hosting.json adds the same private Site’s project_id"
+  ],
+  "packaged_worker_sha256": "be097af37f080f8851bb7060b1cbdb6cc65afc654fe0269b504a40b29ee038fa",
+  "matching_tested_build": {
+    "client": true,
+    "worker": true,
+    "review_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
+    "preview_and_compiled_worker_browser": "passed"
+  },
+  "source_tree_proof": "3c0813a808c0d66ef33ea8d398cc8ad3ed34855a",
+  "archive_sha256": "33b80f7d3b853f4c9ee65c6e8ba94b725d84b73470455722a05cbebc7cfd5889",
+  "saved_archive_content_hash": "sha256:c7e0dc7acc3efec022e823c66dc0c6fc41b61e11d63ba3cb60fc5056abaaec76",
+  "access_recheck": {
+    "policy": "custom",
+    "allowlist_count": 1,
+    "groups_count": 0,
+    "external_visitors": 0,
+    "revision_unchanged": true,
+    "unauthenticated_http": 401
+  },
+  "hosted_interactive_check": {
+    "status": "not_completed",
+    "reason": "The owner-only deployment returned HTTP 401 also to the authorized service credential. Deployment identity, archive equality and access policy verified; gameplay exercised in the identical compiled build."
+  },
+  "scenario": [
+    "Открыть карту Classic в режиме «Гекскроул». Приглашение и карта доступны до выбора старта, маркера отряда пока нет.",
+    "Выбрать созданный стартовый гекс и нажать «Начать здесь». Проверить маркер, затем перенос на несоседний гекс.",
+    "Задать маршрут из двух шагов и подтвердить его. Маркер проходит промежуточный гекс, даже если мастер сразу меняет видимость другого гекса."
+  ],
+  "release_authorized": false,
+  "productions_hosts_touched": []
+}

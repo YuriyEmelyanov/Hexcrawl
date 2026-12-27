@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-onednd-resume-140155",
+  "status": "checkpoint",
+  "stage": "r_onednd_comments_resume",
+  "started_at": "2026-12-02T14:01:55.897Z",
+  "completed_at": "2026-12-02T14:02:32.802Z",
+  "objective": "Resume r/onednd comments at the exact cursor without artificial client timeout.",
+  "completion_condition": "Advance the cursor or preserve it at a real source blocker.",
+  "last_successful_step": "Verified the exact cursor and retried the stream.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive",
+    "action": "resume comments",
+    "safe_locator": "r/onednd November 2026"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "archive_backend_timeout",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-comparison.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 0,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Comments before=1795533110; next r/OwlbearRodeo; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-onednd-resume-140155.json"
+}

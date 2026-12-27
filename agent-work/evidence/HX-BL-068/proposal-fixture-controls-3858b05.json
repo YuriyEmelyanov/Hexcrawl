@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "proposal_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json",
+  "scope": "Проверка основания предложения по существующим сохранениям, без доработки продукта.",
+  "ops_sha": "a0e646622e454d2cffc213cea705abca652ce43f",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "method": "Связные компоненты по шести общим сторонам гексов. Сравнены границы воды, принадлежность моря и lakeId, внешние соседи каждого компонента суши.",
+  "sources": {
+    "sea_island": "agent-work/research/acceptance/L1-PR509/classic-common/Classic-island.json",
+    "lake_without_island": "agent-work/research/acceptance/L1-PR509/classic-common/coastal-lake-seed42.json",
+    "desktop_export": "agent-work/research/acceptance/L1-PR509/classic-common/coastal-lake-seed42-desktop-export.json",
+    "adjacency": "agent-work/research/requirements/PF2-Remaster-L1-coast-island-2026-11-20-probe.mjs",
+    "score_rule": "agent-work/score/rules/S01-C03.md"
+  },
+  "controls": {
+    "sea_island": {
+      "map_hexes": 61,
+      "sea_hexes": 12,
+      "sea_components": [
+        12
+      ],
+      "sea_border_hexes": [
+        "-4,0"
+      ],
+      "land_components": [
+        46,
+        3
+      ],
+      "lakes": [],
+      "island": [
+        "0,0",
+        "0,1",
+        "1,0"
+      ],
+      "water_ring": [
+        "-1,0",
+        "-1,1",
+        "-1,2",
+        "0,-1",
+        "0,2",
+        "1,-1",
+        "1,1",
+        "2,-1",
+        "2,0"
+      ],
+      "verdict": "Остров из трёх гексов окружён морем. Единственный морской компонент из 12 гексов открыт к границе карты через −4,0. Это не внутреннее озеро."
+    },
+    "lake_without_island": {
+      "map_hexes": 50,
+      "sea_hexes": 6,
+      "sea_components": [
+        6
+      ],
+      "sea_border_hexes": [
+        "0,2",
+        "1,2",
+        "2,2",
+        "3,2",
+        "3,3"
+      ],
+      "land_components": [
+        44
+      ],
+      "lakes": [
+        {
+          "id": 1,
+          "cells": [
+            "-3,2",
+            "-3,3"
+          ],
+          "component_sizes": [
+            2
+          ],
+          "border_cells": [
+            "-3,2"
+          ],
+          "sea_adjacent_cells": [],
+          "island_components": []
+        }
+      ],
+      "desktop_export_same_topology": true,
+      "verdict": "Связное озеро lakeId=1 из двух гексов не примыкает к морю и не окружает остров. Наличие границы с непостроенной областью само по себе не означает связи с морем."
+    },
+    "geometry_example": {
+      "note": "Derived coordinate-only example. Changes no saved data and makes no runtime claim.",
+      "removed_water_at_border": "-4,0",
+      "water_components": [
+        11
+      ],
+      "touches_border": false,
+      "ring_intact": true,
+      "island": [
+        "0,0",
+        "0,1",
+        "1,0"
+      ]
+    }
+  },
+  "acceptance_boundary": "После согласования искать доказательство штатной генерации из зафиксированного seed в Classic 5–6 миль: внешний контур островного компонента суши полностью окружён одним связным озером, отделённым от моря. Оба имеющихся сохранения служат отдельными отрицательными контролями. Условный пример на координатах иллюстрирует топологию и не подтверждает работу генерации, JSON, PNG или Undo/Redo.",
+  "score": {
+    "model": "1.3-rc8",
+    "criterion_id": "S01-C03",
+    "rule_id": "WAT-02",
+    "confirmed_delta": 0,
+    "conditional_l1_max": 0.6535947712418301,
+    "already_credited": "Ручной остров учитывается в другой четверти WAT-02."
+  }
+}

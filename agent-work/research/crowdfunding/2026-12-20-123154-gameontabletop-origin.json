@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-gameontabletop-origin",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:58:05Z",
+  "base_sha": "c04af382dda986077129550faf866a10fa612aa3",
+  "stage": "gameontabletop_original_launch_and_evidence_correction",
+  "status": "verified_archival_reconciliation_with_catalog_gaps",
+  "new_standalone_games": [],
+  "supersedes_source_locators_for": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json",
+  "last_successful_step": "Получен и разобран CDX за 2019, восстановлены исчезнувшие записи, осмотрена оригинальная карта Matnak, проверены датированные снимки источников.",
+  "failed_operation": {
+    "tool": "Internet Archive CDX + архив публичного каталога",
+    "action": "Получить архив выдачи списка проектов за 2019",
+    "locators": [
+      "https://web.archive.org/cdx/search/cdx?url=www.gameontabletop.com/projects/ajx-projects-list*&from=2019&to=2020",
+      "https://web.archive.org/web/20191121105610id_/https://www.gameontabletop.com/crowdfunding.php"
+    ]
+  },
+  "observed_error": "CDX для AJAX каталога вернул пустой массив. Ни одна из девяти архивных оболочек годовой страницы не содержала ссылок на карточки проектов.",
+  "cause_status": "confirmed",
+  "stop_reason": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
+  "controls": {
+    "archive_query": "https://web.archive.org/cdx/search/cdx?url=www.gameontabletop.com%2Fcf%2A&from=2019&to=2019&output=json&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&limit=5000",
+    "archive_html_captures": 621,
+    "distinct_ids": 125,
+    "archived_visible_window_overlap": 65,
+    "native_visible_window_ids": 72,
+    "archived_catalog_shells": 9,
+    "archive_missing_from_current_full_catalog": 4,
+    "missing_from_current_with_2019_dates": 2,
+    "jan_feb_2020_found_only": [
+      "154",
+      "233"
+    ],
+    "limits": "Дата архивации не является датой сбора. Снимки содержат отменённые, активные, поздние и более старые проекты, но не гарантируют полную выборку."
+  },
+  "verified_records": [
+    {
+      "title": "Cthulhu no kami",
+      "id": 227,
+      "key": "gameontabletop:cf227",
+      "first_start_utc": "2019-09-27T18:00:00Z",
+      "first_end_latest_shown_utc": "2019-11-08T21:00:00Z",
+      "sources": [
+        "https://web.archive.org/web/20191016045523id_/https://www.gameontabletop.com/cf227/cthulhu-no-kami.html",
+        "https://web.archive.org/web/20191214185423id_/https://www.gameontabletop.com/cf227/cthulhu-no-kami.html"
+      ],
+      "post_close_snapshot": {
+        "backers": 330,
+        "eur": 65818,
+        "date": "2019-12-14"
+      },
+      "finding": "Архив возвращает первоначальный этап 2019; текущая карточка отсортирована под 2023. Октябрьский промежуточный снимок показывал плановое завершение 5 ноября. Региональная гекс-сетка не подтверждена."
+    },
+    {
+      "title": "Les Terres de Matnak",
+      "id": 234,
+      "key": "gameontabletop:cf234",
+      "confirmed_start": "2019-10-03",
+      "corrected_independent_locator": "https://www.scifi-universe.com/actualites/16761/les-terres-de-matnak-un-jdr-therianthropique-interview-des-auteurs",
+      "campaign_banner": "https://www.gameontabletop.com/contenu/partners/posidonia/image/proj_234_img01.jpeg",
+      "source": "https://drive.google.com/file/d/11uUxv5khcRCwDogPLrHrA2eVbJs7eQt0/view",
+      "access": "public_creator_linked_pdf",
+      "sha256": "3d75d42e53cea57218c34ed96116a642979b7b71c3f3d04cc170773956f767f1",
+      "map_locator": "Kit de découverte ©2020, PDF 60 pages, 3-я страница — Univers",
+      "finding": "Географическая карта с линейным масштабом 25 км не имеет гекс-сетки. Полнотекстовый скрининг 60 страниц по hexagone и hex crawl совпадений не дал. Сценарий путешествия есть, оснований начислять подтверждённое использование региональных гексов нет."
+    },
+    {
+      "title": "La Forêt des Frères Grimm",
+      "id": 201,
+      "key": "gameontabletop:cf201",
+      "archive": "https://web.archive.org/web/20190818054505id_/https://www.gameontabletop.com/cf201/-pre-commandes-la-foret-des-freres-grimm.html",
+      "visible_start": "2019-05-22T10:00:00Z",
+      "finding": "Исчезнувшая из нынешнего публичного каталога страница предзаказа настольной игры. Карты действия и сбора ресурсов, целевая операция отсутствует."
+    },
+    {
+      "title": "Rotting Christ, le jeu metal & musical",
+      "id": 258,
+      "key": "gameontabletop:cf258",
+      "archive": "https://web.archive.org/web/20191227221645id_/https://www.gameontabletop.com/cf258/rotting-christ-le-jeu-metal-musical.html",
+      "visible_start": "2019-10-31T17:55:00Z",
+      "finding": "Исчезнувшая открытая кампания; музыкальная настольная игра, гекс-карта регионального масштаба не подтверждена."
+    },
+    {
+      "title": "La Trilogie de la Crasse",
+      "id": 88,
+      "key": "gameontabletop:cf88",
+      "archive": "https://web.archive.org/web/20190921133310id_/https://www.gameontabletop.com/cf88/la-trilogie-de-la-crasse.html",
+      "visible_start": "2018-02-19T18:00:00Z",
+      "finding": "Исчезнувшая страница, датирована исходным этапом 2018. Отдельный повод переоткрывать 2018 не установлен, предметный сценарий региональной карты не найден. Исторический файл не пересчитывался."
+    },
+    {
+      "title": "Mantra : Oniropunk",
+      "id": 134,
+      "key": "gameontabletop:cf134",
+      "archive": "https://web.archive.org/web/20190719162643id_/https://www.gameontabletop.com/cf134/mantra-oniropunk.html",
+      "visible_start": "2018-09-24T18:00:00Z",
+      "finding": "Исчезнувшая страница, исходный этап 2018. Описано путешествие во времени, региональная гекс-карта не подтверждена."
+    },
+    {
+      "title": "Die Verbotenen Lande",
+      "id": 179,
+      "key": "gameontabletop:cf179",
+      "archive": "https://web.archive.org/web/20190818051558id_/https://www.gameontabletop.com/cf179/die-verbotenen-lande-fantasy-rollenspiel-in-einer-offenen-welt.html",
+      "visible_start": "2019-03-05T11:00:00Z",
+      "visible_end": "2019-05-09T20:00:00Z",
+      "post_close_snapshot": {
+        "backers": 508,
+        "eur": 66135,
+        "date": "2019-08-18"
+      },
+      "finding": "Нативный исторический снимок подтверждает обе даты и цифры как минимум на август 2019. Данные не позволяют отделить участников гекс-процедур."
+    },
+    {
+      "title": "Kingmaker 10th Anniversary",
+      "id": 194,
+      "key": "gameontabletop:cf194",
+      "corrected_primary_source": "https://paizo.com/blog/kingmaker-10th-anniversary-campaign-begins?page=10",
+      "first_launch": "2019-05-07",
+      "primary_lower_bound": {
+        "day": "2019-05-13",
+        "backers_strictly_more_than": 1000,
+        "source": "https://paizo.com/blog/kingmaker-campaign-unlocks"
+      },
+      "archive": "https://web.archive.org/web/20191214191711id_/https://www.gameontabletop.com/cf194/kingmaker-10th-anniversary.html",
+      "late_snapshot": {
+        "backers": 2916,
+        "usd": 570100,
+        "date": "2019-12-14"
+      },
+      "finding": "Свежий нативный счётчик 2937, $573528 выше декабрьского снимка. Точный итог исходного периода и доля наград PF2, 5e и PF1 остаются неизвестными."
+    }
+  ],
+  "corrections": [
+    {
+      "path": "campaign_rows cf235 note",
+      "finding": "Убрать слово «пятидневной»: five24labs — имя автора исходного Kickstarter, срок этим не определяется.",
+      "source": "https://www.kickstarter.com/projects/five24labs/mint-cooperative-the-minty-fresh-cooperative-game"
+    },
+    {
+      "path": "origin_controls cf234 corroboration and records cf194 start_corroboration",
+      "finding": "Использовать проверенные URL из verified_records."
+    }
+  ],
+  "next": {
+    "crowdfunding": {
+      "step": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gameontabletop-origin.json",
+      "next": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}

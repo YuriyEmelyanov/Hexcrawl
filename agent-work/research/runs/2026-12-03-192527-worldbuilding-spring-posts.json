@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-worldbuilding-spring-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — точные весенние окна постов",
+  "base_sha": "b56a3e81a238a0164e6311e32430640198d2504c",
+  "launch_started_at": "2026-12-03T19:25:27Z",
+  "recorded_at": "2026-12-03T19:34:34Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-192527-worldbuilding-spring-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-worldbuilding-spring-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-03",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 3764,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3642,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1775476800,
+          "to_epoch_exclusive": 1775478150
+        },
+        {
+          "from_epoch": 1775478150,
+          "to_epoch_exclusive": 1775478600
+        },
+        {
+          "from_epoch": 1776403800,
+          "to_epoch_exclusive": 1776405150
+        },
+        {
+          "from_epoch": 1776405150,
+          "to_epoch_exclusive": 1776405600
+        }
+      ]
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-05",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4006,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1777774500,
+          "to_epoch_exclusive": 1777775850
+        },
+        {
+          "from_epoch": 1777775850,
+          "to_epoch_exclusive": 1777777200
+        },
+        {
+          "from_epoch": 1777839300,
+          "to_epoch_exclusive": 1777840650
+        },
+        {
+          "from_epoch": 1777840650,
+          "to_epoch_exclusive": 1777842000
+        },
+        {
+          "from_epoch": 1778237550,
+          "to_epoch_exclusive": 1778238900
+        },
+        {
+          "from_epoch": 1778238900,
+          "to_epoch_exclusive": 1778240250
+        },
+        {
+          "from_epoch": 1779601050,
+          "to_epoch_exclusive": 1779602400
+        },
+        {
+          "from_epoch": 1779950700,
+          "to_epoch_exclusive": 1779952050
+        },
+        {
+          "from_epoch": 1779952050,
+          "to_epoch_exclusive": 1779953400
+        },
+        {
+          "from_epoch": 1779953400,
+          "to_epoch_exclusive": 1779954750
+        },
+        {
+          "from_epoch": 1779954750,
+          "to_epoch_exclusive": 1779956100
+        },
+        {
+          "from_epoch": 1779956100,
+          "to_epoch_exclusive": 1779957450
+        },
+        {
+          "from_epoch": 1779957450,
+          "to_epoch_exclusive": 1779958800
+        },
+        {
+          "from_epoch": 1779961500,
+          "to_epoch_exclusive": 1779962850
+        },
+        {
+          "from_epoch": 1779964200,
+          "to_epoch_exclusive": 1779965550
+        },
+        {
+          "from_epoch": 1779965550,
+          "to_epoch_exclusive": 1779966900
+        },
+        {
+          "from_epoch": 1779966900,
+          "to_epoch_exclusive": 1779968250
+        },
+        {
+          "from_epoch": 1779968250,
+          "to_epoch_exclusive": 1779969600
+        },
+        {
+          "from_epoch": 1780228800,
+          "to_epoch_exclusive": 1780230150
+        },
+        {
+          "from_epoch": 1780230150,
+          "to_epoch_exclusive": 1780231500
+        },
+        {
+          "from_epoch": 1780235550,
+          "to_epoch_exclusive": 1780236900
+        },
+        {
+          "from_epoch": 1780236900,
+          "to_epoch_exclusive": 1780238250
+        },
+        {
+          "from_epoch": 1780238250,
+          "to_epoch_exclusive": 1780239600
+        },
+        {
+          "from_epoch": 1780243650,
+          "to_epoch_exclusive": 1780245000
+        },
+        {
+          "from_epoch": 1780245000,
+          "to_epoch_exclusive": 1780246350
+        },
+        {
+          "from_epoch": 1780246350,
+          "to_epoch_exclusive": 1780247700
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 772,
+  "total": 888,
+  "next": {
+    "subreddit": "dndnext",
+    "selection": "Reconcile accessible June and October post gaps, including the three-hour October residue."
+  },
+  "needs_owner_action": false
+}

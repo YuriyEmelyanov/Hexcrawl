@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX071-restore-reconcile-test-injection-023655",
+  "status": "implementation_checkpoint",
+  "pr": 530,
+  "branch": "agent/hx071-classic-biome-river-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "43fd154e280ee14d5dfc2cef48f19c4b98b64999",
+  "previous_head_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
+  "final_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "result": "Прежняя проверка отката при потере заметки вновь подставляет сбой в действующую функцию речного модуля. Проверка отката, озёрной цепочки и общего озера прошли.",
+  "prior_failure": {
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47019299397/job/143956829760",
+    "error": "ReferenceError: reconcileRegionRiverModel is not defined",
+    "case": "delete retains latest surviving notes"
+  },
+  "test_change_summary": {
+    "base_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
+    "head_sha": "43fd154e280ee14d5dfc2cef48f19c4b98b64999",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/43fd154e280ee14d5dfc2cef48f19c4b98b64999",
+    "scenario_risk": "Прежний сценарий потери заметки и двух стеков истории сохраняет внедрение реальной поздней ошибки.",
+    "reuse_or_new_reason": "Изменено подключение подстановки в раннере; логические сценарии и утверждения сохранены."
+  },
+  "checks": {
+    "local": {
+      "passed": 3,
+      "total": 3,
+      "evidence": "✔ delete retains latest surviving notes, confirms loss, undo restores; generation conflict is rejected before commit (30272.121976ms)\n✔ RIV-EX-21 lake shared by two regions counts unique hexes and all ports once (686.118253ms)\n✔ the Classic lake continuation sends the same path and terrain to the standalone river solver (1947.291653ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33116.152665\n"
+    },
+    "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47022022758"
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-071/core03-F1/43fd154/check-injection.json",
+  "prior_verification_ref": "agent-work/evidence/HX-BL-071/core03-F1/11dc58b/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-071/core03-F1/11dc58b/README.md",
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "step": "После CI 43fd154 вынести поиск и продолжение геометрии русла, включая замыкание истока и устья. Затем сверить общий результат с HX-BL-070.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-restore-reconcile-test-injection-023655-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:42:14.455Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:43:59.185Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:44:00.846Z",
+  "only_changed_blob": "0022c1493511bdadf230f51ac006bbf080b56ca7"
+}

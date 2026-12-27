@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-controller-033859",
+  "status": "research_complete_no_development_started",
+  "game_id": "SI",
+  "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+  "criterion_ids": [
+    "S06-C01",
+    "S05-C01",
+    "S04-C04"
+  ],
+  "disposition": "keep_L1",
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 101, Set Faction Influence; с. 103, Build a Seaside Settlement, Who is in control here?",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+    "locator": "с. 101, 103",
+    "trigger_or_user_action": "Назначить фракцию F3 контролёром конкретного берегового поселения A и сохранить карту.",
+    "inputs_and_units": {
+      "settlement_id": "один адресуемый порт A",
+      "faction_id": "F3",
+      "control_relation": "одно отношение A→F3",
+      "control_case": "порт B сохраняет F2"
+    },
+    "constraints": [
+      "Не превращать фракционный ранг в территорию.",
+      "Дипломатия и смена контроля в игре — L2.",
+      "region.kingdomId не доказывает контролёра конкретного поселения.",
+      "Свободная заметка не является ссылкой settlementId→factionId."
+    ],
+    "exact_output": "После save/reopen A→F3 и B→F2; адреса и география обоих портов неизменны.",
+    "acceptance": [
+      {
+        "given": "Порты A/B имеют F1/F2.",
+        "when": "Сменить только A на F3 и открыть сохранение.",
+        "expected": "A→F3, B→F2, адреса A/B прежние, территория не пересчитана."
+      }
+    ]
+  },
+  "implementation": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "independent_addressed_notes": "implemented",
+    "territorial_kingdom_relation": "implemented_but_not_equivalent",
+    "typed_settlement_controller": "not_implemented",
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Текст на адресе порта независим, но нет структурного faction entity/reference на конкретном POI; region.kingdomId слишком крупнозернист.",
+    "recheck_trigger": "Опубликованный SHA с controllerFactionId на устойчивом POI locator и отдельным реестром/ID фракций."
+  },
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+  "owner_impact": "Адресованные заметки дают только частичное покрытие; структурной связи контролёра нет. Никакая разработка/очередь не запущена.",
+  "next_research_operation": {
+    "operation_id": "SI-obs-03",
+    "focus": "порт на выбранном берегу с адресуемыми size/focus/name",
+    "completion_condition": "Проверить сохранение именно размера и занятия порта как структурных свойств, не как общего текста."
+  }
+}

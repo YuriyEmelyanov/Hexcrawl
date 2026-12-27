@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-dnd-gap18-retry-023504",
+  "subreddit": "DnD",
+  "generated_at": "2026-12-03T02:45:47.179Z",
+  "status": "checkpoint_reverse_partial",
+  "previous_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-coverage.json",
+  "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
+  "window": {
+    "start_inclusive": "2026-11-18T23:09:28Z",
+    "end_exclusive": "2026-11-19T00:00:00Z",
+    "after_exclusive_epoch": 1795043367,
+    "before_exclusive_epoch": 1795046400
+  },
+  "boundary_proof": {
+    "forward_window_rows": 141,
+    "reverse_window_rows": 105,
+    "forward_crossed_lower_boundary": true,
+    "forward_crossed_upper_boundary": true,
+    "reverse_crossed_upper_boundary": true,
+    "reverse_crossed_lower_boundary": false,
+    "overlap_count": 105,
+    "forward_only_count": 36,
+    "reverse_only_count": 0,
+    "complete": false
+  },
+  "screening": {
+    "records": 141,
+    "registry_entries_checked": 298,
+    "registry_exact_patterns_checked": 393,
+    "candidates_reviewed": 6,
+    "accepted_pairs": 0,
+    "pending": 0,
+    "excluded_candidates": 6,
+    "noncandidate_records": 135
+  },
+  "annual_effect": {
+    "strict_unique_author_tool_pairs_before": 204,
+    "strict_unique_author_tool_pairs_after": 204,
+    "november_pairs_before": 19,
+    "november_pairs_after": 19,
+    "registry_before": 298,
+    "registry_after": 298
+  },
+  "remaining": {
+    "november_comment_coverage": "partial",
+    "open_windows_before": 35,
+    "open_windows_after": 35,
+    "exact_continuation": {
+      "action": "retry reverse reconciliation after source cooldown",
+      "after_exclusive_epoch": 1795043367,
+      "before_exclusive_epoch": 1795043980,
+      "unconfirmed_forward_ids": 36
+    }
+  },
+  "limitations": [
+    "The direct forward pass is complete and screened, but the exact window remains open until the lower 36 IDs are independently reconciled in reverse order.",
+    "Compact manifest preserves all 141 IDs and all candidate decisions but not full text for 135 noncandidate comments."
+  ]
+}

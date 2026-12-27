@@ -1,0 +1,77 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "head_sha": "65407b759a1c2c970c43a1cbaae6b55b227561b8",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+  "tree_sha": "e83ca310aba4fe8f2b845019b5439f135ce24334",
+  "parents": [
+    "48434a22e025029dde9ccec1ac1d78b63864b148",
+    "91a2457dc9d774c983f520dad241848fd8693268"
+  ],
+  "conflicts": [
+    "src/App.tsx: preserve detached proposals and published exterior city-route retry before commit",
+    "test/helpers/generation-harness.mjs: keep main biome setter for reroll acceptance"
+  ],
+  "manual_resolution": [
+    "Reuse getRegionByHexKey from regionDocument for existing main helpers."
+  ],
+  "checks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "node": [
+      {
+        "suite": "mapTransactions: Classic reroll and loss confirmation",
+        "passed": 20,
+        "failed": 0
+      },
+      {
+        "suite": "generationDiagnostics and regionGeneration: candidate and simulated program error",
+        "passed": 41,
+        "failed": 0
+      }
+    ],
+    "browser": {
+      "generation": {
+        "clicks": 19,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 6
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "save_history": "passed, including 100 mixed Undo/Redo, import, room/editor history, Classic and Mythic"
+    },
+    "ci": {
+      "id": 47096841291,
+      "status": "in_progress",
+      "conclusion": null,
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47096841291"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+    "head_sha": "65407b759a1c2c970c43a1cbaae6b55b227561b8",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "merge resolution",
+    "scenario": "Existing Classic reroll, route, and generation regressions",
+    "reuse_or_new_reason": "Main test cases are inherited unchanged, only existing instrumentation retains the required state setter.",
+    "source": "Three-way merge vs both parents and modified harness"
+  }
+}

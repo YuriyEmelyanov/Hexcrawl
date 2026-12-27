@@ -1,0 +1,48 @@
+{
+  "task_id": "HX-BL-079",
+  "method": "Static inspection of deployed Worker and split-document storage paths. No chat deployment, access to production room data, or transport probing.",
+  "deployed_main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX079-vtt-chat-dice.json",
+  "sources": [
+    {
+      "path": "scripts/vtt-sites/worker.mjs",
+      "blob_sha": "22d6624a36c06fb62882a91c32dad92b0dee20c3",
+      "lines": [
+        44,
+        88,
+        90,
+        91,
+        92,
+        95,
+        268
+      ]
+    },
+    {
+      "path": "scripts/vtt-sites/master-storage.mjs",
+      "blob_sha": "7c9343ddfbcd1ee1e5d9391b0093382f9d92b927",
+      "lines": [
+        4,
+        29,
+        64,
+        67,
+        79
+      ]
+    },
+    {
+      "path": "drizzle/0003_vtt_master_document_parts.sql",
+      "blob_sha": "dde1306b42446046fac40b3253c8249091501998"
+    }
+  ],
+  "criteria": [
+    "CHAT-AC04C",
+    "CHAT-AC04D"
+  ],
+  "blocked_decisions": [
+    "CHAT-Q01",
+    "CHAT-Q02",
+    "CHAT-Q03",
+    "CHAT-Q04"
+  ],
+  "score_l1": "score-neutral",
+  "score_l2": "unknown"
+}

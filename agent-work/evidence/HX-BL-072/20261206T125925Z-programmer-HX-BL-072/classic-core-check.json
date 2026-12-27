@@ -1,0 +1,43 @@
+{
+  "task_id": "HX-BL-072",
+  "pr": 541,
+  "head_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
+  "head_tree_sha": "745bd7f046632c24aa4b20fac2c9fee01352f132",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "spec_ref": "agent-work/specs/HX-BL-072-core-dependency-check-F1.md",
+  "file_scope": [
+    ".github/workflows/check.yml",
+    "scripts/check-classic-core.mjs",
+    "src/App.tsx",
+    "src/regionConstruction.ts",
+    "test/classicRegionCommand.test.mjs",
+    "test/classicRegionStandalone.test.mjs"
+  ],
+  "local_node": "v24.22.3",
+  "proof": {
+    "baseline_guard": "rejected original declared type dependency from Classic command to App.tsx",
+    "clean_graph": "passed on all three entries; modules/edges recorded for runtime and all source references",
+    "negatives": [
+      "direct React runtime",
+      "transitive JSX re-export",
+      "type-only App import",
+      "inline import type",
+      "literal dynamic UI import",
+      "named type re-export",
+      "DOM access rejected by cold Node on served generation path"
+    ],
+    "cold_node": "1 passed",
+    "editor_parity": "7 passed in isolated-program retry; ordinary and coastal maps, notes, occupied anchors, RNG paths",
+    "typescript": "passed",
+    "aggregate_local": "npm run check attempted; local parallel test processes ended on several files; exact hosted check pending",
+    "checked_github_step": "Check Classic core dependencies — success"
+  },
+  "test_change_summary": {
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "moved": 1,
+    "rationale": "Moved existing standalone smoke to its own file with no editor harness import."
+  },
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47652830754"
+}

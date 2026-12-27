@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-20-063328-kickstarter-archive",
+  "status": "verified_public_archive_and_denominator_gap",
+  "checked_at": "2026-12-20T06:36:12Z",
+  "platform": "Kickstarter",
+  "year": 2017,
+  "scope": "Календарный год по опубликованному полю launched. Статусы соответствуют снимку выгрузки, не современной странице.",
+  "source": {
+    "publisher": "Mickaël Mouillé",
+    "catalogue": "https://www.kaggle.com/datasets/kemical/kickstarter-projects",
+    "mirror": "https://raw.githubusercontent.com/coskunfurkan/kickStarter/master/ks-projects-201801.csv",
+    "bytes": 58030359,
+    "sha256": "4846177ce8cfacd06a6acf06cba663b9aa5f5f77e7d0debecf5bdc861a87e3cb",
+    "total_rows": 378661,
+    "unique_ids": 378661,
+    "no_description_or_project_url": true
+  },
+  "coverage_2017": {
+    "all": 52200,
+    "game_main_category": 6893,
+    "tabletop_subcategory": 3346,
+    "all_by_status": {
+      "successful": 18462,
+      "failed": 24957,
+      "canceled": 5766,
+      "live": 2675,
+      "suspended": 340
+    },
+    "tabletop_by_status": {
+      "successful": 1979,
+      "failed": 691,
+      "canceled": 562,
+      "live": 98,
+      "suspended": 16
+    },
+    "starts_by_month": [
+      4451,
+      4027,
+      5250,
+      4381,
+      4804,
+      4504,
+      4219,
+      4355,
+      4100,
+      4692,
+      4666,
+      2751
+    ]
+  },
+  "positive_controls": [
+    {
+      "id": 1279559829,
+      "title": "Forbidden Lands",
+      "observed_backers": 3399
+    },
+    {
+      "id": 439048951,
+      "title": "The Midderlands",
+      "observed_backers": 322
+    },
+    {
+      "id": 628435005,
+      "title": "Hot Springs Island",
+      "observed_backers": 390,
+      "note": "CSV: 2017-04-03 02:19:03, ранее карточка показывает дату 2 апреля, вероятно граница дня; часовой пояс CSV не подтверждён."
+    }
+  ],
+  "negative_control": {
+    "title": "Sandbox World Generator for D20",
+    "csv_id": 697134854,
+    "csv_state": "failed",
+    "csv_snapshot_backers": 26,
+    "launch": "https://www.kickstarter.com/projects/1346244347/sandbox-world-generator-for-d20",
+    "publisher_spec": "https://yahzi-coyote.itch.io/sandbox-world-generator",
+    "disposition": "Квадратные 10-мильные ячейки. Гекс-сценарий в комментарии пользователя сам по себе не подтверждает геометрию экспорта или создания."
+  },
+  "official_crosscheck_2016": {
+    "same_csv_starts": 57184,
+    "platform_report_starts": 57515,
+    "gap_in_counts": 331,
+    "source": "https://www.kickstarter.com/year/2016/benefit-statement",
+    "note": "Разница счётчиков по соседнему году; индивидуальный список и причина отличия отсутствуют. Это не оценка пропуска 2017."
+  },
+  "failure": {
+    "failed_operation": {
+      "tool": "curl",
+      "action": "download both public Dataverse files",
+      "locators": [
+        "https://opendata.pku.edu.cn/api/access/datafile/1935",
+        "https://opendata.pku.edu.cn/api/access/datafile/1936"
+      ]
+    },
+    "observed_error": "500 Internal Server Error - Peking University Open Research Data Platform",
+    "error_code": 500,
+    "stop_reason": "Второй проектный набор пока нечитаем, а ни один полученный источник не даёт проверенного годового знаменателя.",
+    "cause_status": "unknown",
+    "last_successful_step": "Проверены размер и SHA256 доступной копии CSV, посчитаны строки и статусы по году старта, найдены три контрольные кампании.",
+    "needs_owner_action": false
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Полный перечень Kickstarter × 2017 не верифицирован. Доступный CSV не содержит описания кампаний, второй архив вернул HTTP 500.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
+      "next": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": {
+    "step": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound."
+  }
+}

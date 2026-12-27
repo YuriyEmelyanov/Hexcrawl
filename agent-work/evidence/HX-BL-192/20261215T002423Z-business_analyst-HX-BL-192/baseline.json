@@ -1,0 +1,115 @@
+{
+  "task_id": "HX-BL-192",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "browser": {
+      "browser": "158.0.8127.0",
+      "rows": [
+        {
+          "case": "start",
+          "options": [
+            [
+              "auto",
+              "Авто"
+            ],
+            [
+              "coast",
+              "Побережье"
+            ],
+            [
+              "mainland",
+              "Материк"
+            ]
+          ],
+          "marineCandidates": 0,
+          "landAfterCoastalStart": 1,
+          "seaAfterCoastalStart": 18
+        },
+        {
+          "case": "existing-coast",
+          "stream": 52,
+          "newLandRegions": 0,
+          "seaDelta": 53,
+          "islandCells": [],
+          "oldLandAndRiversPreserved": true,
+          "oldWaterPoiPreserved": true,
+          "roundtrip": true
+        },
+        {
+          "case": "existing-coast",
+          "stream": 4,
+          "newLandRegions": 2,
+          "seaDelta": 56,
+          "islandCells": [
+            [
+              "4,3",
+              "4,4"
+            ],
+            [
+              "0,7",
+              "1,6"
+            ]
+          ],
+          "oldLandAndRiversPreserved": true,
+          "oldWaterPoiPreserved": true,
+          "roundtrip": true
+        }
+      ]
+    },
+    "disk": {
+      "diskCells": 61,
+      "strait": "-1,0",
+      "confirmationNeeded": true,
+      "waterAfter": {
+        "-4,0": {
+          "terrainOverride": "sea"
+        },
+        "-4,1": {
+          "terrainOverride": "sea"
+        },
+        "-4,2": {
+          "terrainOverride": "sea"
+        },
+        "-3,0": {
+          "terrainOverride": "sea"
+        },
+        "-2,0": {
+          "terrainOverride": "sea"
+        },
+        "-1,0": null,
+        "0,0": {
+          "terrainOverride": "lake",
+          "lakeId": 20
+        },
+        "0,1": {
+          "terrainOverride": "lake",
+          "lakeId": 20
+        },
+        "1,0": {
+          "terrainOverride": "lake",
+          "lakeId": 20
+        }
+      },
+      "seaComponents": [
+        {
+          "id": 7,
+          "hexKeys": [
+            "-4,0",
+            "-4,1",
+            "-4,2",
+            "-3,0",
+            "-2,0"
+          ]
+        }
+      ],
+      "interiorBecomesLake": true,
+      "exactUndoRedo": true,
+      "roundtrip": true
+    },
+    "regressionNativeCount": 4,
+    "scope": "Exact released Chromium for marine generation, source-matched harness for closed strait and four named sea regressions."
+  },
+  "summary": "На ранее созданном берегу подтверждены чисто морской ход (+53 морских клетки) и отдельный ход с двумя островами. Закрытие пролива на 61 клетке создаёт озеро после явного выбора. Морской старт на пустой карте отсутствует.",
+  "condition_to_continue": "Решение владельца на изменение первого хода и требование к переходу закрытого пролива в озеро. Текущие проверенные сценарии сохраняются.",
+  "score_delta": 0
+}

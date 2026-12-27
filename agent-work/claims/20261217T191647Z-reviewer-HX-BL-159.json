@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "role": "reviewer",
+  "stage": "technical_review",
+  "run_id": "20261217T191647Z-reviewer-HX-BL-159",
+  "branch": "agent-operations",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
+  "pr": 557,
+  "tree_sha": "e5faa410531f208b1746f1170d5a60c77919c0c9",
+  "merge_sha": "d0be18f806320069746093b1d33148a205a3b5ba",
+  "check_id": 50133282826,
+  "launch_started_at": "2026-12-17T18:59:24.379309Z",
+  "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+  "start_remaining_ms": 6156420.309082031,
+  "acquired_at": "2026-12-17T19:16:47.959Z",
+  "heartbeat_at": "2026-12-17T19:16:47.959Z",
+  "generation": 4779,
+  "status": "returned",
+  "execution_running": false,
+  "programmer_slot": false,
+  "claim_ref": "agent-work/claims/20261217T191647Z-reviewer-HX-BL-159.json",
+  "input_ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json",
+  "completed_at": "2026-12-17T19:21:24.836Z",
+  "result_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json",
+  "summary": "CTRL-AC03/05. RU/EN игрок, 320×640, Чат → разделитель → End → три ArrowDown. AX 416→400→384→368, фактическая высота каждый раз 368. На b6cbe664 и 9c415b9 менялась сразу. Home даёт 140 при факте 288. Предыдущие возвраты по имени POI, отправке чата и Save подтверждены. Отзыв прав на героя работает. Системная клавиатура не проверена.",
+  "next_step": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии.",
+  "next_role": "programmer",
+  "condition_to_continue": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/verification.json",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/resize.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/resize-base.log",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/resize-main.log",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/resize-new.log",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/audit.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T191647Z-reviewer-HX-BL-159/new.log"
+  ],
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "2f78dc9f143004aa47238d6700187941864e9687",
+    "method": "CTRL-AC03/05. RU/EN игрок, 320×640, Чат → разделитель → End → три ArrowDown. AX 416→400→384→368, фактическая высота каждый раз 368. На b6cbe664 и 9c415b9 менялась сразу. Home даёт 140 при факте 288. Предыдущие возвраты по имени POI, отправке чата и Save подтверждены. Отзыв прав на героя работает. Системная клавиатура не проверена.",
+    "limitations": "Без полной приёмки общие критерии не повышать."
+  },
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826"
+}

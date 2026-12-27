@@ -1,0 +1,160 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1800",
+  "generation": 1111,
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "tree_sha": "d39e772a300333d12a20216ff7501e9b3e697a2c",
+  "status": "ready_for_approved_fix",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/score-assessment.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46440442132",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1800.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1800-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Исправить F522-F11-013 в PR №522: после запуска новой игры с временным сбоем подтверждения повтор должен открыть её в прежней и новой вкладках, не создавая комнату. Сохранить восстановление прежней игры, если новый запуск не активировался. На новом SHA повторить все семь сценариев.",
+  "findings": [
+    {
+      "id": "F522-F11-013",
+      "severity": "P2",
+      "status": "confirmed_blocks_acceptance",
+      "classification": "regression",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-R01",
+        "VTT-AC12"
+      ],
+      "title": "Повтор из прежней вкладки открывает старую игру после подтверждённого запуска новой",
+      "location": "src/App.tsx:16146–16152, 16262–16278",
+      "setup": "Изолированный Worker/D1 и Chromium. Временные ошибки соединения моделируются только для своего редактора.",
+      "steps": [
+        "При восстановлении игры A получить один временный сбой подключения до применения её карты.",
+        "В редакторе явно начать игру B на другой карте. Дождаться приглашения и позиции −3,5 в окне мастера. Вкладка редактора в этот момент не может подтвердить запуск из-за временного сбоя.",
+        "Закрыть окно мастера, восстановить связь редактора и открыть игру из прежней и новой вкладок."
+      ],
+      "expected": "Обе вкладки продолжают B на −3,5 по тому же приглашению. После неподтверждённого запуска, когда игра B так и не активировалась, сохраняется возможность продолжить A. Обычный повтор сохраняет число комнат.",
+      "head_actual": {
+        "old_tab": "игра A, 0,1",
+        "fresh_tab": "игра B, −3,5",
+        "active_rooms": 2
+      },
+      "previous_control": {
+        "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+        "old_tab": "игра B, −3,5",
+        "fresh_tab": "игра B, −3,5",
+        "active_rooms": 2
+      },
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-3637af5/explicit-new-game-after-failed-recovery.mjs"
+    }
+  ],
+  "verified_findings": [
+    "F522-F11-010",
+    "F522-F11-011",
+    "F522-F11-012"
+  ],
+  "open_review_findings": [
+    "F522-F11-013"
+  ],
+  "score_assessment": {
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "tree_sha": "d39e772a300333d12a20216ff7501e9b3e697a2c",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Сверка спецификации F1.1, реестра L2 и результатов независимой приёмки. Весы L1 не используются для L2.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_ref": "agent-work/score/current-score.json",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46440442132",
+          "agent-work/evidence/HX-BL-078/f11-review-3637af5/verification.json"
+        ],
+        "limit": "Разделение видов подтверждается в локальном пакете. Размещённая сборка, принятый исходный grade и вес L2 не подтверждены."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-3637af5/verification.json",
+          "agent-work/evidence/HX-BL-078/f11-review-3637af5/explicit-new-game-after-failed-recovery.mjs"
+        ],
+        "limit": "Три старых сценария отказа исправлены. Восстановление после явного запуска новой комнаты блокируется F522-F11-013."
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test:browser:vtt-production",
+    "scenario": "Сохранение карты при истечении первого резерва и её восстановление в двух новых вкладках перед запуском новой комнаты.",
+    "reuse_or_new_reason": "Отдельный сценарий потери карты использует существующие HTTPS-среду и экспорт карты; на предыдущем коммите текущего PR карта не находилась. Он проверяет видимое поведение и фактическую смену комнаты.",
+    "count_source": "test/browser/vtt-production-preview.mjs::testExpiredFirstReservation, git diff c1784f9..3637af5"
+  },
+  "release_authorized": false,
+  "published": false,
+  "screenshot_refs": [
+    "agent-work/evidence/HX-BL-078/f11-review-3637af5/wrong-old-game.jpg",
+    "agent-work/evidence/HX-BL-078/f11-review-3637af5/correct-new-game.jpg"
+  ],
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T15:04:01.550Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T15:09:50.329Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "review_role_reason": "Приоритет HX-BL-078; готовый PR №522 с зелёным CI и завершённой передачей программиста, слот задачи свободен.",
+  "next_step_authorization": "approved_existing_HX078_F11_restoration",
+  "forecast": "Один ограниченный фикс перехода между играми и независимая проверка точного нового пакета. Проверка целевого адреса и решение владельца о размещении следуют отдельно.",
+  "source_role": "reviewer",
+  "authorization": "approved_existing_HX078_F11_restoration",
+  "required_results": [
+    "Обе вкладки продолжают B на −3,5 по тому же приглашению. После неподтверждённого запуска, когда игра B так и не активировалась, сохраняется возможность продолжить A. Обычный повтор сохраняет число комнат.",
+    "Все шесть прежних сценариев остаются зелёными.",
+    "Обычный повтор после старого сбоя не влияет на явный выбор новой игры."
+  ],
+  "witness_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/explicit-new-game-after-failed-recovery.mjs"
+}

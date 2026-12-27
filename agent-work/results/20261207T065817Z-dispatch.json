@@ -1,0 +1,180 @@
+{
+  "launch_started_at": "2026-12-07T06:58:17Z",
+  "completed_at": "2026-12-07T07:30:45Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T06:58:41Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T07:30:45Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+    },
+    "restored": false,
+    "owner_resume_ref": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json",
+    "errors": []
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "deploy_reviewed_legend_to_private_stand",
+      "status": "private_owner_acceptance_ready",
+      "result_ref": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261207T070019Z-programmer-HX-BL-063-owner.json",
+      "pr": 542,
+      "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "verification_ref": "agent-work/evidence/HX-BL-063/20261207T070019Z-programmer-HX-BL-063/private-stand.json",
+      "spec_ref": null
+    },
+    {
+      "task_id": "HX-BL-090",
+      "role": "reviewer",
+      "stage": "independent_exact_calendar_f1_recheck",
+      "status": "accepted_scoped_queued_for_private_stand",
+      "result_ref": "agent-work/results/20261207T070420Z-reviewer-HX-BL-090.json",
+      "handoff_ref": "agent-work/handoffs/20261207T070420Z-reviewer-HX-BL-090-programmer.json",
+      "pr": 544,
+      "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json",
+      "spec_ref": null
+    },
+    {
+      "task_id": "HX-BL-085",
+      "role": "business_analyst",
+      "stage": "finalize_hero_cards_confirmed_behavior_and_sign_in_decision",
+      "status": "specification_saved_approved_master_slice_ready",
+      "result_ref": "agent-work/results/20261207T071253Z-business_analyst-HX-BL-085.json",
+      "handoff_ref": "agent-work/handoffs/20261207T071253Z-business_analyst-HX-BL-085-programmer.json",
+      "pr": null,
+      "head_sha": null,
+      "verification_ref": null,
+      "spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "stage": "implement_master_hero_cards_and_portable_bundle",
+      "status": "master_slice_saved_waiting_required_ci",
+      "result_ref": "agent-work/results/20261207T071454Z-programmer-HX-BL-085.json",
+      "handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+      "pr": 545,
+      "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+      "verification_ref": "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/verification.json",
+      "spec_ref": null
+    },
+    {
+      "task_id": "HX-BL-087",
+      "role": "business_analyst",
+      "stage": "reserve_inventory_for_multiple_assigned_heroes",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261207T072724Z-business_analyst-HX-BL-087.json",
+      "handoff_ref": null,
+      "pr": null,
+      "head_sha": null,
+      "verification_ref": null,
+      "spec_ref": "agent-work/specs/HX-BL-087-reserve-draft.md"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "business_analyst",
+      "stage": "reserve_crows_profile_for_batched_cards",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261207T072804Z-business_analyst-HX-BL-088.json",
+      "handoff_ref": null,
+      "pr": null,
+      "head_sha": null,
+      "verification_ref": null,
+      "spec_ref": "agent-work/specs/HX-BL-088-reserve-draft.md"
+    },
+    {
+      "task_id": "HX-BL-089",
+      "role": "business_analyst",
+      "stage": "reserve_transport_seats_per_hero",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261207T072843Z-business_analyst-HX-BL-089.json",
+      "handoff_ref": null,
+      "pr": null,
+      "head_sha": null,
+      "verification_ref": null,
+      "spec_ref": "agent-work/specs/HX-BL-089-reserve-draft.md"
+    },
+    {
+      "task_id": "HX-BL-104",
+      "role": "business_analyst",
+      "stage": "reserve_cornath_two_session_checkpoints",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261207T072925Z-business_analyst-HX-BL-104.json",
+      "handoff_ref": null,
+      "pr": null,
+      "head_sha": null,
+      "verification_ref": null,
+      "spec_ref": "agent-work/specs/HX-BL-104-reserve-draft.md"
+    }
+  ],
+  "stop_reason": "waiting_on_required_checks_and_owner_gates_after_available_reserves",
+  "next": {
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+    "role": "reviewer",
+    "step": "После успешных обязательных проверок независимо проверить мастерские карточки и обычный перенос выбранных карточек на точном SHA PR №545. Назначения, вход и приватный резерв остаются в очереди по CARD-Q04.",
+    "handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+    "checked_at": "2026-12-07T07:30:45Z",
+    "remaining_seconds": 1652,
+    "min_remaining_seconds_exclusive": 1200,
+    "blocking_jobs": [
+      "check",
+      "browser"
+    ]
+  },
+  "waiting": {
+    "pr_542": "Провести личную приёмку PNG-легенды PR №542 на общем приватном стенде v40. Публичный выпуск требует отдельного разрешения.",
+    "pr_544": "После личной приёмки PR №542 и освобождения общего приватного стенда выложить независимо проверенный коммит PR №544. Перед публичным выпуском подтвердить актуальную базу и получить отдельное разрешение владельца.",
+    "pr_540": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+    "card_q04": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json"
+  },
+  "check_summary": {
+    "pr545": {
+      "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+      "run_id": 47771428307,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "new_public_releases": [],
+  "private_deployments": [
+    {
+      "pr": 542,
+      "version": 40,
+      "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "evidence_ref": "agent-work/evidence/HX-BL-063/20261207T070019Z-programmer-HX-BL-063/private-stand.json"
+    }
+  ],
+  "active_project_claims": []
+}

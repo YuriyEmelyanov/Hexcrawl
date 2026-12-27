@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "independent_exact_scoped_f13_review",
+  "run_id": "20261209T080112Z-reviewer-HX-BL-079",
+  "launch_started_at": "2026-12-09T07:59:43.247978Z",
+  "completed_at": "2026-12-09T08:13:37Z",
+  "status": "scoped_acceptance_ci_blocked",
+  "pr": 540,
+  "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+  "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+  "spec_version": "F1.3",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/score-assessment.json",
+  "accepted_scope": [
+    "CHAT-RTC-AC01",
+    "CHAT-RTC-AC02",
+    "CHAT-RTC-AC03",
+    "CHAT-RTC-AC04"
+  ],
+  "full_acceptance": false,
+  "verified_fixed_findings": [
+    "HX079-RTC-SECOND-MASTER-CHAT",
+    "HX079-RTC-HOST-TAB-HANDOVER"
+  ],
+  "findings": [
+    {
+      "id": "HX079-CI-BROWSER-RECOVERY-TIMEOUT",
+      "kind": "ci_infrastructure",
+      "observed": "Обе попытки доходят до проверки восстановления через 14:37–14:43 и прерываются тайм-аутом задания около 15 минут.",
+      "expectation": "На точном кандидате завершить полный обязательный браузерный CI, включая сценарии восстановления.",
+      "recheck": "Увеличить лимит задания browser, сохранить все шаги и проверить итог CI точного SHA."
+    }
+  ],
+  "open_question_ids": [
+    "CHAT-RTC-Q01"
+  ],
+  "summary": "Независимо проверены чат в двух вкладках, маршрут, догрузка сообщения и броска, срок 120 секунд и восстановление комнаты. Два исправления подтверждены. Полный GitHub Check прерывается по лимиту задания browser.",
+  "next_role": "programmer",
+  "next_step": "Увеличить лимит браузерного задания Check, сохранив набор проверок. Дождаться полного CI нового SHA PR №540 и передать его отдельному проверяющему.",
+  "next_handoff_ref": "agent-work/handoffs/20261209T080112Z-reviewer-HX-BL-079-programmer.json",
+  "release_authorized": false,
+  "published": false
+}

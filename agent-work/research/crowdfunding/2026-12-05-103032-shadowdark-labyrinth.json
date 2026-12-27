@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-shadowdark-labyrinth",
+  "proposal_id": "HX-RSR-SD-DEVOUR-LAB-v0.1",
+  "status": "awaiting_owner_approval",
+  "subject": {
+    "title": "The Devoured Labyrinth",
+    "publisher": "Sword Compass Creations",
+    "author": "Zac Goins et al.",
+    "type": "compatible_adventure_collection",
+    "canonical_game": "Shadowdark",
+    "native_project_key": "kickstarter/toweringtales/the-devouring-labyrinth"
+  },
+  "catalogue": {
+    "ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "as_of_sha": "41d62350cc77878b076b3eef02e35c1dc83fa556",
+    "reference_overall_create_populate_ready": [
+      4.5,
+      4,
+      8,
+      9
+    ],
+    "prior_proposal": "agent-work/research/proposals/2026-12-03-crowdfunding-support-priority.md"
+  },
+  "sources": [
+    {
+      "id": "DEVOUR-KS",
+      "url": "https://www.kickstarter.com/projects/toweringtales/the-devouring-labyrinth",
+      "locator": "Final Kickstarter counts, Funding period",
+      "access_level": "public",
+      "start_date": "2025-06-03",
+      "end_date": "2025-06-27",
+      "backers": 1057,
+      "amount_usd": 56985,
+      "goal_usd": 6000
+    },
+    {
+      "id": "DEVOUR-KICKTRAQ",
+      "url": "https://www.kicktraq.com/projects/toweringtales/the-devouring-labyrinth/",
+      "access_level": "public",
+      "purpose": "Контроль суммы и участников. Вторичная витрина считает собственную длительность окна."
+    },
+    {
+      "id": "DEVOUR-2025-09-08",
+      "url": "https://the-devouring-labyrinth.backerkit.com/hosted_preorders/project_updates?page=2",
+      "locator": "New Files & Production Updates, 8 сентября 2025",
+      "access_level": "public_author_update; downloads backer-only",
+      "claim": "Спонсорам выпущены печатные жетоны гексов на A5 и региональная карта A3 в вариантах с местами и без мест."
+    },
+    {
+      "id": "DEVOUR-AUTHOR-QA",
+      "url": "https://gmshoe.wordpress.com/2025/06/17/zac-goins-the-devoured-labyrinth/",
+      "locator": "17 июня 2025, 19:32–19:42 по записи сайта",
+      "access_level": "public interview with creator",
+      "claim": "Автор описывает сборник, карту и наполнение собственных гекс-кампаний готовыми местами. Отзывы об использовании пересказаны автором, независимая проверка отдельных ведущих не проводилась."
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "SD-DEVOUR-L1-01",
+      "source_rule_ref": "DEVOUR-2025-09-08, печатная карта A3 и жетоны A5; DEVOUR-AUTHOR-QA, сообщение 19:42",
+      "normative_kind": "published_supplement_workflow",
+      "applicability": "Наполнение гексов на карте из модуля или на собственном регионе ведущего.",
+      "layer": "L1",
+      "disposition": "keep_L1",
+      "trigger_or_user_action": "Мастер выбирает гекс и размещает готовую локацию-приключение.",
+      "inputs_and_units": "Редактируемая региональная гекс-карта, адрес выбранного гекса, идентификатор локации и ссылка на описание.",
+      "product_operation": "Разместить и сохранить на гексе ссылку на добавленную локацию. При переносе на другую карту указать отдельный целевой гекс.",
+      "expected_output": "На целевом гексе отображается локация с доступным мастеру ключом.",
+      "constraints_and_exceptions": "В открытом корпусе подтверждены два варианта карт и отдельные жетоны. Масштаб и правила размещения не прочитаны, внутренняя механика приложения не проверялась.",
+      "acceptance_cases": [
+        {
+          "given": "Две тестовые карты с гексами A и B и одна локация из набора.",
+          "when": "Мастер сначала добавляет локацию в A на своей карте, затем сохраняет экземпляр в B на другой карте.",
+          "expected": "Оба выбранных места имеют ссылки на один источник при разных координатах. Остальные гексы обеих карт не меняются."
+        }
+      ],
+      "source_vs_product_interpretation": "Выбор и наполнение карты подтверждены автором. Перенос с сохранением координат и ссылок — критерий предлагаемой поддержки.",
+      "canonical_rule_refs": [
+        "content.site_links"
+      ],
+      "unresolved_parameters": [
+        "Размер гекса",
+        "Доля участников, выбравших карту и тайлы",
+        "Проверка на продуктовом SHA"
+      ]
+    }
+  ],
+  "market_effect": {
+    "before": "Два первоначальных свидетельства готового гекскроула, затем другие проверенные модули. Основания под сценарий наполнения слабее.",
+    "proposal": "Поднять исследовательский приоритет сценария наполнения существующей карты для Shadowdark и проверить переиспользование общего размещения POI на пустой карте.",
+    "remaining_unknown": "Эффект на входы M и p, числа ведущих и их пересечение с другими кампаниями; отдельная функция генерации географии остаётся без подтверждения по этому модулю."
+  }
+}

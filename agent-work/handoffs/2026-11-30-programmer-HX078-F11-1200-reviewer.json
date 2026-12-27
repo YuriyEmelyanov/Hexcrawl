@@ -1,0 +1,59 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-F11-1200",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+  "tree_sha": "f0993266c94a487e9223cf8986aee184d7f7ef80",
+  "base_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1100.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-1200.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-1200-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/local-cache-error-live-room.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46387450532",
+  "next_role": "reviewer",
+  "next_step": "Дождаться завершения обязательного Check на SHA 57bdbd2. Затем проверяющий независимо проходит обычный вход, смену карты при задержанном ответе, сбои сервера и отказ записи в кэш. Сверяет карту, позицию и прежнюю ссылку двух игроков.",
+  "release_authorized": false,
+  "status": "awaiting_exact_ci",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T09:00:30.580Z",
+      "method": "automations.peek",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "at": "2026-11-30T09:14:10.292Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "source_role": "programmer",
+  "authorization": "approved_F11_independent_review",
+  "prior_findings": [
+    "F522-F11-004",
+    "F522-F11-005"
+  ],
+  "previous_checks": [
+    "F522-F11-001",
+    "F522-F11-002",
+    "F522-F11-003"
+  ],
+  "verification_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/verification.json",
+  "acceptance": [
+    "На рабочей карте открыть живую комнату, подтвердить ход, проверить прежнюю ссылку у двух игроков, обычный повторный вход из кэша и возврат из старого приватного файла.",
+    "Задержать ответ на «Новую игру», открыть отличающуюся обычную карту и вернуть ответ. Новая карта остаётся текущей, запоздавшая вкладка закрывается, перезагрузка не восстанавливает старую привязку, игроки видят прежний гекс и ссылку.",
+    "Проверить 503 на создании новой игры и до/после успешной проверки приватного файла. Сбой создания сохраняет прежнюю комнату. Предварительно подтверждённый снимок виден без управления, живое состояние возвращает прежнюю ссылку.",
+    "В однодоменной сборке Sites с D1 проверить действительный приватный файл при отказе локальной записи. При успешной проверке сервером мастер видит живую комнату, актуальную позицию и отдельное предупреждение. У двух игроков позиция и ссылка актуальны."
+  ],
+  "known_limitation": "При 503 на первом запросе обычного повторного входа из редактора сохранённая позиция остаётся в кэше, но интерфейс показывает сообщение об ошибке. Повтор после возвращения сервера открывает ту же комнату. Это отдельное прежнее ограничение.",
+  "checks_status": "in_progress"
+}

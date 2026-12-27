@@ -1,0 +1,130 @@
+{
+  "task_id": "HX-BL-088",
+  "version": [
+    "a45b268330c9cb309ca506d24284d9af3a04771d",
+    "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "e3fc856290be4c2c6461575dd279c589c2cec1da"
+  ],
+  "source_ref": "agent-work/backlog.json@129f61a",
+  "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
+  "manifest_normalization": "required_ids are exactly the immutable legacy manifest's criteria[].id; no original ID excluded",
+  "rows": {
+    "HX-BL-088/requirements/1": {
+      "source": "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
+      "test": "Пройти HERO-01–08 по профильным тестам и приложить браузерные кадры.",
+      "location": "src/VttHeroCards.tsx; scripts/vtt-preview/crow-sheet.mjs",
+      "observed": "Герой создан, перенесён с бумаги, рюкзак/отряд используют реальные записи, восстановление работает.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "HX-BL-088/requirements/2": {
+      "source": "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок.",
+      "test": "Правки разных и одного поля, давний черновик, повтор, отзыв права и две гостевые сессии.",
+      "location": "src/vttHeroCards.ts; scripts/vtt-preview/room-model.mjs",
+      "observed": "Разум и заметка сохранены после повторного входа; поздняя авторизованная правка принята, повтор и отзыв отклонены. Разные надетые предметы меняются независимо по ID экземпляра.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "HX-BL-088/acceptance_outline/1": {
+      "source": "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
+      "test": "Пройти HERO-01–08 по профильным тестам и приложить браузерные кадры.",
+      "location": "src/VttHeroCards.tsx; scripts/vtt-preview/crow-sheet.mjs",
+      "observed": "Герой создан, перенесён с бумаги, рюкзак/отряд используют реальные записи, восстановление работает.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "HX-BL-088/acceptance_outline/2": {
+      "source": "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются.",
+      "test": "Правки разных и одного поля, давний черновик, повтор, отзыв права и две гостевые сессии.",
+      "location": "src/vttHeroCards.ts; scripts/vtt-preview/room-model.mjs",
+      "observed": "Разум и заметка сохранены после повторного входа; поздняя авторизованная правка принята, повтор и отзыв отклонены.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-01": {
+      "source": "CROW-HERO-F1-01",
+      "test": "В «Героях» Crows игрок с правом создания или мастер нажимает «Сгенерировать героя» один раз. Сразу открыт готовый редактируемый лист текущей кампании. Нет предварительной анкеты, подтверждения, ручной выдачи и обязательного сохранения. Следующее намеренное создание даёт другого героя и сохраняет первого.",
+      "location": "test/browser/vtt-place-cards.mjs",
+      "observed": "Одно создание сразу открывает лист; Classic не показывает создание Crows.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-02": {
+      "source": "CROW-HERO-F1-02",
+      "test": "Проверить все 36 упорядоченных пар двух d6 по PT3. Контрольные (1, 2) и (2, 1) дают Acolyte of the Healer и Apprentice Mage соответственно. У каждого свои Stamina, черта, специализации и снаряжение. Стартовая скорость 5, максимум Effort 2. Соблюсти ограничение предыстории на характеристику 2, допустимые оставшиеся пары 1 и 0 либо −1 и 2. Автоматически разрешить все допустимые выборы, затем разрешить правку.",
+      "location": "test/crowsHero.test.mjs",
+      "observed": "36 пар сверены по таблице PT3, характеристики и комплекты проверены тестом.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "existing"
+    },
+    "CROW-HERO-F1-03": {
+      "source": "CROW-HERO-F1-03",
+      "test": "Кошель, нож, верёвка, 6 рационов, 3d6 gc и комплект предыстории появляются в учёте HX-BL-087 один раз. При потере ответа повторить тот же запрос и переподключиться. Сверить ID героя, броски, золото и вещи. При ошибке не оставлять частичную выдачу.",
+      "location": "test/browser/vtt-place-cards.mjs; test/crowsHero.test.mjs",
+      "observed": "Потерянный ответ, повтор и один комплект; расход записан в действующий инвентарь.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-04": {
+      "source": "CROW-HERO-F1-04",
+      "test": "Открыть старую карточку с одним именем. Участвовать в игре, выбрать героя и дополнить одно поле без заполнения остальных. Сохранить после повторного входа. Пропущенная скорость отличается от нуля, её требует только зависящий от неё расчёт. Нет статуса черновика и запрета на игру.",
+      "location": "test/browser/vtt-place-cards.mjs",
+      "observed": "Неполный ручной лист, неизвестная скорость отдельно от нуля, повторный вход.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-05": {
+      "source": "CROW-HERO-F1-05",
+      "test": "Загрузить пакет из двух карточек v1 существующей командой. Сохранить имена и описания, создать новые ID без копирования разрешений и без стартовой выдачи. Правка одной карточки не меняет другую. Существующему герою с бумаги можно внести ровно известные сведения. Не требовать повторного ввода известных значений.",
+      "location": "test/vttHeroCards.test.mjs; test/browser/vtt-place-cards.mjs",
+      "observed": "Импорт v1 атомарен, ID различны, нет копии прав или выдачи; частичный ручной лист сохраняется.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-06": {
+      "source": "CROW-HERO-F1-06",
+      "test": "Потратить последний рацион, сохранить «Карта + игра», восстановить в чистой сессии. Проверить профиль, связи, состояния, остаток 0 и отсутствие повторной выдачи. «Карта» не содержит игры. Смена личной ссылки, отзыв доступа при открытом листе и повторный вход не раскрывают чужие поля, скрытые справочники и связи в UI и гостевом JSON.",
+      "location": "test/browser/vtt-place-cards.mjs; test/crowsSheetEdit.test.mjs",
+      "observed": "Восстановление нулевого остатка, история Q07, права, отзыв, изоляция JSON и отсутствие повторной выдачи.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-07": {
+      "source": "CROW-HERO-F1-07",
+      "test": "Проверить связи с деревней, ранения, голод, истощение, магическую нагрузку и повторное наложение состояний по R6 и R9–R13. Изменения одного поля не перебрасывают профиль. Не автоматизировать бой и переход отряда в рамках листа.",
+      "location": "test/browser/vtt-place-cards.mjs; test/browser/crows-folio.mjs",
+      "observed": "Связи деревни, рана на позиции, магическая нагрузка, расчёты; нет новой боевой механики.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-F1-08": {
+      "source": "CROW-HERO-F1-08",
+      "test": "RU и EN, 1363×936 и 390×844, мастер и два гостя. Проверить создание, правку, клавиатуру, прокрутку и возврат к карте без перекрытий. В других режимах не добавлять кнопок Crows. Измерить время до игры с героем отдельно и в полном сценарии старта кампании. Цель 5 минут требует замера всего сценария.",
+      "location": "scripts/vtt-preview/crow-mobile-edit.mjs; src/crows-folio.css; test/browser/crows-folio.mjs",
+      "observed": "На точной сборке Chromium RU/EN: центр сфокусированной заметки и Save проходят hit test в 320×486, visualViewport height=486 offsetTop=54 и 700×350; один координатный тап, один click и submit; Разум и заметка сохранены после повторного входа, карта и герой прежние. Физическая клавиатура и живой тайминг всей кампании не измерялись.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
+      "status": "implemented"
+    },
+    "CROW-HERO-PT3-36": {
+      "source": "CROW-HERO-PT3-36",
+      "test": "В чистом профиле без импорта проверить все 36 упорядоченных пар d6, результат одним нажатием, маркировку PT3 и сохранность созданного листа после загрузки.",
+      "location": "test/crowsHero.test.mjs; test/browser/vtt-place-cards.mjs",
+      "observed": "36 пар, маркировка и сохранённый результат генерации после потери ответа и восстановления.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
+      "status": "existing"
+    }
+  },
+  "f2_1_refs": [
+    "HERO-01",
+    "HERO-02",
+    "HERO-03",
+    "HERO-04",
+    "HERO-05",
+    "HERO-06",
+    "HERO-07",
+    "HERO-08"
+  ],
+  "open_product_observations": [
+    "Порог 5 минут и пользовательское время не измерены на живом участнике; не заявлять улучшение по времени. Независимой приёмки нет."
+  ]
+}

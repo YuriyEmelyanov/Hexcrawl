@@ -1,0 +1,28 @@
+Hero create status: 
+Original verified player: Вы: Игрок 2
+Second independently registered player: Вы: Игрок 1 . Actual identity on same browser: Вы: Игрок 1
+History under second identity: {"gmAndMeCount":1,"selfCount":1,"gameHistory":"10.03 · Один Следопыт · 2d17+29: 10, 8 = 47\n10.03 · Один Следопыт · 2d19+31: 14, 1 = 46 · Закрытый","localHistory":"2d27+71: 16, 9 = 96"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Second verified player must not receive closed rolls from original verified player on same browser
++ actual - expected
+
+  {
++   gmAndMeCount: 1,
++   selfCount: 1
+-   gmAndMeCount: 0,
+-   selfCount: 0
+  }
+
+    at file:///tmp/hx1059-559-second/identity-switch.mjs:119:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: { gmAndMeCount: 1, selfCount: 1 },
+  expected: { gmAndMeCount: 0, selfCount: 0 },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

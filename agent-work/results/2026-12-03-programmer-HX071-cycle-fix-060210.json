@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "stage_id": "CORE03-browser-cycle-fix",
+  "run_id": "2026-12-03-programmer-HX071-cycle-fix-060210",
+  "generation": 1830,
+  "dispatch_started_at": "2026-12-03T06:02:10Z",
+  "completed_at": "2026-12-03T06:21:22.787Z",
+  "status": "regression_fix_pushed_ci_pending",
+  "selection_reason": "На точном прежнем HEAD браузерный CI остановился на RIV-016. Исправление подтверждённого сбоя имеет приоритет перед продолжением реализации.",
+  "branch": "agent/hx071-classic-biome-river-f1",
+  "pr": 530,
+  "base_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+  "head_sha": "b24300df69d52d21069ac4f0658bf8ed258adf96",
+  "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result": "На PR №530 зафиксирована проверка всей речной сети. Новая акватория больше не может принять замкнутый цикл через два озера и прежние русла. Старая неизменённая топология не блокирует независимые операции.",
+  "previous_evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-full-river-cycle-050133/evidence.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-programmer-HX071-cycle-fix-060210.json",
+  "checks": {
+    "tsc": "passed",
+    "vite_build": "passed",
+    "node": {
+      "suites": [
+        "riverEndpoints",
+        "riverIntegration",
+        "generationDiagnostics"
+      ],
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "clicks": 19,
+      "completed": [
+        {
+          "mode": "coast",
+          "regions": 6
+        },
+        {
+          "mode": "auto",
+          "regions": 6
+        },
+        {
+          "mode": "mainland",
+          "regions": 6
+        }
+      ],
+      "regeneration": true,
+      "undo": true,
+      "jsonReload": true,
+      "errorRecovery": true,
+      "pageErrors": []
+    },
+    "ci": {
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47049075092",
+      "id": 47049075092,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+    "head_sha": "b24300df69d52d21069ac4f0658bf8ed258adf96",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node.js test/riverEndpoints.test.mjs",
+    "scenario_risk": "Checks a new flow cycle through two lakes connected by unchanged rivers; old topology remains editable.",
+    "reuse_or_new_reason": "Adds one logical case to the existing river endpoint suite for a different whole-network topology missed by localized validation",
+    "source": "exact PR-branch diff"
+  },
+  "limitation": "Исходный CI не записал случайный seed. Точное топологическое воспроизведение и отдельный браузерный проход сохраняются по ссылкам. RIV-011 в ранее записанном seed 3576916120 наблюдался и на базе, не входит в исправление.",
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-cycle-fix-060210-continue.json",
+    "step": "После CI PR №530 на b24300d обработать его результат. При успехе вынести присоединение прежних русел и проверить прямой вызов и интеграцию с PR №529."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T06:17:31.145Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T06:21:21.790Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_status": "draft"
+}

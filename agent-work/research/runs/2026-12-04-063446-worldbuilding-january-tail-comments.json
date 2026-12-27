@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-063446-worldbuilding-january-tail-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_saved",
+  "stage": "reddit-worldbuilding-january-tail-comments",
+  "started_at": "2026-12-04T06:34:46.218727566Z",
+  "completed_at": "2026-12-04T06:51:28Z",
+  "base_sha": "b27a5b6ec9e278a288dd016f0c2cc04fa271a95c",
+  "result": {
+    "archive_ids_added": 17112,
+    "january_archive_ids_total": 54207,
+    "tail_verified_seconds": 748800,
+    "tail_open_halfhours": 64,
+    "january_open_halfhours": 250,
+    "untraversed_tail_remaining": false,
+    "evidence_pairs_added": 2,
+    "confirmed_pairs": 235,
+    "conditional_pairs": 243,
+    "annual_tools": 68,
+    "registry_entries": 313,
+    "segmentation_rows": 313
+  },
+  "evidence": {
+    "pairs": [
+      {
+        "id": "o1tpl7y",
+        "author": "EightSun",
+        "created_utc": "2026-01-25T10:39:52Z",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qnau48/the_sunless_depths_wip_once_again_happy_to/o1tpl7y/",
+        "tool_id": "wonderdraft",
+        "action": "Created the base map in Wonderdraft for the Sunless Depths, a continent-sized cavern region in a TTRPG game the author runs.",
+        "role": "regional_hex_map_base_creation",
+        "l1": "confirmed",
+        "use_stage": "campaign_preparation",
+        "dedup_key": "eightsun|wonderdraft",
+        "corroboration": [
+          "Same author and setting in post 1qq3lkk on 2026-01-28; author says the 12000×12000 map includes overland hex areas.",
+          "Another user explicitly proposes running a hexcrawl with that map."
+        ],
+        "proof_boundary": "Text establishes actual map creation, TTRPG campaign use, regional scale and hex areas across two same-author same-project threads. It does not prove that every depicted area uses a regular hex grid; the image itself was not available through the archive."
+      },
+      {
+        "id": "o1tpl7y",
+        "author": "EightSun",
+        "created_utc": "2026-01-25T10:39:52Z",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qnau48/the_sunless_depths_wip_once_again_happy_to/o1tpl7y/",
+        "tool_id": "gimp",
+        "action": "Edited the Wonderdraft base map in GIMP for the same TTRPG regional map.",
+        "role": "regional_hex_map_editing",
+        "l1": "confirmed",
+        "use_stage": "campaign_preparation",
+        "dedup_key": "eightsun|gimp",
+        "corroboration": [
+          "Same author and setting in post 1qq3lkk on 2026-01-28; author says the 12000×12000 map includes overland hex areas.",
+          "Another user explicitly proposes running a hexcrawl with that map."
+        ],
+        "proof_boundary": "Confirms editing, not base generation, in GIMP. The cross-thread same-author project link is explicit; image-level inspection remains unavailable."
+      }
+    ],
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-063446-worldbuilding-january-tail-comments-coverage.json",
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-063446-worldbuilding-january-tail-comments.json",
+    "rank_summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-063446-worldbuilding-january-tail-comments-summary.json"
+  },
+  "impact": {
+    "ranking": "Wonderdraft 11→12 independent pairs and stays #4; GIMP 9→10 and moves from tied ranks 5–8 to #5. Google Trends columns were preserved.",
+    "development": "No product backlog or active game ranking changed.",
+    "segmentation": "Registry and segmentation remain exact at 313/313; no new product was introduced."
+  },
+  "errors": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "next": "Сначала отдельный этап CrowdRepublic × 2020. Затем вернуться к 250 точным январским получасовым окнам r/worldbuilding либо перейти к следующему доступному незакрытому сообществу при сохранении архивного блокера.",
+  "needs_owner_action": false
+}

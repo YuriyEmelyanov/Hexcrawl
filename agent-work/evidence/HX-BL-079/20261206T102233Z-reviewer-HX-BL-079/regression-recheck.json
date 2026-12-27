@@ -1,0 +1,55 @@
+{
+  "pr": 540,
+  "head_sha": "0e43ab08e337ce769d9b0634ebf114902eb7d7fc",
+  "head_tree_sha": "00351fa5be4508cc7b693526f01f8c2cbbdd2a30",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "verdict": "targeted_fixes_independently_verified_idle_retention_open",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-079/20261206T101710Z-programmer-HX-BL-079/chat-expiry-and-author.json",
+  "checks": {
+    "earliest_deadline_and_other_room_cleanup": "passed",
+    "upgrade_0004_to_0005_from_original_worker_rows": "passed; profile/cursor/payload retained, deadline moved to first event",
+    "late_author_write_and_unrelated_revisions": "passed",
+    "idle_room": "raw payload retained after simulated 30 days and state GET; first unrelated /chat pruned it",
+    "full_local_vtt": "programmer production HTTPS and room suites passed; independent D1 simulated with exact compiled release",
+    "generic_engraving_local": "PASS: missing engraving blocked partial PNG, restored exact PNG after retry",
+    "hosted": [
+      {
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "in_progress": "Run npm run test:browser:rng",
+        "failed": []
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "in_progress": "Run npm run check",
+        "failed": []
+      },
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "in_progress": "Run npm run test:browser",
+        "failed": []
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "hosted_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47637859649"
+  },
+  "independent_log_sha256": "6618a5f35a6be8590870e4ab74cd11e46cc0b95d1e828d14bd7b79f3628ac0d2",
+  "resolved": [
+    "HX079-REV-02",
+    "HX079-REV-01 cleanup during activity"
+  ],
+  "open": [
+    "HX079-REV-01 idle-room wall-clock physical cleanup"
+  ],
+  "release_authorized": false
+}

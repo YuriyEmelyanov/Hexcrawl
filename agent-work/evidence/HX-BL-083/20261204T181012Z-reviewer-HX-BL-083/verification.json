@@ -1,0 +1,91 @@
+{
+  "task_id": "HX-BL-083",
+  "pr": 535,
+  "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "6ac46e11cf9b9b64b438f0b53a2597ba3c651946",
+  "spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
+  "status": "accepted_exact_sha",
+  "findings": [],
+  "closed_findings": [
+    {
+      "id": "WX-R03-CACHE",
+      "disposition": "verified fixed",
+      "previous_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/verification.json"
+    }
+  ],
+  "check": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47392099352",
+    "status": "success",
+    "jobs": [
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145247889611
+      },
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145247890317
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145247890653
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "id": 145247892377
+      }
+    ]
+  },
+  "root": {
+    "node": {
+      "executed": 28,
+      "passed": 28,
+      "skipped": 0
+    },
+    "browser": {
+      "desktop_and_mobile": true,
+      "pending_edit_offline": true,
+      "recovered_committed_edit_offline": true,
+      "ordinary_rain_two_guests": true,
+      "off_roll_and_second_room": true
+    }
+  },
+  "independent": {
+    "agent": "wx_final_cache_accept",
+    "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+    "tree_sha": "6ac46e11cf9b9b64b438f0b53a2597ba3c651946",
+    "browser": {
+      "pending_edit_never_committed": "Stored the full confirmed snapshot, including enabled rain, and reopened with rain read-only",
+      "committed_edit_reply_lost": "Recovery and IndexedDB both contain confirmed rain at revision 2; offline reopen shows the same value",
+      "stale_write": "An older revision containing snow does not overwrite the confirmed rain snapshot",
+      "legacy_cache": "Missing optional weather and visibility fields still reopen safely with weather off"
+    },
+    "node_weather": {
+      "executed": 3,
+      "passed": 3
+    },
+    "verdict": "accepted"
+  },
+  "inherited_core_evidence": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/verification.json",
+  "programmer_correction_ref": "agent-work/evidence/HX-BL-083/8bcc520/offline-cache.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-083/20261204T181012Z-reviewer-HX-BL-083/score-assessment.json",
+  "test_change_summary": {
+    "base_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT and temporary Chromium diagnostics",
+    "count_source": "Exact correction changes only App.tsx and vttMapCache.ts."
+  },
+  "private_owner_acceptance": "queued behind the current and prior waiting packages",
+  "release_authorized": false
+}

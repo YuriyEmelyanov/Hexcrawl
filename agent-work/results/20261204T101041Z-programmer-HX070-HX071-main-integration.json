@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "combined_pr": 529,
+  "covered_pr": 530,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "tree_sha": "c28c65b32b6fd0f28e86535c61c69bcfc659494e",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "previous_combined_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "integration_sha": "34bbd6dd1877f0ffcaba55a6920c825f3484ed77",
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "product_source_verified_on_sha": "ac2a1b219639dab157266b611e06617044b6f1e6",
+  "run_id": "20261204T101041Z-programmer-HX070-HX071-main-integration",
+  "role": "programmer",
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "status": "integration_complete_handed_to_reviewer",
+  "claim_ref": "agent-work/claims/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
+  "claim_generation": 2770,
+  "started_at": "2026-12-04T10:10:41Z",
+  "completed_at": "2026-12-04T10:41:46Z",
+  "closed_prs": [
+    519,
+    521,
+    522
+  ],
+  "closure_verified": true,
+  "result": "Объединённый пакет с PR530 согласован с опубликованным main. Исправлен речной цикл через два озера, сборка проверена и подготовлена для приватной приёмки.",
+  "test_change_summary": {
+    "base_sha": "34bbd6dd1877f0ffcaba55a6920c825f3484ed77",
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "added": 3,
+    "removed": 0,
+    "modified": 1,
+    "source": "Node cases: Git diff 34bbd6dd..ac2a1b2. The browser case was modified in the preceding integration commit, verified against published base 33200307. The restored Node tests come from PR530. Prior coastal tests came from published main and are excluded from this run's test authoring summary.",
+    "suite": [
+      {
+        "name": "Node.js",
+        "added": 3,
+        "removed": 0,
+        "modified": 0,
+        "scenario": [
+          "Refuse a new directed cycle through two lakes while accepting an unchanged legacy cycle",
+          "Preserve RNG when a forced biome contradicts river heights",
+          "Keep the same river sectors and solver result for the seed 42 lake continuation"
+        ],
+        "reuse_or_new_reason": "These PR530 scenarios were missing in the earlier combined head. The first reproduced an actual App bug, and the other two cover the extracted boundaries."
+      },
+      {
+        "name": "Browser generation",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": [
+          "Confirm map profiling emits its summary and timing table after the click"
+        ],
+        "reuse_or_new_reason": "Same profiler contract with event-based completion instead of a fixed delay.",
+        "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+        "head_sha": "34bbd6dd1877f0ffcaba55a6920c825f3484ed77"
+      }
+    ],
+    "followup_harness_only": {
+      "base_sha": "ac2a1b219639dab157266b611e06617044b6f1e6",
+      "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+      "file": "test/helpers/generation-harness.mjs",
+      "logical_cases_changed": 0
+    }
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json",
+  "evidence_commit": "035e0fd273c132e79d159aa04d2f1b50b0963b8f",
+  "decision_ref": "agent-work/decisions/owner-2026-12-04-close-old-vtt-prs-and-prioritize-core.json",
+  "publication_authorized": false,
+  "published": false,
+  "ci": {
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "run_id": 47318031239,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+    "jobs": [
+      {
+        "id": 144990131219,
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "step": "Run npx playwright install --with-deps chromium"
+      },
+      {
+        "id": 144990131406,
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "step": "Run npm run check"
+      },
+      {
+        "id": 144990131824,
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "step": "Run npx playwright install --with-deps chromium"
+      },
+      {
+        "id": 144990133140,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "last_checked_at": "2026-12-04T10:41:42Z"
+  },
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "is_enabled": true,
+      "checked_at": "2026-12-04T10:10:41Z",
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T10:41:44Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "next_role": "reviewer",
+  "next_step": "Проверяющему сверить полный Check 47318031239 для b5035f9 и оформить предварительную оценку CORE-02/03. После технической приёмки выложить тот же пакет на выбранный владельцем приватный стенд.",
+  "next_handoff_ref": "agent-work/handoffs/20261204T101041Z-programmer-HX070-HX071-main-integration-reviewer.json"
+}

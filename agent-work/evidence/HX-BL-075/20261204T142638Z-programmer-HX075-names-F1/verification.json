@@ -1,0 +1,54 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "540bcee5f9565b1bc5d2d218dee060af219900a2",
+  "status": "implemented_waiting_full_ci",
+  "checks": {
+    "target_names": {
+      "passed": 6,
+      "total": 6
+    },
+    "typecheck": "passed",
+    "build": "passed",
+    "chromium": {
+      "viewport_desktop": [
+        1260,
+        800
+      ],
+      "viewport_mobile": [
+        390,
+        844
+      ],
+      "fixture": "classic-six-regions-seed42.json",
+      "owner_name_before": "North Lantern",
+      "owner_name_after": "Valkhuizen",
+      "region_before": "Eikenbos",
+      "region_after": "Wilgenbos",
+      "undo": true,
+      "redo": true,
+      "mobile": true
+    },
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47354614345",
+    "ci_status": "in_progress"
+  },
+  "visuals": [
+    "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/desktop.jpg",
+    "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/mobile.jpg"
+  ],
+  "visuals_commit": "fe45852e08aca1582d053d77ec1889a4fd0f7b4d",
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node topoynms",
+    "source": "test/toponyms.test.mjs logical cases",
+    "scenario": "Карта с четырьмя типами имён, авторским переопределением, Undo/Redo, JSON и исключением ручной точки. В прежнем тесте покрыта коллизия отдельного языка, первое имя и исчерпание."
+  },
+  "limitations": [
+    "Полная проверка выполняется в GitHub. Независимая приёмка и личный приватный показ точного пакета следующие."
+  ]
+}

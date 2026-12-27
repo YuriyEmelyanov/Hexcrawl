@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-manual-programmer-HX078-F11",
+  "claim_ref": "agent-work/claims/2026-11-30-manual-programmer-HX078-F11.json",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "acquired_at": "2026-11-30T05:28:43.119Z",
+  "heartbeat_at": "2026-11-30T05:28:43.119Z",
+  "generation": 1055,
+  "programmer_slot": true,
+  "scope": "Implement F1.1 owner-approved no-login VTT master, resume from browser and private JSON, isolation on same map, existing local tests.",
+  "stage_id": "VTT-FIRST",
+  "status": "review_ready",
+  "date": "2026-11-30",
+  "tree_sha": "c84e11823eb0bf9b792622444120b39ca2d39665",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "parent_pr": 521,
+  "parent_head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "spec_version": "F1.1",
+  "role_selection_reason": "Владелец напрямую велел продолжить VTT. После CAS старой записи программист продолжил F1.1 в отдельной ветке от неизменённого PR №521.",
+  "owner_instruction": "Продолжай разработку vtt.",
+  "ownership": {
+    "previous_generation": 1034,
+    "previous_claim_ref": "agent-work/claims/2026-11-29-programmer-HX078-signin-lifetime-1600.json",
+    "previous_branch_preserved": "agent/hx078-sites-pilot",
+    "previous_head_preserved": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "earlier_execution_stop_confirmed": false
+  },
+  "result": "Продолжение VTT без ChatGPT из браузерного кэша и приватного JSON реализовано. На локальной сборке Worker/D1 два независимых игрока сохранили прежнее приглашение, а загруженный прежний файл открыл актуальную позицию. Явная новая игра создала независимую комнату.",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-94a7772/verification.json",
+  "visible_evidence_ref": "agent-work/evidence/HX-BL-078/f11-94a7772/master-after-file.jpg",
+  "review_handoff_ref": "agent-work/handoffs/2026-11-30-manual-programmer-HX078-F11-reviewer.json",
+  "checks_status": "local_vtt_passed_ci_running",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959",
+  "test_change_summary": {
+    "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Playwright production HTTPS, test/browser/vtt-production-preview.mjs",
+    "scenario": "Classic fixture: older private master JSON in a clean browser retains the current position and invitation, while an invalid file stays in the editor. Ordinary JSON carries no master access.",
+    "reuse_or_new_reason": "Extended the one existing production HTTPS scenario that already used two independent games, cached restores and a stable invitation. No duplicate suite or case.",
+    "count_source": "Exact Git diff 6fbec195..94a7772: one edited existing executable browser scenario"
+  },
+  "release_authorized": false,
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "reason": "Required independent acceptance and evaluation on this SHA. Sites hosted runtime remains unverified."
+  },
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо проверить PR №522 на точном SHA 94a7772: дождаться текущего GitHub Check, сверить актуальный ход из старого приватного JSON, восстановление из кэша, прежнюю ссылку двух игроков и создание отдельной комнаты. На опубликованном пилоте отдельно подтвердить доступ без аккаунта после разрешения владельца.",
+  "remaining_work": {
+    "estimate_stages": [
+      2,
+      4
+    ],
+    "confidence": "low",
+    "basis": "На точном исходнике пройдены сквозной сценарий, Worker/D1 и восемь прежних браузерных случаев. Остаются независимая приёмка, возможные исправления и размещённая проверка после отдельного разрешения."
+  },
+  "completed_at": "2026-11-30T05:41:20.157Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T05:27:03.877Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T05:41:20.157Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

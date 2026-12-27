@@ -1,0 +1,35 @@
+AC11 gm-roll 100 guest event count 1 gap false
+AC11 message 100 guest event count 100 gap true
+✔ AC11 chat capacity with a real route at fixed clock and 200 accepted chat actions (239.916169ms)
+AC14 {"turns":6,"steps":12,"frames":15,"streams":5,"expired":200,"chatEvents":6}
+✔ AC14 and AC04 controlled time: six routes, interrupted and repeated legal frames, expiry, no route rewrite (3244.508416ms)
+AC15 classic hide before fresh/replayed frames hidden, historic chat crossing undefined
+AC15 classic hide after fresh/replayed frames hidden, historic chat crossing bridge
+✔ AC15 classic hidden before and after the crossing (1311.772827ms)
+AC15 crows hide before fresh/replayed frames hidden, historic chat crossing undefined
+AC15 crows hide after fresh/replayed frames hidden, historic chat crossing bridge
+✔ AC15 crows hidden before and after the crossing (1305.071289ms)
+AC12 valid restore {"earlierTurn":"bdf45737-45fc-4bda-b419-0b2833a4caf8","nextTurn":"fe5b80aa-2b0e-4661-b160-9e86ecd1b5cd","lineageLimits":[2,2],"final":{"q":0,"r":1}}
+✔ AC12 ordinary valid backups preserve original historic route IDs through three lineages (43.608965ms)
+AC05/AC13 classic unchanged time at movement, same shared effect ID after rewind, private effect withheld
+✔ AC05 and AC13 classic time and effect independence (34.255915ms)
+AC05/AC13 crows unchanged time at movement, same shared effect ID after rewind, private effect withheld
+✔ AC05 and AC13 crows time and effect independence (70.410933ms)
+AC01 classic [{"from":{"q":0,"r":1},"to":{"q":0,"r":0},"direction":2,"road":"road","river":true,"crossing":"bridge"},{"from":{"q":0,"r":0},"to":{"q":-1,"r":1},"direction":4},{"from":{"q":-1,"r":1},"to":{"q":0,"r":1},"direction":0,"river":true}] confirmed three steps, one bridge, cancel/place/relocation no steps, one disconnected accepted step
+✔ AC01 classic confirmed route, cancel, reposition, and a disconnected accepted leg (25.52847ms)
+AC01 crows [{"from":{"q":0,"r":1},"to":{"q":0,"r":0},"direction":2,"road":"road","river":true,"crossing":"bridge"},{"from":{"q":0,"r":0},"to":{"q":-1,"r":1},"direction":4},{"from":{"q":-1,"r":1},"to":{"q":0,"r":1},"direction":0,"river":true}] confirmed three steps, one bridge, cancel/place/relocation no steps, one disconnected accepted step
+✔ AC01 crows confirmed route, cancel, reposition, and a disconnected accepted leg (23.482938ms)
+AC03 classic private authored crossing changed to ford; approved route stays bridge; concealed river omitted after guest re-entry and foreign room cannot read archive
+✔ AC03 classic immutable bridge after ordinary map edit, hide, and foreign room access (21.831247ms)
+AC03 crows private authored crossing changed to ford; approved route stays bridge; concealed river omitted after guest re-entry and foreign room cannot read archive
+✔ AC03 crows immutable bridge after ordinary map edit, hide, and foreign room access (18.379113ms)
+AC07/12 retained two expeditions from valid copy, live old import unchanged, legacy position partial, wrong map and invalid position refused, stale live restore rejected
+✔ AC07/AC12 two restored expeditions, old file cannot overwrite live, stale restore/foreign map rejected (45.654697ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6750.380329

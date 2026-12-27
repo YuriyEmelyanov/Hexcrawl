@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-092",
+  "role": "business_analyst",
+  "stage": "reserve_route_surface_modifiers_source_trace",
+  "run_id": "20261209T085825Z-business_analyst-HX-BL-092",
+  "created_at": "2026-12-09T08:59:30Z",
+  "source": {
+    "ref": "agent-work/research/requirements/CROWS-PT3-v2-source-core.json",
+    "source_clause_ids": [
+      "CROWS-R24-ROUTE-DATA",
+      "CROWS-R24-WATER-ROAD-MODIFIERS"
+    ],
+    "book": "Rules Booklet Public Playtest 3",
+    "pdf_pages": [
+      24
+    ],
+    "section": "Rivers and Roads"
+  },
+  "verified_rules": [
+    {
+      "condition": "Следование дороге весь дорожный день",
+      "hex_delta": 1
+    },
+    {
+      "condition": "Пересечение реки или другого крупного водоёма без моста и водного транспорта",
+      "hex_delta": -1
+    },
+    {
+      "condition": "Движение вверх по течению",
+      "hex_delta": -1
+    },
+    {
+      "condition": "Движение вниз по течению",
+      "hex_delta": 1
+    }
+  ],
+  "route_data_dependencies": [
+    "whole_day_road",
+    "water_crossing",
+    "bridge_used",
+    "water_vehicle_used",
+    "upstream",
+    "downstream"
+  ],
+  "limitations": [
+    "Источник не уточняет суммирование нескольких отдельных пересечений или участков в один день.",
+    "Источник не задаёт нижнюю границу дневной дальности при отрицательных поправках.",
+    "Черновик не переносит модификаторы на маршрут, который только частично следует дороге, и не считает наличие моста или водного транспорта самостоятельным бонусом.",
+    "Сочетание этих поправок со сменой темпа, скорости и условий посреди дня остаётся в DAY-Q01–Q02."
+  ],
+  "acceptance_scenario": "Сравнить четыре изолированных обычных дня одной группы при одинаковом темпе и скорости: весь день по дороге, одно пересечение без моста/лодки, движение вверх и вниз по течению. Ожидаемые изменения относительно одинаковой исходной дальности: +1, −1, −1, +1. Контрольные варианты с мостом и водным транспортом не получают штраф пересечения. Комбинированный маршрут не рассчитывать автоматически до отдельного решения о суммировании.",
+  "result": "source_trace_ready_for_reserve_draft_R7"
+}

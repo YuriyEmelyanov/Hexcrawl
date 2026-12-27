@@ -1,0 +1,47 @@
+{
+  "task_id": "HX-BL-072",
+  "role": "business_analyst",
+  "run_id": "2026-12-03-analyst-reserve-HX072-node-environment-070330",
+  "stage_id": "CORE04-reserve-node-environment",
+  "handoff_ref": null,
+  "reserve": true,
+  "scope": "Проверяемый сценарий CI: обнаружение зависимости от браузера в цепочке ядра, даже если в коде нет импорта React или интерфейса.",
+  "branch": "agent-operations",
+  "base_sha": "1cd1837b59df655c269c382a78f0eb74eebe97d1",
+  "generation": 1861,
+  "started_at": "2026-12-03T07:19:14.270Z",
+  "acquired_at": "2026-12-03T07:19:14.270Z",
+  "heartbeat_at": "2026-12-03T07:19:14.270Z",
+  "dispatch_started_at": "2026-12-03T07:03:30Z",
+  "claim_ref": "agent-work/claims/2026-12-03-analyst-reserve-HX072-node-environment-070330.json",
+  "status": "reserve_draft_updated",
+  "execution_running": false,
+  "completed_at": "2026-12-03T07:21:36.595Z",
+  "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-072/2026-12-03-node-environment-boundary.json",
+  "section": "R3 · Зависимость от браузера без импорта интерфейса",
+  "result": "Изолированный контрпример: зависимость от document проходит tsc, но ломает загрузку ядра в Node.js 24. После удаления контроль проходит. В черновик добавлен прямой вызов Classic без DOM в существующем Check.",
+  "selection_reason": "Текущие утверждённые работы ожидали ответов, проверок или свободного слота программиста. Резерв уточняет приёмку незавершённого кандидата HX-BL-072.",
+  "score_change": "none",
+  "next": {
+    "task_id": "HX-BL-072",
+    "role": "owner",
+    "step": "У кандидата HX-BL-072 готов контроль автономной генерации. Для штатной работы требуются согласование старта и стабильные входы после HX-BL-070/071.",
+    "handoff_ref": null
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T07:19:29.994Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T07:21:32.635Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

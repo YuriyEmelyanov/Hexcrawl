@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "head_tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "published": false,
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-28T21:26:39.212Z",
+  "from_role": "programmer",
+  "role": "reviewer",
+  "authorization": "approved_existing_HX078_sites_preflight",
+  "owner_decision_required_for_next_step": false,
+  "scope": "PR №521, независимая локальная приёмка пакета и входа мастера на конкретном SHA. В составе пакета Worker, статические файлы, миграция, один назначенный мастер.",
+  "next_step": "Независимо проверить коммит 1f2e1a5 PR №521. Локально перепроверить состав пакета, разделение прав мастера и игрока, восстановление и отзыв ссылки. Результат на ChatGPT Сайтах требует зарегистрированного закрытого проекта с подтверждёнными DB, ASSETS и входом мастера.",
+  "done_when": "Проверены дерево пакета, роли, прогон на Classic seed 42, сохранение D1 после перезапуска и отзыв старой ссылки. Отдельно перечислены подтверждения, необходимые для закрытой площадки. Новое изменение SHA требует новой проверки.",
+  "archive": {
+    "name": "HexCrawl-Sites-pilot-PR521.tar.gz",
+    "library_file_id": "libfile_fde3_f-89ae14186ba881919375a6f0ec3f40d9_3c7ce53bef508191bc31de4d3dfa12cc",
+    "library_version_id": null,
+    "sha256": "88dcd93e17e8e9066efaa766d77e23810342796e0f2b02d9db7ad6268dd2920d",
+    "bytes": 9698095,
+    "hosting_project_id_present": false,
+    "member_hashes": {
+      "dist/server/index.js": "e09f39ce29587dad9fa037c4fe8be1cdab80b7bed0fc1adf7d2b41fbad310bbb",
+      "dist/client/index.html": "87219929f99c94e1a3f77970eef12c3f67214295849b05443ad588a033ea7948",
+      "dist/.openai/drizzle/0001_vtt_pilot_rooms.sql": "1d0e83d01cd09e57ba9adb6ac37e84cdbfb1f8aa154876251ef6e4b3b02d0220"
+    }
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/score-evidence.json",
+  "result_ref": "agent-work/results/2026-11-28-programmer-HX078-sites-preflight-2100.json",
+  "prior_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-resume-8309bd7-2200-sites-preflight.json",
+  "forecast": {
+    "independent_review_runs": 1,
+    "hosted_verification_runs_after_project_ready": [
+      1,
+      2
+    ],
+    "confidence": "low for hosted step"
+  }
+}

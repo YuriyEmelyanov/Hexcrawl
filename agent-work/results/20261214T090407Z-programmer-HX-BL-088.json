@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "role": "programmer",
+  "stage": "complete_crows_wearables_and_rest",
+  "run_id": "20261214T090407Z-programmer-HX-BL-088",
+  "claim_ref": "agent-work/claims/20261214T090407Z-programmer-HX-BL-088.json",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "head_sha": "e0ebbb2f7db2eaf9eaa1944304c006f4934377d0",
+  "launch_started_at": "2026-12-14T09:03:15Z",
+  "acquired_at": "2026-12-14T09:04:07Z",
+  "heartbeat_at": "2026-12-14T09:04:07Z",
+  "generation": 4121,
+  "status": "completed",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3548000,
+  "input_ref": "agent-work/handoffs/20261214T080106Z-programmer-HX-BL-088-programmer.json",
+  "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+  "pr": 555,
+  "merge_sha": "41ed50baaa264939c83722706356506c0173246e",
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+  "check": {
+    "id": 49252260583,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49252260583"
+  },
+  "tree_sha": "230efcb05228ce37ec79f8c0ecb14d4215fb9be6",
+  "implementation_complete": false,
+  "independent_acceptance": false,
+  "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-088/20261214T090407Z-programmer-HX-BL-088/verification.json",
+  "tests": {
+    "tsc": "pass",
+    "targeted": "35 passed",
+    "browser": "Classic and Crows pass",
+    "full_local_baseline": "624 passed",
+    "full_local_exit": 0
+  },
+  "remaining": [
+    {
+      "id": "HX-BL-096",
+      "scope": "Общий подтверждённый отдых"
+    },
+    {
+      "id": "HX-BL-097",
+      "scope": "Последствия отдыха Crows"
+    },
+    {
+      "id": "HX-BL-099",
+      "scope": "Подтверждённое завершение DT и расчёт ран"
+    }
+  ],
+  "completed_at": "2026-12-14T09:22:52Z",
+  "result_ref": "agent-work/results/20261214T090407Z-programmer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261214T090407Z-programmer-HX-BL-088-business_analyst.json",
+  "summary": "Типы Wearable и брони сохраняются в справочнике. Лист связывает экипировку с фактическим остатком, отдельно учитывает броню и показывает запрет отдыха при четырёх надетых. Мастер и игрок видят принятый результат. Пройдены модульные и браузерные проверки. Нужна аналитическая сверка связей с отдыхом и концом DT.",
+  "next_role": "business_analyst",
+  "next_step": "Сверить границы CROW-HERO-F1-07 и AC13–16 с будущими фактическими действиями HX-BL-096/097/099. Определить покрытие листа, доступное к независимой проверке в #555, и место сквозной приёмки отдыха и конца DT, сохранив требования. Учесть Check 49252260583 на e0ebbb2f.",
+  "release_authorized": false
+}

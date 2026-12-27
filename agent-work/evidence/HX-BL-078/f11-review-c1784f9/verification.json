@@ -1,0 +1,280 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1700",
+  "status": "changes_requested",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1700.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/score-assessment.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/resumed-selected-game.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-010/012 одним пакетом: повтор после 503 с ещё не активированным резервом должен находить ту же действующую игру, что новая вкладка; истёкший первый резерв сохраняет загруженную карту; повтор соединения после сбоя не создаёт ещё одну комнату. На новом SHA повторить эти три случая и предыдущие три воспроизведения.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T14:02:00.109Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T14:06:45.627Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "release_authorized": false,
+  "checked_at": "2026-11-30T14:06:45.627Z",
+  "verified": [
+    "F522-F11-008",
+    "F522-F11-009",
+    "F522-F11-011",
+    "F522-F11-010 exact explicit import and stale reserved 404 original controls"
+  ],
+  "independent_source_review": {
+    "agent": "/root/vtt1700_fresh",
+    "fresh_context": true
+  },
+  "checks": {
+    "ci": [
+      {
+        "name": "world-random",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "conclusion": "success"
+      },
+      {
+        "name": "browser",
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped"
+      }
+    ],
+    "exact_worker_controls": {
+      "browser_passed": 13,
+      "api_passed": 1
+    },
+    "integration": {
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "bada744caeb377279583837f6cf008ba92822f9b",
+      "merge_tree": "clean",
+      "typescript": "passed",
+      "production_https": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      },
+      "original_witnesses": "3 passed",
+      "still_reserved_retry": "failed"
+    }
+  },
+  "findings": [
+    {
+      "id": "F522-F11-010",
+      "severity": "P2",
+      "status": "partially_verified_open",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08"
+      ],
+      "location": "src/App.tsx:16135–16183",
+      "title": "Повтор в прежней вкладке выбирает устаревшую игру при неактивированном резерве",
+      "steps": [
+        "Оставить подтверждённую старую игру A и действующую B с неподтверждённым редактором запуском. Начать резерв C, не активируя его.",
+        "Открыть редактор при временном 503, снять сбой проверки и повторить вход до истечения C.",
+        "Сравнить с новой вкладкой того же профиля."
+      ],
+      "expected": "Оба входа выбирают B и тот же ход 0,0 без создания комнаты.",
+      "actual": {
+        "case": "same-tab retry during a still-inactive newer reservation",
+        "retryOpenedActiveRoom": false,
+        "retryOpenedOldRoom": true,
+        "retryPosition": "0,1",
+        "freshControlOpenedActiveRoom": true,
+        "freshPosition": "0,0",
+        "activeRooms": 2
+      },
+      "comparison": {
+        "parent": {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": false,
+          "retryOpenedOldRoom": true,
+          "retryPosition": "0,1",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        },
+        "integrated": {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": false,
+          "retryOpenedOldRoom": true,
+          "retryPosition": "0,1",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        },
+        "classification": "preexisting_and_reproduced_on_both_shas"
+      },
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/pending-after-503.mjs"
+    },
+    {
+      "id": "F522-F11-012",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08"
+      ],
+      "title": "Истёкший резерв теряет карту и может породить лишнюю комнату при повторе",
+      "cases": [
+        {
+          "variant": "Первый резерв",
+          "location": "src/App.tsx:16084–16097,16480–16498",
+          "steps": [
+            "Загрузить реальную карту, начать первую игру и прервать активацию временным 503.",
+            "Закрыть вкладки, дождаться истечения резерва и открыть свежий редактор в том же профиле."
+          ],
+          "expected": "Загруженная карта остаётся доступной для продолжения.",
+          "actual": {
+            "case": "first inactive reservation expired before reopening a new tab",
+            "mapRetained": false,
+            "canContinue": false
+          },
+          "parent": {
+            "case": "first inactive reservation expired before reopening a new tab",
+            "mapRetained": true,
+            "canContinue": true
+          },
+          "classification": "regression_exact_sha",
+          "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/fresh-expired-first-room.mjs"
+        },
+        {
+          "variant": "Резерв на другой карте и повтор после второй ошибки сервиса",
+          "location": "src/App.tsx:16140–16179,16265–16271",
+          "steps": [
+            "Есть одна активная игра A. На другой карте создать резерв B, прервать активацию. Свежий редактор открывается с 503.",
+            "Дать B истечь, вернуть HEAD. При проверке запасного подключения один раз вернуть 503 на POST и повторить обычный вход."
+          ],
+          "expected": "Редактор сохраняет намерение продолжить A; число комнат равно одному.",
+          "actual": {
+            "case": "expired different-map reservation then temporary fallback POST failure",
+            "newInvitation": true,
+            "position": "-3,5",
+            "activeRooms": 2
+          },
+          "classification": "confirmed_on_exact_sha",
+          "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/different-map-retry.mjs"
+        }
+      ],
+      "test_environment": "Истечение ускорено только в локальной D1 fixture, в одной неактивированной записи."
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "scenario": "Существующий HTTPS-сценарий проверяет повторный вход после приватного импорта и изоляцию ожидающего повтора черновика при обычном импорте в копии."
+      }
+    ],
+    "reuse_or_new_reason": "Реальные риски F522-F11-010/011 покрыты расширением существующего сквозного сценария; временные диагностики резерва не подсчитаны как постоянные тесты.",
+    "count_source": "diff 9ab1555..c1784f9; один логический сценарий VTT HTTPS."
+  },
+  "score_assessment": {
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Сверка формулы 1.3-rc8, действующего L2 и VTT-AC01/03/06/08/12; веса и достигнутые значения L1 не переносились.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_ref": "agent-work/score/current-score.json",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+          "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json"
+        ],
+        "limit": "Базовое разделение видов проверено локально. Размещённый пакет и вес L2 не подтверждены."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json"
+        ],
+        "limit": "Сохранность на пути истёкшего резерва блокируется F522-F11-010 и F522-F11-012."
+      }
+    ]
+  },
+  "screenshot": {
+    "ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/resumed-selected-game.jpg",
+    "what": "Успешный повторный вход в выбранную из приватного JSON игру на 0,1; точный SHA, локальный Worker/D1."
+  },
+  "limits": [
+    "Размещённая сборка не проверена."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-planeta-dataset",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:45:34Z",
+  "base_sha": "e5fa8c832a34a12f2dca7639154210aa6356ffd4",
+  "stage": "planeta_annual_replicable_dataset_screen",
+  "status": "verified_independent_annual_controls_catalog_unavailable",
+  "last_successful_step": "Получен и прочитан оригинал рисунка 2, сверена сумма 13 годовых значений с таблицей 3. Сверена ранняя граница бета-теста площадки.",
+  "failed_operation": {
+    "tool": "Python urllib",
+    "action": "GET нативного каталога и sitemap",
+    "locators": [
+      "https://planeta.ru/campaigns",
+      "https://planeta.ru/sitemap.xml"
+    ]
+  },
+  "observed_error": "HTTP Error 307: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nTemporary Redirect",
+  "cause_status": "unknown",
+  "stop_reason": "Planeta.ru: доступный источник содержит годовые агрегаты, поимённые строки отсутствуют. Для 2012 есть контроль 44 в исследовательском корпусе и более 40 проектов уже к 1 октября по сообщению того времени. Сопоставимость чисел и охват удалённых и отменённых кампаний не установлены.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-planeta-dataset.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Planeta.ru: доступный источник содержит годовые агрегаты, поимённые строки отсутствуют. Для 2012 есть контроль 44 в исследовательском корпусе и более 40 проектов уже к 1 октября по сообщению того времени. Сопоставимость чисел и охват удалённых и отменённых кампаний не установлены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-planeta-dataset.json",
+      "next": "Если появится выгрузка Planeta.ru, взять 2012 с января. Сверить уникальные ID и даты с 44 проектами исследования, октября — с сообщением о более чем 40 к этой дате. Для остальных лет использовать опубликованные числа только как независимый контроль сопоставимого корпуса. До появления поимённой выдачи переключаться на доступный полный каталог.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-planeta-dataset.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Если появится выгрузка Planeta.ru, взять 2012 с января. Сверить уникальные ID и даты с 44 проектами исследования, октября — с сообщением о более чем 40 к этой дате. Для остальных лет использовать опубликованные числа только как независимый контроль сопоставимого корпуса. До появления поимённой выдачи переключаться на доступный полный каталог."
+    }
+  },
+  "needs_owner_action": false,
+  "prior_results": [
+    "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json",
+    "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json"
+  ]
+}

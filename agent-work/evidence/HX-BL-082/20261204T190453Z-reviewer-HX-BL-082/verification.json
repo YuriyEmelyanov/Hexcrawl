@@ -1,0 +1,98 @@
+{
+  "task_id": "HX-BL-082",
+  "pr": 536,
+  "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+  "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "tree_sha": "32fea0a0739b7c07f4fb75031b1279b11a0b8e23",
+  "spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F2.md",
+  "github_check": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47392929736",
+    "jobs": [
+      [
+        "browser",
+        "completed",
+        "success"
+      ],
+      [
+        "world-random",
+        "completed",
+        "success"
+      ],
+      [
+        "check",
+        "completed",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "root": {
+    "node": {
+      "executed": 36,
+      "passed": 36
+    },
+    "browser_targets": [
+      "Editor Preview",
+      "Compiled Sites Worker with real SQL schema on local SQLite"
+    ],
+    "checks": [
+      "Open and invite before placement",
+      "Defer retains invitation and draft",
+      "Invalid input blocks only active mode",
+      "17.04.1482 08:35 persists across time zones and reload",
+      "Date-only leap day at year zero",
+      "Off ignores hidden invalid date; private backup contains only off mode",
+      "Both cancelled and committed-but-unanswered map edits preserve calendar offline",
+      "Master snapshot retains confirmed value"
+    ],
+    "ui_blob_match": "Current desktop and mobile screenshots and player screen match the existing three GitHub image blobs byte-for-byte"
+  },
+  "independent": {
+    "agent": "calendar_exact_536_accept",
+    "node": {
+      "executed": 36,
+      "passed": 36
+    },
+    "checks": [
+      "503 before persistence leaves party and calendar unchanged",
+      "Concurrent starts produce one committed position/calendar and one 409",
+      "Guest and duplicate start rejected",
+      "Room restart preserves winning values",
+      "Malformed backup rejected atomically; valid modern backup restores date/time and position",
+      "A truly legacy backup keeps the existing calendar, with established explicit position-restore behavior"
+    ],
+    "compatibility": "Older clients may place without a calendar; current master interfaces send an explicit mode."
+  },
+  "integration": {
+    "dependency_pr": 533,
+    "accepted_base": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "weather_pr": 535,
+    "status": "separate accepted branches",
+    "remaining": "Read-only merge-tree reported conflicts in eight paths. A separately reviewed combined tree is required to demonstrate changing weather preserves calendar before any combined release."
+  },
+  "closed_ci_findings": [
+    "TIME-F2-CI-IMPORT",
+    "TIME-F2-CI-PLAYER-PROJECTION"
+  ],
+  "test_change_summary": {
+    "base_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+    "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+    "added": 0,
+    "removed": 0,
+    "modified": 4,
+    "suite": "Chromium VTT room preview",
+    "scenario": "The same player projection scenario verifies first, second and master views in Classic, Knave, Crows and Mythic. Calendar is an expected authorized field, while the exact field allowlist still protects other room fields.",
+    "reuse_or_new_reason": "Extend the existing parameterized role/visibility test. No duplicate browser case added.",
+    "count_source": "git diff of test/browser/vtt-room-preview.mjs and its four scenario entries",
+    "executed": 10,
+    "passed": 10,
+    "skipped": 0
+  },
+  "status": "accepted_exact_sha",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-082/20261204T190453Z-reviewer-HX-BL-082/score-assessment.json",
+  "release_authorized": false
+}

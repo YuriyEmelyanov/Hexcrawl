@@ -1,0 +1,128 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "publication_authorized": false,
+  "published": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/verification.json",
+  "role": "reviewer",
+  "status": "review_ready",
+  "findings_addressed": [
+    "F31-REV-04"
+  ],
+  "previous_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+  "prior_verified_findings": [
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03"
+  ],
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-detached-records.json",
+  "checks": {
+    "full": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": "v24.22.3",
+      "total": 484,
+      "passed": 484,
+      "failed": 0,
+      "skipped": 0,
+      "typescript": true,
+      "production_build": true
+    },
+    "focused": {
+      "command": "node --test test/vtt*.test.mjs",
+      "status": "passed",
+      "total": 23,
+      "passed": 23
+    },
+    "packaged_sites": {
+      "status": "passed",
+      "worker_bundle_sha256": "c68b37f60dccbf246bec24cf7ca1285c404091edeefcfdecdedffd9e355c4ec8",
+      "site": "Local HTTPS, Chromium and SQLite-backed Sites Worker",
+      "repeated_restore": "Two different replacement notes remained in the visible master list and the master JSON; repeated restore did not duplicate them; live guest and player JSON omitted both.",
+      "earlier_scenarios": 6
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed"
+    },
+    "github_actions": {
+      "exact_pull_request_workflows": 0,
+      "conclusion": "Verified via local exact tree and package."
+    }
+  },
+  "next_step": "Независимо принять точный SHA 956049f. Повторить две последовательные замены точки, оба режима восстановления и отсутствие дублей. Сверить приватность, предыдущие исправления и предварительную оценку.",
+  "implementation_authorized": true,
+  "publication_gate": "Requires fresh independent verdict and separate owner approval.",
+  "user_walkthrough": {
+    "package_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+    "before_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "scenario": "Open the same Classic seed 42 map at 0,1 in the current released Git tree and candidate, on 1120×800 and 390×844.",
+    "desktop": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-desktop.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-desktop.jpg"
+    },
+    "narrow": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-mobile.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-mobile.jpg"
+    },
+    "increments": [
+      {
+        "text": "Мастер открывает отдельные поля. Закрытые записи недоступны гостям.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/permissions-master.jpg"
+        ]
+      },
+      {
+        "text": "Игрок пишет личную заметку и может открыть разрешённую карту из JSON.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/player-json-editor.jpg"
+        ]
+      },
+      {
+        "text": "Мастер применяет старый JSON выбранным способом. При повторном восстановлении сохраняются две отдельные записи.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/master-restore-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/master-restore-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg"
+        ]
+      }
+    ],
+    "known_limitations": [
+      "Notes persist in the current player browser unless transferred via JSON.",
+      "Local Chromium and locally built Sites Worker with SQLite were exercised; hosted D1 not exercised in this run."
+    ],
+    "shown_in_chat": false,
+    "reviewer_verification": "pending",
+    "prior_visual_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/walkthrough.json",
+    "source_browser_proof": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg",
+    "shared_implementation": "Состав строк мастерского списка изменился. Доказательство показывает две сохранённые записи точного пакета. Карточка и архив гостя не раскрывают их.",
+    "verified_test_head": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "capture_commit": "b7a9346cdea7b626e5ade4d56e5f0a9145da6a51",
+    "show_order": [
+      "Исходная карта и карточка игрока на компьютере и телефоне",
+      "Два способа применить сохранение, пока живая комната остаётся видимой",
+      "Гостевая карточка содержит только прежнее открытое описание; последовательная замена теряет запись на стороне мастера"
+    ],
+    "changed_scenario_shown_in_chat": true,
+    "detached_notes_before": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/before-second-restore.jpg",
+    "detached_notes_after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg",
+    "changed_scenario_capture_commit": "80191cd8b178d75574837370bb3a5527de889ac7"
+  },
+  "regression_acceptance": [
+    "После двух последовательных замен в одной клетке и восстановлений обе разные записи доступны мастеру; стабильная идентичность записей не зависит только от координат.",
+    "Снимок и текущая комната с одной и той же откреплённой записью не удваивают её, совместимость с уже сохранёнными записями сохраняется.",
+    "Обе записи читаются в интерфейсе мастера и сохраняются в мастерском JSON. У гостя и в его JSON ни одна не раскрывается.",
+    "Сверить исправления F31-REV-01/02/03, обе политики и точный пакет."
+  ],
+  "remaining_blocker": null
+}

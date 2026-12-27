@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-12-01-reviewer-HX078-live-map-editing-clarification",
+  "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "status": "clarification_recorded",
+  "owner_quote": "С возможностью прямо в игре мастеру добавить регион, точки интереса и т.д. вернувши интерфнйс создания карты.",
+  "scope": "Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются.",
+  "prior_review_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "next_role": "programmer",
+  "next_step": "Программисту встроить переключатель «Hexcrawl» в штатную карту app.hexcrawl.ru. Сквозная проверка: мастер прямо в комнате возвращает интерфейс создания карты, добавляет регион и точку интереса, возвращает игровые действия и подтверждает ход. Два игрока по прежней ссылке получают разрешённые изменения и позицию.",
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T05:37:23.546Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T05:37:51.566Z",
+      "method": "automations.peek"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-01T05:37:51.566Z"
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "HX-BL-075",
+  "role": "business_analyst",
+  "source_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "source_blobs": {
+    "src/App.tsx": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+    "src/toponyms.ts": "d748053073e663d10589d1279e6027e9a9982a07",
+    "test/fixtures/classic-six-regions-seed42.json": "6b1aed51aedbe33a56771fb86f92b51424d6fb17"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
+  "rule_ref": "agent-work/score/rules/S03-C02.md",
+  "affected_rules": [
+    "RER-01",
+    "RER-02",
+    "RER-03",
+    "RER-04",
+    "RER-05"
+  ],
+  "acceptance_id": "RER-NAME-RSV-AC05",
+  "fixture": {
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/test/fixtures/classic-six-regions-seed42.json",
+    "seed": 42,
+    "toponymSeed": 2246822465,
+    "toponymModel": "germanic",
+    "objects": [
+      {
+        "key": "region:1",
+        "ru": "Эйкенбос",
+        "en": "Eikenbos",
+        "kind": "forest",
+        "revision": 0
+      },
+      {
+        "key": "river:1",
+        "ru": "Эйра",
+        "en": "Eira",
+        "kind": "river",
+        "revision": 0
+      },
+      {
+        "key": "lake:1",
+        "ru": "Данмир",
+        "en": "Dunmere",
+        "kind": "lake",
+        "revision": 0,
+        "hexes": [
+          "1,-1",
+          "2,-1"
+        ]
+      }
+    ]
+  },
+  "source_observations": {
+    "region_keys": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/src/App.tsx#L2489",
+    "name_resolution": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/src/toponyms.ts#L100",
+    "manual_renaming": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/src/App.tsx#L17394",
+    "conclusion": "Запись хранит ревизию генерации, но не происхождение имени. Ручной случай задаётся явным действием при подготовке входа."
+  },
+  "method": "Read-only inspection of tracked fixture and published code blobs. Future tests specified; no new runtime support proved.",
+  "open_questions": [
+    "RER-NAME-Q01",
+    "RER-NAME-Q02",
+    "RER-NAME-Q03",
+    "RER-NAME-Q04"
+  ],
+  "scope_status": "reserve_future_control_not_approved_for_implementation",
+  "current_score_changed": false
+}

@@ -1,0 +1,92 @@
+{
+  "status": "stopped_at_programmer_time_gate",
+  "launch_started_at": "2026-12-06T12:58:30Z",
+  "checked_at": "2026-12-06T13:30:05Z",
+  "deadline": "2026-12-06T13:58:30Z",
+  "completed_results": [
+    "agent-work/results/20261206T125925Z-programmer-HX-BL-072.json",
+    "agent-work/results/20261206T130617Z-reviewer-HX-BL-072.json",
+    "agent-work/results/20261206T131014Z-programmer-HX-BL-072.json",
+    "agent-work/results/20261206T131408Z-reviewer-HX-BL-072.json",
+    "agent-work/results/20261206T131710Z-business_analyst-HX-BL-079.json",
+    "agent-work/results/20261206T132002Z-business_analyst-HX-BL-085.json",
+    "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json"
+  ],
+  "active_unrelated_owners": [
+    "HX-RSR-001"
+  ],
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:59:03Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T13:30:05Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next": {
+    "task_id": "HX-BL-072",
+    "role": "programmer",
+    "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+    "pr": 541,
+    "required_ms_strictly_greater_than": 1800000,
+    "remaining_ms": 1705000,
+    "step": "Воспроизвести и устранить таймауты двух VTT-сценариев на точном PR541, перепроверить браузерный job и затем подготовить приватный показ.",
+    "reason": "time_gate",
+    "prior_handoff_ref": "agent-work/handoffs/20261206T131408Z-reviewer-HX-BL-072-programmer.json",
+    "observed_ci": {
+      "run": 47653659416,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "failure",
+          "id": 146095171227,
+          "failed": [
+            "Verify VTT production build over HTTPS",
+            "Verify VTT room recovery and supported map modes"
+          ]
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 146095171495,
+          "failed": []
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 146095171610,
+          "failed": []
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "id": 146095172768
+        }
+      ],
+      "browser_timeout_locators": [
+        "[data-vtt-confirm]",
+        "button К отряду"
+      ],
+      "scope": "Причина таймаутов ещё не установлена. Сохранён свежий вывод общего браузерного CI."
+    }
+  },
+  "local_exact_tree": {
+    "node": "24.22.3",
+    "npm_check_exit": 0,
+    "total_tests": 555,
+    "passed": 555,
+    "build": "success",
+    "head_tree_sha": "e78acb2ac85a20f6790d72dae3695416fd4e59db",
+    "command": "taskset -c 0,1,2 npm run check"
+  },
+  "production_changed": false,
+  "private_stand_changed": false
+}

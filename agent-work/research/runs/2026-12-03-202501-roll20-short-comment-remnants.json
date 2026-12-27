@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-202501-roll20-short-comment-remnants",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/Roll20 December, March and August comments: recheck the ten residual intervals against two-hour blocks",
+  "base_sha": "c82838459d8e19e1be2626117ef47df0cf3295ac",
+  "launch_started_at": "2026-12-03T20:25:01.968401Z",
+  "recorded_at": "2026-12-03T21:03:52Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-202501-roll20-short-comment-remnants-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-roll20-short-comment-remnants.json",
+  "changes": [
+    {
+      "community": "Roll20",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 1266,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "Roll20",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1130,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1774166400,
+          "to_epoch_exclusive": 1774170000
+        },
+        {
+          "from_epoch": 1774278000,
+          "to_epoch_exclusive": 1774281600
+        },
+        {
+          "from_epoch": 1774285200,
+          "to_epoch_exclusive": 1774288800
+        }
+      ]
+    },
+    {
+      "community": "Roll20",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 895,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1787507550,
+          "to_epoch_exclusive": 1787508000
+        },
+        {
+          "from_epoch": 1787523300,
+          "to_epoch_exclusive": 1787523750
+        },
+        {
+          "from_epoch": 1787523750,
+          "to_epoch_exclusive": 1787524200
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 226,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 785,
+  "total": 888,
+  "next": {
+    "subreddit": "imaginarymaps",
+    "selection": "Reconcile December 2025 comments in 21 exact intervals. The six remaining Roll20 comment intervals are preserved."
+  },
+  "needs_owner_action": false
+}

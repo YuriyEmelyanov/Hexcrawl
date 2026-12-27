@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "next_role": "programmer",
+  "at": "2026-12-17T11:39:01.209Z",
+  "source_result_ref": "agent-work/results/20261217T113824Z-reviewer-HX-BL-088.json",
+  "head_sha": "2170c67009cb316eb3b4e139c44c91f6d458a1f2",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "428e4abb991c684127a3306c51ce6ef7f481f5f1",
+  "pr": 555,
+  "condition_to_continue": "Новый вход для Check — подтверждённое исправление причины или подтверждённое изменение среды; тот же SHA без изменений не повторять.",
+  "next_step": "Разобрать синхронизацию выдачи 0,0 на 2170c67. Явно дождаться результата текущего запроса, проверить одну строку и черновик. Если результат после завершения поиска по-прежнему пуст, исправить поиск. Затем точный Check и обе независимые приёмки.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261217T113824Z-reviewer-HX-BL-088/triage.md",
+    "agent-work/evidence/HX-BL-088/20261217T113824Z-reviewer-HX-BL-088/browser-failure.log",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50040205252/job/154260286173"
+  ],
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "implementation_authorized": true,
+  "check_id": 50040205252,
+  "failed_job_id": 154260286173
+}

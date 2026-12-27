@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-102932-wwn-l1-reconcile",
+  "game_id": "WWN",
+  "base_sha": "97d396c002f0ea08cf63355e0d8a438b7278bd96",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "stage": "regional_L1_evidence_reconciliation",
+  "status": "evidence_ready_for_model_review",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json",
+  "game_package_ref": "agent-work/research/top20-l1/games/WWN.json",
+  "requirements_status": {
+    "count": 10,
+    "operational_requirements_ref": "agent-work/research/top20-l1/games/WWN.json",
+    "readiness": "ready_for_review"
+  },
+  "implementation_summary": {
+    "operations": 10,
+    "new_exact_sha_reviews": 3,
+    "acceptance_cases_defined": 32,
+    "implementation": {
+      "implemented": 1,
+      "not_implemented": 2,
+      "partial": 7
+    },
+    "explicit_bounds": "`implemented` для берега относится к ручной проверенной операции; статусы не являются score."
+  },
+  "related_task_refs": [
+    "agent-work/backlog.json#HX-BL-068"
+  ],
+  "gap": "Устойчивой ручной форме водной границы не требуется отдельный WWN режим. Гекс с несколькими отдельными POI и статистические параметры генерации WWN остаются пробелами. HX-BL-068 работает с формой большого озера, которая не заменяет процедуру WWN по их числу.",
+  "next": {
+    "game_id": "WWN",
+    "operation_id": "WWN-RU-KNG-001-L1",
+    "completion": "Одна штатная фикстура проходит регион → выбранная детализация K → локальное озеро L → JSON → повторное открытие. Внутренние фрагменты R и B сохраняют связь, L остаётся только в детализации."
+  }
+}

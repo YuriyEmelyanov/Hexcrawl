@@ -1,0 +1,92 @@
+{
+  "pr": 581,
+  "accepted_sha": "5cee55b17fae6466d9d33da063b988bbe7a90cc0",
+  "release_sha": "39823ca0edf7b9f0ea7f18b0f615e2cb8af880a3",
+  "release_tree_sha": "7b7fc14bc63d5c6a700c0ad572b84825818d67b1",
+  "verified_at": "2026-12-25T13:30:00Z",
+  "verification_ref": "agent-work/evidence/releases/2026-12-25-pr581/report.md",
+  "official_score": {
+    "model": "1.3-rc8",
+    "L1_before": 236.8245900781324,
+    "L1_after": 236.8245900781324,
+    "L2_delta": null,
+    "L3_delta": null
+  },
+  "draft_score": {
+    "model": "2.0-draft",
+    "changed_checks": [],
+    "B_before": 127.81545298523667,
+    "B_after": 127.81545298523667,
+    "B_delta": 0,
+    "D01_before": 1.945714285714,
+    "D01_after": 1.945714285714,
+    "D_delta": 0,
+    "delta": 0,
+    "confirmed_before_display": 288.13,
+    "confirmed_after_display": 288.13,
+    "provisional_C3_included": 24,
+    "without_provisional_C3": 264.13,
+    "without_provisional_C3_before": 264.13
+  },
+  "draft_snapshot_ref": "agent-work/strategy/score-2.0-draft/current-pr579-2026-12-24.json",
+  "application_source_sha": "5cee55b17fae6466d9d33da063b988bbe7a90cc0",
+  "application_source_tree_sha": "7b7fc14bc63d5c6a700c0ad572b84825818d67b1",
+  "source_prs": [
+    581
+  ],
+  "status": "published_score_accounted",
+  "published_at": "2026-12-25T13:30:00Z",
+  "publication_ref": "https://app.hexcrawl.ru/",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51773256803",
+  "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51782848530",
+  "failed_earlier_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51773256803/attempts/1",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51782848530/job/160086075230"
+  ],
+  "score_assessment_ref": "agent-work/evidence/releases/2026-12-25-pr581/accounting.json",
+  "closed": [],
+  "closed_checks": [],
+  "partial": [
+    "HX-BL-210"
+  ],
+  "unchanged_published": [
+    "HX-BL-158",
+    "HX-BL-160",
+    "HX-BL-161"
+  ],
+  "counts": {
+    "backlog_total": 150,
+    "published": 45,
+    "approved": 93,
+    "candidates": 6,
+    "specification": 2,
+    "completed_without_release": 4
+  },
+  "https_exact_sha256": {
+    "index.html": "66149c934b513b48e32511ee6d5f128c28218b33b3c1d376cc27e599d4a0b8eb",
+    "vtt-play.html": "aeedfc13a1069e3ecabeded96545046e181811f8acb79f74c3726b5c9d8105c0",
+    "assets/editor-BqM8Nd-R.js": "0f4755f882a2f50aadabe8d84524b085f94ac6788536099042ee5501025c0a79",
+    "assets/crows-folio-CN5ziBIq.js": "7d341b22c800d2efd6ef4abd1d0006076a255dff35f7f6edf88cffb6e6882f8a",
+    "assets/crows-folio-DdA1SqJ4.css": "6acfdccdda6ad23b636e1923aa08f6a18dfb4dc30651ac512126cf298f166736",
+    "assets/player-CQA3-NE9.js": "33f96e36b46ff7eea3c27adcb088175fa39984ffce0637f4b8885688c1829480",
+    "assets/vttPeerTransport-nEsdyoZv.js": "df894d428a2d00768dd1f32d65a38c228b28854466d9f1d5236ce88378f371a8",
+    "assets/player-YRNXeTSG.css": "bf91f37673c4df0398861f101eb7f51349eef778da08e803f57fa898bf0d6ca4"
+  },
+  "limits": [
+    "Повторные PR и Pages прошли без ослабления тестов. Ранее были тайм-аут HTTPS и единичное отклонение ландшафтного чата; пять локальных повторов последнего сценария прошли.",
+    "HX-BL-169: нет 30 холодных открытий и контрольных устройств в двух сетях; HX-BL-226: физическая экранная клавиатура не проверена.",
+    "B07.2/5 требует прежнего переключения двух режимов: новый критерий согласовать отдельно.",
+    "Общая навигация не начисляется повторно в Crows D01.",
+    "Прямая загрузка через локальный Chromium ERR_EMPTY_RESPONSE; HTTPS curl с проверкой CA и сравнением 8 файлов прошёл. Изолированный браузер и CI проверены.",
+    "Новый World v18 отдельный приватный прототип, не часть выпуска."
+  ],
+  "recommendation": [
+    "Продолжить согласованное владельцем преобразование вкладки Мир на отдельном стенде v18: компактное редактируемое содержание, видимость и список боёв в выбранном гексе.",
+    "Проверить два гостя, смену выбранного гекса при открытых боях, конфликт сохранения и сохранность комнаты, затем отдельная приёмка.",
+    "Не начинать новую разработку отряда до решения владельца."
+  ],
+  "unchanged_approved": [
+    "HX-BL-169",
+    "HX-BL-226"
+  ]
+}

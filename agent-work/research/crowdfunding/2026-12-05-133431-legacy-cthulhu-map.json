@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "status": "completed_scope_verification",
+  "conclusion": "Проверка девяти официальных карт The Legacy of Cthulhu подтверждает городскую гекс-сетку. Сбор остаётся свидетельством спроса на городскую игру и не меняет оценку потенциала региональных гекс-карт.",
+  "closed_delta": 0,
+  "stage_selection": "Уточнён точный остаток из карточки Gamefound 2021 по перенесённой кампании 2023. Для классификации появилась открытая финальная коллекция карт издателя. Годовой каталог Gamefound 2021 оставлен открытым по сохранённому диагностическому отчёту, а нативный каталог Crowdfundr не повторялся при известном пропуске публичных карточек.",
+  "previous_ref": "agent-work/research/crowdfunding/gamefound-2021-123441.json",
+  "title": "The Legacy of Cthulhu",
+  "type": "самостоятельная НРИ, английское пересмотренное и расширенное издание бразильской игры",
+  "catalogue": {
+    "ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "rules_index_ref": "agent-work/research/games-index.json",
+    "match": "Название и уникальный slug НРИ не найдены в действующем списке. Сохранённый шортлист Gamefound уже содержал кампанию.",
+    "disposition": "out_of_scope",
+    "gate": "Вернуть в кандидаты при появлении первоисточника с межпоселенческой картой или процедурой построения региональной гекс-сетки.",
+    "exclude_homonym": "The Legacy of Cthulhu - The Board Game имеет отдельную карточку и отдельный тип продукта."
+  },
+  "campaign": {
+    "launch_year": 2023,
+    "dedup_key": "gamefound:minds-vision/the-legacy-of-cthulhu:2023",
+    "url": "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu",
+    "announced_start": "2023-03-16",
+    "start_evidence": "Quick Play v1.0, вводная страница. Используется только год, точный timestamp фактического запуска не установлен.",
+    "initial_closing_timing": "Авторское обновление 27.04.2023 за 24 часа до окончания.",
+    "initial_pledged_usd": null,
+    "initial_backers": null,
+    "late_display_total_usd": 38852,
+    "late_display_stage": "Pledge manager - Closed",
+    "metric_limits": "Сумма из именного каталога помечена total funding. Доли исходного сбора и поздней оплаты не разделены, число спонсоров не извлекается надёжно из слитного текстового представления.",
+    "metric_source": "https://gamefound.com/en/projects/search?term=cthulhu"
+  },
+  "sources": [
+    {
+      "url": "https://www.minds-vision.com/pages/the-legacy-of-cthulhu",
+      "locator": "Features / A sandbox of horrors, области разрушенного города на гексагональных тайлах; девять готовых сеттингов",
+      "access": "public_publisher"
+    },
+    {
+      "url": "https://www.minds-vision.com/pages/downloads",
+      "locator": "The Legacy of Cthulhu / Accessory Pack",
+      "access": "public_publisher"
+    },
+    {
+      "url": "https://cdn.shopify.com/s/files/1/0640/6284/9200/files/The_Legacy_of_Cthulhu_Accessory_Pack.zip?v=1709142709",
+      "locator": "TLC_Cities.pdf pp. 1–9 и TLC_Tiles.pdf p. 1, визуальная сверка всех листов",
+      "sha256": "d60d29bef1d60f131bd52d22ae0fbbb0a80ddcde1688ab255ea40c89ac4317f6",
+      "access": "public_publisher_zip"
+    },
+    {
+      "url": "https://mindsvision.itch.io/a-place-to-call-home",
+      "locator": "Официальная страница Quick Play; текст редакции v1.0 pp. 10, 17–20 сверён по доступной индексации",
+      "access": "public_publisher_listing"
+    },
+    {
+      "url": "https://www.scribd.com/document/665380693/QP-LegacyofCthulhu-en-v1-0",
+      "locator": "Индексированная сторонняя копия Quick Play, pp. 10 и 17–20; текст переходов и населённых пунктов",
+      "access": "public_indexed_third_party_reproduction"
+    },
+    {
+      "url": "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu/updates/19",
+      "locator": "Обновление издателя 25.04.2023, функция тайлов и таблицы событий",
+      "access": "public_native_indexed"
+    }
+  ],
+  "map_evidence": {
+    "city_pages": [
+      "Arkham",
+      "Dunwich",
+      "Innsmouth",
+      "Kingsport",
+      "Berlin",
+      "Las Vegas",
+      "London",
+      "New York",
+      "Tokyo"
+    ],
+    "city_pdf_sha256": "54e17b9714ad58d7d62530772d489c8dcb42247c3822a1e3bf20874781e9f720",
+    "tile_pdf_sha256": "6ffcfeec09b5e176ebf09902ded0f64cbe2c8f4539abf568a5cae6eea38338f5",
+    "observations": "Набор состоит из самостоятельных листов городов, а не соединённой карты между ними. Леса, пустоши и воды включают окраины в городской сценарий. Особые отметки London/Carcosa, площадки военных баз New York и Tokyo/Meiji Jingu Shrine находятся на отдельных листах. Масштаб в км или милях не установлен. Лист вырезаемых гексов подтверждает редактируемые тайлы этого масштаба.",
+    "tested_operation": "По Quick Play p. 10 при переходе на один соседний городской тайл проходит 60 минут пешком или 30 минут на транспорте. После входа игрок выбирает действие и обращается к локальной таблице тайла. При старте в 06:00 один переход пешком даёт 07:00. Это проверка классификации источника, городской сценарий не переносится в требования HexCrawl.",
+    "create_develop_play_now": "Создание региональной карты не подтверждено. Подтверждены компоненты изменения городской раскладки и готовые городские маршруты. Отдельная межгородская/региональная процедура по проверенному корпусу unknown."
+  },
+  "coverage_blockers": [
+    {
+      "platform": "Gamefound",
+      "year": 2023,
+      "failed_operation": {
+        "tool": "curl",
+        "action": "GET",
+        "locator": "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu"
+      },
+      "observed_error": "curl: (22) The requested URL returned error: 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "last_successful_step": "Проверены девять официальных карт и нативный индекс по имени, восстановлено назначение карты.",
+      "stop_reason": "Именная карточка и городской корпус не дают полного годового списка исходных запусков. Нативное состояние по двум фазам сбора из переданных страниц не восстановлено.",
+      "needs_owner_action": false
+    }
+  ],
+  "next": "Не возвращаться к городским тайлам The Legacy of Cthulhu без новой географической процедуры. Проверить доступность датированного источника годовых запусков для открытых площадок; отдельный источник краудфандинга для Cloudbreaker отслеживать по новой кампании.",
+  "run_id": "2026-12-05-133431-legacy-cthulhu-map",
+  "stage": "legacy_cthulhu_regional_map_classification",
+  "base_sha": "a0f816e3af80dbf56b354514c9a91ac45794e2e1",
+  "checked_at": "2026-12-05T13:44:56.671719Z"
+}

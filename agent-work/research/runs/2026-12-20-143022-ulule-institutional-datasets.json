@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-ulule-institutional-datasets",
+  "stage": "Ulule × 2010–2015: проверка доступа к полному административному реестру",
+  "status": "checkpoint",
+  "started_at": "2026-12-20T14:30:22Z",
+  "completed_at": "2026-12-20T14:43:11Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
+  "last_successful_step": "Найдены исходный размер массива Ulule и границы выгрузки, опубликованное условие доступа и проверен критерий региональной гекс-карты для Planète Hurlante.",
+  "failed_operation": "Поиск открытой поимённой выгрузки Ulule в публичных научных репозиториях и приложениях к статье DOI 10.1111/jems.12625.",
+  "observed_error": "Dataverse и Zenodo API: HTTP Error 403: Forbidden. Wiley Data Availability Statement: The (proprietary) data that support the findings of this study are available from the corresponding author upon reasonable request.",
+  "cause_status": "confirmed",
+  "stop_reason": "Издатель подтверждает, что полный массив Ulule является закрытым; приложения содержат PDF, а открытая выгрузка с карточками, датами и статусами не обнаружена. Полнота годовых ячеек не подтверждена.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Издатель подтверждает, что полный массив Ulule является закрытым; приложения содержат PDF, а открытая выгрузка с карточками, датами и статусами не обнаружена. Полнота годовых ячеек не подтверждена.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-ulule-institutional-datasets.json",
+      "next": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания."
+    }
+  }
+}

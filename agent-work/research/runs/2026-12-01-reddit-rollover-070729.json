@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-reddit-rollover-070729",
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "started_at": "2026-12-01T07:07:29.171Z",
+  "created_at": "2026-12-01T07:09:41.462Z",
+  "base_sha": "a521693da0cbc40cb0555b867a3838aa5c191ecd",
+  "claim_ref": "agent-work/claims/2026-12-01-reddit-rollover-070729.json",
+  "status": "completed_scope_rollover_research_in_progress",
+  "stage": "Целевой период и порядок сабреддитов зафиксированы, доступные свидетельства пересчитаны",
+  "decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+  "previous_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/seed-evidence.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv"
+  ],
+  "counts": {
+    "baseline_transferred": 196,
+    "expansion_transferred_net": 69,
+    "november_2026_net": 4,
+    "total": 269,
+    "owner_product": 2
+  },
+  "automation_start_checks": [
+    {
+      "title": "Исследователь HexCrawl",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "last_run": {
+        "id": "81916d09-5b74-8321-ac43-e1df75cb1a1a",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T06:30:00Z",
+        "started_at": "2026-12-01T06:25:50.662673Z",
+        "completed_at": "2026-12-01T06:41:30.625149Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0d6c22-4e14-83ed-aaf6-9f69e2578c2f"
+        }
+      }
+    },
+    {
+      "title": "Команда HexCrawl",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "last_run": {
+        "id": "5db714c8-5e74-8326-97b6-82b4b10a8f0f",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T07:00:00Z",
+        "started_at": "2026-12-01T06:59:17.790201Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "exact_continuation": "Переиспользовать свидетельства r/osr за декабрь 2025 — октябрь 2026. По ноябрю 2026 собрать посты и комментарии по UTC, выполнить тематический поиск и проход по названиям и доменам. Проверить HexCrawl.ru, дату каждого свидетельства и повторы. Затем продолжить r/MythicBastionland, r/rpg и r/mapmaking. Архивы нескольких соседних сообществ можно готовить параллельно, дедупликацию обновлять в порядке очереди.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-022942-catalog-controls",
+  "stage": "catalog_control_and_source_verification",
+  "status": "saved_buyer_signal_and_geometry_exclusion",
+  "checked_at": "2026-12-20T02:32:59Z",
+  "base_sha": "c34b48eb98a61c253aa026540d9b04f9639cfc1f",
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage"
+  },
+  "new_standalone_games": [],
+  "new_reviewed_standalone_games": [
+    "Islands of Weirdhope"
+  ],
+  "stage_selection": "BackerKit × 2022 имеет небольшой исходный поток и новый числовой контроль площадки, тогда как текущий Boomstarter уже не прошёл контроль известной карточкой. При отсутствии поимённого списка проверена самостоятельная Islands of Weirdhope с открытым тематическим корпусом вместо нового неполного годового поиска.",
+  "catalog_controls": [
+    {
+      "platform": "BackerKit",
+      "year": 2022,
+      "prior_ref": "agent-work/research/crowdfunding/backerkit-2022-2026-12-03.json",
+      "observations": [
+        {
+          "source": "https://blog.backerkit.com/backerkit-year-in-review-2022/",
+          "locator": "Introducing Crowdfunding by BackerKit",
+          "text": "Площадка описывает старт беты в июне и работу с авторами 42 проектов. Примеры названы выборочно. Это возможный контроль объёма беты, не доказанный знаменатель опубликованных стартов."
+        },
+        {
+          "source": "https://www.backerkit.com/blog/new-projects-launching-on-crowdfunding-by-backerkit/",
+          "date": "2022-09-15",
+          "locator": "Вводный абзац и ссылка на current/recent projects",
+          "text": "На эту дату начислялись взносы 15 авторам. Авторы, проекты и профинансированные проекты — разные единицы. Ведущая из поста ссылка /c теперь открывает актуальную главную."
+        }
+      ],
+      "closure": "open_missing_named_native_corpus_and_definition",
+      "next": "Выровнять определения и найти список первоначальных кампаний по датам и всем статусам."
+    }
+  ],
+  "candidate": {
+    "title": "Islands of Weirdhope",
+    "creator": "Copy/Paste Co-op (David Blandy and Daniel Locke)",
+    "catalog_family": "ECO MOFOS!!",
+    "game_type": "standalone_compatible_derivative, grouping prevents transferring audience",
+    "catalog_match": {
+      "active_rank_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "research_index_ref": "agent-work/research/games-index.json",
+      "parent_id": "ECO",
+      "separate_title_row_found": false,
+      "prior_backerkit_2025_scan_ref": "agent-work/research/crowdfunding/backerkit-2025-2026-12-03.json",
+      "present_in_prior_scan": false
+    },
+    "dedup_key": "backerkit:copy-paste-co-op/islands-of-weirdhope",
+    "campaign": {
+      "platform": "BackerKit",
+      "launch_local_date": "2025-11-04",
+      "launch_date_source": "BackerTracker displayed window",
+      "end_utc": "2025-12-03T06:00:00Z",
+      "end_local_date_backertracker": "2025-12-02",
+      "goal": 5000,
+      "currency": "GBP",
+      "backers": 335,
+      "campaign_page_pledged": 22524,
+      "tracker_preorder_pledged": 22525,
+      "limit": "Нативная карточка и витрина показывают разницу в £1. Обе относятся к одному сбору. В комплекте есть позиции ECO MOFOS!!, доля отдельной игры и пересечение аудиторий неизвестны."
+    },
+    "sources": [
+      {
+        "url": "https://www.backerkit.com/c/projects/copy-paste-co-op/Islands-of-Weirdhope",
+        "locator": "Funding and story § What is Weirdhope?",
+        "access_level": "public primary campaign"
+      },
+      {
+        "url": "https://islands-of-weirdhope.backerkit.com/hosted_preorders",
+        "locator": "Campaign counters and separate A3 Map item",
+        "access_level": "public publisher storefront"
+      },
+      {
+        "url": "https://www.backerkit.com/projects/copy-paste-co-op/Islands-of-Weirdhope",
+        "locator": "Funding progress",
+        "access_level": "public platform tracker"
+      },
+      {
+        "url": "https://davidblandy.itch.io/free-islands-of-weirdhope-quickstart",
+        "locator": "Islands of Weirdhope ASHCAN 241125.pdf, printed pp. 48–53 (sea, ocean and island generation); pp. 26–27 sailing context",
+        "access_level": "public publisher free download",
+        "sha256": "3e470ad5a0e8f6b736ac101bc52fd4f31bb81e902a784779e13b40ac7eef8931",
+        "pdf_pages": 38
+      }
+    ],
+    "source_facts": [
+      {
+        "pages": "48–49",
+        "procedure": "Бросок d12 выбирает схему архипелага. Круги обозначают острова, линии — судоходные связи."
+      },
+      {
+        "pages": "50–51",
+        "procedure": "Несколько готовых сетей размещают вокруг точек бросков и связывают внешним и внутренним течениями."
+      },
+      {
+        "pages": "52–53",
+        "procedure": "Бросок d12 выбирает схему острова из участков и путей. Сплошные и пунктирные линии обозначают доступность, стрелки позволяют стыковать схемы."
+      }
+    ],
+    "disposition": "out_of_scope",
+    "reason": "Прочитанный тематический корпус использует узлы и маршруты на всех трёх уровнях. Изображение и процедура A3-карты и финальная геометрия не подтверждены.",
+    "proposal": {
+      "proposal_id": "HX-RSR-CF-ECO-WEIRDHOPE",
+      "version": "0.1",
+      "status": "candidate",
+      "baseline": "ECO MOFOS!! уже учтена в действующей когорте по собственному корпусу и старому сбору.",
+      "proposed": "Сохранить самостоятельную Islands of Weirdhope вне активного набора региональных гекс-игр до появления источника о гекс-геометрии. Для ECO MOFOS!! считать связь родственными продуктами, без добавления 335 к общим рыночным входам.",
+      "impact": "По verified гекс-сценариям сохранена прежняя оценка. Рыночное свидетельство относится к схемам морских переходов и самому продукту. Разница в £1 и различие календарного/UTC-дня закрытия не меняют вывода.",
+      "numerical_change": null
+    }
+  },
+  "next": "BackerKit × 2022: найти датированный поимённый список проектов беты и сверить со срезом 15 на 15 сентября и 42 из ретроспективы. Установить, были ли все 42 реально запущены к 31 декабря, а не только приняты в программу. До этого выбирать другую ячейку с полным каталогом. Islands of Weirdhope возвращать в гекс-оценку только при наличии финальных гекс-правил или гекс-карты с процедурой. Ранее открытые остатки сохранены в предыдущих контрольных точках."
+}

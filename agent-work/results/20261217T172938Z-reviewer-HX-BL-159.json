@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "run_id": "20261217T172938Z-reviewer-HX-BL-159",
+  "claim_ref": "agent-work/claims/20261217T172938Z-reviewer-HX-BL-159.json",
+  "branch": "feature/hx-bl-159-consistent-controls",
+  "head_sha": "7be310f5d8a1634220e77e8a2cedc26d02f0e893",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "b4478ae0bbeb8ae9470bb235ad586b6b18999735",
+  "pr": 557,
+  "at": "2026-12-17T17:34:00.740Z",
+  "next_role": "programmer",
+  "next_step": "В обеих ветках calendar-summary применить язык гостя и доступное имя только по разрешённым частям, проверить двух гостей RU/EN, отсутствие скрытых данных и соседние виджеты. Тот же PR #557.",
+  "condition_to_continue": "Проверить исправление на том же PR, получить новый Check и обе независимые приёмки на одной версии.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/check.json",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/check.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/after.log",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/before.log",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/repeat.log",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/afterguest.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/aftermaster.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/repeatguest.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/suite.log",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/report.md",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/ax.log",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/axguest.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T172938Z-reviewer-HX-BL-159/axmaster.jpg.svg"
+  ],
+  "release_authorized": false,
+  "launch_started_at": "2026-12-17T17:28:54.887828Z",
+  "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
+  "started_at": "2026-12-17T17:29:38.448Z",
+  "start_remaining_ms": 7156439.828,
+  "role": "reviewer",
+  "stage": "technical_review",
+  "status": "returned",
+  "summary": "CTRL-AC01. У гостя EN в календаре 29 сент. и пустое доступное имя вместо Date и Sep 29. Три воспроизведения, также на main. AC02–05 не завершены.",
+  "source_handoff_ref": "agent-work/handoffs/20261217T170010Z-programmer-HX-BL-159-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261217T172938Z-reviewer-HX-BL-159-programmer.json",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "7be310f5d8a1634220e77e8a2cedc26d02f0e893",
+    "method": "Независимый проход браузера, см. evidence_refs. Приёмка остановлена после блокирующего замечания. Общие критерии без отдельного начисления."
+  },
+  "verdict": "RETURN",
+  "independent": true
+}

@@ -1,0 +1,156 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1600",
+  "status": "ready_for_approved_fix",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1600-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/wrong-room-after-private-resume.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-010/011 одним пакетом VTT. Успешный явный приватный импорт задаёт выбранную игру для новой вкладки; исчезновение резерва после 503 повторно выбирает действующую игру; импорт в копии вкладки сохраняет карту и повтор подключения в исходной. Передать новый точный SHA с прогоном всех трёх сценариев и контрольных F522-F11-008/009.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T13:01:01.304Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T13:06:36.442Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "source_role": "reviewer",
+  "authorization": "approved_existing_HX078_F11_restoration",
+  "findings": [
+    {
+      "id": "F522-F11-010",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "title": "Обычное открытие редактора выбирает другую игру",
+      "criteria": [
+        "VTT-R02",
+        "VTT-R07",
+        "VTT-R10",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "locations": [
+        "src/vttMapCache.ts:102–113",
+        "src/vttMapCache.ts:166–176",
+        "src/App.tsx:16111–16143",
+        "src/App.tsx:16410–16459"
+      ],
+      "cases": [
+        {
+          "variant": "Явное продолжение A из файла после запуска B; затем новый редактор",
+          "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/explicit-resume.mjs",
+          "expected": "A остаётся последней явно продолженной комнатой, позиция 0,1 и приглашение A. B отдельно живёт на 0,0.",
+          "actual": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": false,
+            "revertedToPriorRoom": true,
+            "resumedPosition": "0,0",
+            "activeRooms": 2
+          },
+          "baseline": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": true,
+            "revertedToPriorRoom": false,
+            "resumedPosition": "0,1",
+            "activeRooms": 2
+          },
+          "combined": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": false,
+            "revertedToPriorRoom": true,
+            "resumedPosition": "0,0",
+            "activeRooms": 2
+          },
+          "classification": "regression_reproduced_only_on_new_sha_and_combined_tree"
+        },
+        {
+          "variant": "После 503 истёк более свежий неактивный резерв; повтор из той же вкладки",
+          "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/expired-head-fallback.mjs",
+          "environment": "Срок передвинут в прошлое только для одной записи в локальной тестовой D1.",
+          "expected": "Оба пути продолжают B на 0,0 с тем же приглашением и прежним количеством комнат.",
+          "actual": {
+            "case": "same-tab retry after a newer reservation expired during outage",
+            "retryOpenedActiveRoom": false,
+            "retryOpenedOldRoom": true,
+            "retryPosition": "0,1",
+            "freshControlOpenedActiveRoom": true,
+            "freshPosition": "0,0",
+            "activeRooms": 2
+          },
+          "classification": "recovery_gap_reproduced_on_exact_sha"
+        }
+      ]
+    },
+    {
+      "id": "F522-F11-011",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "title": "Копия вкладки удаляет ожидающий повтора приватный импорт исходной",
+      "criteria": [
+        "VTT-R07",
+        "VTT-R10",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "locations": [
+        "src/vttMapCache.ts:134–138",
+        "src/vttMapCache.ts:203–215",
+        "src/App.tsx:16501–16512"
+      ],
+      "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/copied-private.mjs",
+      "steps": [
+        "Начать приватный импорт с временным 503 и дождаться карты с кнопкой повтора.",
+        "Открыть копию вкладки с 503, импортировать обычный JSON и закрыть копию.",
+        "Перезагрузить исходную вкладку."
+      ],
+      "expected": "Исходная вкладка сохраняет карту и повтор входа; копия использует обычную карту.",
+      "actual": {
+        "case": "ordinary import in copied tab during pending private restore",
+        "keepsMap": false,
+        "retryAvailable": false,
+        "activeRooms": 1,
+        "livePlayersStillAt": "0,1"
+      },
+      "baseline": {
+        "case": "ordinary import in copied tab during pending private restore",
+        "keepsMap": false,
+        "retryAvailable": false,
+        "activeRooms": 1,
+        "livePlayersStillAt": "0,1"
+      },
+      "classification": "preexisting_reproduced_on_both_shas"
+    }
+  ],
+  "acceptance": [
+    "Три сценария выполняются на одном новом SHA. Проверить позицию, совпадение приглашения и число комнат, а также наличие карты и кнопки повтора.",
+    "Перепроверить F522-F11-008/009, отказ активации, перезагрузку и закрытие вкладок, открытие старого приватного файла и изоляцию двух открытых редакторов."
+  ]
+}

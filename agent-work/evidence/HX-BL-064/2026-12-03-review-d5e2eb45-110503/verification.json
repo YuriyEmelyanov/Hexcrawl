@@ -1,0 +1,126 @@
+{
+  "task_id": "HX-BL-064",
+  "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_source_blobs": [
+    [
+      "docs/region-generation.md",
+      "652be115e115c26b7ae45c75091c853378f513e8"
+    ],
+    [
+      "src/App.tsx",
+      "2fce21925bd449f11dee845949eab0716d9c37a9"
+    ],
+    [
+      "src/rendering/terrainStyle.ts",
+      "ab12f433f391fb71acdaa0ab0065f848d6877e00"
+    ],
+    [
+      "src/styles.css",
+      "5ae9ee3b61ea972643dd7776fb93c37d8fe52f52"
+    ],
+    [
+      "test/browser/generation.smoke.mjs",
+      "274b37cd7f336c80ce4a2e6b0d70f8f13a35ee5a"
+    ],
+    [
+      "test/fixtures/classic-coastal-seed42.json",
+      "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999"
+    ]
+  ],
+  "method": "Базовое дерево base_sha плюс точные blob SHA всех шести изменённых файлов. Отдельные Chromium 158 сеансы на собранном Vite, независимый просмотр диффа.",
+  "browser": {
+    "desktop": {
+      "width": 1500,
+      "islandHexes": 9,
+      "deep": 39,
+      "coastalPois": 0,
+      "pngSize": 761465,
+      "smallMarineHexes": 10,
+      "threeRoadRepresentations": true,
+      "seaIdentity": 12
+    },
+    "mobile": {
+      "width": 390,
+      "islandHexes": 9,
+      "deep": 39,
+      "coastalPois": 0,
+      "pngSize": 761465,
+      "smallMarineHexes": 10,
+      "threeRoadRepresentations": true,
+      "seaIdentity": 12
+    },
+    "scenarios": [
+      "Морской кандидат (2,3) из прибрежной воды, кандидатов только со стороны глубины нет",
+      "Авто даёт 53 новых гекса без карманов и водную точку на прибрежном (4,1); 39 глубоких новых клеток в островном сценарии без POI",
+      "Отдельный остров и оба кандидата на островной кромке. Сохранён seaId=12",
+      "Три представления дороги приводят к POI в (0,3), сегменты, ID, Undo/Redo и JSON сверены",
+      "Ручная Местность дала 10 клеток; выгружен PNG"
+    ]
+  },
+  "node": {
+    "bounded_existing": {
+      "passed": 1,
+      "failed": 0
+    },
+    "parallel_local": {
+      "passed": 68,
+      "failed": 1,
+      "limitation": "RegionGeneration завершился без результата отдельного сценария; обязательный точный CI прошёл."
+    }
+  },
+  "ci": {
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086086542",
+    "jobs": [
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ],
+    "exact_head": true
+  },
+  "prior_finding": "HX064-REV-ROAD-ORDER",
+  "finding_status": "resolved",
+  "test_change_summary": {
+    "base_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "generation.smoke",
+    "scenario": "Reordered stored edges and one reversed edge share the existing COAST-AC02b scenario.",
+    "reuse_or_new_reason": "Extend the existing hex and road continuity scenario with equivalent accepted save representations.",
+    "source": "Logical variants in the exact product diff; two added representations run the same assertions on different valid saves.",
+    "parameterized_cases": {
+      "added": [
+        "permuted",
+        "edge-reversed"
+      ],
+      "modified": [
+        "original"
+      ]
+    }
+  },
+  "test_assessment": "Два новых эквивалентных представления валидного сохранения чувствительны к подтверждённой ошибке. Переиспользуют существующий сценарий. Диагностика двух экранов не входит в продукт.",
+  "independent_reviewer": "Свежий отдельный проверяющий подтвердил расчёт конца дороги, сохранность сегментов и проверку ID до транзакции. Существенных замечаний нет.",
+  "visible_ui": {
+    "pending_presentation": false,
+    "desktop": "agent-work/evidence/HX-BL-064/2026-12-03-road-order-fix-100154/1440-fixed-road.webp",
+    "mobile": "agent-work/evidence/HX-BL-064/2026-12-03-road-order-fix-100154/390-fixed-road.webp",
+    "presented_in_chat_at": "2026-12-03T10:30:58.477Z",
+    "presentation": "Показана сборка с переставленными сегментами. Точка интереса на (0,3) построена."
+  },
+  "verdict": "accepted"
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-072719-worldbuilding-january",
+  "stage": "reddit_worldbuilding_january_comments",
+  "base_sha": "bbf4199d95c452f5ea20ff101b0f6be5f90cdb84",
+  "launch_started_at": "2026-12-04T07:27:19.460111Z",
+  "started_at": "2026-12-04T07:28:21Z",
+  "recorded_at": "2026-12-04T07:37:23Z",
+  "status": "checkpoint_saved",
+  "last_successful_step": "Compared bidirectional Arctic Shift results and deduplicated January IDs against existing files.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "complete bidirectional archive enumeration",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-january-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Remaining disjoint UTC intervals have direction errors, divergent IDs, or prior archive IDs absent from one response.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-january-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-072719-worldbuilding-january.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-january-archive-ledger.json"
+  ],
+  "counts": {
+    "attempted": 218,
+    "closed_half_hours": 171,
+    "partly_closed_half_hours": 43,
+    "remaining": 68,
+    "replay_ids": 9689,
+    "january_ids": 54535,
+    "verified_seconds": 2637600,
+    "annual_pairs_added": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "kind": "comments",
+    "month_utc": "2026-01",
+    "remaining_intervals": 68,
+    "first_open": {
+      "from_epoch": 1767888600,
+      "to_epoch_exclusive": 1767889200
+    },
+    "alternative": "Next untouched r/worldbuilding comment month in the matrix or next eligible community if the remaining archive intervals fail again."
+  },
+  "needs_owner_action": false
+}

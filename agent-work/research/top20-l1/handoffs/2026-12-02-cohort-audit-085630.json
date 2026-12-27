@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-cohort-audit-085630",
+  "status": "research_handoff",
+  "title": "Сверка L1 для топ‑20 сценария создания карты",
+  "layer": "L1",
+  "primary_scenario": "create",
+  "problem": "Формализованные требования, связность реестра и доказательства реализации имеют разную готовность.",
+  "benefit": "Определён точный остаток для источников и совместимых сценариев проверки.",
+  "base_sha": "ef76150b2c44dab312d1098f436d758eaf1b739c",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
+  "requirement_refs": [
+    "agent-work/research/top20-l1/games/VAARN.json#VAARN-HF2024-001-L1",
+    "agent-work/research/top20-l1/games/VAARN.json#VAARN-HF2024-002-L1",
+    "agent-work/research/top20-l1/games/DND5.json#DND5-2014-015-L1-v2-draft",
+    "agent-work/research/top20-l1/games/CROWS.json#CROWS-PT3-L1-003",
+    "agent-work/research/top20-l1/games/CROWS.json#CROWS-PT3-L1-011",
+    "agent-work/research/top20-l1/games/CROWS.json#CROWS-PT3-L1-017"
+  ],
+  "summary": {
+    "games": 20,
+    "total_rows": 212,
+    "working_l1": 206,
+    "excluded_or_deferred": 6,
+    "requirements_with_checks": 206,
+    "acceptance_cases": 471,
+    "complete_source_locators": 206,
+    "bindings": {
+      "exact_registered_id": 140,
+      "no_exact_or_parent": 59,
+      "parent_only": 7
+    },
+    "declared_common_rules_missing": 0,
+    "model_matrix_matches": 171,
+    "registered_ledger_matches": 167,
+    "active_common_criterion_link": 205,
+    "scope_conflicts_against_model_matrix": 6,
+    "open_source_or_scope_parameters": 123,
+    "historical_sha": 98,
+    "implementation_statuses_in_working_files": {
+      "unknown": 175,
+      "partial": 31
+    },
+    "with_bounded_evidence_sha_reference": 63,
+    "linked_published_crows_cases": 3
+  },
+  "followup": [
+    {
+      "theme": "Общий тест адресованных мест с повторным открытием",
+      "steps": [
+        "DND5-2014-015-L1-v2-draft — перенести именованное логово A, выгрузить JSON и открыть. Описание остаётся у логова A по новому адресу, остальные пять логовищ не меняются.",
+        "OSE-ORR-2026-WILDERNESS-LAIR-L1 — открыть подготовленное логово со своей численностью, перенести и проверить численность, адрес места и отделённый обычный гекс.",
+        "Сверить отдельное состояние обнаружения в уже подготовленных DND5/SD/KNAVE2 сценариях; каждый профиль требует отдельного ожидаемого выхода."
+      ],
+      "basis": "Закрывает несколько пробелов на одном опубликованном SHA. Привязка данных в одной игре не подменяет проверку остальных."
+    },
+    {
+      "theme": "Источники",
+      "steps": [
+        "DMG2014: проверить первичный текст главы 5 о размещении логовищ и нормативность чисел.",
+        "DCC #84: сверить разворот с картой и ключ, различить неподвижные и подвижные места."
+      ],
+      "basis": "Доступные ссылки и исторические пересказы ограничивают полноту."
+    },
+    {
+      "theme": "Расхождения границ с матрицей модели",
+      "steps": [
+        "PIRATE-obs-01 → out_of_scope",
+        "PIRATE-obs-02 → out_of_scope",
+        "PIRATE-obs-03 → out_of_scope",
+        "SI-obs-05 → defer_L2",
+        "AWN-obs-03 → out_of_scope",
+        "SALV-obs-01 → out_of_scope"
+      ],
+      "basis": "Сохранить обе версии с локаторами. Изменение действующей классификации требует решения владельца; сейчас численного предложения нет."
+    }
+  ],
+  "score_delta": null,
+  "needs_owner_action": false
+}

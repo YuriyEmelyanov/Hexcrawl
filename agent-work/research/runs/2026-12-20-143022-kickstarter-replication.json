@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-kickstarter-replication",
+  "stage": "kickstarter-replication",
+  "status": "checkpoint_saved_new_verified_catalogue_and_candidate",
+  "started_at": "2026-12-20T14:30:22Z",
+  "completed_at": "2026-12-20T15:06:16Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-replication.json",
+  "last_successful_step": "Скачана CC0 база Berkeley, проверены размеры и суммы двух томов, успешно сверена целостность ZIP. Прочитана полная таблица project из 408 637 записей, дедуплицирована по native ID и сведена с прежними пятью выгрузками. Проведён скрининг новых строк 2010–2012 и проверена карточка Primeval Thule.",
+  "failed_operation": "Подтверждение полноты Kickstarter × 2010–2012 сравнением поимённого корпуса с опубликованными календарными числами запусков.",
+  "observed_error": "Сверка оставила арифметические разрывы 420/356/205; загрузка Berkeley завершилась успешно. Публикации Chung & Lee и Zhou et al. описывают выборки, открытой выдачи их исходных строк не обнаружено.",
+  "cause_status": "confirmed",
+  "stop_reason": "Доступный архив Berkeley расширяет охват, однако совмещённые годовые списки дают 10 710, 26 730 и 41 560 проектов против 11 130, 27 086 и 41 765 соответственно. При равном или большем счётчике дополнительно потребовалась бы сверка различий охвата, статусов, даты отсечения и пустых карточек.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступный архив Berkeley расширяет охват, однако совмещённые годовые списки дают 10 710, 26 730 и 41 560 проектов против 11 130, 27 086 и 41 765 соответственно. При равном или большем счётчике дополнительно потребовалась бы сверка различий охвата, статусов, даты отсечения и пустых карточек.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-replication.json",
+      "next": "Проверить административный публичный файл ICPSR 38050 DS1 на сопоставимые календарные знаменатели по датам старта и статусам для 2013–2018. Если поимённые строки отсутствуют, использовать только агрегаты. Для 2010–2012 искать новые нативные ID, сопоставимые с остатками 420, 356 и 205, без повторного сбора этих выгрузок.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-replication.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить административный публичный файл ICPSR 38050 DS1 на сопоставимые календарные знаменатели по датам старта и статусам для 2013–2018. Если поимённые строки отсутствуют, использовать только агрегаты. Для 2010–2012 искать новые нативные ID, сопоставимые с остатками 420, 356 и 205, без повторного сбора этих выгрузок."
+    }
+  }
+}

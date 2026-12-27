@@ -1,0 +1,26 @@
+{
+  "task_id": "HX-BL-096",
+  "branch": "feature/hx-bl-096-camp-rest",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "24936a61b9000bd4b7b3c87fde592f97284c1d46",
+  "tree_sha": "c229a2e5fe9ef46258a46444564c06454b4d9fa8",
+  "next_role": "business_analyst",
+  "next_step": "Сверить фактическую реализацию 24936a6 и контракты 095/097. Зафиксировать фазы и владельца вычислений, рабочий порядок без циклической зависимости и критерии реального сценария. Вернуть обновлённый маршрут дизайну и интервьюеру.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/checkpoint.md",
+    "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/proposal-320.jpg",
+    "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/chat-320.jpg"
+  ],
+  "stage": "analysis",
+  "from_role": "programmer",
+  "to_role": "business_analyst",
+  "result_ref": "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json",
+  "input_ref": "agent-work/handoffs/20261215T102121Z-programmer-HX-BL-096-programmer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-096-CAMP-F1.1.md",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T110052Z-programmer-HX-BL-096-business_analyst.json",
+    "condition": "Уточнить цепочку 095/096/097 по R4 и F1.1. Не ждать релиза 097 в 096, не объявлять сценарий без проверок полной приёмкой и не продолжать код без новой передачи."
+  }
+}

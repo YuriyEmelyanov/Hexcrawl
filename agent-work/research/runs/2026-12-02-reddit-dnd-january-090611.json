@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-january-090611",
+  "stage": "r/DnD — остаток январского архива и проверка ноябрьских пропусков",
+  "base_sha": "4654fac75aaae978cf555ce853c2b4eeabeb9937",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-january-090611-started.json",
+  "generated_at": "2026-12-02T09:07:37Z",
+  "last_successful_step": "Сверены окна и ранее сохранённые свидетельства по ветке agent-operations. Публичная индексация отдельно проверена для ноябрьского релиза и неоднозначной ветки r/worldbuilding.",
+  "failed_operation": {
+    "tool": "curl / Arctic Shift",
+    "action": "Проверить первое открытое окно комментариев r/DnD",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=DnD&after=2026-01-15T22:20:08Z&before=2026-01-15T23:26:37Z&limit=1"
+  },
+  "observed_error": "curl: (28) Connection timed out after 8002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Запрос не вернул новую страницу; публикация ноябрьского дампа не подтверждена доступной выдачей. Точечный публичный индекс не заменяет выгрузку UTC.",
+  "cause_status": "unknown",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
+  "needs_owner_action": false,
+  "selection_rationale": {
+    "selected": "Первый открытый срез r/DnD по действующему приоритету.",
+    "alternatives": [
+      "r/ForbiddenLands, r/HexCrawl, r/OSE ждут очереди с уже проверенными материалами.",
+      "Проверка ноябрьского r/worldbuilding требует полного ответа и атрибуции."
+    ]
+  },
+  "counts": {
+    "january_verified": 58537,
+    "january_open": 63,
+    "november_open": 52,
+    "new_pairs": 0,
+    "conditional_year": 316
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

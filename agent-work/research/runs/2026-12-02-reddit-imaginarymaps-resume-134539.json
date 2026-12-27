@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume-134539",
+  "status": "checkpoint",
+  "stage": "r_imaginarymaps_november_archive_resume",
+  "started_at": "2026-12-02T13:45:39.192Z",
+  "completed_at": "2026-12-02T13:46:27.856Z",
+  "objective": "Resume the exact deferred r/imaginarymaps cursors without an artificial curl timeout.",
+  "completion_condition": "Continue both streams or preserve exact cursors at a real external blocker.",
+  "last_successful_step": "Verified both exact cursors and attempted both streams without an artificial client timeout.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive transport",
+    "action": "resume posts and comments",
+    "safe_locator": "r/imaginarymaps November 2026"
+  },
+  "observed_error": {
+    "posts": "curl: (56) CONNECT tunnel failed, response 403",
+    "comments": "curl: (56) CONNECT tunnel failed, response 403"
+  },
+  "stop_reason": "connect_tunnel_403",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-comparison.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 0,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Resume posts before=1794477007 and comments before=1796067455 after transport recovery; meanwhile continue to r/DMAcademy; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-imaginarymaps-resume-134539.json"
+}

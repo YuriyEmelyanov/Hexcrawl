@@ -1,0 +1,27 @@
+{
+  "task_id": "HX-BL-064",
+  "stage_id": "MARINE-ISLANDS-POI",
+  "role": "programmer",
+  "status": "ready_for_continuation",
+  "previous_stage": "agent-work/results/2026-12-03-programmer-HX064-coast-first-060210.json",
+  "branch": "agent/hx064-coastal-growth-f1",
+  "pr": 531,
+  "head_sha": "3da68b205c8d95a7342af9457cc884d5ed791bea",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "approval_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-first-060210/README.md",
+  "evidence_sha": "b5be567ff1c7a70e8a91e3cdb1becbad2b6d701d",
+  "checks": {
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47048084478",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "next_step": "В PR №531 на 3da68b2 добавить необязательную островную сушу и обычные Classic POI на новых прибрежных гексах. Проверить остров на краю, обычный сухопутный рост и целостность сохранений.",
+  "exit_criteria": [
+    "Море с островом и без острова на воспроизводимом входе, свободное продолжение крайнего острова и отдельный морской клик.",
+    "Штатные водные POI только на новой прибрежной воде, обычные сухопутные точки и маршруты проиллюстрированы.",
+    "COAST-AC01–05, пакет на точном SHA с полным CI и показом."
+  ],
+  "estimate_remaining_runs": "4–6 с реализацией, проверками и отдельной приёмкой при наличии разрешения на выпуск"
+}

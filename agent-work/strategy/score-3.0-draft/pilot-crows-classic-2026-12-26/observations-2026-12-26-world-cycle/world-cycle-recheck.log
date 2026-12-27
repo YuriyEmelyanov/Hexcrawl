@@ -1,0 +1,40 @@
+✔ live room: rumor shown at village disappears offroad, reappears upon finding the cave; no hidden actual position (39.618759ms)
+✔ pin point, biome and world are context independent; guest cannot invoke area disclosure (8.957422ms)
+✔ high overview is transient and the exact protocol setting does not create permanent global disclosure (10.801531ms)
+✔ biome transition hints carry a colour only, not the neighbouring cell; explicit hide suppresses the hint (4.339481ms)
+✔ pre-start contextual revelation survives recovery and becomes part of the initial map fragment (2.407229ms)
+✔ replay keeps pinned world animation but cannot output a cross-fragment sequence (4.788408ms)
+✔ a pinned known cave reconnects on physical arrival, not merely because it remains on screen (3.964767ms)
+✔ a manually shown remote road reconnects on meeting it; a master-hidden road cannot orient the party (7.232421ms)
+✔ a master-hidden shoreline cannot secretly register a geographical anchor (1.276554ms)
+✔ hidden lake boundary does not tint the observed land, but raising sight retains the wet cell (1.452009ms)
+✔ a remote revealed landmark carries only a neutral marker colour until its terrain is visible (1.665981ms)
+✔ crossing a known river offroad into dense forest does not reconnect old map; edge remains intact across reload (2.930878ms)
+✔ boat follows a river bend whose consecutive edges share a vertex, preserving its old fragment (2.524515ms)
+✔ boat does not connect disjoint sections merely because a river ID matches (1.675535ms)
+✔ walking along the next shoreline edge preserves the known fragment at the shore bend (1.664479ms)
+✔ a hidden departure river cannot serve as evidence of waterway continuity (2.08277ms)
+✔ disconnected shorelines do not orient a party into a previous fragment (1.509285ms)
+✔ walking continuously along a riverbank in dense forest retains all visited hexes across bends (3.496751ms)
+✔ walking along the river on open terrain retains the known map (2.737636ms)
+✔ foot travel does not join disconnected river edges sharing an ID (1.151165ms)
+✔ crossing the river at a bend without a road is not walking along its bank (1.198607ms)
+✔ a hidden departure river cannot orient a foot party (1.467042ms)
+✔ shore disclosure exposes its wet hex, respects a manually hidden lake and keeps its anchor (2.086795ms)
+✔ discovery and explicit hiding are separate for known points, including guest recovery and archive (6.60804ms)
+✔ guest receives only authored world title and prose without consent to hidden terrain or private notes (7.61656ms)
+✔ village cycle starts at a calendar day and counts midnights, leap/overdue days; completion changes anchor only (1.227189ms)
+✔ authoritative Crows date anchors at placed first date; date/season edits cannot reset; restore preserves, guest/classic omit (15.026756ms)
+✔ first placement anchors the selected campaign date, independent of temporary random pre-game year (3.512154ms)
+✔ all 30 village event results exist and only unambiguous prosperity effects apply (19.61721ms)
+✔ cycle completion is GM-only, due-only, single roll; canonical map hash/export and date remain consistent (14.570353ms)
+✔ a portable player map contains known geometry and personal text without hidden location or room authority (3.41728ms)
+✔ connected player archives retain visible shoreline, edge hints and fog without hidden coordinates (0.721447ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 566.70412

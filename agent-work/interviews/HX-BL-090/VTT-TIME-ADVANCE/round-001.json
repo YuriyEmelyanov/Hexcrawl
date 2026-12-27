@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-090",
+  "stage_id": "VTT-TIME-ADVANCE",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Universal time advancement approved; mode change and timed statuses need behavior decisions.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/decisions/owner-2026-12-04-HX082-vtt-start-date-time.json"
+  ],
+  "questions": [
+    {
+      "question_id": "TIME-Q01",
+      "topic": "Продвижение в режимах без часов",
+      "scenario": "Мастер ранее включил короткий эффект и переключился на «Только дата», либо отключил учёт даты и времени.",
+      "requirement_refs": [
+        "TIME-R01",
+        "TIME-R04",
+        "TIME-AC02"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "В «Только дата» сдвиг по дням и сроки по датам, а часовые сроки приостановлены. При полном отключении продвижение и отсчёт недоступны."
+        },
+        {
+          "id": "B",
+          "effect": "Разрешить поддерживать скрытый часовой отсчёт для сроков, потребуется отдельное управление."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Сохраняет выбор владельца отказаться от учёта времени или обоих показателей."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "TIME-Q02",
+      "topic": "Ручная коррекция времени назад после истечения",
+      "scenario": "При 00:30 эффект со сроком 00:15 истёк. Мастер исправляет часы на 00:00.",
+      "requirement_refs": [
+        "TIME-R03",
+        "TIME-R05",
+        "TIME-AC02"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Статус заново следует времени; до 00:15 эффект опять активен."
+        },
+        {
+          "id": "B",
+          "effect": "Истёкший эффект остаётся завершённым, вернуть его может мастер."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "У согласованного первого этапа нет необратимых автоматических последствий истечения."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "TIME-Q03",
+      "topic": "Видимость списка сроков",
+      "scenario": "Мастер ведёт длительность света группы и скрытого эффекта NPC.",
+      "requirement_refs": [
+        "TIME-R04",
+        "TIME-AC03"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Сроки ведёт и видит мастер. Игрокам доступен календарь по действующим настройкам."
+        },
+        {
+          "id": "B",
+          "effect": "Мастер публикует выбранные эффекты, потребуется поштучное управление доступом."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Сохраняет начальный общий таймер и права мастера в одном небольшом PR."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "open_question_ids": [
+    "TIME-Q01",
+    "TIME-Q02",
+    "TIME-Q03"
+  ],
+  "new_question_ids": [
+    "TIME-Q01",
+    "TIME-Q02",
+    "TIME-Q03"
+  ],
+  "status": "draft_not_presented",
+  "next_role": "owner",
+  "next_step": "Согласовать TIME-Q01–Q03. После ответов выпустить чистовую спецификацию и передать программисту ранний сценарий смены месяца и окончания эффекта с восстановлением.",
+  "created_at": "2026-12-06T13:29:39Z"
+}

@@ -1,0 +1,515 @@
+{
+  "task_id": "HX-BL-064",
+  "stage_id": "MARINE-F1-acceptance",
+  "role": "reviewer",
+  "pr": 531,
+  "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "verdict": "changes_requested",
+  "release_authorized": false,
+  "review_independence": {
+    "separate_read_only_reviewer": true,
+    "implementer_result_only": false
+  },
+  "ci": {
+    "run": 47055488923,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923/job/144077662635"
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923/job/144077662969"
+      },
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923/job/144077663019"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923/job/144077664882"
+      }
+    ]
+  },
+  "source_file_blobs": [
+    [
+      "src/App.tsx",
+      "8b191a5e921f2339c3de3b31308c725197e4494c"
+    ],
+    [
+      "test/browser/generation.smoke.mjs",
+      "a76833cb3a13bf55829612861a65b7f72617ea07"
+    ],
+    [
+      "test/fixtures/classic-coastal-seed42.json",
+      "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999"
+    ],
+    [
+      "src/styles.css",
+      "5ae9ee3b61ea972643dd7776fb93c37d8fe52f52"
+    ],
+    [
+      "src/rendering/terrainStyle.ts",
+      "ab12f433f391fb71acdaa0ab0065f848d6877e00"
+    ],
+    [
+      "package-lock.json",
+      "a3bdfcbca72245a51e5f317be67f561ced8a5bed"
+    ]
+  ],
+  "positive": {
+    "owner": {
+      "stream": 1429274099,
+      "area": 53,
+      "perimeter": 74,
+      "pockets": 0,
+      "newPoi": [
+        "4,1"
+      ],
+      "regions": 3
+    },
+    "tracked": {
+      "stream": 1760048358,
+      "area": 56,
+      "perimeter": 74,
+      "pockets": 0,
+      "newPoi": [],
+      "regions": 4
+    },
+    "island": {
+      "stream": 1816551016,
+      "area": 59,
+      "perimeter": 74,
+      "pockets": 0,
+      "newPoi": [],
+      "regions": 4
+    },
+    "manual": {
+      "stream": 1429274099,
+      "area": 7,
+      "perimeter": 22,
+      "pockets": 0,
+      "newPoi": [],
+      "regions": 3
+    },
+    "browser": "Node.js 24.22.3, Chromium, production build",
+    "undo_redo": "verified",
+    "normal_json_and_png": "verified",
+    "old_rivers_preserved": true,
+    "method": "Normal clicks; enclosed pockets computed by flood-fill from external cells independently of production helper."
+  },
+  "reproductions": [
+    {
+      "state": 1,
+      "type": "endpoint",
+      "before": {
+        "regions": 3,
+        "roads": [
+          1
+        ],
+        "nextRoadId": 2,
+        "streams": {
+          "geography": 1,
+          "poi": 1198940800
+        },
+        "terrain03": null,
+        "endpointFreeNeighbors": [
+          "0,3"
+        ],
+        "endpointCandidates": [
+          {
+            "q": 0,
+            "r": 3
+          }
+        ],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 6
+      },
+      "after": {
+        "regions": 3,
+        "roads": [
+          1
+        ],
+        "nextRoadId": 2,
+        "streams": {
+          "geography": 688200568,
+          "poi": 1766835273
+        },
+        "terrain03": {
+          "terrainOverride": "sea"
+        },
+        "endpointFreeNeighbors": [],
+        "endpointCandidates": [],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 63
+      },
+      "newHexes": 57,
+      "perimeter": 76,
+      "inputsKept": true,
+      "before03": {
+        "growth": "land",
+        "cls": "hex candidate"
+      },
+      "after03": {
+        "growth": null,
+        "cls": "hex sea"
+      },
+      "historyBefore": [
+        true,
+        false
+      ],
+      "historyAfter": [
+        true,
+        false
+      ],
+      "clickAlerts": [],
+      "undoMatches": true,
+      "redoMatches": true,
+      "dialogs": [],
+      "freshBefore": 0,
+      "freshAfter": 45,
+      "pageErrors": [],
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "state": 1429274099,
+      "type": "limit",
+      "before": {
+        "regions": 3,
+        "roads": [
+          9007199254740990
+        ],
+        "nextRoadId": 9007199254740991,
+        "streams": {
+          "geography": 1429274099,
+          "poi": 1198940800
+        },
+        "terrain03": null,
+        "endpointFreeNeighbors": [
+          "0,3"
+        ],
+        "endpointCandidates": [
+          {
+            "q": 0,
+            "r": 3
+          }
+        ],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 6
+      },
+      "after": {
+        "regions": 3,
+        "roads": [
+          9007199254740990
+        ],
+        "nextRoadId": 9007199254740991,
+        "streams": {
+          "geography": 3501452100,
+          "poi": 1766835273
+        },
+        "terrain03": {
+          "terrainOverride": "sea"
+        },
+        "endpointFreeNeighbors": [],
+        "endpointCandidates": [],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 59
+      },
+      "newHexes": 53,
+      "perimeter": 74,
+      "inputsKept": true,
+      "before03": {
+        "growth": "land",
+        "cls": "hex candidate"
+      },
+      "after03": {
+        "growth": null,
+        "cls": "hex sea"
+      },
+      "historyBefore": [
+        true,
+        false
+      ],
+      "historyAfter": [
+        true,
+        false
+      ],
+      "clickAlerts": [],
+      "undoMatches": true,
+      "redoMatches": true,
+      "dialogs": [],
+      "freshBefore": 0,
+      "freshAfter": 45,
+      "pageErrors": [],
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "state": 1816551016,
+      "type": "limit",
+      "before": {
+        "regions": 3,
+        "roads": [
+          9007199254740990
+        ],
+        "nextRoadId": 9007199254740991,
+        "streams": {
+          "geography": 1816551016,
+          "poi": 1198940800
+        },
+        "terrain03": null,
+        "endpointFreeNeighbors": [
+          "0,3"
+        ],
+        "endpointCandidates": [
+          {
+            "q": 0,
+            "r": 3
+          }
+        ],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 6
+      },
+      "after": {
+        "regions": 4,
+        "roads": [
+          9007199254740990,
+          9007199254740991
+        ],
+        "nextRoadId": 9007199254740992,
+        "streams": {
+          "geography": 1545633628,
+          "poi": 375281539
+        },
+        "terrain03": {
+          "terrainOverride": "sea"
+        },
+        "endpointFreeNeighbors": [],
+        "endpointCandidates": [],
+        "regionIds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "oldSeaSize": 56
+      },
+      "newHexes": 59,
+      "perimeter": 74,
+      "inputsKept": true,
+      "before03": {
+        "growth": "land",
+        "cls": "hex candidate"
+      },
+      "after03": {
+        "growth": null,
+        "cls": "hex sea"
+      },
+      "historyBefore": [
+        true,
+        false
+      ],
+      "historyAfter": [
+        true,
+        false
+      ],
+      "clickAlerts": [],
+      "undoMatches": true,
+      "redoMatches": true,
+      "dialogs": [
+        "Failed to load JSON: invalid map data (counters.nextRoadId: safe integer in range). Your current map is intact."
+      ],
+      "freshBefore": 0,
+      "freshAfter": 0,
+      "pageErrors": [],
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "JSON import failed {stage: validation, path: counters.nextRoadId}"
+      ]
+    },
+    {
+      "state": 1816551016,
+      "type": "control",
+      "before": {
+        "regions": 3,
+        "roads": [
+          1
+        ],
+        "nextRoadId": 2,
+        "streams": {
+          "geography": 1816551016,
+          "poi": 1198940800
+        },
+        "terrain03": null,
+        "endpointFreeNeighbors": [
+          "0,3"
+        ],
+        "endpointCandidates": [
+          {
+            "q": 0,
+            "r": 3
+          }
+        ],
+        "regionIds": [
+          1,
+          2,
+          3
+        ],
+        "oldSeaSize": 6
+      },
+      "after": {
+        "regions": 4,
+        "roads": [
+          1,
+          2
+        ],
+        "nextRoadId": 3,
+        "streams": {
+          "geography": 1545633628,
+          "poi": 375281539
+        },
+        "terrain03": {
+          "terrainOverride": "sea"
+        },
+        "endpointFreeNeighbors": [],
+        "endpointCandidates": [],
+        "regionIds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "oldSeaSize": 56
+      },
+      "newHexes": 59,
+      "perimeter": 74,
+      "inputsKept": true,
+      "before03": {
+        "growth": "land",
+        "cls": "hex candidate"
+      },
+      "after03": {
+        "growth": null,
+        "cls": "hex sea"
+      },
+      "historyBefore": [
+        true,
+        false
+      ],
+      "historyAfter": [
+        true,
+        false
+      ],
+      "clickAlerts": [],
+      "undoMatches": true,
+      "redoMatches": true,
+      "dialogs": [],
+      "freshBefore": 0,
+      "freshAfter": 53,
+      "pageErrors": [],
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "HX064-REV-ROAD-EXIT",
+      "severity": "P2",
+      "criteria": [
+        "COAST-R06",
+        "COAST-AC02",
+        "ROAD-05",
+        "ROAD-EX-09"
+      ],
+      "input_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-c179eed-080435/endpoint-1-input.json",
+      "source_comment": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/531#discussion_r4781032839",
+      "repro": [
+        "Открыть подготовленный JSON с geography=1: дорога -2,5 → -1,4 → -1,3, точка интереса с её конца удалена, свободный сухопутный кандидат только 0,3.",
+        "Оставить размер Авто и нажать морской кандидат 2,3."
+      ],
+      "observed": "0,3 становится морем. Старые сегменты не меняются, но дорога лишается единственного свободного выхода; эффект сохраняется после открытия JSON.",
+      "expected": "Сохранить доступную сухую клетку 0,3 и старые сегменты при допустимом росте. Если защищённый контур невозможен, оставить принятую карту, счётчики, RNG и историю прежними.",
+      "implementation_hint": "Применить штатное ограничение концов дорог к расширению и к заполнению замкнутых карманов."
+    },
+    {
+      "id": "HX064-REV-COUNTER-LIMIT",
+      "severity": "P2",
+      "criteria": [
+        "COAST-R06",
+        "COAST-AC02",
+        "COAST-AC05"
+      ],
+      "input_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-c179eed-080435/limit-1816551016-input.json",
+      "source_comment": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/531#discussion_r4781032835",
+      "repro": [
+        "Открыть подготовленный JSON с geography=1816551016, существующая дорога 9007199254740990, nextRoadId=9007199254740991.",
+        "В Авто нажать морской кандидат 2,3, выгрузить JSON и открыть в новой вкладке."
+      ],
+      "observed": "Создаётся остров из 9 сухих гексов. Счётчик становится 9007199254740992; импорт в чистой вкладке отклоняет counters.nextRoadId: safe integer in range.",
+      "expected": "До записи транзакции проверить новые ID. При невозможности выделить корректный ID сообщить причину и сохранить байтово равную карту, RNG, счётчики и прежние ветки Undo/Redo. Обычный островной контроль при свободных ID продолжает работать.",
+      "implementation_hint": "Использовать assertGeneratedIds из штатного пути перед recordTransaction; проверить смежный черновик №532 при переносе общего пути."
+    }
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-c179eed-080435/score-assessment.json",
+  "test_change_summary": {
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Browser, generation.smoke",
+    "scenario": "1. Компактный контур на исходной карте без пустот, старые реки и водная точка. 2. Остров, сухопутное и морское продолжение, Undo/Redo и JSON.",
+    "reuse_or_new_reason": "Два отдельных воспроизводимых сценария расширяют существующий браузерный набор; ни один не проверяет предел ID или исчезновение последнего выхода дороги. Проверка карманов дополнена независимым обходом свободных клеток вне карты.",
+    "count_source": "Логические случаи с разными состояниями geography в diff PR 531 по точному head."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T08:30:32.225Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T08:35:43.123Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
