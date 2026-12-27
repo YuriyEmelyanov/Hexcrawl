@@ -1,0 +1,37 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-150620-crowdfunding-70",
+  "stage": "coverage_70_percent",
+  "last_successful_step": "Recovered the official Ulule native interval through position 5040, classified recoverable projects with source evidence, and verified En Terres Sauvages against Acritarche's published French rules.",
+  "failed_operation": {
+    "tool": "curl",
+    "operation": "read the public Ulule native campaign details",
+    "source": "https://api.ulule.com/v1/projects/{native_id}"
+  },
+  "observed_error": "46 responses in the final interval returned curl exit code 28 and HTTP code 000.",
+  "error_code": {
+    "curl_exit": 28,
+    "http": "000"
+  },
+  "cause_status": "unknown",
+  "stop_reason": "The run reached its scoped execution boundary while the 70% coverage target remained open.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/retrieval-summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/en-terres-sauvages-publisher-rules.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-145237-crowdfunding-70/queue-manifest.json"
+  ],
+  "exact_continuation": {
+    "Ulule": {
+      "next_position": 5041,
+      "queue_size": 8843,
+      "unrequested_positions": 3803,
+      "source_queue": "agent-work/research/crowdfunding/project-throughput/2026-12-27-145237-crowdfunding-70/queue-manifest.json",
+      "retry_cursor": "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/retrieval-summary.json"
+    },
+    "Kickstarter": "The residual frozen pitch pool has 164607 still unreviewed archive rows; join longer official campaign story or reward evidence before widening rules.",
+    "v8": "After integer threshold, apply frozen v7 calibration and compare all four scenario top twenties. Retain the Dungeon World supplement's release, source and campaign unit."
+  },
+  "needs_owner_action": false
+}
