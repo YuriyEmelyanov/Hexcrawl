@@ -114,6 +114,9 @@ test('a shared village stays linked by identity and its name follows current pla
   let projected = await guest(room);
   assert.doesNotMatch(JSON.stringify(projected),new RegExp(id + '|Burrows|Paper village|Private village notes'));
   assert.equal(projected.cards[0].crow.npc,'Briar');
+  assert.equal(projected.cards[0].villageNpcContact.name,'Briar');
+  assert.equal(projected.cards[0].villageNpcContact.pointId,undefined);
+  assert.ok(roomView(room,false,undefined,player.id).villageNpcs.some(n=>n.name==='Briar'&&n.pointId===undefined));
   assert.equal((await guest(original)).cards[0].readOnlyFields,undefined);
   assert.deepEqual(projected.cards[0].readOnlyFields,['village']);
   assert.equal(await nextRoom(room,{kind:'edit-assigned-hero',id:heroIds[0],cardRevision:1,
@@ -127,6 +130,8 @@ test('a shared village stays linked by identity and its name follows current pla
   assert.equal(edited.heroCards[0].crow.village,'Paper village');
   const disclosed = {...edited,visibilityOverrides:{[visibilityKey]:'show'},personalPointFields:{[id]:{name:[player.id]}}};
   assert.equal((await guest(disclosed)).cards[0].villageName,'Burrows');
+  assert.equal((await guest(disclosed)).cards[0].villageNpcContact.pointId,id);
+  assert.equal((await guest(disclosed,player2)).cards[0].villageNpcContact.pointId,undefined);
   assert.equal((await guest(disclosed,player2)).cards[0].villageName,undefined);
   // A resume in EN may carry a single legacy display name, but the
   // confirmed map's authored pair stays available in each permitted locale.

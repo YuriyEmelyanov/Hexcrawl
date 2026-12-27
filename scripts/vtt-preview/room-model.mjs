@@ -1,5 +1,5 @@
 import {changeVillageEmployment,villageNpcHired} from './crow-village-employment.mjs';
-import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcHeroProjection,changeVillageNpc} from './crow-village-npcs.mjs';
+import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcLocationKnown,villageNpcHeroProjection,changeVillageNpc} from './crow-village-npcs.mjs';
 import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore,playerDungeonLights} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartingCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
@@ -455,7 +455,7 @@ export async function roomHeroView(room, token, digestToken, sharedControl = fal
     playerId=>visibleCrowVillages(room,playerId),
     hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex))||Boolean(room.overview&&overviewCanSeeWorld(room,hex)),publicEdges);
   if(room.overview&&view.expedition)view.expedition={...view.expedition,stores:view.expedition.stores.map(s=>s.location?{...s,location:overviewRelativePosition(room,s.location)}:s)};
-  if(sharedControl&&view.authorized){view.cards=view.cards.map(card=>villageNpcHeroProjection(room,card));const lights=playerDungeonLights(room,new Set(view.cards.map(card=>card.id)));if(lights)view.dungeonLights=lights;}
+  if(sharedControl&&view.authorized){const namedPoints=new Set((view.heroVillages??[]).map(v=>v.id));view.cards=view.cards.map(card=>{const projected=villageNpcHeroProjection(room,card);if(projected.villageNpcContact&&!namedPoints.has(projected.villageNpcContact.pointId)&&!villageNpcLocationKnown(room,projected.villageNpcContact.id,view.player?.id)){const {pointId:_privatePoint,...contact}=projected.villageNpcContact;return {...projected,villageNpcContact:contact};}return projected;});const lights=playerDungeonLights(room,new Set(view.cards.map(card=>card.id)));if(lights)view.dungeonLights=lights;}
   return view;
 }
 
@@ -757,7 +757,8 @@ export function roomView(room, master, linkOrigin, playerId) {
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
   const battleScene=projectBattleScene(room,master,playerId);
   const visit=activeCrowVillage(room);
-  const view = {...viewOf(cells, state, master), ...(state.mapMode==='crows'&&{villageNpcs:projectVillageNpcs(room,master,playerId)}), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>crowHeroAtInstitution(room,c,visit)&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
+  const villageNpcs=projectVillageNpcs(room,master,playerId);
+  const view = {...viewOf(cells, state, master), ...(villageNpcs.length&&{villageNpcs}), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>crowHeroAtInstitution(room,c,visit)&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
     ...(battleScene && {battleScene}),
     ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
@@ -821,6 +822,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
+  if(view.villageNpcs){const namedPoints=new Set(view.pois.filter(p=>p.fields?.name).map(p=>p.noteId));if(view.villageVisitNoteId)namedPoints.add(view.villageVisitNoteId);view.villageNpcs=view.villageNpcs.map(row=>{if(namedPoints.has(row.pointId)||villageNpcLocationKnown(room,row.id,playerId))return row;const {pointId:_privatePoint,...known}=row;return known;});if(!view.villageNpcs.length)delete view.villageNpcs;}
   const weather = displayWeather?.enabled ? displayWeather.current : null;
   const referenceReading = projectReferenceReading(room.referenceLibrary, playerId);
   // The public map only needs to know whether travel is blocked by a

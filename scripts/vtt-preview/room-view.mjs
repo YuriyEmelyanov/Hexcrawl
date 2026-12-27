@@ -384,7 +384,7 @@ export function setupRoomView({
       failed = true;
     }
     notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote) && !(view?.villageNpcs??[]).some(npc=>npc.pointId===selectedNote);
-    get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Known inhabitants / personal note' : 'Знакомые жители / личная заметка');
+    get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
     const pointType=get('point-type'),type=selected?.label&&poiTypeLabel(selected.label);
     pointType.textContent=type??'';pointType.hidden=!selected?.fields?.name||!type||type===selected.fields.name;
     const pictogram = get('point-pictogram');
@@ -410,7 +410,7 @@ export function setupRoomView({
       const label=document.createElement('summary');label.textContent=language==='ru'?'Знакомые жители':'Known inhabitants';npcDirectory.append(label);
       for(const row of directoryRows){
         const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=language==='ru'?row.name:row.nameEn??row.name;
-        button.dataset.knownNpc=row.id;button.onclick=()=>openPersonalNote(row.pointId);npcDirectory.append(button);
+        button.dataset.knownNpc=row.id;if(row.pointId)button.onclick=()=>openPersonalNote(row.pointId);else{button.disabled=true;button.textContent+=' · '+(language==='ru'?row.profession:row.professionEn??row.profession);}npcDirectory.append(button);
       }
     }
     let npcSection=get('point-npcs');
@@ -556,7 +556,7 @@ export function setupRoomView({
   }
 
   function focusKnownNpc(contact){
-    const row=(view?.villageNpcs??[]).find(n=>n.id===contact.id);if(!row)return;
+    const row=(view?.villageNpcs??[]).find(n=>n.id===contact.id);if(!row?.pointId)return;
     heroAccess.backToMap?.();openPersonalNote(row.pointId);
   }
   function focusReadableVillage(village) {

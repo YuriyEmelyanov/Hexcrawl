@@ -1,9 +1,9 @@
 import React,{useState} from 'react';
 import {heroAvatarIds} from '../scripts/vtt-preview/hero-identity.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
-export type VillageNpcContact={id:string;name:string;pointId:string;portrait:string};
+export type VillageNpcContact={id:string;name:string;pointId?:string;portrait:string};
 type HireChoice={id:string;name:string;playerId:string;playerName:string;wage:number;price:number;power:number;gold:number};
-export type VillageNpcView=VillageNpcContact&{nameEn?:string;profession:string;professionEn?:string;appearance:string;description:string;
+export type VillageNpcView=VillageNpcContact&{pointId:string;nameEn?:string;profession:string;professionEn?:string;appearance:string;description:string;
   institution?:string;formerInstitution?:string;detached?:boolean;manual?:boolean;open?:boolean;notes?:string;goal?:string;
   portraitId?:string;templateId?:string;hired?:boolean;controlled?:boolean;hiredOnce?:boolean;canDismiss?:boolean;visitBasis?:string;employment?:{playerId:string;payerId:string;requestId:string};hireChoices?:HireChoice[];relationships:{heroId:string;heroName:string;relationship:string;benefit:string}[];canInteract:boolean};
 type Props={pointId?:string;rows:VillageNpcView[];heroes:{id:string;name:string;crow?:{villageId?:string;hirelingProfile?:string}}[];

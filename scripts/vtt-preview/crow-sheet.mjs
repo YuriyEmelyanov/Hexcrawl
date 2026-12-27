@@ -1956,7 +1956,7 @@ export function createCrowSheet(host, ru) {
       linkedNpc=contact;linkedNpcLine.replaceChildren();
       if(contact){const img=document.createElement('img');img.src=contact.portrait;img.alt='';img.draggable=false;
         linkedNpcLine.append(img,document.createTextNode(tr('Значимый человек: ','Village contact: ')+contact.name));}
-      linkedNpcLine.onclick=()=>{if(contact)open?.(contact);};linkedNpcLine.disabled=!open;inputs.get('npc').readOnly=Boolean(contact);
+      linkedNpcLine.onclick=()=>{if(contact)open?.(contact);};linkedNpcLine.disabled=!open||!contact?.pointId;inputs.get('npc').readOnly=Boolean(contact);
       refreshHireling();
     },
     identitySlot,

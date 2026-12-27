@@ -51,6 +51,8 @@ test('private contact and master-only NPC, explicit visit knowledge, no distant 
  const opened=await act(entered,{kind:'village-npc',op:'edit',npcId:fisher.id,changes:{open:true}});
  const publicFisher=projectVillageNpcs(opened,false,b).find(n=>n.id===fisher.id);assert.equal(publicFisher.description,'public info');assert.deepEqual(publicFisher.relationships,[]);
  const left=await act(opened,{kind:'leave-village'});
+ for(const who of [a,b]){const publicView=roomView(left,false,undefined,who);const learned=publicView.villageNpcs.find(n=>n.id===fisher.id);assert.equal(learned.pointId,point.noteId);assert.equal(learned.canInteract,false);assert.doesNotMatch(JSON.stringify(learned),/locationKnownBy|knownBy/);}
+ assert.deepEqual(readVillageNpcs(JSON.parse(JSON.stringify(left.villageNpcs))),left.villageNpcs);
  assert.equal(projectVillageNpcs(left,false,b).filter(n=>n.institution).length,6);assert.ok(projectVillageNpcs(left,false,b).every(n=>!n.canInteract));
 });
 test('two actual scene tokens keep same world NPC and shared stamina after edits, reload and backup',async()=>{
