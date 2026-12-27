@@ -1222,6 +1222,19 @@ export function createCrowSheet(host, ru) {
     function slotActivation(row,place){
       if(!place?.startsWith('hand:')||row?.holder!==id)return;
       const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
+      const light=carrying.dungeonLights?.rows.find(x=>x.id===row.id&&x.holder===id);
+      if(light&&carrying.lightAct){
+        const box=document.createElement('div');box.className='crow-slot-action';
+        const status=document.createElement('small');status.textContent=(light.lit?tr('Горит','Lit'):tr('Не горит','Unlit'))+' · '+light.remaining+'d6';status.dataset.crowLightState=String(light.lit);box.append(status);
+        const run=async op=>{if(moving||disabled)return;moving=true;refreshCarrying();let ok=false;try{ok=Boolean(await carrying.lightAct({kind:'dungeon',op,dungeonId:carrying.dungeonLights.dungeonId,entryId:row.id,revision}));}catch{}moving=false;showMoveResult(ok?'':tr('Свет не изменён. Повторите действие.','Light unchanged. Try again.'));refreshCarrying();};
+        if(light.remaining>0){const toggle=enable(control(light.lit?tr('Погасить','Douse'):tr('Зажечь','Light'),()=>void run(light.lit?'douse':'light')));toggle.dataset.crowLight=row.id;toggle.setAttribute('aria-pressed',String(light.lit));box.append(toggle);}
+        if(light.canRefuel&&!light.lit){const refill=enable(control(tr('Заправить','Refuel'),()=>void run('refuel')));refill.dataset.crowLightRefuel=row.id;box.append(refill);}
+        return box;
+      }
+      if(carrying.dungeonLights&&!light&&['факел','свеча','фонарь','torch','candle','lantern'].includes(row.name.trim().toLowerCase())){
+        const box=document.createElement('div');box.className='crow-slot-action';
+        const note=document.createElement('small');note.textContent=tr('Нужен предмет из справочника','Catalogue item required');box.append(note);return box;
+      }
       if(!weapon&&!spell)return;
       const box=document.createElement('div');box.className='crow-slot-action';
       const block=activationBlock(row,weapon,spell);

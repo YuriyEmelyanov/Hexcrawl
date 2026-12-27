@@ -36,8 +36,13 @@ export function dungeonHistoryOnRestore(value,dungeon){
 // Only these canonical light sources have verified DT duration. A custom icon
 // or an unlit spare in a backpack is not a timed effect.
 const kinds=new Set(['crow-pt3-item-torch','crow-pt3-item-candle','crow-pt3-item-lantern']);
-export const dungeonLightCapacity=gear=>kinds.has(gear?.itemId)?crowPT3BaseItemById(gear.itemId).usageDice:undefined;
-const lantern=gear=>gear?.itemId==='crow-pt3-item-lantern';
+// Generated starter kit records carry a canonical catalogue key, not itemId.
+// Resolve those trusted keys only, never a manually typed item name.
+const starterLightIds={Torch:'crow-pt3-item-torch',Candle:'crow-pt3-item-candle',Lantern:'crow-pt3-item-lantern','Oil flask':'crow-pt3-item-oil-flask'};
+const itemType=gear=>gear?.itemId??(gear?.catalogue&&Object.hasOwn(starterLightIds,gear.catalogue)?starterLightIds[gear.catalogue]:undefined);
+export const dungeonLightCapacity=gear=>kinds.has(itemType(gear))?crowPT3BaseItemById(itemType(gear)).usageDice:undefined;
+const lantern=gear=>itemType(gear)==='crow-pt3-item-lantern';
+const lanternDice=(gear,lightDice)=>({...gear,itemId:'crow-pt3-item-lantern',catalogue:'Lantern',lightDice});
 const party=room=>activeHeroCards(room).filter(c=>c.crow&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away);
 const pointAt=(room,noteId,hex=room.state.position)=>(room.pois.get(key(hex))??[]).find(p=>pointId(p)===noteId);
 export function dungeonEntryChoices(room){
@@ -76,17 +81,23 @@ const greedLocked=(room,d)=>d.greedLocked===true||room.inventory?.entries.some(r
 export function projectDungeon(room){
  const d=room.dungeon;if(!d)return;
  const point=pointAt(room,d.pointId,d.hex);
- return {...d,greedLocked:greedLocked(room,d),label:String(point?.authorFields?.name??point?.label??'').slice(0,120),lightChoices:candidates(room,d).map(({gear,...r})=>({...r,nameEn:crowPT3BaseItemById(gear.itemId).en,nameRu:crowPT3BaseItemById(gear.itemId).ru,canRefuel:lantern(gear)&&r.remaining<2&&Boolean(oil(room,r.holder))})),
+ return {...d,greedLocked:greedLocked(room,d),label:String(point?.authorFields?.name??point?.label??'').slice(0,120),lightChoices:candidates(room,d).map(({gear,...r})=>({...r,nameEn:crowPT3BaseItemById(itemType(gear)).en,nameRu:crowPT3BaseItemById(itemType(gear)).ru,canRefuel:lantern(gear)&&r.remaining<2&&Boolean(oil(room,r.holder))})),
   maps:dungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),attachableMaps:attachableDungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),
   resting:dungeonRestActive(room),activeBattle:room.battleScene?.status==='active'&&belongsToDungeon(room.battleScene,d)};
 }
-const oil=(room,hero)=>crowCarriedInventory(room.inventory,room.roster)?.entries.find(r=>r.holder===hero&&r.quantity>0&&r.gear?.itemId==='crow-pt3-item-oil-flask')?.id;
+// A player's sheet sees only their currently held light sources; no POI,
+// encounter, hidden turn count, other heroes or master timer projection.
+export function playerDungeonLights(room,heroIds){
+ const d=room.dungeon;if(!d||dungeonRestActive(room)||!d.party.some(id=>heroIds.has(id)))return;
+ return {dungeonId:d.id,rows:candidates(room,d).filter(r=>heroIds.has(r.holder)).map(r=>({id:r.id,holder:r.holder,lit:r.lit,remaining:r.remaining,canRefuel:lantern(r.gear)&&r.remaining<2&&Boolean(oil(room,r.holder))}))};
+}
+const oil=(room,hero)=>crowCarriedInventory(room.inventory,room.roster)?.entries.find(r=>r.holder===hero&&r.quantity>0&&itemType(r.gear)==='crow-pt3-item-oil-flask')?.id;
 function rollLights(room,d,ids,random,turn){
  const choices=candidates(room,d),results=[];let inventory=room.inventory;let lights=[...d.lights];
  for(const row of choices.filter(r=>ids.includes(r.id)&&r.lit)){
   const rolls=Array.from({length:row.remaining},()=>dice(6,random)),remaining=row.remaining-rolls.filter(n=>n<=2).length;
   results.push({id:row.id,hero:row.hero,name:row.name,rolls,remaining,turn});
-  inventory={...inventory,entries:inventory.entries.map(entry=>entry.id!==row.id?entry:lantern(row.gear)?{...entry,gear:{...entry.gear,lightDice:remaining}}:remaining===0?{...entry,quantity:0}:entry)};
+  inventory={...inventory,entries:inventory.entries.map(entry=>entry.id!==row.id?entry:lantern(row.gear)?{...entry,gear:lanternDice(entry.gear,remaining)}:remaining===0?{...entry,quantity:0}:entry)};
   if(remaining===0)lights=lights.filter(i=>i!==row.id);
  }
  let next={...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary),dungeon:{...d,lights,results}};
@@ -104,7 +115,7 @@ export const dungeonRestActive=room=>!!room.dungeon&&!!room.expedition?.procedur
 export function expireDungeonRestLights(room){
  const d=room.dungeon;if(!d?.lights.length)return room;
  const ids=new Set(d.lights);
- const inventory={...room.inventory,entries:room.inventory.entries.map(e=>!ids.has(e.id)?e:lantern(e.gear)?{...e,gear:{...e.gear,lightDice:0}}:{...e,quantity:0})};
+ const inventory={...room.inventory,entries:room.inventory.entries.map(e=>!ids.has(e.id)?e:lantern(e.gear)?{...e,gear:lanternDice(e.gear,0)}:{...e,quantity:0})};
  return {...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary),dungeon:{...d,lights:[],results:[]}};
 }
 const dungeonRestOps=new Set(['crow-camp-request','crow-camp-cancel','crow-camp-set','crow-camp-plan','crow-confirm-camp','crow-camp-continue','crow-interrupt','crow-check-done','crow-check-battle','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-wages-pay']);
@@ -142,7 +153,7 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
    return commit(next,{dungeon:{...next.dungeon,lights:next.dungeon.lights.filter(i=>i!==row.id)}});
   }
   const oilId=oil(room,row.holder);if(row.lit||!lantern(row.gear)||!oilId||row.remaining===2)return null;
-  const inventory={...room.inventory,entries:room.inventory.entries.map(e=>e.id===row.id?{...e,gear:{...e.gear,lightDice:2}}:e.id===oilId?{...e,quantity:e.quantity-1}:e)};
+  const inventory={...room.inventory,entries:room.inventory.entries.map(e=>e.id===row.id?{...e,gear:lanternDice(e.gear,2)}:e.id===oilId?{...e,quantity:e.quantity-1}:e)};
   return commit(room,{inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary)});
  }
  if(action.op==='noise'){

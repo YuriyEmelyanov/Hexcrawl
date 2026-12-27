@@ -98,3 +98,22 @@ test('auto-next requires true clock expiry, cannot replay, and rolls only once',
  const done=await run(r,r.state.revision,1000+30*60000);assert.ok(done);assert.equal(done.dungeonClock.turn,2);assert.equal(calls,1);
  assert.equal(await run(done,done.state.revision,1000+30*60000),null);assert.equal(calls,1);
 });
+
+test('generated catalogue light, owner-only guest commands, stale/replay, master view and depletion',async()=>{
+ let {room:r,hero,away,torch,lantern,spare,oil,point}=fixture();const p=uuid(),q=uuid(),t='a'.repeat(64),u='b'.repeat(64);
+ r.heroAccess={revision:1,players:[{id:p,name:'P',digest:t},{id:q,name:'Q',digest:u}],assignments:{[hero]:p,[away]:q}};
+ // Exact generated stock schema (starterGear + starterCatalogueKey), including legacy lantern.
+ for(const row of r.inventory.entries)delete row.gear.itemId;
+ delete r.heroCards[0].crow.handEntry2;delete r.heroCards[0].crow.slotEntry2;r.heroCards[1].crow.handEntry1=lantern;r.heroCards[1].crow.slotEntry1=oil;r.inventory.entries.find(x=>x.id===lantern).holder=away;r.inventory.entries.find(x=>x.id===oil).holder=away;
+ r.expedition.profiles=r.expedition.profiles.map(x=>({...x,away:false}));
+ const op=(room,operation,entryId,token=t,revision=room.state.revision)=>nextRoom(room,{kind:'dungeon',op:operation,entryId,dungeonId:room.dungeon.id,revision},false,{sharedHeroControl:true,heroAccessToken:token,digestMap:async x=>x,random:()=>0});
+ r=await cmd(r,'enter',{pointId:point});assert.ok(r);assert.deepEqual(roomView(r,true).dungeon.lightChoices.map(x=>x.id).sort(),[torch,lantern].sort());
+ assert.equal(await op(r,'light',lantern),null);assert.equal(await op(r,'light',spare),null);assert.equal(await op(r,'next',torch),null);
+ const a=await (await import('../scripts/vtt-preview/room-model.mjs')).roomHeroView(r,t,async x=>x,true);assert.deepEqual(a.dungeonLights.rows.map(x=>x.id),[torch]);assert.equal(a.dungeonLights.turn,undefined);
+ const previous=r.state.revision;r=await op(r,'light',torch);assert.ok(r);assert.equal(await op(r,'light',torch),null);assert.equal(await op(r,'light',lantern,u,previous),null);
+ r=await op(r,'light',lantern,u);assert.ok(r);assert.equal(roomView(r,true).dungeon.lightChoices.every(x=>x.lit),true);
+ r=await op(r,'douse',lantern,u);assert.ok(r);assert.equal(row(r,lantern).gear.lightDice,0);assert.equal(await op(r,'refuel',lantern),null);
+ r=await op(r,'refuel',lantern,u);assert.ok(r);assert.equal(row(r,lantern).gear.lightDice,2);assert.equal(row(r,oil).quantity,0);r=await op(r,'light',lantern,u);assert.ok(r);
+ r=await cmd(r,'next',{turn:1});assert.equal(row(r,torch).quantity,0);assert.equal(row(r,lantern).gear.lightDice,0);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);assert.equal(row(r,lantern).gear.itemId,'crow-pt3-item-lantern');
+});

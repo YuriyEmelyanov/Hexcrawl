@@ -1,4 +1,4 @@
-import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore} from './dungeon-exploration.mjs';
+import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore,playerDungeonLights} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
@@ -438,6 +438,7 @@ export async function roomHeroView(room, token, digestToken, sharedControl = fal
     playerId=>visibleCrowVillages(room,playerId),
     hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex))||Boolean(room.overview&&overviewCanSeeWorld(room,hex)),publicEdges);
   if(room.overview&&view.expedition)view.expedition={...view.expedition,stores:view.expedition.stores.map(s=>s.location?{...s,location:overviewRelativePosition(room,s.location)}:s)};
+  if(sharedControl&&view.authorized){const lights=playerDungeonLights(room,new Set(view.cards.map(card=>card.id)));if(lights)view.dungeonLights=lights;}
   return view;
 }
 
@@ -1580,7 +1581,16 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   if(activeRest&&(['place-party','relocate-party','confirm','set-calendar','advance-calendar','finish-route-expedition','archive-hero','delete-hero','delete-crow-hero','archive-crow-hero'].includes(action.kind)||
     action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op))))return null;
   if(dungeonBlocks(room,action)){rejected?.('dungeon-exit-first');return null;}
-  if(action.kind==='dungeon')return changeDungeon(room,action,master,{now,random,rejected});
+  if(action.kind==='dungeon'){
+    if(master)return changeDungeon(room,action,true,{now,random,rejected});
+    // Reuse the master transition only after exact guest custody checks.
+    if(!sharedHeroControl||!['light','douse','refuel'].includes(action.op))return null;
+    const player=await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);if(!player)return null;
+    const own=new Set(activeHeroCards(room).filter(card=>controlsHero(room.heroAccess,card.id,player.id)).map(card=>card.id));
+    const lights=playerDungeonLights(room,own);
+    if(!lights||lights.dungeonId!==action.dungeonId||!lights.rows.some(row=>row.id===action.entryId))return null;
+    return changeDungeon(room,action,true,{now,random,rejected});
+  }
   if(action.kind==='complete-village-cycle'){
     if(!master||room.state.mapMode!=='crows'||!room.state.position||activeRest||action.revision!==room.state.revision)return null;
     const calendar=completeVttVillageCycle(room.calendar);if(!calendar)return null;

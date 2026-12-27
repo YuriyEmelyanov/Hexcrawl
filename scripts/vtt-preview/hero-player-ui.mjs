@@ -141,7 +141,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let player;
   let players = [];
   let assignments = {};
-  let inventoryRows = [],classicInventory;
+  let inventoryRows = [],classicInventory,dungeonLights;
   let inventoryRecipients = [],inventoryTradeRecipients=[];
   let rosterView, expedition;
   let currentCard;
@@ -258,7 +258,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,dungeonLights,lightAct:action=>submitAction(action,applyProjection,'','',true),
       act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
@@ -610,7 +610,7 @@ export function setupHeroAccess(path, headers, fragment, {
       player = undefined;
       players = [];
       assignments = {};
-      inventoryRows = [];classicInventory=undefined;
+      inventoryRows = [];classicInventory=undefined;dungeonLights=undefined;
       inventoryRecipients = [];inventoryTradeRecipients=[];
       rosterView = expedition = undefined;
       currentCard = undefined;
@@ -665,7 +665,7 @@ export function setupHeroAccess(path, headers, fragment, {
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
-    inventoryRows = data.inventory ?? [];classicInventory=data.classicInventory;
+    inventoryRows = data.inventory ?? [];classicInventory=data.classicInventory;dungeonLights=data.dungeonLights;
     if (heroShell() && currentCard && !draftEdited) {
       const confirmed = cards.find(card => card.id === currentCard.id);
       if (confirmed && confirmed.revision !== currentCard.revision) {
