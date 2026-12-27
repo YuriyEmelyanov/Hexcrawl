@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "insufficient_pitch": 1218,
+    "early_previously_pending": 39138,
+    "mid_previously_pending": 28721,
+    "with_independent_native_id_and_route": 38344
+  },
+  "sources": {
+    "early": {
+      "url": "https://github.com/gdesmaziers/KickStarterPrediction/blob/526bbf93f40aaf0f85a557c1ed9ce124934219c9/data/kickstarter.csv",
+      "source_csv": "early.csv",
+      "bytes": 36791207,
+      "sha256": "dd70382c0514a45fe865acac00d0f4cd5a3049584f8c08dd58a059326be94643"
+    },
+    "mid": {
+      "url": "https://github.com/sarchak/MachineLearningNotebooks/blob/c93a837fd04a1ae25d2b4462367fcf7f0bacd065/dataset/kickstarter/test.csv",
+      "source_csv": "mid.csv",
+      "bytes": 21825250,
+      "sha256": "e1c6fdff98ecd05d60fcb60cb5bd21c2a86103a905cfb254733dbc57a5fa983d"
+    },
+    "native": {
+      "url": "https://github.com/ayoubabozer/kickstarter/blob/d3008dbeab1ab9e62b84d8e7089bb51b0b14d202/ks-projects-201801.csv",
+      "source_csv": "native.csv",
+      "bytes": 58030359,
+      "sha256": "4846177ce8cfacd06a6acf06cba663b9aa5f5f77e7d0debecf5bdc861a87e3cb"
+    }
+  },
+  "historical_guard_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+  "reconciliation_note": "Both joined cohorts have exact native IDs and launch-second identity from the pinned CSVs. The same saved known-year cohort and publication boundary apply. The inputs revive pitch evidence for open identities; they do not increase the population floor by themselves."
+}
