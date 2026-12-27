@@ -313,3 +313,36 @@ test('discovery and explicit hiding are separate for known points, including gue
  assert.deepEqual(labels(r),[],'fresh secret is not discovered by passage');
  assert.deepEqual(archive(),[]);
 });
+
+test('auto retracts accidentally exposed unseen swamp, even after hide or reload, but preserves real sightings',async()=>{
+ let r=fixture();
+ const cells=new Map(r.cells);for(const q of [4,5])cells.set(`${q},0`,{...cells.get(`${q},0`),biome:'swamp'});r={...r,cells};
+ const targets=['hex:4,0','hex:5,0'];
+ const exposed=()=>roomView(r,false).cells.filter(cell=>cell.biome==='swamp').map(cell=>cell.q).sort();
+ const reload=()=>{r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),icons);};
+ assert.deepEqual(exposed(),[]);
+ r=await act(r,'set-object-visibility',{visibility:'show',targets});assert.deepEqual(exposed(),[4,5]);
+ r=await act(r,'set-object-visibility',{visibility:'auto',targets});assert.deepEqual(exposed(),[]);
+ assert.equal(roomView(r,true).visibility['hex:4,0'],'unseen');assert.equal(r.overview.knowledge.elements['hex:4,0'],undefined);
+ reload();assert.deepEqual(exposed(),[]);
+ r=await act(r,'set-object-visibility',{visibility:'pin',targets});assert.deepEqual(exposed(),[4,5]);
+ r=await act(r,'set-object-visibility',{visibility:'hide',targets});assert.deepEqual(exposed(),[]);
+ r=await act(r,'set-object-visibility',{visibility:'auto',targets});assert.deepEqual(exposed(),[]);
+ reload();assert.deepEqual(exposed(),[]);
+ // Naturally observed terrain is not discarded when its manual override is reset.
+ const actual='hex:1,0';assert.ok(r.history.includes('1,0'));
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:[actual]});
+ r=await act(r,'set-object-visibility',{visibility:'auto',targets:[actual]});
+ assert.equal(r.mapMemory.cells['1,0'].biome,'open_plains');assert.ok(roomView(r,false).cells.some(c=>c.q===1));
+});
+
+test('auto preserves naturally observed terrain now outside current sight while resetting a manual pin',async()=>{
+ let r=fixture();
+ const roadSegments=[0,1,2,3].map(q=>({from:{q,r:0},to:{q:q+1,r:0},kind:'road'}));
+ const roadRoutes=roadSegments.map(({from,to})=>({kind:'road',visibilityKey:`road:1:${from.q},0_${to.q},0`,width:2,points:[[from.q*48.497,0],[to.q*48.497,0]]}));
+ r={...r,routes:roadRoutes,authorSave:{...r.authorSave,map:{...r.authorSave.map,roads:[{id:1,segments:roadSegments}]}}};
+ r=await east(r);r=await east(r);r=await east(r);
+ const id='hex:0,0';assert.ok(roomView(r,false).rememberedKeys.includes('0,0'));
+ r=await act(r,'set-object-visibility',{visibility:'pin',targets:[id]});assert.ok(!roomView(r,false).rememberedKeys.includes('0,0'));
+ r=await act(r,'set-object-visibility',{visibility:'auto',targets:[id]});assert.ok(roomView(r,false).rememberedKeys.includes('0,0'));
+});

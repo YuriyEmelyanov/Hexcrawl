@@ -984,7 +984,13 @@ export function setupHeroAccess(path, headers, fragment, {
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
         replayedTransport=true;
-        return request(access, action);
+        return request(access, action).catch(replayError=>{
+          // Import has a server receipt keyed by the original request ID.
+          // One final authoritative replay resolves two lost acknowledgements
+          // automatically, without creating a second copy.
+          if(action.kind!=='import-crow-hero'||attempt!==generation||access!==token)throw replayError;
+          return request(access,action);
+        });
       });
       if (attempt !== generation || access !== token) return;
       if (data?.authorized) {

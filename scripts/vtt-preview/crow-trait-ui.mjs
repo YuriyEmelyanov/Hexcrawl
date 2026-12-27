@@ -19,7 +19,7 @@ export function createCrowTraitUI(host,ru,{getProfile,canEdit,purchase}) {
  dialog.append(header,balances,picker,legend,board,description,message);
  host.append(dialog);
  const owned=element('section','crow-trait-owned');owned.hidden=true;owned.dataset.crowKnownTraits='';
- let treeId,selected,busy=false,error='',lastProfile='',lastOwned='',ownedDisclosure=new Map();
+ let treeId,selected,busy=false,error='',lastProfile='',lastOwned='';
  function open(id,traitId){
   const profile=getProfile(),starter=crowStarterTrait(profile);
   if(!profile)return;
@@ -90,7 +90,6 @@ export function createCrowTraitUI(host,ru,{getProfile,canEdit,purchase}) {
   const traits=crowOwnedTraits(profile);
   const key=JSON.stringify([traits.map(t=>t.id),canEdit()]);
   if(key===lastOwned)return;lastOwned=key;
-  for(const detail of owned.querySelectorAll('details[data-tree]'))ownedDisclosure.set(detail.dataset.tree,detail.open);
   owned.replaceChildren();
   const heading=element('div','crow-trait-owned-heading');heading.append(element('strong','',tr('Черты','Traits')+' · '+traits.length),
    button(tr('Деревья','Trees'),()=>open()));
@@ -99,8 +98,8 @@ export function createCrowTraitUI(host,ru,{getProfile,canEdit,purchase}) {
   for(const tree of crowTraitTrees){
    const subset=traits.filter(t=>t.tree===tree.id);
    if(!subset.length)continue;
-   const details=element('details','crow-trait-owned-tree');details.dataset.tree=tree.id;details.open=ownedDisclosure.get(tree.id)??false;
-   details.append(element('summary','',tree.label[lang]+' · '+subset.length+'/12'));
+   const details=element('section','crow-trait-owned-tree');details.dataset.tree=tree.id;
+   details.append(element('strong','',tree.label[lang]+' · '+subset.length+'/12'));
    for(const trait of subset){
     const row=element('details','crow-trait-owned-row');
     row.append(element('summary','',trait.label[lang]+(starter?.id===trait.id?tr(' · стартовая',' · starter'):'')),

@@ -1773,6 +1773,31 @@ function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>
   };
 }
 
+// The Crows overlay is part of every geography creation path, including
+// islands generated as part of a marine turn; prior settlements remain intact.
+function prepareCrowsGeneratedLocations(checkpoint: MapSnapshot, map: MapSnapshot, coastal = false): MapSnapshot {
+  const beforeIds = new Set(checkpoint.regions.map(region => region.id));
+  const previousPoints = coastal ? poiNameLocators(checkpoint) : undefined;
+  const generated = map.regions.filter(region => coastal || !beforeIds.has(region.id));
+  const layer = map.crowsSettlements ?? EMPTY_CROWS_SETTLEMENTS;
+  const byPoi = {...layer.byPoi}, standaloneByPoi = {...layer.standaloneByPoi};
+  const kindFor = crowsLandPoiKinds(map);
+  for (const region of generated) {
+    const points = hasCentralPoi(region) ? [region.centerHex,...region.pointsOfInterest] : region.pointsOfInterest;
+    for (const point of points) {
+      const owner = `poi:${region.id}:${hexKey(point)}`;
+      if (previousPoints?.has(owner) || byPoi[owner] || standaloneByPoi[owner] || layer.institutionSitesByPoi?.[owner]) continue;
+      const kind = kindFor(owner);
+      if (!kind) continue;
+      const result = rollCrowsPoint(kind,map.generation.masterSeed,region.id,point,
+        region.biomeLandType === 'settled',isCrowsStructureSite(kind) && hexHasRoadSegment(point,map.roads));
+      if (result.settlement) byPoi[owner] = result.settlement;
+      if (result.building) standaloneByPoi[owner] = result.building;
+    }
+  }
+  return {...map,crowsSettlements:{...layer,byPoi,standaloneByPoi}};
+}
+
 function retainedCrowsEnvironment(map: MapSnapshot, layer = map.crowsEnvironmentByHex): CrowsEnvironmentByHex | undefined {
   if (!layer) return;
   const cells=actualHexKeys(map);
@@ -10330,12 +10355,13 @@ export function App() {
   // Each mutation prepares names before commit. No post-commit normalizer may
   // rewrite an imported map or a snapshot restored by undo/redo.
 
-  const coastalGrowthEnabled = generationMode === 'classic' && !knaveEnabled && !crowsEnabled;
+  // Crows shares Classic geography. Only the unrelated Great Lake tool remains Classic-only.
+  const coastalGrowthEnabled = generationMode === 'classic' && !knaveEnabled;
   const seaFrontier = useMemo(() => coastalGrowthEnabled
     ? classifySeaFrontier(allRegionHexes, hexTerrainByKey, candidateHexes)
     : { deep: new Set<string>(), marine: new Map<string, AxialHex>(), land: candidateHexes },
   [allRegionHexes, hexTerrainByKey, candidateHexes, coastalGrowthEnabled]);
-  const greatLakeAvailable = coastalGrowthEnabled && fineDisplay?.viewStep !== 1;
+  const greatLakeAvailable = coastalGrowthEnabled && !crowsEnabled && fineDisplay?.viewStep !== 1;
   const greatLakeMode = greatLakeAvailable && genBiome === 'great_lake';
   const visibleLandCandidates = greatLakeMode
     ? candidateHexes.filter(hex => !seaFrontier.marine.has(hexKey(hex)))
@@ -11097,27 +11123,7 @@ export function App() {
       map = {...map,regions,crowsSettlements:{starterGranted:true,byPoi:{...map.crowsSettlements?.byPoi,[owner]:village}},
         toponyms:synchronizeToponyms(map.toponyms,getToponymEntities(regions,map.rivers,map.hexTerrainByKey),map.toponymSeed)};
     }
-    if (crowsActive && !kingdomJob) {
-      const beforeIds = new Set(checkpoint.regions.map(region => region.id));
-      const generated = map.regions.filter(region => !beforeIds.has(region.id));
-      const layer = map.crowsSettlements ?? EMPTY_CROWS_SETTLEMENTS;
-      const byPoi = {...layer.byPoi}, standaloneByPoi = {...layer.standaloneByPoi};
-      const kindFor = crowsLandPoiKinds(map);
-      for (const region of generated) {
-        const points = hasCentralPoi(region) ? [region.centerHex,...region.pointsOfInterest] : region.pointsOfInterest;
-        for (const point of points) {
-          const owner = `poi:${region.id}:${hexKey(point)}`;
-          if (byPoi[owner] || standaloneByPoi[owner] || layer.institutionSitesByPoi?.[owner]) continue;
-          const kind = kindFor(owner);
-          if (!kind) continue;
-          const result = rollCrowsPoint(kind,map.generation.masterSeed,region.id,point,
-            region.biomeLandType === 'settled',isCrowsStructureSite(kind) && hexHasRoadSegment(point,map.roads));
-          if (result.settlement) byPoi[owner] = result.settlement;
-          if (result.building) standaloneByPoi[owner] = result.building;
-        }
-      }
-      map = {...map,crowsSettlements:{...layer,byPoi,standaloneByPoi}};
-    }
+    if (crowsActive && !kingdomJob) map = prepareCrowsGeneratedLocations(checkpoint, map);
     if(map.knave&&knaveEnabledRef.current&&!kingdomJob&&generationMode==='classic'){
       let catalog:KnaveCatalog;try{catalog=knaveGenerationCatalog();}catch{throw Error(language==='ru'?'Не удалось загрузить данные Knave 2e. Карта не изменена.':'Knave 2e data could not be loaded. Your map is unchanged.');}
       map=prepareKnaveGeneratedMap(map,catalog,poiNameLocators(checkpoint));
@@ -11720,6 +11726,7 @@ export function App() {
         genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory
       );
       if (map) {
+        if (crowsActive) map=retainCrowsSettlements(prepareCrowsGeneratedLocations(source,map,true));
         assertGeneratedIds(map);
         map=retainGmNotes(before.map,map);
         protectPrivateRegenerationNotes(before.map,map);

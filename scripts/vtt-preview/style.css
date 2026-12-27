@@ -52,3 +52,11 @@
 #point-services .crow-commerce-service input{flex:1;min-width:0;font-size:.8rem}
 #point-services [data-commerce-feedback]:empty{display:none}
 @media (max-width:380px){#point-services .crow-commerce-row{flex-wrap:wrap}#point-services .crow-commerce-item{flex-basis:45%}#point-services .crow-commerce-price{white-space:normal}}
+
+/* Map-local camera action, visible even after panning into empty fog. */
+.vtt-room-card .map-viewport:has(.vtt-map-recenter){position:relative}
+.vtt-map-recenter{position:absolute;right:.55rem;bottom:.55rem;z-index:2;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:.4rem;border:1px solid var(--ink-border);background:var(--ink-panel,#242320);color:var(--ink-accent,#e2cda7);cursor:pointer}
+.vtt-map-recenter svg{width:100%;height:100%}
+.vtt-map-recenter:hover,.vtt-map-recenter:focus-visible{color:var(--ink-panel,#242320);background:var(--ink-accent,#e2cda7)}
+/* The mobile tab rail overlays the bottom of the map; stay above it. */
+@media (max-width:900px){.vtt-map-recenter{bottom:3.75rem}}

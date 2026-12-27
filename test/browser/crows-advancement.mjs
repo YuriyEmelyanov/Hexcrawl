@@ -148,6 +148,17 @@ try {
   const known=guest.locator('[data-crow-known-traits]');
   await known.waitFor({state:'visible'});
   await known.getByText('Черты · 3',{exact:true}).waitFor();
+  const learned=known.locator('.crow-trait-owned-row > summary');
+  assert.equal(await learned.count(),3);
+  assert.equal(await learned.filter({visible:true}).count(),3,'all learned trait names visible without expanding a tree');
+  const firstDescription=known.locator('.crow-trait-owned-row').first().locator('p').first();
+  assert.equal(await firstDescription.isVisible(),false);
+  await learned.first().tap();
+  await firstDescription.waitFor({state:'visible'});
+  await known.getByRole('button',{name:'Деревья',exact:true}).tap();
+  await dialog.waitFor();
+  await dialog.getByRole('button',{name:/Закрыть/}).click();
+
   await guest.locator('[data-section=sheet]').tap();
   const refs=guest.locator('.crow-trait-effects');
   await refs.locator('[data-crow-play-reference="'+next+'"]').waitFor();

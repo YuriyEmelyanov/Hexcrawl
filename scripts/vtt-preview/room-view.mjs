@@ -20,6 +20,13 @@ export function setupRoomView({
   };
   const get = id => document.getElementById(id);
   const map = get('map');
+  // Guest camera navigation is local, never a room command or a tab change.
+  const recenter = !master ? document.createElement('button') : undefined;
+  if (recenter) {
+    recenter.type = 'button'; recenter.className = 'vtt-map-recenter'; recenter.hidden = true;
+    recenter.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6m0 12v6M2 14h6m12 0h6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>';
+    map.parentElement.append(recenter);
+  }
   const position = get('position');
   const weather = get('weather');
   const weatherControls = get('weather-controls');
@@ -559,7 +566,20 @@ export function setupRoomView({
 
   function drawCamera() {
     map.setAttribute('viewBox', (camera ?? partyFrame()).join(' '));
+    if (recenter) {
+      recenter.hidden = !view?.position;
+      recenter.title = language === 'ru' ? 'К отряду' : 'Center on party';
+      recenter.setAttribute('aria-label', recenter.title);
+    }
   }
+
+  recenter?.addEventListener('click', () => {
+    if (!view?.position) return;
+    const [,,width,height] = camera ?? partyFrame();
+    followingSize = [width,height];
+    camera = undefined;
+    drawCamera();
+  });
 
   if (heroAccess.onPlayer && typeof ResizeObserver !== 'undefined') {
     let previous;

@@ -2374,7 +2374,16 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       ? action.targets.filter(target => !target.startsWith('hex:')) : []);
     const retain = new Set(action.visibility === 'auto'
       ? action.targets.filter(target => ['show','pin'].includes(room.visibilityOverrides?.[target])) : []);
-    return remember({...room, visibilityOverrides, state:nextPlaybackRevision(room.state),routeInputRevision:room.state.revision+1},
+    // Auto returns terrain to natural sight, not to an accidental manual
+    // disclosure. Preserve real observations, including previously visited
+    // hexes, but withdraw terrain that was never naturally seen by the party.
+    const naturalHistory = room.overview && action.visibility === 'auto' ? new Set(room.history) : null;
+    const forget = new Set(naturalHistory ? action.targets.filter(target =>
+      target.startsWith('hex:') && !naturalHistory.has(target.slice(4))) : []);
+    const knowledge = room.overview?.knowledge;
+    const overview = forget.size ? {...room.overview, knowledge:{...knowledge,
+      elements:Object.fromEntries(Object.entries(knowledge.elements).filter(([id])=>!forget.has(id)))}} : room.overview;
+    return remember({...room, visibilityOverrides, ...(forget.size&&{overview,mapMemory:forgetHiddenTargets(room.mapMemory,forget)}), state:nextPlaybackRevision(room.state),routeInputRevision:room.state.revision+1},
       room.state.position, refresh, retain, ['show','pin'].includes(action.visibility)?new Set(action.targets):new Set());
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
