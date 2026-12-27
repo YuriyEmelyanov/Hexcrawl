@@ -39,7 +39,7 @@ import {vttCalendarMinute} from '../src/vttCalendar.ts';
 import {dawn} from '../src/crowsDay.ts';
 const rest=(r,op,fields={},random=()=>.99,master=true)=>nextRoom(r,{kind:'expedition',op,revision:r.state.revision,serial:r.expedition.procedure?.serial??1,...fields},master,{now:()=>1000,digestMap:hash,sharedHeroControl:true,random});
 async function restFixture(){const f=fixture();f.ration=uuid();f.room.inventory.entries.push({id:f.ration,name:'Ration',holder:f.hero,quantity:4,gear:{itemId:'crow-pt3-item-ration',catalogue:'Ration',width:1,stack:6}});f.room.expedition={...f.room.expedition,clock:true,day:{...dawn}};f.room.heroCards[0].crow={...f.room.heroCards[0].crow,slotEntry3:f.ration,stamina:2,effort:0,wound1:1,cruelty:1};f.room=await cmd(f.room,'enter',{pointId:f.point});assert.ok(f.room);return f;}
-const selectCamp=async(r,exposed)=>{r=await rest(r,'crow-camp-request');assert.ok(r);assert.equal(campPreview(r).canConfirm,false,'must explicitly set exposure');r=await rest(r,'crow-camp-set',{field:'miasma',value:exposed});assert.ok(r);return r;};
+const selectCamp=async(r,exposed)=>{r=await rest(r,'crow-camp-request');assert.ok(r);assert.equal(r.expedition.procedure.camp.miasma,false,'default outside Miasma');if(exposed){r=await rest(r,'crow-camp-set',{field:'miasma',value:true});assert.ok(r);}return r;};
 test('dungeon quiet rest: one EN roll, no turn-end roll, exact midpoint light depletion, no invented fictional turn duration, three-DT cooldown',async()=>{
  let {room:r,torch,lantern,spare,ration,hero}=await restFixture();const t=vttCalendarMinute(r.calendar),dungeon=r.dungeon.id;
  r=await cmd(r,'light',{entryId:torch});r=await cmd(r,'light',{entryId:lantern});r=await selectCamp(r,false);assert.equal(await cmd(r,'exit'),null);assert.equal(campPreview(r).canConfirm,true);
@@ -66,9 +66,35 @@ test('dungeon interruption before midpoint retains active light and supplies, pr
 
 import {bindDungeonRestSetting,dungeonRestSettingRebase} from '../scripts/vtt-preview/command-retry.mjs';
 test('dungeon GM exposure draft rebase permits definitive stale independent activity only, rejects different POI/draft and changed setting',async()=>{
- let {room:r,hero}=await restFixture();r=await rest(r,'crow-camp-request');const before=roomView(r,true);const a=bindDungeonRestSetting({kind:'expedition',op:'crow-camp-set',field:'miasma',value:false,serial:r.expedition.procedure.serial,revision:r.state.revision},before);assert.equal(a.dungeonId,r.dungeon.id);
+ let {room:r,hero}=await restFixture();r=await rest(r,'crow-camp-request');const before=roomView(r,true);const a=bindDungeonRestSetting({kind:'expedition',op:'crow-camp-set',field:'miasma',value:true,serial:r.expedition.procedure.serial,revision:r.state.revision},before);assert.equal(a.dungeonId,r.dungeon.id);
  const later=await rest(r,'crow-camp-set',{field:'activities',hero,value:'goodSleep'});let reason;assert.equal(await nextRoom(later,a,true,{sharedHeroControl:true,rejected:x=>reason=x}),null);assert.equal(reason,'room-changed');assert.equal(dungeonRestSettingRebase(a,before,roomView(later,true)),'retry');
- const after=await nextRoom(later,{...a,revision:later.state.revision},true,{sharedHeroControl:true});assert.ok(after);assert.equal(after.expedition.procedure.camp.miasma,false);assert.equal(after.expedition.procedure.camp.activities[hero],'goodSleep');assert.equal(dungeonRestSettingRebase(a,before,roomView(after,true)),'satisfied');
- const changed=await rest(later,'crow-camp-set',{field:'miasma',value:true});assert.equal(dungeonRestSettingRebase(a,before,roomView(changed,true)),'reject');
+ const after=await nextRoom(later,{...a,revision:later.state.revision},true,{sharedHeroControl:true});assert.ok(after);assert.equal(after.expedition.procedure.camp.miasma,true);assert.equal(after.expedition.procedure.camp.activities[hero],'goodSleep');assert.equal(dungeonRestSettingRebase(a,before,roomView(after,true)),'satisfied');
+ const changed=await rest(later,'crow-camp-set',{field:'hours',value:8});assert.equal(dungeonRestSettingRebase(a,before,roomView(changed,true)),'reject');
  const cancelled=await rest(later,'crow-camp-cancel');const newDraft=await rest(cancelled,'crow-camp-request');assert.equal(dungeonRestSettingRebase(a,before,roomView(newDraft,true)),'reject');assert.equal(await nextRoom(newDraft,{...a,revision:newDraft.state.revision},true,{sharedHeroControl:true}),null);
+});
+
+import {changeCrowDay} from '../scripts/vtt-preview/crow-day-procedure.mjs';
+test('dungeon rest defaults safe; only owned reversible food/wound choices are exposed and writable',async()=>{
+ let {room:r,hero,away,point}=fixture();
+ r.expedition={...r.expedition,clock:true,day:{...dawn},profiles:r.expedition.profiles.map(p=>({...p,away:false}))};
+ r.heroCards=r.heroCards.map(c=>({...c,crow:{...c.crow,wound1:1,wound2:1}}));
+ r=await cmd(r,'enter',{pointId:point});assert.ok(r);
+ const guest=(room,op,fields={})=>changeCrowDay(room,{kind:'expedition',op,revision:room.state.revision,serial:room.expedition.procedure?.serial??1,...fields},false,[room.heroCards.find(c=>c.id===hero)]);
+ r=guest(r,'crow-camp-request');assert.ok(r);assert.equal(r.expedition.procedure.camp.miasma,false);assert.equal(campPreview(r).canConfirm,true);
+ const view=procedureFor(r,false,[r.heroCards.find(c=>c.id===hero)]);assert.deepEqual(view.procedureRest.own.map(h=>h.id),[hero]);assert.equal(view.procedureRest.own[0].choice,'stock');assert.deepEqual(view.procedureRest.own[0].ordinary,[1,2]);assert.equal(view.procedure,undefined);
+ assert.equal(guest(r,'crow-camp-set',{field:'food',hero:away,value:'none'}),null);
+ assert.equal(guest(r,'crow-camp-set',{field:'miasma',hero,value:true}),null);
+ assert.equal(guest(r,'crow-camp-set',{field:'wounds',hero,value:3}),null);
+ r=guest(r,'crow-camp-set',{field:'food',hero,value:'equivalent'});assert.ok(r);assert.equal(campPreview(r).heroRows.find(h=>h.id===hero).foodOk,true);
+ r=guest(r,'crow-camp-set',{field:'wounds',hero,value:2});assert.ok(r);assert.equal(campPreview(r).heroRows.find(h=>h.id===hero).wound,2);
+ assert.equal(guest(r,'crow-confirm-camp',{requestId:uuid()}),null,'shared time and resources commit remains master decision');
+ const done=await rest(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);assert.equal(done.heroCards.find(c=>c.id===hero).crow.wound2,0);assert.equal(done.heroCards.find(c=>c.id===hero).crow.wound1,1);
+});
+test('auto-next requires true clock expiry, cannot replay, and rolls only once',async()=>{
+ let {room:r}=await restFixture(),calls=0;
+ const action={kind:'dungeon',op:'next',dungeonId:r.dungeon.id,turn:1,auto:true,revision:r.state.revision};
+ const run=(room,revision,now)=>nextRoom(room,{...action,revision},true,{sharedHeroControl:true,now:()=>now,random:()=>{calls++;return .99;}});
+ assert.equal(await run(r,r.state.revision,1000),null);assert.equal(calls,0);
+ const done=await run(r,r.state.revision,1000+30*60000);assert.ok(done);assert.equal(done.dungeonClock.turn,2);assert.equal(calls,1);
+ assert.equal(await run(done,done.state.revision,1000+30*60000),null);assert.equal(calls,1);
 });

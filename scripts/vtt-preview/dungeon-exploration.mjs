@@ -1,7 +1,7 @@
 // PT3 pp.13–16: DT = real table time. At each end, roll active DT usage
 // dice and d10 vs EN; 1 immediate, 2+ sign then encounter next DT at Ref's
 // choice. No invented elapsed fictional time, encounter composition or loot.
-import {changeDungeonClock,DUNGEON_TURN_MINUTES} from './dungeon-clock.mjs';
+import {changeDungeonClock,dungeonElapsed,DUNGEON_TURN_MINUTES} from './dungeon-clock.mjs';
 import {activeHeroCards} from './crow-lifecycle.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from './inventory.mjs';
 import {crowPlacement} from './crow-packing.mjs';
@@ -16,6 +16,23 @@ const pointId=p=>p.noteId??(p.visibilityKey?'legacy:'+p.visibilityKey:undefined)
 const safePoint=s=>typeof s==='string'&&s.length>0&&s.length<512;
 const int=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
 const dice=(n,random)=>Math.min(n,Math.max(1,1+Math.floor(random()*n)));
+// The private history is keyed by a stable POI, not by a visit UUID, scene
+// name or hex. A migrated room cannot prove its earlier unrecorded visits.
+export function readDungeonHistory(value){
+ if(!value||typeof value.complete!=='boolean'||!Array.isArray(value.visited)||value.visited.length>100000||
+    !value.visited.every(safePoint)||new Set(value.visited).size!==value.visited.length||
+    Object.keys(value).some(k=>!['complete','visited'].includes(k)))return;
+ return {complete:value.complete,visited:[...value.visited]};
+}
+export function dungeonHistoryOnRestore(value,dungeon){
+ const history=readDungeonHistory(value);
+ if(value!==undefined&&!history)throw new Error('Invalid dungeon history');
+ if(!dungeon)return history;
+ const remembered=history??{complete:false,visited:[]};
+ return remembered.visited.includes(dungeon.pointId)?remembered:
+   {...remembered,visited:[...remembered.visited,dungeon.pointId]};
+}
+
 // Only these canonical light sources have verified DT duration. A custom icon
 // or an unlit spare in a backpack is not a timed effect.
 const kinds=new Set(['crow-pt3-item-torch','crow-pt3-item-candle','crow-pt3-item-lantern']);
@@ -41,7 +58,7 @@ export function validDungeonContext(room,d=room.dungeon){
   party(room).every(h=>d.party.includes(h.id))&&d.party.every(i=>party(room).some(h=>h.id===i))&&d.lights.every(i=>candidates(room,d).some(c=>c.id===i&&c.remaining>0)));
 }
 export function readDungeon(value){
- if(!value||!id(value.id)||!safePoint(value.pointId)||!int(value.hex?.q,-1e9,1e9)||!int(value.hex?.r,-1e9,1e9)||!Array.isArray(value.party)||!value.party.length||value.party.length>100||!value.party.every(id)||new Set(value.party).size!==value.party.length||!int(value.en,1,5)||!Array.isArray(value.lights)||!value.lights.every(id)||new Set(value.lights).size!==value.lights.length||!Array.isArray(value.encounters)||value.encounters.length>100||!Array.isArray(value.results)||value.results.length>100)return;
+ if(!value||!id(value.id)||(value.greedEligibility!==undefined&&!['first','return','unknown'].includes(value.greedEligibility))||(value.greedLocked!==undefined&&typeof value.greedLocked!=='boolean')||!safePoint(value.pointId)||!int(value.hex?.q,-1e9,1e9)||!int(value.hex?.r,-1e9,1e9)||!Array.isArray(value.party)||!value.party.length||value.party.length>100||!value.party.every(id)||new Set(value.party).size!==value.party.length||!int(value.en,1,5)||!Array.isArray(value.lights)||!value.lights.every(id)||new Set(value.lights).size!==value.lights.length||!Array.isArray(value.encounters)||value.encounters.length>100||!Array.isArray(value.results)||value.results.length>100)return;
  const check=c=>c&&id(c.id)&&int(c.turn,1,Number.MAX_SAFE_INTEGER)&&int(c.die,1,10)&&int(c.en,1,5)&&['turn','noise'].includes(c.reason);
  const encounter=c=>check(c)&&c.die<=c.en&&(c.sceneId===undefined||id(c.sceneId));
  if(!value.encounters.every(encounter)||new Set(value.encounters.map(c=>c.id)).size!==value.encounters.length||value.lastCheck!==undefined&&!check(value.lastCheck)||!value.results.every(r=>r&&id(r.id)&&int(r.turn,1,Number.MAX_SAFE_INTEGER)&&typeof r.name==='string'&&r.name.length<=100&&typeof r.hero==='string'&&r.hero.length<=80&&Array.isArray(r.rolls)&&r.rolls.length>=1&&r.rolls.length<=2&&r.rolls.every(n=>int(n,1,6))&&int(r.remaining,0,2)))return;
@@ -54,10 +71,12 @@ const belongsToDungeon=(scene,d)=>scene.dungeonPointId===d.pointId||scene.dungeo
 const dungeonMapLabel=(room,d,s)=>({id:s.id,name:s.name??'',current:s.id===room.battleScene?.id,active:s.status==='active',encounterId:d.encounters.find(c=>c.sceneId===s.id)?.id});
 const dungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>belongsToDungeon(s,d));
 const attachableDungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>s.dungeonPointId===undefined&&!belongsToDungeon(s,d));
+// Also recognize marked rows from the first revision of the provenance schema.
+const greedLocked=(room,d)=>d.greedLocked===true||room.inventory?.entries.some(row=>row.dungeonFind?.dungeonId===d.id)===true;
 export function projectDungeon(room){
  const d=room.dungeon;if(!d)return;
  const point=pointAt(room,d.pointId,d.hex);
- return {...d,label:String(point?.authorFields?.name??point?.label??'').slice(0,120),lightChoices:candidates(room,d).map(({gear,...r})=>({...r,nameEn:crowPT3BaseItemById(gear.itemId).en,nameRu:crowPT3BaseItemById(gear.itemId).ru,canRefuel:lantern(gear)&&r.remaining<2&&Boolean(oil(room,r.holder))})),
+ return {...d,greedLocked:greedLocked(room,d),label:String(point?.authorFields?.name??point?.label??'').slice(0,120),lightChoices:candidates(room,d).map(({gear,...r})=>({...r,nameEn:crowPT3BaseItemById(gear.itemId).en,nameRu:crowPT3BaseItemById(gear.itemId).ru,canRefuel:lantern(gear)&&r.remaining<2&&Boolean(oil(room,r.holder))})),
   maps:dungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),attachableMaps:attachableDungeonMaps(room,d).map(s=>dungeonMapLabel(room,d,s)),
   resting:dungeonRestActive(room),activeBattle:room.battleScene?.status==='active'&&belongsToDungeon(room.battleScene,d)};
 }
@@ -98,10 +117,21 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
  if(action.op==='enter'){
   if(!dungeonEntryChoices(room).some(c=>c.pointId===action.pointId))return null;
   const dungeonClock={...changeDungeonClock(undefined,'start',now(),configured),shared:false};
-  return commit(room,{routeInputRevision:room.state.revision+1,villageVisit:undefined,dungeon:{id:crypto.randomUUID(),pointId:action.pointId,hex:{...room.state.position},party:party(room).map(h=>h.id),en:3,lights:[],encounters:[],results:[]},dungeonClock});
+  const history=room.dungeonHistory??{complete:false,visited:[]};
+  const known=history.visited.includes(action.pointId);
+  const greedEligibility=known?'return':history.complete?'first':'unknown';
+  const dungeonHistory=known?history:{...history,visited:[...history.visited,action.pointId]};
+  return commit(room,{routeInputRevision:room.state.revision+1,villageVisit:undefined,dungeonHistory,dungeon:{id:crypto.randomUUID(),pointId:action.pointId,hex:{...room.state.position},party:party(room).map(h=>h.id),greedEligibility,en:3,lights:[],encounters:[],results:[]},dungeonClock});
  }
  if(!d||action.dungeonId!==d.id||!validDungeonContext(room)||dungeonRestActive(room))return null;
  if(room.expedition?.procedure?.rest&&action.op==='exit')return null;
+ if(action.op==='greed-classify'){
+  const value=action.greedEligibility;
+  // Classification affects subsequent acquisitions only; never revise loot
+  // that already exists or re-enable a bonus by removing a found item.
+  if(!['first','return'].includes(value)||greedLocked(room,d)||room.dungeonClock.turn>3)return null;
+  return value===d.greedEligibility?room:commit(room,{dungeon:{...d,greedEligibility:value}});
+ }
  if(action.op==='en')return int(action.en,1,5)?commit(room,{dungeon:{...d,en:action.en}}):null;
  if(action.op==='light'||action.op==='douse'||action.op==='refuel'){
   const row=candidates(room).find(r=>r.id===action.entryId);if(!row)return null;
@@ -120,6 +150,7 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
  }
  if(action.op==='next'){
   if(action.turn!==room.dungeonClock.turn)return null;
+  if(action.auto===true&&(room.dungeonClock.runningSince===null||dungeonElapsed(room.dungeonClock,now())<(room.dungeonClock.durationMinutes??DUNGEON_TURN_MINUTES)*60000))return null;
   let next=d.lights.length?rollLights(room,d,d.lights,random,room.dungeonClock.turn):{...room,dungeon:{...d,results:[]}};
   next=checkEncounter(next,'turn',random);if(!next)return null;
   return commit(next,{dungeonClock:changeDungeonClock(room.dungeonClock,'next',now(),configured)});

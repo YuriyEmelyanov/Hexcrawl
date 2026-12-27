@@ -1,12 +1,13 @@
 import {useEffect,useRef,useState} from 'react';
 import {DungeonMaps,DungeonEncounterMap} from './VttDungeonMaps';
+import {DungeonGreed} from './VttDungeonGreed';
 import type {DungeonChoice,DungeonView} from '../scripts/vtt-preview/dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,MAX_DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,dungeonTurn,type DungeonClock,type DungeonClockDisplay,type DungeonClockOperation} from '../scripts/vtt-preview/dungeon-clock.mjs';
 
-export function VttDungeonClock({clock,display,language,disabled,send,hidden=false,configuredMinutes=DUNGEON_TURN_MINUTES,dungeon,choices=[],inside=false,onDungeon,onBattle,onCharacters,onRest}:{
+export function VttDungeonClock({clock,display,language,disabled,send,hidden=false,configuredMinutes=DUNGEON_TURN_MINUTES,dungeon,choices=[],inside=false,onDungeon,onOpenDungeon,onRest}:{
  clock?:DungeonClock;display?:DungeonClockDisplay;language:'ru'|'en';disabled:boolean;hidden?:boolean;configuredMinutes?:number;
  send?:(op:DungeonClockOperation)=>void;
- dungeon?:DungeonView;choices?:DungeonChoice[];inside?:boolean;onDungeon?:(op:string,fields?:Record<string,unknown>)=>Promise<boolean|undefined>;onBattle?:()=>void;onCharacters?:()=>void;onRest?:()=>void;
+ dungeon?:DungeonView;choices?:DungeonChoice[];inside?:boolean;onDungeon?:(op:string,fields?:Record<string,unknown>)=>Promise<boolean|undefined>;onOpenDungeon?:()=>void;onRest?:()=>void;
 }){
  const ru=language==='ru';
  // Calculate time from the elapsed duration measured by the host rather than
@@ -42,13 +43,10 @@ export function VttDungeonClock({clock,display,language,disabled,send,hidden=fal
    </svg>
    <div><small>{t('Ход','Turn')} {dt.number}</small><strong data-dungeon-remaining role="timer">{dt.remaining}</strong>{!dt.running&&<small role="status">{dt.complete?t('Ход окончен','Turn ended'):t('Пауза','Paused')}</small>}</div>
   </div>
-  {dungeon&&onDungeon&&<><div className="vtt-dungeon-actions"><button type="button" onClick={open} data-dungeon-expand title={t('Подземелье','Dungeon')} aria-label={t('Подземелье','Dungeon')}>☷{dungeon.encounters.length?` !${dungeon.encounters.length}`:''}</button><button type="button" data-dungeon-op="next" disabled={disabled} aria-label={t('Завершить текущий ход и начать следующий','End current turn and start the next')} title={t('Завершить ход: свет и встреча','End turn: light and encounter')} onClick={()=>void onDungeon('next',{turn:dt.number})}>»</button></div><dialog ref={dialog} className="vtt-dungeon-dialog" data-dungeon-workspace><header><strong>{dungeon.label||t('Подземелье','Dungeon')}</strong><button onClick={close} type="button" aria-label={t('Закрыть','Close')}>×</button></header>
-   <div className="vtt-dungeon-actions">{!dt.complete&&(dt.running?action('pause',t('Пауза','Pause'),'Ⅱ'):action('resume',t('Продолжить','Resume'),'▶'))}{clock?.shared?action('hide',t('Скрыть таймер от игроков','Hide clock from players'),'◉'):action('share',t('Показать таймер игрокам','Share clock with players'),'⊘')}<button type="button" disabled={disabled} onClick={()=>void onDungeon('next',{turn:dt.number})}>{t('Ход','Turn')} »</button></div>
-   <DungeonMaps dungeon={dungeon} ru={ru} disabled={disabled} send={onDungeon} openBattle={()=>{close();onBattle?.();}}/>
-   <section><strong>{t('Свет в руках','Held light')}</strong>{dungeon.lightChoices.length===0&&<small>{t('Возьмите факел, свечу или фонарь в руку героя.','Put a torch, candle or lantern in a hero’s hand.')}</small>}{dungeon.lightChoices.map(l=><div key={l.id} className="dungeon-light-row"><span>{l.hero} · {ru?l.nameRu:l.nameEn} <b>{l.remaining}d6</b></span>{l.remaining>0&&<button type="button" data-dungeon-light={l.id} aria-pressed={l.lit} disabled={disabled} onClick={()=>void onDungeon(l.lit?'douse':'light',{entryId:l.id})}>{l.lit?t('Погасить','Douse'):t('Зажечь','Light')}</button>}{l.canRefuel&&!l.lit&&<button type="button" disabled={disabled} data-dungeon-refuel={l.id} onClick={()=>void onDungeon('refuel',{entryId:l.id})}>{t('Масло','Oil')}</button>}</div>)}{dungeon.results.map(l=><small key={l.id} data-dungeon-light-result>{l.hero} · {l.name}: {l.rolls.join(', ')} → {l.remaining}d6</small>)}</section>
-   <section><div className="dungeon-light-row"><strong>{t('Встречи','Encounters')}</strong><label>EN <select aria-label={t('Число встречи','Encounter number')} value={dungeon.en} disabled={disabled} onChange={event=>void onDungeon('en',{en:Number(event.currentTarget.value)})}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={disabled} data-dungeon-noise onClick={()=>void onDungeon('noise')}>{t('Шум','Noise')}</button></div>{dungeon.lastCheck&&<small data-dungeon-last-check>{t('Последняя проверка','Last check')}: {dungeon.lastCheck.die}/{dungeon.lastCheck.en} · {dungeon.lastCheck.die<=dungeon.lastCheck.en?t('Встреча','Encounter'):t('Нет встречи','No encounter')}</small>}{dungeon.encounters.map(c=><div key={c.id} data-dungeon-encounter={c.id}><small>{t('Ход','Turn')} {c.turn} · {c.die===1?t('Сейчас','Now'):t('Признак → встреча в следующем ходу','Sign → encounter during next turn')}</small><div className="vtt-dungeon-actions">{!c.sceneId&&<DungeonEncounterMap dungeon={dungeon} encounterId={c.id} ru={ru} disabled={disabled} send={onDungeon} openBattle={()=>{close();onBattle?.();}}/>}<button type="button" data-dungeon-battle={c.id} disabled={disabled} onClick={async()=>{if(await onDungeon('battle',{encounterId:c.id})){close();onBattle?.();}}}>{c.sceneId?t('Открыть бой','Open battle'):t('Подготовить бой','Prepare battle')}</button><button type="button" data-dungeon-resolve={c.id} disabled={disabled} onClick={()=>void onDungeon('resolve',{encounterId:c.id})}>{c.sceneId?t('Вернуться к исследованию','Return to exploration'):t('Разыграна без боя','Resolved without battle')}</button></div></div>)}</section>
-   <button type="button" data-dungeon-rest-open onClick={()=>{close();onRest?.();}}>{t('Отдых','Rest')}</button><button type="button" onClick={()=>{close();onCharacters?.();}}>{t('Герои и добыча','Heroes and loot')}</button>{dt.number<=3&&<small>{t(`Первая вылазка: добыча, найденная в этом ходу, +${(4-dt.number)*10}% (мастер подтверждает условие).`,`First visit: treasure found this turn +${(4-dt.number)*10}% (Ref confirms eligibility).`)}</small>}<small>{t('Остальные эффекты, находки и вымышленное время определяет ведущий. Ход — реальное время.','The Ref adjudicates other effects, treasure and fictional time. Turns use real time.')}</small><button type="button" data-dungeon-exit disabled={disabled||dungeon.lights.length>0||dungeon.encounters.length>0||dungeon.activeBattle} onClick={async()=>{if(await onDungeon('exit'))close();}}>{t('Выйти из подземелья','Leave dungeon')}</button>{(dungeon.lights.length>0||dungeon.encounters.length>0)&&<small>{t('Перед выходом погасите свет и завершите встречи.','Douse lights and resolve encounters before leaving.')}</small>}
-  </dialog></>}
+  {dungeon&&onDungeon&&<><div className="vtt-dungeon-actions">
+   <button type="button" onClick={onOpenDungeon} data-dungeon-expand title={t('Подземелье','Dungeon')} aria-label={t('Подземелье','Dungeon')}>☷{dungeon.encounters.length?` !${dungeon.encounters.length}`:''}</button>
+   <button type="button" data-dungeon-op="next" disabled={disabled} aria-label={t('Завершить текущий ход и начать следующий','End current turn and start the next')} title={t('Завершить ход: свет и встреча','End turn: light and encounter')} onClick={()=>void onDungeon('next',{turn:dt.number})}>»</button>
+  </div>{!dungeon.lights.length&&<small className="vtt-dungeon-urgent" data-dungeon-dark>{t('Нет света','No light')}</small>}</>}
   {send&&!dungeon&&<div className="vtt-dungeon-actions">
    {!dt.complete&&(dt.running?action('pause',t('Пауза','Pause'),'Ⅱ'):action('resume',t('Продолжить','Resume'),'▶'))}
    {action('next',dt.complete?t('Начать следующий ход','Start next turn'):t('Завершить текущий ход и начать следующий','End current turn and start the next'),'»')}
@@ -56,6 +54,43 @@ export function VttDungeonClock({clock,display,language,disabled,send,hidden=fal
    {action('end',t('Закончить исследование подземелья','End dungeon exploration'),'■')}
   </div>}
  </div>;
+}
+
+// A persistent workspace, not a modal: switching to Chat/Characters/Battle
+// must never be blocked by exploration management. The timer widget remains a
+// shortcut to this one surface; no duplicate heroes/loot or greed estimate.
+export function VttDungeonWorkspace({dungeon,clock,language,disabled,send,onDungeon,onBattle,onRest,onAddMap}:{
+ dungeon:DungeonView;clock?:DungeonClock;language:'ru'|'en';disabled:boolean;
+ send:(op:DungeonClockOperation)=>void;onDungeon:(op:string,fields?:Record<string,unknown>)=>Promise<boolean|undefined>;
+ onBattle:()=>void;onRest:()=>void;onAddMap:()=>void;
+}){
+ const ru=language==='ru',t=(r:string,en:string)=>ru?r:en,turn=clock?.turn??1;
+ const locked=disabled||dungeon.resting;
+ const clockAction=(op:DungeonClockOperation,label:string,icon:string)=><button type="button" data-dungeon-op={op} aria-label={label} title={label} disabled={locked} onClick={()=>send(op)}>{icon}</button>;
+ const exitBlocked=dungeon.lights.length>0||dungeon.encounters.length>0||dungeon.activeBattle||dungeon.resting;
+ return <section className="vtt-dungeon-workspace" data-dungeon-workspace aria-label={t('Управление подземельем','Dungeon management')}>
+  <header><strong>{dungeon.label||t('Подземелье','Dungeon')}</strong><small>{t('Ход','Turn')} {turn}</small></header>
+  {dungeon.resting?<button type="button" data-dungeon-rest-open onClick={onRest}>{t('Отдых в подземелье','Dungeon rest')}</button>:<>
+   <div className="vtt-dungeon-actions vtt-dungeon-toolbar">
+    {clock&&clock.elapsedMs<(clock.durationMinutes??DUNGEON_TURN_MINUTES)*60000&&(clock.runningSince!==null?clockAction('pause',t('Пауза','Pause'),'Ⅱ'):clockAction('resume',t('Продолжить','Resume'),'▶'))}
+    {clock?.shared?clockAction('hide',t('Скрыть таймер от игроков','Hide clock from players'),t('Скрыть','Hide')):clockAction('share',t('Показать таймер игрокам','Share clock with players'),t('Показать','Share'))}
+    <button type="button" data-dungeon-next-panel title={t('Завершить текущий ход и начать следующий','End current turn and start the next')} disabled={locked} onClick={()=>void onDungeon('next',{turn})}>{t('Ход','Turn')} »</button>
+   </div>
+   <DungeonGreed dungeon={dungeon} turn={turn} ru={ru} disabled={locked} send={onDungeon}/>
+   <DungeonMaps dungeon={dungeon} ru={ru} disabled={locked} send={onDungeon} openBattle={onBattle} addMap={onAddMap}/>
+   <section><header><strong>{t('Свет','Light')}</strong>{!dungeon.lights.length&&<small className="vtt-dungeon-urgent">{t('Нет света','No light')}</small>}</header>
+    {!dungeon.lightChoices.length&&<small>{t('Нет факелов, свечей или фонарей в руках','No torches, candles or lanterns in hand')}</small>}
+    {dungeon.lightChoices.map(l=><div key={l.id} className="dungeon-light-row"><span>{l.hero} · {ru?l.nameRu:l.nameEn} <b>{l.remaining}d6</b></span>{l.remaining>0&&<button type="button" data-dungeon-light={l.id} aria-pressed={l.lit} disabled={locked} onClick={()=>void onDungeon(l.lit?'douse':'light',{entryId:l.id})}>{l.lit?t('Погасить','Douse'):t('Зажечь','Light')}</button>}{l.canRefuel&&!l.lit&&<button type="button" disabled={locked} data-dungeon-refuel={l.id} onClick={()=>void onDungeon('refuel',{entryId:l.id})}>{t('Масло','Oil')}</button>}</div>)}
+    {dungeon.results.map(l=><small key={l.id} data-dungeon-light-result>{l.hero} · {l.name}: {l.rolls.join(', ')} → {l.remaining}d6</small>)}
+   </section>
+   <section><div className="dungeon-light-row"><strong>{t('Встречи','Encounters')}</strong><span className="vtt-dungeon-en"><button type="button" data-dungeon-en="down" disabled={locked||dungeon.en===1} aria-label={t('Уменьшить EN','Decrease EN')} onClick={()=>void onDungeon('en',{en:dungeon.en-1})}>−</button><span>EN {dungeon.en}</span><button type="button" data-dungeon-en="up" disabled={locked||dungeon.en===5} aria-label={t('Увеличить EN','Increase EN')} onClick={()=>void onDungeon('en',{en:dungeon.en+1})}>+</button></span><button type="button" disabled={locked} data-dungeon-noise title={t('Дополнительная проверка из-за громкого действия','Extra encounter check for a loud action')} onClick={()=>void onDungeon('noise')}>{t('Шум','Noise')}</button></div>
+    {dungeon.lastCheck&&<small data-dungeon-last-check>{t('Последняя проверка','Last check')}: {dungeon.lastCheck.die}/{dungeon.lastCheck.en} · {dungeon.lastCheck.die<=dungeon.lastCheck.en?t('Встреча','Encounter'):t('Нет встречи','No encounter')}</small>}
+    {dungeon.encounters.map(c=><div key={c.id} data-dungeon-encounter={c.id}><small>{t('Ход','Turn')} {c.turn} · {c.die===1?t('Сейчас','Now'):t('Признак → встреча в следующем ходу','Sign → encounter during next turn')}</small><div className="vtt-dungeon-encounter-actions">{!c.sceneId&&<DungeonEncounterMap dungeon={dungeon} encounterId={c.id} ru={ru} disabled={locked} send={onDungeon} openBattle={onBattle}/>}<button type="button" data-dungeon-battle={c.id} disabled={locked} onClick={async()=>{if(await onDungeon('battle',{encounterId:c.id}))onBattle();}}>{c.sceneId?t('Открыть бой','Open battle'):t('Подготовить бой','Prepare battle')}</button><button type="button" data-dungeon-resolve={c.id} disabled={locked} onClick={()=>void onDungeon('resolve',{encounterId:c.id})}>{c.sceneId?t('Вернуться к исследованию','Return to exploration'):t('Разыграна без боя','Resolved without battle')}</button></div></div>)}
+   </section>
+   <div className="dungeon-light-row"><button type="button" data-dungeon-rest-open disabled={locked} onClick={onRest}>{t('Отдых','Rest')}</button><button type="button" data-dungeon-exit disabled={locked||exitBlocked} onClick={()=>void onDungeon('exit')}>{t('Выйти из подземелья','Leave dungeon')}</button></div>
+   {exitBlocked&&<small>{[dungeon.activeBattle&&t('Завершите бой','Finish battle'),dungeon.encounters.length>0&&t('Разыграйте встречи','Resolve encounters'),dungeon.lights.length>0&&t('Погасите свет','Douse lights')].filter(Boolean).join(' · ')}</small>}
+  </>}
+ </section>;
 }
 
 // The field is a game setting, not a local widget preference or current-turn edit.

@@ -10,10 +10,10 @@ import {VTT_CLIMATE_LABELS,type VttClimate} from './vttCalendar'
 import './crows-procedure.css'
 type Action=Record<string,unknown>
 type Send=(a:Action)=>Promise<boolean|undefined>
-export type HexcrawlPage='roles'|'encounters'|'movement'|'visibility'|'camp'
+export type HexcrawlPage='roles'|'encounters'|'movement'|'visibility'|'camp'|'dungeon'
 type Page=HexcrawlPage
 export function HexcrawlLocalTabs({pages,page,onSelect,ru,pendingMovement}:{pages:Page[],page:Page,onSelect:(p:Page)=>void,ru:boolean,pendingMovement?:boolean}){
- const labels:Record<Page,[string,string]>={roles:['Роли','Roles'],encounters:['Встречи','Encounters'],movement:['Перемещение','Movement'],visibility:['Видимость','Visibility'],camp:['Лагерь','Camp']};
+ const labels:Record<Page,[string,string]>={roles:['Роли','Roles'],encounters:['Встречи','Encounters'],movement:['Перемещение','Movement'],visibility:['Видимость','Visibility'],camp:['Лагерь','Camp'],dungeon:['Подземелье','Dungeon']};
  return <nav className="cp-tabs crow-local-tabs hexcrawl-local-tabs" aria-label={ru?'Гекскроул':'Hexcrawl'}>{pages.map(n=><button key={n} type="button" data-hexcrawl-local-tab={n} aria-pressed={page===n} onClick={()=>onSelect(n)}>{labels[n][ru?0:1]}{n==='movement'&&pendingMovement&&<span className="hexcrawl-pending-dot" aria-label={ru?'Ожидает подтверждения':'Awaiting confirmation'}> •</span>}</button>)}</nav>
 }
 type RestPhase={phase:'draft'|'event'|'miasma';elapsed?:number;canCancel?:boolean}
@@ -56,6 +56,20 @@ export function RestActivityEditor({h,roster,ru,lock,campSet,compact=false}:{h:a
  {activity==='manual'&&<small>{t('Ремесло, опознание и разделка пока разрешаются мастером без автоматического изменения запасов.','Crafting, identification and harvesting are adjudicated by the GM; stocks are not changed automatically.')}</small>}
  {(activity==='watch'||!compact&&activity!=='none'&&activity!=='goodSleep')&&<label>{t('Часы дозора','Watch hours')}<input type="number" min="0" max="24" disabled={lock} key={h.watchHours} defaultValue={h.watchHours??0} onBlur={ev=>{const n=Number(ev.target.value);if(n!==(h.watchHours??0))void campSet('watchHours',n,h.id)}}/></label>}
  </>;
+}
+function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){
+ const t=(r:string,en:string)=>ru?r:en,choice=h.choice??'stock',ordinary=h.ordinary??[];
+ const food=choice==='equivalent'?t('Накормили','Provided'):choice==='none'?t('Без еды','No food'):t('Запасы','Provisions');
+ const issues=!(h.foodOk??h.ok)?t('Нет еды','No food'):h.sleep<4?t('Недосып','Short sleep'):'';
+ return <section className="cp-dungeon-person" data-camp-person={h.name}>
+  {master?<button type="button" className="cp-dungeon-person-toggle" aria-expanded={!!expanded} onClick={onToggle}><strong>{h.name}</strong><span>{food} · {restActivityLabel(h.activity,ru)}{issues?' · '+issues:''}</span></button>:<strong>{h.name} · {h.sleep}{t(' ч сна',' h sleep')}{issues?' · '+issues:''}</strong>}
+  {(!master||expanded)&&<>
+   <div className="cp-row cp-rest-choices" role="group" aria-label={t('Питание · ','Food · ')+h.name}>{(['stock','equivalent','none'] as const).map((key,i)=><button type="button" key={key} aria-pressed={choice===key} disabled={lock} onClick={()=>void campSet('food',key,h.id)}>{[t('Запасы','Provisions'),t('Накормили','Provided'),t('Без еды','No food')][i]}</button>)}</div>
+   <RestActivityEditor h={h} roster={roster} ru={ru} lock={lock} campSet={campSet} compact/>
+   {ordinary.length>1&&h.ok&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Снять рану · ','Heal wound · ')+h.name}>{ordinary.map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound===n} onClick={()=>void campSet('wounds',n,h.id)}>{n}</button>)}</div>}
+   {h.healTwo&&h.ok&&ordinary.length>2&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Вторая рана · ','Second wound · ')+h.name}>{ordinary.filter((n:number)=>n!==h.wound).map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound2===n} onClick={()=>void campSet('miasmaWound2',n,h.id)}>{n}</button>)}</div>}
+  </>}
+ </section>
 }
 function MiasmaStatus({profile,ru}:{profile:any,ru:boolean}){
  const pairs=miasmaPairs(profile)
@@ -155,11 +169,13 @@ function FlatRoleResult({hero,role,ru,lock,run}:{hero:Hero,role?:Assignment,ru:b
  const label=t('Ступень ','Tier ')+(['','I','II','III'][role.tier]??role.tier),effect=restResult(role,ru);
  return raw?<span className="cp-result-detail" data-expanded={expanded||undefined}><button type="button" className="cp-role-result" title={raw} aria-describedby={'crow-dice-'+hero.id} aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{label}{effect&&' · '+effect}</button><span id={'crow-dice-'+hero.id} role="tooltip" className="cp-result-dice">{raw}</span></span>:<span>{label}{effect&&' · '+effect}</span>;
 }
-export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext,openBattle,campStock,mapPanels,page:controlledPage,onPageChange}:{j:Journey,ru:boolean,disabled:boolean,send:Send,initial?:Page,legacyNext?:()=>void,openBattle?:()=>void,campStock?:CampStock,mapPanels?:{movement:ReactNode;visibility:ReactNode;pendingMovement:boolean},page?:Page,onPageChange?:(p:Page)=>void}){
+export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext,openBattle,campStock,mapPanels,dungeonPanel,page:controlledPage,onPageChange}:{j:Journey,ru:boolean,disabled:boolean,send:Send,initial?:Page,legacyNext?:()=>void,openBattle?:()=>void,campStock?:CampStock,mapPanels?:{movement:ReactNode;visibility:ReactNode;pendingMovement:boolean},dungeonPanel?:ReactNode,page?:Page,onPageChange?:(p:Page)=>void}){
  const t=(r:string,en:string)=>ru?r:en
  const [localPage,setLocalPage]=useState<Page>(initial),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[skip,askSkip]=useState(false)
  const [campDetail,setCampDetail]=useState<'conditions'|'checks'|'recovery'|'history'>('recovery')
- const page=j.dungeonInside?'camp':controlledPage??localPage,setPage=onPageChange??setLocalPage;
+ const [restEditHero,setRestEditHero]=useState<string|null>(null)
+ const selectedPage=controlledPage??localPage,setPage=onPageChange??setLocalPage;
+ const page=j.dungeonInside?(['dungeon','camp',...(j.master&&mapPanels?['visibility']:[])].includes(selectedPage)?selectedPage:'dungeon'):selectedPage==='dungeon'?'roles':selectedPage;
  const panelRef=useRef<HTMLElement>(null);
  const [focusRequest,setFocusRequest]=useState<{page:Page,focus:PartyDecision['kind']}|null>(null);
  const p=j.procedure,serial=p?.serial??j.procedureSerial??1,roles=p?.roles??j.procedureRoles??[]
@@ -171,7 +187,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  const phase=rest?.phase
  const interrupted=(p as (DayProcedure&{interrupted?:{elapsed:number,food:number,feed:number}})|undefined)?.interrupted
  const last=p?.last as (NonNullable<DayProcedure['last']>&{elapsed?:number;missed?:{id:string;name:string}[]})|undefined
- useEffect(()=>{if(phase)setPage('camp');if(phase==='draft')setCampDetail('recovery')},[phase])
+ useEffect(()=>{if(phase)setPage('camp');if(phase==='draft'){setCampDetail('recovery');setRestEditHero(null)}},[phase])
  useEffect(()=>{const open=(ev:Event)=>{
   const request=(ev as CustomEvent<Page|{page:Page,focus:PartyDecision['kind']}>).detail;
   if(typeof request==='string'){setPage(request);setFocusRequest(null)}
@@ -213,19 +229,39 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  const attestTime=!!preview?.canConfirmWithTimeAttestation&&!p?.camp.afterThreeDT;
  const startAllowed=!!preview?.canConfirm||attestTime
  const eligible=j.master?roster.length>0:roster.some(h=>h.editable)
- const procedurePages:Page[]=j.dungeonInside?['camp']:phase?(phase==='draft'&&j.master&&(travelChecks.some(unresolvedEncounter)||!preview?.checksReady)?['encounters','camp']:['camp']):j.master?['roles','encounters','camp']:['roles','camp'];
- const pages:Page[]=j.dungeonInside?['camp']:mapPanels?[...procedurePages.filter(n=>n!=='camp'),'movement','visibility','camp']:procedurePages;
- useEffect(()=>{if(j.dungeonInside)setPage('camp')},[j.dungeonInside]);
+ const procedurePages:Page[]=j.dungeonInside?['dungeon','camp']:phase?(phase==='draft'&&j.master&&(travelChecks.some(unresolvedEncounter)||!preview?.checksReady)?['encounters','camp']:['camp']):j.master?['roles','encounters','camp']:['roles','camp'];
+ const pages:Page[]=j.dungeonInside?['dungeon',...(j.master&&mapPanels?['visibility' as const]:[]),'camp']:mapPanels?[...procedurePages.filter(n=>n!=='camp'),'movement','visibility','camp']:procedurePages;
+ useEffect(()=>{if(j.dungeonInside)setPage(phase?'camp':'dungeon')},[j.dungeonInside]);
  return <section ref={panelRef} className="cp-panel cp-inline" data-crows-day-workspace data-crows-dungeon-workspace={j.dungeonInside||undefined} aria-label={t('День путешествия','Travel day')}>
- {!j.dungeonInside&&<HexcrawlLocalTabs pages={pages} page={page} onSelect={setPage} ru={ru} pendingMovement={mapPanels?.pendingMovement}/>}
+ {<HexcrawlLocalTabs pages={pages} page={page} onSelect={setPage} ru={ru} pendingMovement={mapPanels?.pendingMovement}/>}
+ {j.dungeonInside&&page==='dungeon'&&(dungeonPanel??<div className="cp-overview"><strong>{t('Отряд в подземелье','Party in dungeon')}</strong><button type="button" data-dungeon-rest-request={!phase||undefined} disabled={lock||!eligible} onClick={phase?()=>setPage('camp'):request}>{t('Отдых','Rest')}</button></div>)}
  {mapPanels&&page==='movement'&&mapPanels.movement}
  {mapPanels&&page==='visibility'&&mapPanels.visibility}
- {!phase&&eligible&&(!mapPanels||page==='camp'||page==='movement')&&<button type="button" className="cp-primary cp-camp-request" data-dungeon-rest-request={j.dungeonInside||undefined} disabled={lock} onClick={request}>{j.dungeonInside?t('Отдых в подземелье','Dungeon rest'):t('Разбить лагерь','Make camp')}</button>}
+ {!phase&&eligible&&(j.dungeonInside?page==='camp':!mapPanels||page==='camp'||page==='movement')&&<button type="button" className="cp-primary cp-camp-request" data-dungeon-rest-request={j.dungeonInside||undefined} disabled={lock} onClick={request}>{j.dungeonInside?t('Отдых в подземелье','Dungeon rest'):t('Разбить лагерь','Make camp')}</button>}
 
  {phase&&page!=='camp'&&<button type="button" className="cp-primary" onClick={()=>setPage('camp')}>{t('Лагерь · ждёт решения','Camp · decision pending')}</button>}
  {error&&<p role="alert" className="cp-alert">{error}</p>}
  {busy?<small aria-live="polite">{t('Отправка…','Sending…')}</small>:notice&&<small aria-live="polite">{notice}</small>}
- {j.master&&page==='camp'&&phase==='draft'&&p&&preview&&<>
+ {j.master&&j.dungeonInside&&page==='camp'&&phase==='draft'&&p&&preview&&<>
+  <div className="cp-overview" data-crow-rest-plan-summary tabIndex={-1}><strong>{p.camp.hours}{t(' ч отдыха',' h rest')} · {p.camp.sleep}{t(' ч сна',' h sleep')}</strong><span>{t('Рационы','Rations')} −{debit('food')}{debit('feed')>0?' · '+t('Корм','Feed')+' −'+debit('feed'):''}</span>
+   <div className="cp-row cp-rest-choices" role="group" aria-label={t('Миазма','Miasma')}>{[false,true].map(value=><button type="button" key={String(value)} data-dungeon-rest-miasma={String(value)} aria-pressed={p.camp.miasma===value} disabled={lock} onClick={()=>void campSet('miasma',value)}>{value?t('В миазме','In Miasma'):t('Вне миазмы','Outside Miasma')}</button>)}</div>
+  </div>
+  {missing.length>0&&<p data-crow-draft-warning className="cp-alert" role="status">{t('Нет еды: ','No food: ')}{missing.map((h:any)=>h.name).join(', ')}</p>}
+  {shortSleep.length>0&&<p data-crow-draft-warning className="cp-alert" role="status">{t('Недосып: ','Short sleep: ')}{shortSleep.map((h:any)=>h.name).join(', ')}</p>}
+  {petMissing.length>0&&<p data-crow-draft-warning className="cp-alert">{t('Нет корма: ','No feed: ')}{petMissing.map((h:any)=>h.name).join(', ')}</p>}
+  {!preview.timing&&<p data-crow-draft-warning className="cp-alert">{t('Нужны ≥6 ч отдыха и ≥4 ч сна.','Need ≥6 h rest and ≥4 h sleep.')}</p>}
+  {preview.cooldown>0&&!p.camp.afterThreeDT&&<p data-crow-draft-warning className="cp-alert">{t('До следующего отдыха: ','Until next rest: ')}{preview.cooldown}{t(' мин',' min')}</p>}
+  {preview.cooldownUnknown&&!p.camp.afterThreeDT&&<p data-crow-draft-warning className="cp-alert">{t('Неизвестно, прошло ли 6 ч / 3 ДТ.','6 h / 3 DT elapsed not known.')}</p>}
+  {!startAllowed&&preview.timing&&!preview.cooldown&&!preview.cooldownUnknown&&<p data-crow-draft-warning className="cp-alert">{t('Сначала завершите встречу или бой.','Finish the encounter or battle first.')}</p>}
+  <div className="cp-row cp-confirm"><button type="button" className="cp-primary" data-crow-rest-start disabled={lock||!startAllowed} onClick={()=>run({op:'crow-confirm-camp',requestId:crypto.randomUUID(),...(attestTime&&{afterThreeDT:true})})}>{attestTime?t('Отдых · 6 ч / 3 ДТ прошли','Rest · 6 h / 3 DT elapsed'):t('Начать отдых','Start rest')}</button><button type="button" className="secondary" disabled={lock} onClick={()=>run({op:'crow-camp-cancel'})}>{t('Отменить','Cancel')}</button><button type="button" className="secondary" data-camp-detail="conditions" aria-pressed={campDetail==='conditions'} onClick={()=>setCampDetail(campDetail==='conditions'?'recovery':'conditions')}>{t('Условия','Conditions')}</button></div>
+  {campDetail==='conditions'&&<section className="cp-camp-detail" data-camp-panel="conditions">
+   <div className="cp-row"><label>{t('Отдых, ч','Rest, h')}<input disabled={lock} type="number" min="0" max="24" key={p.camp.hours} defaultValue={p.camp.hours} onBlur={ev=>{const n=Number(ev.target.value);if(n!==p.camp.hours)void campSet('hours',n)}}/></label><label>{t('Сон, ч','Sleep, h')}<input disabled={lock} type="number" min="0" max={p.camp.hours} key={p.camp.sleep} defaultValue={p.camp.sleep} onBlur={ev=>{const n=Number(ev.target.value);if(n!==p.camp.sleep)void campSet('sleep',n)}}/></label><label>{t('Встреча, мин','Encounter, min')}<input data-dungeon-rest-minute type="number" min="0" max={p.camp.hours*60} key={p.camp.dungeonCheckMinute} defaultValue={p.camp.dungeonCheckMinute??p.camp.hours*30} disabled={lock} onBlur={ev=>{const n=Number(ev.target.value);if(n!==p.camp.dungeonCheckMinute)void campSet('dungeonCheckMinute',n)}}/></label></div>
+   {!preview.dungeonCooldownTracked&&preview.cooldown>0&&!p.camp.afterThreeDT&&<button type="button" disabled={lock} onClick={()=>void campSet('afterThreeDT',true)}>{t('Прошло три ДТ','Three DTs elapsed')}</button>}
+   <div className="cp-row cp-rest-choices" role="group" aria-label={t('Питание отряда','Party food')}>{(['stock','equivalent','none'] as const).map((key,i)=><button key={key} aria-pressed={(p.camp.foodDefault??'stock')===key} disabled={lock} onClick={()=>void campSet('foodDefault',key)}>{[t('Запасы','Provisions'),t('Накормили всех','All fed'),t('Без еды','No food')][i]}</button>)}</div>
+  </section>}
+  <div className="cp-dungeon-roster">{preview.heroRows.map((h:any)=><DungeonRestPerson key={h.id} h={h} roster={roster} ru={ru} lock={lock} campSet={campSet} master expanded={restEditHero===h.id} onToggle={()=>setRestEditHero(restEditHero===h.id?null:h.id)}/>)}</div>
+ </>}
+ {j.master&&!j.dungeonInside&&page==='camp'&&phase==='draft'&&p&&preview&&<>
   <div className="cp-overview" data-crow-rest-plan-summary tabIndex={-1}><strong>{p.camp.hours}{t(' ч отдыха',' h rest')} · {p.camp.sleep}{t(' ч сна',' h sleep')}</strong>
   <span>{t('Рационы','Rations')} {debit('food')} · {t('Корм','Feed')} {debit('feed')}{debit('gold')>0&&' · '+t('Ночлег','Lodging')+' '+debit('gold')+t(' зм',' gc')}</span><span>{j.dungeonInside?t('Подземелье','Dungeon'):p.camp.outdoors?t('Дикая местность','Outdoors'):t('Укрытие','Shelter')} · {p.camp.miasma?t('Миазма','Miasma'):t('Вне Миазмы','Outside Miasma')}</span>
   <span>{t('План','Plan')}: {t('встречи','encounters')} {plan.filter(c=>c.enabled&&(c.kind==='camp'||c.kind==='shelter')).length} · {t('Миазма','Miasma')} {plan.filter(c=>c.enabled&&c.kind==='miasma').length}{plan.some(c=>c.enabled&&c.conditional)?' · '+t('условные','conditional')+' '+plan.filter(c=>c.enabled&&c.conditional).length:''}</span><small>{t('Аудитория','Audience')}: {t('мастер','GM')} {plan.filter(c=>c.enabled&&c.audience==='master').length} · {t('общий чат','shared chat')} {plan.filter(c=>c.enabled&&c.audience==='all').length}</small></div>
@@ -301,8 +337,9 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  </section>}
  {page==='camp'&&<>
  {!phase&&!j.dungeonInside&&<p className="cp-muted">{t('Отдых отряда начинается только после подтверждения мастера.','Party rest begins only once the GM confirms.')}</p>}
- {!j.master&&phase&&<><p role="status" className="cp-overview">{phase==='draft'?t('Заявка на отдых отправлена · решение мастера','Rest requested · awaiting GM'):t('Отряд отдыхает','Party resting')}{rest?.elapsed? ' · '+rest.elapsed+t(' мин',' min'):''}</p>{phase==='draft'&&rest?.canCancel&&<button type="button" className="secondary" disabled={lock} onClick={()=>run({op:'crow-camp-cancel'})}>{t('Отменить заявку','Cancel request')}</button>}</>}
- {!j.master&&page==='camp'&&phase==='draft'&&!!j.procedureRest?.own?.length&&<div className="cp-overview">
+ {!j.master&&phase&&<><p role="status" className="cp-overview">{phase==='draft'?(j.dungeonInside?t('Подготовка отдыха','Preparing rest'):t('Заявка на отдых отправлена · решение мастера','Rest requested · awaiting GM')):t('Отряд отдыхает','Party resting')}{rest?.elapsed? ' · '+rest.elapsed+t(' мин',' min'):''}</p>{phase==='draft'&&rest?.canCancel&&<button type="button" className="secondary" disabled={lock} onClick={()=>run({op:'crow-camp-cancel'})}>{t('Отменить заявку','Cancel request')}</button>}</>}
+ {!j.master&&j.dungeonInside&&page==='camp'&&phase==='draft'&&!!j.procedureRest?.own?.length&&<div className="cp-dungeon-roster">{j.procedureRest.own.map(h=><DungeonRestPerson key={h.id} h={h} roster={j.heroes.filter(k=>!k.away)} ru={ru} lock={lock} campSet={campSet}/>)}</div>}
+ {!j.master&&!j.dungeonInside&&page==='camp'&&phase==='draft'&&!!j.procedureRest?.own?.length&&<div className="cp-overview">
  <span>{t('Ваши герои: ','Your heroes: ')}{j.procedureRest.own.filter(h=>h.foodOk).length}/{j.procedureRest.own.length}{t(' с едой',' fed')}</span>
  {j.procedureRest.own.filter(h=>!h.foodOk||h.sleep<4).map(h=><small className="cp-alert" key={h.id}>{h.name} · {!h.foodOk?t('нет еды','no food'):t('недосып','short sleep')}</small>)}
  <section className="cp-camp-detail"><strong>{t('Ваш дозор и запасы','Your watch and provisions')}</strong>{j.procedureRest.own.map(h=><div className="cp-plan-row" key={h.id}><span>{h.name} · {h.sleep}{t(' ч сна',' h sleep')} · {h.plannedRations}{t(' из запасов',' from provisions')}</span>{lodgingSelect(h)}<RestActivityEditor h={h} roster={j.heroes.filter(k=>!k.away)} ru={ru} lock={lock} campSet={campSet}/></div>)}</section>

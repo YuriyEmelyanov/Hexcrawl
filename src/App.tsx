@@ -21,7 +21,7 @@ import {pace as partyPace,travelPaceLocked,type Journey} from './expedition';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {readDungeon,type DungeonState,type DungeonView,type DungeonChoice} from '../scripts/vtt-preview/dungeon-exploration.mjs';
-import {VttDungeonClock,VttDungeonDurationSetting} from './VttDungeonClock';
+import {VttDungeonClock,VttDungeonDurationSetting,VttDungeonWorkspace} from './VttDungeonClock';
 import {readDungeonClock,readDungeonTurnMinutes,DUNGEON_TURN_MINUTES,type DungeonClock,type DungeonClockDisplay} from '../scripts/vtt-preview/dungeon-clock.mjs';
 import {VttEffectWidget} from './VttTimeControls';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel';
@@ -17276,7 +17276,7 @@ export function App() {
       </div>
       <div {...vttTabPanel('battle')}>{staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden/>}</div>
       <div {...vttTabPanel('hexcrawl')}>
-      {vttReady&&!vttAsPlayer&&vttView?.expedition?.day?<CrowsDayProcedure key={'day-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} legacyNext={()=>void sendVttAction('expedition',{op:'rest'})} page={hexcrawlPage} onPageChange={setHexcrawlPage} mapPanels={{movement:renderMovementPanel(),visibility:renderVisibilityPanel(),pendingMovement:vttView?.proposal!=null}}/>:
+      {vttReady&&!vttAsPlayer&&vttView?.expedition?.day?<CrowsDayProcedure key={'day-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} legacyNext={()=>void sendVttAction('expedition',{op:'rest'})} page={hexcrawlPage} onPageChange={setHexcrawlPage} dungeonPanel={vttView.dungeon&&<VttDungeonWorkspace dungeon={vttView.dungeon} clock={vttView.dungeonClock} language={language} disabled={vttCommandBusy||!vttReady} send={op=>void sendVttAction('dungeon-clock',{op})} onDungeon={sendDungeon} onBattle={openDungeonBattle} onRest={openDungeonRest} onAddMap={()=>battleUi.current?.startNewAt(vttView.dungeon!.hex)}/>} mapPanels={{movement:renderMovementPanel(),visibility:renderVisibilityPanel(),pendingMovement:vttView?.proposal!=null}}/>:
         (vttReady||vttAsPlayer)&&<section className="cp-panel cp-inline hexcrawl-standard">
           <HexcrawlLocalTabs pages={vttAsPlayer?['visibility']:['movement','visibility']} page={vttAsPlayer||hexcrawlPage==='visibility'?'visibility':'movement'} onSelect={setHexcrawlPage} ru={language==='ru'} pendingMovement={vttView?.proposal!=null}/>
           {vttAsPlayer||hexcrawlPage==='visibility'?renderVisibilityPanel():renderMovementPanel()}
@@ -17500,9 +17500,33 @@ export function App() {
   };
   const sendDungeon=async(op:string,fields:Record<string,unknown>={})=>{
     const result=await sendVttAction('dungeon',{op,dungeonId:vttView?.dungeon?.id,ru:language==='ru',...fields});
-    if(result&&op==='enter'){setVttRouteMode(false);setVttRelocation(undefined);setVttTab('hexcrawl');setIsSidePanelCollapsed(true);}
-    if(result&&op==='resolve'){setVttTab('hexcrawl');}
+    if(result&&op==='enter'){setVttRouteMode(false);setVttRelocation(undefined);setVttTab('hexcrawl');setHexcrawlPage('dungeon');setIsSidePanelCollapsed(false);}
+    if(result&&op==='resolve'){setVttTab('hexcrawl');setHexcrawlPage('dungeon');setIsSidePanelCollapsed(false);}
+    if(result&&op==='exit')setHexcrawlPage('movement');
     return result;
+  };
+  // The host drives one real-time DT boundary even when another main tab is
+  // open. Never run this for a standalone candle or a guest projection.
+  const autoDungeonAttempt=useRef<string>('');
+  useEffect(()=>{
+    const d=vttView?.dungeon,clock=vttView?.dungeonClock;
+    if(vttAsPlayer||!vttReady||!vttConnected||vttCommandBusy||!d||d.resting||!clock||clock.runningSince===null)return;
+    const key=vttKey+':'+d.id+':'+clock.turn+':'+vttView.revision;
+    if(autoDungeonAttempt.current===key)return;
+    const remaining=Math.max(0,(clock.durationMinutes??DUNGEON_TURN_MINUTES)*60000-clock.elapsedMs-Math.max(0,Date.now()-clock.runningSince));
+    const timeout=window.setTimeout(()=>{
+      if(autoDungeonAttempt.current===key||vttCommand.current)return;
+      autoDungeonAttempt.current=key;
+      void sendDungeon('next',{turn:clock.turn,auto:true});
+    },Math.min(2147483647,remaining+40));
+    return ()=>window.clearTimeout(timeout);
+  },[vttKey,vttAsPlayer,vttReady,vttConnected,vttCommandBusy,vttView?.revision,vttView?.dungeon?.id,vttView?.dungeon?.resting,vttView?.dungeonClock?.turn,vttView?.dungeonClock?.runningSince,vttView?.dungeonClock?.elapsedMs,vttView?.dungeonClock?.durationMinutes]);
+  const openDungeonPanel=()=>{setVttTab('hexcrawl');setHexcrawlPage('dungeon');setIsSidePanelCollapsed(false);};
+  const openDungeonBattle=()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();};
+  const openDungeonRest=()=>{
+    setVttTab('hexcrawl');setHexcrawlPage('camp');setIsSidePanelCollapsed(false);
+    if(!vttAsPlayer&&vttView?.dungeon&&vttView?.expedition?.day&&!vttView.expedition.procedure?.rest)
+      void sendVttAction('expedition',{op:'crow-camp-request',serial:vttView.expedition.procedure?.serial??1});
   };
   const renderLivePoint=(point:LiveMapPoint,compact=false)=>{
     const fields=point.fields??{};
@@ -18148,7 +18172,7 @@ export function App() {
             save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
             villageCycleHome={Boolean(vttView?.villageCycleHome)} completeVillageCycle={!vttAsPlayer&&confirmedVtt.mapMode==='crows'?growth=>sendVttAction('complete-village-cycle',{growth}):undefined}/> }
             {confirmedVtt?.position&&confirmedVtt.mapMode==='crows'&&<VttDungeonClock key={'dungeon:'+vttKey}
-             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} onCharacters={()=>{setVttTab('characters');setIsSidePanelCollapsed(false);}} onRest={()=>{setVttTab('hexcrawl');setHexcrawlPage('camp');setIsSidePanelCollapsed(false);}}
+             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onOpenDungeon={vttAsPlayer?undefined:openDungeonPanel} onRest={openDungeonRest}
              clock={vttAsPlayer?undefined:vttView?.dungeonClock} configuredMinutes={vttAsPlayer?undefined:vttView?.dungeonTurnMinutes} display={vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay} hidden={!vttAsPlayer&&!showVttDungeonClock}
              language={language} disabled={!vttConnected||vttCommandBusy} send={vttAsPlayer?undefined:op=>void sendVttAction('dungeon-clock',{op})}/>}
             {!(vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside)&&(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
@@ -18481,7 +18505,7 @@ export function App() {
           {staticVtt&&vttPlay&&<div ref={battleBoardHost} hidden/>}
           {staticVtt&&vttPlay&&confirmedVtt?.mapMode==='crows'&&<div className="vtt-dungeon-battle-dock" hidden={!vttAsPlayer&&!showVttDungeonClock}>
            {(vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay)&&<VttDungeonClock
-             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} onCharacters={()=>{setVttTab('characters');setIsSidePanelCollapsed(false);}} onRest={()=>{setVttTab('hexcrawl');setHexcrawlPage('camp');setIsSidePanelCollapsed(false);}}
+             dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onOpenDungeon={vttAsPlayer?undefined:openDungeonPanel} onRest={openDungeonRest}
              clock={vttAsPlayer?undefined:vttView?.dungeonClock} configuredMinutes={vttAsPlayer?undefined:vttView?.dungeonTurnMinutes} display={vttAsPlayer?playerProjection?.dungeonClockDisplay:vttView?.dungeonClockDisplay} hidden={!vttAsPlayer&&!showVttDungeonClock}
              language={language} disabled={!vttConnected||vttCommandBusy} send={vttAsPlayer?undefined:op=>void sendVttAction('dungeon-clock',{op})}/>}
           </div>}

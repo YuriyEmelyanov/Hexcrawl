@@ -1199,6 +1199,12 @@ export function createCrowSheet(host, ru) {
         quantity,holder,...(place&&{place})};
       return send(action,place);
     };
+    function foundLabel(row,full=false){
+      const find=row.dungeonFind;if(!find)return '';
+      const label=(full?tr('Найдено в подземелье: ход ','Found in dungeon: turn '):tr('Найдено: ход ','Found: turn '))+find.turn;
+      const bonus=find.greedEligibility==='first'&&find.turn<=3?(4-find.turn)*10:0;
+      return label+(bonus?' · '+tr('ценность +','value +')+bonus+'%':full&&(!find.greedEligibility||find.greedEligibility==='unknown')?' · '+tr('бонус уточняет мастер','GM verifies bonus'):'');
+    }
     function description(row,place){
       const coins=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0):0;
       const footprint=place?crowFootprint(place,row):[];
@@ -1251,6 +1257,8 @@ export function createCrowSheet(host, ru) {
       const title=document.createElement('strong');title.className='crow-selected-item';
       title.textContent=description(row,place);
       actions.append(title);
+      if(row.dungeonFind){const found=document.createElement('small');found.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
+        found.textContent=foundLabel(row,true);actions.append(found);}
       const view=crowItemView(row,ru);
       const actionSummary=document.createElement('small');actionSummary.className='crow-item-action-summary';
       actionSummary.textContent=view.short;
@@ -1415,7 +1423,9 @@ export function createCrowSheet(host, ru) {
       const wornUnits=row.holder===id?(confirmed?.wornItems?.[row.id]??0):0;
       const worn=isWorn?tr('Надето','Worn'):wornUnits?tr('Надето: ','Worn: ')+wornUnits+' / '+row.quantity:'';
       const detail=protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
-      paintItemPosition(button,{label,value,view,worn,detail});
+      const found=foundLabel(row);
+      paintItemPosition(button,{label,value,view,worn,detail:[detail,found].filter(Boolean).join(' · ')});
+      if(found)button.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
     }
     const sendCargo=async action=>{
         const submit=carrying?.petAct;

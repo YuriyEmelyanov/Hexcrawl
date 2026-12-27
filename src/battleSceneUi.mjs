@@ -1563,11 +1563,15 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(listForHex.length)section.append(rows);
   else section.append(el('p','battle-scene-hint',x.noSavedScenes));
   const add=button(x.newScene,()=>{
-   let n=1;
-   while(listForHex.some(entry=>norm(entry.name)===norm(x.battle+' '+n)))n++;
-   newSceneName=x.battle+' '+n;creationHex={...here};setPage('setup');options.openBattle?.();
+   startNewAt(here);
   },blocked(),false);
   add.dataset.battleNewScene='';section.append(add);
+ }
+ function startNewAt(hex){
+  if(!master()||blocked()||!hex)return;
+  const x=labels(),entries=(current.inspector?.index??[]).filter(entry=>entry.hex?.q===hex.q&&entry.hex?.r===hex.r);
+  let n=1;while(entries.some(entry=>norm(entry.name)===norm(x.battle+' '+n)))n++;
+  newSceneName=x.battle+' '+n;creationHex={...hex};setPage('setup');options.openBattle?.();
  }
  function drawWorldIndex(){
   if(!options.indexHost)return;
@@ -1871,6 +1875,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   // An explicit GM link can open a paused scene without sharing it. This
   // differs from simply entering the battle tab, which may show its index.
   openCurrent(){if(master()&&current?.scene)setPage('battle');},
+  startNewAt,
   update(input) {
    const prev=current;
    current=input;

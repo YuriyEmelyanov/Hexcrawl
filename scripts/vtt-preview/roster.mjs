@@ -1,3 +1,4 @@
+import {publicDungeonFind} from './inventory.mjs';
 import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType, crowsPetCanRide,
   isCrowsVehicleType, mountedHeroSlots, passengerCapacity, passengerOverload} from '../../src/crowsTransport.ts';
 
@@ -375,7 +376,7 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
         if(!entry||!(master||(!stashId&&readableStock.has(entry.id))||(visibleStash&&entry.holder===stashId)))return [];
         return [{id:entry.id,name:entry.name,quantity:Math.min(load.quantity,entry.quantity),
           ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue}),
-          ...(entry.gear&&{gear:{...entry.gear}})}];
+          ...(entry.gear&&{gear:{...entry.gear}}),...(entry.dungeonFind&&{dungeonFind:master?entry.dungeonFind:publicDungeonFind(entry.dungeonFind)})}];
       });
       return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
         cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),

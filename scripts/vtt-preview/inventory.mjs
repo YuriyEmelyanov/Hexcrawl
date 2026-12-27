@@ -82,6 +82,13 @@ export function readStoredInventory(value, heroCards, classic=false) {
     if (!name || !isId(entry.id) || entryIds.has(entry.id) ||
         !holders.has(entry.holder) || !isQuantity(entry.quantity) ||
         (entry.cardId !== undefined && !isCardId(entry.cardId))) throw new Error('Invalid saved inventory entry');
+    const dungeonFind=entry.dungeonFind;
+    if(dungeonFind!==undefined&&(classic||!dungeonFind||!isId(dungeonFind.dungeonId)||
+      !Number.isSafeInteger(dungeonFind.turn)||dungeonFind.turn<1||
+      (dungeonFind.greedEligibility!==undefined&&!['first','return','unknown'].includes(dungeonFind.greedEligibility))||
+      (dungeonFind.pointId!==undefined&&(typeof dungeonFind.pointId!=='string'||!dungeonFind.pointId.length||dungeonFind.pointId.length>=512))||
+      Object.keys(dungeonFind).some(k=>!['dungeonId','turn','greedEligibility','pointId'].includes(k))))
+      throw new Error('Invalid dungeon find');
     const gear = entry.gear;
     if(gear?.itemId!==undefined){
       const base=crowPT3BaseItemById(gear.itemId);
@@ -105,7 +112,7 @@ export function readStoredInventory(value, heroCards, classic=false) {
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
       ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
-      ...(entry.containedIn && {containedIn:entry.containedIn}), ...readClassicEntry(entry,classic)};
+      ...(entry.containedIn && {containedIn:entry.containedIn}), ...(dungeonFind&&{dungeonFind:{dungeonId:dungeonFind.dungeonId,turn:dungeonFind.turn,...(dungeonFind.greedEligibility&&{greedEligibility:dungeonFind.greedEligibility}),...(dungeonFind.pointId&&{pointId:dungeonFind.pointId})}}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {
     const purse=entries.find(row=>row.id===entry.containedIn && row.holder===entry.holder && row.gear?.coinPurse);
@@ -130,9 +137,15 @@ export function readStoredInventory(value, heroCards, classic=false) {
   return {version:1, entries, receipts,...(slots&&{slots})};
 }
 
+// The point identity is private; even a legacy locator can encode map
+// coordinates. Owners see the turn, visit token and eligibility, not the POI.
+export function publicDungeonFind(value){
+ if(!value)return undefined;const {pointId,...publicFind}=value;return publicFind;
+}
 export function inventoryRows(inventory, heroCards, library, readerId) {
   const allowed = heroCards && holdersFor(heroCards);
   return (inventory?.entries ?? []).filter(entry => !allowed || allowed.has(entry.holder)).map(({cardId, ...entry}) => {
+    if(allowed&&entry.dungeonFind)entry={...entry,dungeonFind:publicDungeonFind(entry.dungeonFind)};
     const card = itemCard(library, cardId);
     if (card && (!allowed || (readerId && canReadReferencePart(card, readerId)))) {
       return {...entry, ...(!allowed && {cardId}), card:{title:card.title, text:card.text, ...(card.crowsEquipment && {crowsEquipment:card.crowsEquipment})}};
@@ -325,7 +338,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
       ...(base.id==='crow-pt3-item-coin-purse'&&{coinPurse:true})}
       :adding&&action.iconId?{width:1,stack:500,iconId:action.iconId}:entry?.gear;
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
-      ...(entry?.cardId && {cardId:entry.cardId}), ...(gear&&{gear})}];
+      ...(entry?.cardId && {cardId:entry.cardId}), ...(entry?.dungeonFind&&{dungeonFind:entry.dungeonFind}), ...(gear&&{gear})}];
   }
   return {...inventory,version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}]};
 }

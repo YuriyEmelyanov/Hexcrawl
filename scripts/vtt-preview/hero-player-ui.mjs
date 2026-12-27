@@ -1038,6 +1038,7 @@ export function setupHeroAccess(path, headers, fragment, {
           applyProjection(retried??fresh);return inline?false:undefined;
         }
         if ((inventoryAction||action.kind.startsWith('classic-inventory-')) && fresh.authorized && fresh.revision > action.revision &&
+            !(action.kind==='inventory-add'&&(beforeExpedition?.dungeonInside||fresh.expedition?.dungeonInside)) &&
             (action.stashBasis===undefined||!replayedTransport&&conflictCode==='room-changed'&&canRetryLocalStashTransfer(action,beforeExpedition,fresh.expedition,inventoryRows,fresh.inventory)) &&
             (inventoryAction?JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows)
               :JSON.stringify(fresh.classicInventory) === JSON.stringify(classicInventory)) &&

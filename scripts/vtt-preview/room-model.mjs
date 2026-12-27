@@ -1,4 +1,4 @@
-import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive} from './dungeon-exploration.mjs';
+import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
@@ -33,7 +33,7 @@ import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from '
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
-import {applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
+import {publicDungeonFind,applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
 import {crowProgressionChange} from './crow-advancement.mjs';
@@ -167,7 +167,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   if (referenceTables?.cards.length) throw new TypeError('Map files carry table definitions only');
   const referenceLibrary = referenceTables && importReferenceTables(emptyReferenceLibrary(), referenceTables);
   const room={
-    cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
+    cells, state, ...(mapMode==='crows'&&{dungeonHistory:{complete:true,visited:[]}}), authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
     masterLines: readMasterLines(masterLines), history: connectedOverview?[]:visibleAt(cells, state.position).map(key),
     weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
@@ -877,6 +877,7 @@ export async function confirmedMasterBackup(room, digestMap) {
     recovery: {
       version: 1,
       mapDigest: room.mapDigest,
+      ...(room.dungeonHistory&&{dungeonHistory:room.dungeonHistory}),
       ...(room.battleScene && {battleScene:room.battleScene}),
       ...(room.battleSceneArchive && {battleSceneArchive:room.battleSceneArchive}),
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
@@ -927,6 +928,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
       confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
   try {
     if (!validAuthorNoteLayers(save.map)) return;
+    if(confirmed.recovery.dungeonHistory!==undefined&&(confirmed.mapMode!=='crows'||!readDungeonHistory(confirmed.recovery.dungeonHistory)))return;
     if(confirmed.dungeon!==undefined&&(!readDungeon(confirmed.dungeon)||confirmed.mapMode!=='crows'||!confirmed.dungeonClock))return;
     if(confirmed.dungeonClock!==undefined&&(!readDungeonClock(confirmed.dungeonClock)||confirmed.mapMode!=='crows'))return;
     if(confirmed.dungeonTurnMinutes!==undefined&&(!readDungeonTurnMinutes(confirmed.dungeonTurnMinutes)||confirmed.mapMode!=='crows'))return;
@@ -989,7 +991,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
     inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster, battleScene:recovery.battleScene, battleSceneArchive:recovery.battleSceneArchive,
     ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
-    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,
+    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,dungeonHistory:recovery.dungeonHistory,
     visibilityMode:confirmed.visibilityMode,
     mapMemory:recovery.mapMemory, overview:recovery.overview, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
     personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
@@ -1206,7 +1208,10 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state,routeInputRevision:state.revision, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory, overview:recovery.overview,
-    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
+    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,
+    dungeonHistory:policy==='keep-newer'&&room.dungeonHistory?{
+      complete:room.dungeonHistory.complete&&recovery.dungeonHistory?.complete===true,
+      visited:[...new Set([...room.dungeonHistory.visited,...(recovery.dungeonHistory?.visited??[])])]}:recovery.dungeonHistory, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     ...(policy==='keep-newer'&&(room.battleScene||room.battleSceneArchive)
       ? {battleScene:room.battleScene,battleSceneArchive:room.battleSceneArchive}
       : {battleScene:recovery.battleScene,battleSceneArchive:recovery.battleSceneArchive}),
@@ -1469,12 +1474,12 @@ export async function exportCrowHero(room,id,master,token,digestMap){
     if(!ownIds.has(load.entryId))continue;
     if(activePets.has(load.petId))cargo.push(load);else excluded.set(load.entryId,load.quantity);
   }
-  const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId})=>{
+  const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId,dungeonFind})=>{
     const amount=quantity-(excluded.get(id)??0);
     if(amount<=0)return [];
     const reference=room.referenceLibrary?.cards.find(row=>row.id===cardId&&row.type==='item');
     const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&!crowEquipment(gear)&&reference?.crowsEquipment;
-    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(equipment&&{equipment})}];
+    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(equipment&&{equipment})}];
   });
   const retained=new Set(items.map(item=>item.id));
   for(const key of Object.keys(crow))if(crowCarryField.test(key)&&!retained.has(crow[key]))delete crow[key];
@@ -1533,7 +1538,10 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
       if(eligible.length!==1)return null;
       cardId=eligible[0].id;
     }
-    entries.push({...item,holder:id,...(cardId&&{cardId})});
+    // A portable bundle is an explicitly copied character, not a confirmed
+    // transaction in this room. Keep its recorded finding turn/visit, but
+    // treat eligibility as unverified, never a fresh or repeat award.
+    entries.push({...item,holder:id,...(item.dungeonFind&&{dungeonFind:{...publicDungeonFind(item.dungeonFind),greedEligibility:'unknown'}}),...(cardId&&{cardId})});
   }
   const inventory=readStoredInventory({version:1,entries:[...(room.inventory?.entries??[]),...entries],
     receipts:[...(room.inventory?.receipts??[]),{id:action.requestId,actor,source:id,change}]},cards);
@@ -2087,7 +2095,21 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       const updated=applyCrowStock(room.inventory,room.heroCards??[],stores,action,master?'master':player.id,
         canManage,room.state.revision,room.referenceLibrary,room.roster,trading?canReceive:canManage,rejected);
       if(!updated)return null;
-      return updated.inventory===room.inventory ? room : {...room,...updated,state:nextPlaybackRevision(room.state)};
+      if(updated.inventory===room.inventory)return room;
+      // A new physical lot added to a party member while a dungeon turn is
+      // active is recorded as a find, not a transfer. The host fixes the turn
+      // and visit identity at commit. A paused discussion or battle is still
+      // inside that DT; actual rest is not. Do not mark starter kits, imported
+      // items, or existing rows reallocated to a new slot/holder.
+      if(action.kind==='inventory-add'&&room.dungeon?.party.includes(action.holder)&&
+        room.dungeonClock&&!dungeonRestActive(room)){
+        const dungeonFind={dungeonId:room.dungeon.id,pointId:room.dungeon.pointId,turn:room.dungeonClock.turn,
+          greedEligibility:room.dungeon.greedEligibility??'unknown'};
+        updated.inventory={...updated.inventory,entries:updated.inventory.entries.map(row=>
+          row.id===action.requestId?{...row,dungeonFind}:row)};
+        updated.dungeon={...room.dungeon,greedLocked:true};
+      }
+      return {...room,...updated,state:nextPlaybackRevision(room.state)};
     }
     if(room.state.mapMode==='classic'){
       const entry=room.inventory?.entries.find(row=>row.id===action.entryId);
@@ -2570,6 +2592,8 @@ export function restoreRoom(snapshot, poiPaths) {
   if (rollHistory === null) throw new Error('Invalid saved VTT roll history');
   const dungeon=readDungeon(snapshot.dungeon);
   if(snapshot.dungeon!==undefined&&!dungeon)throw new Error('Invalid saved dungeon');
+  if(snapshot.dungeonHistory!==undefined&&state.mapMode!=='crows')throw new Error('Dungeon history outside Crows');
+  const dungeonHistory=dungeonHistoryOnRestore(snapshot.dungeonHistory,dungeon);
   const dungeonClock=readDungeonClock(snapshot.dungeonClock);
   const dungeonTurnMinutes=readDungeonTurnMinutes(snapshot.dungeonTurnMinutes);
   if(snapshot.dungeonTurnMinutes!==undefined&&(!dungeonTurnMinutes||state.mapMode!=='crows'))throw new Error('Invalid saved dungeon turn duration');
@@ -2587,7 +2611,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const battleWorkspace=readBattleWorkspace(snapshot.battleScene,snapshot.battleSceneArchive,state.position);
   const room = {state, ...(snapshot.villageVisit&&{villageVisit:snapshot.villageVisit}), ...(Array.isArray(snapshot.villageServiceRequests)&&{villageServiceRequests:snapshot.villageServiceRequests.filter(x=>typeof x==='string').slice(-256)}), ...(snapshot.routeInputRevision!==undefined&&{routeInputRevision:snapshot.routeInputRevision}),cells, history, notesRoomId, fieldPermissions, ...battleWorkspace, ...(Object.keys(personalPointFields).length && {personalPointFields}),
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
-    ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(dungeonClock&&{dungeonClock}), ...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+    ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(dungeonClock&&{dungeonClock}), ...(dungeonHistory&&{dungeonHistory}), ...(dungeonTurnMinutes!==undefined&&{dungeonTurnMinutes}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
     ...(rollHistory?.length && {rollHistory}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
