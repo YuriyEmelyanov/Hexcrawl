@@ -1,0 +1,29 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-225916-crowdfunding-70-startmen-cards",
+  "stage": "crowdfunding_70_startmen_native_route_cards",
+  "started_at": "2026-12-27T22:59:16Z",
+  "recorded_at": "2026-12-27T23:25:25Z",
+  "previous_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-27-225137-crowdfunding-70-archive-join/summary.json",
+  "last_successful_step": "Original campaign identities and scopes were replayed against the recorded historical decisions. New conclusive decisions are in the compressed ledgers.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Open the already captured public project card",
+    "locator": "https://web.archive.org/web/.../thestartman.ru/project/..."
+  },
+  "observed_error": {
+    "The read operation timed out": 131,
+    "<urlopen error timed out>": 5,
+    "HTTP Error 404: Not Found": 135,
+    "HTTP Error 503: Service Unavailable": 19
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Current research batch is saved. The 70-percent threshold remains open and original archive follow-up remains available.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-225916-crowdfunding-70-startmen-cards/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-225916-crowdfunding-70-startmen-cards/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-225916-crowdfunding-70-startmen-cards/archive-queue-cursor.json"
+  ],
+  "resume": "The original card queue has been fully attempted. Compare 812 later untouched captures for records with absent text against the next available bulk source without repeating prior decisions.",
+  "needs_owner_action": false
+}
