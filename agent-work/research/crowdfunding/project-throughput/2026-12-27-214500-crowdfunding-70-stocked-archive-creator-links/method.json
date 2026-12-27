@@ -1,0 +1,25 @@
+{
+  "method_audit": {
+    "Kickstarter": "Match original identities by platform and native ID. Use the exact title, original funding pitch and public creator URLs, compare product metadata and formats with the regional scope, and keep insufficient or conflicting evidence unresolved.",
+    "legacy_correction": "Trace older credited rows through the included manifest chain. Correct exact native-ID duplicates absent from the previous correction. Respect known cancelled evidence overlays and retain both locators.",
+    "inputs_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/inputs.json"
+  },
+  "updates": {
+    "kickstarter": {
+      "next": "Apply the additional credited-ID guard before producing decisions. Compare dated 2015 and 2016 Web Robots archive stock against existing reviewed and local descriptions. Prefer the larger batch with exact new text. The 2023-08-17 full snapshot is small and can be tested concurrently within its stage. Continue unattempted product URL tranches when this yields more recoverable evidence.",
+      "historical_exact_credited_ids_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/legacy-credited-native.json.gz",
+      "legacy_dedup_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/legacy-credit-audit.json",
+      "creator_url_cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/creator-fetch-cursor.ndjson.gz",
+      "creator_archive_links": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/indexed-archive-creator-links-0.ndjson.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/indexed-archive-creator-links-10500.ndjson.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/indexed-archive-creator-links-14000.ndjson.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/indexed-archive-creator-links-3500.ndjson.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/indexed-archive-creator-links-7000.ndjson.gz"
+      ]
+    },
+    "v8": {
+      "archive_publisher_research_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-214500-crowdfunding-70-stocked-archive-creator-links/material-checks.json"
+    }
+  }
+}
