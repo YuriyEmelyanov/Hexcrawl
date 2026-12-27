@@ -1,0 +1,53 @@
+{
+  "queues": {
+    "earlier": {
+      "queue_length": 352,
+      "attempted": 352,
+      "next_position": null,
+      "source_snapshot_sha256": "104a41483639fe25aa6f3cf220b8ddad58cf0bd1051ab00bfb5b49cde362e6bf",
+      "dispositions": {
+        "hold_insufficient_or_unresolved_funded_deliverable": 198,
+        "reviewed_new": 127,
+        "hold_possible_tabletop_or_cartographic_scope": 21,
+        "unavailable": 6
+      }
+    },
+    "compact": {
+      "queue_length": 8843,
+      "attempted": 1000,
+      "next_position": 1001,
+      "source_snapshot_sha256": "f2151b7307ad69118bb5a74f46bd3a808a6f6ac390ceeaddb62d220e312249eb",
+      "dispositions": {
+        "hold_insufficient_or_unresolved_funded_deliverable": 536,
+        "reviewed_new": 429,
+        "hold_possible_tabletop_or_cartographic_scope": 35
+      }
+    }
+  },
+  "request_ledger_chunks": [
+    {
+      "file": "ulule-earlier-requests-0001.ndjson.gz",
+      "sha256": "efb37146dee666ace859b7587cc68864aa51398c2422938b92c160972e9f6185",
+      "first": 1,
+      "last": 352
+    },
+    {
+      "file": "ulule-compact-requests-0001.ndjson.gz",
+      "sha256": "283ba4daf57f3753d31173c7c40da173ca80f10d38a6cbc1cf1dd624d984d007",
+      "first": 1,
+      "last": 400
+    },
+    {
+      "file": "ulule-compact-requests-0401.ndjson.gz",
+      "sha256": "95531df03ad41f5fc983fc4a5e89e67f0d5699684d869f27b2c3717a1d5b966b",
+      "first": 401,
+      "last": 800
+    },
+    {
+      "file": "ulule-compact-requests-0801.ndjson.gz",
+      "sha256": "b892cc543974b1dbfac5ea3b590da495135558e279e27ad0ac9a7aebf40eea9e",
+      "first": 801,
+      "last": 1000
+    }
+  ]
+}
