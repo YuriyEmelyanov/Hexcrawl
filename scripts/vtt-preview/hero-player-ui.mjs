@@ -1,4 +1,4 @@
-import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,isCrowRestDraftChoice,bindCrowRestDraftChoice,canRetryCrowRestDraftChoice,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,bindLocalStashTransfer,canRetryLocalStashTransfer} from './command-retry.mjs';
+import {bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,isCrowRoleCommand,canRetryCrowRole,crowRoleSatisfied,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,isCrowRestDraftChoice,bindCrowRestDraftChoice,canRetryCrowRestDraftChoice,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,bindLocalStashTransfer,canRetryLocalStashTransfer} from './command-retry.mjs';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from './crow-activation-retry.mjs';
 import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
@@ -141,7 +141,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let player;
   let players = [];
   let assignments = {};
-  let inventoryRows = [],classicInventory;
+  let inventoryRows = [],classicInventory,dungeonLights;
   let inventoryRecipients = [],inventoryTradeRecipients=[];
   let rosterView, expedition;
   let currentCard;
@@ -258,7 +258,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,dungeonLights,lightAct:action=>submitAction(action,applyProjection,'','',true),
       act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
@@ -271,7 +271,10 @@ export function setupHeroAccess(path, headers, fragment, {
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id,campRows:crows?inventoryRows:undefined,campRecipients:crows?inventoryTradeRecipients:undefined} : undefined);
+    renderRoster();
+  }
+  function renderRoster(){
+    roster?.update(authorized && expedition ? {expedition:{...expedition,dungeonInside:Boolean(expedition.dungeonInside||displayedWorld?.dungeonInside)},roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id,campRows:crows?inventoryRows:undefined,campRecipients:crows?inventoryTradeRecipients:undefined} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -607,7 +610,7 @@ export function setupHeroAccess(path, headers, fragment, {
       player = undefined;
       players = [];
       assignments = {};
-      inventoryRows = [];classicInventory=undefined;
+      inventoryRows = [];classicInventory=undefined;dungeonLights=undefined;
       inventoryRecipients = [];inventoryTradeRecipients=[];
       rosterView = expedition = undefined;
       currentCard = undefined;
@@ -662,7 +665,7 @@ export function setupHeroAccess(path, headers, fragment, {
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
-    inventoryRows = data.inventory ?? [];classicInventory=data.classicInventory;
+    inventoryRows = data.inventory ?? [];classicInventory=data.classicInventory;dungeonLights=data.dungeonLights;
     if (heroShell() && currentCard && !draftEdited) {
       const confirmed = cards.find(card => card.id === currentCard.id);
       if (confirmed && confirmed.revision !== currentCard.revision) {
@@ -994,7 +997,29 @@ export function setupHeroAccess(path, headers, fragment, {
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
         if(fresh?.authorized&&(crowPaceSatisfied(action,beforeExpedition,fresh.expedition)||restRequestSatisfied(action,beforeExpedition,fresh.expedition))){apply(fresh);return true;}
-        if(!replayedTransport&&conflictCode==='room-changed'&&fresh.authorized&&fresh.revision>action.revision&&(canRetryCrowPace(action,beforeExpedition,fresh.expedition)||canRetryCrowRole(action,beforeExpedition,fresh.expedition)||canRetryCrowRoleRoll(action,beforeExpedition,fresh.expedition,beforeCards,fresh.cards)||canRetryCrowRestRequest(action,beforeExpedition,fresh.expedition)||canRetryCrowRestDraftChoice(action,beforeExpedition,fresh.expedition)||canRetryLocalStashCreate(action,beforeExpedition,fresh.expedition)||canRetryCrowRestCancel(action,beforeExpedition,fresh.expedition))){
+        // Only deterministic role assignments may rebase twice: two distinct
+        // owners can race again between a fresh GET and the first retry.
+        // Recheck the original actor/role, day, targets and context every
+        // time; never retry an uncertain transport or a different rejection.
+        if(!replayedTransport&&conflictCode==='room-changed'&&isCrowRoleCommand(action)){
+          let latest=fresh,previousRevision=action.revision;
+          for(let retries=0;latest?.authorized&&latest.revision>previousRevision;retries++){
+            if(attempt!==generation||access!==token)return;
+            if(crowRoleSatisfied(action,beforeExpedition,latest.expedition)){notify('');apply(latest);return true;}
+            if(retries>=2||!canRetryCrowRole(action,beforeExpedition,latest.expedition))break;
+            previousRevision=latest.revision;
+            let retryCode;
+            const retried=await request(access,{...action,revision:previousRevision},code=>{retryCode=code;});
+            if(attempt!==generation||access!==token)return;
+            if(retried?.authorized){notify('');apply(retried);return true;}
+            latest=await request(access).catch(()=>latest);
+            if(attempt!==generation||access!==token)return;
+            if(retryCode!=='room-changed')break;
+          }
+          if(attempt===generation&&access===token){notify(conflict);applyProjection(latest??fresh);}
+          return inline?false:undefined;
+        }
+        if(!replayedTransport&&conflictCode==='room-changed'&&fresh.authorized&&fresh.revision>action.revision&&(canRetryCrowPace(action,beforeExpedition,fresh.expedition)||canRetryCrowRoleRoll(action,beforeExpedition,fresh.expedition,beforeCards,fresh.cards)||canRetryCrowRestRequest(action,beforeExpedition,fresh.expedition)||canRetryCrowRestDraftChoice(action,beforeExpedition,fresh.expedition)||canRetryLocalStashCreate(action,beforeExpedition,fresh.expedition)||canRetryCrowRestCancel(action,beforeExpedition,fresh.expedition))){
           const retried=await request(access,{...action,revision:fresh.revision});
           if(attempt!==generation||access!==token)return;
           if(retried?.authorized){notify('');apply(retried);return true;}
@@ -1013,6 +1038,7 @@ export function setupHeroAccess(path, headers, fragment, {
           applyProjection(retried??fresh);return inline?false:undefined;
         }
         if ((inventoryAction||action.kind.startsWith('classic-inventory-')) && fresh.authorized && fresh.revision > action.revision &&
+            !(action.kind==='inventory-add'&&(beforeExpedition?.dungeonInside||fresh.expedition?.dungeonInside)) &&
             (action.stashBasis===undefined||!replayedTransport&&conflictCode==='room-changed'&&canRetryLocalStashTransfer(action,beforeExpedition,fresh.expedition,inventoryRows,fresh.inventory)) &&
             (inventoryAction?JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows)
               :JSON.stringify(fresh.classicInventory) === JSON.stringify(classicInventory)) &&
@@ -1124,7 +1150,7 @@ export function setupHeroAccess(path, headers, fragment, {
   const activeAccess = () => authorized ? token : undefined;
   // Only a displayed, settled map view binds a camp intent. Nothing here
   // changes roster ownership, and no private map data is added to the hero view.
-  activeAccess.observeWorld = next => { displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal}; };
+  activeAccess.observeWorld = next => { const changed=Boolean(displayedWorld?.dungeonInside)!==Boolean(next?.dungeonInside);displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal,dungeonInside:next.dungeonInside};if(changed)renderRoster(); };
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
   activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
   activeAccess.battleHeroAction = command => {

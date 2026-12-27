@@ -763,7 +763,7 @@ try {
   await journal.getByText(/^(Последний ход|Last move)/).click();
   await journal.getByText('0, 1 → 0, 0', {exact:false}).waitFor();
   assert.equal(await guest.locator('[data-vtt-route-journal]').count(), 0);
-  assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),0);
+  assert.equal(await journal.locator('[data-vtt-end-expedition]').count(),1);
   await journal.locator('[data-vtt-route-archive]').click();
   const expedition = journal.getByRole('button', {name:/^(Текущий маршрут|Current route)/});
   await expedition.click();

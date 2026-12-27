@@ -26,7 +26,7 @@ try{
  const services=guest.locator('#point-services');
  const smith=services.locator('details').filter({hasText:'Кузница'});
  const inn=services.locator('details').filter({hasText:'Трактир'});
- await smith.locator('summary').click();await inn.locator('summary').click();
+ if(!await smith.evaluate(e=>e.open))await smith.locator('summary').click();if(!await inn.evaluate(e=>e.open))await inn.locator('summary').click();
  assert.match(await smith.innerText(),/Заточка/);
  assert.match(await inn.innerText(),/5 зм/);
  await recordFrame(guest,'restored-service-guest');

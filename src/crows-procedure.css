@@ -114,3 +114,9 @@
    hexcrawl rail's own gap authoritative without touching character tabs. */
 .cp-inline .hexcrawl-local-tabs.crow-local-tabs:not([hidden]){column-gap:.25rem}
 @container (max-width:320px){.cp-inline .hexcrawl-local-tabs.crow-local-tabs:not([hidden]){column-gap:.15rem}}
+.cp-dungeon-roster{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cp-dungeon-person{display:flex;flex-direction:column;gap:4px;padding:.3rem 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);min-width:0}
+.cp-inline .cp-dungeon-person-toggle{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:.45rem;min-height:32px;width:100%;font:inherit;white-space:normal}
+.cp-dungeon-person-toggle span{font-size:.84em;text-align:right;overflow-wrap:anywhere}
+.cp-inline .cp-rest-choices button{flex:0 1 auto;padding:.24rem .46rem;min-height:30px}
+.cp-inline .cp-rest-choices button[aria-pressed=true]{border-color:var(--ink-gold,#e8d39b);color:var(--ink-gold,#e8d39b);background:color-mix(in srgb,var(--ink-gold,#e8d39b) 14%,transparent)}

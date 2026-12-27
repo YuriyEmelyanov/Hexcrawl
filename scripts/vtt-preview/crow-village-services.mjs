@@ -1,4 +1,4 @@
-import {activeCrowVillage} from './crow-institution-visits.mjs';
+import {activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
 const types={smithy:4,crypt:5,shop:3,inn:5,temple:5,alchemyLab:4,auctionHouse:5,barracks:5,beacon:5,bookshop:6,enchanter:4,stable:5,crowsGuild:5};
@@ -36,8 +36,8 @@ const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}
 export function requestCrowVillageService(room,a,master,controlled=[]){
  const visit=activeCrowVillage(room);
  if(!visit||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0)||!uuid(a.requestId)||typeof a.detail!=='string'||a.detail.length>250)return null;
- const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away);
- if(!hero||!master&&!controlled.some(c=>c.id===hero.id))return null;
+ const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived);
+ if(!crowHeroAtInstitution(room,hero,visit)||!master&&!controlled.some(c=>c.id===hero.id))return null;
  const option=crowsServiceOptions(visit.site).find(o=>o.type===a.building&&o.level===a.level&&o.id===a.service);
  if(!option)return null;
  if((room.villageServiceRequests??[]).includes(a.requestId))return room;

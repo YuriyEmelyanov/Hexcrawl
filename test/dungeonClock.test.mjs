@@ -88,7 +88,13 @@ test('dungeon duration is numeric, authoritative, next-turn only and survives ro
  assert.equal(await act(r,'dungeon-clock',{op:'duration',minutes:20},false),null);
  assert.equal(await act(fixture({crows:false}),'dungeon-clock',{op:'duration',minutes:20}),null);
  assert.equal(await act(r,'dungeon-clock',{op:'duration',minutes:0}),null);
- assert.equal(await nextRoom(r,{kind:'dungeon-clock',op:'duration',minutes:20,revision:r.state.revision-1},true),null);
+ // Only a valid, authorized, older duration write receives the explicit
+ // stale code; invalid/guest proposals never get permission to rebase.
+ let rejected;const stale=(revision,minutes,master)=>nextRoom(r,{kind:'dungeon-clock',op:'duration',minutes,revision},master,{rejected:code=>{rejected=code}});
+ assert.equal(await stale(r.state.revision-1,20,false),null);assert.equal(rejected,undefined);
+ assert.equal(await stale(r.state.revision-1,0,true),null);assert.equal(rejected,undefined);
+ assert.equal(await stale(r.state.revision+1,20,true),null);assert.equal(rejected,undefined);
+ assert.equal(await stale(r.state.revision-1,20,true),null);assert.equal(rejected,'room-changed');
  r=await act(r,'dungeon-clock',{op:'duration',minutes:20});
  assert.equal(confirmedRoomSnapshot(r).dungeonTurnMinutes,20);
  assert.equal(restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),new Set()).dungeonTurnMinutes,20);

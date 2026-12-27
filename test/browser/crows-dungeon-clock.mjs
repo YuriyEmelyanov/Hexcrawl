@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {freshR4,recordFrame,tab} from './crows-r4-fixture.mjs';
 import {waitVttResume} from './vtt-start.mjs';
-const {gm,guests:[guest],errors,close}=await freshR4({guestCount:1});
+const {gm,guests:[guest],errors,close,relay}=await freshR4({guestCount:1});
 const clock=p=>p.locator('[data-dungeon-clock]:visible');
 const remain=p=>clock(p).locator('[data-dungeon-remaining]');
 const op=(p,name)=>clock(p).locator('[data-dungeon-op="'+name+'"]');
@@ -13,7 +13,25 @@ try{
  const duration=gm.locator('[data-vtt-dungeon-duration]'),saveDuration=gm.locator('[data-vtt-dungeon-duration-save]');
  const setDuration=async minutes=>{await duration.fill(String(minutes));await saveDuration.click();await gm.waitForFunction(()=>document.querySelector('[data-vtt-dungeon-duration-save]')?.disabled&&document.querySelector('[data-vtt-dungeon-duration]')?.disabled===false);};
  assert.equal(await duration.inputValue(),'30');await duration.fill('0');assert.equal(await saveDuration.isEnabled(),false);
- await setDuration(20);
+ // Regression: a real new guest registers while the GM has already
+ // authored the duration draft. Wait for the accepted room write, then save
+ // without waiting for the GM's next polling cycle.
+ await duration.fill('20');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
+ const extra=await gm.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true});await relay.attach(extra);const late=await extra.newPage();
+ const registrations=relay.commands.filter(c=>c.kind==='register-hero-player'&&c.status===200).length;
+ const held=relay.holdNextRequest(req=>{try{return JSON.parse(req.body).kind==='register-hero-player'}catch{return false}});
+ try{
+  await late.goto(invitation.href);await tab(late,'characters');await held.arrived;
+  // Hold the first real GM POST body, after the UI has bound its revision.
+  // No action or revision is rewritten: only delivery order is controlled.
+  await gm.evaluate(()=>{const Native=window.Request;window.__durationRequests=[];let release;const gate=new Promise(r=>{release=r});window.__releaseDuration=()=>release();window.__restoreRequest=()=>{window.Request=Native;};window.Request=class extends Native{constructor(input,init){let a;try{a=JSON.parse(init?.body)}catch{}if(a?.kind==='dungeon-clock'&&a.op==='duration'){window.__durationRequests.push(a.revision);if(window.__durationRequests.length===1){const bytes=new TextEncoder().encode(init.body);init={...init,duplex:'half',body:new ReadableStream({async start(c){await gate;c.enqueue(bytes);c.close();}})};}}super(input,init);}};});
+  await saveDuration.click();await gm.waitForFunction(()=>window.__durationRequests?.length===1);held.release();
+  const deadline=Date.now()+5000;while(relay.commands.filter(c=>c.kind==='register-hero-player'&&c.status===200).length<=registrations&&Date.now()<deadline)await new Promise(r=>setTimeout(r,5));
+  assert.ok(relay.commands.filter(c=>c.kind==='register-hero-player'&&c.status===200).length>registrations);
+  await gm.evaluate(()=>window.__releaseDuration());await gm.waitForFunction(()=>document.querySelector('[data-vtt-dungeon-duration-save]')?.disabled&&document.querySelector('[data-vtt-dungeon-duration]')?.disabled===false);assert.equal(await duration.inputValue(),'20');
+  const writes=await gm.evaluate(()=>window.__durationRequests);assert.equal(writes.length,2,'exactly one definitive rebase');assert.ok(writes[1]>writes[0]);console.log('Duration stale → one rebase',writes);
+ }finally{held.release();await gm.evaluate(()=>{window.__releaseDuration?.();window.__restoreRequest?.();});await extra.close();}
+
  await toggle.uncheck();assert.equal(await gm.locator('[data-dungeon-start]').isVisible(),false);
  await toggle.check();await gm.locator('[data-dungeon-start]:visible').waitFor();
  await tab(guest,'settings');assert.equal(await guest.locator('[data-vtt-dungeon-widget]').count(),0);assert.equal(await guest.locator('[data-vtt-dungeon-duration]').count(),0);await tab(guest,'hexcrawl');

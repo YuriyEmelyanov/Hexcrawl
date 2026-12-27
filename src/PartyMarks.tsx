@@ -47,6 +47,18 @@ export function Company({heroes,gear,ru}:{heroes:Hero[],gear:Asset[],ru:boolean}
  const grouped=heroes.length>5||gear.length>5
  const seats=gear.reduce((n,a)=>n+(['horse','cart'].includes(a.kind)?a.seats:0),0)
  const carts=gear.some(a=>a.kind==='cart'&&a.seats)
+ // The sheet-based Classic party already has public, validated portraits.
+ // Keep the entire legacy button actionable; no nested role controls.
+ if(heroes.some(h=>h.avatar)){
+  const heroLimit=heroes.length>4?3:4,gearLimit=gear.length>4?3:4;
+  return <span className="jr-company jr-classic-portraits">
+   <span className="jr-lane" data-lane="party">{heroes.slice(0,heroLimit).map(h=><span key={h.id} title={h.name}><Portrait hero={h}/></span>)}
+    {heroes.length>heroLimit&&<span className="jr-count-overflow" title={ru?'Остальные участники':'Other members'}>+{heroes.length-heroLimit}</span>}</span>
+   {!!gear.length&&<span className="jr-lane" data-lane="gear">{gear.slice(0,gearLimit).map(x=><span key={x.id} title={x.name}><Crest kind={x.kind} color={heroes.find(h=>h.id===x.holder)?.color}/></span>)}
+    {gear.length>gearLimit&&<span className="jr-count-overflow" title={ru?'Остальное снаряжение':'Other equipment'}>+{gear.length-gearLimit}</span>}</span>}
+   {grouped&&seats>0&&<span className="jr-seat-label" title={ru?'Мест в транспорте':'Transport seats'}>{ru?'Мест':'Seats'} {seats}</span>}
+  </span>
+ }
  if(grouped)return <span className="jr-tally" data-tally>
   <span title={ru?'В пути':'Travelling'}><Crest kind="hero"/>{heroes.length}</span>
   <span title={ru?'Мест в транспорте':'Transport seats'}>{carts?<span className="jr-seat-label">{ru?'Мест':'Seats'}</span>:<Crest kind="horse"/>}{seats}</span>

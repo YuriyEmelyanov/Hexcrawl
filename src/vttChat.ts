@@ -11,7 +11,7 @@ type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type RestEvent = {kind: "start"|"finish"|"interrupt"|"roll"|"encounter"; text:{ru:string;en:string}};
-type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
+type HistoryEvent = {id:string; kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
   places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
     | {rolls:DiceRoll[]; visibility:string; activation?:ItemActivation; opponentAction?:BattleOpponentActionRecord; restEvent?:RestEvent}
     | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
@@ -81,6 +81,19 @@ function mergeStreamOrder(stored: string[], observed: string[]) {
     else order.push(stream);
   }
   return order.slice(-150);
+}
+
+// History rows carry the same authoritative ID as a confirmed shared roll.
+ // A late live receipt can leave that roll newer in the rendered feed while
+ // its original timestamp qualifies for an older archive page. Never dedup
+ // by formula or rendered text: distinct identical rolls must both survive.
+export function excludeVisibleArchiveRows<T extends {id:string}>(rows:readonly T[], visibleIds:Iterable<string>): T[] {
+  const seen = new Set(visibleIds);
+  return rows.filter(row => {
+    if (seen.has(row.id)) return false;
+    seen.add(row.id);
+    return true;
+  });
 }
 
 function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
@@ -732,8 +745,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         const page = await response.json() as {rows:HistoryEvent[]; before:string|null};
         if (!active || generation !== readGeneration) return;
         historyCursor = page.before;
-        const results = page.rows.reverse().map(event=>{
+        const visibleIds = Array.from(log.children).flatMap(node => {
+          const row = node as HTMLElement;
+          return [row.dataset.chatHistoryId,row.dataset.chatScrollKey].filter((id):id is string=>Boolean(id));
+        });
+        // The cursor still advances even when a row was already in the feed.
+        // Never skip an independently rolled event with the same formula.
+        const newRows = reading ? page.rows : excludeVisibleArchiveRows(page.rows,visibleIds);
+        const results = newRows.reverse().map(event=>{
           const row = document.createElement('li');
+          row.dataset.chatHistoryId = event.id;
           const names = [...new Set(event.places.flatMap(place => place.names))].join(', ');
           const who = event.actor ? actor(event.actor) : '';
           if ('steps' in event && event.steps.length > 1) {

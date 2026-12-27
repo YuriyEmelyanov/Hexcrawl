@@ -31,8 +31,8 @@ test('visit is explicit, current, master-only, exact and revocable without revea
  assert.doesNotMatch(JSON.stringify(guest),/PRIVATE|prosperity|locator/);
  const actor=crypto.randomUUID(),other=crypto.randomUUID(),mine=crypto.randomUUID(),theirs=crypto.randomUUID(),away=crypto.randomUUID();
  const actors={...entered,heroAccess:{players:[{id:actor},{id:other}],assignments:{[mine]:actor,[theirs]:other,[away]:actor}},heroCards:[{id:mine,name:'Mine',crow:{}},{id:theirs,name:'Theirs',crow:{}},{id:away,name:'Away',crow:{},archived:true}]};
- assert.deepEqual(roomView(actors,false,undefined,actor).villageServiceHeroes,[{id:mine,name:'Mine'}]);
- assert.deepEqual(roomView(actors,false,undefined,other).villageServiceHeroes,[{id:theirs,name:'Theirs'}]);
+ assert.deepEqual(roomView(actors,false,undefined,actor).villageServiceHeroes,[{id:mine,name:'Mine',gold:0,lastPurchase:undefined,foreign:false,sales:[]}]);
+ assert.deepEqual(roomView(actors,false,undefined,other).villageServiceHeroes,[{id:theirs,name:'Theirs',gold:0,lastPurchase:undefined,foreign:false,sales:[]}]);
  assert.equal(roomView(actors,false).villageServiceHeroes,undefined);
  const restored=restoreRoom(serialiseRoom(entered),new Set([p.icon]));
  assert.equal(activeCrowVillage(restored)?.id,entered.villageVisit.id);
@@ -45,4 +45,15 @@ test('visit is explicit, current, master-only, exact and revocable without revea
  assert.equal(roomView(left,false).pois[0].buildings,undefined);
  const hidden=await nextRoom(entered,{kind:'set-object-visibility',revision:1,visibility:'hide',targets:[p.visibilityKey]},true);
  assert.equal(hidden.villageVisit,undefined);
+});
+
+test('initial village placement enters once; ordinary relocation and explicit leave never re-enter',async()=>{
+ const locator='poi:1:0,0',noteId=crypto.randomUUID(),p={q:0,r:0,icon:'/poi/v2/land/village.svg',fill:'#112233',visibilityKey:'poi:'+locator+':village',noteId,discovery:'passage',authorFields:{name:'Home'}};
+ const room={state:{mapMode:'crows',revision:0,rotated:false,position:null,proposal:null},pois:new Map([['0,0',[p]]]),cells:new Map([['0,0',{q:0,r:0,height:1,biome:'forest',water:null}],['1,0',{q:1,r:0,height:1,biome:'forest',water:null}]]),marks:[],routes:[],history:[],visibilityOverrides:{},authorSave:{map:{crowsSettlements:{starterGranted:true,byPoi:{[locator]:{home:true,prosperity:0,buildings:[{type:'shop',level:1}]}}}}}};
+ const started=await nextRoom(room,{kind:'place-party',revision:0,position:{q:0,r:0}},true);
+ assert.ok(started);assert.equal(activeCrowVillage(started)?.noteId,noteId);assert.ok(roomView(started,false).pois[0].merchandise.some(x=>x.id==='crow-pt3-item-torch'));
+ const left=await nextRoom(started,{kind:'leave-village',revision:started.state.revision},true);assert.equal(activeCrowVillage(left),undefined);
+ const away=await nextRoom(left,{kind:'relocate-party',revision:left.state.revision,position:{q:1,r:0}},true);assert.ok(away);
+ const returned=await nextRoom(away,{kind:'relocate-party',revision:away.state.revision,position:{q:0,r:0}},true);assert.ok(returned);assert.equal(activeCrowVillage(returned),undefined);
+ const hidden=await nextRoom({...room,visibilityOverrides:{[p.visibilityKey]:'hide'}},{kind:'place-party',revision:0,position:{q:0,r:0}},true);assert.ok(hidden);assert.equal(activeCrowVillage(hidden),undefined);
 });

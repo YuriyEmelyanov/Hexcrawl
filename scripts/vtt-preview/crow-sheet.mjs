@@ -1199,11 +1199,17 @@ export function createCrowSheet(host, ru) {
         quantity,holder,...(place&&{place})};
       return send(action,place);
     };
+    function foundLabel(row,full=false){
+      const find=row.dungeonFind;if(!find)return '';
+      const label=(full?tr('Найдено в подземелье: ход ','Found in dungeon: turn '):tr('Найдено: ход ','Found: turn '))+find.turn;
+      const bonus=find.greedEligibility==='first'&&find.turn<=3?(4-find.turn)*10:0;
+      return label+(bonus?' · '+tr('ценность +','value +')+bonus+'%':full&&(!find.greedEligibility||find.greedEligibility==='unknown')?' · '+tr('бонус уточняет мастер','GM verifies bonus'):'');
+    }
     function description(row,place){
       const coins=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0):0;
       const footprint=place?crowFootprint(place,row):[];
-      return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(coins?' · '+coins+' gc':'')+
-        (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'');
+      return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(row.gear?.coinPurse?' · '+coins+' gc':'')+
+        (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'')+(row.gear?.lightDice!==undefined?' · '+row.gear.lightDice+'d6':'');
     }
     function activationBlock(row,weapon,spell){
       if(weapon?.ammo&&!own.some(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
@@ -1216,6 +1222,19 @@ export function createCrowSheet(host, ru) {
     function slotActivation(row,place){
       if(!place?.startsWith('hand:')||row?.holder!==id)return;
       const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
+      const light=carrying.dungeonLights?.rows.find(x=>x.id===row.id&&x.holder===id);
+      if(light&&carrying.lightAct){
+        const box=document.createElement('div');box.className='crow-slot-action';
+        const status=document.createElement('small');status.textContent=(light.lit?tr('Горит','Lit'):tr('Не горит','Unlit'))+' · '+light.remaining+'d6';status.dataset.crowLightState=String(light.lit);box.append(status);
+        const run=async op=>{if(moving||disabled)return;moving=true;refreshCarrying();let ok=false;try{ok=Boolean(await carrying.lightAct({kind:'dungeon',op,dungeonId:carrying.dungeonLights.dungeonId,entryId:row.id,revision}));}catch{}moving=false;showMoveResult(ok?'':tr('Свет не изменён. Повторите действие.','Light unchanged. Try again.'));refreshCarrying();};
+        if(light.remaining>0){const toggle=enable(control(light.lit?tr('Погасить','Douse'):tr('Зажечь','Light'),()=>void run(light.lit?'douse':'light')));toggle.dataset.crowLight=row.id;toggle.setAttribute('aria-pressed',String(light.lit));box.append(toggle);}
+        if(light.canRefuel&&!light.lit){const refill=enable(control(tr('Заправить','Refuel'),()=>void run('refuel')));refill.dataset.crowLightRefuel=row.id;box.append(refill);}
+        return box;
+      }
+      if(carrying.dungeonLights&&!light&&['факел','свеча','фонарь','torch','candle','lantern'].includes(row.name.trim().toLowerCase())){
+        const box=document.createElement('div');box.className='crow-slot-action';
+        const note=document.createElement('small');note.textContent=tr('Нужен предмет из справочника','Catalogue item required');box.append(note);return box;
+      }
       if(!weapon&&!spell)return;
       const box=document.createElement('div');box.className='crow-slot-action';
       const block=activationBlock(row,weapon,spell);
@@ -1251,6 +1270,8 @@ export function createCrowSheet(host, ru) {
       const title=document.createElement('strong');title.className='crow-selected-item';
       title.textContent=description(row,place);
       actions.append(title);
+      if(row.dungeonFind){const found=document.createElement('small');found.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
+        found.textContent=foundLabel(row,true);actions.append(found);}
       const view=crowItemView(row,ru);
       const actionSummary=document.createElement('small');actionSummary.className='crow-item-action-summary';
       actionSummary.textContent=view.short;
@@ -1414,8 +1435,10 @@ export function createCrowSheet(host, ru) {
       const isWorn=row.holder===id&&confirmed?.armorEntry===row.id;
       const wornUnits=row.holder===id?(confirmed?.wornItems?.[row.id]??0):0;
       const worn=isWorn?tr('Надето','Worn'):wornUnits?tr('Надето: ','Worn: ')+wornUnits+' / '+row.quantity:'';
-      const detail=protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
-      paintItemPosition(button,{label,value,view,worn,detail});
+      const detail=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0)+' / 500 '+tr('зм','gc'):protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
+      const found=foundLabel(row);
+      paintItemPosition(button,{label,value:row.gear?.coinPurse?localCrowStock(row,ru):value,view,worn,detail:[detail,found].filter(Boolean).join(' · ')});
+      if(found)button.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
     }
     const sendCargo=async action=>{
         const submit=carrying?.petAct;

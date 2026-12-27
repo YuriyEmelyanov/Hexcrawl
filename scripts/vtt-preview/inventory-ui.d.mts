@@ -5,8 +5,9 @@ export type InventoryRow = {
   name: string;
   quantity: number;
   cardId?: string;
-  gear?: {width:number;stack:number;coinPurse?:true;catalogue?:string;usageDice?:0;ammoRemaining?:number;defenseRemaining?:number;itemId?:string;iconId?:string};
+  gear?: {width:number;stack:number;coinPurse?:true;catalogue?:string;usageDice?:0;lightDice?:number;ammoRemaining?:number;defenseRemaining?:number;itemId?:string;iconId?:string};
   containedIn?: string;
+  dungeonFind?: {dungeonId:string;pointId?:string;turn:number;greedEligibility?:'first'|'return'|'unknown'};
   card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 

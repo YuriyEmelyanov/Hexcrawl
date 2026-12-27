@@ -1,7 +1,7 @@
 // PT3 dungeon turns default to thirty MINUTES OF TABLE TIME, not in-fiction time.
 // A master's configured duration is applied at the start of the next turn;
 // the current turn retains its own duration (including while paused).
-// At expiry the candle stays extinguished, awaiting the Ref's explicit next-turn click.
+// A standalone candle waits for the Ref; a linked dungeon uses the host's automatic DT boundary.
 const MINUTE_MS=60*1000;
 export const DUNGEON_TURN_MINUTES=30;
 export const MAX_DUNGEON_TURN_MINUTES=1440;

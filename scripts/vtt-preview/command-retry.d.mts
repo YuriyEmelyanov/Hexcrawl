@@ -1,6 +1,7 @@
 import type {Journey} from '../../src/expedition';
 export function isCrowRoleCommand(a:unknown):boolean;
 export function canRetryCrowRole(a:unknown,before?:Journey,after?:Journey):boolean;
+export function crowRoleSatisfied(a:unknown,before?:Journey,after?:Journey):boolean;
 export function canRetryResolveAll(a:unknown,before?:Journey,after?:Journey):boolean;
 export function isRouteCommand(a:unknown):boolean;
 export function canRetryRoute(a:unknown,before:unknown,after:unknown):boolean;
@@ -14,6 +15,8 @@ export function isCrowRestDraftChoice(a:unknown):boolean;
 export function bindCrowRestDraftChoice<T>(a:T,j?:Journey):T;
 export function canRetryCrowRestDraftChoice(a:unknown,before?:Journey,after?:Journey):boolean;
 
+export function isCrowTravelAdjustment(a:unknown):boolean;
+export function canRetryCrowTravelAdjustment(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
 export function isCrowRoleRoll(a:unknown):boolean;
 export function canRetryCrowRoleRoll(a:unknown,before?:Journey,after?:Journey,beforeCards?:unknown[],afterCards?:unknown[]):boolean;
 export function bindCrowRestRequest<T>(a:T,j?:Journey,world?:unknown):T;
@@ -45,3 +48,7 @@ export function canRetryLocalStashTransfer(a:unknown,before?:Journey,after?:Jour
 
 export function isVillageVisitCommand(a:unknown):boolean;
 export function canRetryVillageVisit(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
+
+export function isDungeonRestSetting(a:unknown):boolean;
+export function bindDungeonRestSetting<T>(a:T,view:unknown):T;
+export function dungeonRestSettingRebase(a:unknown,before:unknown,after:unknown):'reject'|'retry'|'satisfied';

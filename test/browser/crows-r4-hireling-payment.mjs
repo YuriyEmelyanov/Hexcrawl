@@ -72,7 +72,7 @@ try {
  await gm.getByText('Жалованье наёмникам · 1',{exact:true}).waitFor({state:'detached'});
  await visibleWageReceipt();await screenshot(gm,'paid');
  await tab(boris,'characters');await click(boris,'Борис');await click(boris,'Игра');
- await boris.getByRole('button',{name:/Кошель.*3 gc/}).waitFor();
+ await boris.getByRole('button',{name:/Кошель.*3 \/ 500 зм/}).waitFor();
  assert.equal(canonicalBalance(await heroBundle(boris,'Борис')),3,'exactly ten canonical coins deducted');
  await screenshot(boris,'purse-3');
  const l=await heroBundle(lada,'Лада');assert.equal(l.items.find(x=>x.name==='gc'&&!x.containedIn).quantity,35,'uncontained custom money remains untouched');
@@ -80,7 +80,7 @@ try {
  await visibleWageReceipt();assert.equal(await confirm.count(),0,'settled wage cannot be paid twice');
  assert.equal(await wageSelect.count(),0);await screenshot(gm,'paid-f5');
  await tab(boris,'characters');await click(boris,'Борис');await click(boris,'Игра');
- await boris.getByRole('button',{name:/Кошель.*3 gc/}).waitFor();assert.equal(canonicalBalance(await heroBundle(boris,'Борис')),3,'F5 preserves exact payment');
+ await boris.getByRole('button',{name:/Кошель.*3 \/ 500 зм/}).waitFor();assert.equal(canonicalBalance(await heroBundle(boris,'Борис')),3,'F5 preserves exact payment');
  await tab(lada,'characters');assert.equal(await btn(lada,'Борис').count(),0,'foreign hero sheet remains private');
  const l2=await heroBundle(lada,'Лада');assert.equal(l2.items.find(x=>x.name==='gc'&&!x.containedIn).quantity,35);
  await tab(lada,'hexcrawl');await tab(boris,'hexcrawl');

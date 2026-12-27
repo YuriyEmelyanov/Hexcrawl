@@ -13,7 +13,7 @@ const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
 const rows=(x,max)=>Array.isArray(x)&&x.length<=max;
 const card={id:owner,revision:0,name:'Portable',description:''};
 const text=(x,max)=>typeof x==='string' && x.length<=max;
-const gearKeys=['width','stack','coinPurse','catalogue','usageDice','ammoRemaining','defenseRemaining','itemId','iconId'];
+const gearKeys=['width','stack','coinPurse','catalogue','usageDice','lightDice','ammoRemaining','defenseRemaining','itemId','iconId'];
 const unique=xs=>new Set(xs).size===xs.length;
 const stockGear=g=>g===undefined || keys(g,gearKeys) && (g.catalogue===undefined || text(g.catalogue,100));
 
@@ -33,7 +33,7 @@ export function readCrowPortable(value) {
        !rows(cargo,128)||!rows(companions,32))return null;
     const h=readHeroCardFields(hero), crow=readCrow(hero.crow);
     if(!h||!crow|| (hero.crow.wornItems!==undefined&&!object(hero.crow.wornItems)))return null;
-    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment'])||!id(r.id)||!stockGear(r.gear)||
+    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||
       (r.equipment!==undefined&&!['armor','wearable'].includes(r.equipment))))return null;
     if(pets.some(r=>!keys(r,['id','type','label','stamina'])||!id(r.id))||
        cargo.some(r=>!keys(r,['entryId','petId','quantity','stackSize','slotsPerStack'])||!id(r.petId))||

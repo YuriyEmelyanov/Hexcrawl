@@ -64,9 +64,9 @@ try{
    await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
    await guest.waitForFunction(pos=>document.querySelector('#position')?.value===pos,marker);
    await verifyRail(guest,'en');
-   await select(guest,'hexcrawl');assert.equal(await panel(guest,'hexcrawl').locator('#movement').isVisible(),mode==='classic');
-   if(mode==='crows'){
-    // Crows uses direct-map movement rather than a redundant Route button.
+   await select(guest,'hexcrawl');assert.equal(await panel(guest,'hexcrawl').locator('#movement').isVisible(),false);
+   {
+    // Both sheet-based modes use direct-map movement rather than a redundant Route button.
     await select(gm,'hexcrawl');await clickVttNeighbor(guest,0);await gm.locator('[data-vtt-confirm]').waitFor();
     await gm.getByRole('button',{name:'Отменить ход',exact:true}).click();await gm.locator('[data-vtt-confirm]').waitFor({state:'detached'});
    }

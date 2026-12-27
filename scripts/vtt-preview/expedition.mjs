@@ -118,6 +118,15 @@ export function guestTravelEdges(room,artwork,route=room.state.proposedRoute??(r
  const positions=routePositions(room.state.position,route);
  return positions.every(p=>cells.has(p.q+','+p.r))?edges(positions):null;
 }
+// Classic may estimate travel from the same disclosed artwork, never the
+// canonical terrain beyond the player's current/remembered map fragment.
+export function guestClassicTravelSegments(room,artwork,route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[])){
+ if(!room.state.position)return route.length?null:[];
+ const cells=new Map(artwork.cells.map(c=>[c.q+','+c.r,c]));
+ const positions=routePositions(room.state.position,route);
+ if(!positions.every(p=>cells.has(p.q+','+p.r)))return null;
+ return positions.map(p=>{const cell=cells.get(p.q+','+p.r),terrain=cell.water||cell.biome||'plain';return {terrain,factor:room.expedition?.costs?.find(row=>row.terrain===terrain)?.factor??1};});
+}
 const dayValid=d=>d&&[1,2,3].includes(d.mode)&&[d.base,d.manualRange].every(n=>n===null||count(n,100))&&
  Number.isInteger(d.guide)&&num(d.guide,2,-1)&&Number.isInteger(d.terrain)&&num(d.terrain,10,-10)&&
  [-1,0,1].includes(d.current)&&count(d.spent,1000000)&&
@@ -128,10 +137,11 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const e=room.expedition??clean();
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
  const crows=room.state.mapMode==='crows';
+ const classicGuest=room.state.mapMode==='classic'&&!master;
  const carried=crows?crowCarriedInventory(room.inventory,room.roster):room.inventory;
  const positions=room.state.position?routePositions(room.state.position,route):[];
  const edges=crows&&positions.length?(master?travelEdges(room,positions):publicEdges??[]):[];
- const segments=crows&&!master?(publicEdges??[]).map(()=>({terrain:"",factor:1})):positions.map(({q,r},i)=>{
+ const segments=classicGuest?(publicEdges??[]):crows&&!master?(publicEdges??[]).map(()=>({terrain:"",factor:1})):positions.map(({q,r},i)=>{
   const c=room.cells.get(q+','+r),terrain=c?.water||c?.biome||'plain';
   return {...(master&&edges[i]),terrain:master?terrain:(!crows&&c?.water?'lake':''),factor:e.costs?.find(row=>row.terrain===terrain)?.factor??1};
  });
@@ -142,8 +152,8 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const stock=(carried?.entries??[]).filter(a=>a.holder===id);
  const gear=stock.reduce((s,a)=>s+a.quantity,0);
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
+ if(crows||room.state.mapMode==='classic')result.avatar=heroAvatarSource(card);
  if(crows){
-   result.avatar=heroAvatarSource(card);
    const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
    if(assignment&&result.editable){
@@ -181,8 +191,8 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2):null;
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
- ...(crows&&{...proc,...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
- steps:crows&&!master&&!publicEdges?0:route.length,
+ ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
+ steps:(classicGuest||crows&&!master)&&!publicEdges?0:route.length,
  ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
 }
 export function readExpedition(e,cards){

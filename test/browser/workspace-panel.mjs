@@ -585,6 +585,10 @@ try {
     const inRussian = locale === 'ru';
     const beforeTab = await camera();
     await tab(guest,'settings');
+    // Modern Classic guests move directly from the Hexcrawl tab. Settings
+    // must disarm that intent without exposing a redundant Route control.
+    await guest.locator('#movement[hidden][aria-pressed=false]').waitFor({state:'attached'});
+    assert.equal(await guest.locator('#map [data-vtt-next-hex]').count(),0);
     const beforeLanguage = await camera();
     stable(beforeTab,beforeLanguage,'transition to settings preserves center and scale');
     await guest.locator(`[data-workspace-language="${locale}"]`).click();
@@ -599,9 +603,25 @@ try {
     assert.match(await guest.locator('#weather').getAttribute('aria-label'),inRussian?/^[А-ЯЁ]/:/^[A-Z]/);
     await tab(guest,'hexcrawl');
     await guest.getByRole('heading',{name:inRussian?'Перемещение':'Movement',exact:true}).waitFor();
-    assert.equal(await guest.getByRole('button',{name:inRussian?'Маршрут':'Route',exact:true}).getAttribute('aria-pressed'),'false');
+    const movement=guest.locator('#movement[hidden][aria-pressed=true]');
+    await movement.waitFor({state:'attached'});
+    assert.equal(await movement.textContent(),inRussian?'Маршрут':'Route');
+    assert.equal(await guest.getByRole('button',{name:inRussian?'Маршрут':'Route',exact:true}).count(),0,'no duplicate route button in direct-movement Classic');
+    await guest.locator('#map [data-vtt-next-hex]').first().waitFor({state:'attached'});
     assert.equal(await guest.locator('#master-controls').isVisible(),false);
   }
+  // One physical map click after all three language changes still creates
+  // the actual movement proposal; the author can cancel it without moving.
+  const destination=await guest.locator('#map [data-vtt-next-hex]').evaluateAll(nodes=>{
+    const map=document.querySelector('#map').getBoundingClientRect();
+    return nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}).find(p=>p.x>map.left&&p.x<map.right&&p.y>map.top&&p.y<map.bottom&&document.elementFromPoint(p.x,p.y)?.closest('#map'));
+  });
+  assert.ok(destination,'a highlighted neighboring hex is reachable on the actual map');
+  await guest.mouse.click(destination.x,destination.y);
+  await guest.locator('#map [data-proposal]').waitFor({state:'attached'});
+  await guest.locator('#cancel:visible').click();
+  await guest.locator('#map [data-proposal]').waitFor({state:'detached'});
+  assert.equal(await guest.locator('#position').textContent(),guestPosition);
   await tab(guest,'characters');
 
   const before = await height(guest);

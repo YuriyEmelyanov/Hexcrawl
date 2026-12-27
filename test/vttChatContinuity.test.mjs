@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {chatContinuity,mergeChatContinuity} from '../src/vttChat.ts';
+import {chatContinuity,mergeChatContinuity,excludeVisibleArchiveRows} from '../src/vttChat.ts';
 import {createChatRelay,chatRetentionMs} from '../scripts/vtt-static/chat-relay.mjs';
 const stream='epoch:session';
 const ev=(sequence,eventStream=stream)=>({sequence,stream:eventStream,kind:'message',role:'master',at:1});
@@ -37,4 +37,13 @@ test('later reconnects and successful polls cannot downgrade a previously proven
  assert.equal(mergeChatContinuity('missing','complete'),'missing');
  assert.equal(mergeChatContinuity('unverified','complete'),'unverified');
  assert.equal(mergeChatContinuity('complete','unverified'),'unverified');
+});
+
+test('scrolling older shared history never repeats a delayed live receipt, but preserves identical formulas with distinct IDs',()=>{
+ const first={id:'a',formula:'2d6+23',total:30};
+ const second={id:'b',formula:'2d6+23',total:30};
+ const third={id:'c',formula:'1d6',total:5};
+ assert.deepEqual(excludeVisibleArchiveRows([first,second,third,second],['a']),[second,third]);
+ assert.deepEqual(excludeVisibleArchiveRows([first,second],[]),[first,second]);
+ assert.deepEqual(excludeVisibleArchiveRows([first],['a','b']),[]);
 });
