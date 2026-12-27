@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-099",
+  "stage": "candidate",
+  "scope_ref": "Owner feedback 27 Dec 19:43–20:22 MSK, PR583 v38 candidate, including actual starter gear and player-owned lights. No production authorization.",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c59bdcb9532c4d25152c284accb2f3bd4d2992c4/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-rumor-identity/crows-evidence-filled.json"
+  },
+  "candidate": {
+    "channel": "candidate",
+    "head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+    "base": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "tree": "1c2bcf2bea08fa5fd14e1eaa6e7d0adc68ddb99d",
+    "artifact_sha256": "3991641115a3b146a2c140219c2442c244f17bac6bed95d0751e8665c8b73d18",
+    "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/REPORT.md"
+  },
+  "decision": {
+    "kind": "qualitative",
+    "basis": "Same v37 gameplay improvements, generated starter light path now verified exact and guest owners operate own held lights, automatic real-time boundary with two lit generated torches. No manual labor weights or full score.",
+    "roles": [
+      "GM",
+      "player"
+    ],
+    "work_units": [
+      {
+        "work_unit_id": "entry",
+        "role": "GM",
+        "observed_actions": "Entry opens workspace directly instead of collapsed panel + expansion. First map action visible; all main tabs clickable.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      },
+      {
+        "work_unit_id": "turn",
+        "role": "GM",
+        "observed_actions": "0 end-turn clicks at timeout instead of 1; optional early next. EN and light processed by existing host transaction.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      },
+      {
+        "work_unit_id": "rest",
+        "role": "GM/player",
+        "observed_actions": "Default miasma outside 0 choices rather than opening/selecting dropdown; guest owns own food/ordinary wound/activity; 1 start button after editable draft, no internal plan counts.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      },
+      {
+        "work_unit_id": "loot",
+        "role": "player/GM",
+        "observed_actions": "0 provenance input clicks on new item; mark DT and first-visit bonus carried across transfer/reload; GM exception optional prior to first loot, value and award manual.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      },
+      {
+        "work_unit_id": "light",
+        "role": "player",
+        "observed_actions": "One own-sheet Light click on held source, no GM intervention. Actual two generated heroes, both independently controlled. Two lights deplete automatically on real DT boundary, no manual next or resource edit.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "D01.1",
+      "applicability": "APPLICABLE",
+      "before": "FAIL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Entry to exact POI now opens local work tab automatically and first map action exists; two different POIs same hex retain separate maps, remote rejected in prior unit. Multiple entrances/zones of same POI not modeled. Maps/reentry exact v37 unchanged; v38 linked entry retested.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-exploration.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "entry"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D01.3",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Actual two hero owners retain identity and equipment, all main tabs accessible, overland movement blocked. Pets/cargo admission change not proven in this chain.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-exploration.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D02.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PASS",
+      "observation": "Real one-minute configured DT while GM on Characters auto advances exactly once, rolls the two generated sources and EN; both torches disappear from hands, no GUI next or manual resource edit. Exact unit rejects early/replay. Manual early next remains in exploration.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-auto-light.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "turn"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D02.2",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Actual standalone candle pause/resume/share and F5, linked dungeon rest pauses on event, interrupted rest preserves consumed rations, resumes fresh DT; automatic turn tested on linked dungeon. Linked ordinary pause+resume with timed boundary not separately replayed.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-rest.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "rest"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D04.2",
+      "applicability": "APPLICABLE",
+      "before": "NOT_RUN",
+      "expected": "PASS",
+      "after": "PASS",
+      "observation": "PT3 The Rules pp. 13–16, End of a Dungeon Turn and Dousing Light Sources require UD on real-time DT boundary. Exact v38: two starter torches from actual generation now recognized by both GM and owner; owners ignite independently; real one-minute automatic DT while GM on Characters consumes both and EN check; quiet rest midpoint and interruption also retested. Prior UNKNOWN applicability narrowed by explicit PT3 source. Unit covers owned legacy lantern douse/refuel/reignite and stale/other-owner denial.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-auto-light.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "light"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D04.4",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "All other tabs including visibility accessible, private maps and encounter hidden until GM shares selected whole scene. Room/secret geometry-specific reveal not established.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-exploration.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "entry"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D05.3",
+      "applicability": "APPLICABLE",
+      "before": "FAIL",
+      "expected": "PASS",
+      "after": "PASS",
+      "observation": "Exact auto turn with EN negative, explicit end-turn positive EN1, private local encounter, prepared scene and return in actual 3-client journey. Prior exact v36 and unchanged unit prove independent without-battle resolve; local EN and private state persist. Exact v38 hit and return in exploration and automatic DT with generated torch also retested.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-auto-light.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "turn"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D06.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Exact new item acquisition on DT1/DT2 labels +30/+20, stable transfer/portable export/reloads, repeat POI default no bonus, explicit first/return override locks after first find. No automatic value increase or XP grant; no currency changes or pre-existing stash receipts auto-identified as acquired loot, no cross-room visit dedup.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-loot.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "loot"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "D06.3",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "expected": "PASS",
+      "after": "PARTIAL",
+      "observation": "Exact floor maps, participants, STA, prepared assets, POI history and acquired item provenance survive F5, backup/reentry. No per-room doors/unclaimed loot state fully verified. v38 exact item/visit transitions retested, linked floor maps v37 unchanged.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/dungeon-v38-loot.log",
+      "candidate_head": "b869c29f18a93629259ba9b7d9f89c6a86da2628",
+      "work_unit_id": "loot"
+    }
+  ],
+  "gates": {
+    "GATE-S": {
+      "outcome": "PARTIAL",
+      "observation": "Two guest owners, own food/loot private, correct scene share, exact backup; WAN and broader gate not verified.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/REPORT.md"
+    },
+    "GATE-P": {
+      "outcome": "PARTIAL",
+      "observation": "Nonmodal dungeon, compact rest, auto DT, actual source-generated player lights and independent owner actions verified. Incomplete broader readiness and pending full CI/owner acceptance.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/REPORT.md"
+    },
+    "GATE-R": {
+      "outcome": "PARTIAL",
+      "observation": "PT3 actual DT/EN/UD, legacy lantern rights, source provenance and sleep/resource checks verified; no room object rules or automatic reward value/XP, full gates not assessed.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/REPORT.md"
+    },
+    "GATE-A": {
+      "outcome": "PARTIAL",
+      "observation": "Desktop/mobile screenshots and real local browser roles, main tabs actually clickable. Full CI running and genuine WAN not independently verified.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v38/REPORT.md"
+    }
+  },
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "Candidate v38 only. Affected 9 cases: 3 PASS, 6 PARTIAL; of two production FAIL one now PARTIAL, one PASS. D04.2 newly confirmed applicable by PT3. No full profile extrapolation, no production credit. Production CROWS 72/54/2/43, CLASSIC 39/26/0/106. Exact Check pending."
+}
