@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "HX-BL-099-followup-institution-commerce-start",
+  "stage": "candidate",
+  "scope_ref": "Owner feedback Dec 27 21:51–21:59 MSK. Private stand only.",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b"
+  },
+  "candidate": {
+    "channel": "candidate",
+    "head": "272051757a81860c27238ccfd476ad221f4c916d",
+    "tree": "1d66a8d43efff892da929bda9a4407ee85f16c96",
+    "artifact_sha256": "edb0c34ef0a808e0d04d0d61d57da01c569255fa2469f9c2035c67808051fcb6",
+    "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/REPORT.md"
+  },
+  "decision": {
+    "kind": "qualitative",
+    "basis": "Same ordinary-trade case; actual generated hero at home (not in party) and initial village entry now verified, 12→7",
+    "roles": [
+      "GM",
+      "player"
+    ],
+    "work_units": [
+      {
+        "work_unit_id": "home-start-trade",
+        "role": "player",
+        "observed_actions": "Initial village visit automatically enters and player sees institution without map click. Generated hero remaining at base can buy in one click, without adding on GM party screen.",
+        "frequency": null,
+        "reference_minutes": null,
+        "application_minutes": null,
+        "target_minutes": null,
+        "measurement_ref": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "R05.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "expected": "PASS",
+      "observation": "Same v39 confirmed ordinary buy/sell plus user exact generated hero, 12→7 for pole without joining party; 2-owner balances, zero purse reload, no funds/space/wrong merchant/remote home denial; special variants manual.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/start.log",
+      "candidate_head": "272051757a81860c27238ccfd476ad221f4c916d",
+      "work_unit_id": "home-start-trade"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.4",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "after": "PASS",
+      "expected": "PASS",
+      "observation": "Actual new game start inside home village opens appropriate institution; party away can choose merchant, exact home hero only; later entry explicit, hidden POI preserved.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/start.log",
+      "candidate_head": "272051757a81860c27238ccfd476ad221f4c916d"
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.1",
+      "applicability": "APPLICABLE",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "expected": "PASS",
+      "observation": "Specific site institutions + home start and actual goods; broader territory/region-resource relationship incomplete.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/unit.log",
+      "candidate_head": "272051757a81860c27238ccfd476ad221f4c916d"
+    }
+  ],
+  "gates": {
+    "GATE-S": {
+      "outcome": "PARTIAL",
+      "observation": "Own home eligibility, dormant remote home rejected; WAN unverified",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/REPORT.md"
+    },
+    "GATE-P": {
+      "outcome": "PARTIAL",
+      "observation": "Actual user path reproduced; bigger readiness unverified",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/REPORT.md"
+    },
+    "GATE-R": {
+      "outcome": "PARTIAL",
+      "observation": "Ordinary verified trade, special cases still manual",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/REPORT.md"
+    },
+    "GATE-A": {
+      "outcome": "PARTIAL",
+      "observation": "Browser tested; full CI pending",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/REPORT.md"
+    }
+  },
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "No new PASS vs v39, matched 119 set 72→75. Corrects normal path at start, user feedback captured. No production change."
+}

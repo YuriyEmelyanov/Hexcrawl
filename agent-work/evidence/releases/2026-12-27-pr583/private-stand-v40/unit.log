@@ -1,0 +1,28 @@
+✔ canonical standard gear is explicit; fine and masterwork are distinct request-only entries (1.199528ms)
+✔ smith complexity includes standard armor/weapons, improved variants and specialist tools (0.545021ms)
+✔ alchemy and enchantment complexity follow their respective tables (0.440344ms)
+✔ bookshop ranks and lore quality thresholds, stable animal power, hireling daily price (2.410313ms)
+✔ auction and travelling merchant expose possible not guaranteed stock; cap gated (0.237819ms)
+✔ invalid site fails closed and all direct offers have a unique canonical identity (1.526631ms)
+✔ merchant purchases stock without the merchant sell-level cap (0.582868ms)
+✔ unpriced treasure/materials and auctions are appraisal only; canonical base price consistent (0.530881ms)
+✔ canonical purchase and sale are atomic, correct vendor, money and idempotent (6.159935ms)
+✔ no gold, no slot, stale/foreign/away/forged price are rejected with no partial state write (1.794896ms)
+✔ merchant stock checks repeated expensive purchase once; no charge on failed stock roll, no repeat reroll (2.363732ms)
+✔ capstone buy 3 get 1: one atomic order grants separate valid stacks (0.826606ms)
+✔ purse capacity denies sale atomically (0.840848ms)
+✔ hero still at its own village home may buy without party membership; remote home cannot (1.186839ms)
+✔ explicit arbitrary sites override legacy building and retain neutral legacy prosperity (1.342364ms)
+✔ visit is explicit, current, master-only, exact and revocable without revealing private fields (16.230765ms)
+✔ initial village placement enters once; ordinary relocation and explicit leave never re-enter (1.041189ms)
+✔ every institution offers services; capstones only at maximum L and P10; prosperity pricing (1.350025ms)
+✔ service request is owner-only, visit-bound, GM-only history, no debit or item grant (1.839062ms)
+✔ Enchanter upgrades are level gated; Ward requires L4 and P10; bookshop L1 sells rank zero (0.255705ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.776096
