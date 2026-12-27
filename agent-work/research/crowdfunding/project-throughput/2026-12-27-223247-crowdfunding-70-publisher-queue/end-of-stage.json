@@ -1,0 +1,42 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-223247-crowdfunding-70-publisher-queue",
+  "stage": "crowdfunding_70_finish_publisher_queue",
+  "launch_started_at": "2026-12-27T22:32:47Z",
+  "baseline_sha": "be2ce612df796db0220ac04e4544928b4f327ce9",
+  "last_successful_step": "Audited the remaining publisher queue and replayed all credited identities.",
+  "failed_operation": {
+    "tool": "Python",
+    "action": "Read the previous publisher cursor",
+    "locator": "agent-work/research/crowdfunding/project-throughput/2026-12-27-221128-crowdfunding-70-remaining-creator-pages/creator-fetch-cursor.ndjson.gz"
+  },
+  "observed_error": "KeyError: 'source_url'",
+  "cause_status": "confirmed",
+  "recovery": "The packed cursor exposes publisher_link. The selector now reads that field and skips never-requested entries only from the attempted set.",
+  "access_failures": {
+    "transport_error": 2866,
+    "read": 1315,
+    "http_200": 1301,
+    "http_error": 835,
+    "http_404": 120,
+    "http_503": 102,
+    "http_403": 587,
+    "http_202": 14,
+    "http_410": 9,
+    "http_406": 11,
+    "http_400": 1,
+    "http_402": 1,
+    "http_520": 1,
+    "http_500": 1,
+    "http_409": 1,
+    "http_444": 1
+  },
+  "stop_reason": "Completed archive publisher queue tranche. Overall 70-percent threshold remains open.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-223247-crowdfunding-70-publisher-queue/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-223247-crowdfunding-70-publisher-queue/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-223247-crowdfunding-70-publisher-queue/material-checks.json"
+  ],
+  "resume": "Publisher URL queue is exhausted. Prefer larger stored complete Ulule campaign bodies with exact native identity and decisive funding language; keep existing holds when ambiguities persist. Compare independent Kickstarter archives for genuinely richer original campaign text and rewards before fetching another full dataset.",
+  "needs_owner_action": false
+}
