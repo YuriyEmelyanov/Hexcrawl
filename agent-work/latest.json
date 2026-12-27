@@ -22915,23 +22915,22 @@
       },
       "crowdfunding": {
         "coverage_status": "incomplete",
-        "result_status": "awaiting_interim_target",
+        "result_status": "awaiting_70_percent_and_v8",
         "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/summary.json",
         "result_ref": null,
         "closed": 65,
         "total": 153,
-        "blocker": "Годовые каталоги Game On Tabletop × 2019–2020 подтвердились частично. Для Kickstarter остаются неполные сверки (2012: 41 625 из 41 765, 2016: 57 384 из 57 515). Бюджет на взятие следующего этапа этого запуска исчерпан.",
+        "blocker": null,
         "closed_statuses": [
           "before_independent_launch",
           "verified_no_eligible_campaigns",
           "verified_complete"
         ],
         "last_result_ref": "agent-work/research/runs/2026-12-20-161543-gameontabletop-2019-commoncrawl.json",
-        "next": "Следующий запуск начни с текущей матрицы и её пересчёта. Если меньше 77, продолжи ближайший точный остаток Kickstarter × 2012: раздроби Wayback CDX для ID на 1 в январе–марте 2013 на месяцы и двухсимвольные префиксы, дедуплицируя против Berkeley и сохранённых Common Crawl и Wayback. Для других ошибочных диапазонов используй границы из предыдущего Wayback checkpoint. Возвращайся к Game On Tabletop только за историческим поимённым списком исходных кампаний всех статусов или независимой выгрузкой, которая позволит сверить оба года: точками контроля остаются архивные 199/200 накопленных успешных проектов в декабре 2019 и 203 в январе 2020.",
+        "next": "Продолжить массовый разбор сохранённых аннотаций Kickstarter, уточнить отложенные карточки Ulule по полным текстам и пересчитать четыре рейтинга в отдельной v8 при достижении 70% известных запусков.",
         "source_checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/summary.json",
         "closed_before_launch": 65,
         "delta": 0,
-        "interim_target": 77,
         "project_throughput": {
           "reviewed_unique": 513097,
           "new_reviewed_unique": 2067,
@@ -23057,7 +23056,16 @@
           "known_unique": 773842,
           "required": 541690,
           "remaining": 28593,
-          "recorded_at": "2026-12-27T13:27:14Z"
+          "recorded_at": "2026-12-27T13:27:14Z",
+          "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/report.md",
+          "deliverable_status": "awaiting_coverage"
+        },
+        "archive_cell_reference": {
+          "interim_target": 77,
+          "next": "Следующий запуск начни с текущей матрицы и её пересчёта. Если меньше 77, продолжи ближайший точный остаток Kickstarter × 2012: раздроби Wayback CDX для ID на 1 в январе–марте 2013 на месяцы и двухсимвольные префиксы, дедуплицируя против Berkeley и сохранённых Common Crawl и Wayback. Для других ошибочных диапазонов используй границы из предыдущего Wayback checkpoint. Возвращайся к Game On Tabletop только за историческим поимённым списком исходных кампаний всех статусов или независимой выгрузкой, которая позволит сверить оба года: точками контроля остаются архивные 199/200 накопленных успешных проектов в декабре 2019 и 203 в январе 2020.",
+          "blocker": "Годовые каталоги Game On Tabletop × 2019–2020 подтвердились частично. Для Kickstarter остаются неполные сверки (2012: 41 625 из 41 765, 2016: 57 384 из 57 515). Бюджет на взятие следующего этапа этого запуска исчерпан.",
+          "closed": 65,
+          "total": 153
         }
       }
     },
