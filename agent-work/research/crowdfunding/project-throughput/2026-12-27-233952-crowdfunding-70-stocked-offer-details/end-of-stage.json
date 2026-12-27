@@ -1,0 +1,24 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-233952-crowdfunding-70-stocked-offer-details",
+  "stage": "crowdfunding_70_stocked_offer_details",
+  "started_at": "2026-12-27T23:39:52Z",
+  "recorded_at": "2026-12-27T23:47:28Z",
+  "previous_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-27-233036-crowdfunding-70-archive-continuation/summary.json",
+  "last_successful_step": "90 distinct stocked Kickstarter campaign decisions replayed. A richer Boomstarter archive batch was located.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "test for campaign-specific original description",
+    "locator": "48 named capture probes in native-archive-pilot.json"
+  },
+  "observed_error": "23 of 24 Planeta.ru samples yielded no campaign-specific description metadata. Individual transport output is retained.",
+  "cause_status": "unknown",
+  "stop_reason": "The stocked offer screening batch is saved. The next archive corpus is available with a new scoped claim.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-233952-crowdfunding-70-stocked-offer-details/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-233952-crowdfunding-70-stocked-offer-details/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-233952-crowdfunding-70-stocked-offer-details/native-archive-pilot.json"
+  ],
+  "resume": "Prioritize archived native Boomstarter projects: 24/24 sample responses had project-specific description metadata. Join distinct native project IDs from page payloads to prior verified aliases and require explicit launch/status evidence. Failed launches can be added to denominator only with proof that they are disjoint from the historical successful-project baseline.",
+  "needs_owner_action": false
+}
