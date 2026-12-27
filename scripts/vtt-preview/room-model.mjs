@@ -1,6 +1,6 @@
 import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore,playerDungeonLights} from './dungeon-exploration.mjs';
 import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDungeonClock,dungeonClockDisplay} from './dungeon-clock.mjs';
-import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit} from './crow-institution-visits.mjs';
+import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartingCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
 import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
@@ -186,7 +186,7 @@ export async function withNotesRoomId(room, digestMap) {
 
 export function initialiseRoomWidgets(room) {
   const calendar=initialVttCalendar();
-  return {...room, calendar:room.state.mapMode==='crows'&&room.state.position?anchorVttVillageCycle(calendar):calendar, weather:{enabled:true, current:rollVttWeather(), format:'icon'}};
+  return enterStartingCrowVillage({...room, calendar:room.state.mapMode==='crows'&&room.state.position?anchorVttVillageCycle(calendar):calendar, weather:{enabled:true, current:rollVttWeather(), format:'icon'}});
 }
 
 export function canOpenRoom({cells, state}) {
@@ -741,7 +741,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
   const battleScene=projectBattleScene(room,master,playerId);
   const visit=activeCrowVillage(room);
-  const view = {...viewOf(cells, state, master), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>c.crow&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
+  const view = {...viewOf(cells, state, master), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>crowHeroAtInstitution(room,c,visit)&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
     ...(battleScene && {battleScene}),
     ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
@@ -880,6 +880,7 @@ export async function confirmedMasterBackup(room, digestMap) {
       version: 1,
       mapDigest: room.mapDigest,
       ...(room.dungeonHistory&&{dungeonHistory:room.dungeonHistory}),
+      ...(room.villageVisit&&{villageVisit:room.villageVisit}),
       ...(room.battleScene && {battleScene:room.battleScene}),
       ...(room.battleSceneArchive && {battleSceneArchive:room.battleSceneArchive}),
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
@@ -993,7 +994,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
     inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster, battleScene:recovery.battleScene, battleSceneArchive:recovery.battleSceneArchive,
     ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
-    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,dungeonHistory:recovery.dungeonHistory,
+    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,dungeonHistory:recovery.dungeonHistory,villageVisit:recovery.villageVisit,
     visibilityMode:confirmed.visibilityMode,
     mapMemory:recovery.mapMemory, overview:recovery.overview, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
     personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
@@ -1210,7 +1211,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state,routeInputRevision:state.revision, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory, overview:recovery.overview,
-    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,
+    weather:confirmed.weather ?? room.weather, dungeonClock:confirmed.dungeonClock,dungeon:confirmed.dungeon,dungeonTurnMinutes:confirmed.dungeonTurnMinutes,villageVisit:recovery.villageVisit,
     dungeonHistory:policy==='keep-newer'&&room.dungeonHistory?{
       complete:room.dungeonHistory.complete&&recovery.dungeonHistory?.complete===true,
       visited:[...new Set([...room.dungeonHistory.visited,...(recovery.dungeonHistory?.visited??[])])]}:recovery.dungeonHistory, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
@@ -1572,7 +1573,10 @@ export async function nextRoom(room,action,master,options={}) {
   if(next?.dungeon&&!validDungeonContext(next)){options.rejected?.('dungeon-douse-first');return null;}
   if(next?.state.mapMode==='crows'&&next.state.position&&next.calendar&&next.calendar.villageCycleAnchor===undefined)
     next={...next,calendar:anchorVttVillageCycle(next.calendar)};
-  return next&&reconcileVillageVisit(locateLegacyStashes(['confirm','relocate-party','place-party'].includes(action.kind)?{...next,villageVisit:undefined}:next));
+  if(!next)return next;
+  const moved=['confirm','relocate-party','place-party'].includes(action.kind);
+  next=reconcileVillageVisit(locateLegacyStashes(moved?{...next,villageVisit:undefined}:next));
+  return action.kind==='place-party'&&normalized.state.position===null?enterStartingCrowVillage(next):next;
 }
 
 async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now, random=Math.random}) {

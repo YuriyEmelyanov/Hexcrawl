@@ -1,4 +1,4 @@
-import {activeCrowVillage} from './crow-institution-visits.mjs';
+import {activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {crowsInstitutionMerchandise,crowsInstitutionSaleOffers} from './crow-institution-catalogue.mjs';
 import {crowPT3BaseItemById,crowPT3BaseItems} from './crow-pt3-base-items.mjs';
 import {crowItemStarterKey} from './crow-item-catalogue.mjs';
@@ -36,13 +36,13 @@ export function projectCrowMerchandise(room,visit){return crowsInstitutionMercha
 export function buyCrowInstitutionItem(room,a,actor,controlled,{random=Math.random,rejected}={}){
  const fail=code=>{rejected?.(code);return null;};
  if(!uuid(a.requestId)||room.state.mapMode!=='crows'||room.dungeon||room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft')return null;
- const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away);
+ const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived);
  if(!hero||actor!=='master'&&!controlled.some(c=>c.id===hero.id))return null;
  const existing=room.inventory?.receipts?.find(r=>r.id===a.requestId);
  if(existing){const saved=purchases(room).find(x=>x.receipt===existing)?.data;
   return saved&&existing.actor===actor&&existing.source===hero.id&&saved[1]===a.village&&saved[3]===a.building&&saved[4]===a.offer&&saved[5]===a.quantity&&saved[6]===a.price&&saved[7]===a.villageVisitBasis?room:null;}
  const visit=activeCrowVillage(room);
- if(!visit||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0))return fail('crow-purchase-visit');
+ if(!crowHeroAtInstitution(room,hero,visit)||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0))return fail('crow-purchase-visit');
  if(a.revision!==room.state.revision)return fail('room-changed');
  const offer=projectCrowMerchandise(room,visit).find(o=>o.mode==='direct'&&o.type===a.building&&o.level===a.level&&o.id===a.offer);
  const item=offer?.itemId&&crowPT3BaseItemById(offer.itemId);
@@ -91,13 +91,13 @@ export function projectCrowSales(room,visit,hero){
 export function sellCrowInstitutionItem(room,a,actor,controlled,{rejected}={}){
  const fail=code=>{rejected?.(code);return null;};
  if(!uuid(a.requestId)||room.state.mapMode!=='crows'||room.dungeon||room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft')return null;
- const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived&&!room.expedition?.profiles?.find(p=>p.id===c.id)?.away);
+ const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived);
  if(!hero||actor!=='master'&&!controlled.some(c=>c.id===hero.id))return null;
  const existing=room.inventory?.receipts?.find(r=>r.id===a.requestId);
  const key=[saleKind,a.village,a.villageVisitBasis,a.building,a.entryId,a.quantity,a.price];
  if(existing)return existing.actor===actor&&existing.source===hero.id&&existing.change===JSON.stringify(key)?room:null;
  const visit=activeCrowVillage(room);
- if(!visit||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0))return fail('crow-purchase-visit');
+ if(!crowHeroAtInstitution(room,hero,visit)||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0))return fail('crow-purchase-visit');
  if(a.revision!==room.state.revision)return fail('room-changed');
  const offer=projectCrowSales(room,visit,hero).find(o=>o.type===a.building&&o.level===a.level&&o.entryId===a.entryId&&o.mode==='direct');
  if(!offer||!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>offer.maxQuantity||!Number.isSafeInteger(offer.price))return fail('crow-purchase-offer');

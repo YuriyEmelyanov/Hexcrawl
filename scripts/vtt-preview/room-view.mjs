@@ -203,6 +203,7 @@ export function setupRoomView({
     workspacePlayer = id;
     selectedNote = undefined;
     restoreWorkspaceSelection();
+    if(selectableNote(view?.villageVisitNoteId)){selectedNote=view.villageVisitNoteId;heroAccess.selectPointLevel?.();}
     refreshPersonalNotes({loadText:true});
   }
   const notesCard = get('point-card');
@@ -707,6 +708,7 @@ export function setupRoomView({
 
   function draw(next) {
     const firstView = !view;
+    const openedVillage=!master&&next.villageVisitBasis&&next.villageVisitBasis!==view?.villageVisitBasis;
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
@@ -715,10 +717,14 @@ export function setupRoomView({
       updateCompendium?.(next.referenceReading, next.mapMode);
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';
       if (firstView && heroAccess.onPlayer) restoreWorkspaceSelection();
+      if(openedVillage&&selectableNote(next.villageVisitNoteId)){selectedNote=next.villageVisitNoteId;heroAccess.selectPointLevel?.();}
       exportArchive.disabled = !connected;
       exportPng.disabled = !connected || !next.cells.length;
-      refreshPersonalNotes({loadText:firstView});
+      refreshPersonalNotes({loadText:firstView||openedVillage});
       heroAccess.updateWorld?.(next);
+      // A village entry is a deliberate action (initial village or GM enters).
+      // Show it on the map workspace; don't interrupt a hero, chat or battle.
+      if(openedVillage&&selectedNote===next.villageVisitNoteId&&['hexcrawl','world'].includes(heroAccess.activeTab?.()))heroAccess.showPoint?.();
       if(!guestPlayingTravel)personalAccess.observeWorld?.(next);
     }
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';

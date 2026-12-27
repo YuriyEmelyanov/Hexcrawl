@@ -307,6 +307,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
   heroes.open = true;
   return {
     showPoint() { select('world'); selectWorldLevel('poi'); setCollapsed(false); },
+    selectPointLevel(){selectWorldLevel('poi');},
     updateWorld(projection){worldProjection=projection;drawWorldDetails();},
     showHex(hex){worldHex=hex;select('world');selectWorldLevel('hex');setCollapsed(false);},
     chat:controls.querySelector('#vtt-panel-chat'),
@@ -465,7 +466,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_ICON_VIEWBOX, VTT_WEATHER_CHOICES, weatherChoices, weatherEffect, weatherPresentation, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,showPoint:workspace.showPoint,updateWorld:projection=>{chatHost.dataset.vttChatCrows=String(projection?.mapMode==='crows');workspace.updateWorld(projection);},showHex:workspace.showHex,activeTab:workspace.activeTab,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,showPoint:workspace.showPoint,selectPointLevel:workspace.selectPointLevel,updateWorld:projection=>{chatHost.dataset.vttChatCrows=String(projection?.mapMode==='crows');workspace.updateWorld(projection);},showHex:workspace.showHex,activeTab:workspace.activeTab,
       onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
         (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,

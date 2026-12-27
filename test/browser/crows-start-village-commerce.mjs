@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {freshR4,tab,recordFrame} from './crows-r4-fixture.mjs';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+const map=regionFixture();map.map.poiDiscovery={'poi:1:2,0':'passage'};map.map.crowsSettlements={starterGranted:true,byPoi:{'poi:1:2,0':{home:true,prosperity:0,buildings:[{type:'shop',level:1},{type:'smithy',level:1}]}},institutionSitesByPoi:{}};
+const {gm,guests:[guest],relay,errors,close}=await freshR4({map,guestCount:1});
+let stage='auto entry';try{
+ const leave=()=>gm.getByRole('button',{name:/^Выйти ·/});await leave().waitFor();
+ assert.equal(relay.commands.filter(c=>c.kind==='enter-village').length,0,'starting placement needs no master enter action');
+ await tab(guest,'world');const services=guest.locator('#point-services');await services.waitFor();assert.equal(await services.locator('[data-institution=shop]').isVisible(),true);assert.equal(await services.locator('[data-merchandise-id="crow-pt3-item-torch"]').isVisible(),true);await recordFrame(guest,'starting-village-v40');
+ stage='generate hero stays at home, shopping without joining party';await gm.evaluate(()=>{window.__testRandom=Math.random;const dice=[0,0,.5,.5,.5];Math.random=()=>dice.shift()??0;});await tab(guest,'characters');await guest.locator('.crow-create-toggle').click();await guest.getByRole('button',{name:'Сгенерировать',exact:true}).click();await guest.locator('[data-crow-hero-tab]').first().waitFor();await gm.evaluate(()=>{Math.random=window.__testRandom;delete window.__testRandom;});
+ await tab(guest,'world');await services.waitFor();const wallet=services.locator('[data-commerce-gold]');await wallet.filter({hasText:/Золото: [1-9]/}).waitFor();const before=Number((await wallet.innerText()).match(/Золото: (\d+)/)[1]);
+ assert.equal(before,12);const pole=services.locator('[data-institution=shop] [data-merchandise-id="crow-pt3-item-11-foot-pole"]');await pole.getByRole('button',{name:'Купить'}).and(guest.locator('button:enabled')).waitFor();await pole.getByRole('button',{name:'Купить'}).click();await wallet.filter({hasText:new RegExp('Золото: '+(before-5)+' зм')}).waitFor();assert.equal(relay.commands.filter(c=>c.kind==='crow-institution-purchase'&&c.status===200).length,1);assert.equal(relay.commands.filter(c=>c.kind==='expedition'&&c.op==='hero'&&c.status===200).length,0);
+ stage='leave stays left';await leave().click();await services.waitFor({state:'hidden'});await guest.reload();await tab(guest,'world');assert.equal(await services.isVisible(),false);
+ stage='later explicit enter visible without point click';await tab(gm,'hexcrawl');await gm.getByRole('button',{name:/^Войти ·/}).click();await services.waitFor();assert.equal(await services.locator('[data-institution=shop]').isVisible(),true);await leave().waitFor();assert.deepEqual(errors,[]);
+ console.log('PASS actual home village startup; no manual enter or point selection; actual generated hero still at home buys 11-foot pole, 12→7 real coins without adding to party; explicit exit persists after F5 and later entry works');
+}catch(e){console.error('BLOCKED',stage,e.message,JSON.stringify(relay.commands).slice(-2000));console.error('GM',(await gm.locator('body').innerText()).slice(0,2000));console.error('player',(await guest.locator('body').innerText()).slice(0,2000));throw e;}finally{await close();}

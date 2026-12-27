@@ -37,3 +37,11 @@ test('purse capacity denies sale atomically',()=>{
  const f=fixture({gold:500}),a=f.cmd(f.room);const bought=f.buy(f.room,a);const full={...bought,inventory:{...bought.inventory,entries:bought.inventory.entries.map(r=>r.name==='gc'?{...r,quantity:500}:r)}};
  const b={...f.cmd(full,undefined,6),entryId:a.requestId};let reason;assert.equal(f.sell(full,b,{rejected:r=>reason=r}),null);assert.equal(reason,'crow-sale-purse');assert.equal(full.inventory.entries.find(r=>r.id===a.requestId).quantity,1);
 });
+
+test('hero still at its own village home may buy without party membership; remote home cannot',()=>{
+ const f=fixture(),profile={id:f.id,away:true},atHome={...f.room,expedition:{profiles:[profile],stores:[]}};
+ const paid=f.buy(atHome,f.cmd(atHome));assert.ok(paid);assert.equal(crowPurchaseGold(paid,f.id),188);
+ const otherHome={...atHome,heroCards:[{...f.hero,crow:{...f.hero.crow,villageId:crypto.randomUUID()}}]};assert.equal(f.buy(otherHome,f.cmd(otherHome)),null);const wrongLocation={...atHome,expedition:{profiles:[profile],stores:[{home:true,owner:f.id,location:{q:1,r:0}}]}};assert.equal(f.buy(wrongLocation,f.cmd(wrongLocation)),null);
+ const {villageId,...old}=f.hero.crow;const legacy={...atHome,heroCards:[{...f.hero,crow:old}],expedition:{profiles:[profile],stores:[{home:true,owner:f.id,location:{q:0,r:0}}]}};
+ assert.ok(f.buy(legacy,f.cmd(legacy)));assert.equal(f.buy({...legacy,expedition:{...legacy.expedition,stores:[{home:true,owner:f.id,location:{q:1,r:0}}]}},f.cmd(legacy)),null);
+});
