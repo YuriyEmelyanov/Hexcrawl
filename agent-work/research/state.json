@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 516984,
-    "new_reviewed_unique": 86,
+    "reviewed_unique": 517012,
+    "new_reviewed_unique": 28,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/summary.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-27T16:11:47Z",
+    "recorded_at": "2026-12-27T16:18:43Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-04-manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-26-032910-crowdfunding-60/curated-early-05-manifest.json",
@@ -10595,9 +10595,9 @@
         "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json"
       }
     },
-    "run_id": "2026-12-27-155822-crowdfunding-70-warc",
-    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/summary.json",
-    "last_run_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/summary.json",
+    "run_id": "2026-12-27-161505-crowdfunding-70-rewards",
+    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
+    "last_run_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
     "scope_denominator_minimum": 763328,
     "available_archive": {
       "platform": "Kickstarter",
@@ -10747,7 +10747,7 @@
       }
     },
     "status": "checkpointed_execution_boundary",
-    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/summary.json",
+    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
     "verified_minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-162109-crowdfunding-independent-text-joins/population-minimum-supplement.json",
     "scope_coverage_status": "in_progress",
     "target_result_status": "waiting_for_coverage",
@@ -10856,13 +10856,13 @@
         "newly_verified_original_offers": 5,
         "latest_publisher_review": "agent-work/research/crowdfunding/project-throughput/2026-12-26-235003-crowdfunding-65/material-checks.json"
       },
-      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc",
+      "latest_title_pitch_review": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards",
       "continue_from": "Continue archived evidence batches towards 70%. Recompute v8 at the threshold.",
       "mandatory_campaign_guard": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/reconcile.py",
       "reconciliation_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-26-175700-crowdfunding-65/coverage-reconciliation.json",
       "reconciliation_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-26-180512-crowdfunding-65/verify_reconciliation.py",
-      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/reconcile.py",
-      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/verify_iteration.py",
+      "reconciliation_program": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/reconcile.py",
+      "iteration_verifier": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/verify_iteration.py",
       "boomstarter": {
         "source": "agent-work/research/crowdfunding/project-throughput/ulule-boomstarter-early-cards/early-platforms-results.json.gz",
         "latest_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-26-190413-crowdfunding-65/boomstarter-decisions-0.ndjson",
@@ -10894,7 +10894,7 @@
         "scope_mapping_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-131042-crowdfunding-70/v8-evidence-mapping.json",
         "additional_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/ulule-regional-source-decisions-0.ndjson.gz",
         "publisher_rules_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-150620-crowdfunding-70/en-terres-sauvages-publisher-rules.json",
-        "next": "Evaluate the saved source-backed additions under the v7 calibration after the 70 percent integer condition. Do not assign multiple system signals from the same mixed-tier campaign total.",
+        "next": "At 70% known campaigns, recompute four v8 rankings against v7 with the verified campaign and reward evidence. Keep system-neutral signals separate from edition-specific sponsorships, preserving one native campaign unit.",
         "archival_signals": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/material-checks.json",
         "new_confirmed_kickstarter_campaign_ids": [
           595583595
@@ -10906,14 +10906,15 @@
       },
       "Kickstarter": {
         "archive_source_index": "2026-12-27-123241-crowdfunding-70/inventory.json",
-        "next": "Review 427 captures with archived legacy reward markup and 375 previously unrequested captures with identity and verified route matching.",
+        "next": "Resume unopened reward archive positions if any. Select a new large single-source batch when the archive queue is exhausted. Search for public creator text for previously screened but insufficient launch records. Keep definitive exclusions closed.",
         "warc_scope_inventory": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/warc-inventory.json",
         "warc_queue_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/next-warc-queue-manifest.json",
         "warc_probe": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/warc-pilot-summary.json",
-        "warc_batch_scope_size": 802,
-        "warc_resume_position_zero_based": 0,
-        "warc_results": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/warc-cursor.json",
-        "alternative_sources_next": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/third-source-check.json"
+        "warc_batch_scope_size": 0,
+        "warc_resume_position_zero_based": null,
+        "warc_results": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/reward-cursor.json",
+        "alternative_sources_next": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/third-source-check.json",
+        "publisher_and_legacy_source_comparison": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/next-source-options.json"
       },
       "Ulule": {
         "batch_pool": 2088,
@@ -10934,8 +10935,8 @@
     },
     "next_accessible": {
       "name": "Kickstarter Common Crawl creator campaign captures",
-      "remaining_unique": 802,
-      "trigger": "Review 427 captures with archived legacy reward markup and 375 previously unrequested captures with identity and verified route matching.",
+      "remaining_unique": 0,
+      "trigger": "Resume unopened reward archive positions if any. Select a new large single-source batch when the archive queue is exhausted. Search for public creator text for previously screened but insufficient launch records. Keep definitive exclusions closed.",
       "secondary": "The indexed 8,843 archived request positions have been attempted. Reopen held projects when a new full source or scope witness exists."
     },
     "cross_run_native_dedup_correction_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-cross-run-native-dedup-correction.json",
@@ -11012,10 +11013,10 @@
     "latest_findings": [],
     "known_unique": 773842,
     "known_unique_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-130414-crowdfunding-70/population-update.json",
-    "known_coverage_percent": 66.8074361432954,
+    "known_coverage_percent": 66.8110544529762,
     "target_percent": 70,
-    "target_remaining": 24706,
-    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/report.md",
+    "target_remaining": 24678,
+    "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/report.md",
     "resume_20261225": {
       "coverage_status": "target_reached",
       "ranking_status": "completed_saved",
@@ -11047,8 +11048,8 @@
       {
         "platform": "Kickstarter",
         "minimum_known": 697358,
-        "reviewed": 469265,
-        "percent_known": 67.29183575724377,
+        "reviewed": 469293,
+        "percent_known": 67.29585091158343,
         "source": "agent-work/research/crowdfunding/project-throughput/2026-12-27-115105-crowdfunding-70/population-update.json"
       },
       {
@@ -11134,14 +11135,14 @@
     "resume_20261227_70": {
       "target_percent": 70,
       "status": "in_progress",
-      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/summary.json",
+      "checkpoint_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/summary.json",
       "baseline_rating_ref": "agent-work/research/crowdfunding/final-2026-12-27-v7-65/report.md",
-      "reviewed_unique": 516984,
+      "reviewed_unique": 517012,
       "known_unique": 773842,
       "required": 541690,
-      "remaining": 24706,
-      "recorded_at": "2026-12-27T16:11:47Z",
-      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-155822-crowdfunding-70-warc/report.md"
+      "remaining": 24678,
+      "recorded_at": "2026-12-27T16:18:43Z",
+      "report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-161505-crowdfunding-70-rewards/report.md"
     }
   },
   "crowdfunding_final_20261223": {
