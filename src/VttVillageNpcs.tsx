@@ -33,7 +33,7 @@ function usePortraitPicker(){
 type PortraitPicker=ReturnType<typeof usePortraitPicker>;
 function PortraitTrigger({ru,disabled,src,picker}:{src:string;picker:PortraitPicker}&Local){
  const label=ru?'Изменить портрет NPC':'Change NPC portrait';
- return <button type="button" ref={picker.trigger} className="hx-hero-avatar-trigger place-npc-portrait-trigger"
+ return <button type="button" ref={picker.trigger} className="place-npc-portrait-trigger"
   title={label} aria-label={label} aria-expanded={picker.open} aria-controls={picker.id} disabled={disabled}
   onClick={picker.toggle}><img className="hx-hero-avatar" src={src} alt="" draggable={false}/></button>;
 }
@@ -57,7 +57,7 @@ function PortraitGrid({ru,disabled,picker,selected,onPick}:{selected:string;pick
   try{if(await onPick(id))picker.close();}
   finally{pendingRef.current=false;setPending(false);}
  };
- return <div id={picker.id} ref={grid} className="hx-hero-avatar-grid place-npc-portrait-grid" role="group"
+ return <div id={picker.id} ref={grid} className="place-npc-portrait-grid" role="group"
   aria-label={ru?'Портреты NPC':'NPC portraits'} hidden={!picker.open} onKeyDown={e=>{
     if(pendingRef.current)return;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();picker.close();return;}
@@ -164,7 +164,7 @@ function NpcRow({npc,heroes,ru,disabled,save,relation,existingLink,link,employme
       <label>{tr('Выгода связи','Relationship benefit')}<textarea aria-label={tr('Выгода связи','Relationship benefit')} rows={2} maxLength={500} value={relationDraft.benefit} onChange={e=>setRelationDraft({...relationDraft,benefit:e.target.value})}/></label>
       <div className="place-npc-connect"><button disabled={disabled}>{tr('Сохранить связь','Save relationship')}</button><button type="button" onClick={()=>setRelationDraft(null)}>{tr('Отмена','Cancel')}</button></div>
      </form>:<button type="button" className="secondary place-npc-relation-summary" data-npc-relation-edit aria-label={tr('Изменить связь','Edit relationship')+' · '+r.heroName}
-      disabled={disabled} onClick={()=>{relationBase.current={...r};setRelationDraft({...r});}}><span><strong>{r.heroName}</strong>{r.relationship&&' · '+r.relationship}{r.benefit&&<small title={r.benefit}>{r.benefit}</small>}</span><span aria-hidden="true">✎</span></button>}
+      disabled={disabled} onClick={()=>{relationBase.current={...r};setRelationDraft({...r});}}><span><strong>{r.heroName}</strong>{r.relationship&&' · '+r.relationship}{r.benefit&&<small title={r.benefit}>{r.benefit}</small>}</span></button>}
   </div>)}
  </article>;
 }

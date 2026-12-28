@@ -1049,11 +1049,11 @@ button[aria-pressed=true] {
 .hx-hero-avatar-editor{position:relative;min-width:0;margin-block:.25rem}
 .hx-crow-avatar-identity{display:block;grid-column:1/-1;min-width:0}
 .hx-hero-avatar-editor [hidden],.hx-hero-avatar-editor[hidden]{display:none!important}
-.hx-hero-avatar-editor>button.hx-hero-avatar-trigger,.hx-hero-avatar-grid>button{display:inline-grid;place-items:center;min-height:44px;min-width:44px;padding:2px}
-.hx-hero-avatar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:.25rem;max-width:28rem;max-height:min(18rem,40vh);overflow:auto;padding:.35rem 3px;box-sizing:border-box;overscroll-behavior:contain}
-.hx-hero-avatar-grid .hx-hero-avatar,.hx-hero-avatar-trigger .hx-hero-avatar{width:2.4rem;height:2.4rem}
-.hx-hero-avatar-grid>button[aria-pressed=true]{border:2px solid currentColor}
-.hx-hero-avatar-grid>button:focus-visible,.hx-hero-avatar-trigger:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.hx-hero-avatar-editor>button.hx-hero-avatar-trigger,.hx-hero-avatar-grid>button,.place-npc-portrait-grid>button{display:inline-grid;place-items:center;min-height:44px;min-width:44px;padding:2px}
+.hx-hero-avatar-grid,.place-npc-portrait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:.25rem;max-width:28rem;max-height:min(18rem,40vh);overflow:auto;padding:.35rem 3px;box-sizing:border-box;overscroll-behavior:contain}
+.hx-hero-avatar-grid .hx-hero-avatar,.hx-hero-avatar-trigger .hx-hero-avatar,.place-npc-portrait-grid .hx-hero-avatar{width:2.4rem;height:2.4rem}
+.hx-hero-avatar-grid>button[aria-pressed=true],.place-npc-portrait-grid>button[aria-pressed=true]{border:2px solid currentColor}
+.hx-hero-avatar-grid>button:focus-visible,.hx-hero-avatar-trigger:focus-visible,.place-npc-portrait-grid>button:focus-visible,.place-npc-portrait-trigger:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 
 
 /* Existing rich text is prose, not a series of accented action labels. */
