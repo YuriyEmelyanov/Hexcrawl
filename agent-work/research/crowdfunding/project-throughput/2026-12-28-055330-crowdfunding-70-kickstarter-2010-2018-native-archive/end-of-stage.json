@@ -1,0 +1,27 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-28-055330-crowdfunding-70-kickstarter-2010-2018-native-archive",
+  "stage": "crowdfunding_70_kickstarter_wayback",
+  "last_successful_step": "Recovered and cross-checked first-party Kickstarter campaign identities and campaign offers.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read public query-free Kickstarter snapshots",
+    "locator": "agent-work/research/crowdfunding/project-throughput/2026-12-28-055330-crowdfunding-70-kickstarter-2010-2018-native-archive/archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 29,
+    "HTTP Error 404: Not Found": 11,
+    "The read operation timed out": 229
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Stage cutoff with an exact unattempted archive cursor",
+  "started_at": "2026-12-28T05:35:49Z",
+  "recorded_at": "2026-12-28T06:05:02Z",
+  "needs_owner_action": false,
+  "resume": "Continue 1099 unattempted canonical archive routes from the exact published cursor. Prioritize unmatched early routes after native ID reconciliation. Next, screen 9 disjoint public description locators for stock-matched early launches. Then verify native IDs, launch dates and canonical public routes for 16595 untouched 2010–2018 captures. Prioritize 2013–2014 captures because the sampled original pages frequently contain both the embedded project object and the creator story.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-055330-crowdfunding-70-kickstarter-2010-2018-native-archive/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-055330-crowdfunding-70-kickstarter-2010-2018-native-archive/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-055330-crowdfunding-70-kickstarter-2010-2018-native-archive/archive-cursor.json"
+  ]
+}
