@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+stage_dir="$1"
+previous="$2"
+launch_previous="$3"
+destination="$4"
+sha="$5"
+started="$6"
+now="$7"
+repo="batch70/repo"
+
+python "$stage_dir/adjudicate_wayback.py" "$repo" "$stage_dir" "$previous"
+python "$stage_dir/reconcile_pending.py" "$repo" "$previous" "$stage_dir/kickstarter-wayback-decisions.ndjson" > "$stage_dir/replay-audit.json"
+python "$stage_dir/package_wayback.py" "$stage_dir" "$destination" "$previous" "$started" "$now"
+python "$stage_dir/prepare_checkpoint.py" "$stage_dir" "$repo/$previous" "$sha" "${destination##*/}" "$started" "$now" 520900
+python "$stage_dir/render_report.py" "$stage_dir" "$repo/$launch_previous"
+mkdir -p "$repo/$destination"
+cp "$stage_dir/summary.json" "$stage_dir/"kickstarter-wayback-decisions-*.ndjson.gz "$repo/$destination/"
+python "$stage_dir/verify_iteration.py" "$repo" "$launch_previous" "$destination/summary.json" > "$stage_dir/verified-launch.json"
