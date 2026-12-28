@@ -328,12 +328,24 @@ try {
  const baseGuestWidth=await guestWidth(),pinchTest=await guestContext.newCDPSession(guest);
  const pinchRect=await field(guest).boundingBox(),cx=Math.round(pinchRect.x+pinchRect.width*.5),cy=Math.round(pinchRect.y+pinchRect.height*.55);
  const fingers=d=>[{x:cx-d,y:cy,id:1},{x:cx+d,y:cy,id:2}];
+ const paintFrame=()=>guest.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
  const pinchMove=async(from,to)=>{await pinchTest.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(from)});
-   for(let d=from+(to>from?5:-5);to>from?d<=to:d>=to;d+=to>from?5:-5)await pinchTest.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(d)});
-   await pinchTest.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
- await pinchMove(25,65);
+   await paintFrame();
+   for(let d=from+(to>from?5:-5);to>from?d<=to:d>=to;d+=to>from?5:-5){
+     await pinchTest.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(d)});
+     await paintFrame();
+   }
+   await pinchTest.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await paintFrame();};
+ // The browser may publish its CSS geometry after CDP acknowledges the touch.
+ // Wait for the identical numerical contract, not for a looser zoom proxy.
+ const waitGuestWidth=(base,reverse)=>guest.waitForFunction(({base,reverse})=>{
+   const n=document.querySelector('.battle-scene-board .battle-scene-stage .battle-scene-mark-stroke');
+   if(!n?.isConnected)return false;const width=parseFloat(getComputedStyle(n).strokeWidth);
+   return reverse?Math.abs(width-base)<.1:width>base*1.25;
+ },{base,reverse},{timeout:5000});
+ await pinchMove(25,65);await waitGuestWidth(baseGuestWidth,false);
  assert.ok(await guestWidth()>baseGuestWidth*1.25,'pinch magnifies pencil thickness');
- await pinchMove(65,25);assert.ok(Math.abs(await guestWidth()-baseGuestWidth)<.1,'reverse pinch restores pencil thickness');
+ await pinchMove(65,25);await waitGuestWidth(baseGuestWidth,true);assert.ok(Math.abs(await guestWidth()-baseGuestWidth)<.1,'reverse pinch restores pencil thickness');
  await pinchTest.detach();
  // Ignore synthetic pointer clicks generated at the end of the pinch gesture.
  await guest.waitForTimeout(280);

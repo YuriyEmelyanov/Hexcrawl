@@ -23,13 +23,26 @@ const pane=()=>guest.locator('.crow-pet-pane');
 const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
 const dropAt=async(p,x,y)=>{const box=await board(p).boundingBox();return {x:Math.round(box.width*x),y:Math.round(box.height*y)};};
 async function touchDrag(p,source,x,y){
+ const cdp=await p.context().newCDPSession(p);
  await source.waitFor();
  // The room may redraw tokens between separate boundingBox() RPCs. Read
  // both live rectangles in one browser operation, not a stale detached node.
- const {a,b}=await source.evaluate(el=>({a:el.getBoundingClientRect().toJSON(),b:document.querySelector('.battle-scene-board .battle-scene-stage')?.getBoundingClientRect().toJSON()}));
- assert.ok(a.width>0&&a.height>0&&b?.width>0&&b?.height>0);
+ // A locator can still resolve a node that is replaced by a remote redraw
+ // before its evaluation runs. Wait for the real, connected source and board
+ // to have non-zero geometry together; a permanently missing target still fails.
+ const deadline=Date.now()+15000;let rects;
+ do{
+   rects=await source.evaluateAll(nodes=>{
+     const el=nodes.length===1?nodes[0]:null,stage=document.querySelector('.battle-scene-board .battle-scene-stage');
+     if(!el?.isConnected||!stage?.isConnected)return null;
+     const a=el.getBoundingClientRect().toJSON(),b=stage.getBoundingClientRect().toJSON();
+     return a.width>0&&a.height>0&&b.width>0&&b.height>0?{a,b}:null;
+   });
+   if(!rects)await p.waitForTimeout(25);
+ }while(!rects&&Date.now()<deadline);
+ assert.ok(rects,'live pet drag source and battle board must have non-zero geometry');
+ const {a,b}=rects;
  const start={x:Math.round(a.x+a.width/2),y:Math.round(a.y+a.height/2)},end={x:Math.round(b.x+b.width*x),y:Math.round(b.y+b.height*y)};
- const cdp=await p.context().newCDPSession(p);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
  for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(start.x+(end.x-start.x)*i/12),y:Math.round(start.y+(end.y-start.y)*i/12)}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
