@@ -1,0 +1,35 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume",
+  "stage": "crowdfunding_70_boomstarter_native",
+  "started_at": "2026-12-28T00:02:57Z",
+  "recorded_at": "2026-12-28T00:22:49Z",
+  "previous_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/summary.json",
+  "last_successful_step": "Native archive campaign identities, original offers and final below-goal outcomes checked, deduplicated and preserved.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read exact original archived campaign pages",
+    "locator": "Boomstarter campaign URLs in native-archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 17,
+    "<urlopen error Tunnel connection failed: 403 Forbidden>": 15,
+    "HTTP Error 404: Not Found": 9
+  },
+  "cause_status": "unknown",
+  "safety_review_event": {
+    "operation": "write_stdin interaction with the original bulk archive session",
+    "rejection": "This action was rejected due to unacceptable risk.",
+    "reported_reason": "The bulk retrieval may transmit URL query parameters named token and other tracking identifiers from the local queue to the untrusted Wayback host.",
+    "disposition": "The original session ended. The first query-bearing row was at position 1477, beyond position 720, the upper bound of all request batches submitted by that session. Started a new query-free archived queue with a fail-closed redirect/host guard.",
+    "query_bearing_request_observed_in_earlier_session": false
+  },
+  "stop_reason": "Completed native archive tranche saved; the exact next tranche remains open.",
+  "resume": "Continue the queued first-party Boomstarter archive pass. 4512 original campaign addresses remain unattempted in the exact cursor. Use the same native identity and population set difference before counting. Retain undated or ambiguous scope rows as held, and verify any artifact or system-specific regional hex map through original publisher rules.",
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/native-archive-cursor.json"
+  ]
+}

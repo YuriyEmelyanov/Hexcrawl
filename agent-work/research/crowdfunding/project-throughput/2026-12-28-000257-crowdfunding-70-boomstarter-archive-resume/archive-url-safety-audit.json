@@ -1,0 +1,14 @@
+{
+  "query_or_fragment_rows_excluded_from_open_archive_queue": 47,
+  "safe_exact_public_routes": 10438,
+  "previous_read_rows_checked_without_query_in_target_or_effective_url": 495,
+  "automatic_review_event": {
+    "operation": "write_stdin interaction with the original bulk archive session",
+    "rejection": "This action was rejected due to unacceptable risk.",
+    "reported_reason": "The bulk retrieval may transmit URL query parameters named token and other tracking identifiers from the local queue to the untrusted Wayback host.",
+    "disposition": "The original session ended. The first query-bearing row was at position 1477, beyond position 720, the upper bound of all request batches submitted by that session. Started a new query-free archived queue with a fail-closed redirect/host guard.",
+    "query_bearing_request_observed_in_earlier_session": false
+  },
+  "live_branch_redaction_commit": "2dedafe0deca51780a7650798a469663bd0f0e29",
+  "publication_note": "A prior public Git commit contains the original queue with 47 query-bearing addresses, including 40 with a parameter named token. Current branch copies were replaced with query-free records. Historical commits were not rewritten and the validity of the query values is unknown."
+}
