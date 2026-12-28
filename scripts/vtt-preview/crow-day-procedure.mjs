@@ -245,7 +245,7 @@ export function campPreview(room,p=baseProcedure(room)){
    if(res.ok){fresh-=useFresh;food=useFresh;provided=meal;ok=true;used=res.used;}
   }
   const activity=p.camp.activities[c.id]??'none',activityTarget=p.camp.activityTarget?.[c.id],choices=repairChoices(room,c.id);
-  const foodOk=ok,watchHours=activity==='goodSleep'||activity==='none'?0:(p.camp.watchHours?.[c.id]??(activity==='watch'?2:0));
+  const foodOk=ok,watchHours=activity==='goodSleep'?0:(p.camp.watchHours?.[c.id]??(activity==='watch'?2:0));
   const sleep=Math.min(p.camp.sleep,Math.max(0,p.camp.hours-watchHours));ok=foodOk&&sleep>=4;
   const ordinary=[];for(let i=1;i<=10;i++)if(c.crow['wound'+i]===1)ordinary.push(i);
   const selectedWound=p.camp.wounds[c.id],wound=ordinary.includes(selectedWound)?selectedWound:ordinary[0]??0;
@@ -835,8 +835,9 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
     if(!restActivities.includes(value)||card.crow.hirelingProfile&&!['none','watch','manual','heal'].includes(value))return null;
     if(value==='seclude'&&Object.entries(p.camp.activities).some(([hero,action])=>hero!==a.hero&&heroIds.has(hero)&&action==='seclude'))return null;
     p.camp.activityTarget={...p.camp.activityTarget};delete p.camp.activityTarget[a.hero];
-    p.camp.watchHours={...p.camp.watchHours};if(value==='watch'){if(!p.camp.watchHours[a.hero])p.camp.watchHours[a.hero]=2;}else if(['none','goodSleep'].includes(value))delete p.camp.watchHours[a.hero];
+    p.camp.watchHours={...p.camp.watchHours};if(value==='watch'){if(p.camp.watchHours[a.hero]===undefined)p.camp.watchHours[a.hero]=2;}else if(value==='goodSleep')delete p.camp.watchHours[a.hero];else if(p.camp.activities[a.hero]==='watch'&&p.camp.watchHours[a.hero]===undefined)p.camp.watchHours[a.hero]=2;
    }
+   if(field==='watchHours'&&(!int(value,0,24)||value>0&&p.camp.activities[a.hero]==='goodSleep'))return null;
    if(field==='activityTarget'&&value!==''){
     const kind=p.camp.activities[a.hero];
     if(kind==='repair'){if(!repairChoices(room,a.hero).some(x=>x.id===value))return null;}

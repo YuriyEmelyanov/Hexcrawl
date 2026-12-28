@@ -34,6 +34,28 @@ try {
  await Promise.all([repair.selectOption({label:'Light armor · AD 1/5'}),tend.selectOption({label:'Bram'}),pairedTargets]);
  await gm.waitForFunction(()=>['Починка · Bram','Уход за ранами · Cleo'].every(label=>[...document.querySelectorAll('select')].some(s=>s.getAttribute('aria-label')===label&&s.value)));
  await tend.and(a.locator('select:enabled')).waitFor();await repair.and(b.locator('select:enabled')).waitFor();assertPair(targetStart,'Concurrent targets');
+ // Watch is not a mutually exclusive activity. Both guest and GM see the
+ // same duration while the chosen repair target remains unchanged.
+ const selectedArmor=await repair.evaluate(e=>e.value);assert.ok(selectedArmor);const watch=b.getByRole('group',{name:'Дозор · Bram',exact:true});await watch.getByRole('button',{name:'Дозор',exact:true}).click();
+ await watch.getByRole('button',{name:'Дозор · 2 ч',exact:true}).and(b.locator('button:enabled')).waitFor();
+ assert.equal(await choice(b,'Bram').evaluate(e=>e.value),'repair');assert.equal(await repair.evaluate(e=>e.value),selectedArmor);
+ await gm.locator('[data-camp-person="Bram"]').getByRole('button',{name:'Дозор · 2 ч',exact:true}).waitFor();
+ assert.equal(await a.getByRole('group',{name:'Дозор · Bram',exact:true}).count(),0);
+ assert.equal(await a.getByRole('group',{name:'Дозор · Ada',exact:true}).count(),0,'good sleep excludes watch');
+ // Actual compact party widget: modify watch without leaving the member
+ // editor; the activity and its selected item remain intact.
+ const token=b.locator('.jr-crows-widget [data-party-rest-activity=repair]');
+ await token.click();const compact=b.getByRole('dialog',{name:'Отряд'});
+ const compactWatch=compact.getByRole('group',{name:'Дозор · Bram',exact:true});
+ await compactWatch.getByRole('button',{name:'Увеличить дозор · Bram',exact:true}).click();
+ await compactWatch.getByRole('button',{name:'Дозор · 3 ч',exact:true}).and(b.locator('button:enabled')).waitFor();
+ assert.equal(await compact.getByRole('combobox',{name:'Починка · Bram',exact:true}).evaluate(e=>e.value),selectedArmor);
+ await compactWatch.getByRole('button',{name:'Уменьшить дозор · Bram',exact:true}).click();
+ await compactWatch.getByRole('button',{name:'Дозор · 2 ч',exact:true}).and(b.locator('button:enabled')).waitFor();
+ await compact.getByRole('button',{name:'Закрыть',exact:true}).click();await compact.waitFor({state:'hidden'});
+ assert.match(await token.getAttribute('aria-label'), /Починить.*Дозор 2 ч/);
+
+
  await recordFrame(gm,'rest-activities-plan-master');
  await btn(gm,'Подтвердить отдых').click();
  const receipt=a.locator('[data-crow-guest-rest-receipt]');await receipt.waitFor({timeout:18000});

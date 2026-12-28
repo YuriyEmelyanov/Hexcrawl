@@ -43,18 +43,22 @@ const restResult=(a:Assignment,ru:boolean)=>{
 const effectLabel=(n:number,ru:boolean):string=>miasmaLabel(miasmaPair(n),ru)+' · '+miasmaDetail(miasmaPair(n),ru)
 const activityLabels:Record<string,[string,string]>={none:['Без занятия','No activity'],watch:['Дежурство','Watch'],goodSleep:['Крепкий сон (+1 временное Усилие)','Good Night’s Rest (+1 temporary Effort)'],repair:['Починить броню или щит','Repair Armor or Shield'],tend:['Уход за ранами союзника','Tend Wounds'],seclude:['Скрыть лагерь (−1 EN)','Seclude camp (−1 EN)'],manual:['Другое занятие (решает мастер)','Other activity (GM adjudicates)'],heal:['Другое занятие (решает мастер)','Other activity (GM adjudicates)']};
 export const restActivityLabel=(activity:string|undefined,ru:boolean)=>activityLabels[activity??'none']?.[ru?0:1]??activityLabels.none[ru?0:1];
+export const restActivitySummary=(activity:string|undefined,watchHours:number|undefined,ru:boolean)=>{const a=activity==='watch'?'none':activity;const watch=(watchHours??0)>0?(ru?'Дозор ':'Watch ')+watchHours+(ru?' ч':' h'):'';return watch&&(!a||a==='none')?watch:[restActivityLabel(a,ru),watch].filter(Boolean).join(' · ')};
 function ActivityResult({value,ru}:{value:RestActivityResult,ru:boolean}){
  const title=activityLabels[value.activity]?.[ru?0:1]??value.activity;
  return <>{title} · {value.applied?(ru?'выполнено':'completed'):(value.activity==='manual'||value.activity==='heal'?(ru?'решает мастер':'GM adjudicates'):(ru?'не применено':'not applied'))}</>;
 }
 export function RestActivityEditor({h,roster,ru,lock,campSet,compact=false}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,compact?:boolean}){
- const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','watch','manual']:['none','watch','goodSleep','repair','tend','seclude','manual'];
- const value=activity==='heal'?'manual':activity;
+ const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','manual']:['none','goodSleep','repair','tend','seclude','manual'];
+ const value=activity==='heal'?'manual':activity==='watch'?'none':activity;const watchHours=h.watchHours??0;
  return <><label>{t('Занятие на отдыхе','Rest activity')}<select aria-label={t('Занятие на отдыхе · ','Rest activity · ')+h.name} disabled={lock} value={value} onChange={ev=>campSet('activities',ev.target.value,h.id)}>{options.map(key=><option key={key} value={key}>{activityLabels[key][ru?0:1]}</option>)}</select></label>
  {activity==='repair'&&<label>{t('Выберите предмет','Select item')}<select aria-label={t('Починка · ','Repair · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного предмета','No item selected')}</option>{(h.repairChoices??[]).map((item:any)=><option key={item.id} value={item.id}>{item.name} · AD {item.current}/{item.max}</option>)}</select>{!(h.repairChoices??[]).length&&<small>{t('Нет доступной повреждённой брони или щита.','No eligible damaged armor or shield.')}</small>}</label>}
  {activity==='tend'&&<label>{t('Другой отдыхающий (не менее 2 ран)','Another resting member (at least 2 wounds)')}<select aria-label={t('Уход за ранами · ','Tend wounds · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного союзника','No ally selected')}</option>{roster.filter(x=>x.id!==h.id&&!x.away).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
  {activity==='manual'&&<small>{t('Ремесло, опознание и разделка пока разрешаются мастером без автоматического изменения запасов.','Crafting, identification and harvesting are adjudicated by the GM; stocks are not changed automatically.')}</small>}
- {(activity==='watch'||!compact&&activity!=='none'&&activity!=='goodSleep')&&<label>{t('Часы дозора','Watch hours')}<input type="number" min="0" max="24" disabled={lock} key={h.watchHours} defaultValue={h.watchHours??0} onBlur={ev=>{const n=Number(ev.target.value);if(n!==(h.watchHours??0))void campSet('watchHours',n,h.id)}}/></label>}
+ {activity!=='goodSleep'&&<div className="cp-row cp-watch" role="group" aria-label={t('Дозор · ','Watch · ')+h.name}>
+  <button type="button" aria-pressed={watchHours>0} disabled={lock} onClick={()=>void campSet('watchHours',watchHours?0:2,h.id)}>{t('Дозор','Watch')}{watchHours? ' · '+watchHours+t(' ч',' h'):''}</button>
+  {watchHours>0&&<><button type="button" aria-label={t('Уменьшить дозор · ','Decrease watch · ')+h.name} disabled={lock} onClick={()=>void campSet('watchHours',watchHours-1,h.id)}>−</button><button type="button" aria-label={t('Увеличить дозор · ','Increase watch · ')+h.name} disabled={lock||watchHours>=24} onClick={()=>void campSet('watchHours',watchHours+1,h.id)}>+</button></>}
+ </div>}
  </>;
 }
 function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){
@@ -62,7 +66,7 @@ function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onTog
  const food=choice==='equivalent'?t('Накормили','Provided'):choice==='none'?t('Без еды','No food'):t('Запасы','Provisions');
  const issues=!(h.foodOk??h.ok)?t('Нет еды','No food'):h.sleep<4?t('Недосып','Short sleep'):'';
  return <section className="cp-dungeon-person" data-camp-person={h.name}>
-  {master?<button type="button" className="cp-dungeon-person-toggle" aria-expanded={!!expanded} onClick={onToggle}><strong>{h.name}</strong><span>{food} · {restActivityLabel(h.activity,ru)}{issues?' · '+issues:''}</span></button>:<strong>{h.name} · {h.sleep}{t(' ч сна',' h sleep')}{issues?' · '+issues:''}</strong>}
+  {master?<button type="button" className="cp-dungeon-person-toggle" aria-expanded={!!expanded} onClick={onToggle}><strong>{h.name}</strong><span>{food} · {restActivitySummary(h.activity,h.watchHours,ru)}{issues?' · '+issues:''}</span></button>:<strong>{h.name} · {h.sleep}{t(' ч сна',' h sleep')}{issues?' · '+issues:''}</strong>}
   {(!master||expanded)&&<>
    <div className="cp-row cp-rest-choices" role="group" aria-label={t('Питание · ','Food · ')+h.name}>{(['stock','equivalent','none'] as const).map((key,i)=><button type="button" key={key} aria-pressed={choice===key} disabled={lock} onClick={()=>void campSet('food',key,h.id)}>{[t('Запасы','Provisions'),t('Накормили','Provided'),t('Без еды','No food')][i]}</button>)}</div>
    <RestActivityEditor h={h} roster={roster} ru={ru} lock={lock} campSet={campSet} compact/>
