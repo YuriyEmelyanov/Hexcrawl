@@ -1,0 +1,63 @@
+{
+  "prejoin_indexed_routes": 7503,
+  "ready_new_routes": 5416,
+  "stock_matched": 2690,
+  "direct_original_identity": 2726,
+  "held_before_retrieval": {
+    "exact_original_digest_retry_already_done": 2087
+  },
+  "prequeue_hold_refs": [
+    "prequeue-held-00000.ndjson.gz"
+  ],
+  "known_native_replay_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-073111-crowdfunding-70-kickstarter-retained-capture-tail/summary.json",
+  "launch_base_known": 781220,
+  "archive_source_cursor": "agent-work/research/crowdfunding/project-throughput/2026-12-28-035443-crowdfunding-70-kickstarter-second-prefix-archive/legacy-description-backlog.json",
+  "original_queue_sources": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-035443-crowdfunding-70-kickstarter-second-prefix-archive/legacy-description-backlog-00000.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-035443-crowdfunding-70-kickstarter-second-prefix-archive/legacy-description-backlog-01700.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-035443-crowdfunding-70-kickstarter-second-prefix-archive/legacy-description-backlog-03400.ndjson.gz"
+  ],
+  "exact_preceding_retry_ledgers": {
+    "batch70/next59-final/source-attempts.ndjson": {
+      "checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-045333-crowdfunding-70-kickstarter-original-descriptions/summary.json",
+      "sha256": "6de4969503170ddf119f5f7d8057847fb4c861ac799dc7cb5ea6cea3528ffadb",
+      "retry_keys": 1789
+    },
+    "batch70/next60-final/source-attempts.ndjson": {
+      "checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-053634-crowdfunding-70-kickstarter-archive-tail/summary.json",
+      "sha256": "e2fb7e83d0a294c4cb0e53d8c66d9a3e8b4dbd0913aef262e6c3554500c3aa33",
+      "retry_keys": 298
+    }
+  },
+  "source_selection": "Replay only unattempted original digests using exact campaign ID and original blank-description witnesses.",
+  "recovery_file_guide": "js-full-description is parsed. Require the exact archived body checksum before reading any reconstructed story.",
+  "additional_recent_source": {
+    "cursor": "agent-work/research/crowdfunding/project-throughput/2026-12-28-053634-crowdfunding-70-kickstarter-archive-tail/archive-cursor.json",
+    "indexed_unique_source_routes": 3429,
+    "distinct_output_routes": 3019,
+    "source_checkpoints": [
+      "batch70/next61-final/source-attempts.ndjson",
+      "batch70/next62/source-attempts.ndjson",
+      "batch70/next63/source-attempts.ndjson",
+      "batch70/next65/source-attempts.ndjson",
+      "batch70/next66/source-attempts.ndjson"
+    ],
+    "counts": {
+      "previously_attempted_or_already_in_digest_queue": 410,
+      "requires_embedded_native_id": 2726,
+      "stock_joined": 293
+    }
+  },
+  "pilot_after_retrieval": {
+    "older_equal_digest_attempts": 649,
+    "readable_author_story": 0,
+    "observed": {
+      "HTTP Error 503: Service Unavailable": 53,
+      "original_html_has_no_recoverable_description": 221,
+      "The read operation timed out": 370,
+      "original_capture_digest_changed": 1,
+      "HTTP Error 404: Not Found": 4
+    },
+    "priority_change": "Switch to the disjoint recent original pages before any further blank-description replay. Resume the transport from the complete saved rows; no exact original URL and archive stamp is requested twice."
+  }
+}
