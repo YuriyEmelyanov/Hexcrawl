@@ -1,0 +1,7 @@
+# Production deployment, initial gate and exact retry (2026-12-28 UTC)
+
+Owner approved publication on 29 Dec at 02:28 Yekaterinburg time. PR #589 merged at `cc2d4dd73c75aa8a267f4e9608ee4197b85284c1`; its Git tree `8223d8b4a8398eca7cacd59f76d0d96e50253f89` matches the accepted PR head and closed stand source.
+
+[Deploy run](https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/52389444486), attempt 1 build job 162049992537: types, regression tests and build succeeded, but the production-browser suite stopped at `test/browser/vtt-battle-scene.mjs:335`, `AssertionError: pinch magnifies pencil thickness` at 22:13:38 UTC. No publication occurred. The same test file is unchanged from previous main (blob `a2da04b4a3f48e2bc8354a0af124084ae9d89b9f`) and ran successfully in the accepted CI shard 3 (job 162020691871). The exact local stand tree and editor hash `6d4f16ac09db2e6472294c9c92fcbab98705e5f5a992019bb37bf2ec09b4070b` were reverified. Three independent invocations of the existing whole browser battle scenario on that build passed (3/3, exit 0 each), including both pinch thickness assertions and reverse pinch. The original failure remains a non-reproduced intermittent observation, not an established root cause. No assertion weakened or bypassed.
+
+Attempt 2 restarted the same deployment run and exact main SHA, with all checks intact. At 22:20 UTC build checks were still running. Production not yet confirmed.
