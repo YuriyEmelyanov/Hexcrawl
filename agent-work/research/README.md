@@ -1,6 +1,6 @@
 ## Краудфандинг — разбор запусков
 
-**Спринт до 70%.** Разобрано 532 963 из 781 540 известных уникальных запусков (68,19395%). До порога осталось 14 115. [Отчёт](crowdfunding/project-throughput/2026-12-28-231454-crowdfunding-70-hosted-planeta-residual/report.md) · [Контрольная точка](crowdfunding/project-throughput/2026-12-28-231454-crowdfunding-70-hosted-planeta-residual/summary.json)
+**Спринт до 70%.** Разобрано 533 678 из 781 540 известных уникальных запусков (68,28543%). До порога осталось 13 400. [Отчёт](crowdfunding/project-throughput/2026-12-28-231812-crowdfunding-70-hosted-kickstarter-named-deliverables/report.md) · [Контрольная точка](crowdfunding/project-throughput/2026-12-28-231812-crowdfunding-70-hosted-kickstarter-named-deliverables/summary.json)
 
 **Спринт до 65% · 27.12.2026.** Разобрано 501 998 из 771 164 известных кампаний (65,09614%). [Контрольная точка](crowdfunding/project-throughput/2026-12-27-013002-crowdfunding-65/summary.json). [Четыре рейтинга](crowdfunding/final-2026-12-27-v7-65/report.md).
 
