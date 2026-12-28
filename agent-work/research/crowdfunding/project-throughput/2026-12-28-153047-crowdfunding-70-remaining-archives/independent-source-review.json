@@ -1,0 +1,25 @@
+{
+  "baseline_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-133817-crowdfunding-70-expanded-archive/summary.json",
+  "alternative_bulk_catalog": {
+    "ref": "https://openbigdata.org/resource/kickstarter-campaign-data/",
+    "published_input": "The directory links the same Kickstarter/Web Robots metadata family and describes short creator pitches. It does not expose a distinct rich story archive."
+  },
+  "capture_quality_probe": {
+    "collection": "CC-MAIN-2020-05",
+    "native_ids": [
+      1277586303,
+      532632353,
+      2013923569
+    ],
+    "method": "Read exact WARC ranges already logged by native ID. Compare hydrated project fields, original story section descendants, and explicitly tagged pledge descriptions. Exclude pledge text from the description container.",
+    "observation": "These creator-page captures delivered identity, pitch and tier descriptions. The campaign body is an empty client container or absent from the returned markup. Use enough independent pitch-plus-pledge evidence or record an open decision. Prefer older captures with measured richer bodies."
+  },
+  "non_kickstarter_test": {
+    "platform": "Gamefound",
+    "canonical_web_attempt": {
+      "locator": "https://gamefound.com/en/projects/fantasia-games/colosseum",
+      "observed_error": "curl: (22) The requested URL returned error: 403"
+    },
+    "replacement": "Use original retained campaign identities and directly attributable publisher rulebooks and printed board evidence."
+  }
+}
