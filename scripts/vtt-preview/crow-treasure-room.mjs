@@ -51,7 +51,8 @@ function pack(room,record,found,recipient){
 const parseResult=(result,recipient)=>result.items.map(x=>({...x,table:x.table??result.kind,roll:x.roll??1,id:crypto.randomUUID(),status:'pending',...(recipient&&{recipient})}));
 export function createCrowTreasure(room,{kind,recipient,source,id=crypto.randomUUID(),modifier=0,exchange=false,random=Math.random}){
  if(!room.expedition||!uuid(id)||!label(source)||recipient&&!hero(room,recipient))return null;
- const prior=records(room);if(prior.some(r=>r.source===source||r.id===id))return room;
+ const prior=records(room),replayed=prior.find(r=>r.source===source||r.id===id);
+ if(replayed)return replayed.source===source&&replayed.kind===kind&&replayed.recipient===recipient&&replayed.modifier===modifier&&Boolean(replayed.exchange)===exchange?room:null;
  if(prior.length>=1000)return null;
  const rolled=rollCrowTreasure(kind,random,modifier);if(!rolled)return null;
  const {trace}=rolled,record={id,source,kind,modifier,trace,...(recipient&&{recipient}),...(exchange&&{exchange:true}),...(room.dungeon&&room.dungeonClock&&!exchange&&room.expedition.procedure?.rest?.phase!=='event'&&room.expedition.procedure?.rest?.phase!=='miasma'&&{dungeonFind:{dungeonId:room.dungeon.id,pointId:room.dungeon.pointId,turn:room.dungeonClock.turn,greedEligibility:room.dungeon.greedEligibility??'unknown'}}),items:parseResult(rolled,recipient)};

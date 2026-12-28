@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import type {Hero,Journey} from './expedition';
 import {treasureTables} from '../scripts/vtt-preview/crow-treasure-tables.mjs';
 import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
@@ -20,6 +20,18 @@ function PendingFind({record,item,roster,ru,disabled,send}:{record:TreasureResul
 export function TreasurePanel({j,ru,disabled,send,manual=false}:{j:Journey,ru:boolean,disabled:boolean,send:Send,manual?:boolean}){
  const roster=j.heroes.filter(h=>!h.away&&(j.master||h.editable)),[chosen,setChosen]=useState(''),[table,setTable]=useState<'minor'|'major'>('minor');
  const recipient=roster.some(h=>h.id===chosen)?chosen:roster.length===1?roster[0].id:'';
+ // A failed/uncertain acknowledgement must not mint another request identity
+ // on the user's next click with the same intent. A successful new click
+ // does intentionally generate a new roll.
+ const attempted=useRef<{basis:string,id:string}|null>(null);
+ async function manualRoll(kind:'minor'|'major'){
+  const basis=JSON.stringify([kind,recipient,j.procedure?.serial??j.procedureSerial??1,j.procedureRestBasis,j.dungeonInside]);
+  const id=attempted.current?.basis===basis?attempted.current.id:crypto.randomUUID();
+  attempted.current={basis,id};
+  const ok=await send({op:'crow-treasure-roll',table:kind,requestId:id,...(recipient&&{recipient})});
+  if(ok&&attempted.current?.id===id)attempted.current=null;
+ }
+
  const all=j.treasureResults??[],pending=all.flatMap(r=>r.items.filter(i=>i.status==='pending').map(i=>({r,i}))),recent=all.slice(-4);
  if(!manual&&!pending.length&&!recent.length)return null;
  const t=(r:string,en:string)=>ru?r:en;
@@ -34,7 +46,7 @@ export function TreasurePanel({j,ru,disabled,send,manual=false}:{j:Journey,ru:bo
  return <section className="cp-section" data-crow-treasure-panel><h4>{t('Сокровища','Treasures')}</h4>
  {recent.map(r=><div key={r.id} className="cp-treasure-card" data-crow-treasure-result={r.id}><small>{resultLabel(r)}</small>{r.items.filter(i=>i.status!=='pending').map(i=><div key={i.id} data-crow-treasure-packed={i.status==='packed'||undefined}>{label(i,ru)} · {i.status==='packed'?(t('У ','Packed: ')+(roster.find(h=>h.id===i.recipient)?.name??'')):t('Решено','Resolved')}{i.manualRules&&(' · '+t('особые свойства вручную','special rules manual'))}</div>)}</div>)}
  {j.master?pending.map(({r,i})=><PendingFind key={i.id+'-'+i.choices?.length} record={r} item={i} roster={roster} ru={ru} disabled={disabled} send={send}/>):pending.map(({i})=><p key={i.id}>{label(i,ru)} · {t('Ожидает решения мастера','Awaiting GM')}</p>)}
- {manual&&j.master&&<><div className="cp-row"><Recipient roster={roster} ru={ru} disabled={disabled} value={recipient} onChange={setChosen}/>{(['minor','major'] as const).map(kind=><button type="button" key={kind} data-crow-treasure-roll={kind} disabled={disabled} onClick={()=>send({op:'crow-treasure-roll',table:kind,requestId:crypto.randomUUID(),...(recipient&&{recipient})})}>{kind==='minor'?t('Малое d100','Minor d100'):t('Большое d100','Major d100')}</button>)}</div>
+ {manual&&j.master&&<><div className="cp-row"><Recipient roster={roster} ru={ru} disabled={disabled} value={recipient} onChange={setChosen}/>{(['minor','major'] as const).map(kind=><button type="button" key={kind} data-crow-treasure-roll={kind} disabled={disabled} onClick={()=>void manualRoll(kind)}>{kind==='minor'?t('Малое d100','Minor d100'):t('Большое d100','Major d100')}</button>)}</div>
  <details><summary>{t('Таблицы сокровищ','Treasure tables')}</summary><div className="cp-row">{(['minor','major'] as const).map(k=><button type="button" key={k} aria-pressed={table===k} onClick={()=>setTable(k)}>{k==='minor'?t('Малые','Minor'):t('Большие','Major')}</button>)}</div><table className="cp-role-table"><tbody>{treasureTables[table].map((row:string[],i:number)=><tr key={i}><th>{i===100?'101+':i+1}</th><td>{row[ru?0:1]}</td></tr>)}</tbody></table></details></>}
  </section>;
 }

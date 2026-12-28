@@ -19,6 +19,7 @@ try{
  assert.ok(found);assert.match(found.treasureFind.en,/Cold.weather/i);assert.equal(found.gear.itemId,'crow-pt3-item-cold-weather-gear');
  stage='full recipient and retry/reload, no duplicate';
  await tab(gm,'hexcrawl');await dayBtn(gm,'Встречи').click();
+ await panel(gm).locator('[data-crow-treasure-packed]').filter({hasText:'Ada'}).waitFor();
  const heroSelect=panel(gm).getByRole('combobox',{name:'Получатель добычи',exact:true});
  await heroSelect.selectOption({label:'Bora'});await rng(gm,[.335]);await panel(gm).locator('[data-crow-treasure-roll=minor]').click();
  await panel(gm).locator('[data-crow-treasure-pending]').waitFor();

@@ -70,6 +70,35 @@ export function canRetryCrowTravelAdjustment(a,before,after,master){
 // A manual check is still the same action if its own pending, eligible role
 // and the actor's inputs are unchanged. Other members' newly submitted roles
 // are resolved in the host's authoritative order, never re-rolled.
+// A GM's manual treasure roll can be rebased only after the host has
+// definitively rejected a stale revision. Recheck the exact location, day,
+// dungeon turn, ledger and selected recipient's own equipment/capacity inputs.
+// The UUID identifies the same roll even if its acknowledgement was lost.
+export const isCrowTreasureRoll=a=>a?.kind==='expedition'&&a.op==='crow-treasure-roll'&&
+ ['minor','major'].includes(a.table)&&uuid(a.requestId)&&(a.recipient===undefined||uuid(a.recipient))&&Number.isSafeInteger(a.serial)&&a.serial>0;
+const treasureReceipt=(a,j)=>j?.treasureResults?.find(r=>r.id===a.requestId);
+export function crowTreasureRollSatisfied(a,view){
+ if(!isCrowTreasureRoll(a)||view?.expedition?.master!==true)return false;
+ const r=treasureReceipt(a,view.expedition);
+ return Boolean(r&&r.source==='gm:'+a.requestId&&r.kind===a.table&&r.recipient===a.recipient);
+}
+export function canRetryCrowTreasureRoll(a,before,after,master){
+ const old=before?.expedition,fresh=after?.expedition;
+ if(!isCrowTreasureRoll(a)||!master||old?.master!==true||fresh?.master!==true||
+   before.mapMode!=='crows'||after.mapMode!=='crows'||before.mapVersion!==after.mapVersion||
+   !Number.isSafeInteger(before.routeBasis)||before.routeBasis!==after.routeBasis||
+   !sameHex(before.position,after.position)||!same(route(before),route(after))||before.rotated!==after.rotated||
+   before.villageVisitBasis!==after.villageVisitBasis||!same(before.calendar,after.calendar)||
+   !same(before.weather,after.weather)||before.dungeon?.id!==after.dungeon?.id||
+   before.dungeonClock?.turn!==after.dungeonClock?.turn||
+   serial(old)!==a.serial||serial(fresh)!==a.serial||!same(old.day,fresh.day)||
+   !same(old.procedure,fresh.procedure)||!same(old.treasureResults??[],fresh.treasureResults??[])||
+   treasureReceipt(a,old)||treasureReceipt(a,fresh))return false;
+ if(!a.recipient)return true;
+ const card=v=>v.heroCards?.find(c=>c.id===a.recipient),rows=v=>v.inventory?.filter(r=>r.holder===a.recipient);
+ return Boolean(active(old,a.recipient)&&active(fresh,a.recipient)&&card(before)&&card(after)&&
+   same(card(before),card(after))&&same(rows(before),rows(after))&&same(before.roster,after.roster));
+}
 export const isCrowRoleRoll=a=>a?.kind==='expedition'&&a.op==='crow-role-roll';
 export function canRetryCrowRoleRoll(a,before,after,beforeCards,afterCards){
  if(!isCrowRoleRoll(a)||serial(before)!==a.serial||serial(after)!==a.serial||

@@ -6,7 +6,7 @@ import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDunge
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartingCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
-import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
+import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowTreasureRoll,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
 import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
 import {interiorWaterArtwork} from './routes.mjs';
@@ -1975,6 +1975,8 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
           : action.restAfterProposal===undefined&&action.restBasis===routeBasis);
         if(!validBasis)return null;
       }
+      const treasureRoll=master&&isCrowTreasureRoll(action)&&action.serial===(procedure?.serial??1)&&
+        (!action.recipient||activeHeroCards(room).some(card=>card.id===action.recipient&&card.crow&&!room.expedition?.profiles.find(x=>x.id===card.id)?.away&&(!room.dungeon||room.dungeon.party.includes(card.id))));
       const roll=isCrowRoleRoll(action)&&action.serial===(procedure?.serial??1)&&procedure?.roles.some(r=>r.hero===action.hero&&r.tier===undefined)&&
         (master||controlled.some(card=>card.id===action.hero&&!room.expedition?.profiles.find(x=>x.id===card.id)?.away));
       const confirm=isCrowRestConfirm(action)&&master&&procedure?.rest?.phase==='draft'&&
@@ -1985,7 +1987,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
         action.serial===(procedure?.serial??1)&&(master||controlled.some(card=>card.id===action.paceRequester&&card.crow&&card.crow.miasmaPermanent!==1&&!room.expedition?.profiles.find(x=>x.id===card.id)?.away));
       const travelAdjustment=master&&isCrowTravelAdjustment(action)&&action.serial===(procedure?.serial??1)&&
         !procedure?.checks.some(c=>c.kind==='travel')&&!room.dungeon&&(!procedure?.rest||procedure.rest.phase==='draft');
-      if((sameDungeonRest||travelAdjustment||paceChange||roll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
+      if((sameDungeonRest||travelAdjustment||paceChange||roll||treasureRoll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
         Number.isSafeInteger(action.revision)&&action.revision<room.state.revision){rejected?.('room-changed');return null;}
       let next=changeCrowDay(room,action,master,controlled,{random,now});
       if(room.dungeon&&next?.dungeonClock?.turn===room.dungeonClock.turn+1)next={...next,dungeonClock:{...next.dungeonClock,runningSince:now()}};
