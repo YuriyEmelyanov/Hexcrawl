@@ -1,6 +1,6 @@
 ## Краудфандинг — разбор запусков
 
-**Спринт до 70% · 28.12.2026.** Разобрано 529 448 из 781 540 известных запусков (67,74419%), +262 за запуск. До порога осталось 17 630. [Контрольная точка](crowdfunding/project-throughput/2026-12-28-203229-crowdfunding-70-remaining-author-budgets/summary.json), [отчёт](crowdfunding/project-throughput/2026-12-28-203229-crowdfunding-70-remaining-author-budgets/report.md).
+**Спринт до 70% · 28.12.2026.** Разобрано 529 477 из 781 540 известных запусков (67,74790%), +291 за запуск. До порога осталось 17 601. [Контрольная точка](crowdfunding/project-throughput/2026-12-28-204037-crowdfunding-70-stock-and-regional-offers/summary.json), [отчёт](crowdfunding/project-throughput/2026-12-28-204037-crowdfunding-70-stock-and-regional-offers/report.md).
 
 **Спринт до 65% · 27.12.2026.** Разобрано 501 998 из 771 164 известных кампаний (65,09614%). [Контрольная точка](crowdfunding/project-throughput/2026-12-27-013002-crowdfunding-65/summary.json). [Четыре рейтинга](crowdfunding/final-2026-12-27-v7-65/report.md).
 
