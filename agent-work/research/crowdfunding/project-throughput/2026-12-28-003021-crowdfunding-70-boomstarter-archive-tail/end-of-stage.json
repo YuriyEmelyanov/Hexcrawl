@@ -1,0 +1,29 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail",
+  "stage": "crowdfunding_70_boomstarter_native",
+  "started_at": "2026-12-28T00:30:21Z",
+  "recorded_at": "2026-12-28T00:45:18Z",
+  "previous_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/summary.json",
+  "last_successful_step": "Native archive campaign identities, original offers and final below-goal outcomes checked, deduplicated and preserved.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read exact original archived campaign pages",
+    "locator": "Boomstarter campaign URLs in native-archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 19,
+    "HTTP Error 404: Not Found": 7,
+    "The read operation timed out": 1
+  },
+  "cause_status": "unknown",
+  "safety_review_event": null,
+  "stop_reason": "Completed the stored native archive tranche and preserved the residual status.",
+  "resume": "The stored query-free Boomstarter queue is exhausted. For further Boomstarter work, match fresh original offers or genuinely different archived snapshots to held native campaign IDs. Prioritize a larger stocked corpus if it offers more verdicts than that targeted archive recovery.",
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/native-archive-cursor.json"
+  ]
+}

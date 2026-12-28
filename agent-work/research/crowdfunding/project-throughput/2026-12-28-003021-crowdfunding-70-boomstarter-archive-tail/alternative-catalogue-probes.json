@@ -1,0 +1,22 @@
+{
+  "purpose": "Select a high-throughput next source after the Boomstarter archive queue.",
+  "kickstarter_first_party_archive_pilot": {
+    "source": "https://web.archive.org/cdx/search/cdx",
+    "url_scope": "Public query-free canonical Kickstarter /projects/creator/campaign direct pages. Capture windows 2010\u20132020.",
+    "archive_route_index": {
+      "unique_public_routes": 12912,
+      "guarded_frame_routes": 1869,
+      "unmatched_routes": 11043,
+      "selected": 64
+    },
+    "pilot_size": 64,
+    "native_campaign_and_launch": 56,
+    "original_story_at_least_180_characters": 36,
+    "method_note": "CDX response chunks include partial downloads. Count complete rows only and use preserved exact historical source locators. Reading a page is not a verdict."
+  },
+  "secondary_sources": {
+    "pku": "https://opendata.pku.edu.cn/api/access/datafile/1935 returned HTTP 500 for the documented public sample.",
+    "hf": "https://huggingface.co/datasets/james-burton/kick_starter_funding_all_text reuses the abbreviated creator preview and lacks a native project ID; no additional primary campaign body in the first rows.",
+    "early_text_corpus": "https://doi.org/10.1371/journal.pone.0192012 points to the previously checked repository with an unavailable dump; no new mirror verified."
+  }
+}
