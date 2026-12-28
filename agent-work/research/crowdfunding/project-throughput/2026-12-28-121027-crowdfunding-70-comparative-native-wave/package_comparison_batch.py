@@ -1,0 +1,90 @@
+"""Preserve original decisions, distinct native records and exact resumable archive positions."""
+import gzip
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+
+folder, prior, prior_local = map(Path, sys.argv[1:4])
+
+def load(name,root=folder):
+    return json.loads((root/name).read_text())
+
+def save(name,value):
+    (folder/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n")
+
+def records(name):
+    with (folder/name).open() as source:
+        return list(map(json.loads,source))
+
+cfg=load("stage-config.json")
+directory=cfg["directory"]
+previous=json.loads(prior.read_text())
+audit=load("bulk-screen-audit.json")
+selection=load("selection-audit.json")
+attempts=records("warc-source-attempts.ndjson")
+queued=records("overlap-cursor.ndjson")
+attempted_routes={r["route"] for r in attempts}
+unattempted=[r for r in queued if r["route"] not in attempted_routes]
+assert len(attempts)==len(attempted_routes)==len(queued)-len(unattempted)
+queued_after=unattempted+records("unstarted-comparison-queue.ndjson")
+already_archived={r["route"] for r in queued+queued_after}
+current_natives={r["native_id"] for r in attempts if r.get("native_id")}
+currently_queued_natives={r.get("frame_native_id") for r in queued+queued_after if r.get("frame_native_id")}
+alternative_lookup_file=prior_local/"compare-route-join/stock-route-crosswalk.json"
+expanded=[]
+if alternative_lookup_file.exists():
+    by_route=json.loads(alternative_lookup_file.read_text())
+    known_natives=current_natives|currently_queued_natives
+    with (prior_local/"new-comparison-routes.ndjson").open() as source:
+        for record in map(json.loads,source):
+            if record["route"] in already_archived:
+                continue
+            joined=by_route.get(record["route"],{})
+            native=joined.get("native_id")
+            if joined.get("status")!="identified_open" or native in known_natives:
+                continue
+            expanded.append({**record,"frame_native_id":native})
+            known_natives.add(native)
+    expanded.sort(key=lambda r:(r["suffix"]!="description",r["route"]))
+queued_after=unattempted+expanded+queued_after[len(unattempted):]
+pieces={}
+
+def shards(label,rows,step):
+    refs=[]
+    for offset in range(0,len(rows),step):
+        path=folder/f"{label}-{offset:05d}.ndjson.gz"
+        text="".join(json.dumps(row,ensure_ascii=False)+"\n" for row in rows[offset:offset+step])
+        path.write_bytes(gzip.compress(text.encode(),mtime=0))
+        refs.append(f"{directory}/{path.name}")
+    pieces[label]={"rows":len(rows),"refs":refs}
+
+for label,size in (("warc-source-attempts",600),("regional-candidate-triage",350),("population-novel",450)):
+    shards(label,records(label+".ndjson"),size)
+shards("analyzed-priority-warc", [r for r in queued if r["route"] in attempted_routes],1500)
+shards("next-priority-warc",queued_after,1450)
+
+pop=pieces["population-novel"]["rows"]
+if pop:
+    ks=next(r for r in previous["platform_coverage"] if r["platform"]=="Kickstarter")
+    save("population-update.json",{"adjustment":pop,"platforms":{"Kickstarter":{"previous_minimum":ks["minimum_known"],
+        "new_minimum":ks["minimum_known"]+pop,"new_launch_identity_refs":pieces["population-novel"]["refs"],
+        "comparison":"Exact original campaign IDs and launch dates against named population. Unkeyed years and conflicting route matches stay held."}}})
+parent=load("public-warc-cursor.json",prior_local)
+waves=[json.loads(path.read_text()) for path in sorted(folder.glob("original-warcs-*-transport.json"))]
+cursor={"source_queue_positions_attempted":{"source_ranges":waves,"fetched_archived_records":len(attempts),
+         "of_selected":selection["selected"]},"next_queue_count":pieces["next-priority-warc"]["rows"],
+         "remaining_unopened_distinct_routes":len(queued_after),
+         "remaining_selected_but_unopened":len(unattempted),
+         "additional_exact_hints_from_full_comparison":len(expanded),
+         "remaining_with_exact_joined_native_hint":sum(bool(r.get("frame_native_id")) for r in queued_after),
+         "comparison_after_stock_route_join":parent["comparison_after_stock_route_join"],
+         "comparison_with_exact_native_hint":parent["comparison_with_exact_native_hint"],
+         "original_comparison_index_ref":cfg["previous"].rsplit("/",1)[0]+"/alternative-source-join.json",
+         "transport_and_next_refs":pieces}
+save("public-warc-cursor.json",cursor)
+checks={"next":cursor,"evidence_validation":{"original_kickstarter":audit["transport"]}}
+if (folder/"regional-review.json").exists():
+    checks["regional_candidate_provenance"]=f"{directory}/regional-review.json"
+save("material-checks.json",checks)
+print(json.dumps(cursor,ensure_ascii=False),flush=True)
