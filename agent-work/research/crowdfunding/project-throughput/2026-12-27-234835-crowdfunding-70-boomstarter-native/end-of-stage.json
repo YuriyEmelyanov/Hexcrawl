@@ -1,0 +1,27 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-27-234835-crowdfunding-70-boomstarter-native",
+  "stage": "crowdfunding_70_boomstarter_native",
+  "started_at": "2026-12-27T23:48:35Z",
+  "recorded_at": "2026-12-28T00:00:47Z",
+  "previous_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-27-233952-crowdfunding-70-stocked-offer-details/summary.json",
+  "last_successful_step": "Native archive campaign identities, original offers and final below-goal outcomes checked, deduplicated and preserved.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read exact original archived campaign pages",
+    "locator": "Boomstarter campaign URLs in native-archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 14,
+    "HTTP Error 404: Not Found": 1
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Completed native archive tranche saved; the exact next tranche remains open.",
+  "resume": "Continue the queued first-party Boomstarter archive pass. 10485 original campaign addresses remain unattempted in the exact cursor. Use the same native identity and population set difference before counting. Retain undated or ambiguous scope rows as held, and verify any artifact or system-specific regional hex map through original publisher rules.",
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/native-archive-cursor.json"
+  ]
+}
