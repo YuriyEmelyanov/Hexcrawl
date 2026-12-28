@@ -60,6 +60,22 @@ test('repeated definitive conflicts keep the original role context and recognize
  assert.equal(crowRoleSatisfied({...a,task:'scoutPlaces'},before,guest(done,one)),false,'different request not incorrectly reported saved');
 });
 
+test('a guest role rebases against weather already displayed at the click, not a later or undisplayed route change',async()=>{
+ const {room,one,t1,send,guest,assign}=fixture();
+ const command=assign(0,one,'shortcut',{stat:'agility'});
+ const before={...guest(room,one),weather:'clear',procedureRestBasis:0};
+ const after={...before,weather:'blizzard',procedureRestBasis:1};
+ const seen={routeBasis:1,weather:'blizzard'};
+ assert.equal(canRetryCrowRole(command,before,after),false);
+ assert.equal(canRetryCrowRole(command,before,after,seen),true);
+ for(const world of [{routeBasis:0,weather:'clear'},{routeBasis:2,weather:'blizzard'},{routeBasis:1,weather:'rain'}])assert.equal(canRetryCrowRole(command,before,after,world),false);
+ for(const changed of [{procedureRestBasis:2},{procedureSerial:2},{steps:1},{day:{...before.day,used:1}},{weather:'clear'},{procedureLocked:true},{dungeonInside:true},{heroes:before.heroes.map(h=>h.id===one?{...h,editable:false}:h)}])assert.equal(canRetryCrowRole(command,before,{...after,...changed},seen),false);
+ const saved=await send(room,command,t1);assert.ok(saved);
+ const committed={...guest(saved,one),weather:'blizzard',procedureRestBasis:1};
+ assert.equal(crowRoleSatisfied(command,before,committed,seen),true);
+ assert.equal(canRetryCrowRole(command,before,committed,seen),false);
+});
+
 test('GM travel EN correction safely rebases after unresolved role submissions but never an override, role roll, check, or changed travel context',async()=>{
  const {room,one,two,t1,t2,send,assign}=fixture();
  const prior=await send(room,{kind:'expedition',op:'crow-adjust',serial:1,revision:0,field:'adjustTravel',value:1});

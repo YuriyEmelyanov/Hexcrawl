@@ -11,24 +11,34 @@ const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??
 export function isCrowRoleCommand(a){
  return a?.kind==='expedition'&&a.op==='crow-role';
 }
-function sameRoleContext(a,before,after){
+// The public map and private hero projection arrive independently. If the
+// player already saw the new weather when choosing an assignment, the
+// exact displayed route basis is the context of that click (not the older
+// hero projection). A later or unseen change must still reject the retry.
+function displayedWeatherBasis(before,after,observed){
+ return before?.master===false&&after?.master===false&&Number.isSafeInteger(observed?.routeBasis)&&
+  Number.isSafeInteger(before.procedureRestBasis)&&before.procedureRestBasis<observed.routeBasis&&
+  after.procedureRestBasis===observed.routeBasis&&before.weather!==after.weather&&
+  after.weather===observed.weather&&before.steps===after.steps&&same(before.day,after.day);
+}
+function sameRoleContext(a,before,after,observed){
  if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||locked(before)!==false||locked(after)!==false||
     before?.master!==after?.master||before?.dungeonInside||after?.dungeonInside||
-    before?.procedureRestBasis!==after?.procedureRestBasis||
+    (before?.procedureRestBasis!==after?.procedureRestBasis&&!displayedWeatherBasis(before,after,observed))||
     !same(before?.procedure?.rest??before?.procedureRest,after?.procedure?.rest??after?.procedureRest)||
     !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
  // An assignment may target other active party members, but never changes
  // the target's sheet. The recipient list must still exist in the new view.
  return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)));
 }
-export function canRetryCrowRole(a,before,after){
- return sameRoleContext(a,before,after)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));
+export function canRetryCrowRole(a,before,after,observed){
+ return sameRoleContext(a,before,after,observed)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));
 }
 // Another authorized tab/controller may already have saved the exact intended
 // assignment. After a definitive stale reply, that is a successful no-op,
 // never a reason to overwrite a different current role or repeat a roll.
-export function crowRoleSatisfied(a,before,after){
- if(!sameRoleContext(a,before,after))return false;
+export function crowRoleSatisfied(a,before,after,observed){
+ if(!sameRoleContext(a,before,after,observed))return false;
  const intended=a.task==='none'?undefined:roleValue({...a,modifier:before.master?a.modifier:0,edge:before.master?a.edge:0});
  return same(intended,roleValue(role(after,a.hero)));
 }

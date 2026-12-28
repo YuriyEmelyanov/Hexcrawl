@@ -991,7 +991,7 @@ export function setupHeroAccess(path, headers, fragment, {
     if (!authorized || !token || busy) return inline?false:undefined;
     const access = token;
     const attempt = ++generation;
-    const beforeExpedition=expedition,beforeCards=cards;
+    const beforeExpedition=expedition,beforeCards=cards,roleWorld=displayedWorld;
     action=bindCrowPace(bindLocalStashCreate(bindCrowRestCancel(bindCrowRestRequest(bindCrowRestDraftChoice(action,beforeExpedition),beforeExpedition,displayedWorld),beforeExpedition),beforeExpedition,displayedWorld),beforeExpedition);
     action=bindLocalStashTransfer(action,beforeExpedition,displayedWorld,inventoryRows);
     const classicInventoryAction=action.kind.startsWith('classic-inventory-')||action.kind==='classic-use-item';
@@ -1034,8 +1034,8 @@ export function setupHeroAccess(path, headers, fragment, {
           let latest=fresh,previousRevision=action.revision;
           for(let retries=0;latest?.authorized&&latest.revision>previousRevision;retries++){
             if(attempt!==generation||access!==token)return;
-            if(crowRoleSatisfied(action,beforeExpedition,latest.expedition)){notify('');apply(latest);return true;}
-            if(retries>=2||!canRetryCrowRole(action,beforeExpedition,latest.expedition))break;
+            if(crowRoleSatisfied(action,beforeExpedition,latest.expedition,roleWorld)){notify('');apply(latest);return true;}
+            if(retries>=2||!canRetryCrowRole(action,beforeExpedition,latest.expedition,roleWorld))break;
             previousRevision=latest.revision;
             let retryCode;
             const retried=await request(access,{...action,revision:previousRevision},code=>{retryCode=code;});
@@ -1179,7 +1179,7 @@ export function setupHeroAccess(path, headers, fragment, {
   const activeAccess = () => authorized ? token : undefined;
   // Only a displayed, settled map view binds a camp intent. Nothing here
   // changes roster ownership, and no private map data is added to the hero view.
-  activeAccess.observeWorld = next => { const changed=Boolean(displayedWorld?.dungeonInside)!==Boolean(next?.dungeonInside);displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal,dungeonInside:next.dungeonInside};if(changed)renderRoster(); };
+  activeAccess.observeWorld = next => { const changed=Boolean(displayedWorld?.dungeonInside)!==Boolean(next?.dungeonInside);displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal,dungeonInside:next.dungeonInside,weather:next.weather??null};if(changed)renderRoster(); };
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
   activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
   activeAccess.battleHeroAction = command => {
