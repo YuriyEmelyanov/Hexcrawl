@@ -1,0 +1,28 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-28-020033-crowdfunding-70-kickstarter-description-archive",
+  "stage": "crowdfunding_70_kickstarter_wayback",
+  "last_successful_step": "Recovered and cross-checked first-party Kickstarter campaign identities and campaign offers.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read public query-free Kickstarter snapshots",
+    "locator": "agent-work/research/crowdfunding/project-throughput/2026-12-28-020033-crowdfunding-70-kickstarter-description-archive/archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 46,
+    "HTTP Error 404: Not Found": 88,
+    "The read operation timed out": 123,
+    "HTTP Error 403: Forbidden": 3
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Launch time boundary with intact archived-route cursor",
+  "started_at": "2026-12-28T01:30:15Z",
+  "recorded_at": "2026-12-28T02:23:25Z",
+  "needs_owner_action": false,
+  "resume": "Continue 2204 unattempted canonical archive routes from the exact published cursor. Prioritize unmatched early routes after native ID reconciliation. Next, screen 263 disjoint public description locators from the supplemental early windows.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-020033-crowdfunding-70-kickstarter-description-archive/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-020033-crowdfunding-70-kickstarter-description-archive/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-020033-crowdfunding-70-kickstarter-description-archive/archive-cursor.json"
+  ]
+}
