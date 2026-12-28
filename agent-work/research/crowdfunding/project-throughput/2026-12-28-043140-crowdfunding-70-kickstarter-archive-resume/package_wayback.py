@@ -1,0 +1,229 @@
+"""Write the archived source cursor and attributable known-population additions."""
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from kickstarter_wayback import project_url
+
+folder=Path(sys.argv[1])
+directory,previous,started,recorded=sys.argv[2:6]
+previous_cut=Path("batch70/repo")/previous
+old=json.loads(previous_cut.read_text())
+audit=json.loads((folder/"archive-scope-audit.json").read_text())
+pilot=json.loads((folder/"archive-queue-audit.json").read_text())
+
+def put(file,record):
+    (folder/file).write_text(json.dumps(record,ensure_ascii=False,indent=2)+"\n")
+
+files={}
+decision_ledgers=tuple(
+    file for file in ("kickstarter-wayback-decisions.ndjson","kickstarter-primary-confirmed-decisions.ndjson",
+                     "kickstarter-scoped-production-decisions.ndjson")
+    if (folder/file).exists())
+current_native_ids={r["native_id"] for filename in decision_ledgers for r in map(json.loads,(folder/filename).open())}
+for name,step in (("archive-queue",1800),("source-attempts",1000),("untouched-captures",1600),
+                  ("population-novel",500),("next-capture-queue",1250),("next-route-stock",1200),
+                  ("unjoined-cdx-index",2200),("pending-native-join",2200),("parser-recovery-attempts",900),
+                  ("legacy-description-backlog",1700)):
+    source=folder/(name+".ndjson")
+    rows=list(map(json.loads,source.open())) if source.exists() else []
+    if name=="next-capture-queue":
+        before=len(rows)
+        rows=[r for r in rows if r.get("frame_native_id") not in current_native_ids]
+        already_finished=before-len(rows)
+        by_native={}
+        alternatives=[]
+        for row in sorted(rows,key=lambda r:(r["capture"],r["original_url"]),reverse=True):
+            native=row["frame_native_id"]
+            if native in by_native:
+                alternatives.append(row)
+            else:
+                by_native[native]=row
+        rows=sorted(by_native.values(),key=lambda r:(r["capture"],r["original_url"]))
+        next_routes={project_url(row["original_url"]) for row in rows}
+        put("next-slice-dedup.json",{"before_current_verdict_dedup":before,
+                "matched_current_verdict_ids":already_finished,"remaining_archive_locators":len(rows),
+                "alternate_locators_from_matching_native_metadata":alternatives})
+    if name=="next-route-stock":
+        rows=[r for r in rows if project_url(r["canonical_url"]) in next_routes]
+    files[name]=[]
+    for start in range(0,len(rows),step):
+        path=folder/f"{name}-{start:05d}.ndjson.gz"
+        text="".join(json.dumps(r,ensure_ascii=False)+"\n" for r in rows[start:start+step])
+        path.write_bytes(gzip.compress(text.encode(),mtime=0))
+        files[name].append(directory+"/"+path.name)
+    files[name+"_count"]=len(rows)
+
+rows=list(map(json.loads,(folder/"route-stock.ndjson").open()))
+files["route-stock"]=[]
+for start in range(0,len(rows),1800):
+    path=folder/f"route-stock-{start:05d}.ndjson.gz"
+    text="".join(json.dumps(r,ensure_ascii=False)+"\n" for r in rows[start:start+1800])
+    path.write_bytes(gzip.compress(text.encode(),mtime=0))
+    files["route-stock"].append(directory+"/"+path.name)
+files["route-stock_count"]=len(rows)
+
+pop=files["population-novel_count"]
+existing=next(u for u in old["platform_coverage"] if u["platform"]=="Kickstarter")
+population_source="agent-work/research/crowdfunding/project-throughput/2026-12-20-172507-launch-summary.json"
+census_source="agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/population-minimum.json"
+if pop:
+    put("population-update.json",{
+        "adjustment":pop,"platforms":{"Kickstarter":{"previous_minimum":existing["minimum_known"],
+        "new_minimum":existing["minimum_known"]+pop,"new_launch_identity_refs":files["population-novel"],
+        "exact_native_census_ref":population_source,"population_earliest_census_supplement":census_source,
+        "comparison":"In-scope launch from the archived first-party page with canonical route, original numeric ID and named launch dates. Subtract the complete stocked baseline native membership by original year. Unkeyed supplements exist for 2010–2012 and 2016, so new candidates outside the indexed membership for those years remain held."}}})
+
+def years_from(*names):
+    counts={}
+    for name in names:
+        for row in map(json.loads,(folder/name).open()):
+            year=row["launch_utc"][:4]
+            counts[year]=counts.get(year,0)+1
+    return counts
+
+put("launch-years.json",{"new_saved_verdicts":years_from(*decision_ledgers),
+                         "new_verified_population":years_from("population-novel.ndjson"),
+                         "still_open_with_native_source":years_from("kickstarter-wayback-holds.ndjson"),
+                         "native_population_baseline_ref":population_source,
+                         "yearly_census_extension_ref":census_source})
+put("archive-cursor.json",{
+    "original_queue":pilot, "original_queue_sha256":sha256((folder/"archive-queue.ndjson").read_bytes()).hexdigest(),
+    "attempt_ref_counts":files, "cutoff_exclusive_utc":"2026-12-04",
+    "launch_years_ref":directory+"/launch-years.json",
+    "next_source_selection_audit":directory+"/archive-queue-audit.json",
+    "note":"The source archive census is limited to complete CDX response rows and a canonical campaign path or its public description subpage. The unjoined index is an inventory of addresses only. They are outside the verified known population until separately reconciled."})
+put("inputs.json",{"previous":previous,"route_index":directory+"/archive-queue-audit.json",
+    "queue_preparation":directory+"/prepare_resume_queue.py","CDX_public_index":"https://web.archive.org/cdx/search/cdx",
+    "source_windows":["Public canonical campaign and description captures, partitioned by creator slug prefixes, 2013–2020"],
+    "exact_CDX_requests_program":directory+"/query_partitioned_inventory.py",
+    "early_identity_fallback_stock_audit":directory+"/archive-queue-audit.json",
+    "early_identity_fallback_stock":files["route-stock"],
+    "queue_predecessor_cursors":[str(previous_cut.parent.relative_to(Path("batch70/repo")))+"/archive-cursor.json"],
+    "archived_route_allowlist":"Query-free original canonical Kickstarter project paths and query-free Archive.org redirects.",
+    "source_attempts":files["source-attempts"],
+    "recovery_attempts":files["parser-recovery-attempts"],
+    "recovery_reader":directory+"/recover_legacy_description.py",
+    "unresolved_native_source_rows":[directory+f"/kickstarter-wayback-holds-{i}.ndjson.gz" for i in range(0, sum(1 for _ in (folder/"kickstarter-wayback-holds.ndjson").open()),300)],
+    "capture_program":directory+"/kickstarter_wayback.py",
+    "screening":directory+"/adjudicate_wayback.py","native_population_source":population_source,"population_supplement":census_source,
+    "CDX_preflight_result":directory+"/archive-queue-audit.json",
+    "partitioned_source_transport":str(previous_cut.parent.relative_to(Path("batch70/repo")))+"/partitioned-transport.ndjson",
+    "major_source_comparison":directory+"/candidate-stock-audit.json",
+    "stocked_original_frame_ref":"agent-work/research/crowdfunding/project-throughput/2026-12-27-200320-crowdfunding-70-kickstarter-language-offers/inputs.json"})
+next_cursor=files["untouched-captures_count"]
+followup_count=files["next-capture-queue_count"]
+cont=(f"Continue {next_cursor} unattempted canonical archive routes from the exact published cursor. "
+      "Prioritize unmatched early routes after native ID reconciliation." if next_cursor else
+      "This published archive queue is exhausted. Use the stocked unreviewed archive texts or a new deduplicated primary capture list. Check native overlaps against the updated ledger.")
+if followup_count:
+    cont+=f" Next, screen {followup_count} disjoint public description locators from the supplemental early windows."
+    put("followup-capture-cursor.json",{
+        "inventory_metadata":directory+"/inputs.json",
+        "safe_new_route_locators":followup_count,"row_refs":files["next-capture-queue"],
+        "source_audit":directory+"/enriched-queue-audit.json",
+        "native_route_stock_refs":files["next-route-stock"],
+        "dedup_after_current_batch":directory+"/next-slice-dedup.json",
+        "preparation_code":directory+"/join_unmatched_cdx.py",
+        "next_step":"Resolve previously credited native IDs and verified aliases using this newly saved checkpoint before retrieval. Resume the known uncredited early years first."})
+additional_unjoined=files["pending-native-join_count"]
+if additional_unjoined:
+    cont+=f" Then join {additional_unjoined} additional untouched archive addresses to the earliest local native inventories and recheck credited IDs."
+legacy_backlog=files["legacy-description-backlog_count"]
+if legacy_backlog:
+    cont+=f" Reopen {legacy_backlog} previously held original snapshots when the corrected reader can recover the source descriptions."
+    put("legacy-description-backlog.json",{
+        **json.loads((folder/"legacy-description-backlog.json").read_text()),
+        "source_row_refs":files["legacy-description-backlog"],
+        "recovery_method_ref":directory+"/recover_legacy_description.py"})
+stock_audit=folder/"fixed-physical-audit.json"
+stock_ledger=folder/"kickstarter-fixed-physical-decisions.ndjson"
+stock_count=sum(1 for _ in stock_ledger.open()) if stock_ledger.exists() else 0
+if stock_count:
+    put("stocked-offer-input.json",{"source_frame":"agent-work/research/crowdfunding/project-throughput/2026-12-27-195957-crowdfunding-70-stocked-2018-2020/inputs.json",
+        "source_file":"guarded-input.ndjson", "counts_after_native_replay":stock_count,
+        "screen":"screen_fixed_physical.py","rule_file":"fixed_physical_scope.py",
+        "quality_audit":"fixed-physical-audit.json"})
+put("method.json",{"method_audit":{"Kickstarter":"Native ID, launch date and canonical route established by the archived project metadata or by concordant original title and route in dated stock. Creator story, the title and description of a native pledge tier or a direct attributable pitch establishes the funded deliverable. Hold identity conflicts, interactive formats with unclear scope and regional claims that lack primary verification."},
+ "updates":{"kickstarter":{"next":cont,"new_wayback_archive_cursor":directory+"/archive-cursor.json"}},
+ "boomstarter_reopened_archive_holds":directory+"/boomstarter-concrete-offer-audit.json" if (folder/"boomstarter-concrete-offer-audit.json").exists() else None})
+regional_file=folder/"regional-review.json"
+regional=json.loads(regional_file.read_text()) if regional_file.exists() else {}
+included=regional.get("included_relevant_offer_by_id",{})
+credited_inclusions={native:row for native,row in included.items() if int(native) in current_native_ids}
+primary_panel=list(map(json.loads,(folder/"kickstarter-primary-confirmed-decisions.ndjson").open()))
+put("material-checks.json",{
+    "confirmed_new_hexcrawl_signals":len(primary_panel)+sum(
+        r.get("signal_type") in {"regional_hex_rules","hex_travel_rules_supplement"}
+        for r in credited_inclusions.values()),
+    "confirmed_regional_hex_map_accessories":sum(r.get("signal_type")=="regional_hex_mapping_accessory" for r in credited_inclusions.values()),
+    "confirmed_inclusion_ids":sorted(credited_inclusions),
+    "primary_campaign_review":directory+"/regional-review.json",
+    "woin_core_evidence":directory+"/woin-core-evidence.json" if (folder/"woin-core-evidence.json").exists() else None,
+    "regional_source_review":directory+"/regional-review.json",
+    "needs_future_primary_followup":directory+"/archive-cursor.json","scope_audit":directory+"/archive-scope-audit.json"})
+observed_transport={k:v for k,v in audit["transport"].items()
+                    if k.startswith(("HTTP Error","<urlopen error","redirect_")) or "timed out" in k}
+put("end-of-stage.json",{"status":"checkpoint_saved_target_pending",
+    "run_id":directory.split("/")[-1],"stage":"crowdfunding_70_kickstarter_wayback",
+    "last_successful_step":"Recovered and cross-checked first-party Kickstarter campaign identities and campaign offers.",
+    "failed_operation":{"tool":"HTTPS archival read","action":"Read public query-free Kickstarter snapshots",
+      "locator":directory+"/archive-cursor.json"},"observed_error":observed_transport,
+    "cause_status":"unknown" if observed_transport else "not_applicable",
+    "stop_reason":"Completion of the archived route tranche" if not next_cursor else "Launch time boundary with intact archived-route cursor",
+    "started_at":started,"recorded_at":recorded,"needs_owner_action":False,"resume":cont,
+    "saved_results":[directory+"/summary.json",directory+"/report.md",directory+"/archive-cursor.json"]})
+def n(number):
+    return f"{number:,}".replace(",","\u202f")
+notes=[
+    f"Kickstarter. В архиве подтверждены нативный ID и дата старта для {n(audit['native_projects_after_fetch'])} запусков. Предыдущие решения и конфликтные записи отсеяны до подсчёта. [Курсор и доказательства](archive-cursor.json).",
+    f"Из подтверждённых оригинальных запусков {n(pop)} добавлены в известный объём. Сверка выполнена по нативным ID с годовыми выгрузками. [Пополнение знаменателя](population-update.json)." if pop else "Для знаменателя Kickstarter дополнительных запусков с подтверждённым отличием от известного состава архивов не установлено.",
+    f"В опубликованной очереди ещё {n(next_cursor)} непроверенных адресов. [Точное продолжение](archive-cursor.json)." if next_cursor else "Опубликованная очередь этого прохода исчерпана. Для недоступных страниц и спорных карточек сохранены причины. [Курсор](archive-cursor.json).",
+    f"В следующую очередь поставлены {n(followup_count)} дополнительных архивных адресов. Окончательный дедуп будет по нативным ID после чтения. [Очередь](followup-capture-cursor.json)." if followup_count else "",
+    f"Дополнительная сверка по сохранённым выгрузкам отсеяла {n(json.loads((folder/'enriched-queue-audit.json').read_text())['held']['previously_credited'])} адресов с уже разобранными нативными ID. Ещё {n(additional_unjoined)} адресов требуют подтверждения ID и даты запуска. [Инвентарь](archive-cursor.json)." if additional_unjoined else "",
+    f"В сохранённых выгрузках подтверждены ещё {stock_count} кампаний с конкретными физическими товарами и художественными наборами. Связанные правила и смешанные лоты оставлены для отдельной проверки. [Источники и критерии](stocked-offer-input.json)." if stock_count else "",
+    "Numenera. Отдельная кампания Christopher West включала двустороннюю гекс-карту для нанесения открытий. 829 валовых спонсорств относятся ко всей кампании, где также предлагалась карта города Qi. Число получателей гекс-карты неизвестно. [Лоты и доказательства](regional-review.json)." if "34763826" in credited_inclusions else "",
+    "World of Calidar. Для выпущенного In Stranger Skies картограф подтвердил региональную гекс-карту Meryath. У всей кампании 397 валовых спонсорств. В более позднем Beyond the Skies она фигурирует как дополнение из прежнего тиража. Данных о числе получателей карты нет. [Кампании и доказательства](regional-review.json)." if "679733356" in credited_inclusions else "",
+    "Avalon Solo Adventure System. Подтверждена процедура движения по региональным гексам и учёта дневного пути в соло-дополнении для D&D 5e. Кампания дополнения получила 514 валовых спонсорств. Это свидетельство по отдельному соло-режиму. [Кампания и правила](regional-review.json)." if "163989446" in credited_inclusions else "",
+    "Карты Hellfrost Atlas of the Frozen North для Savage Worlds подтверждены как результат отдельного сбора с 157 спонсорствами. Опубликованный пример карты Alantaris Isle показывает местность и маршруты без гекс-сетки. Охват остальных карт и процедур гекскроула остаётся открытым. [Сведения и первоисточники](regional-review.json)." if "1626796301" in regional.get("scope_holds_by_id",{}) else "",
+    "Worldbox для Pathfinder. Кампания предлагала генерацию и редактирование региональной карты, масштабируемую гекс-сетку и инструменты наполнения. Kickstarter показывает 83 спонсорства. Последнее обновление называется Refunds. Выпуск инструмента остаётся неподтверждённым. [Сведения и первоисточники](regional-review.json)." if "1624038194" in regional.get("included_relevant_offer_by_id",{}) else "",
+    "Admoxin предлагает текстовую ролевую игру с модераторами и иллюстрацию карты мира без гексовой сетки. Интерактивность карты указана в дополнительной цели финансирования. [Материалы кампании](regional-review.json)." if "454009721" in regional.get("non_target_scope_by_id",{}) else "",
+    "У MEGAcquire GOLD гексы задают позиции компаний в экономической настольной игре. В открытом лоте World Map Conversion Kit идёт с прежним тиражом. [Первичные материалы](regional-review.json)." if "1534693397" in regional.get("non_target_scope_by_id",{}) else "",
+]
+stock_path=folder/"kickstarter-scoped-production-decisions.ndjson"
+if stock_path.exists():
+    extra=len(stock_path.read_text().splitlines())
+    if extra:
+        notes.append(f"Сохранённые первичные карточки позволили вынести ещё {n(extra)} решений по ранее открытым запускам. Основание каждой строки — заявленная работа и подтверждение конкретного формата выпуска. [Примеры и источники](stocked-production-audit.json).")
+boom_path=folder/"boomstarter-concrete-offer-decisions.ndjson"
+if boom_path.exists():
+    boom_count=len(boom_path.read_text().splitlines())
+    if boom_count:
+        notes.append(f"Boomstarter. По ранее открытым карточкам вынесено ещё {n(boom_count)} решений. Проверены конкретные издания, кинопроекты, производство, публичные мероприятия и сервисы. [Первоисточники и критерии](boomstarter-concrete-offer-audit.json).")
+if (folder/"woin-core-evidence.json").exists():
+    notes.append("В базовых правилах O.L.D. подтверждены перемещение по пяти-мильным гексам и поиск скрытых мест по таблице гекса. Общая кампания O.L.D. и N.E.W. собрала 995 валовых спонсорств. Количество получателей каждого свода правил неизвестно. [Оригинальные источники](woin-core-evidence.json).")
+if "957361751" in credited_inclusions:
+    notes.append("У Tegel Manor Returns! подтверждена выпущенная нумерованная гекс-карта окрестностей и описания мест и встреч в главе о деревне. У кампании 1 355 валовых спонсорств. География карты подтверждена, связка всех гексов с описаниями требует полного текста главы. [Кампания и карта](regional-review.json).")
+if "778989640" in credited_inclusions:
+    notes.append("Англоязычная Adventures in the East Mark — Red Box рекомендует готовить карту местности в одном из трёх масштабов. Гекс-сетка предусмотрена как один из вариантов разметки. Кампания перевода получила 427 валовых спонсорств. [Кампания и правила](regional-review.json).")
+recovery_log=folder/"parser-recovery-attempts.ndjson"
+if recovery_log.exists():
+    recovery_rows=[json.loads(line) for line in recovery_log.open()]
+    recovered=sum(row["status"]=="recovered_from_original_html" for row in recovery_rows)
+    put("legacy-description-recovery.json",{"attempted_original_html":len(recovery_rows),
+        "read_full_descriptions":recovered,"attempt_refs":files["parser-recovery-attempts"],
+        "witness":"Public archive HTML using js-full-description; native ID and content SHA-256 must equal the initial read.",
+        "code":directory+"/recover_legacy_description.py"})
+    notes.append(f"В старом HTML Kickstarter восстановлены {n(recovered)} описаний из {n(len(recovery_rows))} повторно прочитанных страниц. Совпадение ID и контрольной суммы проверено до использования текста. [Доказательства](legacy-description-recovery.json).")
+if inherited := pilot.get("previous_legacy_description_cursor"):
+    cont += f" A separate saved legacy-description backlog remains available at {inherited}."
+    notes.append(f"Для следующего прохода также доступны 4 484 прежние карточки с непрочитанным описанием. У них сохранены нативные ID, адреса снимков и контрольные суммы. [Очередь наследуемых страниц]({'../'+inherited.removeprefix('agent-work/research/crowdfunding/project-throughput/')}).")
+    method = json.loads((folder/"method.json").read_text())
+    method["updates"]["kickstarter"]["next"] = cont
+    put("method.json", method)
+    end = json.loads((folder/"end-of-stage.json").read_text())
+    end["resume"] = cont
+    put("end-of-stage.json", end)
+(folder/"story-report.txt").write_text("\n\n".join(note for note in notes if note)+"\n")
+put("archive-publication-extra.json",{"gzip_refs":[p for k,v in files.items() if not k.endswith("_count") for p in v]})

@@ -1,0 +1,29 @@
+{
+  "status": "checkpoint_saved_target_pending",
+  "run_id": "2026-12-28-043140-crowdfunding-70-kickstarter-archive-resume",
+  "stage": "crowdfunding_70_kickstarter_wayback",
+  "last_successful_step": "Recovered and cross-checked first-party Kickstarter campaign identities and campaign offers.",
+  "failed_operation": {
+    "tool": "HTTPS archival read",
+    "action": "Read public query-free Kickstarter snapshots",
+    "locator": "agent-work/research/crowdfunding/project-throughput/2026-12-28-043140-crowdfunding-70-kickstarter-archive-resume/archive-cursor.json"
+  },
+  "observed_error": {
+    "HTTP Error 503: Service Unavailable": 62,
+    "HTTP Error 404: Not Found": 22,
+    "The read operation timed out": 1085,
+    "<urlopen error timed out>": 222,
+    "<urlopen error Tunnel connection failed: 403 Forbidden>": 157
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Launch time boundary with intact archived-route cursor",
+  "started_at": "2026-12-28T04:29:50Z",
+  "recorded_at": "2026-12-28T04:50:06Z",
+  "needs_owner_action": false,
+  "resume": "Continue 3777 unattempted canonical archive routes from the exact published cursor. Prioritize unmatched early routes after native ID reconciliation. A separate saved legacy-description backlog remains available at agent-work/research/crowdfunding/project-throughput/2026-12-28-035443-crowdfunding-70-kickstarter-second-prefix-archive/legacy-description-backlog.json.",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-043140-crowdfunding-70-kickstarter-archive-resume/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-043140-crowdfunding-70-kickstarter-archive-resume/report.md",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-043140-crowdfunding-70-kickstarter-archive-resume/archive-cursor.json"
+  ]
+}
