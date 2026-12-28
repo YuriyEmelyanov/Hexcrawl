@@ -1,0 +1,48 @@
+{
+  "comparison": [
+    {
+      "source": "Earlier captured Kickstarter inventory joined by native IDs",
+      "decision": "Use remaining unattempted snapshots through 2019 plus the dated legacy captures; first-stage counts by date are published in archive-layout-yield.json."
+    },
+    {
+      "source": "agent-work/research/crowdfunding/project-throughput/2026-12-27-200320-crowdfunding-70-kickstarter-language-offers/inputs.json",
+      "local_input_rows": 315401,
+      "uncredited_distinct_native_candidates_before_new_filter": 157572,
+      "match_count_with_unequivocal_concrete_new_categories": 2,
+      "decision": "The strict two-witness pilot on this already stocked inventory adds too few identifiable cases. Prioritize newly retrieved complete archive text."
+    },
+    {
+      "source": "Common Crawl public index wildcard probes for Kickstarter, Planeta.ru and Ulule, using the June 2016, December 2018 and December 2020 crawls",
+      "observed": "HTTP Error 503: Service Unavailable or The read operation timed out; no usable WARC locator was returned in the nine tested requests."
+    },
+    {
+      "source": "Earlier Boomstarter and Ulule open holds",
+      "decision": "The saved Boomstarter commitments and Ulule native reward queue have previously been replayed. Keep the remaining runs open until new source evidence."
+    },
+    {
+      "source": "https://huggingface.co/datasets/svenschultze/inspaire-kickstarter",
+      "pin": "c73da80206869f46c4cc0fbcbeda94eca36a90a4",
+      "rows": 1346,
+      "unique_routes_with_substantial_text": 1323,
+      "exact_corroborated_scope_verdicts": 0,
+      "detail": "The source provides one retained prose body per route. The published test requires a unique native ID and launch day and title/pitch corroboration. Nine matched cases still lacked conservative format evidence."
+    },
+    {
+      "source": "https://www.kaggle.com/datasets/antonionoca/kickstarter2018nlp",
+      "result": "The exact first CSV row of ks-projects-201801-extra.csv contains native ID, title, launch and computed readability features. No original description field."
+    },
+    {
+      "source": "https://www.kaggle.com/datasets/uysalah/archived-kickstarter-projects",
+      "result": "The dataset advertises 8028 texts. The exact source is already represented by the December 22 independent story manifest.",
+      "previous_use": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/independent-stories-root-and-domains-manifest.json"
+    },
+    {
+      "source": "https://doi.org/10.1371/journal.pone.0192012",
+      "stocked_source_preflight": "agent-work/research/crowdfunding/project-throughput/2026-12-26-023454-crowdfunding-60/source-audit.json",
+      "new_probe": "Internet Archive metadata for the exact public dataset file and its original download route",
+      "observed": "The earliest metadata contains three successful HTML viewer snapshots and no indexed dataset payload. The direct original file previously returned 404.",
+      "attributable_campaign_rows": 0,
+      "transport": "early-database-archive-probe.json"
+    }
+  ]
+}
