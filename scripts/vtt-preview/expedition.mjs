@@ -1,3 +1,4 @@
+import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
@@ -157,6 +158,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  if(crows){
    const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
+   if(assignment?.tier!==undefined)result.roleCommitted=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     result.roleCanRoll=pendingRisky?.hero===id;
@@ -188,7 +190,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
   assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:false});
  }
  const crowTravel=crows?crowTravelProjection(room.roster,heroes.filter(h=>!h.away).map(h=>h.id),room.inventory,e.assets):undefined;
- const proc=crows?procedureFor(room,master,controlled):null;
+ const proc=crows?{...procedureFor(room,master,controlled),...treasureFor(room,master,controlled)}:null;
  const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2):null;
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
@@ -200,7 +202,7 @@ export function readExpedition(e,cards){
  if(e===undefined)return;
  const hero=h=>cards.some(c=>c.id===h),seen=new Set(cards.map(c=>c.id));
  const fresh=h=>id(h)&&!seen.has(h)&&seen.add(h);
- if(!e||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
+ if(!e||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
  !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||e.stores.filter(s=>!s.home&&!s.legacyShared).length>100||e.stores.filter(s=>s.legacyShared).length>1||e.stores.length>101+cards.length||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&

@@ -117,6 +117,18 @@ try{
  await gm.screenshot({path:'/tmp/crows-role-widget-lost.png'});await dayText(gm,'Встречи в пути · 2/2');const planned=(await day(gm).locator('.cp-check').allTextContents()).join('\n');assert.match(planned,/Запланировано на сегодня/);await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await dayBtn(gm,'Встречи').click();assert.equal((await day(gm).locator('.cp-check').allTextContents()).join('\n'),planned);await badge.getByText('2',{exact:true}).waitFor();
  await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-confirm]').click();await gm.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});await dayBtn(gm,'Встречи').click();const check=day(gm).locator('.cp-check');await check.first().getByRole('button',{name:'Отменить встречу',exact:true}).click();await check.first().getByText('Мастер отменил встречу',{exact:true}).waitFor();await badge.getByText('1',{exact:true}).waitFor();await openEncounterNote(check.nth(1));await check.nth(1).getByRole('textbox',{name:'Решение мастера'}).fill('Обошли стороной');await check.nth(1).getByRole('button',{name:'Встреча разыграна',exact:true}).click();await check.nth(1).getByText('Место встречи: 0,0',{exact:true}).waitFor();await badge.waitFor({state:'detached'});assert.equal(await gm.locator('[data-party-decisions]').count(),0);
  assert.equal(relay.commands.filter(c=>c.op==='crow-role-roll'&&c.status===200).length,1);assert.equal(relay.commands.filter(c=>c.op==='crow-roles-all').length,0);
+ stage='late independent role assignment after another player has rolled';
+ await dayBtn(gm,'Лагерь').click();await dayBtn(gm,'Только следующий день без отдыха').click();await dayBtn(gm,'Подтвердить следующий день').click();
+ await widget(p1).getByRole('button',{name:names[0]+' · Без роли',exact:true}).waitFor();await token(p1,names[0]).click();await selectRole(p1,names[0],'treasure');await token(p1,names[0]).click();
+ await roleDialog(p1).getByRole('button',{name:'Проверить роль',exact:true}).click();
+ await widget(gm).getByRole('button',{name:new RegExp('^'+names[0]+' · Разведчик · (I|II|III)$')}).waitFor();
+ const committed=(await token(gm,names[0]).innerText());
+ await token(p2,names[1]).click();await role(p2,names[1]).waitFor();await selectRole(p2,names[1],'hunt');
+ await widget(gm).getByRole('button',{name:names[1]+' · Следопыт',exact:true}).waitFor();
+ // GM may still change this unrolled role, but cannot change the first actor.
+ await token(gm,names[1]).click();await role(gm,names[1]).waitFor();await selectRole(gm,names[1],'forage');
+ await token(gm,names[0]).click();assert.equal(await role(gm,names[0]).count(),0);await roleClose(gm);
+ assert.equal(await token(gm,names[0]).innerText(),committed);
  assert.deepEqual(errors,[]);console.log('PASS direct role token, public group only, auto safe/risky one movement, manual roll and Lost GM decision, no membership toast; controlled transport.');
 }catch(e){console.error('BLOCKED',stage,e.message,JSON.stringify(relay.commands.filter(c=>c.op==='crow-role'||c.op==='crow-role-roll')));console.error((await gm.locator('body').innerText()).slice(0,2000));console.error((await p1.locator('body').innerText()).slice(0,1500));await gm.screenshot({path:'/tmp/crows-role-widget-error.png'}).catch(()=>{});process.exitCode=1;}
 finally{await browser.close();await new Promise(r=>server.httpServer.close(r));}

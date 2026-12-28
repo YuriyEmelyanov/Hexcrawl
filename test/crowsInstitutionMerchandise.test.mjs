@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crowsInstitutionMerchandise,crowsInstitutionSaleOffers} from '../scripts/vtt-preview/crow-institution-catalogue.mjs';
-import {crowPT3BaseItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
+import {crowPT3BaseItems,crowPT3CreaturePartItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
 const catalog = (type,level,prosperity=0) => crowsInstitutionMerchandise({prosperity,buildings:[{type,level}]});
 const id = key => 'crow-pt3-item-'+key;
 const find = (rows,key)=>rows.find(x=>x.id===id(key));
@@ -85,4 +85,28 @@ test('unpriced treasure/materials and auctions are appraisal only; canonical bas
  assert.equal(find(sales('shop'),'chain').price,10);
  assert.equal(find(sales('smithy'),'chain').price,10);
  assert.deepEqual(sales('inn',5,10),[]);
+});
+
+test('PT3 p45 materials have typed values and may be sold only by a matching merchant',()=>{
+ const ordinary=crowPT3CreaturePartItems.filter(i=>i.partType!=='elemental');
+ assert.equal(ordinary.length,7);assert.ok(ordinary.every(i=>i.price===20&&i.stack===5&&i.slots===1));
+ assert.equal(crowPT3CreaturePartItems.find(i=>i.partType==='elemental').price,3000);
+ assert.equal(find(sales('alchemyLab'),'creature-part').mode,'request');
+ assert.equal(find(sales('alchemyLab'),'creature-part-animal'),undefined);
+ assert.equal(find(sales('alchemyLab'),'creature-part-elemental'),undefined);
+ for(const item of ordinary.filter(i=>i.partType!=='animal')){
+  const sale=sales('alchemyLab').find(x=>x.itemId===item.id);
+  assert.equal(sale.mode,'direct');assert.equal(sale.price,20);
+ }
+ assert.equal(find(sales('enchanter'),'creature-part-animal').price,20);
+ for(const type of ['alchemyLab','enchanter','auctionHouse','shop','smithy','inn','stable','barracks','beacon','bookshop']){
+  const stock=catalog(type,1);
+  assert.equal(find(stock,'creature-part-elemental'),undefined);
+  assert.ok(stock.every(x=>!x.itemId?.startsWith('crow-pt3-item-creature-part')));
+ }
+ assert.equal(find(catalog('auctionHouse',1),'creature-part-animal').mode,'request');
+ assert.equal(find(sales('auctionHouse'),'creature-part-elemental').price,3000);
+ assert.equal(find(sales('auctionHouse'),'creature-part-elemental').mode,'request');
+ assert.equal(find(sales('enchanter'),'creature-part-elemental').mode,'request');
+ assert.equal(find(sales('shop'),'creature-part-demon'),undefined);
 });

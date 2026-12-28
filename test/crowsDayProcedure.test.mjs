@@ -181,7 +181,7 @@ test('active weather supplies only the explicit guide/scout/tracker banes, prese
    let calls=0;r=action(r,'crow-roles-all',{},true,[],()=>{calls++;return .55;});assert.ok(r);
    const check=proc(r).roles[0],bane=['shortcut','treasure','track'].includes(a.task)?expected:0;
    if(a.task==='normalRoute'){assert.equal(calls,0);assert.equal(check.tier,3);assert.equal(check.weatherBanes,undefined);continue;}
-   assert.equal(calls,2);assert.equal(check.weatherBanes,bane||undefined);assert.equal(check.total,base-(bane===1?2:0));
+   assert.equal(calls,2+(a.task==='treasure'&&check.tier>=2?(r.expedition.treasures[0].trace.reduce((n,x)=>n+x.faces.length,0)):0));assert.equal(check.weatherBanes,bane||undefined);assert.equal(check.total,base-(bane===1?2:0));
    assert.equal(check.tier,Math.max(1,(check.total<=11?1:2)-(bane===2?1:0)));
    assert.ok(validDayProcedure(proc(r)));const own=expeditionView(r,[r.heroCards[0]]).procedureRoles[0];assert.equal(own.weatherBanes,a.task==='shortcut'?undefined:bane||undefined);assert.deepEqual(own.faces,a.task==='shortcut'?undefined:check.faces);assert.equal(own.total,a.task==='shortcut'?undefined:check.total);
    assert.equal(action({...r,weather:{enabled:true,current:'clear'}},'crow-roles-all',{},true,[],()=>{throw Error('repeated role roll');}).expedition.procedure.roles[0].weatherBanes,bane||undefined);
@@ -215,4 +215,53 @@ test('specific NPC prepaid first day does not produce second wage; next day uses
  pending=rest(done);assert.equal(campPreview(pending,proc(pending)).wages[0].amount,20);
  pending=action(pending,'crow-camp-set',{field:'wages',hero:hench,value:one});pending=action(pending,'crow-camp-set',{field:'afterThreeDT',value:true});const second=action(pending,'crow-confirm-camp',{requestId:uuid(),afterThreeDT:true});assert.ok(second);assert.equal(proc(second).last.unpaid,1);assert.equal(qty(second,money),50);
  const paid=action(second,'crow-wages-pay',{hero:hench,payer:one});assert.ok(paid);assert.equal(qty(paid,money),30);assert.equal(action(paid,'crow-wages-pay',{hero:hench,payer:one}),null);
+});
+
+test('four-person party: first scout check leaves the two unassigned members editable until travel checks',()=>{
+ let {room:r,one:guide,two:scout,hench:other}=setup();
+ // Four ordinary PCs, two unassigned when the scout rolls.
+ const fourth=uuid(),base={...r.heroCards[1],id:fourth,name:'Орин'};
+ r={...r,heroCards:[...r.heroCards.map(c=>c.id===other?{...c,crow:{...c.crow,hirelingProfile:undefined}}:c),base],expedition:{...r.expedition,profiles:[...r.expedition.profiles,{...r.expedition.profiles[0],id:fourth}]}};
+ r=action(r,'crow-role',{hero:guide,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:scout,task:'treasure',stat:'mind'});
+ r=action(r,'crow-role-roll',{hero:scout},false,[r.heroCards.find(c=>c.id===scout)],()=>.5);
+ assert.ok(r);
+ const committed=structuredClone(proc(r).roles);
+ const guest=expeditionView(r,[r.heroCards.find(c=>c.id===other)]);
+ assert.equal(guest.procedureRoleOpen,true);assert.equal(guest.procedureLocked,true,'pace remains locked');
+ assert.equal(guest.heroes.find(h=>h.id===scout).roleCommitted,true);
+ assert.equal(guest.heroes.find(h=>h.id===scout).roleOutcome,undefined,'foreign roll outcome stays private');
+ assert.equal(action(r,'crow-role',{hero:scout,task:'none'}),null);
+ assert.equal(action(r,'crow-role-roll',{hero:scout}),null);
+ assert.equal(action(r,'crow-role',{hero:other,task:'supportAll',stat:'mind',targets:[scout]}),null,'support cannot retroactively modify a committed roll');
+ assert.equal(action(r,'crow-role',{hero:fourth,task:'forage'},false,[r.heroCards.find(c=>c.id===other)]),null,'cannot edit another player');
+ r=action(r,'crow-role',{hero:other,task:'hunt',stat:'agility'},false,[r.heroCards.find(c=>c.id===other)]);assert.ok(r);
+ r=action(r,'crow-role',{hero:fourth,task:'supportAll',stat:'mind',targets:[other]});assert.ok(r);
+ assert.equal(action(r,'crow-role-roll',{hero:other}),null,'support first');
+ r=action(r,'crow-role-roll',{hero:fourth},true,[],()=>.9);assert.ok(r);
+ r=action(r,'crow-role-roll',{hero:other},false,[r.heroCards.find(c=>c.id===other)],()=>.9);assert.ok(r);
+ assert.deepEqual(proc(r).roles.filter(x=>x.hero===guide||x.hero===scout),committed);
+ assert.ok(proc(r).roles.every(x=>x.tier!==undefined));assert.ok(validDayProcedure(proc(r)));
+ r=action(r,'crow-check',{kindOf:'travel',skip:true});assert.ok(r);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).procedureRoleOpen,false);
+ assert.equal(action(r,'crow-role',{hero:other,task:'forage'}),null);
+});
+
+test('tier III hunt yields food and typed animal parts independently, preserves totals and prevents duplicate claims',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:two,task:'hunt',stat:'agility'});r=action(r,'crow-role-roll',{hero:two},true,[],()=>.99);
+ assert.ok(r);assert.equal(proc(r).roles[0].tier,3);assert.equal(proc(r).roles[0].food,18);assert.equal(proc(r).roles[0].parts,6);
+ const command={hero:two,holder:two,yield:'parts',quantity:5,requestId:uuid()};
+ assert.equal(action(r,'crow-role-claim',command,false,[r.heroCards[1]]),null);
+ assert.equal(action(r,'crow-role-claim',{...command,quantity:6}),null);
+ const packed=action(r,'crow-role-claim',command);assert.ok(packed);
+ assert.equal(proc(packed).roles[0].claimedParts,5);assert.equal(proc(packed).roles[0].claimed,undefined);
+ assert.equal(procedureEffects(proc(packed),2).parts,1);assert.equal(procedureEffects(proc(packed),2).food,18);
+ assert.equal(action(packed,'crow-role-claim',command),null);
+ assert.equal(action(packed,'crow-role-override',{hero:two,tier:1}),null);
+ const finalPart=action(packed,'crow-role-claim',{...command,quantity:1,requestId:uuid()});assert.ok(finalPart);
+ const food=action(finalPart,'crow-role-claim',{...command,yield:'food',quantity:6,requestId:uuid()});assert.ok(food);
+ assert.equal(food.inventory.entries.filter(x=>x.gear?.itemId==='crow-pt3-item-creature-part-animal').reduce((n,x)=>n+x.quantity,0),6);
+ assert.equal(procedureEffects(proc(food),2).food,12);assert.equal(procedureEffects(proc(food),2).parts,0);
+ assert.ok(readExpedition(food.expedition,food.heroCards));assert.deepEqual(readStoredInventory(food.inventory,food.heroCards),food.inventory);
 });

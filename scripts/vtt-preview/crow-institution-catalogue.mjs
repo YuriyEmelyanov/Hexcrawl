@@ -3,12 +3,12 @@
 // Source: Character booklet PT3, PDF pp. 32–44 (equipment), 46–47 (pets,
 // vehicles, barding and employment), 50 (Trade), 54–60 (institutions), 62
 // (other villages). Ref booklet animal/human stat blocks provide Power.
-import {crowPT3BaseItems} from './crow-pt3-base-items.mjs';
+import {crowPT3BaseItems,crowPT3InventoryItems,crowPT3CreaturePartItems} from './crow-pt3-base-items.mjs';
 import animals from './crow-opponents-animals.mjs';
 import humans from './crow-opponents-humans.mjs';
 
 const prefix='crow-pt3-item-';
-const byKey=new Map(crowPT3BaseItems.map(x=>[x.id.slice(prefix.length),x]));
+const byKey=new Map(crowPT3InventoryItems.map(x=>[x.id.slice(prefix.length),x]));
 const types={smithy:4,crypt:5,shop:3,inn:5,temple:5,alchemyLab:4,auctionHouse:5,barracks:5,beacon:5,bookshop:6,enchanter:4,stable:5,crowsGuild:5};
 const stock=new Map();
 const add=(type,row,minimum=1)=>{
@@ -193,6 +193,13 @@ for(const [id,row] of transferable){
  request('inn',id,row.ru,row.en,row.price,'travellingMerchant',5,'Раз в цикл; цена товара +25%, мастер подтверждает.','Once per cycle; item price +25%, GM confirmation.',row.group);
 }
 
+// p.45/p.54: only the auction can offer raw creature parts for purchase;
+// it must check availability and variable price, and never offers elemental.
+for(const item of crowPT3CreaturePartItems){
+ if(item.partType==='elemental')continue;
+ request('auctionHouse',item.id,item.ru,item.en,item.price,'buy',1,
+  'Наличие и итоговую цену определяет аукцион.','Auction determines availability and final price.','materials');
+}
 export function crowsInstitutionMerchandise(site){
  if(!site||!Array.isArray(site.buildings)||!Number.isInteger(site.prosperity)||site.prosperity< -10||site.prosperity>10)return [];
  const out=[],seen=new Set();
@@ -241,7 +248,12 @@ export function crowsInstitutionSaleOffers(site){
     for(const key of ['crafting-material-bar','crafting-material-log'])pick(type,level,key,undefined,'request');
     break;
    case 'alchemyLab':
+    // p.54: monster parts used as ingredients; animals are explicitly not
+    // monsters (The Ref). The elemental material is not a verified alchemy
+    // ingredient. An unspecified legacy card needs the GM to identify it.
     pick(type,level,'creature-part',undefined,'request');
+    for(const item of crowPT3CreaturePartItems.filter(i=>!['animal','elemental'].includes(i.partType)))
+     pick(type,level,item.id.slice(prefix.length),item.price);
     // Inventory Card exists, but explicit crafting complexity is not
     // established by the Character booklet's trade table. Safe resale
     // appraisal request; do not infer a merchant selling-level.
@@ -249,12 +261,18 @@ export function crowsInstitutionSaleOffers(site){
     break;
    case 'enchanter':
     for(const key of ['gem','creature-part'])pick(type,level,key,undefined,'request');
+    // p.44 Slaying uses parts of a chosen creature type; The Rules defines
+    // creatures to include animals, and other ordinary types appear in recipes. For the elemental
+    // part (only verified in upgrades) the specific buyer remains a GM choice.
+    for(const item of crowPT3CreaturePartItems.filter(i=>i.partType!=='elemental'))
+     pick(type,level,item.id.slice(prefix.length),item.price);
+    pick(type,level,'creature-part-elemental',3000,'request');
     pick(type,level,'stranger-s-monocle',byKey.get('stranger-s-monocle')?.price,'request');
     break;
    case 'auctionHouse':
     // The auction house can sell anything. Its d10 × prosperity price is
     // variable and some physical cards have no fixed rulebook value.
-    for(const item of crowPT3BaseItems){
+    for(const item of crowPT3InventoryItems){
      if(item.kind==='placeholder')continue;
      // Exclude the abstract item-model placeholders, retain known treasure,
      // materials, unique and magic cards as appraisal requests.

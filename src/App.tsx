@@ -1,6 +1,6 @@
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {procedureEffects} from './crowsProcedure';
-import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
+import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
@@ -13511,7 +13511,7 @@ export function App() {
         replayedTransport=true;
         return postAction(action);
       });
-      const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
+      const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowTreasureRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const villageVisit=isVillageVisitCommand(action);
       const villageNpcDismiss=isVillageNpcDismiss(action);
@@ -13557,9 +13557,9 @@ export function App() {
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&
             vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision) {
           acceptVttView(vttKey,fresh);
-          if(dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition))return true;
+          if(dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition)||crowTreasureRollSatisfied(action,fresh))return true;
           if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryVillageNpcDismiss(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
-             canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
+             canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowTreasureRoll(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
           }
@@ -13629,6 +13629,15 @@ export function App() {
       if (activeVttKey.current !== vttKey) return;
       if (battle) return false;
       if (reference) throw error;
+      if(isCrowTreasureRoll({kind,...options})){
+        // A transport failure is not a definitive rejection. Read the
+        // authoritative receipt; never throw a second set of treasure dice.
+        const current=await fetchVttRoom(new URL('/state',vttPreview.url),{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
+          .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(current&&activeVttKey.current===vttKey&&current.mapVersion===vttView.mapVersion&&crowTreasureRollSatisfied({kind,...options},current)){
+          acceptVttView(vttKey,current);return true;
+        }
+      }
       if(isCrowRestRequest({kind,...options})){
         const current=await fetchVttRoom(new URL('/state',vttPreview.url),{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);

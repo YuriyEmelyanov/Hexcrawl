@@ -15,7 +15,7 @@ import {crowEarnedLevel,planCrowCard} from './crow-advancement.mjs';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
 import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
 import {crowPT3ConnectionReminder,crowPT3ExpertiseRule,crowPT3TraitRule} from './crow-pt3-trait-effects.mjs';
-import {crowItemNames,crowPT3BaseItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowItemNames,crowPT3InventoryItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
@@ -89,7 +89,7 @@ export function createCrowSheet(host, ru) {
   playPack.append(packTitle,placesNav,slots,moveStatus);
   let draggingEntry,draggingCargo;
   let stashDraft, pendingStashSelection, stashBusy=false, stashStatus='';
-  let carrying, destination, selectedId, tradeEntry, visibleStore, addingHolder, adding=false, spend=false, linking=false, pendingPlace;
+  let carrying, destination, selectedId, tradeEntry, visibleStore, addingHolder, magicPicker, adding=false, spend=false, linking=false, pendingPlace;
   let spendQuantity='1';
   let carryFingerprint,playing=false,section='about',foliated;
   const sections=document.createElement('nav');sections.className='crow-local-tabs';
@@ -364,7 +364,7 @@ export function createCrowSheet(host, ru) {
       }
     }
     const rest=control(tr('Отдых завершён','Rest completed'),()=>void send({op:'record-rest',completed:true}));
-    rest.dataset.crowCompletedRest='';rest.disabled=disabled||progressBusy;
+    rest.dataset.crowCompletedRest='';rest.disabled=disabled||progressBusy||crowRestBlocked(profile);
     progressControls.append(rest);
     if(progressError)status(progressError);
   }
@@ -766,7 +766,7 @@ export function createCrowSheet(host, ru) {
         const home=carrying?.stores.find(store=>store.home&&store.owner===carrying.id);
         visibleStore=home?.id;
       }else if(id==='sheet')visibleStore=undefined;
-      if(section!==id){adding=false;draftName='';draftQty='1';draftItemId=undefined;}
+      if(section!==id){magicPicker=false;adding=false;draftName='';draftQty='1';draftItemId=undefined;}
       showSection(id);refreshPack();refreshSummary();
     });
     button.dataset.section=id;sections.append(button);
@@ -900,6 +900,11 @@ export function createCrowSheet(host, ru) {
       const {label,caption,count} = control;
       caption.data = (ru ? 'Надето: ' : 'Worn: ') + row.name;
       count.max = String(limit);
+      const previouslyWorn=confirmed?.wornItems?.[row.id]??0;
+      const noSpace=previouslyWorn===row.quantity&&!crowAvailablePlaces(confirmed,stock,row).length;
+      count.min=String(noSpace?previouslyWorn:0);
+      if(noSpace)count.title=tr('Сначала освободите место в снаряжении','Free a carrying slot first');
+      else count.removeAttribute('title');
       const value = String(worn[row.id] ?? 0);
       if (count.value !== value) count.value = value;
       count.disabled = disabled || limit === 0;
@@ -1304,7 +1309,27 @@ export function createCrowSheet(host, ru) {
         if(hint){const note=document.createElement('small');note.textContent=hint;actions.append(note);}
       }
       const wearable=wearableControls.get(row.id);
-      if(wearable&&row.holder===id)actions.append(wearable.label);
+      if(wearable&&row.holder===id){
+        actions.append(wearable.label);
+        const adjust=(amount)=>{
+          const count=wearable.count;if(count.disabled||moving||amount<Number(count.min)||amount>Number(count.max))return;
+          count.value=String(amount);count.dispatchEvent(new Event('input',{bubbles:true}));
+          count.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value:amount,visible:amount,ids:[]}}));
+        };
+        // One click for normal don/doff; numeric edit remains available for
+        // stacks and legacy saves. An unworn stack still needs a carry slot.
+        if(wearable.count.min==='0'&&wornPieces>0){
+          const remove=enable(control(tr('Снять','Remove'),()=>adjust(wornPieces-1)));
+          remove.dataset.crowMagicRemove=row.id;actions.append(remove);
+        }
+        if(row.category==='wearable'&&wornPieces<row.quantity||Number(wearable.count.max)>wornPieces){
+          const wear=enable(control(tr('Надеть','Wear'),()=>adjust(wornPieces+1)));
+          wear.dataset.crowMagicEquip=row.id;actions.append(wear);
+        }
+        if(Number(wearable.count.min)>0){
+          const note=document.createElement('small');note.textContent=tr('Нет места, чтобы снять предмет','No carrying space to remove item');actions.append(note);
+        }
+      }
       if(movableQty>0)actions.append(move,take);
       if(!destination&&!tradeEntry&&!spend&&!linking&&!magicOnly&&movableQty===row.quantity&&!row.containedIn){
         if(stashById.has(row.holder)){
@@ -1484,7 +1509,7 @@ export function createCrowSheet(host, ru) {
       const label=place?cellLabel(place):'';
       const target=place??true;
       const button=continuation?document.createElement('div'):control('',()=>{
-        selectedId=row&&selectedId!==id?id:undefined;
+        magicPicker=false;selectedId=row&&selectedId!==id?id:undefined;
         destination=tradeEntry=undefined;spend=linking=false;
         adding=!row&&(adding!==target||addingHolder!==holder)?target:false;addingHolder=holder;
         refreshCarrying();
@@ -1607,12 +1632,82 @@ export function createCrowSheet(host, ru) {
         }
         if(zone==='hand'){
           children.push(actionResult);
-          const fullyWorn=own.filter(row=>!anchors.has(row.id)&&!row.containedIn&&(confirmed?.wornItems?.[row.id]??0)>=row.quantity);
-          if(fullyWorn.length){
-            const heading=document.createElement('h5');heading.className='crow-carry-zone';heading.dataset.crowMagicWornHeading='';
-            heading.textContent=tr('Магические предметы на герое','Magic items worn');children.push(heading);
-            for(const row of fullyWorn)card(row,undefined,true);
+          // The magic-item band is a real three-position view of wornItems.
+          // Repeated units in a stack occupy distinct magic positions, but
+          // only one row is an inventory entry (the existing carry anchor or
+          // the first fully worn position). No duplicate item or independent
+          // equipment state can be exported, moved, traded, or lost.
+          const magicUnits=[],overflowUnits=[];
+          for(const row of own.filter(row=>!row.containedIn)){
+            let units=Math.min(row.quantity,confirmed?.wornItems?.[row.id]??0);
+            while(units>0&&magicUnits.length<crowWearableLimit){magicUnits.push({row});units--;}
+            if(units>0)overflowUnits.push({row,overflow:units});
           }
+          while(magicUnits.length<crowWearableLimit)magicUnits.push({});
+          magicUnits.push(...overflowUnits);
+          const heading=document.createElement('h5');heading.className='crow-carry-zone';heading.dataset.crowMagicWornHeading='';
+          heading.textContent=tr('Магические предметы','Magic items');children.push(heading);
+          const grid=document.createElement('div');grid.className='crow-magic-grid';grid.dataset.crowMagicSlots='';
+          const canonical=new Set(), candidates=own.filter(row=>!row.containedIn&&anchors.has(row.id)&&
+            stock.some(item=>item.id===row.id&&item.category==='wearable')&&(confirmed?.wornItems?.[row.id]??0)<row.quantity);
+          const setMagicCount=(row,amount)=>{
+            const entry=wearableControls.get(row.id);if(!entry||disabled||moving||amount<Number(entry.count.min)||amount>Number(entry.count.max))return;
+            magicPicker=false;selectedId=row.id;destination=tradeEntry=undefined;adding=spend=linking=false;refreshCarrying();
+            const count=entry.count;if(!count.isConnected)return;
+            count.value=String(amount);count.dispatchEvent(new Event('input',{bubbles:true}));
+            count.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value:amount,visible:amount,ids:[]}}));
+          };
+          const openMagicSlot=(row)=>{
+            magicPicker=false;selectedId=selectedId===row.id?undefined:row.id;destination=tradeEntry=undefined;adding=spend=linking=false;refreshCarrying();
+            if(selectedId===row.id&&anchors.has(row.id)){
+              const anchor=[...slots.querySelectorAll('button[data-inventory-entry][data-crow-anchor=true]')].find(x=>x.dataset.inventoryEntry===row.id);
+              anchor?.scrollIntoView({block:'nearest'});anchor?.focus({preventScroll:true});
+            }
+          };
+          for(let index=0;index<Math.max(crowWearableLimit,magicUnits.length);index++){
+            const {row,overflow}=magicUnits[index];
+            const button=control('',()=>row?openMagicSlot(row):(()=>{
+              selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;
+              magicPicker=magicPicker===index+1?false:index+1;refreshCarrying();
+            })());
+            button.className='crow-position-card';
+            button.dataset.crowMagicSlot=String(index+1);
+            button.dataset.crowPackFocus='magic-slot:'+(index+1);
+            button.dataset.crowEmpty=String(!row);
+            if(overflow)button.dataset.crowMagicOverflow='';
+            button.disabled=disabled||moving||(!row&&!candidates.length);
+            button.setAttribute('aria-pressed',String(row?selectedId===row.id:magicPicker===index+1));
+            const label=overflow?'+'+overflow:positionName(index+1);
+            if(row){
+              const fullyWorn=!anchors.has(row.id)&&(confirmed?.wornItems?.[row.id]??0)>=row.quantity;
+              if(fullyWorn&&!canonical.has(row.id)){
+                canonical.add(row.id);button.dataset.inventoryEntry=row.id;button.dataset.crowAnchor='true';
+                button.dataset.crowMagicWorn='';button.dataset.crowPackFocus='magic:'+row.id;
+              }
+              renderCell(button,row,label,description(row,undefined));
+              button.setAttribute('aria-label',tr('Магическая ячейка ','Magic slot ')+(index+1)+' · '+localCrowStock(row,ru));
+            }else{
+              button.classList.add('crow-empty-cell');
+              renderCell(button,undefined,label,tr('Свободно','Empty'));
+              button.setAttribute('aria-label',tr('Магическая ячейка ','Magic slot ')+(index+1)+' · '+tr('Свободно','Empty'));
+            }
+            grid.append(button);
+          }
+          children.push(grid);
+          if(overflowUnits.length){
+            const warning=document.createElement('small');warning.className='crow-magic-overload';warning.dataset.crowMagicOverload='';
+            warning.textContent=tr('Перенасыщение: отдых невозможен, в конце хода подземелья 1d6 ран','Overload: cannot rest; 1d6 wounds at each dungeon turn end');
+            children.push(warning);
+          }
+          if(magicPicker&&candidates.length){
+            const choices=document.createElement('div');choices.className='crow-position-actions';choices.dataset.crowMagicChoices='';
+            for(const row of candidates){
+              const wear=enable(control(localCrowStock(row,ru),()=>setMagicCount(row,(confirmed?.wornItems?.[row.id]??0)+1)));
+              wear.dataset.crowMagicChoose=row.id;wear.setAttribute('aria-label',tr('Надеть: ','Wear: ')+localCrowStock(row,ru));wear.prepend(createCrowItemIcon(crowItemView(row,ru)));choices.append(wear);
+            }
+            children.push(choices);
+          }
+          if(selected&&canonical.has(selected.id))inline(children,selected,undefined,true);
         }
       }
     }else if(!petOnly){
@@ -1794,7 +1889,7 @@ export function createCrowSheet(host, ru) {
         }
         const query=name.value.trim().toLocaleLowerCase(ru?'ru':'en');
         if(!query)return;
-        const matches=crowPT3BaseItems.filter(item=>item.stack&&item.slots&&
+        const matches=crowPT3InventoryItems.filter(item=>item.stack&&item.slots&&
           crowItemNames(item).some(label=>label.toLocaleLowerCase(ru?'ru':'en').includes(query))).slice(0,8);
         for(const candidate of matches){
           const view=crowItemView({gear:{itemId:candidate.id}},ru);
@@ -1903,7 +1998,7 @@ export function createCrowSheet(host, ru) {
     playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
-    ({id,name,quantity,gear,containedIn,card,category:card?.crowsEquipment}));
+    ({id,name,quantity,gear,containedIn,card,category:card?.crowsEquipment ?? crowEquipment(gear,card)?.kind}));
   function refreshWrittenVillage() {
     const linked = Boolean(villageSelection || visibleVillageName);
     // When the map supplies choices, keep the old written value as the
@@ -1956,7 +2051,7 @@ export function createCrowSheet(host, ru) {
       linkedNpc=contact;linkedNpcLine.replaceChildren();
       if(contact){const img=document.createElement('img');img.src=contact.portrait;img.alt='';img.draggable=false;
         linkedNpcLine.append(img,document.createTextNode(tr('Значимый человек: ','Village contact: ')+contact.name));}
-      linkedNpcLine.onclick=()=>{if(contact)open?.(contact);};linkedNpcLine.disabled=!open||!contact?.pointId;inputs.get('npc').readOnly=Boolean(contact);
+      linkedNpcLine.onclick=()=>{if(contact)open?.(contact);};linkedNpcLine.disabled=!open||!contact;inputs.get('npc').readOnly=Boolean(contact);
       refreshHireling();
     },
     identitySlot,
@@ -1991,7 +2086,7 @@ export function createCrowSheet(host, ru) {
       button?.click();
     },
     setInventory(model) {
-      if(carrying?.id!==model?.id){placesNav.replaceChildren();actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
+      if(carrying?.id!==model?.id){placesNav.replaceChildren();actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;magicPicker=false;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);

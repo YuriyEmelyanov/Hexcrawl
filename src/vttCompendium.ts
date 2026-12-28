@@ -1,5 +1,5 @@
 import type {ReferenceReadingCard} from '../scripts/vtt-static/reference-library.mjs';
-import {crowItemNames,crowPT3BaseItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
+import {crowItemNames,crowPT3BaseItems,crowPT3InventoryItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
 import {createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
 export {compendiumItem, createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
 import './vtt-reference-library.css';
@@ -122,7 +122,7 @@ export function createCompendiumItems(mode: ItemMode, language: Locale, options?
   results.className = 'vtt-compendium-item-results';
   const detail = document.createElement('div');
   detail.setAttribute('aria-live','polite');
-  const catalogue = [...crowPT3BaseItems].sort((a,b) => a[language].localeCompare(b[language],language));
+  const catalogue = [...(mode==='crows'?crowPT3InventoryItems:crowPT3BaseItems)].sort((a,b) => a[language].localeCompare(b[language],language));
   function draw() {
     const key = search.value.trim().toLocaleLowerCase(language);
     const matches = catalogue.filter(item => crowItemNames(item).some(name => name.toLocaleLowerCase(language).includes(key)));

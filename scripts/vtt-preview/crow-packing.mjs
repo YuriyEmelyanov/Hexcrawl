@@ -150,6 +150,7 @@ export function starterCatalogueKey(name) {
   return catalogue.has(key)?key:undefined;
 }
 export function localCrowStock(row,ru) {
+  if(row.treasureFind)return row.treasureFind[ru?'ru':'en'];
   const definition=crowPT3BaseItemById(row.gear?.itemId);
   if(definition)return definition[ru?'ru':'en'];
   const key=row.catalogue??row.gear?.catalogue;

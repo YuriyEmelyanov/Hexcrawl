@@ -37,6 +37,11 @@ try {
   await guest.locator('#assigned-hero-name').fill(hero);await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).waitFor();
   await guest.locator('#assigned-hero-form [data-section=sheet]').click();
+  const magicSlots=page=>sheet(page).locator('[data-crow-magic-slot]');
+  await magicSlots(guest).first().waitFor();
+  assert.equal(await magicSlots(guest).count(),3,'three physical magic positions even with empty stock');
+  assert.equal(await magicSlots(guest).filter({hasText:'Свободно'}).count(),3);
+  assert.equal(await magicSlots(guest).first().isEnabled(),false,'cannot don nonexistent stock');
   await tab(gm,'reference');
   await gm.getByText(/^(Карточки|Cards)$/).click();
   await gm.locator('[data-vtt-reference-new-card]').click();
@@ -72,6 +77,13 @@ try {
   await audience.click();
   await itemDetail.getByRole('checkbox',{name:playerName,exact:true}).click();
   await wearer.waitFor();
+  // Empty wearable positions offer a one-click choice rather than a separate
+  // equipment editor. The guest consumes one carried unit, not another item.
+  await magicSlots(guest).first().click();
+  await sheet(guest).locator('[data-crow-magic-choose="'+id+'"]').click();
+  await guest.locator('[data-crow-rest-status]').getByText('Магические предметы: 1/3',{exact:true}).waitFor();
+  await magicSlots(guest).first().filter({hasText:ring}).waitFor();
+  assert.equal(await magicSlots(guest).filter({hasText:'Свободно'}).count(),2);
   assert.ok(await wearer.locator('..').evaluate(node=>!!node.closest('.crow-position-actions')),'editable at the specific inventory entry');
   assert.equal(await guest.getByRole('group',{name:'Надетое снаряжение',exact:true}).count(),0,'no duplicate equipment panel');
   const guestRest=guest.locator('[data-crow-rest-status]'),gmRest=gm.locator('[data-crow-rest-status]');
@@ -81,6 +93,8 @@ try {
   await wearer.fill('3');await wearer.press('Enter');
   await guestRest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
   await gmRest.getByText(/3\/3/).waitFor();
+  assert.equal(await magicSlots(guest).filter({hasText:ring}).count(),3);
+  assert.equal(await magicSlots(gm).filter({hasText:ring}).count(),3);
   const sameEntry=page=>sheet(page).locator('[data-inventory-entry="'+id+'"][data-crow-anchor=true]');
   assert.equal(await sameEntry(guest).count(),1);
   assert.match(await sameEntry(guest).textContent(),/Надето: 3 \/ 4/);
@@ -92,6 +106,9 @@ try {
   await gmRest.getByText(/4\/3/).waitFor();
   const magic=sameEntry(guest).locator('xpath=self::*[@data-crow-magic-worn]');
   await magic.waitFor();
+  assert.equal(await magicSlots(guest).count(),4);
+  await sheet(guest).locator('[data-crow-magic-overload]').waitFor();
+  assert.equal(await magicSlots(guest).filter({hasText:ring}).count(),4);
   assert.equal(await sameEntry(guest).count(),1,'completely worn item has exactly one canonical card');
   assert.equal(await sheet(guest).locator('[data-crow-place="pack:1"]').getAttribute('data-crow-empty'),'true');
   assert.equal(await magic.locator('svg').getAttribute('data-crow-glyph-kind'),icon);
@@ -127,6 +144,28 @@ try {
   await guest.locator('#assigned-hero-form [data-section=sheet]').click();
   await sameEntry(guest).click();await wearer.waitFor();
   assert.equal(await wearer.inputValue(),'0');
+  // Built-in wearable items must work without creating any custom linked
+  // reference. The selector only offers inventory that is already carried.
+  await sheet(guest).locator('[data-crow-place="pack:2"]').click();
+  const addBuiltIn=sheet(guest).locator('[data-inventory-action="inventory-add"]');
+  await addBuiltIn.getByRole('textbox').fill('Кольцо жизни');
+  await addBuiltIn.locator('[data-crow-catalogue-choice="crow-pt3-item-life-ring"]').click();
+  await addBuiltIn.getByRole('button',{name:'Добавить вещь'}).click();
+  const builtIn=sheet(guest).locator('[data-crow-place="pack:2"][data-inventory-entry]');
+  await builtIn.waitFor();const builtInId=await builtIn.getAttribute('data-inventory-entry');
+  await magicSlots(guest).first().click();
+  await sheet(guest).locator('[data-crow-magic-choose="'+builtInId+'"]').click();
+  await magicSlots(guest).first().filter({hasText:'Кольцо жизни'}).waitFor();
+  await magicSlots(gm).first().filter({hasText:'Кольцо жизни'}).waitFor();
+  assert.equal(await sheet(guest).locator('[data-crow-place="pack:2"]').getAttribute('data-crow-empty'),'true');
+  await guest.reload();await tab(guest,'characters');
+  await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
+  await guest.locator('#assigned-hero-form [data-section=sheet]').click();
+  await magicSlots(guest).first().filter({hasText:'Кольцо жизни'}).click();
+  await sheet(guest).locator('[data-crow-magic-remove="'+builtInId+'"]').click();
+  await magicSlots(guest).first().filter({hasText:'Свободно'}).waitFor();
+  await magicSlots(gm).first().filter({hasText:'Свободно'}).waitFor();
+  assert.equal(await sheet(guest).locator('[data-inventory-entry="'+builtInId+'"][data-crow-anchor=true]').count(),1);
   await other.goto(invite.href);await tab(other,'characters');
   await other.locator('#assigned-heroes').waitFor();
   assert.equal(await other.getByRole('button',{name:hero,exact:true}).count(),0);

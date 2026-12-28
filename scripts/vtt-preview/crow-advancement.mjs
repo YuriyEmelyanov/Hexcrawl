@@ -1,4 +1,5 @@
 import {crowPurchaseTrait} from './crow-traits.mjs';
+import {crowRestBlocked} from './crow-wearables.mjs';
 import {crowExpertises,crowExpertiseParts} from './crow-pt3.mjs';
 // Corrected Crows PT3 Character Booklet pp. 6–7. This is eligibility and choice
 // planning, not a room action: the room must supply observed XP/rest and apply
@@ -72,7 +73,7 @@ export function crowProgressionChange(crow,action){
     ? {values:{'crow.level':level},positions:{}}:null;
  }
  if(action.op==='record-rest'){
-   if(action.completed!==true)return null;
+   if(action.completed!==true||crowRestBlocked(crow))return null;
    return {values:{'crow.restedXP':xp,...(crow.level===undefined&&xp<100&&{'crow.level':1})},positions:{}};
  }
  if(action.op!=='apply'||crow.level===undefined)return null;

@@ -321,3 +321,24 @@ test('inn includes one meal, not extra Ravenous ration; interrupted stay retains
  n=action(n,'crow-confirm-camp',{requestId:uuid()});assert.ok(n);
  assert.equal(qty(n,money),45);assert.equal(qty(n,ration),3);assert.equal(proc(n).last.gold,5);
 });
+
+test('watch is independent of rest activity, including no activity and legacy watch, while good sleep clears it',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-camp-request');
+ const own=()=>[r.heroCards.find(c=>c.id===one)];
+ const set=(field,value)=>{r=action(r,'crow-camp-set',{field,hero:one,value},false,own());assert.ok(r);};
+ const row=()=>campPreview(r,proc(r)).heroRows.find(h=>h.id===one);
+ set('watchHours',2);assert.equal(row().activity,'none');assert.equal(row().watchHours,2);
+ set('activities','manual');assert.equal(row().watchHours,2);assert.equal(row().activity,'manual');assert.equal(row().sleep,4);
+ set('watchHours',3);assert.equal(row().activity,'manual');assert.equal(row().sleep,3);
+ set('activities','none');assert.equal(row().watchHours,3);assert.equal(row().sleep,3);
+ set('watchHours',0);assert.equal(row().watchHours,0);
+ set('watchHours',2);set('activities','goodSleep');assert.equal(row().watchHours,0);assert.equal(proc(r).camp.watchHours[one],undefined);
+ assert.equal(action(r,'crow-camp-set',{field:'watchHours',hero:one,value:2},false,own()),null);
+ assert.equal(action(r,'crow-camp-set',{field:'watchHours',hero:two,value:2},false,own()),null);
+ set('activities','watch');assert.equal(row().watchHours,2);
+ // A saved old-format draft may contain watch without explicit duration.
+ const previous=proc(r);delete previous.camp.watchHours[one];
+ r={...r,expedition:{...r.expedition,procedure:previous}};
+ set('activities','repair');assert.equal(row().watchHours,2);
+});

@@ -1,3 +1,4 @@
+import {exchangeCrowTreasure} from './crow-treasure-room.mjs';
 import {activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
@@ -33,7 +34,8 @@ export function crowsServiceOptions(site){
  return out;
 }
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
-export function requestCrowVillageService(room,a,master,controlled=[]){
+export function requestCrowVillageService(room,a,master,controlled=[],{random=Math.random}={}){
+ if(a.service==='exchange')return exchangeCrowTreasure(room,a,master,controlled,{random});
  const visit=activeCrowVillage(room);
  if(!visit||a.villageVisitBasis!==visit.id||a.village!==visit.noteId||a.routeBasis!==(room.routeInputRevision??0)||!uuid(a.requestId)||typeof a.detail!=='string'||a.detail.length>250)return null;
  const hero=room.heroCards?.find(c=>c.id===a.id&&c.crow&&!c.archived);

@@ -78,7 +78,7 @@ export function crowItemView(row,ru){
   return {kind:known,type:types[known]?.[i]??types.item[i],
     ...(source?{id:source.id}:kind?{id:'crow-pt3-item-'+slug(aliases[key]??key)}:{}),
     ...(short&&{short}),
-    icon:crowPT3SpellVariant(source?.id??(key?'crow-pt3-item-'+slug(key):undefined))??crowItemIconIds[key]??crowPT3OriginalIcon(source?.id)??kindIcons[known]??(!source&&!kind&&isCrowManualIcon(row?.gear?.iconId)?row.gear.iconId:undefined)??crowItemIconIds['@custom'],
+    icon:crowPT3SpellVariant(source?.id??(key?'crow-pt3-item-'+slug(key):undefined))??crowItemIconIds[key]??crowPT3OriginalIcon(source?.artId??source?.id)??kindIcons[known]??(!source&&!kind&&isCrowManualIcon(row?.gear?.iconId)?row.gear.iconId:undefined)??crowItemIconIds['@custom'],
     ...(effect&&{effect:structuredClone(effect)})};
 }
 
@@ -111,10 +111,10 @@ const genericRasterIds = Object.freeze({
   placeholder:'crow-pt3-item-unidentified-item'
 });
 export function isCrowRasterArtId(id){
-  return typeof id==='string' && (legacyRasterIds.has(id) || Boolean(crowPT3BaseItemById(id)));
+  return typeof id==='string' && (legacyRasterIds.has(id) || Boolean(crowPT3BaseItemById(id)&&!crowPT3BaseItemById(id).artId));
 }
 export function crowItemArtSource(view){
-  const id=view?.id;
+  const id=crowPT3BaseItemById(view?.id)?.artId??view?.id;
   const manual=Object.hasOwn(manualRasterIds,view?.icon)?manualRasterIds[view.icon]:undefined;
   const generic=Object.hasOwn(genericRasterIds,view?.kind)?genericRasterIds[view.kind]:undefined;
   const selected=isCrowRasterArtId(id)?id:(manual??generic??'manual-crate');

@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {freshR4,tab} from './crows-r4-fixture.mjs';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+import {selectVttPoint} from './vtt-select-point.mjs';
+import {waitVttResume} from './vtt-start.mjs';
+
+const map=regionFixture();map.version=8;
+map.map.poiDiscovery={'poi:1:2,0':'passage'};
+map.map.editorNames={'poi:1:2,0':{ru:'Деревня Нира',en:'Nira village'}};
+map.map.crowsSettlements={starterGranted:true,byPoi:{'poi:1:2,0':{home:true,prosperity:0,buildings:[{type:'shop',level:1}]}}};
+const {gm,guests:[one,two],relay,errors,close}=await freshR4({map,heroSpecs:[
+ {name:'Ада',owner:0,traits:{village:'Деревня Нира',npc:'Старая Ива',relationship:'Друг',benefit:'ЛЬГОТА АДЫ'}},
+ {name:'Боб',owner:1,traits:{village:'Неназванная деревня',npc:'Дорен',relationship:'Брат',benefit:'ЛИЧНАЯ ЛЬГОТА БОБА'}}
+],guestCount:2});
+const root='/tmp/crows-village-npcs-feedback';await mkdir(root,{recursive:true});
+let stage='legacy relationships';
+const snap=async()=>{await tab(gm,'settings');const [d]=await Promise.all([gm.waitForEvent('download'),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера',exact:true}).click()]);return JSON.parse(await readFile(await d.path(),'utf8')).vttMaster.snapshot.recovery;};
+const openPoint=()=>selectVttPoint(gm,'2,0');
+const row=(p,id)=>p.locator('[data-village-npc="'+id+'"]');
+const list=gm.locator('[data-village-npcs]:visible:not([data-village-npcs="detached"])');
+try {
+ await openPoint();
+ const legacy=list.locator('[data-village-npc]').filter({hasText:'Старая Ива'});await legacy.waitFor();
+ const legacyId=await legacy.getAttribute('data-village-npc');
+ const unplaced=gm.locator('[data-village-npcs="detached"] [data-village-npc]').filter({hasText:'Дорен'});await unplaced.waitFor();
+ const unplacedId=await unplaced.getAttribute('data-village-npc');
+ assert.match(await unplaced.innerText(),/Место не указано/);
+ const initial=await snap(),registry=initial.villageNpcs,ada=initial.heroes.cards.find(c=>c.name==='Ада'),bob=initial.heroes.cards.find(c=>c.name==='Боб');
+ assert.equal(registry.links[ada.id],legacyId);assert.equal(registry.links[bob.id],unplacedId);
+ assert.equal(registry.people.find(n=>n.id===unplacedId).pointId,'legacy:poi:unassigned');
+ assert.equal(registry.people.find(n=>n.id===legacyId).detached,undefined);
+ await tab(two,'world');const dir=two.locator('#known-npc-directory');await dir.waitFor();if(!await dir.evaluate(x=>x.open))await dir.locator('summary').click();
+ const unknown=two.locator('[data-known-npc="'+unplacedId+'"]');await unknown.waitFor();assert.ok(await unknown.isEnabled());await unknown.click();
+ await row(two,unplacedId).waitFor();assert.match(await row(two,unplacedId).innerText(),/ЛИЧНАЯ ЛЬГОТА БОБА/);
+ assert.equal(await two.locator('[data-known-npc="'+legacyId+'"]').count(),0);
+ assert.doesNotMatch(await two.locator('body').innerText(),/ЛЬГОТА АДЫ/);
+ await two.screenshot({path:root+'/guest-unplaced.png'});
+ stage='creation and type/portrait persistence';await openPoint();
+ await list.locator('[data-npc-add]').click();
+ const create=list.locator('form').filter({has:gm.getByLabel('Имя NPC')});
+ await create.getByLabel('Имя NPC').fill('Лора');await create.getByLabel('Профессия NPC').fill('Стражник');
+ await create.getByLabel('Тип NPC').selectOption('warrior-sword-power-4');
+ await create.getByRole('button',{name:'Изменить портрет NPC'}).click();
+ await create.locator('[data-avatar="hero-02"]').click();
+ await create.getByRole('button',{name:'Создать',exact:true}).click();
+ const resident=list.locator('[data-village-npc]').filter({hasText:'Лора'});await resident.waitFor();
+ const residentId=await resident.getAttribute('data-village-npc');
+ assert.equal(await resident.getByLabel('Тип NPC').inputValue(),'warrior-sword-power-4');
+ assert.match(await resident.locator('.place-npc-head img').getAttribute('src'),/hero-02\.webp$/);
+ await resident.getByRole('button',{name:'Изменить портрет NPC'}).click();
+ await resident.locator('[data-avatar="hero-03"]').click();
+ await resident.locator('.place-npc-head img[src$="hero-03.webp"]').waitFor();
+ await resident.getByLabel('Тип NPC').selectOption('blacksmith');
+ await resident.getByLabel('Тип NPC').locator('option:checked[value=blacksmith]').waitFor({state:'attached'});
+ await gm.screenshot({path:root+'/master-edit.png'});
+ stage='edit relation, reassign and guest readback';
+ await legacy.locator('[data-npc-relation-edit]').click();
+ await legacy.getByLabel('Связь',{exact:true}).fill('Союзник');
+ await legacy.getByLabel('Выгода связи',{exact:true}).fill('НОВАЯ ЛЬГОТА АДЫ');
+ await legacy.getByRole('button',{name:'Сохранить связь',exact:true}).click();
+ await legacy.locator('[data-npc-relation-edit]').filter({hasText:'Союзник'}).waitFor();
+ const selector=resident.getByLabel('Связать с героем');
+ if(!await selector.isVisible())await resident.locator('summary').click();
+ await selector.selectOption({label:'Ада'});
+ await resident.getByRole('button',{name:'Сменить NPC',exact:true}).click();
+ await resident.locator('[data-npc-relation-edit]').filter({hasText:'Союзник'}).waitFor();
+ assert.equal(await legacy.locator('[data-npc-relation-edit]').count(),0);
+ await tab(one,'world');
+ await one.locator('[data-known-npc="'+residentId+'"]').waitFor({state:'attached'});
+ assert.equal(await one.locator('[data-known-npc="'+legacyId+'"]').count(),1,'former contact remains known');
+ if(!await one.locator('#known-npc-directory').evaluate(x=>x.open))await one.locator('#known-npc-directory summary').click();
+ await one.locator('[data-known-npc="'+residentId+'"]').click();
+ await row(one,residentId).waitFor();
+ assert.match(await row(one,residentId).innerText(),/Союзник.*НОВАЯ ЛЬГОТА АДЫ/);
+ assert.match(await row(one,residentId).locator('img').getAttribute('src'),/hero-03\.webp$/);
+ assert.equal(await two.locator('[data-known-npc="'+residentId+'"]').count(),0);
+ stage='backup and refresh';
+ const after=await snap(),updated=after.heroes.cards.find(c=>c.id===ada.id),record=after.villageNpcs.people.find(n=>n.id===residentId);
+ assert.equal(updated.crow.npc,'Лора');assert.equal(updated.crow.relationship,'Союзник');assert.equal(updated.crow.benefit,'НОВАЯ ЛЬГОТА АДЫ');assert.equal(updated.crow.stamina,ada.crow.stamina);assert.equal(record.templateId,'blacksmith');assert.equal(record.portraitId,'hero-03');assert.equal(after.villageNpcs.links[ada.id],residentId);assert.equal(after.villageNpcs.links[bob.id],unplacedId);
+ assert.equal(after.villageNpcs.people.filter(n=>n.id===legacyId).length,1);assert.equal(after.villageNpcs.people.filter(n=>n.id===unplacedId).length,1);
+ await gm.reload();await waitVttResume(gm);await openPoint();await row(gm,residentId).waitFor();assert.match(await row(gm,residentId).innerText(),/Союзник/);
+ await one.reload();await tab(one,'world');await one.locator('[data-known-npc="'+residentId+'"]').waitFor({state:'attached'});assert.deepEqual(errors,[]);
+ console.log('PASS actual master + two guests: legacy home and unplaced connections, unplaced guest contact, create type + portrait, edit type + portrait, edit and move connection, privacy, stable IDs and backup after reload.');
+}catch(error){console.error('BLOCKED',stage,error.message,JSON.stringify(relay.commands).slice(-2000));console.error('GM',(await gm.locator('body').innerText()).slice(0,3500));console.error('guest2',(await two.locator('body').innerText()).slice(0,1600));await gm.screenshot({path:root+'/error.png'});throw error;}
+finally{await close();}

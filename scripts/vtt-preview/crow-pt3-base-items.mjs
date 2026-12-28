@@ -105,7 +105,7 @@ export const crowPT3BaseItems=Object.freeze([
   {"id":"crow-pt3-item-art-object-tiny","en":"Art Object, Tiny","ru":"Крошечное произведение искусства","kind":"treasure","page":6,"region":[234,206,342,394],"stack":5,"slots":1},
   {"id":"crow-pt3-item-art-object-small","en":"Art Object, Small","ru":"Малое произведение искусства","kind":"treasure","page":6,"region":[342,206,450,394],"stack":1,"slots":1},
   {"id":"crow-pt3-item-gem","en":"Gem","ru":"Самоцвет","kind":"treasure","page":6,"region":[450,206,558,394],"stack":5,"slots":1},
-  {"id":"crow-pt3-item-creature-part","en":"Creature Part","ru":"Часть существа","kind":"materials","page":6,"region":[18,394,126,582],"stack":5,"slots":1},
+  {"id":"crow-pt3-item-creature-part","en":"Creature Part","ru":"Часть существа","kind":"materials","page":6,"region":[18,394,126,582],"stack":5,"slots":1,"brief":["Уточнить вид: 20 зм, элементаль 3000 зм","Specify type: 20 gc, elemental 3000 gc"]},
   {"id":"crow-pt3-item-zaziel-s-book-of-elation","en":"Zaziel’s Book of Elation","ru":"Книга восторга Зазиэля","kind":"book","page":6,"region":[126,394,234,582],"stack":1,"slots":1,"price":30000},
   {"id":"crow-pt3-item-enchanter-s-tools","en":"Enchanter’s Tools","ru":"Инструменты зачарователя","kind":"gear","page":6,"region":[234,394,342,582],"stack":1,"slots":1,"price":15},
   {"id":"crow-pt3-item-spellbook-animal-form","en":"Animal Form Book","ru":"Книга: Облик животного","kind":"spellbook","page":6,"region":[342,394,450,582],"stack":1,"slots":1,"rank":0,"school":"Alteration","timing":"Man","usageDice":1,"price":250},
@@ -208,7 +208,24 @@ export const crowPT3BaseItems=Object.freeze([
   {"id":"crow-pt3-item-tent","en":"Tent","ru":"Палатка","kind":"gear","page":11,"region":[206,452,394,560],"stack":1,"slots":2,"price":100},
   {"id":"crow-pt3-item-art-object-medium","en":"Art Object, Medium","ru":"Среднее произведение искусства","kind":"treasure","page":11,"region":[393,452,581,560],"stack":1,"slots":2}
 ].map(Object.freeze));
-export const crowPT3BaseItemById=id=>crowPT3BaseItems.find(item=>item.id===id);
+// The Characters p.45: this is a generic physical card, not eight separate
+// cards in the PDF. Typed inventory variants share its art and packing facts.
+// Never assign a price or a creature family to an old unspecified entry.
+const partCard=crowPT3BaseItems.find(item=>item.id==='crow-pt3-item-creature-part');
+export const crowPT3CreaturePartItems=Object.freeze([
+ ['animal','Animal Part','Часть животного'],
+ ['angel','Angel Part','Часть ангела'],
+ ['blood-creature','Blood Creature Part','Часть кровавого существа'],
+ ['demon','Demon Part','Часть демона'],
+ ['plant','Monster Plant Part','Часть растения-чудовища'],
+ ['undead','Undead Part','Часть нежити'],
+ ['unique','Unique Monster Part','Часть уникального чудовища'],
+ ['elemental','Elemental Part','Часть элементаля']
+].map(([partType,en,ru])=>Object.freeze({...partCard,id:partCard.id+'-'+partType,en,ru,partType,artId:partCard.id,
+ price:partType==='elemental'?3000:20,
+ brief:partType==='elemental'?['Нельзя покупать','Cannot be purchased']:undefined})));
+export const crowPT3InventoryItems=Object.freeze([...crowPT3BaseItems,...crowPT3CreaturePartItems]);
+export const crowPT3BaseItemById=id=>crowPT3InventoryItems.find(item=>item.id===id);
 
 // Former Russian catalogue labels remain valid lookup terms, without changing user-named stock.
 export const crowItemNames=item=>[item.ru,item.en,...(item.id==='crow-pt3-item-ration'?['Паёк','Паек']:item.id==='crow-pt3-item-hearty-ration'?['Сытный паёк','Сытный паек']:[])];

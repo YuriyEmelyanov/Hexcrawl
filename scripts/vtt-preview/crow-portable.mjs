@@ -33,7 +33,7 @@ export function readCrowPortable(value) {
        !rows(cargo,128)||!rows(companions,32))return null;
     const h=readHeroCardFields(hero), crow=readCrow(hero.crow);
     if(!h||!crow|| (hero.crow.wornItems!==undefined&&!object(hero.crow.wornItems)))return null;
-    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||
+    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind','treasureFind'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||
       (r.equipment!==undefined&&!['armor','wearable'].includes(r.equipment))))return null;
     if(pets.some(r=>!keys(r,['id','type','label','stamina'])||!id(r.id))||
        cargo.some(r=>!keys(r,['entryId','petId','quantity','stackSize','slotsPerStack'])||!id(r.petId))||

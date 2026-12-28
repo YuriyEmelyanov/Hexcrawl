@@ -17,6 +17,9 @@ export function canRetryCrowRestDraftChoice(a:unknown,before?:Journey,after?:Jou
 
 export function isCrowTravelAdjustment(a:unknown):boolean;
 export function canRetryCrowTravelAdjustment(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
+export function isCrowTreasureRoll(a:unknown):boolean;
+export function crowTreasureRollSatisfied(a:unknown,view:unknown):boolean;
+export function canRetryCrowTreasureRoll(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
 export function isCrowRoleRoll(a:unknown):boolean;
 export function canRetryCrowRoleRoll(a:unknown,before?:Journey,after?:Journey,beforeCards?:unknown[],afterCards?:unknown[]):boolean;
 export function bindCrowRestRequest<T>(a:T,j?:Journey,world?:unknown):T;

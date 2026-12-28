@@ -45,3 +45,24 @@ test('hero still at its own village home may buy without party membership; remot
  const {villageId,...old}=f.hero.crow;const legacy={...atHome,heroCards:[{...f.hero,crow:old}],expedition:{profiles:[profile],stores:[{home:true,owner:f.id,location:{q:0,r:0}}]}};
  assert.ok(f.buy(legacy,f.cmd(legacy)));assert.equal(f.buy({...legacy,expedition:{...legacy.expedition,stores:[{home:true,owner:f.id,location:{q:1,r:0}}]}},f.cmd(legacy)),null);
 });
+
+test('typed material sale uses canonical 20gc, actual eligibility and home/foreign percentages',()=>{
+ for(const foreign of [false,true]){
+  const f=fixture({gold:10,foreign,prosperity:5}); const {room,id}=f;
+  const site=room.authorSave.map.crowsSettlements.byPoi['poi:1:0,0'];
+  site.buildings.push({type:'alchemyLab',level:1},{type:'enchanter',level:1},{type:'auctionHouse',level:1});
+  const material=(type,slot,quantity)=>{const entry={id:crypto.randomUUID(),holder:id,quantity,name:type+' Part',gear:{width:1,stack:5,itemId:'crow-pt3-item-creature-part-'+type}};room.inventory.entries.push(entry);room.heroCards[0].crow=setCrowPlace(room.heroCards[0].crow,entry.id,slot);return entry;};
+  const demon=material('demon','pack:2',3),animal=material('animal','pack:3',2),elemental=material('elemental','pack:4',1);
+  const visit=activeCrowVillage(room), offers=projectCrowSales(room,visit,room.heroCards[0]);
+  assert.equal(offers.find(o=>o.type==='alchemyLab'&&o.entryId===demon.id).price,20);
+  assert.equal(offers.find(o=>o.type==='alchemyLab'&&o.entryId===animal.id),undefined);
+  assert.equal(offers.find(o=>o.type==='auctionHouse'&&o.entryId===elemental.id).mode,'request');
+  const price=foreign?12:33, command={...f.cmd(room,undefined,price,3,'alchemyLab'),entryId:demon.id};
+  assert.equal(f.sell(room,{...command,price:45}),null);
+  let reason;const sold=f.sell(room,command,{rejected:x=>reason=x});assert.ok(sold,JSON.stringify({foreign,reason,price,offer:offers.find(o=>o.type==='alchemyLab'&&o.entryId===demon.id)}));assert.equal(crowPurchaseGold(sold,id),10+price);assert.equal(sold.inventory.entries.find(x=>x.id===demon.id).quantity,0);
+  assert.equal(sold.inventory.entries.find(x=>x.id===animal.id).quantity,2);assert.equal(f.sell(sold,command),sold);
+  assert.equal(f.buy(room,f.cmd(room,'crow-pt3-item-creature-part-elemental',3000,1,'auctionHouse')),null);
+  assert.deepEqual(readStoredInventory(sold.inventory,sold.heroCards),sold.inventory);
+  assert.equal(sold.heroCards[0].crow.xp,room.heroCards[0].crow.xp);
+ }
+});
