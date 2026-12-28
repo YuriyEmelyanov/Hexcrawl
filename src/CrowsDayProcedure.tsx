@@ -120,8 +120,12 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  const best=(next:Task)=>[...travelTasks[next].stats].sort((a,b)=>Number(stats?.[b as keyof typeof stats]??-99)-Number(stats?.[a as keyof typeof stats]??-99))[0]??''
  const limited=task==='supportAll'?3:1
  const needsTarget=['supportMiasma','supportAll'].includes(task)
+ const eligibleTargets=task==='supportAll'?others.filter(h=>!h.roleCommitted):others;
+ const eligibleTargetKey=eligibleTargets.map(h=>h.id).join(',');
+ useEffect(()=>{if(task==='supportAll'&&!readOnly)setTargets(ids=>ids.filter(id=>eligibleTargetKey.split(',').includes(id)))},[task,readOnly,eligibleTargetKey]);
+ const invalidTargets=targets.some(id=>!eligibleTargets.some(h=>h.id===id));
  async function choose(t:Task){
-  const nextStat=best(t),nextTargets=['supportMiasma','supportAll'].includes(t)&&others[0]?[others[0].id]:[];
+  const nextStat=best(t),available=t==='supportAll'?others.filter(h=>!h.roleCommitted):others,nextTargets=['supportMiasma','supportAll'].includes(t)&&available[0]?[available[0].id]:[];
   setTask(t);setStat(nextStat);setTargets(nextTargets);setText('');
   // Selecting a complete ordinary assignment is itself the save. Optional
   // overrides remain editable on reopening; target/text tasks explicitly
@@ -145,9 +149,9 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  {!!legalStats.length&&<div className="cp-row"><select aria-label={tr('Характеристика','Characteristic')} value={stat||best(task)} onChange={e=>setStat(e.target.value)}>{legalStats.map(k=><option key={k} value={k}>{statNames[k as keyof typeof statNames][ru?0:1]} · {stats?.[k as keyof typeof stats]??'—'}</option>)}</select>
  {j.master&&<><label>{tr('Поправка','Modifier')}<input type="number" min="-12" max="12" value={modifier} onChange={e=>setModifier(Number(e.target.value))}/></label>
  <select aria-label={tr('Дополнительное преимущество / помеха','Extra edge / bane')} value={edge} onChange={e=>setEdge(Number(e.target.value))}>{[-2,-1,0,1,2].map(n=><option key={n} value={n}>{n<0?tr('Помеха','Bane')+' '+Math.abs(n):n>0?tr('Преимущество','Edge')+' '+n:tr('Без доп. модификатора','No extra modifier')}</option>)}</select></>}</div>}
- {needsTarget&&<div className="cp-targets">{others.map(h=><label key={h.id}><input type={limited===1?'radio':'checkbox'} name={'target-'+hero.id} checked={targets.includes(h.id)} disabled={disabled||(limited>1&&targets.length>=limited&&!targets.includes(h.id))} onChange={()=>setTargets(limited===1?[h.id]:targets.includes(h.id)?targets.filter(t=>t!==h.id):[...targets,h.id])}/>{h.name}</label>)}</div>}
+ {needsTarget&&<div className="cp-targets">{task==='supportAll'&&others.some(h=>h.roleCommitted)&&<small>{tr('Помощь применяется только к ещё не выполненным проверкам.','Help applies only to checks not yet rolled.')}</small>}{eligibleTargets.map(h=><label key={h.id}><input type={limited===1?'radio':'checkbox'} name={'target-'+hero.id} checked={targets.includes(h.id)} disabled={disabled||(limited>1&&targets.length>=limited&&!targets.includes(h.id))} onChange={()=>setTargets(limited===1?[h.id]:targets.includes(h.id)?targets.filter(t=>t!==h.id):[...targets,h.id])}/>{h.name}</label>)}</div>}
  {task==='track'&&<input aria-label={tr('Искомое существо','Creature to track')} maxLength={160} value={text} onChange={e=>setText(e.target.value)} placeholder={tr('Кого выслеживаем?','Which creature?')}/>}
- {changed&&!autoSaving&&<button disabled={disabled||needsTarget&&!targets.length||task==='track'&&!text.trim()} onClick={()=>send({op:'crow-role',hero:hero.id,task,...(legalStats.length&&{stat:stat||best(task)}),targets,targetText:text,modifier,edge})}>{tr('Сохранить роль','Save role')}</button>}
+ {changed&&!autoSaving&&<button disabled={disabled||needsTarget&&(!targets.length||invalidTargets)||task==='track'&&!text.trim()} onClick={()=>send({op:'crow-role',hero:hero.id,task,...(legalStats.length&&{stat:stat||best(task)}),targets,targetText:text,modifier,edge})}>{tr('Сохранить роль','Save role')}</button>}
  </>}
  {!autoSaving&&!changed&&role?.task&&hero.roleOutcome===undefined&&travelTasks[role.task].stats.length>0&&<button type="button" disabled={disabled||!hero.roleCanRoll} onClick={()=>send({op:'crow-role-roll',hero:hero.id})}>{hero.roleCanRoll?tr('Проверить роль','Roll role'):tr('Сначала проверка: ','Waiting for: ')+(hero.roleWaitFor??tr('предыдущая роль','earlier role'))}</button>}
  {role?.task&&hero.roleOutcome===undefined&&!travelTasks[role.task].stats.length&&<small>{tr('Без броска · выполнится при начале движения','No roll · applied when travel starts')}</small>}

@@ -124,7 +124,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const restActivities:Record<string,string>=Object.fromEntries(restMembers.map(h=>[h.id,h.activity??'none']));
  const roleMember=j.heroes.find(h=>h.id===roleHero&&h.editable&&!h.away)
  const roleAssignment=(j.procedure?.roles??j.procedureRoles??[]).find(r=>r.hero===roleHero)
- const rolesLocked=!!(j.procedure?.checks.length||j.procedure?.roles.some(r=>r.tier!==undefined)||j.procedureLocked)
+ const rolesLocked=!!(j.day?.spent||roleMember?.roleCommitted||roleAssignment?.tier!==undefined||(j.procedure?j.procedure.checks.length:j.procedureLocked&&!j.procedureRoleOpen))
  const saveRole=async(a:Action)=>{
   if(disabled||roleBusy)return false;const beganAt=navigation.current;setRoleBusy(true);say('');
   try{

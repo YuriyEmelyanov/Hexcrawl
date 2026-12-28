@@ -118,7 +118,7 @@ export function procedureFor(room,master,controlled=[]){
   const activity=p.last.activities?.find(x=>x.id===c.id);
   return {id:c.id,name:c.name,recovered,...(!recovered&&reason&&{reason}),rations,...(activity&&{activity:{id:activity.id,activity:activity.activity,applied:activity.applied,...(activity.amount!==undefined&&{amount:activity.amount})}})};
  });
- return {procedureRoles:roles,procedureSerial:p.serial,...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges}))};
+ return {procedureRoles:roles,procedureSerial:p.serial,...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureRoleOpen:p.checks.length===0&&p.roles.some(x=>x.tier!==undefined)&&!room.expedition?.day?.spent,procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges}))};
 }
 const roleValid=(roles,room)=>{
  const guides=roles.filter(r=>taskGroup(r.task)==='guide'),scouts=roles.filter(r=>taskGroup(r.task)==='scout');
@@ -724,11 +724,16 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   // Once actual dice or deterministic results are committed, do not erase them to roll again. The GM may adjudicate an ordinary tier explicitly before travel checks.
   return null;
  }else if(a.op==='crow-role'){
-  if(p.checks.length||p.roles.some(x=>x.tier!==undefined)||!heroIds.has(a.hero)||!master&&!controlled.some(x=>x.id===a.hero))return null;
+  // The first committed check locks that actor, not unassigned or
+  // unresolved members. Travel encounter checks close all assignments.
+  if(p.checks.length||room.expedition?.day?.spent||p.roles.some(x=>x.hero===a.hero&&x.tier!==undefined)||!heroIds.has(a.hero)||!master&&!controlled.some(x=>x.id===a.hero))return null;
   if(a.task==='none'){p.roles=p.roles.filter(x=>x.hero!==a.hero);}
   else{
    const candidate={hero:a.hero,task:a.task,stat:a.stat,targets:a.targets??[],targetText:a.targetText??'',modifier:master?a.modifier??0:0,edge:master?a.edge??0:0};
    if(!validateRole(candidate))return null;
+   // Support must precede the check it modifies; do not silently change
+   // a committed result, even if a late helper is assigned before travel.
+   if(candidate.task==='supportAll'&&candidate.targets.some(id=>p.roles.some(r=>r.hero===id&&r.tier!==undefined)))return null;
    if(candidate.task==='supportMiasma'&&candidate.targets.length!==1||candidate.task==='supportAll'&&candidate.targets.length<1||!['supportMiasma','supportAll'].includes(candidate.task)&&candidate.targets.length)return null;
    if(candidate.task==='track'&&!candidate.targetText)return null;
    p.roles=[...p.roles.filter(x=>x.hero!==a.hero),candidate];

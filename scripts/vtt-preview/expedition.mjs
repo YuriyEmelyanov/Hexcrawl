@@ -157,6 +157,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  if(crows){
    const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
+   if(assignment?.tier!==undefined)result.roleCommitted=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     result.roleCanRoll=pendingRisky?.hero===id;

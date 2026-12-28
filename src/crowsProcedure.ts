@@ -1,7 +1,7 @@
 // Crows PT3 rules pp. 24–29, 15–17: mechanics, independent UI vocabulary.
 // Keep Ref choices (location, actual creature, consequences) distinct from dice.
 export const travelTasks = {
-  none:{group:'none',stats:[],ru:'Без роли / помощь',en:'No role / assist'},
+  none:{group:'none',stats:[],ru:'Без роли',en:'No role'},
   supportMiasma:{group:'support',stats:[],ru:'Поддержать против Миазмы',en:'Support against Miasma'},
   supportAll:{group:'support',stats:['mind','strength'],ru:'Поддержать до трёх союзников',en:'Support allies'},
   normalRoute:{group:'guide',stats:[],ru:'Обычный путь',en:'Normal route'},

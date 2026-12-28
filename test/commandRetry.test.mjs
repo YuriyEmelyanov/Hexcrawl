@@ -552,3 +552,20 @@ test('village visit rebases only the same visit, location and choices after a de
  assert.equal(canRetryVillageVisit(leave,old,fresh,false),false);assert.equal(canRetryVillageVisit({...enter,noteId:'poi-x'},old,fresh,true),false);
  for(const changed of [{position:{q:1,r:3}},{routeBasis:4},{villageVisitBasis:'visit-b'},{villageVisitNoteId:'poi-b'},{villageVisitBasis:undefined,villageVisitNoteId:undefined},{villageVisitChoices:[{noteId:'poi-b',label:'Inn'}]},{mapVersion:'map-b'},{rotated:true},{proposal:2},{expedition:{procedure:{rest:{phase:'event'}}}}])assert.equal(canRetryVillageVisit(leave,old,{...fresh,...changed},true),false,JSON.stringify(changed));
 });
+
+test('late assignment can rebase after another member commits a check, never after travel or against the committed target',async()=>{
+ const {room,one,two,t1,t2,send,guest,assign}=fixture();
+ const first=await send(room,assign(0,one,'treasure',{stat:'mind'}),t1);assert.ok(first);
+ const second=assign(first.state.revision,two,'hunt',{stat:'agility'});
+ const prior=guest(first,two);
+ const rolled=await send(first,{kind:'expedition',op:'crow-role-roll',hero:one,serial:1,revision:first.state.revision},t1);assert.ok(rolled);
+ const fresh=guest(rolled,two);
+ assert.ok(canRetryCrowRole(second,prior,fresh));
+ const unsafe=assign(first.state.revision,two,'supportAll',{stat:'mind',targets:[one]});
+ assert.equal(canRetryCrowRole(unsafe,prior,fresh),false);
+ let code;assert.equal(await send(rolled,second,t2,x=>code=x),null);assert.equal(code,'room-changed');
+ const saved=await send(rolled,{...second,revision:rolled.state.revision},t2);assert.ok(saved);
+ assert.deepEqual(saved.expedition.procedure.roles.find(r=>r.hero===one),rolled.expedition.procedure.roles.find(r=>r.hero===one));
+ const checked=await send(saved,{kind:'expedition',op:'crow-check',kindOf:'travel',skip:true,serial:1,revision:saved.state.revision});assert.ok(checked);
+ assert.equal(canRetryCrowRole(second,prior,guest(checked,two)),false);
+});

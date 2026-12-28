@@ -216,3 +216,33 @@ test('specific NPC prepaid first day does not produce second wage; next day uses
  pending=action(pending,'crow-camp-set',{field:'wages',hero:hench,value:one});pending=action(pending,'crow-camp-set',{field:'afterThreeDT',value:true});const second=action(pending,'crow-confirm-camp',{requestId:uuid(),afterThreeDT:true});assert.ok(second);assert.equal(proc(second).last.unpaid,1);assert.equal(qty(second,money),50);
  const paid=action(second,'crow-wages-pay',{hero:hench,payer:one});assert.ok(paid);assert.equal(qty(paid,money),30);assert.equal(action(paid,'crow-wages-pay',{hero:hench,payer:one}),null);
 });
+
+test('four-person party: first scout check leaves the two unassigned members editable until travel checks',()=>{
+ let {room:r,one:guide,two:scout,hench:other}=setup();
+ // Four ordinary PCs, two unassigned when the scout rolls.
+ const fourth=uuid(),base={...r.heroCards[1],id:fourth,name:'Орин'};
+ r={...r,heroCards:[...r.heroCards.map(c=>c.id===other?{...c,crow:{...c.crow,hirelingProfile:undefined}}:c),base],expedition:{...r.expedition,profiles:[...r.expedition.profiles,{...r.expedition.profiles[0],id:fourth}]}};
+ r=action(r,'crow-role',{hero:guide,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:scout,task:'treasure',stat:'mind'});
+ r=action(r,'crow-role-roll',{hero:scout},false,[r.heroCards.find(c=>c.id===scout)],()=>.5);
+ assert.ok(r);
+ const committed=structuredClone(proc(r).roles);
+ const guest=expeditionView(r,[r.heroCards.find(c=>c.id===other)]);
+ assert.equal(guest.procedureRoleOpen,true);assert.equal(guest.procedureLocked,true,'pace remains locked');
+ assert.equal(guest.heroes.find(h=>h.id===scout).roleCommitted,true);
+ assert.equal(guest.heroes.find(h=>h.id===scout).roleOutcome,undefined,'foreign roll outcome stays private');
+ assert.equal(action(r,'crow-role',{hero:scout,task:'none'}),null);
+ assert.equal(action(r,'crow-role-roll',{hero:scout}),null);
+ assert.equal(action(r,'crow-role',{hero:other,task:'supportAll',stat:'mind',targets:[scout]}),null,'support cannot retroactively modify a committed roll');
+ assert.equal(action(r,'crow-role',{hero:fourth,task:'forage'},false,[r.heroCards.find(c=>c.id===other)]),null,'cannot edit another player');
+ r=action(r,'crow-role',{hero:other,task:'hunt',stat:'agility'},false,[r.heroCards.find(c=>c.id===other)]);assert.ok(r);
+ r=action(r,'crow-role',{hero:fourth,task:'supportAll',stat:'mind',targets:[other]});assert.ok(r);
+ assert.equal(action(r,'crow-role-roll',{hero:other}),null,'support first');
+ r=action(r,'crow-role-roll',{hero:fourth},true,[],()=>.9);assert.ok(r);
+ r=action(r,'crow-role-roll',{hero:other},false,[r.heroCards.find(c=>c.id===other)],()=>.9);assert.ok(r);
+ assert.deepEqual(proc(r).roles.filter(x=>x.hero===guide||x.hero===scout),committed);
+ assert.ok(proc(r).roles.every(x=>x.tier!==undefined));assert.ok(validDayProcedure(proc(r)));
+ r=action(r,'crow-check',{kindOf:'travel',skip:true});assert.ok(r);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).procedureRoleOpen,false);
+ assert.equal(action(r,'crow-role',{hero:other,task:'forage'}),null);
+});
