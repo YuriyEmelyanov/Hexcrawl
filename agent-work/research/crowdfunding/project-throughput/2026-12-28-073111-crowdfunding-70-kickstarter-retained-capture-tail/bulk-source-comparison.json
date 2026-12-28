@@ -1,0 +1,61 @@
+{
+  "checked_utc_date": "2026-12-28",
+  "selected": [
+    {
+      "source": "Published Kickstarter archive cursor from the preceding research checkpoint",
+      "unattempted_archive_addresses": 3453,
+      "native_key": [
+        "platform",
+        "native_id"
+      ],
+      "schema": "Original archive capture and optional independently corroborated native inventory"
+    },
+    {
+      "source": "Guarded Web Robots / April 2026 creator text replay",
+      "original_rows": 315401,
+      "known_residual_distinct_rows_considered": 174938,
+      "schema": "Original public title and short pitch, native identity and launch date"
+    },
+    {
+      "source": "Previously blank creator stories in exact older Kickstarter captures",
+      "next_untouched_before_current_native_replay": 2397,
+      "audit": "legacy-cursor-comparison.json"
+    }
+  ],
+  "checked_alternatives": [
+    {
+      "source": "https://zenodo.org/records/12735215",
+      "result": "Preprocessed 2018 Web Robots derivative. No independent richer creator descriptions shown in the record. Existing broad Web Robots frames take precedence."
+    },
+    {
+      "source": "https://zenodo.org/records/3252670",
+      "result": "2018 Kickstarter projects CSV mirror with no published evidence in the record of creator stories distinct from the original listed campaign blurbs."
+    },
+    {
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9325613/",
+      "result": "Ulule study reports 41,894 projects in its collaboration dataset. No downloadable project corpus is given in its Data Availability section. The article does not support a new native launch count."
+    },
+    {
+      "source": "https://www.vanessaburbano.com/uploads/2/5/0/4/25049117/kickstarter_paper_upfront_sections_20180103v2_wnames.pdf#page=14",
+      "result": "Full-text Kickstarter research and an identified rewards table are documented. The examined public replication test file has already been checked and contains 250 sampled descriptions without campaign IDs. A bulk creator-text release has not been verified.",
+      "existing_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/kickstarter-public-replication-text-exact-joins-manifest.json"
+    },
+    {
+      "source": "https://planeta.ru/campaigns/",
+      "tested_native_routes": [
+        "sling-monsters",
+        "lordwaves",
+        "myau",
+        "anotherworld",
+        "povar",
+        "spacestory",
+        "colta",
+        "ucrop"
+      ],
+      "retained_queue": "agent-work/research/crowdfunding/project-throughput/2026-12-27-233036-crowdfunding-70-archive-continuation/archive-queue-cursor.json",
+      "returned_http_code": 307,
+      "observed_error": "The HTTP server returned a redirect error that would lead to an infinite loop. The last 30x error message was: Temporary Redirect",
+      "result": "All eight sampled project pages returned the redirect error and did not provide creator stories. No reviewed projects or launches credited from the probe."
+    }
+  ]
+}
