@@ -1,0 +1,115 @@
+{
+  "prior_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-28-063013-crowdfunding-70-kickstarter-retained-archive/summary.json",
+  "method": "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/screen_primary_use.py",
+  "source_cohorts": {
+    "Ulule": {
+      "frames": [
+        {
+          "frame_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-162736-crowdfunding-70-text/summary.json",
+          "retained_filename": "next12-pending.ndjson",
+          "frame_rows": 5961,
+          "frame_sha256": "5a06c556376d7246f4f0d550bd25ad253186f4ecb5b2d202e76d7d44f7a76ec8"
+        },
+        {
+          "frame_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-153712-crowdfunding-70/retrieval-summary.json",
+          "retained_filename": "analysis-source.ndjson",
+          "frame_rows": 3855,
+          "frame_sha256": "7209dd11f72715bfe4cf8b398abcf82d5182a6f067b0f308c3b27963d4c8ffc1"
+        }
+      ],
+      "counts": {
+        "input_rows": 9816,
+        "distinct_input_ids": 7153,
+        "already_credited_ids": 1722,
+        "held_missing_concrete_original_funding_intent": 2216,
+        "held_conflicting_or_insufficient_purpose": 2780,
+        "held_target_or_mixed_signal": 394,
+        "held_unverified_native_route_alias_or_conflict": 20,
+        "held_held_after_context_review": 2,
+        "term_supported_decisions_before_final_replay": 19
+      },
+      "rules": {
+        "original_primary_use_specific_stage_event": 5,
+        "original_primary_use_fixed_film_production": 4,
+        "original_primary_use_reading_edition": 7,
+        "original_primary_use_farms_and_horticulture": 2,
+        "original_primary_use_real_world_sports_event": 1
+      },
+      "provenance": "Retained original platform description and funding-use fields. Source rows retain the native record, archived offset and exact first-party response hash."
+    },
+    "Boomstarter": {
+      "frames": [
+        {
+          "frame_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/native-archive-cursor.json",
+          "retained_filename": "boom-native-holds-full.ndjson",
+          "frame_rows": 1914,
+          "frame_sha256": "85eb3eeb276e03c1a8120a308dd35981d93b9736e8ccc6aac3423865ea92e4e0"
+        },
+        {
+          "frame_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/native-archive-cursor.json",
+          "retained_filename": "boom-native-holds-full.ndjson",
+          "frame_rows": 4433,
+          "frame_sha256": "418cda556b5f0408ea6c3d67c8d7fafbefb1af08e4d99d5279bcebd4334dff24"
+        },
+        {
+          "frame_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/native-archive-cursor.json",
+          "retained_filename": "boom-native-holds-full.ndjson",
+          "frame_rows": 3246,
+          "frame_sha256": "361e1f9407474194aa50648bea5e5cefcfb74522219be03146ac4c51238af9d1"
+        }
+      ],
+      "counts": {
+        "input_rows": 9593,
+        "distinct_input_ids": 9139,
+        "already_credited_ids": 177,
+        "held_target_or_mixed_signal": 884,
+        "held_conflicting_or_insufficient_purpose": 6885,
+        "held_missing_concrete_original_funding_intent": 431,
+        "held_exact_named_known_population_membership_requires_reconciliation": 294,
+        "held_unverified_native_route_alias_or_conflict": 40,
+        "held_insufficient_original_launch_or_source_provenance": 33,
+        "held_held_after_context_review": 6,
+        "term_supported_decisions_before_final_replay": 389
+      },
+      "rules": {
+        "original_primary_use_fixed_book_or_periodical": 186,
+        "original_primary_use_linear_screen_recording": 79,
+        "original_primary_use_food_or_farm_equipment": 21,
+        "original_primary_use_physical_merchandise_or_clothing": 29,
+        "original_primary_use_fixed_recording": 53,
+        "original_primary_use_physical_construction_or_restoration": 17,
+        "original_primary_use_charity_animal_or_child_services": 4
+      },
+      "named_population_membership": {
+        "checks": [
+          "matching native numeric project ID",
+          "same canonical campaign route",
+          "prior released terminal-below-goal roster"
+        ],
+        "named_native_ids": 7216,
+        "source_refs": [
+          "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/disjoint-below-goal-launches-00000.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/disjoint-below-goal-launches-00650.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-27-234835-crowdfunding-70-boomstarter-native/disjoint-below-goal-launches-01300.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/disjoint-below-goal-launches-00000.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/disjoint-below-goal-launches-01100.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/disjoint-below-goal-launches-02200.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-000257-crowdfunding-70-boomstarter-archive-resume/disjoint-below-goal-launches-03300.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/disjoint-below-goal-launches-00000.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/disjoint-below-goal-launches-01100.ndjson.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-28-003021-crowdfunding-70-boomstarter-archive-tail/disjoint-below-goal-launches-02200.ndjson.gz"
+        ]
+      },
+      "provenance": "Retained original creator page. All newly credited verdicts have exact native ID plus canonical campaign-route membership in the released named known-launch rollup."
+    }
+  },
+  "unresolved": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-00000.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-02600.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-05200.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-07800.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-10400.ndjson.gz",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-28-064802-crowdfunding-70-ulule-boomstarter-creator-purpose/retained-pending-13000.ndjson.gz"
+  ],
+  "exact_duplicates_held": []
+}
