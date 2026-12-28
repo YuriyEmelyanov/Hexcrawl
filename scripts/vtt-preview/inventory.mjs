@@ -1,3 +1,4 @@
+import {validTreasureFind} from './crow-treasure-room.mjs';
 import {readClassicEntry,readClassicSlotMetadata} from './classic-inventory.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowSpellbookRecipe} from './crow-item-activation.mjs';
@@ -89,6 +90,8 @@ export function readStoredInventory(value, heroCards, classic=false) {
       (dungeonFind.pointId!==undefined&&(typeof dungeonFind.pointId!=='string'||!dungeonFind.pointId.length||dungeonFind.pointId.length>=512))||
       Object.keys(dungeonFind).some(k=>!['dungeonId','turn','greedEligibility','pointId'].includes(k))))
       throw new Error('Invalid dungeon find');
+    const treasureFind=entry.treasureFind;
+    if(treasureFind!==undefined&&(classic||!validTreasureFind(treasureFind)))throw Error('Invalid treasure find');
     const gear = entry.gear;
     if(gear?.itemId!==undefined){
       const base=crowPT3BaseItemById(gear.itemId);
@@ -112,7 +115,7 @@ export function readStoredInventory(value, heroCards, classic=false) {
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
       ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
-      ...(entry.containedIn && {containedIn:entry.containedIn}), ...(dungeonFind&&{dungeonFind:{dungeonId:dungeonFind.dungeonId,turn:dungeonFind.turn,...(dungeonFind.greedEligibility&&{greedEligibility:dungeonFind.greedEligibility}),...(dungeonFind.pointId&&{pointId:dungeonFind.pointId})}}), ...readClassicEntry(entry,classic)};
+      ...(entry.containedIn && {containedIn:entry.containedIn}), ...(treasureFind&&{treasureFind}), ...(dungeonFind&&{dungeonFind:{dungeonId:dungeonFind.dungeonId,turn:dungeonFind.turn,...(dungeonFind.greedEligibility&&{greedEligibility:dungeonFind.greedEligibility}),...(dungeonFind.pointId&&{pointId:dungeonFind.pointId})}}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {
     const purse=entries.find(row=>row.id===entry.containedIn && row.holder===entry.holder && row.gear?.coinPurse);
@@ -338,7 +341,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
       ...(base.id==='crow-pt3-item-coin-purse'&&{coinPurse:true})}
       :adding&&action.iconId?{width:1,stack:500,iconId:action.iconId}:entry?.gear;
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
-      ...(entry?.cardId && {cardId:entry.cardId}), ...(entry?.dungeonFind&&{dungeonFind:entry.dungeonFind}), ...(gear&&{gear})}];
+      ...(entry?.cardId && {cardId:entry.cardId}), ...(entry?.dungeonFind&&{dungeonFind:entry.dungeonFind}), ...(entry?.treasureFind&&{treasureFind:entry.treasureFind}), ...(gear&&{gear})}];
   }
   return {...inventory,version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}]};
 }

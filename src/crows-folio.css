@@ -733,3 +733,16 @@
 .crow-hireling-context button{padding:.3rem .48rem;min-height:32px}
 .crow-hireling-owners button[aria-pressed=true]{border-color:var(--accent,currentColor);box-shadow:inset 0 0 0 1px currentColor}
 [data-hireling-form]{min-width:0;width:100%;margin:.2rem 0}
+
+/* Three separate magic-item positions; overflow stays visible without a
+   second inventory or an extra permanent panel. */
+.crow-magic-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.crow-magic-grid>.crow-position-card[data-crow-magic-slot]{padding:.22rem;min-height:44px;height:auto;grid-template-columns:minmax(0,1fr);justify-items:center;position:relative;text-align:center;gap:0}
+.crow-magic-grid .crow-position-number{position:absolute;inset:.12rem auto auto .2rem;line-height:1;font-size:.62rem}
+.crow-magic-grid .crow-item-info{min-width:0;width:100%;text-align:center}
+.crow-magic-grid .crow-item-meaning{display:none}
+.crow-magic-grid .crow-position-item{font-size:.77rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.3em}
+.crow-magic-grid>.crow-position-card[data-crow-magic-overflow]{border-color:#ad5145}
+.crow-magic-overload{grid-column:1/-1;color:var(--ink-danger,#bf6557);font-size:.76em;line-height:1.2}
+[data-crow-magic-choices]>button{display:inline-flex;align-items:center;gap:.22rem;min-width:0;text-align:left}
+[data-crow-magic-choices]>button svg{width:26px;height:26px;flex:none}

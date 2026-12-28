@@ -173,8 +173,8 @@ const reward=(r)=>{
  case 2:return b('полезные сведения о ближайшей точке','useful local information');
  case 3:{const cash=d(1,6,r)*100;return b(cash+' gc',cash+' gc');}
  case 4:{const cash=d(2,10,r)*100;return b(cash+' gc',cash+' gc');}
- case 5:return b('предмет из малых сокровищ (выбор мастера)','minor treasure item (GM selects)');
- case 6:return b('предмет из больших сокровищ (выбор мастера)','major treasure item (GM selects)');
+ case 5:return {...b('малое сокровище','minor treasure'),treasureReward:'minor'};
+ case 6:return {...b('большое сокровище','major treasure'),treasureReward:'major'};
  }
 };
 const weatherDetails={
@@ -223,7 +223,7 @@ function touchedEncounter(room,r){
 }
 function travelerEncounter(room,r,option){
  const n=d(1,10,r),people=rollProfiles(n,travelerProfiles,r),entries=[...people.entries],die=d(1,10,r);
- let hint,pay=false;
+ let hint,pay=false,treasureReward;
  switch(die){
  case 1:{
   const prey=rollAnimals(room,r,option);
@@ -259,9 +259,9 @@ function travelerEncounter(room,r,option){
  case 9:{const days=d(1,6,r);hint=b('Голодают: просят запас на '+days+' дн. для всей группы.','Starving: request '+days+' days of food for the group.');pay=true;break;}
  case 10:hint=b('Поиск сокровищ: ищут конкретную вещь (мастер выбирает, возможны большие сокровища); помощь и передача вознаграждаются.','Treasure hunt: one specific item (GM chooses, possibly major treasure); aid and handover earn a reward.');pay=true;break;
  }
- if(pay){const prize=reward(r);hint=b(hint.ru+' · За помощь: '+prize.ru+'.',hint.en+' · Reward if helped: '+prize.en+'.');}
+ if(pay){const prize=reward(r);treasureReward=prize.treasureReward;hint=b(hint.ru+' · За помощь: '+prize.ru+'.',hint.en+' · Reward if helped: '+prize.en+'.');}
  const terrain=battleTerrain(r);hint=b(hint.ru+' · '+terrain.ru,hint.en+' · '+terrain.en);
- return detailedResult(entries,b('Путники ×'+n+' (осторожны до доброго отношения) · '+compactGroup(people.entries,'ru'),'Travelers ×'+n+' (wary until shown kindness) · '+compactGroup(people.entries,'en')),hint);
+ return {...detailedResult(entries,b('Путники ×'+n+' (осторожны до доброго отношения) · '+compactGroup(people.entries,'ru'),'Travelers ×'+n+' (wary until shown kindness) · '+compactGroup(people.entries,'en')),hint),...(treasureReward&&{treasureReward})};
 }
 function creatureResult(entries,behavior,r){
  const terr=d(1,10,r)-1,dist=d(terrainDistance[terr],6,r),place=terrainLabels[terr];

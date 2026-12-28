@@ -9,6 +9,7 @@ import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {prepareCrowEncounterBattle,openCrowEncounterBattle,changeBattleScene,bindDungeonBattleMap} from './battle-scene.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
+import {crowRestBlocked} from './crow-wearables.mjs';
 const key=p=>p&&`${p.q},${p.r}`;
 const same=(a,b)=>a&&b&&key(a)===key(b);
 const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
@@ -77,7 +78,7 @@ const dungeonMapLabel=(room,d,s)=>({id:s.id,name:s.name??'',current:s.id===room.
 const dungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>belongsToDungeon(s,d));
 const attachableDungeonMaps=(room,d)=>dungeonMapRows(room,d).filter(s=>s.dungeonPointId===undefined&&!belongsToDungeon(s,d));
 // Also recognize marked rows from the first revision of the provenance schema.
-const greedLocked=(room,d)=>d.greedLocked===true||room.inventory?.entries.some(row=>row.dungeonFind?.dungeonId===d.id)===true;
+const greedLocked=(room,d)=>d.greedLocked===true||room.inventory?.entries.some(row=>row.dungeonFind?.dungeonId===d.id)===true||room.expedition?.treasures?.some(record=>record.dungeonFind?.dungeonId===d.id)===true;
 export function projectDungeon(room){
  const d=room.dungeon;if(!d)return;
  const point=pointAt(room,d.pointId,d.hex);
@@ -104,6 +105,27 @@ function rollLights(room,d,ids,random,turn){
  for(const row of results)next=appendCrowRestEvent(next,{kind:'roll',visibility:'gm',text:{ru:`Подземелье · ход ${turn} · ${row.hero} · ${row.name}: осталось ${row.remaining}d6`,en:`Dungeon · turn ${turn} · ${row.hero} · ${row.name}: ${row.remaining}d6 left`},rolls:[{formula:row.rolls.length+'d6',faces:row.rolls}]});
  return next;
 }
+// PT3 p.11: wearing >3 wearable magical items causes direct wounds at
+// each completed DT, not each check, tick or action. Apply a safe default
+// placement in unused backpack cells first; the sheet remains editable so
+// the character can make their permitted choice of wound slots.
+export function applyDungeonMagicOverflow(room,random){
+ const d=room.dungeon;if(!d)return room;
+ const stock=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
+ let next=room;
+ const heroCards=room.heroCards.map(card=>{
+  if(!d.party.includes(card.id)||!card.crow||!crowRestBlocked(card.crow))return card;
+  const crow={...card.crow},roll=dice(6,random);
+  const {occupied}=crowPlacement(crow,stock.filter(row=>row.holder===card.id));
+  const slots=Array.from({length:10},(_,i)=>i+1).filter(i=>!crow['wound'+i])
+   .sort((a,b)=>Number(occupied.has('pack:'+a))-Number(occupied.has('pack:'+b)));
+  const added=slots.slice(0,roll);
+  for(const slot of added)crow['wound'+slot]=1;
+  next=appendCrowRestEvent(next,{kind:'roll',visibility:'gm',text:{ru:`${card.name} · Перенасыщение магией: ${roll} ран · Ход ${room.dungeonClock.turn}${added.length<roll?' · свободных ячеек '+added.length:''}`,en:`${card.name} · Magic overload: ${roll} wounds · DT ${room.dungeonClock.turn}${added.length<roll?' · '+added.length+' available slots':''}`},rolls:[{formula:'1d6',faces:[roll]}]});
+  return added.length?{...card,crow,revision:card.revision+1}:card;
+ });
+ return next===room?room:{...next,heroCards};
+}
 function checkEncounter(room,reason,random){
  const d=room.dungeon,turn=room.dungeonClock.turn;
  const check={id:crypto.randomUUID(),turn,die:dice(10,random),en:d.en,reason};
@@ -119,8 +141,11 @@ export function expireDungeonRestLights(room){
  return {...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary),dungeon:{...d,lights:[],results:[]}};
 }
 const dungeonRestOps=new Set(['crow-camp-request','crow-camp-cancel','crow-camp-set','crow-camp-plan','crow-confirm-camp','crow-camp-continue','crow-interrupt','crow-check-done','crow-check-battle','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-wages-pay']);
+// GM treasure tables are a dungeon interaction too, but do not modify the
+// party's loot while a committed rest is suspended on its own procedure.
+const dungeonTreasureOps=new Set(['crow-treasure-roll','crow-treasure-settle']);
 const blockedMovement=new Set(['place-party','relocate-party','confirm','propose','propose-route','undo','redo','finish-route-expedition','enter-village','leave-village','complete-village-cycle','archive-hero','delete-hero','delete-crow-hero','archive-crow-hero']);
-export const dungeonBlocks=(room,action)=>!!room.dungeon&&(blockedMovement.has(action.kind)||action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op)||String(action.op).startsWith('crow-')&&!dungeonRestOps.has(action.op)));
+export const dungeonBlocks=(room,action)=>!!room.dungeon&&(blockedMovement.has(action.kind)||action.kind==='expedition'&&(['hero','day','rest','settings'].includes(action.op)||String(action.op).startsWith('crow-')&&!dungeonRestOps.has(action.op)&&!(dungeonTreasureOps.has(action.op)&&!dungeonRestActive(room))));
 export async function changeDungeon(room,action,master,{now=Date.now,random=Math.random,rejected}={}){
  if(!master||room.state.mapMode!=='crows'||action.revision!==room.state.revision)return null;
  const d=room.dungeon,configured=room.dungeonTurnMinutes??DUNGEON_TURN_MINUTES;
@@ -164,6 +189,7 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
   if(action.auto===true&&(room.dungeonClock.runningSince===null||dungeonElapsed(room.dungeonClock,now())<(room.dungeonClock.durationMinutes??DUNGEON_TURN_MINUTES)*60000))return null;
   let next=d.lights.length?rollLights(room,d,d.lights,random,room.dungeonClock.turn):{...room,dungeon:{...d,results:[]}};
   next=checkEncounter(next,'turn',random);if(!next)return null;
+  next=applyDungeonMagicOverflow(next,random);
   return commit(next,{dungeonClock:changeDungeonClock(room.dungeonClock,'next',now(),configured)});
  }
  if(action.op==='exit'){

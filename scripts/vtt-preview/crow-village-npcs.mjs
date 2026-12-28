@@ -7,6 +7,8 @@ import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {crowConditionIds} from './crow-vitals.mjs';
 import {villageHireChoices,syncEmployedVillageNpcs} from './crow-village-employment.mjs';
+import {changeCrowSheet} from '../../src/vttHeroCards.ts';
+import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
 const types={smithy:['Кузнец','blacksmith'],crypt:['Смотритель склепа','commoner'],shop:['Торговец','commoner'],inn:['Трактирщик','commoner'],temple:['Жрец','priest-power-2'],alchemyLab:['Алхимик','alchemist'],auctionHouse:['Аукционист','commoner'],barracks:['Старшина наёмников','warrior-sword-power-4'],beacon:['Хранитель маяка','torchbearer'],bookshop:['Книготорговец','sage-power-3'],enchanter:['Зачарователь','enchanter'],stable:['Конюх','commoner'],crowsGuild:['Старшина гильдии','guide']};
 const english={smithy:'Blacksmith',crypt:'Crypt keeper',shop:'Merchant',inn:'Innkeeper',temple:'Priest',alchemyLab:'Alchemist',auctionHouse:'Auctioneer',barracks:'Mercenary captain',beacon:'Beacon keeper',bookshop:'Bookseller',enchanter:'Enchanter',stable:'Stable keeper',crowsGuild:'Guild steward'};
 export const villageNpcTypes=Object.freeze(Object.keys(types));
@@ -20,6 +22,31 @@ const idOf=p=>p.noteId??(p.visibilityKey?'legacy:'+p.visibilityKey:undefined);
 const locator=p=>p.visibilityKey?.startsWith('poi:')?p.visibilityKey.slice(4,p.visibilityKey.lastIndexOf(':')):undefined;
 const pointsOf=room=>new Map([...room.pois?.values()??[]].flat().filter(p=>pointId(idOf(p))).map(p=>[idOf(p),p]));
 const locationOf=(room,p)=>publicCrowsInstitutionSite(room.authorSave?.map?.crowsSettlements,locator(p));
+// Unplaced contacts keep their own identity and relationship without inventing
+// a location. This reserved non-physical key is never sent as a guest point.
+const UNPLACED='legacy:poi:unassigned';
+const cleanName=v=>typeof v==='string'?v.trim().toLocaleLowerCase():'';
+const villagePoints=(room,points)=>[...points].filter(([,p])=>locationOf(room,p)?.kind==='village'||isCrowsSettlementKind(p.icon?.match(/^\/poi\/v2\/land\/(\w+)\.svg$/)?.[1]));
+function contactHome(room,card,points){
+ const explicit=card.crow?.villageId;
+ // A previously assigned ID, including an old pre-UUID visibility key, wins.
+ // Do not guess a new home when that ID no longer identifies a live village.
+ const villages=villagePoints(room,points);
+ if(explicit){
+  const exact=villages.filter(([id,p])=>id===explicit||p.visibilityKey&&'legacy:'+p.visibilityKey===explicit);
+  return exact.length===1?exact[0][0]:undefined;
+ }
+ const map=room.authorSave?.map,legacy=cleanName(card.crow?.village);
+ if(legacy){
+  const named=villages.filter(([,p])=>{
+   const key=locator(p),names=map?.editorNames?.[key]??map?.toponyms?.names?.['settlement:'+key?.slice(4)];
+   return [p.authorFields?.name,names?.ru,names?.en].some(name=>cleanName(name)===legacy);
+  });
+  return named.length===1?named[0][0]:undefined;
+ }
+ const homes=villages.filter(([,p])=>map?.crowsSettlements?.byPoi?.[locator(p)]?.home===true);
+ return homes.length===1?homes[0][0]:undefined;
+}
 const safeState=(v,depth=0)=>{
  if(depth>4)return false;
  if(typeof v==='number')return Number.isFinite(v)&&Math.abs(v)<=1e7;
@@ -91,11 +118,23 @@ export function syncVillageNpcs(room){
  }
  const links={...registry.links};
  for(const card of room.heroCards??[]){
-  const home=card.crow?.villageId,legacy=card.crow?.npc;
-  if(links[card.id]||!home||!points.has(home)||!txt(legacy,500)||!legacy.trim()||card.crow?.hirelingProfile)continue;
-  const row=defaults(home,people,undefined,legacy.trim().slice(0,80));
-  people.push(row);links[card.id]=row.id;
+  const legacy=card.crow?.npc;
+  if(links[card.id]||!txt(legacy,500)||!legacy.trim()||card.crow?.hirelingProfile)continue;
+  const home=contactHome(room,card,points),row=defaults(home??UNPLACED,people,undefined,legacy.trim().slice(0,80));
+  people.push(home?row:{...row,detached:true});links[card.id]=row.id;
  }
+ // An unplaced migrated NPC may get a real location later when the original
+ // hero's home is assigned, without allocating a new NPC or moving any
+ // already-placed person. Shared contacts require unanimous resolved homes.
+ people=people.map(row=>{
+  if(row.pointId!==UNPLACED)return row;
+  const cards=(room.heroCards??[]).filter(card=>!card.crow?.hirelingProfile&&links[card.id]===row.id);
+  if(!cards.length)return row;
+  const homes=cards.map(card=>contactHome(room,card,points));
+  if(!homes[0]||!homes.every(home=>home===homes[0]))return row;
+  const {detached:_,...placed}=row;
+  return {...placed,pointId:homes[0]};
+ });
  // Visit grants knowledge only to owners of heroes actually present; links
  // disclose the person to the hero owner but not to anyone else.
  const visit=room.dungeon?undefined:activeCrowVillage(room);
@@ -122,7 +161,7 @@ export function projectVillageNpcs(room,master,playerId){
   if(master)return {...row,hired:!!row.employment,hireChoices:villageHireChoices(room,row),canDismiss:!!row.employment&&!room.dungeon&&visit?.noteId===row.pointId,visitBasis:visit?.id,portrait:villageNpcPortrait(row.portraitId),relationships,
     canInteract:visit?.noteId===row.pointId&&!row.detached};
   const {id,pointId,name,nameEn,profession,professionEn,appearance,description,institution,detached,portraitId}=row;
-  return {id,pointId,name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),appearance,description,
+  return {id,...(pointId!==UNPLACED&&{pointId}),name,...(nameEn&&{nameEn}),profession,...(professionEn&&{professionEn}),appearance,description,
    ...(institution&&{institution}),...(detached&&{detached:true}),portrait:villageNpcPortrait(portraitId),
    relationships,hired:!!row.employment,controlled:!!row.employment&&row.employment.playerId===playerId,canInteract:!row.employment&&!!visit&&visit.noteId===pointId&&!detached&&(room.heroCards??[]).some(card=>playerId&&controlsHero(room.heroAccess,card.id,playerId)&&crowHeroAtInstitution(room,card,visit))};
  });
@@ -130,16 +169,18 @@ export function projectVillageNpcs(room,master,playerId){
 export function villageNpcLocationKnown(room,npcId,playerId){return !!playerId&&!!room.villageNpcs?.people.find(n=>n.id===npcId)?.locationKnownBy?.includes(playerId);}
 export function villageNpcContact(room,card){
  const npcId=room.villageNpcs?.links?.[card.id],row=room.villageNpcs?.people.find(p=>p.id===npcId);
- return row?{id:row.id,name:row.name,pointId:row.pointId,portrait:villageNpcPortrait(row.portraitId)}:undefined;
+ return row?{id:row.id,name:row.name,...(row.pointId!==UNPLACED&&{pointId:row.pointId}),portrait:villageNpcPortrait(row.portraitId)}:undefined;
 }
 export function changeVillageNpc(room,action,master){
  if(!master||room.state.mapMode!=='crows'||action.revision!==room.state.revision)return null;
  const synced=syncVillageNpcs(room);if(!synced.villageNpcs)return null;
  const {people,links}=synced.villageNpcs,points=pointsOf(synced);
- const commit=(rows,bindings=links)=>syncVillageNpcs({...synced,villageNpcs:{version:1,people:rows,links:bindings},state:nextPlaybackRevision(room.state)});
+ const commit=(rows,bindings=links,cards=synced.heroCards)=>syncVillageNpcs({...synced,...(cards&&{heroCards:cards}),villageNpcs:{version:1,people:rows,links:bindings},state:nextPlaybackRevision(room.state)});
  if(action.op==='create'){
-  if(!points.has(action.pointId)||!txt(action.name,80)||!action.name.trim()||!txt(action.profession,100)||!action.profession.trim())return null;
-  const row={...defaults(action.pointId,people,undefined,action.name.trim()),profession:action.profession.trim(),manual:true};
+  if(!points.has(action.pointId)||!txt(action.name,80)||!action.name.trim()||!txt(action.profession,100)||!action.profession.trim()||
+   action.templateId!==undefined&&!human(action.templateId)||action.portraitId!==undefined&&!validPortrait(action.portraitId))return null;
+  const row={...defaults(action.pointId,people,undefined,action.name.trim()),profession:action.profession.trim(),manual:true,
+   ...(action.templateId!==undefined&&{templateId:action.templateId}),...(action.portraitId!==undefined&&{portraitId:action.portraitId})};
   delete row.professionEn;
   return commit([...people,row]);
  }
@@ -160,11 +201,20 @@ export function changeVillageNpc(room,action,master){
   const renamed=row.employment&&changes.name!==undefined?{...synced,heroCards:synced.heroCards.map(c=>c.id===row.id?{...c,name:changes.name,revision:c.revision+1}:c)}:synced;
   return syncVillageNpcs({...renamed,villageNpcs:{version:1,people:people.map(p=>p===row?edited:p),links},state:nextPlaybackRevision(room.state)});
  }
- if(action.op==='link'){
+ if(action.op==='link'||action.op==='relation'){
   const card=(synced.heroCards??[]).find(c=>c.id===action.heroId&&c.crow&&!c.archived&&!c.crow.hirelingProfile);
-  if(!card||card.crow.villageId!==row.pointId||row.detached)return null;
-  if(links[card.id]===row.id)return synced;
-  return commit(people,{...links,[card.id]:row.id});
+  if(!card||action.op==='relation'&&links[card.id]!==row.id)return null;
+  const fields=['relationship','benefit'].filter(field=>Object.hasOwn(action,field));
+  if(action.op==='relation'&&!fields.length||fields.some(field=>!txt(action[field],500)))return null;
+  const values=Object.fromEntries(fields.filter(field=>card.crow[field]!==action[field]).map(field=>['crow.'+field,action[field]]));
+  const relinking=action.op==='link'&&links[card.id]!==row.id;
+  if(relinking&&card.crow.npc!==row.name)values['crow.npc']=row.name;
+  if(!relinking&&!Object.keys(values).length)return synced;
+  // Reuse the normal Crow card validator and revision/undo ledger. Only
+  // explicitly changed relationship fields lose their generation provenance.
+  const cards=Object.keys(values).length?changeCrowSheet(synced.heroCards,{id:card.id,cardRevision:card.revision,requestId:crypto.randomUUID(),crowChange:{values,positions:{}}},'master',()=>true):synced.heroCards;
+  if(!cards)return null;
+  return commit(people,relinking?{...links,[card.id]:row.id}:links,cards);
  }
  return null;
 }

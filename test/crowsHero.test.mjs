@@ -396,3 +396,27 @@ test('Crows localizes the built-in shared stash by ID, never by a player’s tit
   assert.equal(crowStoreLabel({id:'shared',name:'Shared stash'},true),'Общий схрон');
   assert.equal(crowStoreLabel({id:'custom',name:'Общий схрон'},false),'Общий схрон');
 });
+
+test('canonical wearable stack frees its physical cell only when fully worn and refuses doffing into full inventory',async()=>{
+ const hero=crypto.randomUUID(),ring=crypto.randomUUID(),fields=Object.fromEntries(
+   [...Array.from({length:10},(_,i)=>'slotEntry'+(i+1)),...Array.from({length:4},(_,i)=>'beltEntry'+(i+1)),'handEntry1','handEntry2'].map(key=>[key,crypto.randomUUID()]));
+ const entries=Object.entries(fields).filter(([key])=>key!=='slotEntry1').map(([key,id])=>({id,holder:hero,name:key,quantity:1,gear:{width:1,stack:1}}));
+ entries.push({id:ring,holder:hero,name:'Life Ring',quantity:4,gear:{width:1,stack:10,itemId:'crow-pt3-item-life-ring'}});
+ let r={state:{mapMode:'crows',revision:0},inventory:{version:1,entries,receipts:[]},heroCards:[{id:hero,name:'Test',description:'',revision:0,crow:{version:1,edition:'PT3',...fields,slotEntry1:ring,wornItems:{[ring]:3}}}]};
+ const commit=(room,values,positions)=>nextRoom(room,{kind:'edit-hero',id:hero,requestId:crypto.randomUUID(),cardRevision:room.heroCards[0].revision,crowChange:{values,positions}},true,{sharedHeroControl:true});
+ const fullWorn=await commit(r,{['crow.wornItems.'+ring]:4,'crow.slotEntry1':null},{slotEntry1:ring});
+ assert.ok(fullWorn);assert.equal(fullWorn.heroCards[0].crow.slotEntry1,undefined);
+ assert.equal(fullWorn.inventory.entries.find(x=>x.id===ring).quantity,4);
+ for(const [key,value] of Object.entries(fields).filter(([key])=>key!=='slotEntry1'))assert.equal(fullWorn.heroCards[0].crow[key],value);
+ // Fill the now-free cell with another carried object; no new parallel
+ // magic inventory state or quantity changes are needed.
+ r=await nextRoom(fullWorn,{kind:'inventory-add',holder:hero,place:'pack:1',name:'Full slot',quantity:1,revision:fullWorn.state.revision,requestId:crypto.randomUUID()},true,{sharedHeroControl:true});
+ assert.ok(r);const occupant=r.heroCards[0].crow.slotEntry1;assert.notEqual(occupant,ring);
+ assert.equal(await commit(r,{['crow.wornItems.'+ring]:3},{}),null,'cannot unwear when no position exists');
+ assert.equal(await commit(r,{['crow.wornItems.'+ring]:3,'crow.slotEntry1':ring},{slotEntry1:occupant}),null,'cannot evict an unrelated carried object');
+ const spent=await nextRoom(r,{kind:'inventory-spend',entryId:occupant,quantity:1,revision:r.state.revision,requestId:crypto.randomUUID()},true,{sharedHeroControl:true});assert.ok(spent);
+ const doff=await commit(spent,{['crow.wornItems.'+ring]:3,'crow.slotEntry1':ring},{slotEntry1:null});assert.ok(doff);
+ assert.equal(doff.inventory.entries.find(x=>x.id===ring).quantity,4);assert.equal(doff.heroCards[0].crow.slotEntry1,ring);
+ assert.equal(doff.heroCards[0].crow.wornItems[ring],3);
+ for(const [key,value] of Object.entries(fields).filter(([key])=>key!=='slotEntry1'))assert.equal(doff.heroCards[0].crow[key],value);
+});

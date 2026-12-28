@@ -117,3 +117,82 @@ test('generated catalogue light, owner-only guest commands, stale/replay, master
  r=await cmd(r,'next',{turn:1});assert.equal(row(r,torch).quantity,0);assert.equal(row(r,lantern).gear.lightDice,0);
  r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);assert.equal(row(r,lantern).gear.itemId,'crow-pt3-item-lantern');
 });
+
+test('three magic wearables are safe, overload rolls direct wounds exactly once per real dungeon turn, not noise or timer progress',async()=>{
+ let {room:r,hero,away,point}=fixture();
+ const ring=uuid(),awayRing=uuid();
+ const gear={width:1,stack:10,itemId:'crow-pt3-item-life-ring'};
+ r.inventory.entries.push({id:ring,name:'Life Ring',holder:hero,quantity:4,gear},{id:awayRing,name:'Life Ring',holder:away,quantity:4,gear});
+ r.heroCards[0].crow={...r.heroCards[0].crow,slotEntry3:ring,wornItems:{[ring]:3}};
+ r.heroCards[1].crow={...r.heroCards[1].crow,wornItems:{[awayRing]:4}};
+ const primary=()=>r.heroCards.find(c=>c.id===hero);
+ const wounds=()=>Object.keys(primary().crow).filter(k=>/^wound\d+$/.test(k)&&primary().crow[k]===1);
+ let calls=0;
+ r=await cmd(r,'enter',{pointId:point});assert.ok(r);
+ r=await cmd(r,'next',{turn:1},true,()=>{calls++;return .99});assert.equal(calls,1);assert.deepEqual(wounds(),[]);
+ // Equip the last ring: free its physical anchor, preserving ownership.
+ const before=primary();r=await nextRoom(r,{kind:'edit-hero',id:hero,cardRevision:before.revision,requestId:uuid(),crowChange:{values:{['crow.wornItems.'+ring]:4,'crow.slotEntry3':null},positions:{slotEntry3:ring}}},true,{sharedHeroControl:true});
+ assert.ok(r);assert.equal(primary().crow.wornItems[ring],4);
+ const old=r;
+ r=await cmd(r,'noise',{},true,()=>{calls++;return .99});assert.equal(calls,2);assert.deepEqual(wounds(),[]);
+ const start=r;
+ r=await cmd(r,'next',{turn:2},true,()=>{calls++;return .5});assert.ok(r);assert.equal(r.dungeonClock.turn,3);
+ assert.equal(calls,4);assert.equal(wounds().length,4);assert.equal(primary().crow.stamina,before.crow.stamina);
+ assert.ok(r.rollHistory.some(x=>x.restEvent?.text.en.includes('Magic overload: 4 wounds')));
+ assert.equal(r.heroCards.find(c=>c.id===away).crow.wound1,undefined);
+ assert.equal(await cmd(r,'next',{turn:2},true,()=>{throw Error('replay')}),null);
+ assert.equal(await nextRoom(r,{kind:'dungeon',op:'next',dungeonId:r.dungeon.id,turn:2,revision:start.state.revision},true,{random:()=>{throw Error('stale replay')}}),null);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);assert.equal(wounds().length,4);
+ r=await cmd(r,'next',{turn:3},true,()=>{calls++;return .99});assert.ok(r);assert.equal(wounds().length,10);assert.equal(calls,6);
+ assert.equal(old.heroCards[0].crow.wound1,undefined);
+});
+
+test('overloaded hero cannot recover; another hero may rest; taking excess off permits a later rest, no repeated DT damage during rest',async()=>{
+ let {room:r,hero,away,point}=fixture();
+ const ring=uuid(),gear={width:1,stack:10,itemId:'crow-pt3-item-life-ring'};
+ r.inventory.entries.push({id:ring,name:'Life Ring',holder:hero,quantity:4,gear});
+ r.heroCards[0].crow={...r.heroCards[0].crow,wornItems:{[ring]:4}};
+ r.expedition={...r.expedition,clock:true,day:{...dawn}};
+ r=await cmd(r,'enter',{pointId:point});r=await rest(r,'crow-camp-request');
+ assert.equal(campPreview(r).heroRows[0].magicBlocked,true);
+ assert.equal(campPreview(r).canConfirm,false);
+ assert.equal(await rest(r,'crow-confirm-camp',{requestId:uuid()},()=>{throw Error('no rest/no rolls')}),null);
+ r=await rest(r,'crow-camp-cancel');
+ // Take off a ring and put it back in a real backpack cell.
+ const c=r.heroCards[0];
+ r=await nextRoom(r,{kind:'edit-hero',id:hero,cardRevision:c.revision,requestId:uuid(),crowChange:{values:{['crow.wornItems.'+ring]:3,'crow.slotEntry3':ring},positions:{slotEntry3:null}}},true,{sharedHeroControl:true});
+ assert.ok(r);r=await rest(r,'crow-camp-request');assert.equal(campPreview(r).heroRows[0].magicBlocked,undefined);assert.equal(campPreview(r).canConfirm,true);
+ r=await rest(r,'crow-camp-set',{field:'food',hero,value:'equivalent'});
+ r=await rest(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(r);assert.equal(r.heroCards[0].crow.stamina,7);
+ // Independent mixed-party fixture: overload fails only its wearer, with one
+ // direct DT wound roll at rest initiation even across a pause/resume.
+ let f=fixture();r=f.room;
+ r.inventory.entries.push({id:ring,name:'Life Ring',holder:f.hero,quantity:4,gear});
+ r.heroCards[0].crow={...r.heroCards[0].crow,wornItems:{[ring]:4}};
+ r.expedition={...r.expedition,clock:true,day:{...dawn},profiles:r.expedition.profiles.map(p=>({...p,away:false}))};
+ r=await cmd(r,'enter',{pointId:f.point});r=await rest(r,'crow-camp-request');
+ r=await rest(r,'crow-camp-set',{field:'foodDefault',value:'equivalent'});
+ assert.equal(campPreview(r).canConfirm,true);
+ let rolls=0,requestId=uuid();const before=r;
+ r=await rest(r,'crow-confirm-camp',{requestId},()=>{rolls++;return rolls===1?.4:.99});assert.ok(r);assert.equal(rolls,2);
+ assert.equal(r.expedition.procedure.last.missed.find(x=>x.id===f.hero).reason,'magic');
+ assert.ok(r.expedition.procedure.last.recovered.includes(f.away));
+ assert.equal(r.heroCards[0].crow.stamina,5);assert.equal(r.heroCards[1].crow.stamina,7);
+ const history=r.rollHistory.filter(x=>x.restEvent?.text.en.includes('Magic overload:'));assert.equal(history.length,1);
+ assert.equal(await nextRoom(r,{kind:'expedition',op:'crow-confirm-camp',revision:before.state.revision,serial:before.expedition.procedure.serial,requestId},true,{sharedHeroControl:true,random:()=>{throw Error('duplicate')}}),r);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);
+ assert.equal(r.expedition.procedure.last.missed.find(x=>x.id===f.hero).reason,'magic');assert.equal(r.rollHistory.filter(x=>x.restEvent?.text.en.includes('Magic overload:')).length,1);
+});
+
+test('magic overload also denies direct rest progression and ordinary outdoor rest, but does not roll dungeon wounds outside',async()=>{
+ const {room,hero}=fixture(),ring=uuid();
+ const r0={...room,expedition:{...room.expedition,clock:true,day:{...dawn}}};
+ r0.inventory.entries.push({id:ring,name:'Life Ring',holder:hero,quantity:4,gear:{width:1,stack:10,itemId:'crow-pt3-item-life-ring'}});
+ r0.heroCards[0].crow={...r0.heroCards[0].crow,xp:100,wornItems:{[ring]:4}};
+ assert.equal(await nextRoom(r0,{kind:'crow-progression',op:'record-rest',completed:true,id:hero,requestId:uuid(),cardRevision:0},true,{sharedHeroControl:true}),null);
+ let r=await rest(r0,'crow-camp-request');
+ assert.equal(campPreview(r).heroRows[0].magicBlocked,true);assert.equal(campPreview(r).canConfirm,false);
+ assert.equal(await rest(r,'crow-confirm-camp',{requestId:uuid()},()=>{throw Error('blocked rest')}),null);
+ assert.ok(!r.rollHistory?.some(x=>x.restEvent?.text.en.includes('Magic overload:')));
+ assert.equal(r.heroCards[0].crow.wound1,undefined);
+});

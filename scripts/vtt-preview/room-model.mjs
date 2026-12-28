@@ -1,3 +1,4 @@
+import {templeExchangeItems} from './crow-treasure-room.mjs';
 import {changeVillageEmployment,villageNpcHired} from './crow-village-employment.mjs';
 import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcLocationKnown,villageNpcHeroProjection,changeVillageNpc} from './crow-village-npcs.mjs';
 import {dungeonEntryChoices,projectDungeon,readDungeon,validDungeonContext,dungeonBlocks,changeDungeon,dungeonRestActive,readDungeonHistory,dungeonHistoryOnRestore,playerDungeonLights} from './dungeon-exploration.mjs';
@@ -758,7 +759,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   const battleScene=projectBattleScene(room,master,playerId);
   const visit=activeCrowVillage(room);
   const villageNpcs=projectVillageNpcs(room,master,playerId);
-  const view = {...viewOf(cells, state, master), ...(villageNpcs.length&&{villageNpcs}), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>crowHeroAtInstitution(room,c,visit)&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c)}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
+  const view = {...viewOf(cells, state, master), ...(villageNpcs.length&&{villageNpcs}), ...(visit&&{villageVisitBasis:visit.id,villageServiceOptions:crowsServiceOptions(visit.site),villageVisitNoteId:visit.noteId,...(!master&&playerId&&{villageServiceHeroes:activeHeroCards(room).filter(c=>crowHeroAtInstitution(room,c,visit)&&controlsHero(room.heroAccess,c.id,playerId)).map(c=>({id:c.id,name:c.name,gold:crowPurchaseGold(room,c.id),lastPurchase:crowPurchaseOutcome(room,c.id),foreign:crowPurchaseForeign(c,visit),sales:projectCrowSales(room,visit,c),...(visit.site.buildings.some(b=>b.type==='temple')&&{exchangeItems:templeExchangeItems(room,c)})}))})}), ...(master&&state.mapMode==='crows'&&{villageVisitChoices:villageVisitChoices(room).map(c=>({noteId:c.noteId,label:c.point.authorFields?.name??c.point.label??'',buildings:c.site.buildings}))}), visibilityMode,routeBasis:room.routeInputRevision??0,
     ...(battleScene && {battleScene}),
     ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
@@ -1498,12 +1499,12 @@ export async function exportCrowHero(room,id,master,token,digestMap){
     if(!ownIds.has(load.entryId))continue;
     if(activePets.has(load.petId))cargo.push(load);else excluded.set(load.entryId,load.quantity);
   }
-  const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId,dungeonFind})=>{
+  const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId,dungeonFind,treasureFind})=>{
     const amount=quantity-(excluded.get(id)??0);
     if(amount<=0)return [];
     const reference=room.referenceLibrary?.cards.find(row=>row.id===cardId&&row.type==='item');
     const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&!crowEquipment(gear)&&reference?.crowsEquipment;
-    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(equipment&&{equipment})}];
+    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(treasureFind&&{treasureFind}),...(equipment&&{equipment})}];
   });
   const retained=new Set(items.map(item=>item.id));
   for(const key of Object.keys(crow))if(crowCarryField.test(key)&&!retained.has(crow[key]))delete crow[key];
@@ -1688,7 +1689,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if(!master&&!player)return null;
     const controlled=master?[]:(room.heroCards??[]).filter(c=>controlsHero(room.heroAccess,c.id,player.id));
-    return requestCrowVillageService(room,action,master,controlled);
+    return requestCrowVillageService(room,action,master,controlled,{random});
   }
   if(room.overview&&!master&&action.kind==='expedition'&&action.location&&Number.isSafeInteger(action.location.q)&&Number.isSafeInteger(action.location.r))action={...action,location:overviewWorldPosition(room,action.location)};
   if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now,rejected});

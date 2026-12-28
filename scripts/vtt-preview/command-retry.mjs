@@ -5,6 +5,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const role=(j,id)=>(j?.procedure?.roles??j?.procedureRoles??[]).find(r=>r.hero===id);
 const serial=j=>j?.procedure?.serial??j?.procedureSerial;
 const locked=j=>j?.procedure?j.procedure.checks.length>0||j.procedure.roles.some(r=>r.tier!==undefined):j?.procedureLocked;
+const assignmentLocked=(j,id)=>!!(j?.day?.spent||role(j,id)?.tier!==undefined||j?.heroes?.find(h=>h.id===id)?.roleCommitted||(j?.procedure?j.procedure.checks.length:j?.procedureLocked&&!j?.procedureRoleOpen));
 const active=(j,id)=>j?.heroes?.find(h=>h.id===id&&!h.away);
 const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??[],targetText:r.targetText??'',modifier:r.modifier??0,edge:r.edge??0};
 
@@ -22,14 +23,14 @@ function displayedWeatherBasis(before,after,observed){
   after.weather===observed.weather&&before.steps===after.steps&&same(before.day,after.day);
 }
 function sameRoleContext(a,before,after,observed){
- if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||locked(before)!==false||locked(after)!==false||
+ if(!isCrowRoleCommand(a)||serial(before)!==a.serial||serial(after)!==a.serial||assignmentLocked(before,a.hero)||assignmentLocked(after,a.hero)||
     before?.master!==after?.master||before?.dungeonInside||after?.dungeonInside||
     (before?.procedureRestBasis!==after?.procedureRestBasis&&!displayedWeatherBasis(before,after,observed))||
     !same(before?.procedure?.rest??before?.procedureRest,after?.procedure?.rest??after?.procedureRest)||
     !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
  // An assignment may target other active party members, but never changes
  // the target's sheet. The recipient list must still exist in the new view.
- return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)));
+ return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)&&(a.task!=='supportAll'||!active(before,id).roleCommitted&&!active(after,id).roleCommitted)));
 }
 export function canRetryCrowRole(a,before,after,observed){
  return sameRoleContext(a,before,after,observed)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));

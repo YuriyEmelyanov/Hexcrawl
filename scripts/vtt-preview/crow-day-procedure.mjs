@@ -1,3 +1,4 @@
+import {createCrowTreasure,settleCrowTreasure} from './crow-treasure-room.mjs';
 import {villagePrepaid,consumeVillagePrepaid} from './crow-village-employment.mjs';
 import {hasMiasma,miasmaBit,miasmaPair,miasmaPairs,normalizeMiasma,useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowEquipment} from './crow-equipment.mjs';
@@ -17,7 +18,8 @@ import {dawn} from '../../src/crowsDay.ts';
 import {isVttWeatherId,crowsWeatherRoleBanes,weatherAt} from '../../src/vttWeather.ts';
 import {advanceVttCalendar,vttCalendarMinute,isVttClimate} from '../../src/vttCalendar.ts';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
-import {expireDungeonRestLights} from './dungeon-exploration.mjs';
+import {expireDungeonRestLights,applyDungeonMagicOverflow} from './dungeon-exploration.mjs';
+import {crowRestBlocked} from './crow-wearables.mjs';
 import {changeDungeonClock} from './dungeon-clock.mjs';
 import {syncVttEffects} from '../../src/vttTimedEffects.ts';
 const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
@@ -57,8 +59,9 @@ const dictionaryKeys=(x,values)=>safeRecord(x)&&Object.entries(x).every(([k,v])=
 const validateRole=a=>a&&id(a.hero)&&validTask(a.task)&&Array.isArray(a.targets)&&a.targets.length<=3&&a.targets.every(id)&&new Set(a.targets).size===a.targets.length&&typeof a.targetText==='string'&&a.targetText.length<=160&&int(a.modifier,-12,12)&&int(a.edge,-2,2)&&
  (travelTasks[a.task].stats.length?travelTasks[a.task].stats.includes(a.stat):a.stat===undefined)&&
  (a.weatherBanes===undefined||int(a.weatherBanes,1,2)&&Array.isArray(a.faces))&&(a.tier===undefined||int(a.tier,1,3))&&(a.faces===undefined||Array.isArray(a.faces)&&a.faces.length===2&&a.faces.every(x=>int(x,1,10)))&&(a.total===undefined||int(a.total,-50,60))&&
- ['food','parts','claimed'].every(k=>a[k]===undefined||int(a[k],0,18));
-const validateCheck=c=>c&&(c.weatherApplied===undefined||c.category==='weather'&&c.done===true&&isVttWeatherId(c.weatherApplied))&&(c.plannedFrom===undefined||c.kind==='travel'&&validEncounterHex(c.plannedFrom))&&(c.cancelled===undefined||c.kind==='travel'&&c.cancelled===true&&c.done===true&&!c.battleSceneId)&&(c.hex===undefined||validEncounterHex(c.hex))&&(c.battleSceneId===undefined||id(c.battleSceneId))&&['travel','camp','shelter'].includes(c.kind)&&int(c.die,0,10)&&int(c.en,1,50)&&typeof c.done==='boolean'&&(c.skipped===undefined||typeof c.skipped==='boolean')&&(c.typeRoll===undefined||int(c.typeRoll,1,100))&&(c.category===undefined||c.category===encounterCategory(c.typeRoll))&&(c.detail===undefined||typeof c.detail==='string'&&c.detail.length<=500)&&(c.suggestion===undefined||c.suggestion&&['ru','en'].every(k=>typeof c.suggestion[k]==='string'&&c.suggestion[k].length<=500)&&(c.suggestion.weatherOptions===undefined||c.category==='weather'&&Array.isArray(c.suggestion.weatherOptions)&&c.suggestion.weatherOptions.length>0&&c.suggestion.weatherOptions.length<=3&&new Set(c.suggestion.weatherOptions).size===c.suggestion.weatherOptions.length&&c.suggestion.weatherOptions.every(isVttWeatherId))&&(c.suggestion.weatherClimates===undefined||c.category==='weather'&&Array.isArray(c.suggestion.weatherClimates)&&c.suggestion.weatherClimates.length===4&&new Set(c.suggestion.weatherClimates.map(x=>x?.climate)).size===4&&c.suggestion.weatherClimates.every(x=>x&&isVttClimate(x.climate)&&isVttWeatherId(x.weather)&&c.suggestion.weatherOptions?.includes(x.weather)))&&(c.suggestion.weatherAuto===undefined||c.category==='weather'&&c.suggestion.weatherAuto===true&&c.suggestion.weatherOptions?.length===1)&&(c.suggestion.actors===undefined||Array.isArray(c.suggestion.actors)&&c.suggestion.actors.length<=64&&c.suggestion.actors.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&int(x.n,1,100))));
+ ['food','parts','claimed'].every(k=>a[k]===undefined||int(a[k],0,18))&&
+ (a.claimedParts===undefined||a.task==='hunt'&&int(a.claimedParts,0,a.parts??0));
+const validateCheck=c=>c&&(c.weatherApplied===undefined||c.category==='weather'&&c.done===true&&isVttWeatherId(c.weatherApplied))&&(c.plannedFrom===undefined||c.kind==='travel'&&validEncounterHex(c.plannedFrom))&&(c.cancelled===undefined||c.kind==='travel'&&c.cancelled===true&&c.done===true&&!c.battleSceneId)&&(c.hex===undefined||validEncounterHex(c.hex))&&(c.battleSceneId===undefined||id(c.battleSceneId))&&['travel','camp','shelter'].includes(c.kind)&&int(c.die,0,10)&&int(c.en,1,50)&&typeof c.done==='boolean'&&(c.skipped===undefined||typeof c.skipped==='boolean')&&(c.typeRoll===undefined||int(c.typeRoll,1,100))&&(c.category===undefined||c.category===encounterCategory(c.typeRoll))&&(c.detail===undefined||typeof c.detail==='string'&&c.detail.length<=500)&&(c.suggestion===undefined||c.suggestion&&['ru','en'].every(k=>typeof c.suggestion[k]==='string'&&c.suggestion[k].length<=500)&&(c.suggestion.treasureReward===undefined||c.category==='traveler'&&['minor','major'].includes(c.suggestion.treasureReward))&&(c.suggestion.weatherOptions===undefined||c.category==='weather'&&Array.isArray(c.suggestion.weatherOptions)&&c.suggestion.weatherOptions.length>0&&c.suggestion.weatherOptions.length<=3&&new Set(c.suggestion.weatherOptions).size===c.suggestion.weatherOptions.length&&c.suggestion.weatherOptions.every(isVttWeatherId))&&(c.suggestion.weatherClimates===undefined||c.category==='weather'&&Array.isArray(c.suggestion.weatherClimates)&&c.suggestion.weatherClimates.length===4&&new Set(c.suggestion.weatherClimates.map(x=>x?.climate)).size===4&&c.suggestion.weatherClimates.every(x=>x&&isVttClimate(x.climate)&&isVttWeatherId(x.weather)&&c.suggestion.weatherOptions?.includes(x.weather)))&&(c.suggestion.weatherAuto===undefined||c.category==='weather'&&c.suggestion.weatherAuto===true&&c.suggestion.weatherOptions?.length===1)&&(c.suggestion.actors===undefined||Array.isArray(c.suggestion.actors)&&c.suggestion.actors.length<=64&&c.suggestion.actors.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&int(x.n,1,100))));
 const validMiasmaEvent=x=>x&&id(x.hero)&&['stress','laziness','jealousHelp'].includes(x.trigger)&&int(x.amount,1,x.trigger==='stress'?1:6);
 const validMiasmaLog=x=>Array.isArray(x)&&x.length<=100&&x.every(v=>validMiasmaEvent(v)&&Array.isArray(v.wounds)&&v.wounds.length<=6&&new Set(v.wounds).size===v.wounds.length&&v.wounds.every(n=>int(n,1,10))&&int(v.stamina,0,6));
 const lodgingKind=x=>['inn','home','guild'].includes(x);
@@ -70,7 +73,7 @@ const restKey=k=>typeof k==='string'&&/^(?:camp:[0-9]{1,2}|shelter|miasma:[a-f0-
 const planChoice=x=>x&&typeof x.enabled==='boolean'&&['master','all'].includes(x.audience);
 const restDebit=x=>Array.isArray(x)&&x.length<=5000&&x.every(r=>r&&id(r.id)&&id(r.owner)&&int(r.quantity,1,10000000)&&['food','feed','gold','destroy'].includes(r.kind));
 const validRest=r=>r&&['draft','event','miasma'].includes(r.phase)&&int(r.elapsed,0,1440)&&safeRecord(r.plan)&&Object.entries(r.plan).every(([k,v])=>restKey(k)&&planChoice(v))&&
- (r.draftId===undefined||id(r.draftId))&&(r.requester===undefined||id(r.requester))&&validEncounterHex(r.position)&&(r.phase==='draft'?r.elapsed===0&&r.requestId===undefined:r.requestId&&id(r.requestId)&&restDebit(r.debit)&&r.debit.every(x=>['food','feed','gold'].includes(x.kind))&&idsValid(r.members)&&idsValid(r.pets)&&idsValid(r.fed)&&idsValid(r.petFed)&&r.fed.every(x=>r.members.includes(x))&&r.petFed.every(x=>r.pets.includes(x))&&
+ (r.draftId===undefined||id(r.draftId))&&(r.requester===undefined||id(r.requester))&&validEncounterHex(r.position)&&(r.phase==='draft'?r.elapsed===0&&r.requestId===undefined:r.requestId&&id(r.requestId)&&restDebit(r.debit)&&r.debit.every(x=>['food','feed','gold'].includes(x.kind))&&idsValid(r.members)&&idsValid(r.pets)&&idsValid(r.fed)&&idsValid(r.petFed)&&r.fed.every(x=>r.members.includes(x))&&r.petFed.every(x=>r.pets.includes(x))&&(r.magicBlocked===undefined||idsValid(r.magicBlocked)&&r.magicBlocked.every(x=>r.members.includes(x)))&&
  Array.isArray(r.usedKeys)&&r.usedKeys.length<=300&&r.usedKeys.every(restKey)&&new Set(r.usedKeys).size===r.usedKeys.length&&(r.phase!=='event'||int(r.eventIndex,0,199)));
 export function validDayProcedure(p){
  if(!p||JSON.stringify(p).length>200000||!int(p.serial,1,10000000)||!Array.isArray(p.roles)||p.roles.length>100||!p.roles.every(validateRole)||new Set(p.roles.map(a=>a.hero)).size!==p.roles.length||
@@ -87,7 +90,7 @@ export function validDayProcedure(p){
  if(p.last?.activities!==undefined&&(!Array.isArray(p.last.activities)||p.last.activities.length>100||p.last.activities.some(x=>!x||!id(x.id)||!restActivities.includes(x.activity)||typeof x.applied!=='boolean'||(x.target!==undefined&&!id(x.target))||(x.amount!==undefined&&!int(x.amount,0,9999)))))return false;
  if(p.last?.elapsed!==undefined&&!int(p.last.elapsed,0,1440))return false;
  if(p.last&&(p.last.members!==undefined||p.last.recovered!==undefined)&&(!idsValid(p.last.members)||!idsValid(p.last.recovered)||!p.last.recovered.every(x=>p.last.members.includes(x))||p.last.recovered.length!==p.last.rested))return false;
- if(p.last?.missed!==undefined&&(!Array.isArray(p.last.missed)||p.last.missed.length>100||p.last.missed.some(x=>!x||!id(x.id)||typeof x.name!=='string'||x.name.length>80||(x.reason!==undefined&&!['food','sleep'].includes(x.reason)))))return false;
+ if(p.last?.missed!==undefined&&(!Array.isArray(p.last.missed)||p.last.missed.length>100||p.last.missed.some(x=>!x||!id(x.id)||typeof x.name!=='string'||x.name.length>80||(x.reason!==undefined&&!['food','sleep','magic'].includes(x.reason)))))return false;
  if(p.last?.members&&(!p.last.missed||new Set(p.last.missed.map(x=>x.id)).size!==p.last.missed.length||p.last.missed.some(x=>!p.last.members.includes(x.id)||p.last.recovered.includes(x.id)||!x.reason)||p.last.recovered.length+p.last.missed.length!==p.last.members.length))return false;
  if(p.last?.roles!==undefined&&(!Array.isArray(p.last.roles)||p.last.roles.length>100||!p.last.roles.every(validateRole)||new Set(p.last.roles.map(a=>a.hero)).size!==p.last.roles.length))return false;
  if(p.last?.checks!==undefined&&(!Array.isArray(p.last.checks)||p.last.checks.length>200||!p.last.checks.every(validateCheck)))return false;
@@ -105,9 +108,9 @@ export function procedureFor(room,master,controlled=[]){
  if(master)return {procedure:{...p,checks:p.checks.map(c=>c.battleSceneId&&room.battleScene?.id!==c.battleSceneId&&!room.battleSceneArchive?.[c.battleSceneId]?{...c,battleSceneMissing:true}:c)},procedureCamp:campPreview(room,p),procedureStats:activeCards(room).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges,miasmaJealousOf:c.crow.miasmaJealousOf}))};
  // Only the owner's non-guide result is public to that owner. Guide outcomes
  // can disclose Lost and remain secret; other actors' rolls are never projected.
- const roles=p.roles.filter(a=>controlled.some(c=>c.id===a.hero)).map(({hero,task,stat,targets,targetText,modifier,edge,tier,faces,total,weatherBanes,food,parts,claimed})=>({hero,task,stat,targets,targetText,modifier,edge,...(taskGroup(task)!=='guide'&&tier!==undefined&&{tier,...(faces&&{faces,total}),...(weatherBanes&&{weatherBanes}),...(food!==undefined&&{food}),...(parts!==undefined&&{parts}),...(claimed!==undefined&&{claimed})})}));
+ const roles=p.roles.filter(a=>controlled.some(c=>c.id===a.hero)).map(({hero,task,stat,targets,targetText,modifier,edge,tier,faces,total,weatherBanes,food,parts,claimed,claimedParts})=>({hero,task,stat,targets,targetText,modifier,edge,...(taskGroup(task)!=='guide'&&tier!==undefined&&{tier,...(faces&&{faces,total}),...(weatherBanes&&{weatherBanes}),...(food!==undefined&&{food}),...(parts!==undefined&&{parts}),...(claimed!==undefined&&{claimed}),...(claimedParts!==undefined&&{claimedParts})})}));
  const ownRest=p.rest&&campPreview(room,p).heroRows.filter(h=>controlled.some(c=>c.id===h.id)).map(h=>({
-  id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,
+  id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,...(h.magicBlocked&&{magicBlocked:true}),
   ...(room.dungeon&&p.rest.phase==='draft'&&{choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo}),
   lodgings:h.lodgings,lodging:h.lodging,lodgingVisit:h.lodgingVisit,lodgingPaid:h.lodgingPaid,lodgingGold:h.lodgingGold,lodgingInvalid:h.lodgingInvalid,
   plannedRations:(p.rest.phase==='draft'?h.used:(p.rest.debit??[]).filter(d=>d.owner===h.id&&d.kind==='food')).reduce((n,d)=>n+d.quantity,0)
@@ -118,7 +121,7 @@ export function procedureFor(room,master,controlled=[]){
   const activity=p.last.activities?.find(x=>x.id===c.id);
   return {id:c.id,name:c.name,recovered,...(!recovered&&reason&&{reason}),rations,...(activity&&{activity:{id:activity.id,activity:activity.activity,applied:activity.applied,...(activity.amount!==undefined&&{amount:activity.amount})}})};
  });
- return {procedureRoles:roles,procedureSerial:p.serial,...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges}))};
+ return {procedureRoles:roles,procedureSerial:p.serial,...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureRoleOpen:p.checks.length===0&&p.roles.some(x=>x.tier!==undefined)&&!room.expedition?.day?.spent,procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges}))};
 }
 const roleValid=(roles,room)=>{
  const guides=roles.filter(r=>taskGroup(r.task)==='guide'),scouts=roles.filter(r=>taskGroup(r.task)==='scout');
@@ -245,13 +248,14 @@ export function campPreview(room,p=baseProcedure(room)){
    if(res.ok){fresh-=useFresh;food=useFresh;provided=meal;ok=true;used=res.used;}
   }
   const activity=p.camp.activities[c.id]??'none',activityTarget=p.camp.activityTarget?.[c.id],choices=repairChoices(room,c.id);
-  const foodOk=ok,watchHours=activity==='goodSleep'||activity==='none'?0:(p.camp.watchHours?.[c.id]??(activity==='watch'?2:0));
-  const sleep=Math.min(p.camp.sleep,Math.max(0,p.camp.hours-watchHours));ok=foodOk&&sleep>=4;
+  const foodOk=ok,watchHours=activity==='goodSleep'?0:(p.camp.watchHours?.[c.id]??(activity==='watch'?2:0));
+  const sleep=Math.min(p.camp.sleep,Math.max(0,p.camp.hours-watchHours));
+  const magicBlocked=crowRestBlocked(c.crow)||activeRest&&p.rest.magicBlocked?.includes(c.id)===true;ok=foodOk&&sleep>=4&&!magicBlocked;
   const ordinary=[];for(let i=1;i<=10;i++)if(c.crow['wound'+i]===1)ordinary.push(i);
   const selectedWound=p.camp.wounds[c.id],wound=ordinary.includes(selectedWound)?selectedWound:ordinary[0]??0;
   const healTwo=p.camp.miasma&&hasMiasma(c.crow,5);
   const selectedWound2=p.camp.miasmaWound2?.[c.id],wound2=healTwo?(ordinary.includes(selectedWound2)&&selectedWound2!==wound?selectedWound2:ordinary.find(n=>n!==wound)??0):0;
-  return {id:c.id,name:c.name,choice,need,ok,foodOk,lodgings,lodging:reservation?.kind??'',lodgingVisit:visit?.id,lodgingPaid:paid,lodgingInvalid,lodgingGold:pay.used.reduce((n,x)=>n+x.quantity,0),activity,activityTarget,repairChoices:choices,watchHours,sleep,food,provided,used,ordinary,wound,wound2,healTwo,stamina:c.crow.stamina,maxStamina:c.crow.maxStamina,effort:c.crow.effort,maxEffort:c.crow.maxEffort,hireling:!!c.crow.hirelingProfile,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask??0,miasmaPermanent:c.crow.miasmaPermanent===1,miasmaEdges:c.crow.miasmaEdges??0,miasmaJealousOf:c.crow.miasmaJealousOf};
+  return {id:c.id,name:c.name,choice,need,ok,foodOk,...(magicBlocked&&{magicBlocked:true}),lodgings,lodging:reservation?.kind??'',lodgingVisit:visit?.id,lodgingPaid:paid,lodgingInvalid,lodgingGold:pay.used.reduce((n,x)=>n+x.quantity,0),activity,activityTarget,repairChoices:choices,watchHours,sleep,food,provided,used,ordinary,wound,wound2,healTwo,stamina:c.crow.stamina,maxStamina:c.crow.maxStamina,effort:c.crow.effort,maxEffort:c.crow.maxEffort,hireling:!!c.crow.hirelingProfile,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask??0,miasmaPermanent:c.crow.miasmaPermanent===1,miasmaEdges:c.crow.miasmaEdges??0,miasmaJealousOf:c.crow.miasmaJealousOf};
  });
  // Tend Wounds gives a second wound removal, not an extra bonus stacked
  // onto another 'two instead of one' condition. Both actors must finish.
@@ -315,7 +319,7 @@ export function campPreview(room,p=baseProcedure(room)){
  const cooldownUnknown=!threeDT&&priorUseful&&(minute===undefined||p.last.endedAt===undefined)&&!(currentDay!==undefined&&endedDay!==undefined&&currentDay-endedDay>=2880);
  const plan=deriveRestPlan(room,p,heroRows);
  const pendingMiasma=pendingMiasmaIds(p,heroRows);
- const ready=p.rest?.phase==='draft'&&!p.miasmaEvent&&!!cards.length&&timing&&(room.dungeon?!room.dungeon.encounters.length&&room.battleScene?.status!=='active':travelReady&&allRolesResolved(p,room))&&heroRows.every(h=>!h.lodgingInvalid);
+ const ready=p.rest?.phase==='draft'&&!p.miasmaEvent&&!!cards.length&&timing&&(room.dungeon?!room.dungeon.encounters.length&&room.battleScene?.status!=='active':travelReady&&allRolesResolved(p,room))&&heroRows.every(h=>!h.lodgingInvalid)&&heroRows.some(h=>!h.magicBlocked);
  return {heroRows,petRows,wages,debit:activeRest?[...p.rest.debit,...debit]:debit,miasmaEffects,fresh,checksReady:!!room.dungeon||travelReady,dungeonCooldownTracked:trackedDT&&!cooldownUnknown,enough,timing,cooldown,cooldownUnknown,needMiasma,plan,pendingMiasma,
  lastInterrupted:p.interrupted,eventIndex:p.rest?.eventIndex,canContinue:p.rest?.phase==='event',
  wagePending:(p.last?.wagePending??[]).map(w=>({...w,payers:cards.filter(c=>!c.crow.hirelingProfile).map(c=>({id:c.id,name:c.name,available:carried.filter(r=>itemKind(r)==='gold'&&r.holder===c.id).reduce((n,r)=>n+r.quantity,0)})),name:room.heroCards.find(c=>c.id===w.id)?.name??'NPC',available:carried.filter(r=>itemKind(r)==='gold'&&r.holder===w.payer).reduce((n,r)=>n+r.quantity,0),ok:!!w.payer&&w.payer!=='manual'&&carried.filter(r=>itemKind(r)==='gold'&&r.holder===w.payer).reduce((n,r)=>n+r.quantity,0)>=w.amount})),
@@ -490,7 +494,7 @@ function finishRest(room,p){
   let applied=false,amount,target;
   if(h.activity==='goodSleep'){applied=h.ok&&!h.hireling;if(applied)amount=1;}
   if(h.activity==='tend'){applied=!!h.tendApplied;if(applied){target=h.activityTarget;amount=h.tendExtra;}}
-  if(h.activity==='seclude')applied=!h.hireling&&p.camp.hours>h.sleep;
+  if(h.activity==='seclude')applied=!h.hireling&&!h.magicBlocked&&p.camp.hours>h.sleep;
   if(h.activity==='repair'&&h.repair&&inventory){
    const entry=inventory.entries.find(x=>x.id===h.repair.id&&x.holder===h.id&&x.quantity===1);
    if(entry){const cap=crowEquipment(entry.gear)?.defense;if(cap===h.repair.max){
@@ -514,7 +518,7 @@ function finishRest(room,p){
  room=resumeDungeonAfterRest(room);
  const outstanding=new Map((p.last?.wagePending??[]).map(w=>[w.id,{...w}]));
  for(const w of preview.wages.filter(()=>!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)){const old=outstanding.get(w.id);outstanding.set(w.id,{id:w.id,amount:Math.min(10000000,w.amount+(old?.amount??0)),payer:w.payer||old?.payer||'',manual:false,...(old?.deferred&&{deferred:true})});}
- const last={serial:p.serial,requestId:p.rest.requestId,text:'Camp completed',...(room.dungeon&&{dungeonRest:{id:room.dungeon.id,turn:room.dungeonClock.turn}}),...(room.calendar?.mode==='date-time'&&room.expedition.clock&&{endedAt:vttCalendarMinute(room.calendar)}),...(room.expedition.clock&&room.calendar?.date&&{endedDay:dayStamp(room.calendar)}),...(activities.length&&{activities}),elapsed:p.rest.elapsed,members:preview.heroRows.map(h=>h.id),recovered:preview.heroRows.filter(h=>h.ok).map(h=>h.id),missed:preview.heroRows.filter(h=>!h.ok).map(h=>({id:h.id,name:h.name,reason:h.foodOk?'sleep':'food'})),roles:p.roles,checks:p.checks,resources:receiptDebit,wages:[],wagePending:[...outstanding.values()],food:totals('food'),feed:totals('feed'),gold:totals('gold'),rested:preview.heroRows.filter(r=>r.ok).length,unpaid:outstanding.size,miasma:preview.miasmaEffects,miasmaLog:p.miasmaLog??[]};
+ const last={serial:p.serial,requestId:p.rest.requestId,text:'Camp completed',...(room.dungeon&&{dungeonRest:{id:room.dungeon.id,turn:room.dungeonClock.turn}}),...(room.calendar?.mode==='date-time'&&room.expedition.clock&&{endedAt:vttCalendarMinute(room.calendar)}),...(room.expedition.clock&&room.calendar?.date&&{endedDay:dayStamp(room.calendar)}),...(activities.length&&{activities}),elapsed:p.rest.elapsed,members:preview.heroRows.map(h=>h.id),recovered:preview.heroRows.filter(h=>h.ok).map(h=>h.id),missed:preview.heroRows.filter(h=>!h.ok).map(h=>({id:h.id,name:h.name,reason:h.magicBlocked?'magic':h.foodOk?'sleep':'food'})),roles:p.roles,checks:p.checks,resources:receiptDebit,wages:[],wagePending:[...outstanding.values()],food:totals('food'),feed:totals('feed'),gold:totals('gold'),rested:preview.heroRows.filter(r=>r.ok).length,unpaid:outstanding.size,miasma:preview.miasmaEffects,miasmaLog:p.miasmaLog??[]};
  if(!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)room=consumeVillagePrepaid(room,preview.heroRows.map(h=>h.id));
  const next=emptyProcedure(p.serial+1,defaultMiasma(room));next.last=last;
  return {...room,heroCards,inventory,roster,...(heroAccess&&{heroAccess}),expedition:{...room.expedition,procedure:next,day:{...dawn,base:room.expedition?.day?.base??null}},state:nextPlaybackRevision(room.state)};
@@ -530,12 +534,13 @@ function autoWeather(room,check){
  return installEncounterWeather(room,weather);
 }
 function continueRest(room,p,random){
- const effects=procedureEffects(p,room.expedition?.day?.mode??2);
  if(!isRestActive(p))return null;
+ const blocked=id=>p.rest.magicBlocked?.includes(id)||crowRestBlocked(cardBy(room,id)?.crow);
+ const effects=procedureEffects({...p,camp:{...p.camp,activities:Object.fromEntries(Object.entries(p.camp.activities).filter(([hero])=>!blocked(hero)))}},room.expedition?.day?.mode??2);
  if(p.rest.phase==='miasma')return advanceMiasma(room,p,random);
  // A previously resolved role can add another camp test; schedule checks
  // at two-hour increments (bounded by the actual camp duration).
- const length=p.camp.hours*60,secluded=p.camp.conceal||Object.entries(p.camp.activities).some(([hero,action])=>action==='seclude'&&p.camp.hours>Math.min(p.camp.sleep,Math.max(0,p.camp.hours-(p.camp.watchHours?.[hero]??0)))),events=room.dungeon?[{key:'camp:0',kind:'camp',minute:Math.min(length,p.camp.dungeonCheckMinute??length/2),en:Math.max(1,room.dungeon.en-Number(secluded))}]:[...(effects.shelter?[{key:'shelter',kind:'shelter',minute:0,en:1}]:[]),...(p.camp.outdoors?Array.from({length:effects.campChecks},(_,i)=>({key:'camp:'+i,kind:'camp',minute:Math.min(length,(i+1)*120),en:effects.campEN})):[])];
+ const length=p.camp.hours*60,secluded=p.camp.conceal||Object.entries(p.camp.activities).some(([hero,action])=>action==='seclude'&&!blocked(hero)&&p.camp.hours>Math.min(p.camp.sleep,Math.max(0,p.camp.hours-(p.camp.watchHours?.[hero]??0)))),events=room.dungeon?[{key:'camp:0',kind:'camp',minute:Math.min(length,p.camp.dungeonCheckMinute??length/2),en:Math.max(1,room.dungeon.en-Number(secluded))}]:[...(effects.shelter?[{key:'shelter',kind:'shelter',minute:0,en:1}]:[]),...(p.camp.outdoors?Array.from({length:effects.campChecks},(_,i)=>({key:'camp:'+i,kind:'camp',minute:Math.min(length,(i+1)*120),en:effects.campEN})):[])];
  for(const ev of events){
   if(p.rest.usedKeys.includes(ev.key))continue;
   recordRestKey(p,ev.key);
@@ -609,11 +614,22 @@ export function prepareCrowTravelDay(room,{random=Math.random}={}){
  }
  return validDayProcedure(p)?{...next,expedition:{...next.expedition,procedure:p},state:nextPlaybackRevision(next.state)}:null;
 }
-const roleOps=new Set(['crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay']);
+const roleOps=new Set(['crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay','crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler']);
 export const isCrowDayAction=a=>a.kind==='expedition'&&roleOps.has(a.op);
 export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,now=Date.now}={}){
  if(!hasPositions(room)||room.state.mapMode!=='crows'||!room.expedition)return null;
  const current=baseProcedure(room);
+ if(['crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler'].includes(a.op)){
+  if(!master||a.revision!==room.state.revision||a.serial!==current.serial)return null;
+  let next;
+  if(a.op==='crow-treasure-settle')next=settleCrowTreasure(room,a,{random});
+  else if(a.op==='crow-treasure-traveler'){
+   const check=current.checks[a.index];
+   if(!check||check.cancelled||!['minor','major'].includes(check.suggestion?.treasureReward)||!int(a.index,0,current.checks.length-1))return null;
+   next=createCrowTreasure(room,{kind:check.suggestion.treasureReward,recipient:a.recipient,source:'traveler:'+current.serial+':'+a.index,random});
+  }else if(id(a.requestId))next=createCrowTreasure(room,{kind:a.table,recipient:a.recipient,source:'gm:'+a.requestId,id:a.requestId,random});
+  return next&&next!==room?{...next,state:nextPlaybackRevision(room.state)}:next;
+ }
  if(a.op==='crow-pace'){
   const day=room.expedition.day??dawn;
   if(a.revision!==room.state.revision||a.serial!==current.serial||![1,2,3].includes(a.mode)||a.pacePrevious!==day.mode||day.spent||current.checks.length||current.roles.some(r=>r.tier!==undefined)||current.interrupted||current.rest)return null;
@@ -660,7 +676,8 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
  // Actual role dice are GM-only: guide failure can reveal that the party is lost.
  const recordRole=(c,r)=>{if(!r.faces)return;const tier=['','I','II','III'][r.tier],task=travelTasks[r.task];const ru=r.weatherBanes===2?' · двойная помеха: погода':r.weatherBanes===1?' · помеха: погода':'',en=r.weatherBanes===2?' · double bane: weather':r.weatherBanes===1?' · bane: weather':'';room=restEvent(room,'roll',c.name+' · '+task.ru+' · '+tier+ru,c.name+' · '+task.en+' · '+tier+en,'gm',[rollRecord(2,10,r.faces,r.total-sum(r.faces))]);};
  const unresolved=()=>orderedRoles(p).filter(x=>x.tier===undefined&&cardBy(room,x.hero));
- const resolveOne=target=>{const resolved=resolveRole(room,p,target,random);if(!resolved)return false;p.roles=p.roles.map(x=>x===target?resolved:x);const c=cardBy(room,target.hero);recordRole(c,resolved);if(resolved.faces&&miasmaEdgeCount(c.crow))updateCrow(c,useMiasmaEdges(c.crow));return true;};
+ const scoutTreasure=resolved=>{if(resolved.task!=='treasure'||resolved.tier<2)return true;const next=createCrowTreasure(room,{kind:'minor',recipient:resolved.hero,source:'scout:'+p.serial+':'+resolved.hero,random});if(!next)return false;room=next;return true;};
+ const resolveOne=target=>{const resolved=resolveRole(room,p,target,random);if(!resolved)return false;p.roles=p.roles.map(x=>x===target?resolved:x);const c=cardBy(room,target.hero);recordRole(c,resolved);if(resolved.faces&&miasmaEdgeCount(c.crow))updateCrow(c,useMiasmaEdges(c.crow));return scoutTreasure(resolved);};
  const resolvePending=()=>{for(const target of unresolved())if(!resolveOne(target))return false;return true;};
  if(a.op==='crow-camp-request'){
   p.checks=p.checks.filter(c=>c.kind==='travel');p.camp={...p.camp,resist:{},...(room.dungeon&&{outdoors:false,conceal:false,miasma:false,miasmaChosen:true,advanceDate:false,feed:'stock',lodging:{},dungeonCheckMinute:p.camp.hours*30,afterThreeDT:false})};
@@ -724,11 +741,16 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   // Once actual dice or deterministic results are committed, do not erase them to roll again. The GM may adjudicate an ordinary tier explicitly before travel checks.
   return null;
  }else if(a.op==='crow-role'){
-  if(p.checks.length||p.roles.some(x=>x.tier!==undefined)||!heroIds.has(a.hero)||!master&&!controlled.some(x=>x.id===a.hero))return null;
+  // The first committed check locks that actor, not unassigned or
+  // unresolved members. Travel encounter checks close all assignments.
+  if(p.checks.length||room.expedition?.day?.spent||p.roles.some(x=>x.hero===a.hero&&x.tier!==undefined)||!heroIds.has(a.hero)||!master&&!controlled.some(x=>x.id===a.hero))return null;
   if(a.task==='none'){p.roles=p.roles.filter(x=>x.hero!==a.hero);}
   else{
    const candidate={hero:a.hero,task:a.task,stat:a.stat,targets:a.targets??[],targetText:a.targetText??'',modifier:master?a.modifier??0:0,edge:master?a.edge??0:0};
    if(!validateRole(candidate))return null;
+   // Support must precede the check it modifies; do not silently change
+   // a committed result, even if a late helper is assigned before travel.
+   if(candidate.task==='supportAll'&&candidate.targets.some(id=>p.roles.some(r=>r.hero===id&&r.tier!==undefined)))return null;
    if(candidate.task==='supportMiasma'&&candidate.targets.length!==1||candidate.task==='supportAll'&&candidate.targets.length<1||!['supportMiasma','supportAll'].includes(candidate.task)&&candidate.targets.length)return null;
    if(candidate.task==='track'&&!candidate.targetText)return null;
    p.roles=[...p.roles.filter(x=>x.hero!==a.hero),candidate];
@@ -740,7 +762,7 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   if(!resolvePending())return null;
  }else if(a.op==='crow-role-roll'||a.op==='crow-role-override'){
   if(p.checks.length)return null;
-  const target=p.roles.find(x=>x.hero===a.hero); if(!target||target.claimed||!cardBy(room,target.hero))return null;
+  const target=p.roles.find(x=>x.hero===a.hero); if(!target||target.claimed||target.claimedParts||!cardBy(room,target.hero))return null;
   if(a.op==='crow-role-roll'){
    if(!master&&!controlled.some(x=>x.id===a.hero)||target.tier!==undefined)return null;
    // A risky role never jumps ahead of another pending risky role. The
@@ -749,17 +771,21 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
    if(index<0||pending.slice(0,index).some(r=>travelTasks[r.task].stats.length))return null;
    for(const role of pending.slice(0,index+1))if(!resolveOne(role))return null;
   }else{
-   if(!master||!int(a.tier,1,3)||target.tier===undefined||!target.faces)return null;
+   if(!master||!int(a.tier,1,3)||target.tier===undefined||!target.faces||target.task==='treasure'&&a.tier===1&&target.tier>=2&&room.expedition?.treasures?.some(r=>r.source==='scout:'+p.serial+':'+target.hero))return null;
    const resolved=resolveRole(room,p,target,random,a.tier);if(!resolved)return null;
    p.roles=p.roles.map(x=>x===target?resolved:x);
+   if(!scoutTreasure(resolved))return null;
   }
  }else if(a.op==='crow-role-claim'){
   const target=p.roles.find(x=>x.hero===a.hero);
-  const earned=target?.task==='forage'&&target.tier!==undefined?1:target?.food??0;
-  if(!target||!id(a.requestId)||!int(a.quantity,1,6)||a.quantity>earned-(target.claimed??0)||!heroIds.has(a.holder))return null;
-  const result=applyCrowStock(room.inventory,room.heroCards,[{id:'shared'},...(room.expedition?.stores??[])],{kind:'inventory-add',requestId:a.requestId,holder:a.holder,itemId:'crow-pt3-item-ration',name:'Ration',quantity:a.quantity,revision:a.revision},'master',h=>heroIds.has(h),a.revision,room.referenceLibrary,room.roster);
+  if(a.yield!==undefined&&!['food','parts'].includes(a.yield))return null;
+  const part=a.yield==='parts',field=part?'claimedParts':'claimed';
+  const earned=part?(target?.task==='hunt'&&target.tier===3?target.parts??0:0):target?.task==='forage'&&target.tier!==undefined?1:target?.food??0;
+  const itemId=part?'crow-pt3-item-creature-part-animal':'crow-pt3-item-ration';
+  if(!target||!id(a.requestId)||!int(a.quantity,1,part?5:6)||a.quantity>earned-(target[field]??0)||!heroIds.has(a.holder))return null;
+  const result=applyCrowStock(room.inventory,room.heroCards,[{id:'shared'},...(room.expedition?.stores??[])],{kind:'inventory-add',requestId:a.requestId,holder:a.holder,itemId,quantity:a.quantity,revision:a.revision},'master',h=>heroIds.has(h),a.revision,room.referenceLibrary,room.roster);
   if(!result||result.inventory===room.inventory)return null;
-  p.roles=p.roles.map(x=>x===target?{...x,claimed:(x.claimed??0)+a.quantity}:x);
+  p.roles=p.roles.map(x=>x===target?{...x,[field]:(x[field]??0)+a.quantity}:x);
   room={...room,...result};
  }else if(a.op==='crow-adjust'){
   if(!['adjustTravel','adjustRest'].includes(a.field)||!int(a.value,-10,10)||a.field==='adjustTravel'&&p.checks.some(c=>c.kind==='travel'))return null;
@@ -835,8 +861,9 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
     if(!restActivities.includes(value)||card.crow.hirelingProfile&&!['none','watch','manual','heal'].includes(value))return null;
     if(value==='seclude'&&Object.entries(p.camp.activities).some(([hero,action])=>hero!==a.hero&&heroIds.has(hero)&&action==='seclude'))return null;
     p.camp.activityTarget={...p.camp.activityTarget};delete p.camp.activityTarget[a.hero];
-    p.camp.watchHours={...p.camp.watchHours};if(value==='watch'){if(!p.camp.watchHours[a.hero])p.camp.watchHours[a.hero]=2;}else if(['none','goodSleep'].includes(value))delete p.camp.watchHours[a.hero];
+    p.camp.watchHours={...p.camp.watchHours};if(value==='watch'){if(p.camp.watchHours[a.hero]===undefined)p.camp.watchHours[a.hero]=2;}else if(value==='goodSleep')delete p.camp.watchHours[a.hero];else if(p.camp.activities[a.hero]==='watch'&&p.camp.watchHours[a.hero]===undefined)p.camp.watchHours[a.hero]=2;
    }
+   if(field==='watchHours'&&(!int(value,0,24)||value>0&&p.camp.activities[a.hero]==='goodSleep'))return null;
    if(field==='activityTarget'&&value!==''){
     const kind=p.camp.activities[a.hero];
     if(kind==='repair'){if(!repairChoices(room,a.hero).some(x=>x.id===value))return null;}
@@ -902,11 +929,11 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   const visit=activeCrowVillage(room);
   if(visit){const paid=preview.heroRows.filter(h=>h.lodging==='inn'&&!h.lodgingInvalid).map(h=>h.id);if(paid.length){p.lodgingPaid={...p.lodgingPaid,[visit.id]:[...new Set([...(p.lodgingPaid?.[visit.id]??[]),...paid])]};p.dayInnMeals=[...new Set([...(p.dayInnMeals??[]),...paid])];p.dayLodgingDebits=[...(p.dayLodgingDebits??[]),...debit.filter(d=>d.kind==='gold')];}}
   p.dayMeals=[...new Set([...(p.dayMeals??[]),...fed])];p.dayPetMeals=[...new Set([...(p.dayPetMeals??[]),...petFed])];
-  p.rest={...p.rest,phase:'event',requestId:a.requestId,debit,members:preview.heroRows.map(h=>h.id),pets:preview.petRows.map(h=>h.id),fed,petFed,usedKeys:[]};
+  p.rest={...p.rest,phase:'event',requestId:a.requestId,debit,members:preview.heroRows.map(h=>h.id),pets:preview.petRows.map(h=>h.id),fed,petFed,usedKeys:[],...(preview.heroRows.some(h=>h.magicBlocked)&&{magicBlocked:preview.heroRows.filter(h=>h.magicBlocked).map(h=>h.id)})};
   const inventory=spentStock(room,{debit});
   const heroCards=inventory?retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary):room.heroCards;
   room={...room,inventory,heroCards};
-  if(room.dungeon){const clock=room.dungeonClock;room={...room,dungeonClock:{...clock,runningSince:null,elapsedMs:(clock.durationMinutes??30)*60000}};}
+  if(room.dungeon){const clock=room.dungeonClock;room=applyDungeonMagicOverflow(room,random);room={...room,dungeonClock:{...clock,runningSince:null,elapsedMs:(clock.durationMinutes??30)*60000}};}
   room=restEvent(room,'start','Отдых начат','Rest started');
   return continueRest(room,p,random);
 
