@@ -1,3 +1,4 @@
+import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
 import {getClassicCreature} from './creature-catalog.mjs';
@@ -152,7 +153,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const stock=(carried?.entries??[]).filter(a=>a.holder===id);
  const gear=stock.reduce((s,a)=>s+a.quantity,0);
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
- if(crows||room.state.mapMode==='classic')result.avatar=heroAvatarSource(card);
+ if(crows||room.state.mapMode==='classic'){const npc=room.villageNpcs?.people.find(n=>n.id===card.id&&n.employment);result.avatar=npc?villageNpcPortrait(npc.portraitId):heroAvatarSource(card);}
  if(crows){
    const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';

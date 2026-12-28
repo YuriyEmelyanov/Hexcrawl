@@ -18,8 +18,9 @@ export function readClassicCompanion(value:unknown):ClassicCompanion|null {
     (x.role==='mount'?p.size<2||x.seats<1:x.seats!==0))return null;
   return {role:x.role,templateId:x.templateId,seats:x.seats};
 }
-export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger};
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger; manualUndo?:ManualHeroUndo; villageNpcPortrait?:string; villageNpcContact?:import('./VttVillageNpcs').VillageNpcContact};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
+type ManualHeroUndo = {actor:string; revision:number; before:Record<string,unknown>; after:Record<string,unknown>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
   id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; hirelingProfile?:string; hirelingPlayerId?:string; hirelingFamily?:string; hirelingName?:string; hirelingMaxPower?:number; classicCompanion?:ClassicCompanion; companionName?:string; companionSpecialty?:string; companionPlayerId?:string; cardRevision?: number; bundle?: HeroCardBundle;
@@ -96,7 +97,9 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
     if(companion===null||companion&&crow)return null;
     const crowEdit = readCrowEdit(item.crowEdit,item.revision);
     if (crowEdit === null) return null;
-    cards.push({...fields, ...(companion&&{classicCompanion:companion}), ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
+    const card:HeroCard={...fields, ...(companion&&{classicCompanion:companion}), ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision};
+    const manualUndo=readManualHeroUndo(item.manualUndo,card);
+    cards.push(manualUndo?{...card,manualUndo}:card);
   }
   return cards;
 }
@@ -198,10 +201,109 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
   // The committed command necessarily started before this accepted revision.
   const floor = accepted.length > editWindow ? accepted.shift()!.revision : current.floor;
   const updated = cards.map(card => card !== previous ? card :
-    {...card,...normalized,crow,revision,crowEdit:{floor,accepted}});
+    {...withoutManualUndo(card),...normalized,crow,revision,crowEdit:{floor,accepted}});
   return withinBudget(updated) ? updated : null;
 }
 
+
+// A deliberately narrow one-step editor undo, not a game-state rollback.
+// Vitals, equipment, XP, inventory and player actions never enter this record.
+// The saved card revision is required even if an intervening operation happened
+// to restore the value: another operation must not be overwritten.
+const manualFields = new Set(['name','description','avatarId','classicFields',
+  'crow.notes','crow.background','crow.feature','crow.trait','crow.skills',
+  'crow.npc','crow.relationship','crow.benefit','crow.rules','crow.generatedText']);
+const ruleSourceFields=new Set(['crow.background','crow.feature','crow.trait','crow.skills','crow.relationship','crow.benefit']);
+function sameValue(a:unknown,b:unknown):boolean {
+  if(Object.is(a,b))return true;
+  if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((item,i)=>sameValue(item,b[i]));
+  const x=asRecord(a),y=asRecord(b);
+  return Boolean(x&&y&&Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(key=>own(y,key)&&sameValue(x[key],y[key])));
+}
+const nullable=(v:unknown)=>v===undefined?null:v;
+function withoutManualUndo(card:HeroCard){const {manualUndo:_removed,...rest}=card;return rest;}
+function undoValue(card:HeroCard,key:string){
+  return nullable(key.startsWith('crow.') ? card.crow?.[key.slice(5)] : (card as unknown as Record<string,unknown>)[key]);
+}
+function manualDelta(before:HeroCard,after:HeroCard):Record<string,unknown>|null {
+  const values:Record<string,unknown>={};
+  const add=(key:string,a:unknown,b:unknown)=>{if(!sameValue(a,b))values[key]=nullable(a);};
+  for(const field of ['name','description','avatarId','classicFields'] as const)add(field,before[field],after[field]);
+  if(Boolean(before.crow)!==Boolean(after.crow))return null;
+  for(const field of new Set([...Object.keys(before.crow??{}),...Object.keys(after.crow??{})]))
+    add('crow.'+field,before.crow?.[field],after.crow?.[field]);
+  const keys=Object.keys(values);
+  if(!keys.length||keys.some(key=>!manualFields.has(key)))return null;
+  if(keys.some(key=>key==='crow.rules'||key==='crow.generatedText')&&!keys.some(key=>ruleSourceFields.has(key)))return null;
+  // Classic maximum/current fields can represent combat HP. A pure current
+  // value change is not undoable, even if a caller marks it as an editor action.
+  if(keys.includes('classicFields')){
+    const prior=before.classicFields??[],next=after.classicFields??[];
+    if(prior.some(a=>a.kind==='maximum'&&next.some(b=>b.id===a.id&&b.kind==='maximum'&&a.current!==b.current)))return null;
+  }
+  return values;
+}
+function restoreManualValues(card:HeroCard,values:Record<string,unknown>):HeroCard|null {
+  const next={...card} as HeroCard;
+  const raw={...card.crow};
+  for(const [key,value] of Object.entries(values)){
+    const target=key.startsWith('crow.')?raw:next;
+    const field=key.startsWith('crow.')?key.slice(5):key;
+    if(value===null)delete (target as Record<string,unknown>)[field];
+    else (target as Record<string,unknown>)[field]=value;
+  }
+  const fields=readHeroCardFields(next),crow=card.crow===undefined?undefined:readCrow(raw);
+  if(!fields||crow===null)return null;
+  return {...next,...fields,...(crow&&{crow})};
+}
+function readManualHeroUndo(value:unknown,card:HeroCard):ManualHeroUndo|undefined {
+  const x=asRecord(value);
+  if(!x||card.archived||typeof x.actor!=='string'||!uuid.test(x.actor)||x.revision!==card.revision)return;
+  const before=asRecord(x.before),after=asRecord(x.after);
+  if(!before||!after||Array.isArray(before)||Array.isArray(after))return;
+  const keys=Object.keys(before);
+  if(!keys.length||keys.length!==Object.keys(after).length||
+    keys.some(key=>!manualFields.has(key)||!own(after,key)||!sameValue(undoValue(card,key),after[key])))return;
+  const restored=restoreManualValues(card,before);
+  const delta=restored&&manualDelta(restored,card);
+  if(!delta||keys.length!==Object.keys(delta).length||keys.some(key=>!own(delta,key)||!sameValue(delta[key],before[key])))return;
+  return {actor:x.actor,revision:card.revision,before,after};
+}
+export function manualHeroUndoRevision(card:HeroCard,actor:string):number|undefined {
+  const undo=readManualHeroUndo(card.manualUndo,card);
+  return undo?.actor===actor?undo.revision:undefined;
+}
+export function recordManualHeroUndo(previous:HeroCard[],cards:HeroCard[],id:string,actor:string):HeroCard[] {
+  const before=previous.find(c=>c.id===id),after=cards.find(c=>c.id===id);
+  if(!before||!after||before.revision===after.revision||!uuid.test(actor))return cards;
+  const delta=manualDelta(before,after);
+  if(!delta)return cards;
+  const expected=Object.fromEntries(Object.keys(delta).map(key=>[key,undoValue(after,key)]));
+  const next=cards.map(card=>card!==after?card:{...card,manualUndo:{actor,revision:after.revision,before:delta,after:expected}});
+  // Never make an ordinary edit fail only because its optional undo record
+  // exceeds the campaign's existing bounded hero data budget.
+  return withinBudget(next)?next:cards;
+}
+export function removeStaleManualHeroUndo(cards:HeroCard[]):HeroCard[] {
+  return cards.some(card=>card.manualUndo&&!readManualHeroUndo(card.manualUndo,card))
+    ?cards.map(card=>{
+      if(!card.manualUndo||readManualHeroUndo(card.manualUndo,card))return card;
+      const {manualUndo:_removed,...rest}=card;return rest;
+    }):cards;
+}
+export function undoManualHeroEdit(cards:HeroCard[],id:string,actor:string,revision:number):HeroCard[]|null {
+  const card=cards.find(c=>c.id===id);
+  if(!card||card.revision!==revision||card.revision>=Number.MAX_SAFE_INTEGER)return null;
+  const undo=readManualHeroUndo(card.manualUndo,card);
+  if(!undo||undo.actor!==actor)return null;
+  const next=restoreManualValues(card,undo.before);
+  if(!next)return null;
+  const {manualUndo:_removed,...rest}=next;
+  // Do not reopen old accepted editor commands. Preserve the existing
+  // idempotency ledger and move the floor beyond all earlier edits.
+  const result=cards.map(c=>c!==card?c:{...rest,revision:revision+1,...(c.crow&&{crowEdit:{floor:revision+1,accepted:[]}})});
+  return withinBudget(result)?result:null;
+}
 export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): HeroCard[] | null {
   if (typeof action.id !== 'string') return null;
   const exactFields = (a: HeroCard, b: HeroCardFields & {id?:string}) => a.name === b.name && a.description === b.description &&
@@ -225,7 +327,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
       keepCrowProfileSource(previous.crow,crow,Object.keys(crow).concat(Object.keys(previous.crow)).filter(key=>crow[key]!==previous.crow?.[key]));
     if (action.cardRevision === previous.revision - 1 && exactFields(previous, nextFields) && JSON.stringify(crow) === JSON.stringify(previous.crow)) return cards;
     if (action.cardRevision !== previous.revision) return null;
-    const updated = cards.map(card => card === previous ? {...card, ...nextFields, ...(crow && {crow}), revision:card.revision + 1} : card);
+    const updated = cards.map(card => card === previous ? {...withoutManualUndo(card), ...nextFields, ...(crow && {crow}), revision:card.revision + 1} : card);
     return withinBudget(updated) ? updated : null;
   }
 

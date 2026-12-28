@@ -8,7 +8,7 @@ import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, mountClassicStock, classicCardBundle, readClassicCardBundle, openCharacters, backToMap, openChat, openVillage, onBattleHeroes
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, mountClassicStock, classicCardBundle, readClassicCardBundle, openCharacters, backToMap, openChat, openVillage, openNpc, onBattleHeroes
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -105,7 +105,25 @@ export function setupHeroAccess(path, headers, fragment, {
   const portableStatus=document.createElement('p');portableStatus.setAttribute('role','status');portableStatus.hidden=true;
   creation.insertBefore(portableOpen,createButton);
   portableButtons.append(portableRetry,portableInput,portableStatus);
-  rosterActions.append(portableSave,trash);
+  const undoEditor=document.createElement('button');undoEditor.type='button';undoEditor.className='crow-roster-icon-undo';
+  undoEditor.textContent='↶';undoEditor.hidden=true;undoEditor.dataset.manualHeroUndo='';
+  // Keep the focusout editor from racing a just-pressed undo.
+  undoEditor.onpointerdown=event=>event.preventDefault();
+  undoEditor.onclick=()=>{
+    if(busy||!currentCard||newCardId)return;
+    const live=cards.find(card=>card.id===currentCard.id);
+    if(live?.manualUndoRevision!==live?.revision)return;
+    const active=document.activeElement;
+    // Do not discard an uncommitted editor just to undo a confirmed action.
+    // draftEdited is not evidence of this: it may remain true after blur saved.
+    if(inline.hasDraft(live.id)||(active?.matches('input:not([type=checkbox]),textarea,select')&&
+       (form.contains(active)||classicIdentityHost.contains(active)))){
+      notify(tr('Сначала завершите текущую правку.','Finish the current edit first.'));return;
+    }
+    void submitAction({kind:'undo-manual-hero-edit',id:live.id,cardRevision:live.revision},
+      data=>{draftEdited=false;applyProjection(data);},tr('Правка уже изменилась.','The edit is no longer current.'),tr('Не удалось отменить правку.','Could not undo the edit.'),true);
+  };
+  rosterActions.append(undoEditor,portableSave,trash);
   rosterStrip.after(trashPanel,portableButtons);
   const credentials=document.createElement('details');
   const credentialsTitle=document.createElement('summary');credentials.append(credentialsTitle);
@@ -184,7 +202,7 @@ export function setupHeroAccess(path, headers, fragment, {
   function editAction(base,change) {
     const currentRevision = cards.find(card => card.id === base.id)?.revision ?? base.revision;
     pendingEdit = crowSaveIntent(pendingEdit,base.id,currentRevision,change);
-    return {kind:'edit-assigned-hero',id:base.id,cardRevision:pendingEdit.revision,requestId:pendingEdit.id,crowChange:change};
+    return {kind:'edit-assigned-hero',id:base.id,cardRevision:pendingEdit.revision,requestId:pendingEdit.id,crowChange:change,manualHeroEdit:true};
   }
 
   const villageTitle=card=>card?.villageNames?.[ru?'ru':'en']??card?.villageName;
@@ -211,7 +229,7 @@ export function setupHeroAccess(path, headers, fragment, {
       cancel:(path,value)=>{
         if(path==='name'){name.value=value??'';showNameEditor(false);renameButton.focus({preventScroll:true});}
       },
-      send:(id,intent,changes)=>submitAction({kind:'edit-assigned-hero',id,cardRevision:intent.revision,requestId:intent.id,crowChange:changes},data=>{
+      send:(id,intent,changes)=>submitAction({kind:'edit-assigned-hero',id,cardRevision:intent.revision,requestId:intent.id,crowChange:changes,manualHeroEdit:true},data=>{
         if(!form.contains(document.activeElement)&&document.activeElement!==name)draftEdited=false;
         if(currentCard?.id===id&&name.value.trim()===changes.values.name)showNameEditor(false);
         applyProjection(data);
@@ -404,7 +422,11 @@ export function setupHeroAccess(path, headers, fragment, {
     rosterActions.hidden=!heroShell()||!authorized||!selfRegistration||!currentCard||Boolean(newCardId);
     if(rosterActions.hidden||removalCard!==currentCard?.id){trashPanel.hidden=true;trash.setAttribute('aria-expanded','false');}
     removalCard=currentCard?.id;
-    trash.disabled=archiveButton.disabled=busy;
+    const undoCard=currentCard&&cards.find(card=>card.id===currentCard.id);
+    undoEditor.hidden=rosterActions.hidden||!undoCard||undoCard.manualUndoRevision!==undoCard.revision;
+    undoEditor.disabled=busy;undoEditor.title=tr('Отменить правку','Undo last edit');
+    undoEditor.setAttribute('aria-label',undoEditor.title);
+    trash.hidden=!!currentCard?.villageNpcPortrait;trash.disabled=archiveButton.disabled=busy;
     trash.setAttribute('aria-label',crows?tr('Управление удалением персонажа','Manage character removal'):tr('Архивировать персонажа','Archive character'));
     trash.title=tr('Архивировать персонажа','Archive character');
     archiveButton.textContent=tr('Убрать в архив','Move to archive');
@@ -498,7 +520,7 @@ export function setupHeroAccess(path, headers, fragment, {
     inventoryHost.classList.toggle('classic-play-inventory',classicShell);
     if (classicShell && currentCard && !newCardId) {
       classicIdentity??=createHeroIdentity(classicIdentityHost,(card,key,value)=>submitAction(
-        {kind:'edit-assigned-hero',id:card.id,cardRevision:card.revision,card:{name:card.name,description:card.description,[key]:value}},
+        {kind:'edit-assigned-hero',id:card.id,cardRevision:card.revision,card:{name:card.name,description:card.description,[key]:value},manualHeroEdit:true},
         applyProjection,'','',true),section=>classicSlots?.setSection(section));
       classicIdentity.update(cards.find(card=>card.id===currentCard.id),ru,busy);
     } else if(classicIdentity) {
@@ -561,6 +583,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet.setVillages(heroVillages.map(village=>({...village,name:village.names?.[ru?'ru':'en']??village.name})),
         openVillage,playing?(liveCard?.villageChoiceId??''):undefined);
       crowSheet.setVillageName(villageTitle(liveCard), liveCard?.readOnlyFields?.includes('village'));
+      crowSheet.setNpcContact(liveCard?.villageNpcContact,openNpc);
       crowSheet.setProgression(liveCard?change=>submitAction({kind:'crow-progression',id:liveCard.id,
         cardRevision:cards.find(card=>card.id===liveCard.id)?.revision??liveCard.revision,
         requestId:crypto.randomUUID(),...change},applyProjection,'','',true):undefined);
@@ -984,7 +1007,13 @@ export function setupHeroAccess(path, headers, fragment, {
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
         replayedTransport=true;
-        return request(access, action);
+        return request(access, action).catch(replayError=>{
+          // Import has a server receipt keyed by the original request ID.
+          // One final authoritative replay resolves two lost acknowledgements
+          // automatically, without creating a second copy.
+          if(action.kind!=='import-crow-hero'||attempt!==generation||access!==token)throw replayError;
+          return request(access,action);
+        });
       });
       if (attempt !== generation || access !== token) return;
       if (data?.authorized) {
@@ -1091,7 +1120,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const creating = Boolean(newCardId);
     const action = creating ? {kind:'create-player-hero', id:newCardId, card}
       : crows && originalCard?.id === currentCard.id ? editAction(originalCard,crowSheetChanges(originalCard,card))
-      : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card};
+      : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card,manualHeroEdit:true};
     void submitAction(action, data => {
       newCardId = undefined;
       if (creating) paperDraft = undefined;

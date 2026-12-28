@@ -1231,3 +1231,18 @@ p.readable-prose[hidden], .guest-world-name[hidden] { display:none; }
 .vtt-dungeon-encounter-actions {display:flex;flex-wrap:wrap;gap:.25rem}
 .vtt-dungeon-en {display:flex;align-items:center;gap:.25rem;white-space:nowrap}
 .vtt-dungeon-urgent {display:block;text-align:center;color:#dd997f;font-size:.73rem;line-height:1.1}
+
+.place-npcs{display:grid;gap:.45rem;margin-block:.6rem;min-width:0}
+.place-npc{border:1px solid var(--ink-border);border-radius:.25rem;padding:.35rem;min-width:0}
+.place-npc-head{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:.45rem}
+.place-npc-head img,.place-npc img{width:42px;height:42px;object-fit:contain;flex:none}
+.place-npc-head small{color:var(--ink-muted);overflow-wrap:anywhere}
+.place-npc details{margin-top:.25rem;overflow-wrap:anywhere}
+.place-npc-edit{display:grid;gap:.3rem;min-width:0}
+.place-npc label,.place-npc-edit label{display:block;min-width:0}
+.place-npc select,.place-npc input:not([type=checkbox]),.place-npc textarea,.place-npc-edit input,.place-npc-edit textarea{display:block;max-width:100%;width:100%;box-sizing:border-box}
+.place-npc-connect{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}
+.place-npc-connect select{flex:1}
+.place-npc p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.35rem 0}
+.place-npc-link{display:flex;align-items:center;gap:.45rem;min-width:0;text-align:left}
+.place-npc-link img{width:36px;height:36px;flex:none;object-fit:contain}

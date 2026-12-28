@@ -14,6 +14,7 @@ export function focusCrowName(name: HTMLInputElement, trigger: HTMLButtonElement
 export function createCrowSheet(host: HTMLElement, ru: boolean): {
   load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string, preserveView?: boolean, description?:string): void;
   setVillageName(name?: string, readOnly?: boolean): void;
+  setNpcContact(contact?: import('../../src/VttVillageNpcs').VillageNpcContact, open?:(contact:import('../../src/VttVillageNpcs').VillageNpcContact)=>void):void;
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void, currentSelection?:string): void;
   setActionResult(record?:import('../../src/vttChat').CrowItemActivationRecord,openChat?:()=>void):void;
   setStock(rows: InventoryRow[]): void;

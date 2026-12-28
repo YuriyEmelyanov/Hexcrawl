@@ -256,6 +256,8 @@ export function createCrowSheet(host, ru) {
   let progressAct,progressOpen=false,progressBusy=false,progressError='',progressFingerprint='';
   const hirelingFact=document.createElement('div');hirelingFact.dataset.crowHireling='';hirelingFact.hidden=true;
   const hirelingAbout=document.createElement('section');hirelingAbout.dataset.crowHirelingAbout='';hirelingAbout.hidden=true;
+  let linkedNpc;
+  const linkedNpcLine=document.createElement('button');linkedNpcLine.type='button';linkedNpcLine.className='secondary place-npc-link';linkedNpcLine.dataset.crowNpcContact='';linkedNpcLine.hidden=true;
   function refreshHireling(){
     const hire=confirmed?.hirelingProfile&&hirelingProfile(confirmed.hirelingProfile);
     hirelingFact.hidden=!hire||!playing||section!=='sheet';
@@ -263,8 +265,9 @@ export function createCrowSheet(host, ru) {
     // Never leave invisible progression or relationship fields editable.
     for(const key of ['xp','background','trait','feature','npc','relationship','benefit']){
       const input=inputs.get(key);if(!input)continue;
-      const label=input.closest('label');const wrapper=label?.closest('[data-crow-inline-row]')??label;if(wrapper)wrapper.hidden=Boolean(hire);
+      const label=input.closest('label');const wrapper=label?.closest('[data-crow-inline-row]')??label;if(wrapper)wrapper.hidden=Boolean(hire)||key==='npc'&&Boolean(linkedNpc);
     }
+    linkedNpcLine.hidden=Boolean(hire)||!linkedNpc;
     const relationTitle=relationships.querySelector('h4');if(relationTitle)relationTitle.textContent=hire?tr('Деревня найма','Village of hire'):tr('Деревня и связь','Village and connection');
     const trainingTitle=background.querySelector('h4');if(trainingTitle)trainingTitle.textContent=hire?tr('Специализации','Expertises'):tr('Предыстория и обучение','Background and training');
     const label=hire&&[tr('Наёмник','Hireling'),hire.name[ru?'ru':'en'],tr('Мощь','Power')+' '+hire.power,hirelingWage(hire.id)+' gc/'+tr('день','day')].join(' · ');
@@ -442,7 +445,7 @@ export function createCrowSheet(host, ru) {
   attributes.className='crow-profile-attributes';
   identity.append(identitySlot,story);
   base.append(statbar,attributes,aboutArmor,aboutWounds);
-  relationships.append(villageStatus);
+  relationships.append(villageStatus,linkedNpcLine);
   const aboutGrid=document.createElement('div');aboutGrid.className='crow-about-grid';
   aboutGrid.append(identity,base,background,relationships);
   box.append(aboutGrid);
@@ -1949,6 +1952,13 @@ export function createCrowSheet(host, ru) {
       renderStock();renderProgression();
     },
     setVillageName,
+    setNpcContact(contact,open){
+      linkedNpc=contact;linkedNpcLine.replaceChildren();
+      if(contact){const img=document.createElement('img');img.src=contact.portrait;img.alt='';img.draggable=false;
+        linkedNpcLine.append(img,document.createTextNode(tr('Значимый человек: ','Village contact: ')+contact.name));}
+      linkedNpcLine.onclick=()=>{if(contact)open?.(contact);};linkedNpcLine.disabled=!open||!contact?.pointId;inputs.get('npc').readOnly=Boolean(contact);
+      refreshHireling();
+    },
     identitySlot,
     folio(existing) {
       if(foliated===existing)return;

@@ -36,6 +36,7 @@ try{
  const a=edge(0,0,0,1),b=edge(1,0,0,1),c=edge(1,0,1,1),d=edge(2,0,1,1);
  const first=a.to.key===b.from.key||a.to.key===b.to.key?a:{...a,from:a.to,to:a.from};
  file.map.rivers=[river(1,[first,b,c,d])];file.counters.nextRiverId=2;
+ file.map.toponyms.names['river:1']={ru:'Серебряная река',en:'Silver River',kind:'river',model:'germanic',revision:1};
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
  await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'riverbank.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
@@ -49,6 +50,7 @@ try{
  await home.waitFor();
  assert.equal(await map.locator('[data-cell]').count(),1);
  assert.equal(await map.locator('[data-route-kind=river]').count(),1);
+ assert.equal(await map.locator('[data-route-kind=river] title').textContent(),'Серебряная река');
  for(let q=1;q<=2;q++){
   await clickVttNeighbor(guest,0);
   await gm.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
@@ -65,5 +67,6 @@ try{
  await guest.reload();await home.waitFor();
  assert.equal(await map.locator('[data-cell]').count(),3,'three forest hexes remain connected after reconnect');
  assert.equal(await map.locator('[data-route-kind=river]').count(),4,'all river sections survive reconnect');
+ assert.deepEqual(await map.locator('[data-route-kind=river] title').allTextContents(),Array(4).fill('Серебряная река'),'all remembered river strokes retain their authorized name');
  console.log('Foot riverbank: 3 forest hexes and home remain visible over continuous bends and reconnect');
 }finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

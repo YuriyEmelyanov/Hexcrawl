@@ -205,3 +205,14 @@ test('weather banes respect calendar bounds and disabled weather, and cancel wit
  const original=proc(r).roles[0];r=action(r,'crow-role-override',{hero:one,tier:3},true,[],()=>{throw Error('override rerolled');});assert.ok(r);
  const overridden=proc(r).roles[0];assert.deepEqual(overridden.faces,original.faces);assert.equal(overridden.weatherBanes,2);assert.equal(overridden.tier,3);
 });
+
+test('specific NPC prepaid first day does not produce second wage; next day uses existing explicit payment',()=>{
+ let {room:r,hench,one,money}=setup();
+ r={...r,villageNpcs:{version:1,people:[{id:hench,prepaid:true,employment:{playerId:uuid(),payerId:one}}],links:{}}};
+ const rest=room=>{let s=room;for(let i=0;i<2;i++)s=action(s,'crow-check',{kindOf:'travel',skip:true});s=action(s,'crow-camp-request');s=action(s,'crow-camp-set',{field:'miasma',value:false});s=action(s,'crow-camp-plan',{key:'all',enabled:false});return s;};
+ let pending=rest(r);assert.equal(campPreview(pending,proc(pending)).wages.length,0);
+ const done=action(pending,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);assert.equal(qty(done,money),50);assert.equal(proc(done).last.unpaid,0);assert.equal(done.villageNpcs.people[0].prepaid,false);
+ pending=rest(done);assert.equal(campPreview(pending,proc(pending)).wages[0].amount,20);
+ pending=action(pending,'crow-camp-set',{field:'wages',hero:hench,value:one});pending=action(pending,'crow-camp-set',{field:'afterThreeDT',value:true});const second=action(pending,'crow-confirm-camp',{requestId:uuid(),afterThreeDT:true});assert.ok(second);assert.equal(proc(second).last.unpaid,1);assert.equal(qty(second,money),50);
+ const paid=action(second,'crow-wages-pay',{hero:hench,payer:one});assert.ok(paid);assert.equal(qty(paid,money),30);assert.equal(action(paid,'crow-wages-pay',{hero:hench,payer:one}),null);
+});

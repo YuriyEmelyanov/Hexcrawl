@@ -253,6 +253,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);
   useEffect(() => {
+    crowSheet.current?.setNpcContact(cards.find(card=>card.id===draftId)?.villageNpcContact);
+  }, [cards,crows,draftId,ru]);
+  useEffect(() => {
     crowSheet.current?.setVillages(villages ?? [],openVillage);
   }, [villages, openVillage, crows, draftId, crow, ru]);
   useEffect(() => {
@@ -515,7 +518,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
             }
             if(!await portable?.export(draft.id))setPortableMessage('unavailable');
           }}/>}
-        {lifecycle&&<button type="button" disabled={disabled} aria-label={crows?(ru?'Управление удалением персонажа':'Manage character removal'):(ru?'Архивировать персонажа':'Archive character')} className="crow-roster-icon-trash"
+        {lifecycle&&!cards.find(c=>c.id===draft.id)?.villageNpcPortrait&&<button type="button" disabled={disabled} aria-label={crows?(ru?'Управление удалением персонажа':'Manage character removal'):(ru?'Архивировать персонажа':'Archive character')} className="crow-roster-icon-trash"
           title={crows?(ru?'Архивировать или удалить':'Archive or delete'):(ru?'Архивировать персонажа':'Archive character')} aria-expanded={archiveConfirm===draft.id}
           onClick={()=>{setRosterMenu('closed');setArchiveConfirm(archiveConfirm===draft.id?undefined:draft.id);setDeleteConfirm(false);setArchiveError(undefined);}}>
         </button>}
@@ -551,7 +554,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         {hirelingError&&<small role="alert">{classicShell?(ru?'Не удалось добавить. Повторите.':'Could not add. Retry.'):(ru?'Не удалось нанять. Повторите.':'Could not hire. Retry.')}</small>}
       </section>}
     {selectedHireling&&!hirelingOpen&&(players.length>0||hirelingMember&&partyMemberAction&&!actualRest)&&<div className="crow-hireling-context" data-hireling-context>
-      {players.length>0&&<div className="crow-hireling-owners" role="group" aria-label={ru?'Назначение наёмника':'Hireling assignment'}>
+      {players.length>0&&!selectedHireling.villageNpcPortrait&&<div className="crow-hireling-owners" role="group" aria-label={ru?'Назначение наёмника':'Hireling assignment'}>
         <small>{ru?'Игроки':'Players'}</small>
         {players.map(player=>{const assigned=hirelingOwners.includes(player.id);return <button key={player.id} type="button" className="secondary" aria-pressed={assigned} disabled={disabled||hirelingContextBusy}
           onClick={()=>void hirelingContextRun(()=>action('assign-hero',{id:selectedHireling.id,accessRevision,
@@ -738,7 +741,7 @@ function HeroAssignmentsPanel({cards, language, disabled, action, players, assig
           const others = playerIds.filter(id => id !== player.id);
           const otherNames = players.filter(item => others.includes(item.id)).map(item => item.name).join(', ');
           return <label className="vtt-hero-card__selection" key={card.id}>
-            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked||card.crow?.miasmaPermanent===1}
+            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked||card.crow?.miasmaPermanent===1||!!card.villageNpcPortrait}
               onChange={event => {
                 const playerId = event.currentTarget.checked ? player.id : null;
                 const nextPlayerIds = [...(sharedControl ? others : []), ...(playerId ? [playerId] : [])];

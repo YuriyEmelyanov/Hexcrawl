@@ -70,12 +70,17 @@ try{
  await choose(guest,{schema:'hexcrawl-hero-access',version:1,room:'not-a-game',token:'not-a-token'});
  await guest.getByText('Выберите файл персонажа Crows PT3, не JSON доступа.').waitFor();
  assert.equal(await guestTabs.count(),1);
+ const malformed=structuredClone(original);
+ malformed.items.push(structuredClone(malformed.items[0])); // valid file header, rejected payload
+ await choose(guest,malformed);
+ await guest.getByText('Не удалось загрузить персонажа. Проверьте файл и доступ.',{exact:true}).waitFor();
+ assert.equal(await guestTabs.count(),1,'server-side validation is a rejection, not an uncertain import');
+ assert.equal(await guest.getByRole('button',{name:'Повторить загрузку',exact:true}).isVisible(),false);
  const drop=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='import-crow-hero',2);
  await choose(guest,original);
- await guest.getByRole('button',{name:'Повторить загрузку',exact:true}).waitFor({timeout:30000});
+ await guest.getByText('Персонаж загружен.',{exact:true}).waitFor({timeout:30000});
  assert.deepEqual(drop.statuses,[200,200]);
- await guest.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
- await guest.getByText('Персонаж загружен.',{exact:true}).waitFor();
+ assert.equal(await guest.getByRole('button',{name:'Повторить загрузку',exact:true}).isVisible(),false,'the third same-ID request confirms automatically');
  assert.equal(await guestTabs.count(),2,'retries return the same imported hero');
  const imported=await exportHero(guest);
  assert.notEqual(imported.hero.name,original.hero.name,'the new copy is clearly named');
@@ -84,7 +89,11 @@ try{
  legacy.hero.crow.skills='Правило стола, Magic Lore';
  legacy.hero.crow.background='Personal draft';
  delete legacy.hero.crow.rules;delete legacy.hero.crow.generatedText;
+ const allLost=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='import-crow-hero',3);
  await choose(guest,legacy);
+ await guest.getByText('Загрузка не подтверждена.',{exact:true}).waitFor({timeout:30000});
+ assert.deepEqual(allLost.statuses,[200,200,200]);
+ await guest.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
  await guest.waitForFunction(()=>document.querySelectorAll('#assigned-heroes [data-crow-hero-tab]').length===3);
  await guest.getByText('Персонаж загружен.',{exact:true}).waitFor();
  await guestForm.locator('[data-section=about]').click();

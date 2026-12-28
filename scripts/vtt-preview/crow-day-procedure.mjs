@@ -1,3 +1,4 @@
+import {villagePrepaid,consumeVillagePrepaid} from './crow-village-employment.mjs';
 import {hasMiasma,miasmaBit,miasmaPair,miasmaPairs,normalizeMiasma,useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
@@ -265,7 +266,7 @@ export function campPreview(room,p=baseProcedure(room)){
   }
  }
  const petRows=pets.map(pet=>{const forage=p.camp.feed==='forage'&&p.camp.outdoors;const res=activeRest?{ok:p.rest.petFed.includes(pet.id),used:[]}:forage||p.dayPetMeals?.includes(pet.id)?{ok:true,used:[]}:allocate('feed',pet.need,pet.owner);return {...pet,forage,ok:res.ok,used:res.used};});
- const wages=cards.filter(c=>c.crow.hirelingProfile).map(c=>{
+ const wages=cards.filter(c=>c.crow.hirelingProfile&&!villagePrepaid(room,c.id)).map(c=>{
   const amount=hirelingWage(c.crow.hirelingProfile),payer=p.camp.wages[c.id]??'',manual=payer==='manual',valid=cards.some(h=>h.id===payer&&!h.crow.hirelingProfile);
   const res={ok:false,used:[]};
   const available=carried.filter(r=>itemKind(r)==='gold'&&r.holder===payer).reduce((s,r)=>s+r.quantity,0);
@@ -514,6 +515,7 @@ function finishRest(room,p){
  const outstanding=new Map((p.last?.wagePending??[]).map(w=>[w.id,{...w}]));
  for(const w of preview.wages.filter(()=>!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)){const old=outstanding.get(w.id);outstanding.set(w.id,{id:w.id,amount:Math.min(10000000,w.amount+(old?.amount??0)),payer:w.payer||old?.payer||'',manual:false,...(old?.deferred&&{deferred:true})});}
  const last={serial:p.serial,requestId:p.rest.requestId,text:'Camp completed',...(room.dungeon&&{dungeonRest:{id:room.dungeon.id,turn:room.dungeonClock.turn}}),...(room.calendar?.mode==='date-time'&&room.expedition.clock&&{endedAt:vttCalendarMinute(room.calendar)}),...(room.expedition.clock&&room.calendar?.date&&{endedDay:dayStamp(room.calendar)}),...(activities.length&&{activities}),elapsed:p.rest.elapsed,members:preview.heroRows.map(h=>h.id),recovered:preview.heroRows.filter(h=>h.ok).map(h=>h.id),missed:preview.heroRows.filter(h=>!h.ok).map(h=>({id:h.id,name:h.name,reason:h.foodOk?'sleep':'food'})),roles:p.roles,checks:p.checks,resources:receiptDebit,wages:[],wagePending:[...outstanding.values()],food:totals('food'),feed:totals('feed'),gold:totals('gold'),rested:preview.heroRows.filter(r=>r.ok).length,unpaid:outstanding.size,miasma:preview.miasmaEffects,miasmaLog:p.miasmaLog??[]};
+ if(!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)room=consumeVillagePrepaid(room,preview.heroRows.map(h=>h.id));
  const next=emptyProcedure(p.serial+1,defaultMiasma(room));next.last=last;
  return {...room,heroCards,inventory,roster,...(heroAccess&&{heroAccess}),expedition:{...room.expedition,procedure:next,day:{...dawn,base:room.expedition?.day?.base??null}},state:nextPlaybackRevision(room.state)};
 }

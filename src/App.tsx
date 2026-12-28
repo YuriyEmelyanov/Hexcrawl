@@ -1,5 +1,6 @@
+import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {procedureEffects} from './crowsProcedure';
-import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
+import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
@@ -1771,6 +1772,31 @@ function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>
     const kind = central ? region.centralPoiKind : region?.pointOfInterestKinds?.[key];
     return waterKindAt(map.hexTerrainByKey, key) === 'land' ? kind : undefined;
   };
+}
+
+// The Crows overlay is part of every geography creation path, including
+// islands generated as part of a marine turn; prior settlements remain intact.
+function prepareCrowsGeneratedLocations(checkpoint: MapSnapshot, map: MapSnapshot, coastal = false): MapSnapshot {
+  const beforeIds = new Set(checkpoint.regions.map(region => region.id));
+  const previousPoints = coastal ? poiNameLocators(checkpoint) : undefined;
+  const generated = map.regions.filter(region => coastal || !beforeIds.has(region.id));
+  const layer = map.crowsSettlements ?? EMPTY_CROWS_SETTLEMENTS;
+  const byPoi = {...layer.byPoi}, standaloneByPoi = {...layer.standaloneByPoi};
+  const kindFor = crowsLandPoiKinds(map);
+  for (const region of generated) {
+    const points = hasCentralPoi(region) ? [region.centerHex,...region.pointsOfInterest] : region.pointsOfInterest;
+    for (const point of points) {
+      const owner = `poi:${region.id}:${hexKey(point)}`;
+      if (previousPoints?.has(owner) || byPoi[owner] || standaloneByPoi[owner] || layer.institutionSitesByPoi?.[owner]) continue;
+      const kind = kindFor(owner);
+      if (!kind) continue;
+      const result = rollCrowsPoint(kind,map.generation.masterSeed,region.id,point,
+        region.biomeLandType === 'settled',isCrowsStructureSite(kind) && hexHasRoadSegment(point,map.roads));
+      if (result.settlement) byPoi[owner] = result.settlement;
+      if (result.building) standaloneByPoi[owner] = result.building;
+    }
+  }
+  return {...map,crowsSettlements:{...layer,byPoi,standaloneByPoi}};
 }
 
 function retainedCrowsEnvironment(map: MapSnapshot, layer = map.crowsEnvironmentByHex): CrowsEnvironmentByHex | undefined {
@@ -10330,12 +10356,13 @@ export function App() {
   // Each mutation prepares names before commit. No post-commit normalizer may
   // rewrite an imported map or a snapshot restored by undo/redo.
 
-  const coastalGrowthEnabled = generationMode === 'classic' && !knaveEnabled && !crowsEnabled;
+  // Crows shares Classic geography. Only the unrelated Great Lake tool remains Classic-only.
+  const coastalGrowthEnabled = generationMode === 'classic' && !knaveEnabled;
   const seaFrontier = useMemo(() => coastalGrowthEnabled
     ? classifySeaFrontier(allRegionHexes, hexTerrainByKey, candidateHexes)
     : { deep: new Set<string>(), marine: new Map<string, AxialHex>(), land: candidateHexes },
   [allRegionHexes, hexTerrainByKey, candidateHexes, coastalGrowthEnabled]);
-  const greatLakeAvailable = coastalGrowthEnabled && fineDisplay?.viewStep !== 1;
+  const greatLakeAvailable = coastalGrowthEnabled && !crowsEnabled && fineDisplay?.viewStep !== 1;
   const greatLakeMode = greatLakeAvailable && genBiome === 'great_lake';
   const visibleLandCandidates = greatLakeMode
     ? candidateHexes.filter(hex => !seaFrontier.marine.has(hexKey(hex)))
@@ -11097,27 +11124,7 @@ export function App() {
       map = {...map,regions,crowsSettlements:{starterGranted:true,byPoi:{...map.crowsSettlements?.byPoi,[owner]:village}},
         toponyms:synchronizeToponyms(map.toponyms,getToponymEntities(regions,map.rivers,map.hexTerrainByKey),map.toponymSeed)};
     }
-    if (crowsActive && !kingdomJob) {
-      const beforeIds = new Set(checkpoint.regions.map(region => region.id));
-      const generated = map.regions.filter(region => !beforeIds.has(region.id));
-      const layer = map.crowsSettlements ?? EMPTY_CROWS_SETTLEMENTS;
-      const byPoi = {...layer.byPoi}, standaloneByPoi = {...layer.standaloneByPoi};
-      const kindFor = crowsLandPoiKinds(map);
-      for (const region of generated) {
-        const points = hasCentralPoi(region) ? [region.centerHex,...region.pointsOfInterest] : region.pointsOfInterest;
-        for (const point of points) {
-          const owner = `poi:${region.id}:${hexKey(point)}`;
-          if (byPoi[owner] || standaloneByPoi[owner] || layer.institutionSitesByPoi?.[owner]) continue;
-          const kind = kindFor(owner);
-          if (!kind) continue;
-          const result = rollCrowsPoint(kind,map.generation.masterSeed,region.id,point,
-            region.biomeLandType === 'settled',isCrowsStructureSite(kind) && hexHasRoadSegment(point,map.roads));
-          if (result.settlement) byPoi[owner] = result.settlement;
-          if (result.building) standaloneByPoi[owner] = result.building;
-        }
-      }
-      map = {...map,crowsSettlements:{...layer,byPoi,standaloneByPoi}};
-    }
+    if (crowsActive && !kingdomJob) map = prepareCrowsGeneratedLocations(checkpoint, map);
     if(map.knave&&knaveEnabledRef.current&&!kingdomJob&&generationMode==='classic'){
       let catalog:KnaveCatalog;try{catalog=knaveGenerationCatalog();}catch{throw Error(language==='ru'?'Не удалось загрузить данные Knave 2e. Карта не изменена.':'Knave 2e data could not be loaded. Your map is unchanged.');}
       map=prepareKnaveGeneratedMap(map,catalog,poiNameLocators(checkpoint));
@@ -11720,6 +11727,7 @@ export function App() {
         genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory
       );
       if (map) {
+        if (crowsActive) map=retainCrowsSettlements(prepareCrowsGeneratedLocations(source,map,true));
         assertGeneratedIds(map);
         map=retainGmNotes(before.map,map);
         protectPrivateRegenerationNotes(before.map,map);
@@ -12890,7 +12898,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
-    villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
+    villageNpcs?:VillageNpcView[]; villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
     battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; routeBasis?:number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
@@ -13506,8 +13514,9 @@ export function App() {
       const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const villageVisit=isVillageVisitCommand(action);
+      const villageNpcDismiss=isVillageNpcDismiss(action);
       const dungeonDuration=kind==='dungeon-clock'&&'op' in options&&options.op==='duration'&&'minutes' in options;
-      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||villageNpcDismiss||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
       // A settings checkbox is a change to the current calendar display,
       // not a timed editor draft. Registration or chat can change only the
       // room revision. Rebase once on a definitive rejection if the entire
@@ -13542,14 +13551,14 @@ export function App() {
       // Only a definitive stale-revision rejection may be rebased. An
       // uncertain POST, a different day/assignment, or a changed position/
       // proposal is never repeated. The host still applies the current revision.
-      if(!replayedTransport&&reply.status===409&&problem?.code==='room-changed'&&(recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||villageVisit)&&activeVttKey.current===vttKey){
+      if(!replayedTransport&&reply.status===409&&problem?.code==='room-changed'&&(recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||villageVisit||villageNpcDismiss)&&activeVttKey.current===vttKey){
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&
             vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision) {
           acceptVttView(vttKey,fresh);
           if(dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition))return true;
-          if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
+          if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryVillageNpcDismiss(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||
              canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
@@ -17556,6 +17565,10 @@ export function App() {
               save={description=>sendVttAction('edit-poi-description',{noteId:point.noteId,description})}/>}
           </div>;
         })}
+        {!vttAsPlayer&&vttView?.mapMode==='crows'&&<VttVillageNpcs key={'npcs-'+point.noteId} pointId={point.noteId} rows={vttView.villageNpcs??[]} heroes={vttView.heroCards??[]} language={language} disabled={vttCommandBusy||pointLocked}
+          send={data=>sendVttAction('village-npc',data)}
+          battle={vttView.battleScene?.hex?.q===point.q&&vttView.battleScene?.hex?.r===point.r?vttView.battleScene:undefined}
+          addBattle={id=>sendVttAction('battle-add-opponent',{sceneId:vttView.battleScene?.id,revision:vttView.battleScene?.revision,worldNpcId:id})}/>}
         {!vttAsPlayer&&vttView?.dungeonEntryChoices?.some(c=>c.pointId===point.noteId)&&<button type="button" data-dungeon-enter-point={point.noteId} disabled={pointLocked||vttCommandBusy} onClick={()=>void sendDungeon('enter',{pointId:point.noteId})}>{pointRu?'Войти в подземелье':'Enter dungeon'}</button>}
         {point.referenceCard && vttKey && <div className="place-link">
           <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
@@ -17714,6 +17727,7 @@ export function App() {
                     <p>{language==='ru'?'На гексе нет точки интереса.':'No point of interest on this hex.'}</p>}
                 </>)}
                 {scope==='editor'&&panel('battles',<p>{language==='ru'?'Бои в гексе будут доступны после начала игры.':'Hex battles are available when play starts.'}</p>)}
+                {scope==='vtt'&&!vttAsPlayer&&vttView?.mapMode==='crows'&&<VttVillageNpcs rows={vttView.villageNpcs??[]} heroes={vttView.heroCards??[]} language={language} disabled={vttCommandBusy} send={data=>sendVttAction('village-npc',data)}/>}
                 {entityNoteBlock}
                 <span className="visually-hidden" aria-live="polite">{tagAnnouncement}</span>
                 {editMode&&generationMode==='mythic'&&tagOwners(captureMap()).size>0?<button type="button" className="tag-add" onClick={fillMissingTags}>{language==='ru'?'Заполнить недостающие теги':'Fill missing tags'}</button>:null}

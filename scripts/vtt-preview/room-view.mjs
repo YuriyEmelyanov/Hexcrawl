@@ -20,6 +20,18 @@ export function setupRoomView({
   };
   const get = id => document.getElementById(id);
   const map = get('map');
+  // Guest camera navigation is local, never a room command or a tab change.
+  const recenter = !master ? document.createElement('button') : undefined;
+  if (recenter) {
+    recenter.type = 'button'; recenter.className = 'vtt-map-recenter'; recenter.hidden = true;
+    recenter.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6m0 12v6M2 14h6m12 0h6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg>';
+    map.parentElement.append(recenter);
+  }
+  const inspector = !master ? document.createElement('div') : undefined;
+  if (inspector) {
+    inspector.className = 'vtt-map-inspector'; inspector.hidden = true;
+    map.parentElement.append(inspector);
+  }
   const position = get('position');
   const weather = get('weather');
   const weatherControls = get('weather-controls');
@@ -140,7 +152,7 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage, onBattleHeroes:refreshBattleHeroes});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage, openNpc:focusKnownNpc, onBattleHeroes:refreshBattleHeroes});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
   const battle = master ? undefined : mountBattle?.({
     world:map.parentElement,
@@ -205,10 +217,41 @@ export function setupRoomView({
     restoreWorkspaceSelection();
     if(selectableNote(view?.villageVisitNoteId)){selectedNote=view.villageVisitNoteId;heroAccess.selectPointLevel?.();}
     refreshPersonalNotes({loadText:true});
+    refreshGeneralPersonalNote();
   }
   const notesCard = get('point-card');
   const noteInput = get('personal-note');
   const noteList = get('note-list');
+  const generalNoteCard = get('general-note-card');
+  const generalNoteInput = get('general-personal-note');
+  const generalNoteStatus = get('general-note-status');
+  let loadedGeneralNoteKey;
+  // Do not store an unbound note in the existing room-wide POI namespace:
+  // its list and archive read every key with that prefix. Require a verified
+  // player ID and stable room identifier before loading a private general note.
+  const generalNoteKey = () => !master && workspacePlayer && /^[a-f0-9]{64}$/.test(view?.notesRoomId)
+    ? 'hex-vtt-general-note:v1:' + view.notesRoomId + ':' + workspacePlayer : undefined;
+  function refreshGeneralPersonalNote(force = false) {
+    const key = generalNoteKey();
+    generalNoteCard.hidden = !key;
+    if (!force && key === loadedGeneralNoteKey) return;
+    loadedGeneralNoteKey = key;
+    generalNoteInput.value = '';
+    generalNoteStatus.hidden = true;
+    if (!key) return;
+    try { generalNoteInput.value = localStorage.getItem(key) ?? ''; }
+    catch { generalNoteStatus.hidden = false; }
+  }
+  generalNoteInput.addEventListener('input', () => {
+    const key = generalNoteKey();
+    if (!key || key !== loadedGeneralNoteKey) return;
+    try {
+      if (generalNoteInput.value.trim()) localStorage.setItem(key, generalNoteInput.value);
+      else localStorage.removeItem(key);
+      generalNoteStatus.hidden = true;
+    } catch { generalNoteStatus.hidden = false; }
+  });
+
   const exportArchive = get('export-player-archive');
   const exportPng = get('export-player-png');
   if (language === 'en') exportPng.textContent = 'Export PNG';
@@ -340,8 +383,10 @@ export function setupRoomView({
     } catch {
       failed = true;
     }
-    notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote);
+    notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote) && !(view?.villageNpcs??[]).some(npc=>npc.pointId===selectedNote);
     get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
+    const pointType=get('point-type'),type=selected?.label&&poiTypeLabel(selected.label);
+    pointType.textContent=type??'';pointType.hidden=!selected?.fields?.name||!type||type===selected.fields.name;
     const pictogram = get('point-pictogram');
     const artwork = pointPictogram(selected?.icon, selected?.fill);
     if (artwork) {
@@ -356,13 +401,50 @@ export function setupRoomView({
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;
+    let npcDirectory=get('known-npc-directory');
+    if(!npcDirectory){npcDirectory=document.createElement('details');npcDirectory.id='known-npc-directory';notesCard.after(npcDirectory);}
+    const directoryRows=view?.villageNpcs??[],dirSignature=JSON.stringify([language,directoryRows.map(n=>[n.id,n.name,n.nameEn,n.pointId])]);
+    npcDirectory.hidden=!directoryRows.length;
+    if(npcDirectory.dataset.signature!==dirSignature){
+      npcDirectory.dataset.signature=dirSignature;npcDirectory.replaceChildren();
+      const label=document.createElement('summary');label.textContent=language==='ru'?'Знакомые жители':'Known inhabitants';npcDirectory.append(label);
+      for(const row of directoryRows){
+        const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=language==='ru'?row.name:row.nameEn??row.name;
+        button.dataset.knownNpc=row.id;if(row.pointId)button.onclick=()=>openPersonalNote(row.pointId);else{button.disabled=true;button.textContent+=' · '+(language==='ru'?row.profession:row.professionEn??row.profession);}npcDirectory.append(button);
+      }
+    }
+    let npcSection=get('point-npcs');
+    if(!npcSection){npcSection=document.createElement('section');npcSection.id='point-npcs';npcSection.className='place-npcs';get('point-description').after(npcSection);}
+    const knownNpcs=(view?.villageNpcs??[]).filter(npc=>npc.pointId===selectedNote);
+    const npcSignature=JSON.stringify([language,knownNpcs]);
+    npcSection.hidden=!knownNpcs.length;
+    if(npcSection.dataset.signature!==npcSignature){
+      npcSection.dataset.signature=npcSignature;npcSection.replaceChildren();
+      if(knownNpcs.length){
+        const heading=document.createElement('strong');heading.textContent=language==='ru'?'Знакомые жители':'Known inhabitants';npcSection.append(heading);
+        for(const npc of knownNpcs){
+          const article=document.createElement('article');article.className='place-npc';article.dataset.villageNpc=npc.id;
+          const header=document.createElement('header');header.className='place-npc-head';
+          const img=document.createElement('img');img.src=npc.portrait;img.alt='';img.draggable=false;
+          const info=document.createElement('div'),title=document.createElement('strong'),profession=document.createElement('div');
+          title.textContent=language==='ru'?npc.name:npc.nameEn??npc.name;profession.textContent=language==='ru'?npc.profession:npc.professionEn??npc.profession;
+          info.append(title,profession);
+          const flags=document.createElement('small');flags.textContent=[npc.institution&&(language==='ru'?'Учреждение':'Institution'),npc.relationships?.length&&(language==='ru'?'Связь':'Connection')].filter(Boolean).join(' · ');
+          info.append(flags);header.append(img,info);article.append(header);
+          for(const value of [npc.appearance,npc.description])if(value){const p=document.createElement('p');p.textContent=value;article.append(p);}
+          for(const r of npc.relationships??[]){const p=document.createElement('p');p.textContent=[r.heroName,r.relationship,r.benefit].filter(Boolean).join(' · ');p.dataset.npcPrivateConnection='';article.append(p);}
+          const status=document.createElement('small');status.textContent=npc.hired?(npc.controlled?(language==='ru'?'Ваш наёмник':'Your hireling'):(language==='ru'?'Нанят':'Hired')):npc.canInteract?(language==='ru'?'Здесь':'Here'):(language==='ru'?'Знакомы · не здесь':'Known · not here');article.append(status);
+          npcSection.append(article);
+        }
+      }
+    }
     let services=get('point-services');
     if(!services){services=document.createElement('section');services.id='point-services';get('point-description').after(services);}
     const ru=language==='ru',options=selected?.villageServiceOptions??[],merchandise=selected?.merchandise??[];
     const heroes=view?.villageServiceHeroes??[];
     const entered=selected?.villageVisitBasis&&selected.villageVisitBasis===view?.villageVisitBasis&&selectedNote===view?.villageVisitNoteId&&!view?.dungeonInside;
     services.hidden=!entered;
-    const signature=JSON.stringify([language,selectedNote,entered,selected?.buildings,options,merchandise,heroes,view?.routeBasis,selected?.villageVisitBasis]);
+    const signature=JSON.stringify([language,selectedNote,entered,selected?.villageProsperity,selected?.buildings,options,merchandise,heroes,view?.routeBasis,selected?.villageVisitBasis]);
     if(services.dataset.signature!==signature){
       const sameVisit=services.dataset.visit===selected?.villageVisitBasis;
       const openTypes=new Set(sameVisit?[...services.querySelectorAll('details[open]')].map(d=>d.dataset.institution):[]);
@@ -370,7 +452,9 @@ export function setupRoomView({
       const previousFeedback=sameVisit?services.querySelector('[data-commerce-feedback]')?.textContent:'';
       services.dataset.visit=selected?.villageVisitBasis??'';services.dataset.signature=signature;services.replaceChildren();
       if(entered){
-        const heading=document.createElement('strong');heading.textContent=ru?'Учреждения и услуги':'Institutions and services';services.append(heading);
+        const heading=document.createElement('div');heading.className='crow-institution-heading';
+        const headingText=document.createElement('strong');headingText.textContent=ru?'Учреждения и услуги':'Institutions and services';heading.append(headingText);
+        if(Number.isInteger(selected.villageProsperity)){const prosperity=document.createElement('small');prosperity.dataset.villageProsperity='';prosperity.textContent=(ru?'Процветание: ':'Prosperity: ')+(selected.villageProsperity>0?'+':'')+selected.villageProsperity;heading.append(prosperity);}services.append(heading);
         const buyer=document.createElement('select');buyer.dataset.commerceBuyer='';buyer.setAttribute('aria-label',ru?'Покупатель':'Buyer');
         for(const h of heroes){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;buyer.append(opt);}
         if(heroes.some(h=>h.id===chosen))buyer.value=chosen;
@@ -387,9 +471,10 @@ export function setupRoomView({
         const quantity=(maximum,label)=>{const input=document.createElement('input');input.type='number';input.min='1';input.max=String(maximum);input.step='1';input.value='1';input.setAttribute('aria-label',label);input.hidden=maximum<=1;return input;};
         const mountTrade=(parent,b,row,sale=false)=>{
           const item=document.createElement('div');item.className='crow-commerce-row';item.dataset[sale?'saleEntry':'merchandiseId']=sale?row.entryId:row.id;
-          const label=document.createElement('span');label.className='crow-commerce-item';label.textContent=ru?row.ru:row.en;
+          const itemName=ru?row.ru:row.en,label=document.createElement('span');label.className='crow-commerce-item';label.textContent=itemName;
+          if(!sale&&row.remaining==='roll'&&Number.isFinite(row.chance)){const availability=document.createElement('small');availability.className='crow-commerce-availability';availability.textContent=(ru?'Наличие: ':'In stock: ')+row.chance+'%';label.append(availability);}
           const price=document.createElement('span');price.className='crow-commerce-price';const controls=document.createElement('span');controls.className='crow-commerce-controls';
-          const qty=quantity(row.maxQuantity??1,(ru?'Количество: ':'Quantity: ')+label.textContent);
+          const qty=quantity(row.maxQuantity??1,(ru?'Количество: ':'Quantity: ')+itemName);
           const send=document.createElement('button');send.type='button';send.textContent=row.mode==='direct'?(sale?(ru?'Продать':'Sell'):(ru?'Купить':'Buy')):(ru?'Запросить':'Request');
           if(row.hintRu||row.hintEn)item.title=ru?row.hintRu:row.hintEn;
           const total=()=>{const h=getBuyer(),n=qty.valueAsNumber;
@@ -406,18 +491,18 @@ export function setupRoomView({
           if(row.mode==='request')qty.hidden=true;
           send.onclick=async()=>{if(send.disabled||pendingActions)return;const h=getBuyer();if(!h)return;send.disabled=true;const amount=total();
             const command=row.mode==='direct'?(sale?'crow-institution-sale':'crow-institution-purchase'):'crow-village-service-request';
-            const detail=(sale?(ru?'Продажа: ':'Sell: '):'')+label.textContent;
+            const detail=(sale?(ru?'Продажа: ':'Sell: '):'')+itemName;
             const payload={...context(b,row),id:h.id,requestId:crypto.randomUUID(),...(row.mode==='direct'?{...(sale?{entryId:row.entryId}:{offer:row.id}),quantity:qty.valueAsNumber,price:amount}:{service:row.service,detail})};
             const ok=await action(command,payload);
-            if(ok&&row.mode==='direct'&&!sale){const outcome=view?.villageServiceHeroes?.find(x=>x.id===h.id)?.lastPurchase;status(outcome?.id===payload.requestId&&outcome.outcome==='unavailable'?(ru?'Нет в наличии; золото не списано':'Out of stock; no gold spent'):(ru?'Куплено: ':'Purchased: ')+label.textContent);}
-            else if(ok)status(row.mode==='direct'?(ru?'Продано: ':'Sold: ')+label.textContent:(ru?'Запрос передан мастеру':'Request sent to GM'));
+            if(ok&&row.mode==='direct'&&!sale){const outcome=view?.villageServiceHeroes?.find(x=>x.id===h.id)?.lastPurchase;status(outcome?.id===payload.requestId&&outcome.outcome==='unavailable'?(ru?'Нет в наличии; золото не списано':'Out of stock; no gold spent'):(ru?'Куплено: ':'Purchased: ')+itemName);}
+            else if(ok)status(row.mode==='direct'?(ru?'Продано: ':'Sold: ')+itemName:(ru?'Запрос передан мастеру':'Request sent to GM'));
             else status(commandError||(ru?'Действие не выполнено':'Action not applied'));refresh();
           };
           controls.append(qty,send);item.append(label,price,controls);parent.append(item);
         };
         const saleContainers=[];
         for(const [index,b] of (selected.buildings??[]).entries()){
-          const details=document.createElement('details'),summary=document.createElement('summary');details.dataset.institution=b.type;summary.textContent=(ru?b.ru:b.en)+' · '+b.level;details.append(summary);
+          const details=document.createElement('details'),summary=document.createElement('summary');details.dataset.institution=b.type;summary.textContent=(ru?b.ru:b.en)+' · '+(ru?'уровень ':'level ')+b.level;details.append(summary);
           details.open=sameVisit?openTypes.has(b.type):index===0;
           const sell=document.createElement('div');saleContainers.push({sell,b});details.append(sell);
           const rows=options.filter(o=>o.type===b.type);
@@ -470,6 +555,10 @@ export function setupRoomView({
     }));
   }
 
+  function focusKnownNpc(contact){
+    const row=(view?.villageNpcs??[]).find(n=>n.id===contact.id);if(!row?.pointId)return;
+    heroAccess.backToMap?.();openPersonalNote(row.pointId);
+  }
   function focusReadableVillage(village) {
     // The projected name is required again here, because the visible map can
     // change between receiving the hero selector data and clicking the link.
@@ -519,6 +608,7 @@ export function setupRoomView({
     }
   });
   window.addEventListener('storage', event => {
+    if (generalNoteKey() && (event.key === null || event.key === generalNoteKey())) refreshGeneralPersonalNote(true);
     if (noteScope && (event.key === null || event.key.startsWith(noteScope))) {
       refreshPersonalNotes({loadText: event.key === null || event.key === noteScope + selectedNote});
     }
@@ -559,7 +649,20 @@ export function setupRoomView({
 
   function drawCamera() {
     map.setAttribute('viewBox', (camera ?? partyFrame()).join(' '));
+    if (recenter) {
+      recenter.hidden = !view?.position;
+      recenter.title = language === 'ru' ? 'К отряду' : 'Center on party';
+      recenter.setAttribute('aria-label', recenter.title);
+    }
   }
+
+  recenter?.addEventListener('click', () => {
+    if (!view?.position) return;
+    const [,,width,height] = camera ?? partyFrame();
+    followingSize = [width,height];
+    camera = undefined; clearInspection();
+    drawCamera();
+  });
 
   if (heroAccess.onPlayer && typeof ResizeObserver !== 'undefined') {
     let previous;
@@ -590,7 +693,7 @@ export function setupRoomView({
   function panCamera(dx, dy) {
     const [x, y, width, height] = camera ?? partyFrame();
     camera = [x + dx, y + dy, width, height];
-    drawCamera();
+    clearInspection(); drawCamera();
   }
 
   function zoomCamera(factor, clientX, clientY) {
@@ -603,7 +706,7 @@ export function setupRoomView({
       ? new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
       : {x: x + width / 2, y: y + height / 2};
     camera = [anchor.x + (x - anchor.x) * factor, anchor.y + (y - anchor.y) * factor, nextWidth, nextHeight];
-    drawCamera();
+    clearInspection(); drawCamera();
   }
 
   map.addEventListener('keydown', event => {
@@ -615,6 +718,37 @@ export function setupRoomView({
     const step = (event.shiftKey ? 120 : 40) / scale;
     panCamera(direction[0] * step, direction[1] * step);
   });
+  // Read only the guest's current projection. No master coordinates, fields or
+  // requests may be used. Isolated visible landmarks may lack a visible biome.
+  let inspectClient, inspectHold, inspectTimer;
+  function clearInspection() {
+    inspectClient = undefined;
+    if (inspector) { inspector.hidden = true; inspector.replaceChildren(); }
+  }
+  function cancelInspectHold() {
+    clearTimeout(inspectTimer); inspectHold = undefined;
+  }
+  function inspectAt(clientX,clientY) {
+    if (!inspector || !view) return;
+    const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+    if (!matrix) { clearInspection(); return; }
+    const point = new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());
+    const contains = ({q,r}) => {
+      const {x,y}=toPixel(q,r),dx=Math.abs(point.x-x),dy=Math.abs(point.y-y);
+      return dx<=getHexWidth(HEX_SIZE)/2 && dy<=HEX_SIZE-dx/Math.sqrt(3);
+    };
+    const cell = view.cells.find(contains);
+    const pois = (view.pois??[]).filter(p => cell ? p.q===cell.q&&p.r===cell.r : contains(p));
+    const terrain = cell && terrainNames[cell.water??cell.biome]?.[language];
+    const rows = [...(terrain?[terrain]:[]), ...pois.map(p => {
+      const type = poiTypeLabel(p.label),name=p.fields?.name;
+      return [type, name&&name!==type?name:undefined].filter(Boolean).join(' · ');
+    }).filter(Boolean)];
+    if (!rows.length) { clearInspection(); return; }
+    inspectClient=[clientX,clientY];
+    inspector.replaceChildren(...rows.map(text=>{const row=document.createElement('div');row.textContent=text;return row;}));
+    inspector.hidden = false;
+  }
   let drag;
   let moved = false;
   let pinchDistance;
@@ -631,6 +765,7 @@ export function setupRoomView({
     const pinch = readPinch(event.touches);
     pinchDistance = pinch?.distance;
     if (!pinch) return;
+    cancelInspectHold(); clearInspection();
     drag = null;
     moved = true;
   }, {passive: true});
@@ -651,24 +786,42 @@ export function setupRoomView({
     if (!scale) return;
     moved = false;
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
+    if (!inspector) return;
+    cancelInspectHold(); clearInspection();
+    if (event.pointerType === 'touch') {
+      const {pointerId:id,clientX:x,clientY:y}=event;
+      inspectHold={id,x,y};
+      inspectTimer=setTimeout(()=>{
+        if(inspectHold?.id!==id || drag?.id!==id || moved) return;
+        // Treat long press like a consumed map gesture, not a route proposal.
+        moved=true; drag=null; inspectAt(x,y);
+      },500);
+    }
   });
   map.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
+    if(inspectHold?.id===event.pointerId && Math.hypot(event.clientX-inspectHold.x,event.clientY-inspectHold.y)>=5) {
+      cancelInspectHold(); clearInspection();
+    }
+    if (drag?.id !== event.pointerId) {
+      if(inspector&&event.pointerType==='mouse'&&!event.buttons) inspectAt(event.clientX,event.clientY);
+      return;
+    }
     if (!moved) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
-      moved = true;
+      moved = true; clearInspection();
       map.setPointerCapture(event.pointerId);
     }
     panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
-  map.addEventListener('pointerup', () => { drag = null; });
-  map.addEventListener('pointercancel', () => { drag = null; });
-  map.addEventListener('pointerleave', () => { if (!moved) drag = null; });
+  map.addEventListener('pointerup', () => { cancelInspectHold(); drag = null; });
+  map.addEventListener('pointercancel', () => { cancelInspectHold(); clearInspection(); drag = null; });
+  map.addEventListener('pointerleave', event => { if (!moved) drag = null; if(event.pointerType==='mouse') clearInspection(); });
+  map.addEventListener('contextmenu', event=>{if(inspector&&event.pointerType==='touch'&&moved)event.preventDefault();});
   map.addEventListener('wheel', event => {
     if (!view || !event.deltaY) return;
-    event.preventDefault();
+    clearInspection(); event.preventDefault();
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? map.clientHeight : 1);
     zoomCamera(Math.exp(delta * .0015), event.clientX, event.clientY);
   }, {passive: false});
@@ -721,6 +874,7 @@ export function setupRoomView({
       exportArchive.disabled = !connected;
       exportPng.disabled = !connected || !next.cells.length;
       refreshPersonalNotes({loadText:firstView||openedVillage});
+      refreshGeneralPersonalNote();
       heroAccess.updateWorld?.(next);
       // A village entry is a deliberate action (initial village or GM enters).
       // Show it on the map workspace; don't interrupt a hero, chat or battle.
@@ -859,6 +1013,7 @@ export function setupRoomView({
       ? focused.closest('[data-vtt-note-id][role=button]')?.dataset.vttNoteId
       : undefined;
     map.replaceChildren(defs, layer);
+    if(inspectClient) inspectAt(...inspectClient);
     if (focusedNoteId) {
       const replacement = [...layer.querySelectorAll('[data-vtt-note-id][role=button]')]
         .find(marker => marker.dataset.vttNoteId === focusedNoteId);

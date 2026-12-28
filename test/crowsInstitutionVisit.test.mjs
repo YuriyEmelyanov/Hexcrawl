@@ -57,3 +57,15 @@ test('initial village placement enters once; ordinary relocation and explicit le
  const returned=await nextRoom(away,{kind:'relocate-party',revision:away.state.revision,position:{q:0,r:0}},true);assert.ok(returned);assert.equal(activeCrowVillage(returned),undefined);
  const hidden=await nextRoom({...room,visibilityOverrides:{[p.visibilityKey]:'hide'}},{kind:'place-party',revision:0,position:{q:0,r:0}},true);assert.ok(hidden);assert.equal(activeCrowVillage(hidden),undefined);
 });
+
+test('village prosperity is disclosed only for the active visit, never for another visible village or a private description',async()=>{
+ const home='poi:1:0,0',away='poi:1:1,0';const p=(q,locator)=>({q,r:0,icon:'/poi/v2/land/village.svg',fill:'#112233',visibilityKey:'poi:'+locator+':village',noteId:crypto.randomUUID(),discovery:'passage',authorFields:{name:'PRIVATE NAME',description:'PRIVATE DESCRIPTION'}});
+ const a=p(0,home),b=p(1,away);const room={state:{mapMode:'crows',revision:0,rotated:false,position:{q:0,r:0},proposal:null},pois:new Map([['0,0',[a]],['1,0',[b]]]),cells:new Map([['0,0',{q:0,r:0,height:1,biome:'forest'}],['1,0',{q:1,r:0,height:1,biome:'forest'}]]),marks:[],routes:[],history:['0,0','1,0'],visibilityOverrides:{[a.visibilityKey]:'pin',[b.visibilityKey]:'pin'},authorSave:{map:{crowsSettlements:{starterGranted:true,byPoi:{[home]:{home:true,prosperity:2,buildings:[{type:'shop',level:1}]},[away]:{home:false,prosperity:-6,buildings:[{type:'inn',level:2}]}}}}}};
+ const points=r=>roomView(r,false).pois;
+ assert.equal(points(room).length,2);assert.ok(points(room).every(p=>p.villageProsperity===undefined&&p.buildings===undefined));
+ const entered=await nextRoom(room,{kind:'enter-village',revision:0,noteId:a.noteId},true);assert.ok(entered);
+ assert.equal(points(entered).find(p=>p.noteId===a.noteId).villageProsperity,2);assert.equal(points(entered).find(p=>p.noteId===b.noteId).villageProsperity,undefined);assert.doesNotMatch(JSON.stringify(roomView(entered,false)),/PRIVATE NAME|PRIVATE DESCRIPTION|locator/);
+ const left=await nextRoom(entered,{kind:'leave-village',revision:entered.state.revision},true);assert.ok(points(left).every(p=>p.villageProsperity===undefined&&p.buildings===undefined));
+ const moved=await nextRoom(left,{kind:'relocate-party',revision:left.state.revision,position:{q:1,r:0}},true);assert.ok(moved);assert.ok(points(moved).every(p=>p.villageProsperity===undefined));
+ const second=await nextRoom(moved,{kind:'enter-village',revision:moved.state.revision,noteId:b.noteId},true);assert.ok(second);assert.equal(points(second).find(p=>p.noteId===b.noteId).villageProsperity,-6);assert.equal(points(second).find(p=>p.noteId===a.noteId).villageProsperity,undefined);
+});
