@@ -198,6 +198,7 @@ export function setupRoomView({
   let masterActivated = false;
   let noteScope;
   let selectedNote;
+  let selectedUnknownNpc;
   let workspacePlayer;
   const selectableNote = id => id && view?.pois?.some(point => point.noteId === id);
   const selectionKey = () => /^[a-f0-9]{64}$/.test(view?.notesRoomId)
@@ -214,6 +215,7 @@ export function setupRoomView({
     if (workspacePlayer === id) return;
     workspacePlayer = id;
     selectedNote = undefined;
+    selectedUnknownNpc = undefined;
     restoreWorkspaceSelection();
     if(selectableNote(view?.villageVisitNoteId)){selectedNote=view.villageVisitNoteId;heroAccess.selectPointLevel?.();}
     refreshPersonalNotes({loadText:true});
@@ -383,7 +385,7 @@ export function setupRoomView({
     } catch {
       failed = true;
     }
-    notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote) && !(view?.villageNpcs??[]).some(npc=>npc.pointId===selectedNote);
+    notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote) && !(selectedNote&&(view?.villageNpcs??[]).some(npc=>npc.pointId===selectedNote));
     get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
     const pointType=get('point-type'),type=selected?.label&&poiTypeLabel(selected.label);
     pointType.textContent=type??'';pointType.hidden=!selected?.fields?.name||!type||type===selected.fields.name;
@@ -401,41 +403,47 @@ export function setupRoomView({
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;
+    const npcCard=npc=>{
+      const article=document.createElement('article');article.className='place-npc';article.dataset.villageNpc=npc.id;
+      const header=document.createElement('header');header.className='place-npc-head';
+      const img=document.createElement('img');img.src=npc.portrait;img.alt='';img.draggable=false;
+      const info=document.createElement('div'),title=document.createElement('strong'),profession=document.createElement('div');
+      title.textContent=language==='ru'?npc.name:npc.nameEn??npc.name;profession.textContent=language==='ru'?npc.profession:npc.professionEn??npc.profession;
+      info.append(title,profession);
+      const flags=document.createElement('small');flags.textContent=[npc.institution&&(language==='ru'?'Учреждение':'Institution'),npc.relationships?.length&&(language==='ru'?'Связь':'Connection')].filter(Boolean).join(' · ');
+      info.append(flags);header.append(img,info);article.append(header);
+      for(const value of [npc.appearance,npc.description])if(value){const p=document.createElement('p');p.textContent=value;article.append(p);}
+      for(const r of npc.relationships??[]){const p=document.createElement('p');p.textContent=[r.heroName,r.relationship,r.benefit].filter(Boolean).join(' · ');p.dataset.npcPrivateConnection='';article.append(p);}
+      const status=document.createElement('small');status.textContent=npc.hired?(npc.controlled?(language==='ru'?'Ваш наёмник':'Your hireling'):(language==='ru'?'Нанят':'Hired')):npc.canInteract?(language==='ru'?'Здесь':'Here'):(language==='ru'?'Знакомы · не здесь':'Known · not here');article.append(status);
+      return article;
+    };
     let npcDirectory=get('known-npc-directory');
     if(!npcDirectory){npcDirectory=document.createElement('details');npcDirectory.id='known-npc-directory';notesCard.after(npcDirectory);}
-    const directoryRows=view?.villageNpcs??[],dirSignature=JSON.stringify([language,directoryRows.map(n=>[n.id,n.name,n.nameEn,n.pointId])]);
+    const directoryRows=view?.villageNpcs??[];
+    if(!directoryRows.some(n=>n.id===selectedUnknownNpc&&!n.pointId))selectedUnknownNpc=undefined;
+    const dirSignature=JSON.stringify([language,selectedUnknownNpc,directoryRows.map(n=>n.pointId?[n.id,n.name,n.nameEn,n.pointId]:n)]);
     npcDirectory.hidden=!directoryRows.length;
     if(npcDirectory.dataset.signature!==dirSignature){
       npcDirectory.dataset.signature=dirSignature;npcDirectory.replaceChildren();
       const label=document.createElement('summary');label.textContent=language==='ru'?'Знакомые жители':'Known inhabitants';npcDirectory.append(label);
       for(const row of directoryRows){
         const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=language==='ru'?row.name:row.nameEn??row.name;
-        button.dataset.knownNpc=row.id;if(row.pointId)button.onclick=()=>openPersonalNote(row.pointId);else{button.disabled=true;button.textContent+=' · '+(language==='ru'?row.profession:row.professionEn??row.profession);}npcDirectory.append(button);
+        button.dataset.knownNpc=row.id;if(row.pointId)button.onclick=()=>openPersonalNote(row.pointId);
+        else{button.setAttribute('aria-expanded',String(selectedUnknownNpc===row.id));button.onclick=()=>{selectedUnknownNpc=selectedUnknownNpc===row.id?undefined:row.id;refreshPersonalNotes();if(selectedUnknownNpc)npcDirectory.querySelector('[data-village-npc]')?.scrollIntoView({block:'nearest'});};}
+        npcDirectory.append(button);
+        if(!row.pointId&&selectedUnknownNpc===row.id)npcDirectory.append(npcCard(row));
       }
     }
     let npcSection=get('point-npcs');
     if(!npcSection){npcSection=document.createElement('section');npcSection.id='point-npcs';npcSection.className='place-npcs';get('point-description').after(npcSection);}
-    const knownNpcs=(view?.villageNpcs??[]).filter(npc=>npc.pointId===selectedNote);
+    const knownNpcs=selectedNote?(view?.villageNpcs??[]).filter(npc=>npc.pointId===selectedNote):[];
     const npcSignature=JSON.stringify([language,knownNpcs]);
     npcSection.hidden=!knownNpcs.length;
     if(npcSection.dataset.signature!==npcSignature){
       npcSection.dataset.signature=npcSignature;npcSection.replaceChildren();
       if(knownNpcs.length){
         const heading=document.createElement('strong');heading.textContent=language==='ru'?'Знакомые жители':'Known inhabitants';npcSection.append(heading);
-        for(const npc of knownNpcs){
-          const article=document.createElement('article');article.className='place-npc';article.dataset.villageNpc=npc.id;
-          const header=document.createElement('header');header.className='place-npc-head';
-          const img=document.createElement('img');img.src=npc.portrait;img.alt='';img.draggable=false;
-          const info=document.createElement('div'),title=document.createElement('strong'),profession=document.createElement('div');
-          title.textContent=language==='ru'?npc.name:npc.nameEn??npc.name;profession.textContent=language==='ru'?npc.profession:npc.professionEn??npc.profession;
-          info.append(title,profession);
-          const flags=document.createElement('small');flags.textContent=[npc.institution&&(language==='ru'?'Учреждение':'Institution'),npc.relationships?.length&&(language==='ru'?'Связь':'Connection')].filter(Boolean).join(' · ');
-          info.append(flags);header.append(img,info);article.append(header);
-          for(const value of [npc.appearance,npc.description])if(value){const p=document.createElement('p');p.textContent=value;article.append(p);}
-          for(const r of npc.relationships??[]){const p=document.createElement('p');p.textContent=[r.heroName,r.relationship,r.benefit].filter(Boolean).join(' · ');p.dataset.npcPrivateConnection='';article.append(p);}
-          const status=document.createElement('small');status.textContent=npc.hired?(npc.controlled?(language==='ru'?'Ваш наёмник':'Your hireling'):(language==='ru'?'Нанят':'Hired')):npc.canInteract?(language==='ru'?'Здесь':'Here'):(language==='ru'?'Знакомы · не здесь':'Known · not here');article.append(status);
-          npcSection.append(article);
-        }
+        for(const npc of knownNpcs)npcSection.append(npcCard(npc));
       }
     }
     let services=get('point-services');
@@ -556,8 +564,11 @@ export function setupRoomView({
   }
 
   function focusKnownNpc(contact){
-    const row=(view?.villageNpcs??[]).find(n=>n.id===contact.id);if(!row?.pointId)return;
-    heroAccess.backToMap?.();openPersonalNote(row.pointId);
+    const row=(view?.villageNpcs??[]).find(n=>n.id===contact.id);if(!row)return;
+    heroAccess.backToMap?.();
+    if(row.pointId){openPersonalNote(row.pointId);return;}
+    selectedUnknownNpc=row.id;heroAccess.showPoint?.();refreshPersonalNotes();
+    const directory=get('known-npc-directory');if(directory){directory.open=true;directory.scrollIntoView({block:'nearest'});}
   }
   function focusReadableVillage(village) {
     // The projected name is required again here, because the visible map can
