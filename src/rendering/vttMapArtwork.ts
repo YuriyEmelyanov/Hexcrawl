@@ -5,7 +5,7 @@ export type RoomArtwork = {
   proposal: number | null;
   proposedRoute?: number[];
   rememberedKeys?: readonly string[];
-  crowRange?: {known:boolean;remaining?:number;blocked?:number[];eligible?:number[]};
+  crowRange?: {known:boolean;remaining?:number;blocked?:number[];eligible?:number[];exhausted?:boolean};
   cells: {q: number; r: number; biome?: string | null; water?: string | null; edgeColors?: (string|null)[]}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number; riverName?: {ru?:string;en?:string}}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];

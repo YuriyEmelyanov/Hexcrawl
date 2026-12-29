@@ -53,6 +53,11 @@ export async function listLocalVttRooms():Promise<{active:string[];deleted:strin
   return room.listMasterRooms();
 }
 
+export async function listLocalVttGameAccess():Promise<Record<string,boolean>>{
+  if(!staticVtt)return {};
+  const {room}=await staticRoomRuntime();return room.listMasterGameAccess();
+}
+
 export async function fetchVttRoom(url: URL, init?: RequestInit): Promise<Response> {
   if (!staticVtt) return fetch(url, init);
   const request = new Request(url, init);

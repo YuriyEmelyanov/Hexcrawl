@@ -20,7 +20,7 @@ async function verifySettingsLayout(p,viewport){
   const geometry=await p.locator('[data-saved-games]').evaluate(el=>{
    const page=el.closest('.settings-page'),r=el.getBoundingClientRect(),host=page.getBoundingClientRect();
    const rows=[...el.querySelectorAll(':scope>li')].map(row=>{
-    const rr=row.getBoundingClientRect(),buttons=[...row.querySelectorAll('.saved-game-actions button')].map(b=>b.getBoundingClientRect());
+    const rr=row.getBoundingClientRect(),buttons=[...row.querySelectorAll('.saved-game-actions :is(button,a)')].map(b=>b.getBoundingClientRect());
     return {width:rr.width,contains:buttons.every(x=>x.x>=rr.x-.5&&x.right<=rr.right+.5&&x.width>=29)};
    });
    return {width:r.width,available:host.width,rows,overflow:page.scrollWidth-page.clientWidth};
@@ -35,21 +35,22 @@ async function verifySettingsLayout(p,viewport){
    const grip=p.locator('.workspace-panel-grip');await grip.press('Home');const narrow=await assertWidth();await grip.press('End');const wide=await assertWidth();assert.ok(wide>narrow+100,{narrow,wide});
    if(process.env.SAVED_GAMES_EVIDENCE)await p.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-wide.png'});
  }else await assertWidth();
- for(const key of ['widgets','files','general','games']){
+ assert.equal(await p.locator('[data-settings-tab=general]').count(),0);
+ assert.equal(await p.locator('[data-settings-tab=files]').count(),0,'no empty legacy hero card tab in this game');
+ assert.equal(await p.locator('[data-vtt-section=access]').count(),0,'no duplicate global invitation');
+ assert.equal(await p.getByRole('link',{name:'Ссылка игроков'}).count(),1);
+ assert.equal(await p.getByRole('button',{name:'Закрыть доступ'}).count(),0);
+ for(const key of ['widgets','games']){
    await selectSettingsPage(p,key);
    assert.equal(await p.locator('[data-settings-panel]:visible').count(),1);
-   assert.ok(await p.locator('[data-settings-panel='+key+']').isVisible());
+   assert.ok(await p.locator('.workspace-settings-families').isVisible());
+   assert.ok(await p.locator('.rotate-map-button').isVisible());
+   assert.ok(await p.locator('.hex-coordinate-toggle').isVisible());
    if(key==='widgets'){
      assert.equal(await p.locator('[data-vtt-section=widgets] summary').count(),0);
-     assert.equal(await p.locator('[data-vtt-dungeon-duration]').isVisible(),true);
-   }
-   if(key==='files'){
-     const files=p.locator('[data-vtt-section=files]');
-     assert.equal(await files.locator('summary').count(),0);
-     assert.equal(await files.locator('input[type=file]').isVisible(),false,'no native file chooser clutter');
-     const [picker]=await Promise.all([p.waitForEvent('filechooser'),files.getByRole('button',{name:'Загрузить карточки'}).click()]);
-     await picker.setFiles({name:'invalid-cards.json',mimeType:'application/json',buffer:Buffer.from('{}')});
-     await files.getByRole('alert').waitFor();
+     assert.equal(await p.locator('.settings-dungeon-widget [data-vtt-dungeon-duration]').isVisible(),true);
+     assert.equal(await p.locator('.settings-dungeon-widget [data-vtt-dungeon-widget]').isVisible(),true);
+     assert.equal(await p.getByRole('checkbox',{name:'Автоучёт пути и времени'}).isChecked(),true);
    }
    if(process.env.SAVED_GAMES_EVIDENCE)await p.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-'+viewport.width+'-'+key+'.png'});
  }
@@ -90,6 +91,17 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   const a=await invite(gm).getAttribute('href');
   await nameGame(gm,rows(gm).first(),'Первая кампания');
   assert.equal(await shareGame(gm,'Первая кампания'),a);
+  const coords=gm.locator('.hex-coordinate-toggle');await coords.click();await gm.locator('.hex-coordinate-layer text').first().waitFor({state:'attached'});await coords.click();
+  const layer=guestA.locator('[data-room-layer]');await layer.waitFor();const beforeTransform=await layer.getAttribute('transform');
+  const rotate=gm.locator('.rotate-map-button');
+  const initialRotation=await rotate.getAttribute('aria-pressed');
+  await rotate.click();await guestA.waitForFunction(before=>document.querySelector('[data-room-layer]')?.getAttribute('transform')!==before,beforeTransform,{timeout:20000});
+  assert.equal(await party(gm).getAttribute('data-vtt-party'),posA);
+  await rotate.and(gm.locator('button:enabled')).waitFor();await rotate.click();
+  await gm.waitForFunction(initial=>document.querySelector('.rotate-map-button')?.getAttribute('aria-pressed')===initial,initialRotation);
+  await guestA.waitForFunction(before=>document.querySelector('[data-room-layer]')?.getAttribute('transform')===before,beforeTransform,{timeout:20000});
+  assert.equal(await invite(gm).getAttribute('href'),a);
+
   await clickVttNewGame(gm);
   await gm.locator('[data-vtt-start]').waitFor();
   const posB=posA==='0,0'?'1,0':'0,0';
@@ -105,6 +117,24 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   const [backupDownload]=await Promise.all([gm.waitForEvent('download'),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера'}).click()]);
   const backup=await readFile(await backupDownload.path());
   assert.equal(JSON.parse(backup.toString()).vttMaster.gameName,'Вторая кампания');
+  const [aDownload]=await Promise.all([gm.waitForEvent('download'),rowNamed(gm,'Первая кампания').locator('[data-saved-game-export]').click()]);
+  const aFile=JSON.parse(await readFile(await aDownload.path(),'utf8'));
+  assert.equal(aFile.vttMaster.gameName,'Первая кампания');assert.notEqual(aFile.vttMaster.masterKey,JSON.parse(backup.toString()).vttMaster.masterKey);
+  assert.equal(aFile.vttMaster.snapshot.position.q+','+aFile.vttMaster.snapshot.position.r,posA);
+  assert.ok(aFile.vttMaster.snapshot.recovery.heroes.cards.some(c=>c.name==='Only In A'));
+  // An unrelated JSON cannot overwrite the selected row or switch the host.
+  const [wrong]=await Promise.all([gm.waitForEvent('filechooser'),rowNamed(gm,'Первая кампания').locator('[data-saved-game-restore]').click()]);
+  await wrong.setFiles({name:'wrong-game.json',mimeType:'application/json',buffer:backup});
+  await gm.locator('[data-saved-games-error]').filter({hasText:'не подходит'}).waitFor();
+  assert.equal(await party(gm).getAttribute('data-vtt-party'),posB);assert.equal(await invite(gm).getAttribute('href'),b);
+  const [matching]=await Promise.all([gm.waitForEvent('filechooser'),rowNamed(gm,'Вторая кампания').locator('[data-saved-game-restore]').click()]);
+  await matching.setFiles({name:'matching-game.json',mimeType:'application/json',buffer:backup});
+  await gm.waitForFunction(()=>!document.querySelector('[data-author-workspace][aria-busy=true]'));
+  await party(gm).and(gm.locator('[data-vtt-party="'+posB+'"]')).waitFor();
+  await openList(gm);assert.equal(await invite(gm).getAttribute('href'),b);
+  assert.equal(await gm.locator('[data-saved-games-error]').count(),0);
+
+
   assert.notEqual(await party(gm).getAttribute('data-vtt-party'),posA);
   await offline(guestA);
   await guestB.goto(b);
@@ -125,6 +155,12 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:'Only In A'}).waitFor();
   await openList(gm);assert.equal(await invite(gm).getAttribute('href'),a);
   assert.equal(await shareGame(gm,'Вторая кампания'),b,'sharing inactive B never switches A');
+  const rowB=rowNamed(gm,'Вторая кампания');
+  gm.once('dialog',d=>d.dismiss());await rowB.locator('[data-saved-game-renew]').click();assert.equal(await shareGame(gm,'Вторая кампания'),b);
+  gm.once('dialog',d=>d.accept());await rowB.locator('[data-saved-game-renew]').click();await rowB.locator('[data-saved-game-renew]:enabled').waitFor();
+  const renewedB=await shareGame(gm,'Вторая кампания');assert.notEqual(renewedB,b);
+  assert.equal(await invite(gm).getAttribute('href'),a);assert.equal(await party(gm).getAttribute('data-vtt-party'),posA);
+
   assert.equal(await party(gm).getAttribute('data-vtt-party'),posA);
   await removeGame(gm,'Вторая кампания',false);assert.equal(await rowNamed(gm,'Вторая кампания').count(),1);
   await removeGame(gm,'Вторая кампания',true);await rowNamed(gm,'Вторая кампания').waitFor({state:'detached'});
@@ -145,7 +181,7 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   if(process.env.SAVED_GAMES_EVIDENCE)await gm.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-'+viewport.width+'.png'});
   if(viewport.width>900){
     const files=gm.locator('[data-vtt-game-files]');
-    const [chooser]=await Promise.all([gm.waitForEvent('filechooser'),files.getByRole('button',{name:'Загрузить JSON'}).click()]);
+    const [chooser]=await Promise.all([gm.waitForEvent('filechooser'),gm.locator('[data-saved-games-import]').click()]);
     await chooser.setFiles({name:'second-game.json',mimeType:'application/json',buffer:backup});
     await party(gm).and(gm.locator(`[data-vtt-party="${posB}"]`)).waitFor();
     await openList(gm);await rowNamed(gm,'Вторая кампания').waitFor();

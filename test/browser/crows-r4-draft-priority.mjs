@@ -31,8 +31,8 @@ const visibleDraft=async(w,h,label,expectPrior)=>{
 };
 try {
  await gm.evaluate(()=>{Math.random=()=>.999});
- await tab(gm,'settings');await selectSettingsPage(gm,'widgets');const clock=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});assert.equal(await clock.count(),1);
- if(await clock.isChecked()){await clock.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&!l.querySelector('input').checked));}
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');const clock=gm.getByRole('checkbox',{name:'Автоучёт пути и времени',exact:true});assert.equal(await clock.count(),1);
+ if(await clock.isChecked()){await clock.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Автоучёт пути и времени'&&!l.querySelector('input').checked));}
  assert.equal(await clock.isChecked(),false);await tab(gm,'hexcrawl');
  await btn(guest,'Разбить лагерь').click();await btn(gm,'Подтвердить отдых').and(gm.locator('button:enabled')).waitFor();
  for(const detail of ['conditions','checks','recovery']){await panel.locator('[data-camp-detail='+detail+']').click();assert.equal(await panel.locator('[data-camp-panel='+detail+']').isVisible(),true);assert.equal(await panel.locator('[data-camp-panel]:visible').count(),1);assert.equal(await btn(gm,'Подтвердить отдых').isVisible(),true);}

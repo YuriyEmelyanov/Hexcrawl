@@ -13,7 +13,7 @@ const panel=p=>p.locator('[role=tab][data-vtt-tab=settings]');
 const files=p=>p.locator('[data-vtt-game-files]');
 const invitation=p=>p.getByRole('link',{name:/^(Ссылка игроков|Player link)$/});
 const saveButton=p=>files(p).getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/});
-const loadButton=p=>files(p).getByRole('button',{name:/^(Загрузить JSON|Load JSON)$/});
+const loadButton=p=>p.locator('[data-saved-games-import]');
 const map=()=>{const f=regionFixture();f.map.gmEntityNotes={world:'PRIVATE-J07-world-note'};f.map.roads=[{id:1,regionId:1,segments:[{from:{q:2,r:0},to:{q:1,r:0},kind:'road'},{from:{q:1,r:0},to:{q:0,r:0},kind:'road'}]}];f.map.rivers=[];f.map.crossings=[];f.counters.nextRoadId=2;f.map.crowsSettlements={starterGranted:true,byPoi:{'poi:1:2,0':{home:true,prosperity:0,buildings:[{type:'beacon',level:5}]}}};return f;};
 async function downloadGame(p,click=el=>el.click()){
  const [d]=await Promise.all([p.waitForEvent('download'),click(saveButton(p))]);
@@ -230,8 +230,9 @@ for(const screen of viewports){
    await tab(a,'characters');await btn(a,'Мира').click();await a.locator('[data-section=home]').click();
    await stash.waitFor();
    await btn(a,'+ Схрон').click();await a.getByLabel('Название схрона',{exact:true}).fill('Revoked draft must be cleared');
-   await btn(gm,'Закрыть доступ').click();
-   await invitation(gm).waitFor({state:'detached'});
+   const beforeRenew=await invitation(gm).getAttribute('href');
+   gm.once('dialog',d=>d.accept());await btn(gm,'Обновить ссылку').click();
+   await gm.waitForFunction(old=>document.querySelector('a.vtt-game-controls__invite')?.getAttribute('href')!==old,beforeRenew);
    await a.reload();
    await a.locator('#position').waitFor({state:'attached'});
    await tab(a,'characters');

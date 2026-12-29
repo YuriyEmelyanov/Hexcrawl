@@ -1078,12 +1078,9 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  assert.equal(guest.segments[0].road,undefined);
  await send({kind:'cancel'});
  await send({kind:'propose-route',route:[2,5,2]});
- await send({kind:'confirm'},false,409);
- await send({kind:'cancel'});
- await send({kind:'propose-route',route:[2]});
  j=await send({kind:'confirm'});
- assert.equal(j.day.spent,1);
- assert.equal(pace(j).day.left,1);
+ assert.equal(j.day.spent,3,'master confirms beyond the daily limit');
+ assert.equal(pace(j).day.left,0);
  assert.equal((await read()).calendar.time,'23:00');
  j=await send({op:'rest'});
  assert.equal(j.day.spent,0);

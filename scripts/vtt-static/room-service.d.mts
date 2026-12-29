@@ -39,6 +39,7 @@ export function createLocalVttRoomService(options?: {
 }): {
   request(request: Request): Promise<Response>;
   listMasterRooms(): Promise<{active:string[];deleted:string[]}>;
+  listMasterGameAccess(): Promise<Record<string,boolean>>;
   isInviteRevoked(playerPath: string): Promise<boolean>;
   receiveChatUpdate(room: string, update: ChatUpdate): void | Promise<void>;
   clearChat(room: string): void;

@@ -1,5 +1,6 @@
-type Kind='undo'|'redo'|'reset'|'regenerate'|'delete'|'download'|'upload'|'chevron'|'map'|'en'|'ru'|'telegram'|'youtube'|'rotate'|'coordinates'|'edit'|'done'|'play'|'newgame'|'eye'|'pin'|'hide'|'compass';
+type Kind='undo'|'redo'|'reset'|'regenerate'|'delete'|'download'|'upload'|'chevron'|'map'|'en'|'ru'|'telegram'|'youtube'|'rotate'|'coordinates'|'edit'|'done'|'play'|'newgame'|'eye'|'pin'|'hide'|'compass'|'link';
 const paths: Record<Kind,string>={
+ link:'M7 25 22 10Q30 2 38 10L45 17 38 24 31 17Q30 16 28 18L14 32Q12 34 14 36L20 42 13 49 6 42Q-2 34 7 25Z M20 47 27 40 34 47Q35 48 37 46L51 32Q53 30 51 28L45 22 52 15 59 22Q67 30 58 39L43 54Q35 62 27 54Z M23 33 37 19 44 26 30 40Z',
  eye:'M2 32Q16 10 32 10T62 32Q48 54 32 54T2 32Z M10 32Q22 17 32 17T54 32Q42 47 32 47T10 32Z M32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21Z',
  pin:'M17 7 47 7 47 14 42 17 42 30 53 40 53 44 36 44 32 59 28 44 11 44 11 40 22 30 22 17 17 14Z',
  hide:'M2 32Q16 10 32 10T62 32Q48 54 32 54T2 32Z M10 32Q22 17 32 17T54 32Q42 47 32 47T10 32Z M32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21Z M4 10 10 4 60 54 54 60Z',

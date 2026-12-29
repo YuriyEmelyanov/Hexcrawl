@@ -60,8 +60,8 @@ export const heroState=b=>({name:b.hero.name,stamina:b.hero.crow.stamina,effort:
 
 export async function clock21(gm){
  await tab(gm,'settings');await selectSettingsPage(gm,'widgets');
- const enabled=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});
- if(await enabled.count()&&!await enabled.isChecked()){await enabled.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&l.querySelector('input').checked));}
+ const enabled=gm.getByRole('checkbox',{name:'Автоучёт пути и времени',exact:true});
+ if(await enabled.count()&&!await enabled.isChecked()){await enabled.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Автоучёт пути и времени'&&l.querySelector('input').checked));}
  const control=gm.locator('.vtt-calendar-control'),hour=control.locator('.vtt-calendar-hour');
  if(!await hour.count()){const show=gm.locator('.vtt-calendar-settings').getByRole('checkbox',{name:/^(Время|Time)$/});await show.click();await hour.waitFor();}
  await hour.click();const editor=control.locator('.vtt-calendar-editor');await editor.getByRole('textbox',{name:/^(Часы|Hours)$/}).fill('21');

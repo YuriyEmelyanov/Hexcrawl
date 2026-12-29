@@ -791,6 +791,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return {active:rows.filter(active).map(row=>row.masterKey),
         deleted:rows.filter(row=>row.deleted).map(row=>row.masterKey)};
     },
+    async listMasterGameAccess(){
+      return Object.fromEntries((await store.listHeaders()).filter(active).map(row=>[row.masterKey,Boolean(row.playerPath)]));
+    },
     isInviteRevoked,
     receiveChatUpdate,
     clearChat(roomKey) {

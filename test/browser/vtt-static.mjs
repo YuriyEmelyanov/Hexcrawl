@@ -813,7 +813,7 @@ try {
   await setChatOpen(guest, false);
 
   await openTab(master, 'settings');
-  await master.getByRole('button', {name:/Обновить ссылку|Renew link/}).click();
+  master.once('dialog',d=>d.accept());await master.locator('[data-vtt-game-files] [data-saved-game-renew]').click();
   await master.waitForFunction(oldLink => Array.from(document.querySelectorAll('a')).some(link =>
     link.href.includes('/vtt-play.html#room=') && link.href !== oldLink), invitation);
   const rotated = await playerLink(master).getAttribute('href');

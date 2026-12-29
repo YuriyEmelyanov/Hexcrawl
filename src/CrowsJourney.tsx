@@ -141,7 +141,7 @@ export function DayEditor({j,ru,busy,act,rangeFirst=false}:Panel&{rangeFirst?:bo
  <label><input type="checkbox" checked={draft.boat} onChange={()=>update({boat:!draft.boat})}/>{t('Переправляемся на судне','Cross by boat')}</label>
  {manualRange}
  <small>{t('Вручную заменяет итог. ↺ возвращает расчёт.','Manual replaces the total. ↺ restores calculation.')}</small>
- <label><input type="checkbox" checked={clock} onChange={()=>setClock(!clock)}/>{t('Дневной лимит и календарь','Daily limit and calendar')}</label>
+ <label><input type="checkbox" checked={clock} onChange={()=>setClock(!clock)}/>{t('Автоучёт пути и времени','Automatic travel and time')}</label>
  {apply}
  </>}
  </section>

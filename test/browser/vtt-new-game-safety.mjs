@@ -61,7 +61,7 @@ for(const {lang,viewport} of [{lang:'ru',viewport:{width:1363,height:936}},{lang
     const [otherDownload]=await Promise.all([gm.waitForEvent('download'),files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
     const other=JSON.parse(await readFile(await otherDownload.path(),'utf8')).vttMaster;
     assert.notEqual(other.masterKey,originalMaster.masterKey);
-    const [chooser]=await Promise.all([gm.waitForEvent('filechooser'),files.getByRole('button',{name:/^(Загрузить JSON|Load JSON)$/}).click()]);
+    const [chooser]=await Promise.all([gm.waitForEvent('filechooser'),gm.locator('[data-saved-games-import]').click()]);
     await chooser.setFiles({name:'original-game.json',mimeType:'application/json',buffer:originalBackup});
     await party.and(gm.locator(`[data-vtt-party="${pos}"]`)).waitFor();
     await waitGuestPosition(guest,pos,35000);
