@@ -1,0 +1,5 @@
+# Ранее не запрошенные оригиналы Ulule
+
+select_unrequested.py соединяет архив из 58 440 поимённых ID с исходным реестром зачётов и всеми предшествующими известными запросами. Использованы сохранённые снимки и SHA-256 по input-audit.json. В очередь вошли 703 защищённых от исторического пересечения ID. Все 703 карточки получены от публичного первоисточника. Для воспроизведения нормализованного захвата использовать collect_ulule.py с open-native-ids.json, затем freeze_live.py.
+
+Запустить screen.py, inspect_aliases.py, record_scope_evidence.py, повторно screen.py, затем finalize.py и verify_batch.py. Inspect_aliases.py принимает population-rebuilt.ndjson.gz и decisions.ndjson, вывод следует направить в alias-candidates.tsv. Основания ручных решений, журнал JSON-ответов с SHA-256, адреса источников, поимённые вердикты и остаток сохранены отдельными файлами. Генератор funded_offer_candidates.py помогает выбрать пары полей для ручной проверки. Для HérosExplore геометрия показана в медиа №8 первого издателя, с контрольной суммой в heroes-media-manifest.json.
