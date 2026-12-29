@@ -1652,7 +1652,14 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     return changeDungeon(room,action,true,{now,random,rejected});
   }
   if(action.kind==='adjust-village-cycle'){
-    if(!master||room.state.mapMode!=='crows'||!room.state.position||action.revision!==room.state.revision)return null;
+    if(!master||room.state.mapMode!=='crows'||!room.state.position||![-1,1].includes(action.delta))return null;
+    if(action.revision!==room.state.revision){
+      // A stale relative correction cannot be applied by the authority.
+      // Let the client rebase once only if its exact calendar basis still
+      // matches. Invalid/future requests remain ordinary rejections.
+      if(Number.isSafeInteger(action.revision)&&action.revision<room.state.revision)rejected?.('room-changed');
+      return null;
+    }
     const calendar=adjustVttVillageCycle(room.calendar,action.delta);if(!calendar)return null;
     return {...room,calendar,state:nextPlaybackRevision(room.state)};
   }

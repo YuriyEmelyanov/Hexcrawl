@@ -88,3 +88,24 @@ test('new Crows games automatically account for time; manual cycle corrections d
  const due=advanceVttCalendar(edited.calendar,17,'days');assert.equal(villageCycleProgress(due).due,true);
  const next=completeVttVillageCycle(due);assert.deepEqual(villageCycleProgress(next),progress(0));assert.deepEqual(next.date,due.date);
 });
+
+
+test('cycle correction stale revision is definitive only for an authorized valid request; no progress is consumed until a current revision applies',async()=>{
+ const room=await act(initialiseRoomWidgets(fixture()),'place-party',{position:{q:2,r:0},calendar:date});
+ const stale={kind:'adjust-village-cycle',delta:1,revision:room.state.revision};
+ const changed=await act(room,'set-weather',{operation:'choose',weather:'clear'});
+ assert.ok(changed.state.revision>stale.revision);
+ assert.deepEqual(changed.calendar,room.calendar);
+ let rejected;
+ const tryAction=(r,action,master=true)=>nextRoom(r,action,master,{rejected:code=>{rejected=code;}});
+ assert.equal(await tryAction(changed,stale),null);
+ assert.equal(rejected,'room-changed');
+ assert.deepEqual(villageCycleProgress(changed.calendar),progress(0));
+ for(const [command,master] of [[stale,false],[{...stale,delta:0},true],[{...stale,revision:changed.state.revision+1},true]]){
+  rejected=undefined;assert.equal(await tryAction(changed,command,master),null);assert.equal(rejected,undefined);
+ }
+ const plus=await tryAction(changed,{...stale,revision:changed.state.revision});assert.deepEqual(villageCycleProgress(plus.calendar),progress(1));
+ rejected=undefined;assert.equal(await tryAction(plus,stale),null);assert.equal(rejected,'room-changed');
+ const minus=await tryAction(plus,{...stale,delta:-1,revision:plus.state.revision});assert.deepEqual(villageCycleProgress(minus.calendar),progress(0));
+ assert.deepEqual(minus.calendar.date,room.calendar.date);assert.equal(minus.calendar.villageCycleAnchor,room.calendar.villageCycleAnchor);
+});
