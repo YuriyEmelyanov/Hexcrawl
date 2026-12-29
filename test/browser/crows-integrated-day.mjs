@@ -13,7 +13,7 @@ const map=regionFixture(),armor=crypto.randomUUID();map.version=8;
 map.map.biomeOverrideByHexKey={};map.map.roads=[{id:1,regionId:1,segments:[{from:{q:2,r:0},to:{q:1,r:0},kind:'road'},{from:{q:1,r:0},to:{q:0,r:0},kind:'road'}]}];map.counters.nextRoadId=2;map.map.rivers=[];map.map.crossings=[];
 map.map.poiDiscovery={'poi:1:2,0':'passage'};map.map.editorNames={'poi:1:2,0':{ru:'Деревня Нира',en:'Nira village'}};
 map.map.crowsSettlements={starterGranted:true,byPoi:{'poi:1:2,0':{home:true,prosperity:0,buildings:[{type:'shop',level:1}]}}};
-const {gm,guests:[a,b],errors,close,relay}=await freshR4({map,heroSpecs:[
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({clearWeather:true,map,heroSpecs:[
  {name:'Ада',owner:0,rations:2,traits:{village:'Деревня Нира',npc:'Старая Ива',relationship:'Друг',benefit:'ЛЬГОТА АДЫ'}},
  {name:'Брам',owner:1,rations:2,traits:{slotEntry2:armor},items:[{id:armor,name:'Light armor',quantity:1,gear:{width:2,stack:1,itemId:'crow-pt3-item-light-armor',catalogue:'Light armor',defenseRemaining:1}}]},
  {name:'Клео',owner:0,rations:2}, {name:'Дорен',owner:1,rations:2}],guestCount:2});

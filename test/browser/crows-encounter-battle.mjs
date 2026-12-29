@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart,waitVttResume} from './vtt-start.mjs';
+import {chooseVttStart,waitVttResume,chooseClearCrowsWeather} from './vtt-start.mjs';
 import {day,dayBtn,dayText,rolePane,roleField,roleSave,roleClose,selectRole,openEncounterNote,requestRest,campConditions,campChecks,setCheckbox} from './crows-day-ui.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -30,12 +30,7 @@ try{
  await gm.locator('input[type=file]').first().setInputFiles({name:'encounter-link.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
  await tab(gm,'settings');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
- // Starting weather is random in a real new room. Choose clear weather
- // explicitly for this two-move encounter fixture, not a random day with
- // zero remaining travel. Weather limits are covered by crows-weather-roles.
- const weather=gm.locator('summary[data-vtt-weather]').first();
- await weather.click();await gm.getByRole('combobox',{name:'Выбрать погоду'}).selectOption('clear');
- await gm.locator('summary[data-vtt-weather][aria-label=Ясно]').waitFor();await weather.click();
+ await chooseClearCrowsWeather(gm);
  await guest.goto(invitation.href);await tab(guest,'characters');await guest.locator('#hero-player-name').filter({hasText:/Вы:/}).waitFor({state:'attached'});
  stage='guest hero and forage';
  const hero='Руна',ration=crypto.randomUUID();const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name:hero,description:'Encounter fixture, no automatic companion',crow:{edition:'PT3',version:1,stamina:7,maxStamina:7,mind:0,strength:1,agility:2,speed:5,effort:1,maxEffort:2,cruelty:0,xp:0,level:1,restedXP:0,slotEntry1:ration}},items:[{id:ration,name:'Ration',quantity:2,gear:{width:1,stack:6,itemId:'crow-pt3-item-ration',catalogue:'Ration'}}],pets:[],cargo:[]};

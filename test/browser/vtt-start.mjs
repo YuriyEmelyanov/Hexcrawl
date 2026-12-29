@@ -40,6 +40,17 @@ export async function chooseVttStart(page) {
   await party(page).and(page.locator(`[data-vtt-party="${key}"]`)).waitFor({state:'attached'});
 }
 
+// Travel scenarios declare normal weather as a fixture precondition.
+// Real rooms still start with randomized weather. Dedicated weather
+// scenarios exercise penalties and weather-driven changes separately.
+export async function chooseClearCrowsWeather(page) {
+  const widget=page.locator('summary[data-vtt-weather]').first();
+  await widget.click();
+  await page.locator('[data-vtt-weather-value]').selectOption('clear');
+  await page.locator('summary[data-vtt-weather][aria-label=Ясно]').waitFor();
+  await widget.click();
+}
+
 // Starting a second game deliberately requires Settings, the Games tab
 // and its list, and a native confirmation. Do not bypass these in UI tests.
 export async function openVttNewGameControl(page) {

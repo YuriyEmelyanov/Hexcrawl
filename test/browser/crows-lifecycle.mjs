@@ -38,7 +38,7 @@ async function waitOldRoomOffline(p,url,otherHero,otherStash){
 const rows=[];
 for(const screen of viewports){
  const gmViewport=screen==='mobile'?{width:390,height:844}:{width:1363,height:936};
- const r=await freshR4({map:map(),gmViewport,heroSpecs:[{name:'Мира',owner:0,rations:6,traits:{notes:'PRIVATE-A-J'}},{name:'Борис',owner:1,rations:6,traits:{notes:'PRIVATE-B-J'}}]});
+ const r=await freshR4({clearWeather:true,map:map(),gmViewport,heroSpecs:[{name:'Мира',owner:0,rations:6,traits:{notes:'PRIVATE-A-J'}},{name:'Борис',owner:1,rations:6,traits:{notes:'PRIVATE-B-J'}}]});
  const {gm,guests:[a,b]}=r;
  console.log('fixture ready',screen);
  try{

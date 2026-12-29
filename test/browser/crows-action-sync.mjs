@@ -3,7 +3,7 @@ import {preview} from 'vite';
 import assert from 'node:assert/strict';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart,waitVttResume} from './vtt-start.mjs';
+import {chooseVttStart,waitVttResume,chooseClearCrowsWeather} from './vtt-start.mjs';
 import {day,dayBtn,dayText,rolePane,roleField,roleSave,roleClose,selectRole} from './crows-day-ui.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -29,6 +29,7 @@ try{
  await gm.locator('input[type=file]').first().setInputFiles({name:'sync-road.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
  await tab(gm,'settings');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
+ await chooseClearCrowsWeather(gm);
  await Promise.all([p1.goto(invitation.href),p2.goto(invitation.href)]);await Promise.all([tab(p1,'characters'),tab(p2,'characters')]);for(const p of [p1,p2])await p.locator('#hero-player-name').filter({hasText:/Вы:/}).waitFor({state:'attached'});
  stage='two independently owned heroes';
  const names=[];

@@ -3,7 +3,7 @@ import {freshR4,tab} from './crows-r4-fixture.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 const map=regionFixture(); map.map.biomeOverrideByHexKey={};map.map.regions.forEach(r=>{r.heightLevel=1;r.biomeId='open_plains'});map.map.roads=[];map.map.rivers=[];map.map.crossings=[];
-const {gm,guests:[a],errors,close,relay}=await freshR4({map,heroSpecs:[{name:'Ada',owner:0,rations:3}],guestCount:1});
+const {gm,guests:[a],errors,close,relay}=await freshR4({clearWeather:true,map,heroSpecs:[{name:'Ada',owner:0,rations:3}],guestCount:1});
 const P=p=>p.locator('.jr-crows-widget'),D=p=>p.getByRole('dialog',{name:'Отряд'}),proposals=()=>relay.commands.filter(c=>c.kind==='propose-route').length;
 async function clickOffset(dq,dr){const target=await a.evaluate(([dq,dr])=>{const [q,r]=document.querySelector('#position').value.split(',').map(Number);const m=document.querySelector('[data-room-layer]').getScreenCTM();const p=new DOMPoint(28*Math.sqrt(3)*(q+dq+(r+dr)/2),42*(r+dr)).matrixTransform(m);return {x:p.x,y:p.y};},[dq,dr]);assert.ok(target.x>0&&target.x<390&&target.y>0&&target.y<844);await a.mouse.click(target.x,target.y);}
 try{
