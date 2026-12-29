@@ -1,0 +1,19 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-29-045531-crowdfunding-70-boomstarter-remaining-originals",
+  "stage": "verify_remaining_boomstarter_campaign_originals",
+  "last_successful_step": "Freeze and exact dedup verification of campaign-level decisions",
+  "failed_operation": {
+    "tool": "Wayback Machine",
+    "action": "Read Boomstarter original campaign",
+    "locator": "original-api-exceptions.json"
+  },
+  "observed_error": "The read operation timed out | HTTP Error 429: Too Many Requests",
+  "error_code": 429,
+  "stop_reason": "Завершён предметный разбор сохранённых оригиналов. Новый сетевой проход прерван подтверждённым ограничением архивного сервиса.",
+  "cause_status": "confirmed",
+  "saved_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-045531-crowdfunding-70-boomstarter-remaining-originals/summary.json",
+  "saved_report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-045531-crowdfunding-70-boomstarter-remaining-originals/report.md",
+  "exact_continuation": "В очереди остаются 1754 ранее не запрашивавшихся оригинала Boomstarter. Продолжить после снятия ограничения архива. Отдельно проверить три таймаута и один ответ HTTP 429. [Очередь оригиналов](archive-queue-manifest.json). Для широкой партии Kickstarter восстановить точный исторический реестр; проверка альтернатив находится в отчёте первой партии.",
+  "needs_owner_action": false
+}
