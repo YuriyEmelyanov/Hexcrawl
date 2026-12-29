@@ -1,0 +1,46 @@
+[
+  {
+    "platform": "Kickstarter",
+    "source": "https://huggingface.co/datasets/bitmorse/kickstarter_2022-2021/tree/e2f24073261225182047457245f810e5c8938047",
+    "checked": "2026-12-29",
+    "available_rows": 203341,
+    "csv_bytes": 1046283560,
+    "converted_parquet_bytes": 280132344,
+    "sample": 34,
+    "sample_max_blurb_characters": 135,
+    "verified_fields": ["id", "launched_at", "name", "blurb", "profile", "source_url"],
+    "finding": "Верифицированы нативные ID и даты, но это копия метаданных публичных страниц. В опубликованной схеме нет отдельного полного описания или состава вознаграждений. В выборке поле profile представляет профиль карточки. До восстановления точных ранее зачтённых ID большая загрузка не даёт подтверждённого нового корпуса."
+  },
+  {
+    "platform": "Kickstarter",
+    "source": "https://huggingface.co/datasets/multabench/core-text-cls-kickstarter-funding/tree/4823a0268d8be89f4736d862cc36412189c94581",
+    "checked": "2026-12-29",
+    "available_rows": 86502,
+    "sample": 100,
+    "sample_max_description_characters": 645,
+    "finding": "Поля name, desc, goal, keywords, сроки, страна и результат. Поля нативного ID, канонического URL и подтверждённой даты запуска отсутствуют. Похожий публичный набор James Burton также не содержит нативной идентичности."
+  },
+  {
+    "platform": "Kickstarter",
+    "source": "https://huggingface.co/datasets/james-burton/kick_starter_funding_all_text/tree/f2e01d5dcbe86010c1edfdfdede2a8a28bd6a8e0",
+    "checked": "2026-12-29",
+    "available_rows": 108128,
+    "sample": 100,
+    "sample_max_description_characters": 643,
+    "finding": "Есть текст, название и created_at, но нет нативного ID, канонического URL или даты запуска. Такой корпус нельзя напрямую добавить к реестру уникальных запусков."
+  },
+  {
+    "platform": "Planeta.ru",
+    "source": "https://planeta.ru/sitemap.xml",
+    "checked": "2026-12-29",
+    "observed_error": "HTTP Error 307: The HTTP server returned a redirect error that would lead to an infinite loop.",
+    "finding": "Тот же результат у robots.txt и /campaigns. Из текущих источников получить поимённый список кампаний одним запросом не удалось."
+  },
+  {
+    "platform": "Planeta.ru",
+    "source": "https://startmen.ru/project/",
+    "checked": "2026-12-29",
+    "observed_error": "HTTP Error 503: Service Unavailable",
+    "finding": "В локальных девяти пакетах прежних захватов найдено 2374 карточки с привязкой к Planeta.ru. Архив этих карточек уже проверялся в работах по Startmen. Новую запись можно добавить лишь при подтверждении нативного запуска и проверенном отсутствии прежнего зачёта."
+  }
+]

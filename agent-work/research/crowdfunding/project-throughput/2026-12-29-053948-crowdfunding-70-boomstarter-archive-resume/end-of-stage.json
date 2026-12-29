@@ -1,0 +1,19 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-29-053948-crowdfunding-70-boomstarter-archive-resume",
+  "stage": "finish_archivable_boomstarter_queue_and_test_larger_archives",
+  "last_successful_step": "Freeze and exact dedup verification of campaign-level decisions",
+  "failed_operation": {
+    "tool": "Wayback Machine",
+    "action": "Read Boomstarter original campaign",
+    "locator": "original-api-exceptions.json"
+  },
+  "observed_error": "HTTP Error 429: Too Many Requests",
+  "error_code": 429,
+  "stop_reason": "После повторного HTTP 429 закончен разбор доступных сохранённых оригиналов. Следующий достижимый срез — закреплённые авторские тексты Ulule.",
+  "cause_status": "confirmed",
+  "saved_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-053948-crowdfunding-70-boomstarter-archive-resume/summary.json",
+  "saved_report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-053948-crowdfunding-70-boomstarter-archive-resume/report.md",
+  "exact_continuation": "В доступном корпусе Ulule есть 4 472 открытых оригинала с неразобранным предметом сбора. Начать с полных авторских описаний и составов вознаграждений, закреплённых в контрольной точке от 29.12.2026 03:54 UTC. Восстановление Boomstarter продолжить по [очереди из 695 ранее не запрошенных оригиналов](archive-queue-manifest.json) после снятия архивного ограничения. Проверенные дополнительные массивы Kickstarter и Planeta.ru описаны в [сверке источников](source-options.json).",
+  "needs_owner_action": false
+}
