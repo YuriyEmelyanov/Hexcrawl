@@ -1,0 +1,31 @@
+{
+  "status": "fallback_checkpoint",
+  "run_id": "2026-12-29-010753-crowdfunding-70-early-original-text-access",
+  "stage": "early Kickstarter full descriptions",
+  "last_successful_step": "Read author's DB dump locator and PLOS methods; reproduced exact results from the already saved alternative campaign queue.",
+  "candidate_dump_study_rows": 87260,
+  "candidate_dump_scope": "2009-04-21 through 2013-05-06 in the study, before outcome and text-length exclusions",
+  "study": "https://doi.org/10.1371/journal.pone.0192012",
+  "source": "https://github.com/neight-allen/django-kickstarter-scraper#db-dump",
+  "failed_operation": {
+    "tools": ["Google Drive get_file_metadata","Cloud Browser"],
+    "action": "Read the archive metadata and open the author's original download link",
+    "locator": "https://docs.google.com/file/d/0Bx11M2JmRNl5RlB5Vm1MUUZWbjg/edit?usp=sharing"
+  },
+  "observed_error": ["File not found: 0Bx11M2JmRNl5RlB5Vm1MUUZWbjg.","Het gewenste bestand bestaat niet."],
+  "error_code": ["NOT_FOUND",404],
+  "cause_status": "unknown",
+  "stop_reason": "Published file is unavailable from the documented link. No verified open mirror emerged from the exact title and file identifier searches.",
+  "other_sources": [
+    {
+      "reference": "https://doi.org/10.1002/smj.70023",
+      "reported_rows": 295985,
+      "content_claimed": "Full Kickstarter campaign text linked with CrowdBerkeley metadata",
+      "state": "Publisher states future publication in a public repository without providing a dataset address on the article page",
+      "needed": "A first-party posted dataset with exact project IDs or canonical URLs and original description fields"
+    }
+  ],
+  "saved": ["ks-decisions.ndjson", "ks-exact-cursor.json", "regional-evidence.json"],
+  "continuation": "Use the large existing Ulule and Kickstarter exact queues while seeking a public large rich-text archive; reopen this specific early dump when a documented working mirror appears.",
+  "needs_owner_action": false
+}
