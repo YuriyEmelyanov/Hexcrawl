@@ -1,0 +1,5 @@
+# Ulule. Exact remaining original campaign offers
+
+Copy the open status list and the prior new IDs from the Ulule checkpoint 2026-12-29-140525-crowdfunding-70-ulule-reward-and-publication-cohorts into batch129. Original campaign capture streams are the immutable input pair used in that checkpoint, plus the same archived named population and prior credit guards. The current run verifies 3,274 open launches, including 2,574 source receipts. It admits a manually selected literal pair or a rule match inspected in source. Aliases, secondary phase clues, conflicting launches and incomplete offers remain on calculated cursors. The budget and title selection script is index_witnesses.py. The main creator_offers.py program applies the rules and writes archive locators, verdicts and the next cursor.
+
+In a local replay, run python batch131/index_witnesses.py followed by python batch131/creator_offers.py. The merge-audit.json identifies the precise input byte digests. Source links for the regional cases checked but not resolved are included separately.
