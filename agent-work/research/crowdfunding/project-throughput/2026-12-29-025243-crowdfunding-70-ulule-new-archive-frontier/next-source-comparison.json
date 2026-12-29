@@ -1,0 +1,41 @@
+{
+  "preferred_available_source": "Saved Ulule native-ID residual queue, with immediately usable first-party original project objects",
+  "independent_large_source_checks": [
+    {
+      "candidate": "Cornell CS4300 demonstration using 45,815 early Kickstarter projects",
+      "sources": [
+        "https://www.cs.cornell.edu/courses/cs4300/2017sp/Demos/demo20_1.html",
+        "https://www.cs.cornell.edu/courses/cs4300/2019sp/Demos/demo20_2.html",
+        "https://people.cs.vt.edu/tmitra/public/papers/cscw14-kickstarter.pdf"
+      ],
+      "observed": "The notebook displays projectId, launch date, full text and rewards fields, but identifies only a local kickstarter.jsonlist input. Cross-check with the Mitra/Gilbert paper shows public release of aggregate predictor phrases rather than a verified bulk file of exact project texts. Exact numeric and date overlap is still unknown.",
+      "advance_condition": "Verified public download of the original project-level corpus, then join by exact native ID and compare yield against the Ulule queue.",
+      "credited": 0,
+      "probe": [
+        {
+          "url": "https://www.cs.cornell.edu/courses/cs4300/2017sp/Demos/kickstarter.jsonlist",
+          "method": "HEAD",
+          "observed_error": "HTTP Error 404: Not Found"
+        },
+        {
+          "url": "https://www.cs.cornell.edu/courses/cs4300/2019sp/Demos/kickstarter.jsonlist",
+          "method": "HEAD",
+          "observed_error": "HTTP Error 404: Not Found"
+        }
+      ]
+    },
+    {
+      "candidate": "PKU Dataverse project description corpus for 2017 through early 2018",
+      "source": "https://doi.org/10.18170/DVN/LTF18B",
+      "earlier_access_checkpoint": "agent-work/research/crowdfunding/project-throughput/2026-12-25-061441-crowdfunding-60/summary.json",
+      "observed": "Repository describes an exact text-bearing file; prior scheduled attempt returned HTTP 500 for the listed sample and data file. This check found no distinct public mirror or working bulk route.",
+      "advance_condition": "A verified working independent source or official mirror.",
+      "credited": 0
+    },
+    {
+      "candidate": "Kickstarter Wood (2010\u20132017) and Web Robots",
+      "observed": "Current source checks identify the already stocked early data sources rather than yet unprocessed independent rich records. The public dataset listings do not show fresh original campaign-body coverage.",
+      "credited": 0
+    }
+  ]
+}
