@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -58,7 +59,7 @@ export async function heroBundle(page,name){
 export const heroState=b=>({name:b.hero.name,stamina:b.hero.crow.stamina,effort:b.hero.crow.effort,cruelty:b.hero.crow.cruelty,rations:b.items.filter(t=>t.name==='Ration').reduce((n,t)=>n+t.quantity,0),wounds:Object.fromEntries(Object.entries(b.hero.crow).filter(([k,v])=>/^wound\d+$/.test(k)&&v))});
 
 export async function clock21(gm){
- await tab(gm,'settings');
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');
  const enabled=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});
  if(await enabled.count()&&!await enabled.isChecked()){await enabled.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&l.querySelector('input').checked));}
  const control=gm.locator('.vtt-calendar-control'),hour=control.locator('.vtt-calendar-hour');

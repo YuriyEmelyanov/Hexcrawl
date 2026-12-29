@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,btn,tab,recordFrame} from './crows-r4-fixture.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
@@ -30,7 +31,7 @@ const visibleDraft=async(w,h,label,expectPrior)=>{
 };
 try {
  await gm.evaluate(()=>{Math.random=()=>.999});
- await tab(gm,'settings');const clock=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});assert.equal(await clock.count(),1);
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');const clock=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});assert.equal(await clock.count(),1);
  if(await clock.isChecked()){await clock.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&!l.querySelector('input').checked));}
  assert.equal(await clock.isChecked(),false);await tab(gm,'hexcrawl');
  await btn(guest,'Разбить лагерь').click();await btn(gm,'Подтвердить отдых').and(gm.locator('button:enabled')).waitFor();

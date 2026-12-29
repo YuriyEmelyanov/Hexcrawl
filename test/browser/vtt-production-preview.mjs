@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
 import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored, clickVttNewGame,openVttNewGameControl} from './vtt-start.mjs';
@@ -62,6 +63,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await Promise.all([waitPosition(master, '0,1'), waitPosition(guest, '0,1')]);
     await master.bringToFront();
 
+    await selectSettingsPage(master,'widgets');
     const settings = master.locator('[data-vtt-section="widgets"]');
     const calendar = settings.locator('.vtt-calendar-settings');
     const controls = master.locator('.vtt-calendar-control');
@@ -435,6 +437,8 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(starting.weather.format,'icon');
       assert.ok(starting.weather.current);
       const controls = page.locator('.vtt-calendar-control');
+      const guestInvite=await page.getByRole('link', {name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+      await selectSettingsPage(page,'widgets');
       const settings = page.locator('[data-vtt-section="widgets"]');
       const visibility = settings.locator('.vtt-calendar-settings');
       const time = visibility.getByRole('checkbox', {name:/^(Время|Time)$/});
@@ -444,7 +448,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(await controls.locator('.vtt-calendar-hour').count(),0);
       assert.equal(await time.isEnabled(),true);
       const guest = await context.newPage();
-      await guest.goto(await page.getByRole('link', {name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
+      await guest.goto(guestInvite);
       await guest.locator('[data-vtt-weather] .vtt-weather-icon').waitFor();
       assert.equal(await guest.locator('[data-vtt-weather] span:not(.vtt-weather-icon)').count(),0);
       const playerDate = guest.locator('[data-vtt-calendar]');
@@ -2361,7 +2365,7 @@ try {
     for (const card of original) assert.match(card.avatarId,/^hero-(?:0[1-9]|[1-3][0-9]|40)$/);
 
     const files = mobileMaster.locator('[data-vtt-section="files"]');
-    await files.locator('summary').click();
+    await selectSettingsPage(mobileMaster,'files');
     await files.getByRole('checkbox',{name:'Мира',exact:true}).check();
     await files.getByRole('checkbox',{name:'Рен',exact:true}).check();
     const download = mobileMaster.waitForEvent('download');
@@ -2376,6 +2380,7 @@ try {
       buffer:Buffer.from(JSON.stringify({...packageData,cards:[...packageData.cards,{name:'',description:'Bad'}]}))});
     await files.getByRole('alert').waitFor();
     assert.deepEqual((await readMaster()).heroCards,original);
+    await selectSettingsPage(mobileMaster,'games');
     const oldLink = await invite(mobileMaster).getAttribute('href');
     const playerPath = new URL(oldLink).pathname;
     const playerResponse = await playerContext.request.get(playerOrigin + '/state',{headers:{'x-preview-room':playerPath}});
@@ -2400,7 +2405,7 @@ try {
       await target.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       await openRoom(target);
       const targetFiles = target.locator('[data-vtt-section="files"]');
-      await targetFiles.locator('summary').click();
+      await selectSettingsPage(target,'files');
       const applied = target.waitForResponse(response => new URL(response.url()).pathname === '/state' &&
         response.request().method() === 'POST' && response.request().postDataJSON()?.kind === 'import-heroes');
       await targetFiles.locator('input[type=file]').setInputFiles({name:'hexcrawl-heroes.json',mimeType:'application/json',buffer:bytes});

@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -91,7 +92,7 @@ try {
 
   const hour=master.locator('.vtt-calendar-hour');
   if(!await hour.count()) {
-    await tab(master,'settings').click();
+    await tab(master,'settings').click();await selectSettingsPage(master,'widgets');
     await master.locator('.vtt-calendar-settings').getByRole('checkbox',{name:/^(Время|Time)$/}).check();
   }
   await hour.click();

@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ try {
  await gm.locator('input[type=file]').first().setInputFiles({name:'recovery-test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(f))});
  await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
  await tab(gm,'settings');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
- const clock=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});if(!(await clock.isChecked())){await clock.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&l.querySelector('input').checked));}
+ await selectSettingsPage(gm,'widgets');const clock=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});if(!(await clock.isChecked())){await clock.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&l.querySelector('input').checked));}
  console.log('calendar start',await gm.locator('[data-vtt-calendar]').first().innerText()); await gm.locator('summary[data-vtt-weather]').first().click();await gm.getByRole('combobox',{name:'Выбрать погоду'}).selectOption('clear');await gm.locator('summary[data-vtt-weather][aria-label=Ясно]').waitFor();await gm.locator('summary[data-vtt-weather]').first().click();stageLog('GM chose clear weather');
  const heroNames=[];
  for(const p of [p1,p2]){

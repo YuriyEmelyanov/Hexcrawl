@@ -14114,7 +14114,7 @@ export function App() {
   const [savedGames,setSavedGames]=useState<VttSavedGame[]>([]);
   const [savedGamesError,setSavedGamesError]=useState<string>();
   const savedGamesRequest=useRef(0);
-  const savedGamesMenu=useRef<HTMLDetailsElement>(null);
+  const savedGamesMenu=useRef<HTMLElement>(null);
   const refreshSavedGames=async()=>{
     if(!staticVtt||!vttPreview)return;
     const generation=++savedGamesRequest.current;
@@ -17997,12 +17997,32 @@ export function App() {
             </div>
     </div>}
     </div>;
+  const hasGameManagement=Boolean(!vttAsPlayer&&vttPreview&&(vttAvailable&&vttCachedRoom.current||staticVtt&&(savedGames.length>0||savedGamesError)));
+  const settingsPages = [
+    ...(hasGameManagement||vttPlay&&!vttAsPlayer ? ['games'] as const : []),
+    ...(vttPlay&&vttReady&&!vttAsPlayer ? ['widgets'] as const : []),
+    ...(vttPlay&&!vttAsPlayer&&vttView ? ['files'] as const : []),
+    'general' as const,
+  ];
+  const [settingsPage,setSettingsPage]=useState<'games'|'widgets'|'files'|'general'>();
+  const currentSettingsPage=settingsPage&&settingsPages.includes(settingsPage)?settingsPage:
+    settingsPages.includes('games')?'games':'general';
+  useEffect(()=>{
+    if(workspaceActiveTab!=='settings')setSettingsPage(undefined);
+    else if(!vttAsPlayer&&!isSidePanelCollapsed)void refreshSavedGames();
+  },[workspaceActiveTab,isSidePanelCollapsed]);
+  const settingsPageLabels=language==='ru'?{games:'Игры',widgets:'Виджеты',files:'Файлы',general:'Общие'}:
+    {games:'Games',widgets:'Widgets',files:'Files',general:'General'};
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
-    {(!isSidePanelCollapsed||vttPlay)&&workspaceSettingsFamilies}
-    {!vttAsPlayer && vttPreview && (vttAvailable&&vttCachedRoom.current || staticVtt&&(savedGames.length>0||savedGamesError)) && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
-      <details ref={savedGamesMenu} className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'} onToggle={event=>{if(event.currentTarget.open)void refreshSavedGames();}}>
-        <summary>{language==='ru'?'Мои игры':'My games'}</summary>
+    {settingsPages.length>1&&<div className="editor-detail-tabs workspace-settings-tabs" role="tablist"
+      aria-label={language==='ru'?'Разделы настроек':'Settings sections'} onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
+      {settingsPages.map(page=><button type="button" key={page} id={'settings-tab-'+page} data-settings-tab={page} role="tab" aria-controls={'settings-panel-'+page}
+        aria-selected={currentSettingsPage===page} tabIndex={currentSettingsPage===page?0:-1} onClick={()=>setSettingsPage(page)}>{settingsPageLabels[page]}</button>)}
+    </div>}
+    <div id="settings-panel-games" data-settings-panel="games" className="settings-page" role="tabpanel" aria-labelledby="settings-tab-games" hidden={currentSettingsPage!=='games'}>
+    {hasGameManagement && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
+      <section ref={savedGamesMenu} className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'} aria-label={language==='ru'?'Мои игры':'My games'}>
         {staticVtt&&<><VttSavedGames games={savedGames} language={language} running={vttPlay?vttKey:undefined} busy={vttCommandBusy||documentBusy()||vttLaunchStatus==='pending'||isImporting}
           rename={renameSavedGame} launch={launchSavedGame} share={savedGamePlayerLink} remove={deleteSavedGame}/>
           {savedGamesError&&<small role="alert" data-saved-games-error>{savedGamesError}</small>}</>}
@@ -18015,42 +18035,13 @@ export function App() {
             if(!window.confirm(language==='ru'?'Начать новую игру на текущей карте? Будет создана отдельная комната без текущих персонажей и отряда. Текущая игра не удаляется.':'Start a new game on this map? A separate room will be created without the current characters or party. The current game will not be deleted.'))return;
             void openVttPreview(true);
           }}>{language==='ru'?'Новая игра':'New game'}</button>}</div>
-      </details>}
-    {!vttPlay&&worldStarted&&oneMileEnabled&&<label className="fine-step">
-                <select
-                  data-fine-step
-                  aria-labelledby="fine-step-label"
-                  value={automaticFinePreparing?1:fineDisplay?.viewStep??(busyFineView?1:6)}
-                  disabled={isImporting||!!pendingRegen||!!kingdomJob||!regions.length}
-                  onChange={e=>{
-                    switchFineStep(Number(e.target.value) as 1|6);
-                    setEditorMapDetail('hex');
-                    selectEditorTab('hexcrawl');
-                  }}
-                >
-                  <option value={1}>{language==='ru'?'1 миля':'1 mile'}</option>
-                  <option value={6}>{language==='ru'?'5–6 миль':'5–6 miles'}</option>
-                </select>
-                <span className="settings-family-label" id="fine-step-label">{language==='ru'?'Размер гекса':'Hex size'}</span>
-              </label>}
-
-    <div id="vtt-settings-player-assignment" hidden={!vttPlay || vttAsPlayer || !vttReady}/>
-    {vttPlay && <>
-      {!vttAsPlayer && vttView && <div className="controls vtt-game-file-commands" data-vtt-game-files role="group" aria-label={language==='ru'?'Файлы игры мастера':'Master game files'}>
-        <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting || !vttCachedRoom.current}
-          onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
-        <button type="button" className="secondary" disabled={vttCommandBusy || mutationBlocked(false) || isImporting}
-          onClick={handleImportJsonClick}>{t.importJson}</button>
-        {vttExportFailed && <small role="alert">{language === 'ru'
-          ? 'Не удалось сохранить игру. Откройте связанную карту и проверьте подключение.'
-          : 'Unable to save the game. Open its map and check your connection.'}</small>}
-      </div>}
-      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
-        <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
+      </section>}
+      {vttReady && !vttAsPlayer && <section className="settings-group vtt-panel-section" data-vtt-section="access" aria-label={language==='ru'?'Доступ игроков':'Player access'}>
+        <h3>{language==='ru'?'Доступ в активную игру':'Active game access'}</h3>
         {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
           {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
         </a>}
-        {vttView && <div className="control-block controls">
+        {vttView && <div className="controls settings-actions">
           <button type="button" className="secondary" disabled={vttCommandBusy}
             onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>
             {language === 'ru' ? (vttView.playerPath ? 'Обновить ссылку' : 'Открыть доступ') : (vttView.playerPath ? 'Renew link' : 'Open access')}
@@ -18060,9 +18051,20 @@ export function App() {
             {language === 'ru' ? 'Закрыть доступ' : 'Close access'}
           </button>}
         </div>}
-      </details>}
-      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
-        <summary>{language === 'ru' ? 'Виджеты' : 'Widgets'}</summary>
+      </section>}
+        <div id="vtt-settings-player-assignment" hidden={!vttPlay || vttAsPlayer || !vttReady}/>
+        {vttPlay&&!vttAsPlayer && vttView && <div className="controls vtt-game-file-commands" data-vtt-game-files role="group" aria-label={language==='ru'?'Файлы игры мастера':'Master game files'}>
+        <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting || !vttCachedRoom.current}
+          onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
+        <button type="button" className="secondary" disabled={vttCommandBusy || mutationBlocked(false) || isImporting}
+          onClick={handleImportJsonClick}>{t.importJson}</button>
+        {vttExportFailed && <small role="alert">{language === 'ru'
+          ? 'Не удалось сохранить игру. Откройте связанную карту и проверьте подключение.'
+          : 'Unable to save the game. Open its map and check your connection.'}</small>}
+      </div>}
+    </div>
+    <div id="settings-panel-widgets" data-settings-panel="widgets" className="settings-page" role="tabpanel" aria-labelledby="settings-tab-widgets" hidden={currentSettingsPage!=='widgets'}>
+      {vttReady && !vttAsPlayer && <section className="settings-widget-list" data-vtt-section="widgets" aria-label={language==='ru'?'Виджеты':'Widgets'}>
         {vttView?.expedition && <PartySettings j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)}/>}
         <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
           <legend>{calendarLabels.calendar}</legend>
@@ -18086,7 +18088,7 @@ export function App() {
             {part === 'icon' ? (language === 'ru' ? 'Иконка' : 'Icon') : (language === 'ru' ? 'Текст' : 'Text')}
           </label>)}
         </fieldset>
-        <label><input type="checkbox" checked={showVttEffects}
+        <div className="settings-widget-flags"><label><input type="checkbox" checked={showVttEffects}
           onChange={event => setShowVttEffects(event.currentTarget.checked)}/>
           {language === 'ru' ? 'Эффекты' : 'Effects'}
         </label>
@@ -18096,10 +18098,14 @@ export function App() {
             onChange={event=>toggleVttDungeonClock(event.currentTarget.checked)}/>
           {language==='ru'?'Ход подземелья':'Dungeon turn'}
         </label>
-        <VttDungeonDurationSetting key={'dungeon-duration:'+vttKey} language={language} value={vttView.dungeonTurnMinutes??DUNGEON_TURN_MINUTES} active={vttView.dungeonClock?.durationMinutes??(vttView.dungeonClock?DUNGEON_TURN_MINUTES:undefined)}
+        </>} </div>
+        {vttView?.mapMode==='crows'&&<VttDungeonDurationSetting key={'dungeon-duration:'+vttKey} language={language} value={vttView.dungeonTurnMinutes??DUNGEON_TURN_MINUTES} active={vttView.dungeonClock?.durationMinutes??(vttView.dungeonClock?DUNGEON_TURN_MINUTES:undefined)}
           disabled={!vttConnected||vttCommandBusy} save={minutes=>sendVttAction('dungeon-clock',{op:'duration',minutes})}/>
-        </>}
-      </details>}
+        }
+      </section>}
+
+    </div>
+    <div id="settings-panel-files" data-settings-panel="files" className="settings-page" role="tabpanel" aria-labelledby="settings-tab-files" hidden={currentSettingsPage!=='files'}>
 
       {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
@@ -18108,14 +18114,34 @@ export function App() {
             onClick={handleExportJson}>{language === 'ru' ? 'JSON карты с таблицами' : 'Map JSON with tables'}</button></div>}
         </VttHeroCardFiles>}
 
-    </>}
+
+    </div>
+    <div id="settings-panel-general" data-settings-panel="general" className="settings-page" role={settingsPages.length>1?'tabpanel':undefined} aria-labelledby={settingsPages.length>1?'settings-tab-general':undefined} hidden={currentSettingsPage!=='general'}>
+      {(!isSidePanelCollapsed||vttPlay)&&workspaceSettingsFamilies}
+    {!vttPlay&&worldStarted&&oneMileEnabled&&<label className="fine-step">
+                <select
+                  data-fine-step
+                  aria-labelledby="fine-step-label"
+                  value={automaticFinePreparing?1:fineDisplay?.viewStep??(busyFineView?1:6)}
+                  disabled={isImporting||!!pendingRegen||!!kingdomJob||!regions.length}
+                  onChange={e=>{
+                    switchFineStep(Number(e.target.value) as 1|6);
+                    setEditorMapDetail('hex');
+                    selectEditorTab('hexcrawl');
+                  }}
+                >
+                  <option value={1}>{language==='ru'?'1 миля':'1 mile'}</option>
+                  <option value={6}>{language==='ru'?'5–6 миль':'5–6 miles'}</option>
+                </select>
+                <span className="settings-family-label" id="fine-step-label">{language==='ru'?'Размер гекса':'Hex size'}</span>
+              </label>}
 
 
-
+    </div>
   </div>;
   const startupGamesButton=staticVtt&&savedGames.length>0&&<button type="button" className="secondary" data-startup-saved-games onClick={()=>{
-    selectEditorTab('settings');setIsSidePanelCollapsed(false);
-    requestAnimationFrame(()=>{if(savedGamesMenu.current){savedGamesMenu.current.open=true;savedGamesMenu.current.scrollIntoView({block:'nearest'});}});
+    selectEditorTab('settings');setIsSidePanelCollapsed(false);setSettingsPage('games');
+    requestAnimationFrame(()=>savedGamesMenu.current?.scrollIntoView({block:'nearest'}));
   }}>{language==='ru'?'Мои игры':'My games'}</button>;
   const startupLoadButton = <button type="button" className="secondary startup-load-map osr-icon-button" data-command-label={language==='ru'?'Импорт':'Load'} aria-label={t.importJson} title={t.importJson} disabled={mutationBlocked(false)} onClick={handleImportJsonClick}>
                 <InkCommandIcon kind="download"/>
@@ -18343,6 +18369,7 @@ export function App() {
                 aria-selected={workspaceActiveTab === tab} tabIndex={workspaceActiveTab === tab ? 0 : -1}
                 aria-label={workspaceTabLabel(tab,language,!vttPlay)} title={workspaceTabLabel(tab,language,!vttPlay)}
                 onClick={() => {
+                  if(tab==='settings')setSettingsPage(undefined);
                   if (vttPlay && tab !== 'generation') {if(tab==='world'){setVttRouteMode(false);setVttRelocation(undefined);if(!vttVisibilityDock){setVttSelectionMode(false);clearVttSelection();}}setVttTab(tab);}
                   else if (!vttPlay && (tab === 'settings' || tab === 'hexcrawl' || tab === 'generation')) selectEditorTab(tab);
                   if(vttPlay)setIsSidePanelCollapsed(false);

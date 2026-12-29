@@ -787,7 +787,7 @@ export function VttHeroCardFiles({cards, language, disabled, action, download, c
   children: ReactNode;
 }) {
   const ru = language === 'ru';
-  const [open, setOpen] = useState(false);
+  const fileInput=useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const chosen = cards.filter(card => selected.includes(card.id));
   const [error, setError] = useState<'invalid' | 'failed'>();
@@ -814,8 +814,7 @@ export function VttHeroCardFiles({cards, language, disabled, action, download, c
       setError(undefined);
     } else setError('failed');
   };
-  return <details className="vtt-panel-section" data-vtt-section="files" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{ru ? 'Файлы карты' : 'Map files'}</summary>
+  return <section className="vtt-panel-section settings-file-list" data-vtt-section="files" aria-label={ru ? 'Файлы карты' : 'Map files'}>
     {children}
     <fieldset className="vtt-hero-card">
       <legend>{ru ? 'Карточки героев' : 'Hero cards'}</legend>
@@ -826,13 +825,12 @@ export function VttHeroCardFiles({cards, language, disabled, action, download, c
         }}/>{card.name}
       </label>)}
       <div className="controls">
-        <button type="button" className="secondary" disabled={!chosen.length || disabled} onClick={() =>
+        {cards.length>0&&<button type="button" className="secondary" disabled={!chosen.length || disabled} onClick={() =>
           download(new Blob([JSON.stringify(heroCardBundle(chosen))], {type:'application/json'}), 'hexcrawl-heroes.json')}>
           {ru ? 'Выгрузить карточки' : 'Export hero cards'}
-        </button>
-        <label>{ru ? 'Загрузить карточки' : 'Import hero cards'}
-          {open && <input type="file" disabled={disabled} accept="application/json,.json" onChange={event => void importCards(event)}/>}
-        </label>
+        </button>}
+        <button type="button" className="secondary" disabled={disabled} onClick={()=>fileInput.current?.click()}>{ru?'Загрузить карточки':'Import hero cards'}</button>
+        <input ref={fileInput} hidden aria-label={ru?'Файл карточек':'Hero cards file'} type="file" disabled={disabled} accept="application/json,.json" onChange={event => void importCards(event)}/>
       </div>
       {error && <small role="alert">{error === 'invalid'
         ? (ru ? 'Файл карточек повреждён, слишком большой или имеет неподдерживаемую версию.'
@@ -840,5 +838,5 @@ export function VttHeroCardFiles({cards, language, disabled, action, download, c
         : (ru ? 'Не удалось применить файл. Сверьте карточки и подключение.'
           : 'Unable to apply the file. Check the hero cards and connection.')}</small>}
     </fieldset>
-  </details>;
+  </section>;
 }

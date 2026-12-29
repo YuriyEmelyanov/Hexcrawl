@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {startEditorPreview} from '../../scripts/vtt-preview/editor.mjs';
@@ -17,7 +18,7 @@ try{
  await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await uploadEditorMap(gm,{name:'calendar-race.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.getByRole('button',{name:'В игру',exact:true}).click();await chooseVttStart(gm);
- await gm.locator('[data-vtt-tab=settings]').click();
+ await gm.locator('[data-vtt-tab=settings]').click();await selectSettingsPage(gm,'widgets');
  const year=gm.locator('.vtt-calendar-settings').getByRole('checkbox',{name:'Год',exact:true});await year.waitFor();
  const time=gm.locator('.vtt-calendar-settings').getByRole('checkbox',{name:'Время',exact:true});
  assert.equal(await year.isChecked(),false);assert.equal(await time.isChecked(),false);

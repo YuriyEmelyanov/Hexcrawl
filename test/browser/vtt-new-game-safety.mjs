@@ -25,8 +25,8 @@ for(const {lang,viewport} of [{lang:'ru',viewport:{width:1363,height:936}},{lang
     const originalBackup=await readFile(await download.path());
     const originalMaster=JSON.parse(originalBackup.toString()).vttMaster;
     await section.waitFor();
-    assert.equal(await section.getAttribute('open'),null,'game management is collapsed by default');
-    assert.equal(await newGame.isVisible(),false);
+    assert.equal(await section.locator('summary').count(),0,'games list is directly visible');
+    assert.equal(await newGame.isVisible(),true);
     await tab(guest,'settings');
     assert.equal(await guest.locator('[data-vtt-new-game],[data-vtt-section=game-management]').count(),0,'guests have no game management');
     await clickVttNewGame(gm,{accept:false});
@@ -35,7 +35,7 @@ for(const {lang,viewport} of [{lang:'ru',viewport:{width:1363,height:936}},{lang
     await waitGuestPosition(guest,pos);
     assert.equal(guest.url(),oldGuestUrl,'cancel retains old guest invitation');
     await tab(gm,'hexcrawl');assert.equal(await newGame.count(),0);
-    await tab(gm,'settings');await section.waitFor();assert.equal(await section.getAttribute('open'),null,'leaving Settings resets disclosure');
+    await tab(gm,'settings');await section.waitFor();assert.equal(await section.locator('summary').count(),0,'returning to Settings shows the list directly');
     // Test editor path too on mobile, while desktop starts from an active game.
     if(lang==='en'){
       await gm.locator('[data-vtt-map-edit]').click();await gm.locator('[data-vtt-map-edit]').waitFor({state:'detached'});
@@ -73,6 +73,6 @@ for(const {lang,viewport} of [{lang:'ru',viewport:{width:1363,height:936}},{lang
     assert.equal(restored.masterKey,originalMaster.masterKey);
     assert.deepEqual(restored.snapshot.position,originalMaster.snapshot.position);
     assert.deepEqual(errors,[]);
-    console.log(`PASS ${lang} ${viewport.width}: hidden shortcut, collapsed Settings action, Cancel leaves room untouched, confirm creates independent room, old guest offline while B active, automatically rejoins A with same invitation and restored backup`);
+    console.log(`PASS ${lang} ${viewport.width}: hidden shortcut, direct Games action, Cancel leaves room untouched, confirm creates independent room, old guest offline while B active, automatically rejoins A with same invitation and restored backup`);
   }finally{await close();}
 }

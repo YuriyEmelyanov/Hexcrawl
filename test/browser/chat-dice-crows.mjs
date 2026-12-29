@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,recordFrame,tab} from './crows-r4-fixture.mjs';
 import {waitVttResume} from './vtt-start.mjs';
@@ -110,7 +111,7 @@ try{
  assert.equal(await guest.locator('.vtt-chat [data-message] select[name=visibility]').inputValue(),'public');
  await gm.reload();await waitVttResume(gm);await tab(gm,'chat');await card(gm).nth(5).waitFor();
  await recordFrame(gm,'chat-dice-result-desktop');
- await tab(gm,'settings');await gm.locator('[data-vtt-dice-widget-setting]').uncheck();assert.equal(await gm.locator('[data-vtt-dice-widget]:visible').count(),0);
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');await gm.locator('[data-vtt-dice-widget-setting]').uncheck();assert.equal(await gm.locator('[data-vtt-dice-widget]:visible').count(),0);
  await tab(gm,'chat');await tray(gm).waitFor();
  assert.deepEqual(errors,[]);
  console.log('PASS permanent chat tray, five canonical Crows rolls, keep modes, privacy self/GM/public, quick widget + toast, F5, responsive desktop/mobile');

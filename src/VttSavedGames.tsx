@@ -37,7 +37,7 @@ export function VttSavedGames({games,language,running,busy,rename,launch,share,r
               disabled={disabled} onChange={event=>setName(event.target.value)} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();setEditing(undefined);}}}/>
             <button type="submit" className="secondary saved-game-icon" disabled={disabled||!name.trim()} aria-label={ru?'Сохранить название':'Save name'} title={ru?'Сохранить название':'Save name'}><InkCommandIcon kind="done"/></button>
           </form>:<button type="button" className="saved-game-name" disabled={disabled}
-            aria-label={(ru?'Переименовать ':'Rename ')+title} title={ru?'Переименовать':'Rename'}
+            aria-label={(ru?'Переименовать ':'Rename ')+title} title={(ru?'Переименовать: ':'Rename: ')+title}
             onClick={()=>{setEditing(game.masterKey);setName(title);}}><span>{title}</span><InkCommandIcon kind="edit"/></button>}
           <small className="saved-game-meta">{modeNames[game.mode]} · {game.labelId}{game.lastOpenedAt?' · '+new Intl.DateTimeFormat(ru?'ru':'en',{day:'numeric',month:'short',...(new Date(game.lastOpenedAt).getFullYear()!==new Date().getFullYear()&&{year:'numeric' as const})}).format(game.lastOpenedAt):''}{active&&(ru?' · Активна':' · Active')}</small>
         </div>

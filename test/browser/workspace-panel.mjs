@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 import assert from 'node:assert/strict';
@@ -248,6 +249,7 @@ async function verifyDateWithRightPanel(page) {
 }
 
 async function verifyEffectsResize(page) {
+  await selectSettingsPage(page,'widgets');
   await page.getByRole('checkbox',{name:/эффекты|effects/i}).check();
 
   const popover = page.locator('.vtt-effect-popover');
@@ -486,7 +488,7 @@ try {
   await master.locator('[data-die="6"]').click();
   const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
   const setMasterLanguage = async locale => {
-    await tab(master,'settings');
+    await tab(master,'settings');await selectSettingsPage(master,'general');
     await master.locator(`[data-workspace-language="${locale}"]`).click();
     await master.locator('html[lang="'+locale+'"]').waitFor({state:'attached'});
     await tab(master,'chat');
@@ -504,7 +506,7 @@ try {
   await checkRail(master,'right');
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
-  await verifyEffectsResize(master);
+  await verifyEffectsResize(master);await selectSettingsPage(master,'games');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
   const englishInvite = new URL(invite);
@@ -655,7 +657,7 @@ try {
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
     if (await master.locator('html').getAttribute('lang') !== lang) {
-      await tab(master,'settings');
+      await tab(master,'settings');await selectSettingsPage(master,'general');
       await master.locator(`[data-workspace-language="${lang}"]`).click();
     }
     await verifyLandscapeDice(master);

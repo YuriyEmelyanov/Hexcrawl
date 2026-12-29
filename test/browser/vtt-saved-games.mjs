@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {freshR4,tab} from './crows-r4-fixture.mjs';
@@ -9,10 +10,55 @@ const rowNamed=(p,title)=>rows(p).filter({has:p.getByRole('button',{name:'Пер
 const party=p=>p.locator('[data-vtt-party]');
 const invite=p=>p.getByRole('link',{name:'Ссылка игроков'});
 async function openList(p){
- await tab(p,'settings');
+ await tab(p,'settings');await selectSettingsPage(p,'games');
  const details=section(p);await details.waitFor();
- if(await details.getAttribute('open')===null)await details.locator('summary').click();
+ assert.equal(await details.locator('summary').count(),0,'game list is not collapsible');
  await p.locator('[data-saved-games]').waitFor();
+}
+async function verifySettingsLayout(p,viewport){
+ const assertWidth=async()=>{
+  const geometry=await p.locator('[data-saved-games]').evaluate(el=>{
+   const page=el.closest('.settings-page'),r=el.getBoundingClientRect(),host=page.getBoundingClientRect();
+   const rows=[...el.querySelectorAll(':scope>li')].map(row=>{
+    const rr=row.getBoundingClientRect(),buttons=[...row.querySelectorAll('.saved-game-actions button')].map(b=>b.getBoundingClientRect());
+    return {width:rr.width,contains:buttons.every(x=>x.x>=rr.x-.5&&x.right<=rr.right+.5&&x.width>=29)};
+   });
+   return {width:r.width,available:host.width,rows,overflow:page.scrollWidth-page.clientWidth};
+  });
+  assert.ok(Math.abs(geometry.width-geometry.available)<3,JSON.stringify(geometry));
+  assert.ok(geometry.rows.every(r=>Math.abs(r.width-geometry.width)<3&&r.contains),JSON.stringify(geometry));assert.ok(geometry.overflow<=1,JSON.stringify(geometry));
+  return geometry.width;
+ };
+ assert.equal(await p.locator('[data-settings-tab][aria-selected=true]').getAttribute('data-settings-tab'),'games');
+ assert.equal(await p.locator('[data-vtt-section=game-management] summary').count(),0);
+ if(viewport.width>900){
+   const grip=p.locator('.workspace-panel-grip');await grip.press('Home');const narrow=await assertWidth();await grip.press('End');const wide=await assertWidth();assert.ok(wide>narrow+100,{narrow,wide});
+   if(process.env.SAVED_GAMES_EVIDENCE)await p.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-wide.png'});
+ }else await assertWidth();
+ for(const key of ['widgets','files','general','games']){
+   await selectSettingsPage(p,key);
+   assert.equal(await p.locator('[data-settings-panel]:visible').count(),1);
+   assert.ok(await p.locator('[data-settings-panel='+key+']').isVisible());
+   if(key==='widgets'){
+     assert.equal(await p.locator('[data-vtt-section=widgets] summary').count(),0);
+     assert.equal(await p.locator('[data-vtt-dungeon-duration]').isVisible(),true);
+   }
+   if(key==='files'){
+     const files=p.locator('[data-vtt-section=files]');
+     assert.equal(await files.locator('summary').count(),0);
+     assert.equal(await files.locator('input[type=file]').isVisible(),false,'no native file chooser clutter');
+     const [picker]=await Promise.all([p.waitForEvent('filechooser'),files.getByRole('button',{name:'Загрузить карточки'}).click()]);
+     await picker.setFiles({name:'invalid-cards.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+     await files.getByRole('alert').waitFor();
+   }
+   if(process.env.SAVED_GAMES_EVIDENCE)await p.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-'+viewport.width+'-'+key+'.png'});
+ }
+ // Local tabs remain keyboard-navigable.
+ await p.locator('[data-settings-tab=games]').press('ArrowRight');
+ assert.equal(await p.locator('[data-settings-tab=widgets]').getAttribute('aria-selected'),'true');
+ await selectSettingsPage(p,'games');
+ if(viewport.width>900)await p.locator('.workspace-panel-grip').press('Home');
+ console.log('PASS settings tabs, full-width rows and fitting controls',viewport.width);
 }
 async function nameGame(p,row,title){
  await row.locator('.saved-game-name').click();
@@ -54,6 +100,7 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   const b=await invite(gm).getAttribute('href');assert.notEqual(a,b);
   await nameGame(gm,rows(gm).filter({has:gm.locator('[data-saved-game-share]')}).filter({hasNot:gm.getByRole('button',{name:'Переименовать Первая кампания',exact:true})}),'Вторая кампания');
   assert.equal(await shareGame(gm,'Вторая кампания'),b);
+  await verifySettingsLayout(gm,viewport);
   if(process.env.SAVED_GAMES_EVIDENCE)await gm.screenshot({path:process.env.SAVED_GAMES_EVIDENCE+'-two-'+viewport.width+'.png'});
   const [backupDownload]=await Promise.all([gm.waitForEvent('download'),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера'}).click()]);
   const backup=await readFile(await backupDownload.path());
