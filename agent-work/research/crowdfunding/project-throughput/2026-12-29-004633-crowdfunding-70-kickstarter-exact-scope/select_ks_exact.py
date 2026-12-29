@@ -1,0 +1,4 @@
+import re
+
+# Use only for ordering cases for a human scope decision.
+FORMATS = re.compile(r'documentary|short film|feature film|indie film|web[ -]?series|movie|record(?:ing|ed)|\balbum\b|\bconcert\b|live show|photobook|photo book|photograph|vinyl|cookbook|music video|video clips?|t[ -]?shirt|\bmanga\b|illustrated (?:novel|book)|graphic novel|\bnovel\b|\bcomic\b|children.s book|picture book|\bpuppet|plush|\bpuzzle box|\bcoffee\b|\bfood truck|\brestaurant|bakery|vegan|chocolate|wearable|clothing|\bsocks\b|headphones|wallet|biogas|\bbattery|\bcharger\b|\btripod\b|printable STL|\benamel pin|\boracle deck|\btarot\b|\bphotography|\bsculpt|\bvideo game|\bsteam\b|\bXBOX\b|\bPS4\b|\bPlayStation\b|iOS|\bandroid\b|\bmobile\b|\bboardgame\b|\bboard game|\bcard game|social deduction|battlemat|maneuver|battle.?map|tactical terrain',re.I)
