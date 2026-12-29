@@ -34,7 +34,7 @@ const token = size => btoa(String.fromCharCode(...crypto.getRandomValues(new Uin
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const newPlayerPath = () => '/play/' + token(16);
 const keyFrom = request => request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
-const active = row => row && row.activationExpiresAt === undefined;
+const active = row => row && !row.deleted && row.activationExpiresAt === undefined;
 const headers = {'cache-control': 'no-store'};
 const answer = (status, data) => data === undefined ? new Response(null, {status, headers}) : Response.json(data, {status, headers});
 const missing = revoked => answer(404, {error: 'Room unavailable', ...(revoked && {revoked:true})});
@@ -140,7 +140,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const row = await store.master(key);
       const room = await stored(row);
-      if (!room) return missing();
+      if (!room) return row?.deleted ? answer(410,{code:'game-deleted'}) : missing();
       const masterPath = '/master#' + room.masterKey;
       if (Object.hasOwn(input, 'restoreBackup')) {
         const applied = await applyMasterBackup(room, input.restoreBackup, digestMap, await getPoiPaths());
@@ -181,7 +181,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
   async function openRoom(request, url, key) {
     if (request.method === 'HEAD') {
       const row = key && await store.header(key);
-      return answer(active(row) ? 204 : row?.activationExpiresAt > Date.now() ? 202 : 404);
+      return answer(active(row) ? 204 : row?.deleted ? 410 : row?.activationExpiresAt > Date.now() ? 202 : 404);
     }
     if (request.method === 'GET') {
       const room = key && await stored(await store.master(key));
@@ -195,8 +195,26 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
     if (request.method === 'DELETE') {
       if (!key) return missing();
+      // The ordinary DELETE still cancels only unactivated launches.
+      // An explicit master deletion is revision-bound and atomic with room assets.
+      if (url.searchParams.get('delete-game') === '1') {
+        const raw = url.searchParams.get('revision');
+        if (raw === null || !/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) return answer(400,{code:'invalid-revision'});
+        const row = await store.master(key);
+        const room = await stored(row);
+        if (!room) return missing();
+        if (room.state.revision !== Number(raw)) return changed();
+        // Keep only a non-revivable tombstone and hashed revoked invitations.
+        // Neither the map nor the hero/battle/asset snapshot survives.
+        const retiredPlayerKeys=[...new Set([...(room.retiredPlayerKeys??[]),
+          ...(room.playerPath?[await digestMap(room.playerPath)]:[])])];
+        if (!await store.update(row,{masterKey:key,deleted:true,retiredPlayerKeys})) return changed();
+        proposalAuthors.delete(key);
+        chat.clear(key);
+        return answer(204);
+      }
       const row = await store.header(key);
-      if (row && !active(row)) await store.update(row, null);
+      if (row && !row.deleted && !active(row)) await store.update(row, null);
       return answer(204);
     }
     if (request.method !== 'POST') return missing();
@@ -240,7 +258,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const row = await store.master(key);
       if (active(row)) return answer(204);
-      if (!row || row.activationExpiresAt <= Date.now()) return missing();
+      if (!row || row.deleted || row.activationExpiresAt <= Date.now()) return missing();
       request.signal.throwIfAborted();
       if (await store.update(row, {...row.snapshot, activationExpiresAt: undefined})) return answer(204);
     }
@@ -767,6 +785,12 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
   }
 
   return {
+    // Local master runtime only, deliberately not exposed through request().
+    async listMasterRooms(){
+      const rows=await store.listHeaders();
+      return {active:rows.filter(active).map(row=>row.masterKey),
+        deleted:rows.filter(row=>row.deleted).map(row=>row.masterKey)};
+    },
     isInviteRevoked,
     receiveChatUpdate,
     clearChat(roomKey) {

@@ -73,8 +73,9 @@ import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {VttMapEditLockTimeout, VttStorageBusyError, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
-import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
-import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
+import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt, listLocalVttRooms} from './vttStaticRoom';
+import {readVttRouteBackup, writeVttRouteBackup, listVttSavedGames, renameVttSavedGame, removeVttSavedGame, indexExistingVttGame, type VttSavedGame} from './vttMapCache';
+import {VttSavedGames} from './VttSavedGames';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
 import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
 import {EDITOR_WORKSPACE_TABS, navigateVttTabs, readWorkspaceLanguage, saveWorkspaceLanguage, workspaceTabIcon, VTT_TABS, VTT_TOOLBAR_LABELS, WORKSPACE_LANGUAGES, workspaceLanguageLabel, workspaceTabLabel, type VttTab} from './vttTabs';
@@ -370,7 +371,7 @@ type VttRoomSnapshot = {dungeon?:DungeonState;dungeonClock?:DungeonClock;dungeon
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
-type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
+type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot; gameName?:string};
 
 function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, timedEffects, weather,dungeonClock,dungeonTurnMinutes,dungeon}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
   return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}),
@@ -12889,7 +12890,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'storage-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'storage-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'game-deleted' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -13443,7 +13444,7 @@ export function App() {
     }).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
     if (response?.status === 204) return 'active';
     if (response?.status === 202) return 'reserved';
-    if (response?.status === 404) return 'absent';
+    if (response?.status === 404 || response?.status === 410) return 'absent';
     return 'unavailable';
   };
 
@@ -13944,6 +13945,13 @@ export function App() {
         }
       }
       const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
+      if(response?.status===410 && masterKey){
+        if(discardSupersededLaunch())return;
+        await detachVttEditorRoom();
+        setVttLaunchStatus('game-deleted');
+        void refreshSavedGames();
+        return;
+      }
       if (response?.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
@@ -14074,7 +14082,9 @@ export function App() {
       if (mapVersion !== room.mapVersion || snapshot.rotated !== (save.ui.isMapRotated === true)) {
         throw new Error('Room map is out of date');
       }
-      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:snapshot.recovery ? snapshot : confirmed}};
+      const cached=await readVttRoomMap(vttPreview.url,room.masterKey).catch(()=>undefined);
+      const gameName=isRecord(cached)&&typeof cached.gameName==='string'&&cached.gameName.trim()&&cached.gameName.length<=120?cached.gameName:undefined;
+      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:snapshot.recovery ? snapshot : confirmed,...(gameName&&{gameName})}};
       const blob = new Blob([JSON.stringify(privateSave, null, 2)], {type: 'application/json;charset=utf-8'});
       downloadBlob(blob, `${EXPORT_FILE_PREFIX}-vtt-master-${getTimestampForFilename()}.json`);
     } catch {
@@ -14099,6 +14109,166 @@ export function App() {
     const candidate = live.save ?? {...fallback, ui:{...fallback.ui, isMapRotated:live.snapshot.rotated}};
     if (await vttMapVersion(candidate) !== live.snapshot.mapVersion) throw new Error('Current master map unavailable');
     return candidate;
+  };
+
+  const [savedGames,setSavedGames]=useState<VttSavedGame[]>([]);
+  const [savedGamesError,setSavedGamesError]=useState<string>();
+  const savedGamesRequest=useRef(0);
+  const savedGamesMenu=useRef<HTMLDetailsElement>(null);
+  const refreshSavedGames=async()=>{
+    if(!staticVtt||!vttPreview)return;
+    const generation=++savedGamesRequest.current;
+    try{
+      let games=await listVttSavedGames(vttPreview.url);
+      const known=new Set(games.map(game=>game.masterKey));
+      if(generation!==savedGamesRequest.current)return;
+      setSavedGames(games);
+      // The room store is authoritative; old interrupted launches can have a
+      // complete room without a separate editor map binding.
+      const catalogue=await listLocalVttRooms();
+      let changed=false;
+      // A tab may have closed after deleting the authority, but before cache
+      // cleanup. Reconcile only explicit tombstones, never an unknown absence.
+      for(const key of catalogue.deleted){
+        if(!known.has(key)||generation!==savedGamesRequest.current)continue;
+        await removeVttSavedGame(vttPreview.url,key);changed=true;
+      }
+      for(const key of catalogue.active){
+        if(known.has(key)||generation!==savedGamesRequest.current)continue;
+        try{
+          const live=await readLiveMasterDocument(key);
+          if(!live?.save||await vttMapVersion(live.save)!==live.snapshot.mapVersion)continue;
+          if(generation!==savedGamesRequest.current)return;
+          if(await indexExistingVttGame(vttPreview.url,key,live.save,live.snapshot.revision))changed=true;
+        }catch{/* An unavailable room cannot prevent listing other games. */}
+      }
+      if(changed)games=await listVttSavedGames(vttPreview.url);
+      if(generation===savedGamesRequest.current)setSavedGames(games);
+    }catch{
+      if(generation===savedGamesRequest.current)setSavedGamesError(language==='ru'?'Не удалось прочитать список игр. Сохранения не изменены.':'Could not read saved games. Your saves have not changed.');
+    }
+  };
+  useEffect(()=>{
+    if(!vttAsPlayer)void refreshSavedGames();
+    return ()=>{savedGamesRequest.current++;};
+  },[vttKey,vttAsPlayer,vttCacheStatus]);
+  const renameSavedGame=async(key:string,name:string)=>{
+    if(!vttPreview||!staticVtt||vttAsPlayer)return false;
+    setSavedGamesError(undefined);
+    try{
+      if(!await renameVttSavedGame(vttPreview.url,key,name))throw new Error('Game unavailable');
+      await refreshSavedGames();return true;
+    }catch{
+      setSavedGamesError(language==='ru'?'Название не сохранено.':'Name was not saved.');return false;
+    }
+  };
+  // Common campaign management: choose an existing room key, never make a
+  // new room from a cached map. Verify both the authoritative document and
+  // current view before changing the current editor/host.
+  const launchSavedGame=async(key:string)=>{
+    if(!staticVtt||!vttPreview||vttAsPlayer||documentBusy()||mutationBlocked(false)||vttCommand.current||vttRoomLaunch.current||vttPendingImport.current||vttStagedRoom.current)return false;
+    if(vttPlay&&activeVttKey.current===key)return true;
+    setSavedGamesError(undefined);
+    const previous=activeVttKey.current;
+    const binding=vttCachedRoom.current;
+    if(binding&&binding.identity!==vttMapIdentity(saveForVttRoom(binding.identity))){
+      setSavedGamesError(language==='ru'?'Сначала сохраните изменения текущего мира.':'Save changes to the current world first.');return false;
+    }
+    if(!binding&&worldStarted&&!window.confirm(language==='ru'?'Открыть другую игру? Несохранённая карта будет закрыта. Если она нужна, сначала выгрузите её JSON.':'Open another game? The unsaved map will be closed. Export its JSON first if you need it.'))return false;
+    const revision=documentRevision.current;
+    const current=()=>documentRevision.current===revision&&activeVttKey.current===previous;
+    const origin=vttPreview.url;
+    vttCommand.current=true;setVttCommandBusy(true);
+    try{
+      return await withVttMapEditLock(origin,key,async()=>{
+        await recoverVttMapEdit(origin,key,current);
+        const record=parseVttMapBinding(await readVttRoomMap(origin,key));
+        if(!record||record.masterKey!==key||!current())throw new Error('Game unavailable');
+        assertHexcrawlSaveData(record.save);
+        const live=await readLiveMasterDocument(key);
+        if(!live||!current())throw new Error('Game unavailable');
+        const save=await mapForLiveMaster(live,record.save);
+        assertHexcrawlSaveData(save);
+        const prepared=prepareSavedDocument(save);
+        const response=await fetchVttRoom(new URL('/state',origin),{headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(8000)});
+        if(!response.ok)throw new Error('Game unavailable');
+        const view=await response.json() as LiveRoomView;
+        if(!current()||view.mapVersion!==live.snapshot.mapVersion||view.revision<live.snapshot.revision)throw new Error('Game changed');
+        await writeVttMap(origin,save,key,current,'explicit',view.revision);
+        if(!current())return false;
+        await clearVttMapDraft(origin);
+        if(!current())return false;
+        // Never allow undo from the new game to edit the map of the old game.
+        finishNotesGroup();clearNotesDraft();
+        undoHistoryRef.current=[];redoHistoryRef.current=[];
+        setUndoHistory([]);setRedoHistory([]);
+        setWorldUndoFloor(undefined);worldUncommitted.current=false;setWorldUndone(false);
+        clearVttPlayMarker();
+        setVttBackupChoice(undefined);setVttRestorePolicy(undefined);setVttRestoreMessage(undefined);
+        vttRecoveryTarget.current=undefined;vttStagedRoom.current=undefined;
+        vttCachedRoom.current={masterKey:key,identity:vttMapIdentity(save),mapVersion:view.mapVersion};
+        applySavedDocument(prepared,false);
+        setVttCacheStatus('restored');
+        setVttLaunchStatus('idle');
+        setVttImportIsOlder(false);
+        attachVttRoom(key,'hexcrawl');
+        acceptVttView(key,view);
+        void refreshSavedGames();
+        return true;
+      });
+    }catch{
+      if(current())setSavedGamesError(language==='ru'?'Не удалось открыть выбранную игру. Текущая игра сохранена.':'Could not open the selected game. Your current game is intact.');
+      return false;
+    }finally{vttCommand.current=false;setVttCommandBusy(false);}
+  };
+  const savedGamePlayerLink=async(key:string)=>{
+    if(!vttPreview||vttAsPlayer||!staticVtt)return;
+    setSavedGamesError(undefined);
+    try{
+      if(!parseVttMapBinding(await readVttRoomMap(vttPreview.url,key)))throw new Error('Game unavailable');
+      const reply=await fetchVttRoom(new URL('/state',vttPreview.url),{headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(5000)});
+      if(!reply.ok)throw new Error('Game unavailable');
+      const view=await reply.json() as LiveRoomView;
+      if(!view.playerPath){
+        setSavedGamesError(language==='ru'?'Доступ к этой игре закрыт. Запустите её и откройте доступ игрокам в настройках.':'Player access to this game is closed. Launch it and open access in Settings.');return;
+      }
+      const link=new URL(view.playerUrl??view.playerPath,vttPreview.url);
+      if(view.mapMode==='crows'&&language==='en')link.searchParams.set('lang','en');
+      return link.href;
+    }catch{
+      setSavedGamesError(language==='ru'?'Не удалось получить ссылку выбранной игры.':'Could not get the selected game’s player link.');
+    }
+  };
+  const deleteSavedGame=async(key:string)=>{
+    if(!vttPreview||!staticVtt||vttAsPlayer||vttCommand.current||vttRoomLaunch.current||documentBusy()||mutationBlocked(false)||vttPendingImport.current||vttStagedRoom.current)return false;
+    setSavedGamesError(undefined);
+    const origin=vttPreview.url;
+    vttCommand.current=true;setVttCommandBusy(true);
+    let roomRemoved=false;
+    try{
+      await withVttMapEditLock(origin,key,async()=>{
+        if(await readVttMapEdit(origin,key))throw new Error('Pending map edit');
+        if(!parseVttMapBinding(await readVttRoomMap(origin,key)))throw new Error('Game unavailable');
+        const authority=await readLiveMasterDocument(key);
+        if(authority){
+          const url=new URL('/open',origin);
+          url.searchParams.set('delete-game','1');url.searchParams.set('revision',String(authority.snapshot.revision));
+          const response=await fetchVttRoom(url,{method:'DELETE',headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(8000)});
+          if(response.status!==204)throw new Error('Game changed or unavailable');
+        }
+        if(await checkVttRoom(origin,key)!=='absent')throw new Error('Game removal not confirmed');
+        roomRemoved=true;
+        if(activeVttKey.current===key||vttCachedRoom.current?.masterKey===key)await detachVttEditorRoom();
+        await removeVttSavedGame(origin,key);
+      });
+      await refreshSavedGames();
+      return true;
+    }catch{
+      setSavedGamesError(roomRemoved
+        ?(language==='ru'?'Комната удалена, но список не обновился. Удалите оставшуюся запись повторно.':'Room removed, but the list could not be updated. Remove the remaining entry again.')
+        :(language==='ru'?'Удаление не подтверждено. Игру не убираем из списка.':'Deletion was not confirmed. The game remains listed.'));
+      return false;
+    }finally{vttCommand.current=false;setVttCommandBusy(false);}
   };
 
   const cachedVttRouteBackup = async (masterKey: string) => {
@@ -14178,7 +14348,7 @@ export function App() {
       } catch (error) {
         if (await checkVttRoom(url, masterKey) !== 'active') throw error;
       }
-      return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot}, snapshot};
+      return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot,gameName:layer.gameName}, snapshot};
     } catch (error) {
       void fetchVttRoom(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
         .catch(() => {});
@@ -14254,6 +14424,13 @@ export function App() {
     const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
     const version = 'mapVersion' in snapshot && typeof snapshot.mapVersion === 'string' ? snapshot.mapVersion : undefined;
     await cacheVttMap(aligned, layer.masterKey, isCurrent, 'explicit', snapshot.revision, version);
+    if (!isCurrent()) return;
+    if(vttPreview&&typeof layer.gameName==='string'&&layer.gameName.trim()&&layer.gameName.length<=120){
+      try{
+        const cached=await readVttRoomMap(vttPreview.url,layer.masterKey);
+        if(isCurrent()&&isRecord(cached)&&!cached.gameName)await renameVttSavedGame(vttPreview.url,layer.masterKey,layer.gameName);
+      }catch{/* Name metadata cannot invalidate a verified game backup. */}
+    }
     if (!isCurrent()) return;
     setIsMapRotated(snapshot.rotated);
     vttPendingImport.current = undefined;
@@ -17823,6 +18000,22 @@ export function App() {
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
     {(!isSidePanelCollapsed||vttPlay)&&workspaceSettingsFamilies}
+    {!vttAsPlayer && vttPreview && (vttAvailable&&vttCachedRoom.current || staticVtt&&(savedGames.length>0||savedGamesError)) && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
+      <details ref={savedGamesMenu} className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'} onToggle={event=>{if(event.currentTarget.open)void refreshSavedGames();}}>
+        <summary>{language==='ru'?'Мои игры':'My games'}</summary>
+        {staticVtt&&<><VttSavedGames games={savedGames} language={language} running={vttPlay?vttKey:undefined} busy={vttCommandBusy||documentBusy()||vttLaunchStatus==='pending'||isImporting}
+          rename={renameSavedGame} launch={launchSavedGame} share={savedGamePlayerLink} remove={deleteSavedGame}/>
+          {savedGamesError&&<small role="alert" data-saved-games-error>{savedGamesError}</small>}</>}
+        <div className="saved-game-footer"><small title={language==='ru'?'JSON игры — резервная копия и перенос на другое устройство.':'Master game JSON backs up and transfers a game.'}>{staticVtt
+          ?(language==='ru'?'В этом браузере':'In this browser')
+          :(language==='ru'?'Новая комната на текущей карте':'New room on this map')}</small>
+        {firstVttHex&&<button type="button" data-vtt-new-game className="secondary" data-destructive
+          disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+          onClick={() => {
+            if(!window.confirm(language==='ru'?'Начать новую игру на текущей карте? Будет создана отдельная комната без текущих персонажей и отряда. Текущая игра не удаляется.':'Start a new game on this map? A separate room will be created without the current characters or party. The current game will not be deleted.'))return;
+            void openVttPreview(true);
+          }}>{language==='ru'?'Новая игра':'New game'}</button>}</div>
+      </details>}
     {!vttPlay&&worldStarted&&oneMileEnabled&&<label className="fine-step">
                 <select
                   data-fine-step
@@ -17917,19 +18110,13 @@ export function App() {
 
     </>}
 
-    {!editorStartup && !vttAsPlayer && vttAvailable && vttCachedRoom.current && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
-      <details className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'}>
-        <summary>{language==='ru'?'Управление играми':'Game management'}</summary>
-        <small>{language==='ru'?'Новая игра создаёт отдельную комнату на текущей карте. Для возврата к текущей игре сохраните её JSON.':'A new game creates a separate room on the current map. Save the current game JSON to return to it later.'}</small>
-        <button type="button" data-vtt-new-game className="secondary" data-destructive
-          disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-          onClick={() => {
-            if(!window.confirm(language==='ru'?'Начать новую игру на текущей карте? Будет создана отдельная комната без текущих персонажей и отряда. Текущая игра не удаляется.':'Start a new game on this map? A separate room will be created without the current characters or party. The current game will not be deleted.'))return;
-            void openVttPreview(true);
-          }}>{language==='ru'?'Новая игра':'New game'}</button>
-      </details>}
+
 
   </div>;
+  const startupGamesButton=staticVtt&&savedGames.length>0&&<button type="button" className="secondary" data-startup-saved-games onClick={()=>{
+    selectEditorTab('settings');setIsSidePanelCollapsed(false);
+    requestAnimationFrame(()=>{if(savedGamesMenu.current){savedGamesMenu.current.open=true;savedGamesMenu.current.scrollIntoView({block:'nearest'});}});
+  }}>{language==='ru'?'Мои игры':'My games'}</button>;
   const startupLoadButton = <button type="button" className="secondary startup-load-map osr-icon-button" data-command-label={language==='ru'?'Импорт':'Load'} aria-label={t.importJson} title={t.importJson} disabled={mutationBlocked(false)} onClick={handleImportJsonClick}>
                 <InkCommandIcon kind="download"/>
               </button>;
@@ -17994,6 +18181,7 @@ export function App() {
                 setIsImporting(false);
               });
             }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
+            {vttLaunchStatus === 'game-deleted' && <p role="alert">{language==='ru'?'Эта игра удалена. Открыта только её карта; выберите другую игру.':'This game was deleted. Only its map is open; choose another game.'}</p>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
             {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
@@ -18170,7 +18358,7 @@ export function App() {
             {workspaceActiveTab==='settings' ? workspaceSettingsFamilies :
               <>
                 {workspaceMapCommands}
-                {workspaceActiveTab==='generation'&&(editorStartup&&!diagnosticCheckpoint?startupLoadButton:workspaceTransferControls)}
+                {workspaceActiveTab==='generation'&&(editorStartup&&!diagnosticCheckpoint?<>{startupLoadButton}{startupGamesButton}</>:workspaceTransferControls)}
                 {workspaceActiveTab==='hexcrawl'&&workspaceGameEntry}
               </>}
           </div>}
@@ -18220,7 +18408,7 @@ export function App() {
               ? <div className="startup-prompt-row"><p className="startup-prompt" role="status">{t.startPrompt}</p></div>
               : regions.length===1?<p className="startup-prompt expansion-prompt" role="status">{language==='ru'?'Для расширения карты нажми на гекс-кандидат.':'Click a candidate hex to expand the map.'}</p>:null)}
             {!vttPlay&&!isSidePanelCollapsed&&(editorGenerationOpen||editorMapOpen)&&
-              <div className="workspace-panel-commands" data-workspace-controls>{workspaceMapCommands}{editorGenerationOpen&&(editorStartup&&!diagnosticCheckpoint?startupLoadButton:workspaceTransferControls)}{editorMapOpen&&workspaceGameEntry}</div>}
+              <div className="workspace-panel-commands" data-workspace-controls>{workspaceMapCommands}{editorGenerationOpen&&(editorStartup&&!diagnosticCheckpoint?<>{startupLoadButton}{startupGamesButton}</>:workspaceTransferControls)}{editorMapOpen&&workspaceGameEntry}</div>}
             {!vttPlay&&!editorMapOpen&&!fineActive&&editError&&!poiDraft&&!waterDraft&&!regionDraft&&<p className="direct-error" role="alert">{editError}</p>}
             {generationError && (
               <div className="coast-notice" role="alert">

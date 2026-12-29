@@ -11,7 +11,7 @@ export const waitText=(p,s)=>p.getByText(s,{exact:false}).first().waitFor();
 export const btn=(p,name)=>p.getByRole('button',{name,exact:true});
 export const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
-export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru'}={}){
+export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru',mapMode='crows'}={}){
  const server=await preview({build:{outDir:dist},preview:{host:'127.0.0.1',port:0}});
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--disable-gpu','--renderer-process-limit=3']});
  const contexts=await Promise.all([browser.newContext({viewport:gmViewport}),...Array.from({length:guestCount},()=>browser.newContext({viewport:guestViewport,hasTouch:true,isMobile:true}))]);
@@ -20,7 +20,7 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
  for(const p of [gm,...guests]){p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));}
  const close=async()=>{await browser.close();await new Promise(r=>server.httpServer.close(r));};
  try{
-  const origin=server.resolvedUrls.local[0]+'?lang='+lang;map.ui.crowsEnabled=true;
+  const origin=server.resolvedUrls.local[0]+'?lang='+lang;map.ui.crowsEnabled=mapMode==='crows';
   await gm.goto(origin);await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'R4-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(map))});
   const {q,r}=map.ui.selectedHex;await gm.locator('[data-selected-hex="'+q+','+r+'"]').waitFor({state:'attached'});

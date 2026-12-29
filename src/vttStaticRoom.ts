@@ -47,6 +47,12 @@ function staticRoomRuntime() {
   });
 }
 
+export async function listLocalVttRooms():Promise<{active:string[];deleted:string[]}> {
+  if(!staticVtt)return {active:[],deleted:[]};
+  const {room}=await staticRoomRuntime();
+  return room.listMasterRooms();
+}
+
 export async function fetchVttRoom(url: URL, init?: RequestInit): Promise<Response> {
   if (!staticVtt) return fetch(url, init);
   const request = new Request(url, init);
