@@ -1,0 +1,5 @@
+# Ulule. Original-offer cohorts at the 70% checkpoint
+
+Use the immediately preceding Ulule checkpoint 2026-12-29-144854-crowdfunding-70-ulule-original-publications-and-venues as batch133, the same original offer sources in batch97 and batch98, and the same population and credit files as verified there. Replay with python batch135/creator_offers.py. The phase and original identity guard requires the same title, route and launch date in the archived population and original author capture. Repeat and reprint indicators and same-title/route leads stay open.
+
+The literals in residual_offers.py select candidate pairs from the actual creator's offer. These are screening cues. Only the exact IDs in reviewed-automatic-ids.json were adjudicated from the two excerpts and the named project. For example, a physical business can be selected by a food or hospitality witness without the rule name describing all business activities. Explicit regional map hits, ambiguous offers, and unresolved brand or campaign aliases are left on the open cursor. Original receipts include all examined IDs together with the capture hash and outcome for field replay.
