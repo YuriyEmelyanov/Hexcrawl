@@ -1,0 +1,7 @@
+# Boomstarter archived campaign pages
+
+This pass starts with 8,676 published Boomstarter decisions, 1,180 confirmed launches with an open decision, and 729 further IDs with unresolved membership in the known launch total. The original source is the corresponding Boomstarter campaign URL preserved in Common Crawl. Receipts record the archive edition and exact WARC byte range.
+
+Run `prepare.py` to select the first alternate archive position per project and classification group. As additional public index responses arrive, repeat the selection to add independent copies. The script protects already requested byte ranges from all preceding passes. Use `collect_original.py` with the respective native-ID roster and `--all-captures`. Then run `finalize-local.sh` from the directory containing the input batches. It checks final outcomes, population membership, canonical routes, possible aliases, the overlap with 8,676 previously credited IDs, and archive receipt integrity. An outcome proof inside the historical successful aggregate binds a named member to that aggregate. It does not increase the aggregate's count.
+
+Archive indices, manual witnesses, the retained open IDs and bounded campaign evidence are stored beside the decisions. Earlier source ledgers and exact credited ID sets are located through the previous checkpoint and its archived predecessor. The Quickstart and solo-product checks for Tainted Grail are in `regional-evidence.json` and are independent of the throughput count.
