@@ -1,0 +1,5 @@
+# Ulule purpose and budget evidence
+
+The input checkpoint has 3,784 open projects, including 3,122 retained original creator descriptions with scope still open. Reuse the primary description and reward snapshots with canonical identity and launch date joins to the known population. Earlier aliases, duplicate launch clues and uncertain promotional phases stay held. For a substantive creator scope decision, retain the exact funded item and a second separately locatable paragraph in the budget, activity or reward terms. The budget and purpose selectors propose candidates; the campaign-level hold file records rejected interpretations, including RPG reprints, mixed editions and unrelated reward descriptions.
+
+Run `creator_offers.py` from the directory containing the earlier batches. Run `verify.py` to check the immutable decision files, exact union and regional holds. The available evidence for Revolution D100 and the source of the Néombre zone rule are recorded in `regional-evidence.json`. Numbers count gross sponsorships for the campaign or edition to which the original platform attaches them.
