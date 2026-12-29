@@ -54,6 +54,8 @@ test('Disclosed road, river and bridge influence forecast; hidden artwork never 
 
 test('Before actual exhaustion a guest can propose any valid route; at actual zero no guest proposal, GM still can',async()=>{
  const r=fixture({limit:1});
+ const first=await propose(r,[0]);assert.ok(first);const preview=roomView(first,false).crowRange;assert.equal(preview.known,true);assert.equal(preview.remaining,0);assert.deepEqual(preview.blocked,[]);assert.ok(preview.eligible.includes(3),'known return leg remains selectable before actual movement');
+ const second=await propose(first,[0,3]);assert.ok(second);assert.equal(roomView(second,false).crowRange.known,true);assert.deepEqual(roomView(second,false).crowRange.blocked,[]);
  const long=await propose(r,[0,0,3]);assert.ok(long);assert.deepEqual(roomView(long,false).crowRange,{known:false});
  const exhausted={...r,expedition:{...r.expedition,day:{...r.expedition.day,spent:1}}};
  assert.deepEqual(roomView(exhausted,false).crowRange.blocked,[0]);assert.equal(roomView(exhausted,false).crowRange.exhausted,true);

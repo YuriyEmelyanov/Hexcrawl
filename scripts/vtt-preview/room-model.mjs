@@ -751,7 +751,7 @@ function guestCrowRange(room,artwork){
  const blocked=[],eligible=[];
  for(let d=0;d<6;d++){
    const forecast=guestCrowDay(room,artwork,[...route,d]);
-   if(forecast?.ready)(exhausted||room.expedition?.clock&&forecast.excess?blocked:eligible).push(d);
+   if(forecast?.ready)(exhausted?blocked:eligible).push(d);
  }
  return {known:true,remaining:day.remaining,blocked,eligible,...(exhausted&&{exhausted:true})};
 }

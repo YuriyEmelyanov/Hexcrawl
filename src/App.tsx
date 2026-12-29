@@ -14130,7 +14130,6 @@ export function App() {
   const [savedGames,setSavedGames]=useState<VttSavedGame[]>([]);
   const [savedGamesError,setSavedGamesError]=useState<string>();
   const [savedGameAccess,setSavedGameAccess]=useState<Record<string,boolean>>({});
-  const restoreGameTarget=useRef<string>();
   const savedGamesRequest=useRef(0);
   const savedGamesMenu=useRef<HTMLElement>(null);
   const refreshSavedGames=async()=>{
@@ -14677,7 +14676,6 @@ export function App() {
 
   useEffect(()=>{const kind=pendingRoadExport.current;if(kind&&!documentBusy()){pendingRoadExport.current=null;if(kind==='png')void handleExportPng();else handleExportJson();}},[renderedDocumentRevision]);
   const handleImportJsonClick = () => {
-    restoreGameTarget.current=undefined;
     updateObstacleDraft(null); setSelectedObstacleId(null);
     if(mutationBlocked()) return;
     jsonImportInputRef.current?.click();
@@ -14920,7 +14918,6 @@ export function App() {
   };
 
   const handleImportJson = async (event: ChangeEvent<HTMLInputElement>) => {
-    const targetGame=restoreGameTarget.current;restoreGameTarget.current=undefined;
     const file=event.target.files?.[0]; event.target.value='';
     if(!file || mutationBlocked()) return;
     importInFlight.current=true; setIsImporting(true);
@@ -14929,13 +14926,6 @@ export function App() {
       const text=await readTextFile(file); stage='json';
       const parsed:unknown=JSON.parse(text);
       stage='validation';
-      if(targetGame){
-        setSavedGamesError(undefined);
-        const layer=isRecord(parsed)?parsed.vttMaster:undefined;
-        if(!isVttMasterSave(layer)||layer.masterKey!==targetGame||!await readLiveMasterDocument(targetGame)){
-          setSavedGamesError(language==='ru'?'Этот JSON не подходит к выбранной игре. Для другой игры используйте общий импорт.':'This JSON does not match the selected game. Use the general import for another game.');return;
-        }
-      }
       if (isPlayerArchive(parsed)) {
         setPlayerArchive(readPlayerArchive(parsed));
         return;
@@ -18117,13 +18107,13 @@ export function App() {
     {hasGameManagement && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
       <section ref={savedGamesMenu} className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'} aria-label={language==='ru'?'Мои игры':'My games'}>
         {staticVtt&&<><VttSavedGames games={savedGames} language={language} running={vttPlay?vttKey:undefined} busy={vttCommandBusy||documentBusy()||vttLaunchStatus==='pending'||isImporting}
-          rename={renameSavedGame} launch={launchSavedGame} share={savedGamePlayerLink} renew={renewSavedGameLink} exportGame={exportSavedGame} activeLink={vttPlayerLink} access={savedGameAccess} restoreGame={key=>{if(!mutationBlocked()){restoreGameTarget.current=key;jsonImportInputRef.current?.click();}}} remove={deleteSavedGame}/>
+          rename={renameSavedGame} launch={launchSavedGame} share={savedGamePlayerLink} renew={renewSavedGameLink} exportGame={exportSavedGame} activeLink={vttPlayerLink} access={savedGameAccess} remove={deleteSavedGame}/>
           {savedGamesError&&<small role="alert" data-saved-games-error>{savedGamesError}</small>}</>}
         <div className="saved-game-footer"><small title={language==='ru'?'JSON игры — резервная копия и перенос на другое устройство.':'Master game JSON backs up and transfers a game.'}>{staticVtt
           ?(language==='ru'?'В этом браузере':'In this browser')
           :(language==='ru'?'Новая комната на текущей карте':'New room on this map')}</small>
-        <div className="saved-game-actions saved-game-global"><button type="button" className="secondary saved-game-icon osr-icon-button" data-saved-games-import aria-label={t.importJson} title={language==='ru'?'Импортировать другую игру или карту':'Import another game or map'} onClick={handleImportJsonClick} disabled={vttCommandBusy||documentBusy()||isImporting}><InkCommandIcon kind="download"/></button>
-        {firstVttHex&&<button type="button" data-vtt-new-game className="secondary saved-game-icon osr-icon-button" data-destructive aria-label={language==='ru'?'Новая игра':'New game'} title={language==='ru'?'Новая игра':'New game'}
+        <div className="saved-game-actions saved-game-global"><button type="button" className="secondary saved-game-icon osr-icon-button" data-saved-games-import data-command-label={language==='ru'?'Импорт':'Import'} aria-label={t.importJson} title={language==='ru'?'Импортировать другую игру или карту':'Import another game or map'} onClick={handleImportJsonClick} disabled={vttCommandBusy||documentBusy()||isImporting}><InkCommandIcon kind="download"/></button>
+        {firstVttHex&&<button type="button" data-vtt-new-game className="secondary saved-game-icon osr-icon-button" data-command-label={language==='ru'?'Новая игра':'New game'} data-destructive aria-label={language==='ru'?'Новая игра':'New game'} title={language==='ru'?'Новая игра':'New game'}
           disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
           onClick={() => {
             if(!window.confirm(language==='ru'?'Начать новую игру на текущей карте? Будет создана отдельная комната без текущих персонажей и отряда. Текущая игра не удаляется.':'Start a new game on this map? A separate room will be created without the current characters or party. The current game will not be deleted.'))return;

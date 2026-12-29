@@ -106,10 +106,10 @@ export function VttDungeonDurationSetting({value,active,language,disabled,save}:
   event.preventDefault();
   if(valid&&parsed!==value&&!disabled)await save(parsed);
  }}>
-  <label>{ru?'Длительность хода, мин':'Turn duration, min'}
-   <input type="number" data-vtt-dungeon-duration min={1} max={MAX_DUNGEON_TURN_MINUTES} step={1} required value={draft} disabled={disabled}
-     onChange={event=>setDraft(event.currentTarget.value)}/></label>
-  <button type="submit" data-vtt-dungeon-duration-save className="secondary" disabled={disabled||!valid||parsed===value}
+  <label><span>{ru?'Длительность':'Duration'}</span>
+   <input aria-label={ru?'Длительность хода, мин':'Turn duration, min'} type="number" data-vtt-dungeon-duration min={1} max={MAX_DUNGEON_TURN_MINUTES} step={1} required value={draft} disabled={disabled}
+     onChange={event=>setDraft(event.currentTarget.value)}/><span>{ru?'мин':'min'}</span></label>
+  <button type="submit" data-vtt-dungeon-duration-save className="secondary" hidden={parsed===value} disabled={disabled||!valid||parsed===value}
     aria-label={ru?'Установить длительность хода':'Set turn duration'} title={ru?'Установить длительность хода':'Set turn duration'}>✓</button>
   {active!==undefined&&active!==value&&<small role="status">{ru?`Текущий ход: ${active} мин. Новая длительность — со следующего хода.`:`Current turn: ${active} min. New duration applies to the next turn.`}</small>}
  </form>

@@ -1337,29 +1337,46 @@ p.readable-prose[hidden], .guest-world-name[hidden] { display:none; }
 .guest-settings-panel #player-archive-actions button { min-height:34px; font-size:.8rem; margin:.2rem .25rem .1rem 0; padding:.35rem .5rem; }
 /* Each game's OSR commands stay on its row at comfortable widths and wrap
    under the title on narrow panels without shrinking their tap targets. */
-.saved-games { container-type:inline-size; }
-.saved-game-actions { display:flex; flex-wrap:nowrap; gap:3px; }
-.workspace-settings-panel .saved-game-actions .saved-game-icon.osr-icon-button { inline-size:32px!important; min-inline-size:32px!important; block-size:34px!important; min-block-size:34px!important; padding:3px!important; display:grid; place-items:center; background:var(--ink-surface); color:var(--ink-accent); border-radius:4px; box-shadow:none; }
-.workspace-settings-panel .saved-game-actions .saved-game-icon .osr-command-icon { width:24px; height:24px; }
-.saved-game-actions a.saved-game-icon { text-decoration:none; }
+ .saved-games { container-type:inline-size; }
+.saved-games > li { grid-template-columns:minmax(0,1fr) auto; gap:.3rem; }
+.saved-game-actions { display:flex; flex-wrap:wrap; gap:4px; max-width:100%; }
+.workspace-settings-panel .saved-game-actions .saved-game-icon.osr-icon-button[data-command-label] {
+ inline-size:58px!important; min-inline-size:58px!important; block-size:44px!important; min-block-size:44px!important;
+ flex:0 0 58px; box-sizing:border-box; padding:2px!important; margin:0;
+ display:flex!important; flex-direction:column; justify-content:center; align-items:center; gap:1px;
+ border:1px solid var(--ink-border)!important; border-radius:4px!important; background:var(--ink-surface)!important;
+ color:var(--ink-accent)!important; box-shadow:none!important; text-decoration:none!important; font-family:inherit; --osr-cut:var(--ink-surface);
+}
+.workspace-settings-panel .saved-game-actions .saved-game-icon .osr-command-icon { width:23px!important; height:23px!important; flex:0 0 23px; }
+.workspace-settings-panel .saved-game-actions .saved-game-icon[data-command-label]::after {
+ content:attr(data-command-label); display:block; font-size:10px; font-weight:400; line-height:1.04; text-align:center; white-space:nowrap; color:inherit;
+}
 .saved-game-actions a[aria-disabled=true] { pointer-events:none; opacity:.5; }
-.saved-game-actions .saved-game-icon:hover:not(:disabled) { background:var(--ink-control-hover); }
+.saved-game-actions .saved-game-icon:hover:not(:disabled) { background:var(--ink-control-hover)!important; border-color:var(--ink-accent)!important; }
 .saved-game-footer .saved-game-global { margin-inline-start:auto; }
-@container (max-width:380px) {
-  .saved-games > li { grid-template-columns:minmax(0,1fr); gap:.2rem; }
-  .saved-game-actions { justify-self:start; max-width:100%; flex-wrap:wrap; }
+@container (max-width:510px) {
+ .saved-games > li { grid-template-columns:minmax(0,1fr); gap:.2rem; }
+ .saved-game-actions { justify-self:start; }
 }
 .workspace-settings-tabs.editor-detail-tabs:not([hidden]) { position:sticky; top:0; z-index:12; background:var(--ink-surface); }
 @media(min-width:901px){
   [data-workspace-panel]:not([data-editor-mode]) > .vtt-panel-header { padding-inline:3px; overflow-x:hidden; overflow-y:auto; }
   [data-workspace-panel]:not([data-editor-mode]) > .vtt-panel-header .vtt-tab-bar { max-width:100%; }
 }
-.settings-dungeon-widget { border-top:1px solid var(--ink-border); padding-top:.45rem; display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .6rem; min-width:0; }
-.settings-dungeon-widget > label { display:inline-flex; align-items:center; gap:.32rem; font-size:.85rem; min-height:32px; }
-.settings-widget-list .settings-dungeon-widget .vtt-dungeon-duration-setting { border:0; padding:0; flex:1 1 11rem; align-items:center; gap:.3rem; }
-.settings-dungeon-widget .vtt-dungeon-duration-setting label { display:flex; flex-wrap:wrap; align-items:center; flex:0 1 auto; gap:.3rem; }
-.settings-dungeon-widget .vtt-dungeon-duration-setting input { width:3.5rem; }
+ .settings-dungeon-widget { border-top:1px solid var(--ink-border); padding-top:.35rem; display:grid; gap:.25rem; min-width:0; justify-items:start; }
+.settings-dungeon-widget > label { display:inline-flex; align-items:center; gap:.32rem; font-size:.85rem; min-height:28px; }
+.settings-widget-list .settings-dungeon-widget .vtt-dungeon-duration-setting { border:0; padding:0; margin:0 0 0 1.15rem; display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; width:auto; }
+.settings-widget-list .settings-dungeon-widget .vtt-dungeon-duration-setting label { display:flex; flex-wrap:nowrap; align-items:center; flex:0 0 auto; gap:.4rem; min-width:0; font-size:.85rem; }
+.settings-widget-list .settings-dungeon-widget .vtt-dungeon-duration-setting input { width:3.3rem; min-width:3.3rem; max-width:3.3rem; text-align:center; padding:.25rem .25rem; height:30px; border:1px solid var(--ink-border); border-radius:4px; background:var(--ink-control); }
+.settings-dungeon-widget .vtt-dungeon-duration-setting button[hidden] { display:none!important; }
 .vtt-cycle-counter { display:inline-flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; min-width:0; }
 .vtt-cycle-counter > button { display:inline-grid; place-items:center; width:20px!important; min-width:20px!important; height:22px!important; min-height:22px!important; padding:0!important; margin:0; line-height:1!important; font-size:.9rem!important; color:inherit; border:1px solid var(--ink-border); border-radius:3px; background:var(--ink-control); }
 
-@media(max-width:900px){.workspace-settings-panel .saved-game-actions .saved-game-icon.osr-icon-button {inline-size:36px!important;min-inline-size:36px!important;block-size:38px!important;min-block-size:38px!important;}}
+
+.saved-games > li { padding-inline:.35rem; box-sizing:border-box; }
+.saved-games > li[data-active] {
+ background:color-mix(in srgb, var(--ink-accent) 15%, var(--ink-surface));
+ box-shadow:inset 3px 0 0 var(--ink-accent);
+ border-radius:4px;
+}
+.saved-games > li[data-active] .saved-game-name { color:var(--ink-highlight,#f1dfb6); }

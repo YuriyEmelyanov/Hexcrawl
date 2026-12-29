@@ -17,22 +17,22 @@ export const miles=(n:number,ru:boolean)=>n+' '+(ru?plural(n,['миля','мил
 
 function Trail({j,ru}:Props){
  const result=pace(j),{total,excess}=result.day!,spent=j.day!.spent
- const beyond=excess&&j.master?j.steps-reachablePrefix(j,result.calculated):excess
+ const beyond=j.master&&excess?j.steps-reachablePrefix(j,result.calculated):0
  const end=beyond?spent+j.steps-beyond:total
  const count=Math.max(1,Math.min(10,Math.max(total,spent+j.steps)))
  return <span className="cr-trail" aria-label={(ru?'Пройдено ':'Travelled ')+spent+' / '+total}>
- {Array.from({length:count},(_,i)=><i key={i} className={i<spent?'done':i>=end?'beyond':i<spent+j.steps?'planned':''}/>)}
+ {Array.from({length:count},(_,i)=><i key={i} className={i<spent?'done':j.master&&i>=end?'beyond':i<spent+j.steps?'planned':''}/>)}
  {total>10&&<small>…</small>}{beyond>0&&<em>+{beyond}</em>}
  </span>
 }
 
 export function DayWidget({j,ru}:Props){
- const result=pace(j),d=result.day!
+ const result=pace(j.master?j:{...j,steps:0,segments:[],routeDelta:undefined}),d=result.day!
  if(result.unknownPace&&!d.ready)return null
  const daily=hexes(d.total,ru)+(ru?'/день':'/day')
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
  {j.day!.manualRange!==null&&<span aria-hidden="true">✎ </span>}
- {j.day!.spent||j.steps?<>{ru?'Ост. ':'Left '}{j.steps?d.remaining:d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
+ {j.day!.spent||j.master&&j.steps?<>{ru?'Ост. ':'Left '}{j.master&&j.steps?d.remaining:d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
  </span>
 }
 export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
@@ -45,9 +45,9 @@ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  </div>
  const spill=j.master&&d.excess?j.steps-reachablePrefix(j,result.calculated):d.excess
  const t=(r:string,en:string)=>ru?r:en
- return <div className={'journey-trip cr-trip'+(d.excess?' cr-alert':'')}>
- {hexes(j.steps,ru)} · {miles(j.steps*5,ru)} · {d.excess?t('сверх плана ','over by ')+spill:t('останется ','left ')+d.remaining}
- {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
+ return <div className={'journey-trip cr-trip'+(j.master&&d.excess?' cr-alert':'')}>
+ {hexes(j.steps,ru)} · {miles(j.steps*5,ru)} · {d.excess&&j.master?t('сверх плана ','over by ')+spill:t('по плану останется ','planned left ')+d.remaining}
+ {j.master&&d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
  {d.excess>0&&j.clock&&j.day!.manualRange!==null&&manualRangeButton(t('Изменить дневной лимит','Change daily limit'))}</div>
 }
 export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
@@ -86,7 +86,7 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  })}</div>}
  <details className="cr-info"><summary>
  <Trail j={j} ru={ru}/>
- <span>{d.excess?t('Сверх плана +','Over by ')+(j.master?j.steps-reachablePrefix(j,s.calculated):d.excess):j.steps?t('Останется ','Left ')+hexes(d.remaining,ru):t('Осталось ','Left ')+hexes(d.left,ru)} · {day.manualRange!==null?t('Вручную','Manual'):'EN '+d.en}</span>
+ <span>{j.master&&d.excess?t('Сверх плана +','Over by ')+(j.master?j.steps-reachablePrefix(j,s.calculated):d.excess):j.steps?t('По плану останется ','Planned left ')+hexes(d.remaining,ru):t('Осталось ','Left ')+hexes(d.left,ru)} · {day.manualRange!==null?t('Вручную','Manual'):'EN '+d.en}</span>
  </summary>
  <div>{hexes(d.total,ru)} · {miles(d.miles,ru)} · {t('Пройдено ','Travelled ')}{day.spent}</div>
  {j.steps>0&&<DayTrip j={j} ru={ru}/>}

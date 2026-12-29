@@ -120,14 +120,13 @@ test('new Lost outcome holds position and invalidates basis; explicit GM actual 
  const actual=await nextRoom(held,{kind:'confirm',revision:held.state.revision,routeBasis:held.routeInputRevision},true,{random:()=>{dice++;return 0}});
  assert.ok(actual);assert.deepEqual(actual.state.position,{q:1,r:0});assert.equal(dice,4);assert.equal(actual.rollHistory.length,3);
 });
-test('a shorter day holds an overlong proposed route, not a partial move; a new valid proposal uses the same result',async()=>{
+test('a shorter day permits the GM to confirm the entire overlong route, not a partial move; results remain committed',async()=>{
  let r=fixture(),hero=r.heroCards[0].id;r.expedition.clock=true;
  r=op(r,'crow-role',{hero,task:'secretPath',stat:'mind'});r=await act(r,'propose-route',{route:[0,0]});
  let dice=0;const action={kind:'confirm',revision:r.state.revision,routeBasis:r.routeInputRevision};
- const held=await nextRoom(r,action,true,{random:()=>{dice++;return dice<=2?.4:.9}});
- assert.ok(held);assert.equal(dice,4);assert.deepEqual(held.state.position,{q:0,r:0});assert.deepEqual(held.state.proposedRoute,[0,0]);assert.equal(proc(held).roles[0].tier,2);assert.equal(held.expedition.day.spent,0);
- const short=await act(held,'propose-route',{route:[0]});const moved=await nextRoom(short,{kind:'confirm',revision:short.state.revision,routeBasis:short.routeInputRevision},true,{random:()=>{dice++;return .9}});
- assert.ok(moved);assert.deepEqual(moved.state.position,{q:1,r:0});assert.equal(dice,4);
+ const moved=await nextRoom(r,action,true,{random:()=>{dice++;return dice<=2?.4:.9}});
+ assert.ok(moved);assert.equal(dice,4);assert.deepEqual(moved.state.position,{q:2,r:0});assert.equal(moved.state.proposal,null);assert.equal(proc(moved).roles[0].tier,2);assert.equal(moved.expedition.day.spent,2);
+ assert.equal(await nextRoom(moved,action,true,{random:()=>{dice++;return .9}}),null);assert.equal(dice,4);
 });
 test('manual own risky roll follows predecessor order; safe predecessors cost no dice, guests cannot roll foreign roles',()=>{
  let r=fixture(),first=r.heroCards[0].id,second=crypto.randomUUID();
@@ -173,11 +172,15 @@ test('daily encounter schedule auto rolls after role effects, including extra ch
  assert.equal(prepared.battleScene.status,'paused');
  assert.equal(op(prepared,'crow-check-done',{index:2,detail:'',cancel:true}),null,'cannot silently cancel a linked battle');
 });
-test('a physically valid but impossible daily route consumes no RNG or role result before an actual valid start',async()=>{
+test('a physically valid overlong route can be confirmed by the GM and resolves roles and daily encounters once',async()=>{
  let r=fixture(),hero=r.heroCards[0].id;r.expedition.clock=true;r=op(r,'crow-role',{hero,task:'scoutShelter',stat:'mind'});
  r=await act(r,'propose-route',{route:[0,0,0,0]});
- let calls=0;assert.equal(await nextRoom(r,{kind:'confirm',revision:r.state.revision,routeBasis:r.routeInputRevision},true,{random:()=>{calls++;return .9}}),null);
- assert.equal(calls,0);assert.equal(proc(r).roles[0].tier,undefined);assert.equal(proc(r).checks.length,0);
+ let calls=0;const action={kind:'confirm',revision:r.state.revision,routeBasis:r.routeInputRevision};
+ assert.equal(await nextRoom(r,{...action,revision:r.state.revision-1},true,{random:()=>{calls++;return .9}}),null);assert.equal(calls,0);assert.equal(proc(r).roles[0].tier,undefined);assert.equal(proc(r).checks.length,0);
+ const moved=await nextRoom(r,action,true,{random:()=>{calls++;return .9}});
+ assert.ok(moved);assert.deepEqual(moved.state.position,{q:4,r:0});assert.equal(moved.expedition.day.spent,4);
+ assert.ok(calls>0);assert.equal(proc(moved).roles[0].tier,3);assert.ok(proc(moved).checks.length>0);
+ const count=calls;assert.equal(await nextRoom(moved,action,true,{random:()=>{calls++;return .9}}),null);assert.equal(calls,count);
 });
 test('manual own risky roll automatically applies safe predecessor without dice or a GM command',()=>{
  let r=fixture(),guide=r.heroCards[0].id,scout=crypto.randomUUID();

@@ -40,6 +40,12 @@ async function verifySettingsLayout(p,viewport){
  assert.equal(await p.locator('[data-vtt-section=access]').count(),0,'no duplicate global invitation');
  assert.equal(await p.getByRole('link',{name:'Ссылка игроков'}).count(),1);
  assert.equal(await p.getByRole('button',{name:'Закрыть доступ'}).count(),0);
+ assert.equal(await p.locator('[data-saved-game-restore]').count(),0);
+ assert.equal(await p.locator('[data-saved-games-import]:visible').count(),1);
+ assert.equal(await p.locator('[data-saved-game][data-active]').count(),1);
+ const appearance=await p.locator('[data-saved-games]').evaluate(el=>({active:getComputedStyle(el.querySelector('[data-active]')).backgroundColor,inactive:getComputedStyle(el.querySelector('li:not([data-active])')).backgroundColor,labels:[...el.querySelectorAll('.saved-game-actions :is(a,button)')].map(b=>getComputedStyle(b,'::after').content)}));
+ assert.notEqual(appearance.active,appearance.inactive);assert.ok(appearance.labels.every(label=>label!=='none'&&label!=='normal'&&label!=='""'));
+
  for(const key of ['widgets','games']){
    await selectSettingsPage(p,key);
    assert.equal(await p.locator('[data-settings-panel]:visible').count(),1);
@@ -122,19 +128,16 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   assert.equal(aFile.vttMaster.gameName,'Первая кампания');assert.notEqual(aFile.vttMaster.masterKey,JSON.parse(backup.toString()).vttMaster.masterKey);
   assert.equal(aFile.vttMaster.snapshot.position.q+','+aFile.vttMaster.snapshot.position.r,posA);
   assert.ok(aFile.vttMaster.snapshot.recovery.heroes.cards.some(c=>c.name==='Only In A'));
-  // An unrelated JSON cannot overwrite the selected row or switch the host.
-  const [wrong]=await Promise.all([gm.waitForEvent('filechooser'),rowNamed(gm,'Первая кампания').locator('[data-saved-game-restore]').click()]);
-  await wrong.setFiles({name:'wrong-game.json',mimeType:'application/json',buffer:backup});
-  await gm.locator('[data-saved-games-error]').filter({hasText:'не подходит'}).waitFor();
-  assert.equal(await party(gm).getAttribute('data-vtt-party'),posB);assert.equal(await invite(gm).getAttribute('href'),b);
-  const [matching]=await Promise.all([gm.waitForEvent('filechooser'),rowNamed(gm,'Вторая кампания').locator('[data-saved-game-restore]').click()]);
+  // The only import is global. A backup identifies its own room, never a selected row.
+  assert.equal(await gm.locator('[data-saved-game-restore]').count(),0);
+  assert.equal(await gm.locator('[data-saved-games-import]:visible').count(),1);
+  const [matching]=await Promise.all([gm.waitForEvent('filechooser'),gm.locator('[data-saved-games-import]').click()]);
   await matching.setFiles({name:'matching-game.json',mimeType:'application/json',buffer:backup});
   await gm.waitForFunction(()=>!document.querySelector('[data-author-workspace][aria-busy=true]'));
   await party(gm).and(gm.locator('[data-vtt-party="'+posB+'"]')).waitFor();
   await openList(gm);assert.equal(await invite(gm).getAttribute('href'),b);
+  assert.equal(await rows(gm).count(),2);
   assert.equal(await gm.locator('[data-saved-games-error]').count(),0);
-
-
   assert.notEqual(await party(gm).getAttribute('data-vtt-party'),posA);
   await offline(guestA);
   await guestB.goto(b);
