@@ -1717,6 +1717,16 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const x=labels(),only=fieldOnly();
   prevFieldOnly=only;
   const top=el('div','battle-field-toolbar');
+  // The world widget is hidden with the world map, but the same chat dice
+  // tray remains available from the tactical field. vttChat owns the roll,
+  // audience, and dialog; this button only opens that tray.
+  const dice=el('button','vtt-dice-widget battle-field-dice');dice.type='button';
+  dice.dataset.battleDiceWidget='';dice.setAttribute('aria-controls','vtt-dice-widget-panel');
+  dice.setAttribute('aria-expanded',String(root?.querySelector('[data-vtt-dice-popover]')?.hidden===false));
+  dice.setAttribute('aria-label',current.language==='ru'?'Открыть кубики':'Open dice');
+  const dieIcon=el('img');dieIcon.src='/workspace/dice.svg';dieIcon.alt='';dice.append(dieIcon);
+  const diceCaption=el('small');diceCaption.dataset.diceWidgetCaption='';diceCaption.textContent=current.language==='ru'?'Кубики':'Dice';dice.append(diceCaption);
+  top.append(dice);
   // Annotation tools remain independent from the side panel, including for a private GM scene.
   drawAnnotationControls(top);
   if(master()&&isScoped()){

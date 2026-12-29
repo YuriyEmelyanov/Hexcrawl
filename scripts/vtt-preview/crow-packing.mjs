@@ -107,6 +107,7 @@ export function starterGear(name) {
 export function crowStoreLabel(store,ru) {
   if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
   if(store.legacyShared)return ru?'Прежний общий схрон':'Former shared stash';
+  if(store.thrownWeapons)return ru?'Брошенное оружие':'Thrown weapons';
   return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
 }
 export function crowStoreContents(assets,storeId) {

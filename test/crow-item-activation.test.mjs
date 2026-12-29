@@ -52,7 +52,7 @@ function roomFixture() {
  const hero={id:heroId,revision:0,name:'Мира',description:'',crow:{version:1,edition:'PT3',mind:-1,agility:1,
   stamina:4,maxStamina:5,handEntry1:bookId,handEntry2:knifeId,trait:'Benefaction: Enhanced Healing',
   rules:{trait:['crow-pt3-starter-trait-12']}}};
- return {state:{mapMode:'crows',revision:2},heroCards:[hero],inventory:{version:1,entries:[
+ return {state:{mapMode:'crows',revision:2,position:{q:0,r:0}},heroCards:[hero],inventory:{version:1,entries:[
    {id:bookId,holder:heroId,name:'Spellbook · minor healing',gear:{width:1,stack:1,catalogue:'Spellbook · minor healing'},quantity:1},
    {id:knifeId,holder:heroId,name:'Knife',gear:{width:1,stack:1,catalogue:'Knife'},quantity:1}
  ],receipts:[]}};
@@ -98,7 +98,9 @@ test('Doom produces a backlash and no Stamina change; attack has no pretend vict
  assert.equal(failed.heroCards,room.heroCards);
  assert.deepEqual(failed.rollHistory[0].rolls.map(x=>x.formula),['2d10-1','1d100','1d6']);
  const attack=await activateCrowItem(room,{...action,entryId:knifeId,stat:'agility',mode:'ranged'},true,options(9,9));
- assert.equal(attack.heroCards,room.heroCards);
+ assert.notEqual(attack.heroCards,room.heroCards);
+ assert.equal(attack.heroCards[0].crow.handEntry2,undefined);
+ assert.equal(attack.inventory.entries.find(entry=>entry.id===knifeId).holder,attack.expedition.stores[0].id);
  assert.equal(attack.rollHistory[0].activation.amount,5);
  assert.equal(attack.rollHistory[0].activation.mode,'ranged');
  const packed=roomFixture();delete packed.heroCards[0].crow.handEntry1;packed.heroCards[0].crow.slotEntry1=bookId;
@@ -268,4 +270,55 @@ test('chat reports the exact selected Crows weapon mode range in Russian and Eng
   }
   assert.ok(crowItemActivationText({...attack,item:'crow-pt3-item-shortbow',mode:'ranged'},[],'en').includes('Range: 10 sq.'));
   assert.ok(!crowItemActivationText({...attack,item:'Spellbook · minor healing',mode:undefined,effect:'healing',applied:2},[],'ru').includes('Дальность:'));
+});
+
+test('thrown objects are stored recoverably at the actual battle hex, hit or miss, one copy only with durable replay',async()=>{
+ const room=roomFixture(), sceneId=crypto.randomUUID();
+ room.battleScene={id:sceneId,status:'active',hex:{q:3,r:2},participants:[{kind:'hero',heroId,position:{col:1,row:1}}]};
+ // PT3 permits one object per hand even when knives are stackable in the
+ // pack; an independent knife in the other hand must not be lost.
+ room.inventory.entries[0]={id:bookId,holder:heroId,name:'Knife',gear:{width:1,stack:2,catalogue:'Knife'},quantity:1};
+ const shot={...action,entryId:knifeId,mode:'ranged',battleSceneId:sceneId,battleSceneStatus:'active'};
+ const miss=await activateCrowItem(room,shot,true,options(2,2));
+ assert.equal(miss.rollHistory[0].activation.effect,'miss');
+ assert.equal(miss.rollHistory[0].activation.thrown,true);
+ assert.equal(miss.heroCards[0].crow.handEntry2,undefined);
+ assert.equal(miss.heroCards[0].crow.handEntry1,bookId,'second independent knife remains held');
+ const stash=miss.expedition.stores.find(s=>s.thrownWeapons);
+ assert.deepEqual(stash.location,{q:3,r:2});assert.equal(stash.owner,'');
+ assert.equal(miss.inventory.entries.find(s=>s.id===knifeId).holder,stash.id);
+ assert.deepEqual(miss.inventory.entries.find(s=>s.id===knifeId).gear,room.inventory.entries[1].gear);
+ assert.equal(await activateCrowItem(miss,shot,true,options()),miss);
+ const lastShot={...shot,entryId:bookId,revision:miss.state.revision,requestId:crypto.randomUUID()};
+ const hit=await activateCrowItem(miss,lastShot,true,options(10,9));
+ assert.equal(hit.rollHistory[1].activation.effect,'damage');
+ assert.equal(hit.heroCards[0].crow.handEntry1,undefined);
+ assert.equal(hit.expedition.stores.filter(s=>s.thrownWeapons).length,1);
+ assert.equal(hit.inventory.entries.find(s=>s.id===bookId).holder,stash.id);
+ assert.equal(hit.inventory.entries.filter(s=>s.holder===stash.id).reduce((n,s)=>n+s.quantity,0),2);
+ assert.equal(await activateCrowItem(hit,lastShot,true,options()),hit);
+ assert.equal(await activateCrowItem(hit,{...lastShot,requestId:crypto.randomUUID(),revision:hit.state.revision},true,options()),null);
+ assert.ok(readRollHistory(JSON.parse(JSON.stringify(hit.rollHistory))));
+ assert.ok(readStoredInventory(hit.inventory,[...hit.heroCards,...hit.expedition.stores]));
+ const {readExpedition}=await import('../scripts/vtt-preview/expedition.mjs');
+ assert.ok(readExpedition(hit.expedition,hit.heroCards));
+ const {accessibleStashes}=await import('../scripts/vtt-preview/stash-access.mjs');
+ assert.deepEqual(accessibleStashes(hit),[]);
+ const atBattle={...hit,state:{...hit.state,position:stash.location}};
+ assert.equal(accessibleStashes(atBattle)[0].id,stash.id);
+ const {applyCrowStock}=await import('../scripts/vtt-preview/inventory.mjs');
+ const picked=applyCrowStock(hit.inventory,hit.heroCards,[stash],{kind:'inventory-transfer',entryId:knifeId,holder:heroId,quantity:1,place:'hand:2',
+  requestId:crypto.randomUUID(),revision:hit.state.revision},'master',()=>true,hit.state.revision,undefined,undefined);
+ assert.equal(picked.heroCards[0].crow.handEntry2,knifeId);
+ assert.equal(picked.inventory.entries.find(row=>row.id===knifeId).holder,heroId);
+ const unknown=roomFixture();delete unknown.state.position;
+ assert.equal(await activateCrowItem(unknown,{...action,entryId:knifeId,mode:'ranged'},true,options()),null);
+ assert.equal(await activateCrowItem(room,{...shot,battleSceneStatus:'paused'},true,options()),null);
+});
+
+test('melee attacks never move the held object, and ammunition weapons remain held',async()=>{
+ const room=roomFixture();
+ const melee=await activateCrowItem(room,{...action,entryId:knifeId,mode:'melee'},true,options(2,2));
+ assert.equal(melee.inventory,room.inventory);assert.equal(melee.heroCards,room.heroCards);
+ assert.equal(melee.rollHistory[0].activation.thrown,undefined);
 });
