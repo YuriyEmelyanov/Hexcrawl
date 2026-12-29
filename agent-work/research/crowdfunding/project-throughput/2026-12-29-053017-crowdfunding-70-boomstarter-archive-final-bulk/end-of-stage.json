@@ -1,0 +1,19 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-29-053017-crowdfunding-70-boomstarter-archive-final-bulk",
+  "stage": "verify_final_unattempted_boomstarter_originals",
+  "last_successful_step": "Freeze and exact dedup verification of campaign-level decisions",
+  "failed_operation": {
+    "tool": "Wayback Machine",
+    "action": "Read Boomstarter original campaign",
+    "locator": "original-api-exceptions.json"
+  },
+  "observed_error": "HTTP Error 429: Too Many Requests | The read operation timed out",
+  "error_code": 429,
+  "stop_reason": "Архив вернул HTTP 429. Готовые поимённые вердикты опубликованы, очередь открытых оригиналов сохранена для продолжения после временного ограничения.",
+  "cause_status": "confirmed",
+  "saved_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-053017-crowdfunding-70-boomstarter-archive-final-bulk/summary.json",
+  "saved_report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-053017-crowdfunding-70-boomstarter-archive-final-bulk/report.md",
+  "exact_continuation": "После восстановления архива продолжить с 698 ранее не запрошенных оригиналов Boomstarter по [точной очереди](archive-queue-manifest.json). Для других открытых записей требуется новое подтверждение предмета сбора, исходной кампании или алиаса.",
+  "needs_owner_action": false
+}
