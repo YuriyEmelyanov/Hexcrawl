@@ -7,7 +7,7 @@ const center=async locator=>{const b=await locator.boundingBox();return {x:b.x+b
 for(const [lang,guestViewport] of [['ru',{width:390,height:844}],['ru',{width:320,height:640}],['en',{width:1363,height:936}]]){
   const map=regionFixture();
   map.map.toponyms.names['settlement:1:2,0']={ru:lang==='ru'?'Речная Заводь':'Riverhaven',en:'Riverhaven',kind:'settlement',model:'germanic',revision:1};
-  const {gm,guests:[guest],relay,errors,close}=await freshR4({map,guestCount:1,lang:'ru',guestViewport,heroSpecs:[{name:'Rook'}]});
+  const {gm,guests:[guest],relay,errors,close}=await freshR4({clearWeather:true,map,guestCount:1,lang:'ru',guestViewport,heroSpecs:[{name:'Rook'}]});
   const mobile=guestViewport.width<900, pointName=lang==='ru'?'Речная Заводь':'Riverhaven';
   try {
     if(lang==='en'){await tab(guest,'settings');await guest.locator('[data-workspace-language=en]').click();}
