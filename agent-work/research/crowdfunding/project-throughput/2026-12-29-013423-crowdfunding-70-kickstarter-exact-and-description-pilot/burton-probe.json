@@ -1,0 +1,53 @@
+{
+  "counter_units": "raw rows in the three dataset splits",
+  "counts": {
+    "dataset_rows": 108128,
+    "outcome_conflict_or_missing": 13018,
+    "missing_or_ambiguous_title_slug": 34887,
+    "description_length_at_least_300": 7397,
+    "launch_route_or_date_conflict": 200
+  },
+  "exact_join_units": "distinct native IDs",
+  "join_counts": {
+    "exact_join": 60023,
+    "known_outside_partial_credit_guard": 11800,
+    "same_or_thin_pitch": 11800,
+    "historical_credit_guard": 48223,
+    "quote_padding_or_escaped_source": 441,
+    "on_exact_unresolved_cursor": 52
+  },
+  "candidate_rows": 0,
+  "files": [
+    {
+      "file": "burton-test.parquet",
+      "rows": 21626,
+      "sha256": "c95a9cd3fe39d05c134306dd8eac7cd66e35126ac948a2013f6565d8dc9b33cb"
+    },
+    {
+      "file": "burton-train.parquet",
+      "rows": 73526,
+      "sha256": "72709ed78190b38b3e54e8a0702ac1a942127f48592fe13509588724c4b43412"
+    },
+    {
+      "file": "burton-validation.parquet",
+      "rows": 12976,
+      "sha256": "f1ec508be5acce3052178a709b8e0d8380c15ea087cf9c0a865b666506e4e7ee"
+    }
+  ],
+  "source": "https://huggingface.co/datasets/james-burton/kick_starter_funding_all_text",
+  "access": "public Parquet downloads",
+  "credited_launches": 0,
+  "population_delta": 0,
+  "limits": [
+    "Dataset lacks a native ID, complete route and actual launch timestamp. Project-creation timestamp bounds launch but is not the launch date.",
+    "Use unique matching title and slug, exact creator-route/launch in Web Robots, an eligible date window and matching outcome.",
+    "Exact prior credits above the partial guard must be reconciled before counting outside the verified unresolved queue.",
+    "Review any new text for malformed import fields and a concrete authored deliverable."
+  ],
+  "input_index_refs": {
+    "index_program": "agent-work/research/crowdfunding/project-throughput/2026-12-28-234414-crowdfunding-70-hosted-kickstarter-exact-remainder/index_web.py",
+    "webrobots_sources": "agent-work/research/crowdfunding/project-throughput/2026-12-28-235722-crowdfunding-70-webrobots-credit-replay/webrobots-replay.json",
+    "guard_manifest": "ks-queue-manifest.json"
+  },
+  "decision": "No new text fit the comparison after collapsing repeated escape quotation marks. The 441 raw longer candidates all showed quote padding. The 52 campaign joins in the exact unresolved queue add no verdicts. Do not fetch this dataset again for original story text."
+}
