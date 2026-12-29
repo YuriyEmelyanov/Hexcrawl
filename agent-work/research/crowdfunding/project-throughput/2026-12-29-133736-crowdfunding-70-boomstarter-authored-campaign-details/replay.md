@@ -1,0 +1,5 @@
+# Boomstarter. Повторное чтение открытых оригинальных описаний
+
+Возьмите реестр открытых нативных ID из этапа 2026-12-29-130011-crowdfunding-70-boomstarter-residual-captures. Восстановите строки adjudication-roster.ndjson по реестру из предыдущей проверки, результатам ниже цели и доказательствам известных запусков. select_positions.py проверяет оставшиеся позиции Common Crawl по точному маршруту и исключает все предыдущие обращения к тем же байтам. Для дополнительной позиции используйте collect_original.py с original-roster.ndjson. Затем заполните пустые файлы success-originals, successful-native-join, successful-proof-captures и new-population в формате NDJSON, поскольку новых запусков в партии нет.
+
+Сверьте manual.tsv и rules-reviewed.tsv с очередью и текстом карты по хешу архива. Запустите adjudicate_archive.py, затем check_aliases.py с аргументами каталога партии и batch77/source, затем filter_aliases.py с предыдущим alias-blocks.tsv в inherited-alias-blocks.tsv и пустым population-alias-candidates.tsv. Повторите adjudicate_archive.py и запустите package_and_verify.py. Готовые доказательства указывают на точные диапазоны WARC.
