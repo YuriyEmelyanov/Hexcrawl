@@ -156,3 +156,13 @@ export function localCrowStock(row,ru) {
   const key=row.catalogue??row.gear?.catalogue;
   return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
 }
+
+// Only the two typed PT3 ration stocks may use the quick replenish path.
+export function crowRationBase(row) {
+  const gear=row?.gear;
+  if(!gear||gear.width!==1||gear.stack!==6||row.containedIn)return;
+  const itemId=gear.itemId??(gear.catalogue==='Ration'?'crow-pt3-item-ration':
+    ['Hearty ration','Hearty Ration'].includes(gear.catalogue)?'crow-pt3-item-hearty-ration':undefined);
+  if(!['crow-pt3-item-ration','crow-pt3-item-hearty-ration'].includes(itemId))return;
+  return crowPT3BaseItemById(itemId);
+}
