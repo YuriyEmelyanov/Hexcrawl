@@ -322,3 +322,58 @@ test('melee attacks never move the held object, and ammunition weapons remain he
  assert.equal(melee.inventory,room.inventory);assert.equal(melee.heroCards,room.heroCards);
  assert.equal(melee.rollHistory[0].activation.thrown,undefined);
 });
+
+
+test('only occupied generated recovery stores count, even after save/reopen, with exact throw and pickup replay', async()=>{
+ const {candidateRoom,nextRoom,restoreRoom,serialiseRoom,confirmedMasterBackup,recoverMasterBackup}=await import('../scripts/vtt-preview/room-model.mjs');
+ const {regionFixture}=await import('./helpers/region-fixture.mjs');
+ const {emptyExpedition,readExpedition,expeditionView}=await import('../scripts/vtt-preview/expedition.mjs');
+ const {occupiedSharedStashCount}=await import('../scripts/vtt-preview/stash-access.mjs');
+ const save=regionFixture();save.ui.crowsEnabled=true;
+ const base=candidateRoom({save,position:{q:1,r:0},routes:[],marks:[],pois:[]},new Set());
+ let r={...base,masterKey:'m'.repeat(32),playerPath:'/play/'+'p'.repeat(22),mapDigest:await digestMap([base.state.mapMode,save.map]),retiredPlayerKeys:[],
+   heroCards:roomFixture().heroCards.map(c=>({...c,crow:{...c.crow,effort:1,maxEffort:2,speed:5,strength:1}})),inventory:roomFixture().inventory,
+   expedition:emptyExpedition()};
+ const ordinary=Array.from({length:99},(_,i)=>({id:crypto.randomUUID(),owner:'',name:`Empty ordinary ${i}`,location:{q:0,r:0}}));
+ r.expedition.stores=ordinary;
+ const count=r=>occupiedSharedStashCount(r.expedition,r.inventory,r.roster);
+ const throwAt=async r=>{const a={...action,requestId:crypto.randomUUID(),entryId:knifeId,mode:'ranged',revision:r.state.revision};return [await activateCrowItem(r,a,true,options(2,2)),a]};
+ const pick=async (r,stash)=>{const a={kind:'inventory-transfer',entryId:knifeId,holder:heroId,quantity:1,place:'hand:2',stashBasis:r.routeInputRevision??0,requestId:crypto.randomUUID(),revision:r.state.revision}; const out=await nextRoom(r,a,true,{sharedHeroControl:true,digestMap});assert.ok(out);assert.equal(out.inventory.receipts.at(-1).source,stash.id);return [out,a]};
+ const [first,firstShot]=await throwAt(r);assert.ok(first);assert.equal(count(first),100);
+ const firstStore=first.expedition.stores.find(s=>s.thrownWeapons);
+ const [picked,firstPickup]=await pick(first,firstStore);assert.equal(count(picked),99);assert.equal(await nextRoom(picked,firstPickup,true,{sharedHeroControl:true,digestMap}),picked);
+ const reopen=r=>restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),new Set());
+ r=reopen(picked);assert.equal(count(r),99);assert.equal(await activateCrowItem(r,firstShot,true,options()),r);
+ assert.equal((await nextRoom(r,firstPickup,true,{sharedHeroControl:true,digestMap})).inventory,r.inventory);
+ assert.deepEqual(expeditionView(r).stores.filter(s=>s.thrownWeapons),[]);
+ assert.ok(r.expedition.stores.some(s=>s.id===firstStore.id));
+ const moved={...r,state:{...r.state,revision:r.state.revision+1,position:{q:2,r:0}}};
+ const [second,shot]=await throwAt(moved);assert.ok(second);assert.equal(count(second),100);
+ const secondStore=second.expedition.stores.find(s=>s.thrownWeapons&&s.id!==firstStore.id);assert.ok(secondStore);
+ assert.equal(second.expedition.stores.filter(s=>!s.home&&!s.legacyShared).length,101);
+ assert.deepEqual(second.expedition.stores.filter(s=>!s.home&&!s.thrownWeapons),ordinary);
+ assert.equal(second.inventory.entries.find(row=>row.id===knifeId).holder,secondStore.id);
+ assert.equal(await activateCrowItem(second,shot,true,options()),second);
+ assert.ok(readExpedition(second.expedition,second.heroCards,second.inventory,second.roster));
+ const [secondPicked,secondPickup]=await pick(reopen(second),secondStore);r=reopen(secondPicked);
+ const backup=await confirmedMasterBackup(r,digestMap);
+ r=await recoverMasterBackup(r.masterKey,{snapshot:backup,save:r.authorSave},digestMap,new Set());
+ assert.equal(count(r),99);assert.equal(r.inventory.entries.filter(row=>row.id===knifeId).length,1);assert.equal(r.inventory.entries.find(row=>row.id===knifeId).quantity,1);
+ assert.equal((await nextRoom(r,secondPickup,true,{sharedHeroControl:true,digestMap})).inventory,r.inventory);
+ const [third,thirdShot]=await throwAt(r);assert.ok(third);assert.equal(third.expedition.stores.filter(s=>s.thrownWeapons).length,2,'same hex reuses ID');
+ assert.equal(third.inventory.entries.find(row=>row.id===knifeId).holder,secondStore.id);assert.equal(await activateCrowItem(third,thirdShot,true,options()),third);
+ const [again]=await pick(third,secondStore);r=reopen(again);
+ const create={kind:'expedition',op:'store',storeId:crypto.randomUUID(),name:'100th ordinary',revision:r.state.revision};
+ const full=await nextRoom(r,create,true,{sharedHeroControl:true,digestMap});assert.ok(full);assert.equal(count(full),100);
+ assert.ok(full.expedition.stores.some(s=>s.id===create.storeId));assert.deepEqual(full.expedition.stores.filter(s=>ordinary.some(o=>o.id===s.id)),ordinary);
+ const before=full.inventory;const [blocked]=await throwAt(full);assert.equal(blocked,null,'empty historical destination still needs one occupied slot');
+ assert.equal(await nextRoom(full,{...create,storeId:crypto.randomUUID(),revision:full.state.revision},true,{sharedHeroControl:true,digestMap}),null);
+ assert.equal(await nextRoom(full,{kind:'inventory-transfer',entryId:knifeId,holder:secondStore.id,quantity:1,requestId:crypto.randomUUID(),revision:full.state.revision},true,{sharedHeroControl:true,digestMap}),null,'stale hidden store cannot bypass capacity');
+ assert.equal(full.inventory,before);assert.equal(reopen(full).expedition.stores.filter(s=>s.thrownWeapons).length,2);
+ const atNewHex={...full,state:{...full.state,position:{q:0,r:0},revision:full.state.revision+1}};
+ const [blockedNew]=await throwAt(atNewHex);assert.equal(blockedNew,null,'new hex also cannot exceed genuinely occupied limit');
+ const assets={...r.expedition,assets:[{id:crypto.randomUUID(),holder:firstStore.id}]};
+ assert.equal(occupiedSharedStashCount(assets,r.inventory,{pets:[{stashId:secondStore.id}]}),101,'assets and stored animals count as physical contents');
+ const bad={...full,inventory:{...full.inventory,entries:full.inventory.entries.map(row=>row.id===knifeId?{...row,holder:secondStore.id}:row)}};
+ assert.throws(()=>reopen(bad),/Invalid expedition/);
+});

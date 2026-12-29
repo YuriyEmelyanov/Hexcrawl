@@ -22,7 +22,7 @@ import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
-import {accessibleStashes,localStashes,locateLegacyStashes} from './stash-access.mjs';
+import {accessibleStashes,localStashes,locateLegacyStashes,MAX_SHARED_STASHES,occupiedSharedStashCount} from './stash-access.mjs';
 import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
@@ -1598,6 +1598,10 @@ export async function nextRoom(room,action,master,options={}) {
   if(normalized.state.mapMode==='crows'&&normalized.state.position&&normalized.calendar&&normalized.calendar.villageCycleAnchor===undefined)
     normalized={...normalized,calendar:anchorVttVillageCycle(normalized.calendar)};
   let next=await nextRoomAction(normalized,action,master,options);
+  // Every custody path (including a stale hidden generated holder ID) must
+  // obey the same physical capacity without discarding history or items.
+  if(next&&(next.expedition!==normalized.expedition||next.inventory!==normalized.inventory||next.roster!==normalized.roster)&&
+    occupiedSharedStashCount(next.expedition,next.inventory,next.roster)>MAX_SHARED_STASHES)return null;
   if(next?.dungeon&&!validDungeonContext(next)){options.rejected?.('dungeon-douse-first');return null;}
   if(next?.state.mapMode==='crows'&&next.state.position&&next.calendar&&next.calendar.villageCycleAnchor===undefined)
     next={...next,calendar:anchorVttVillageCycle(next.calendar)};
@@ -2658,6 +2662,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const pets=classic?(expedition?.assets??[]).filter(asset=>asset.kind==='pet'):[];
   let inventory = readStoredInventory(snapshot.inventory,[...heroCards,...(expedition?.stores??[]),...pets],classic);
   let roster = state.mapMode === 'crows' ? readStoredRoster(snapshot.roster, heroCards) : undefined;
+  if(occupiedSharedStashCount(expedition,inventory,roster)>MAX_SHARED_STASHES)throw Error('Invalid expedition');
   if(roster?.pets?.some(p=>p.stashId&&p.stashId!=='shared'&&!expedition?.stores.some(s=>s.id===p.stashId)))
     throw Error('Invalid saved Crows pet location');
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);

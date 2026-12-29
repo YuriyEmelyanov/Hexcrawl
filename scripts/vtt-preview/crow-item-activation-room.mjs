@@ -11,6 +11,7 @@ import {changeCrowSheet} from '../../src/vttHeroCards.ts';
 import {nextPlaybackRevision} from './room.mjs';
 import {findHeroPlayer,controlsHero} from './hero-access.mjs';
 import {battleHeroActionVisibility} from './battle-scene.mjs';
+import {MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents} from './stash-access.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const isCrowActivationGear=(gear)=>Boolean(crowSpellbookRecipe(gear));
@@ -80,8 +81,9 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
     if(!stored||stored.holder!==id||stored.quantity<1||stored.quantity>1&&room.inventory.entries.some(entry=>entry.id===requestId))return null;
     thrownStore=expedition.stores.find(store=>store.thrownWeapons&&!store.owner&&
       store.location?.q===hex.q&&store.location?.r===hex.r);
+    if((!thrownStore||!stashHasContents(thrownStore,expedition,room.inventory,room.roster))&&
+      occupiedSharedStashCount(expedition,room.inventory,room.roster)>=MAX_SHARED_STASHES)return null;
     if(!thrownStore){
-      if(expedition.stores.filter(store=>!store.home&&!store.legacyShared).length>=100)return null;
       const storeId=crypto.randomUUID();
       if([...(room.heroCards??[]),...expedition.stores,...expedition.assets,...room.inventory.entries,...(room.roster?.pets??[]),...(room.roster?.vehicles??[])].some(item=>item.id===storeId)||storeId===requestId)return null;
       thrownStore={id:storeId,owner:'',name:'Брошенное оружие',thrownWeapons:true,location:{q:hex.q,r:hex.r}};

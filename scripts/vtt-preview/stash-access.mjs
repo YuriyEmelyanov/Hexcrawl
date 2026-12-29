@@ -6,6 +6,23 @@ export const localStashes=room=>['crows','classic'].includes(room.state?.mapMode
 const same=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
 const pointId=p=>p.noteId??(p.visibilityKey?'legacy:'+p.visibilityKey:undefined);
 
+// Generated recoverable-weapon holders keep their IDs for historical inventory
+// receipts. Only a holder with physical contents consumes a shared stash slot.
+// Ordinary named/personal stashes count even when empty.
+export const MAX_SHARED_STASHES=100;
+export function stashHasContents(store,expedition,inventory,roster){
+  return (inventory?.entries??[]).some(row=>row.holder===store.id&&row.quantity>0)||
+    (expedition?.assets??[]).some(asset=>asset.holder===store.id)||
+    (roster?.pets??[]).some(pet=>pet.stashId===store.id);
+}
+export function occupiedSharedStashCount(expedition,inventory,roster){
+  const occupied=new Set([...(inventory?.entries??[]).filter(row=>row.quantity>0).map(row=>row.holder),
+    ...(expedition?.assets??[]).map(asset=>asset.holder),...(roster?.pets??[]).map(pet=>pet.stashId)]);
+  return (expedition?.stores??[]).filter(store=>!store.home&&!store.legacyShared&&
+    (!store.thrownWeapons||occupied.has(store.id))).length;
+}
+
+
 function linkedHome(room,store){
   const village=room.heroCards?.find(card=>card.id===store.owner)?.crow?.villageId;
   if(!village)return undefined;
