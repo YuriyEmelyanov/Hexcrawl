@@ -1,0 +1,19 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-29-050743-crowdfunding-70-boomstarter-late-originals",
+  "stage": "verify_late_boomstarter_campaign_originals",
+  "last_successful_step": "Freeze and exact dedup verification of campaign-level decisions",
+  "failed_operation": {
+    "tool": "Wayback Machine",
+    "action": "Read Boomstarter original campaign",
+    "locator": "original-api-exceptions.json"
+  },
+  "observed_error": "<urlopen error timed out>",
+  "error_code": null,
+  "stop_reason": "Почасовой этап завершён по бюджету выполнения. Достигнутый охват ниже 70%, пересчёт v8 ожидает порога.",
+  "cause_status": "confirmed",
+  "saved_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-050743-crowdfunding-70-boomstarter-late-originals/summary.json",
+  "saved_report_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-29-050743-crowdfunding-70-boomstarter-late-originals/report.md",
+  "exact_continuation": "Начать с 900 ранее не запрошенных оригиналов Boomstarter по [точному архивному курсору](archive-queue-manifest.json). Отдельно остались 355 запрошенных или ранее полученных оригиналов, для которых пока недостаточно доказательств, и 33 записей без готового маршрута к оригиналу. Параллельно искать точный список ранее зачтённых Kickstarter ID или проверенный независимый архив для следующей крупной партии. После порога пересчитать четыре рейтинга v8.",
+  "needs_owner_action": false
+}
