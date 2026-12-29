@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {advanceVttCalendar, calendarFromDraft, compactVttCalendar, formatVttCalendar, projectVttCalendar, randomVttCalendarDraft, readVttCalendar, stepVttCalendarDraft, toggleVttCalendarPart, vttCalendarDraft} from '../src/vttCalendar.ts';
+import {advanceVttCalendar, calendarFromDraft, compactVttCalendar, formatVttCalendar, projectVttCalendar, randomVttCalendarDraft, readVttCalendar, sameVttCalendar, stepVttCalendarDraft, toggleVttCalendarPart, vttCalendarDraft} from '../src/vttCalendar.ts';
 import {makePlayerArchive} from '../src/vttPlayerArchive.ts';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, confirmedRoomSnapshot, currentMasterDocument,
@@ -42,6 +42,17 @@ test('start calendar rolls a valid day and a whole hour, then validates active d
     assert.deepEqual(calendarFromDraft({...draft, time, mode:'date'}), {calendar:{mode:'date', date:clock.date}});
   }
   assert.deepEqual(calendarFromDraft({...draft, mode:'off', day:'', time:''}), {calendar:{mode:'off'}});
+});
+
+test('calendar compare uses the actual complete basis, independent of serialized field order', () => {
+  const basis={...clock,parts:['date'],climate:'spring',villageCycleAnchor:0,villageCycleOffset:2};
+  assert.equal(sameVttCalendar(basis,{villageCycleOffset:2,climate:'spring',date:{day:17,month:4,year:1482},
+    villageCycleAnchor:0,parts:['date'],time:'08:35',mode:'date-time'}),true);
+  assert.equal(sameVttCalendar(basis,{...basis,time:'08:36'}),false);
+  assert.equal(sameVttCalendar(basis,{...basis,date:{...clock.date,day:18}}),false);
+  assert.equal(sameVttCalendar(basis,{...basis,parts:['time']}),false);
+  assert.equal(sameVttCalendar(basis,{...basis,villageCycleOffset:3}),false);
+  assert.equal(sameVttCalendar(basis,{...basis,climate:'winter'}),false);
 });
 
 test('the master places the party and the calendar atomically, with only the active value projected to guests', async () => {

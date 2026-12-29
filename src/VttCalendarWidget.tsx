@@ -1,5 +1,5 @@
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
-import {villageCycleProgress,calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, vttCalendarMinute, VTT_CALENDAR_LABELS,VTT_CLIMATES,VTT_CLIMATE_LABELS,
+import {villageCycleProgress,calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, vttCalendarMinute, sameVttCalendar, VTT_CALENDAR_LABELS,VTT_CLIMATES,VTT_CLIMATE_LABELS,
   type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft,type VttClimate,type VillageCycleGrowth} from './vttCalendar';
 
 
@@ -93,12 +93,13 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   </div>;
 }
 
-export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, classic=false, save,completeVillageCycle,adjustVillageCycle,villageCycleHome=true}: {
+export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, classic=false, restLocked=false, save,completeVillageCycle,adjustVillageCycle,villageCycleHome=true}: {
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
-  revision?:number; crows?:boolean; classic?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; adjustVillageCycle?:(delta:1|-1)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
+  revision?:number; crows?:boolean; classic?:boolean; restLocked?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; adjustVillageCycle?:(delta:1|-1)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number, basis?: VttCalendar) => Promise<boolean | undefined>;
 }) {
   const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
-    entries:Partial<Record<Field,string>>; climate?:VttClimate; revision?:number}>();
+    entries:Partial<Record<Field,string>>; climate?:VttClimate; revision?:number; basis?:VttCalendar}>();
+  const [saveFailed,setSaveFailed]=useState(false);
   const [cycleMenu,setCycleMenu]=useState(false);
   const labels = VTT_CALENDAR_LABELS[language];
   const ru = language === 'ru';
@@ -109,6 +110,8 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   useEffect(()=>{if(!cycle?.due)setCycleMenu(false);},[cycle?.due]);
   const season=calendar?.climate?VTT_CLIMATE_LABELS[calendar.climate][language]:undefined;
   const draft = editor?.draft;
+  const conflict = Boolean(editor&&!sameVttCalendar(editor.basis,calendar));
+  const editBlocked = disabled||restLocked||conflict;
   const invalidEntry = (field: Field) => {
     const entry = editor?.entries[field];
     return entry !== undefined && !validEntry(field, entry);
@@ -133,15 +136,17 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   const dismiss = () => {
     restoreFocus.current = true;
     setEditor(undefined);
+    setSaveFailed(false);
   };
   const open = (part: 'date' | 'year' | 'hour', trigger: HTMLButtonElement) => {
     restoreFocus.current = false;
     setCycleMenu(false);
+    setSaveFailed(false);
     opener.current = trigger;
     if (editor?.part === part) return dismiss();
     const next = editor?.draft ?? vttCalendarDraft(calendar);
     setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
-      entries:{}, climate:editor?editor.climate:calendar?.climate,revision:editor?.revision ?? revision});
+      entries:{}, climate:editor?editor.climate:calendar?.climate,revision:editor?.revision ?? revision,basis:editor?editor.basis:calendar});
   };
   if (!compact&&!(save&&(climateEnabled&&season||cycle))) return null;
   if (!save) return <div className="vtt-calendar-widget" data-vtt-calendar role="status">
@@ -187,11 +192,14 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
     {editor && draft && <form className="vtt-calendar-editor" onSubmit={async event => {
       event.preventDefault();
       const next = nextCalendar;
-      if (!hasInvalidEntry && next && next.mode !== 'off' && await save(
-        {...next, ...(editor.climate&&{climate:editor.climate}),parts:calendar && calendar.mode !== 'off' ? (calendar.hidden ? [] : calendar.parts) : undefined}, editor.revision)) dismiss();
+      if (editBlocked||hasInvalidEntry||!next||next.mode==='off')return;
+      setSaveFailed(false);
+      if(await save(
+        {...next, ...(editor.climate&&{climate:editor.climate}),parts:calendar && calendar.mode !== 'off' ? (calendar.hidden ? [] : calendar.parts) : undefined}, editor.revision, editor.basis)) dismiss();
+      else setSaveFailed(true);
     }}>
       <div className="vtt-calendar-wheels">
-        {fields.map(field => <CalendarWheel key={field} disabled={disabled} entry={editor.entries[field]}
+        {fields.map(field => <CalendarWheel key={field} disabled={editBlocked} entry={editor.entries[field]}
           error={invalidEntry(field) ? (ru ? `Целое число от ${fieldMin[field]} до ${fieldMax[field]}.`
             : `Whole number from ${fieldMin[field]} to ${fieldMax[field]}.`) : undefined}
           change={value => {
@@ -225,9 +233,10 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
           })}/>)}
       </div>
       {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
+      {restLocked?<span role="status" data-vtt-calendar-rest-lock>{ru?'Завершите или прервите текущий отдых перед изменением даты.':'Finish or interrupt the current rest before editing the date.'}</span>:conflict?<span role="status" data-vtt-calendar-conflict>{ru?'Календарь изменился. Откройте редактирование заново.':'The calendar changed. Reopen the editor.'}</span>:saveFailed&&<span role="status">{ru?'Дата не сохранена. Повторите после обновления состояния.':'Date was not saved. Retry after the state updates.'}</span>}
       <div className="vtt-calendar-editor__footer">
         {climateEnabled&&editor.part==='date'&&<select className="vtt-calendar-climate-select" data-vtt-climate-control
-          aria-label={ru?'Сезон / климат':'Season / climate'} title={ru?'Сезон / климат':'Season / climate'} disabled={disabled} value={editor.climate??''}
+          aria-label={ru?'Сезон / климат':'Season / climate'} title={ru?'Сезон / климат':'Season / climate'} disabled={editBlocked} value={editor.climate??''}
           onChange={event=>{const climate=event.currentTarget.value as VttClimate|'';setEditor(current=>current&&({...current,climate:climate||undefined}));}}>
           <option value="">{ru?'Сезон: —':'Season: —'}</option>{VTT_CLIMATES.map(id=><option key={id} value={id}>{VTT_CLIMATE_LABELS[id][language]}</option>)}
         </select>}
@@ -235,7 +244,7 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
           <output className="vtt-calendar-destination">{formatShift(nextMinute - currentMinute, ru)}</output>}
         <div className="vtt-calendar-editor__actions">
           <button type="button" className="secondary" onClick={dismiss} aria-label={ru ? 'Отмена' : 'Cancel'}>×</button>
-          <button type="submit" disabled={disabled || hasInvalidEntry || !validation?.calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
+          <button type="submit" disabled={editBlocked || hasInvalidEntry || !validation?.calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
         </div>
       </div>
     </form>}
