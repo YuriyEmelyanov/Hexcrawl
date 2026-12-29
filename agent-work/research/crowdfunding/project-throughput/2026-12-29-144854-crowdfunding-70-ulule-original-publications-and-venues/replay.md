@@ -1,0 +1,5 @@
+# Ulule. Original publications, physical venues and deliverables
+
+The latest Ulule cursor before this review is the open-status.json.gz.b64 from 2026-12-29-143416-crowdfunding-70-ulule-remaining-deliverables (batch131). It carries 3,193 open campaign IDs, including 2,493 with saved original creator pages. Use the same frozen reward captures and full historical credit guard identified by the preceding checkpoint and merge-audit.json.
+
+Run compile_selected.py to resolve the exact text patterns checked for individual offers to original author paragraphs. Run creator_offers.py to replay the literal pair checks and exact source format checks independently. Temporarily adding --preview prints broader proposals. The reviewed-automatic-ids.json list freezes the manually accepted set of proposed format matches. Holds remain in the open ledger. Listings for which the budget, original scope, or layout remains ambiguous have no verdict. Game-related offers can be excluded through explicit evidence of competitive mechanics, venue expenditures, or an education format. An RPG mention cannot by itself justify an inclusion or exclusion.
