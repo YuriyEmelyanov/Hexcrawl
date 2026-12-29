@@ -1,0 +1,5 @@
+# Boomstarter. Остаток архивного массива
+
+Исходный срез — открытые ID партии от 29 декабря, сверенные с опубликованными решениями. Три запроса к архиву вернули HTTP 429; дальнейшие архивные запросы остановлены. Дополнительные решения основаны на ранее сохранённых полных оригиналах. Строки с возможной связью между запусками приведены в aliases.tsv и оставлены в очереди. Last Hope и «5 звёзд» оставлены открытыми: имеющегося авторского описания недостаточно для проверки региональной гекс-карты.
+
+Команды воспроизведения приведены в порядке работы: continue_frontier.py batch99 batch102; assemble_retained.py batch102 batch99 batch93 batch81 batch80 batch79 batch77; collect.py с primary-bulk-queue.ndjson и archival-originals.ndjson; копирование полного журнала в primary-bulk-snapshot.ndjson; make_manual.py; adjudicate.py; check_aliases.py batch102 batch77/source; package_queue.py; package_evidence.py; verify_batch.py. Верификатор проверяет непересечение с опубликованным поимённым счётом Boomstarter.

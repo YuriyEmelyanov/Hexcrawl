@@ -1,0 +1,21 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-29-093344-crowdfunding-70-boomstarter-archive",
+  "stage": "Boomstarter: exact known archived originals and funded deliverables",
+  "last_successful_step": "Boomstarter. Исходные описания из сохранённого архива",
+  "failed_operation": {
+    "tool": "urllib",
+    "action": "get archived public project",
+    "locator": "original-api-exceptions.json"
+  },
+  "observed_error": "HTTP Error 429: Too Many Requests",
+  "error_code": 429,
+  "stop_reason": "Архив ограничил обращение; результат по сохранённым оригиналам зафиксирован",
+  "cause_status": "confirmed",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-29-093344-crowdfunding-70-boomstarter-archive/summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-29-093344-crowdfunding-70-boomstarter-archive/report.md"
+  ],
+  "continuation": "Остался 671 незапрошенный архивный адрес. После трёх HTTP 429 новые запросы к этому источнику остановлены. Для следующего массового среза переиспользовать ранее сохранённые полные оригиналы другой площадки.",
+  "needs_owner_action": false
+}
