@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {regionFixture} from './helpers/region-fixture.mjs';
-import {candidateRoom,nextRoom,roomView,confirmedRoomSnapshot,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom,initialiseRoomWidgets,nextRoom,roomView,confirmedRoomSnapshot,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {anchorVttVillageCycle,villageCycleProgress,completeVttVillageCycle,advanceVttCalendar,readVttCalendar,projectVttCalendar,vttCalendarDay} from '../src/vttCalendar.ts';
 
 const date={mode:'date-time',date:{year:2000,month:2,day:19},time:'17:42',parts:['date','time'],climate:'winter'};
@@ -70,4 +70,21 @@ test('first placement anchors the selected campaign date, independent of tempora
   const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(later))),new Set());
   assert.deepEqual(villageCycleProgress(restored.calendar),progress(45));
  }
+});
+
+test('new Crows games automatically account for time; manual cycle corrections do not alter date, anchor, privacy, or cycle completion',async()=>{
+ let r=initialiseRoomWidgets(fixture());assert.equal(r.expedition.clock,true);
+ assert.equal(initialiseRoomWidgets(fixture(false)).expedition,undefined);
+ r=await act(r,'place-party',{position:{q:2,r:0},calendar:date});const anchor=r.calendar.villageCycleAnchor;
+ assert.equal(await act(r,'adjust-village-cycle',{delta:1},false),null);
+ assert.equal(await act(r,'adjust-village-cycle',{delta:-1}),null);
+ for(let i=0;i<4;i++)r=await act(r,'adjust-village-cycle',{delta:1});
+ assert.deepEqual(villageCycleProgress(r.calendar),progress(4));assert.deepEqual(r.calendar.date,date.date);assert.equal(r.calendar.time,date.time);assert.equal(r.calendar.villageCycleAnchor,anchor);
+ assert.equal(roomView(r,false).calendarDisplay.villageCycleOffset,undefined);
+ assert.equal(await act(r,'adjust-village-cycle',{delta:99}),null);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),new Set());assert.equal(r.calendar.villageCycleOffset,4);
+ r=await act(r,'adjust-village-cycle',{delta:-1});assert.deepEqual(villageCycleProgress(r.calendar),progress(3));
+ const edited=await act(r,'set-calendar',{calendar:{...date,villageCycleAnchor:anchor,villageCycleOffset:100}});assert.equal(edited.calendar.villageCycleOffset,3);
+ const due=advanceVttCalendar(edited.calendar,17,'days');assert.equal(villageCycleProgress(due).due,true);
+ const next=completeVttVillageCycle(due);assert.deepEqual(villageCycleProgress(next),progress(0));assert.deepEqual(next.date,due.date);
 });

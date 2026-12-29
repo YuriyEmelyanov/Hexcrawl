@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -157,7 +158,7 @@ try {
       const before = JSON.parse(await exportBackup(page)).vttMaster;
       if (blockFullBackup) await page.evaluate(() => {window.blockFullBackup = true;});
 
-      await page.locator('[data-vtt-tab="settings"]').click();
+      await page.locator('[data-vtt-tab="settings"]').click();await selectSettingsPage(page,'widgets');
       const weatherText = page.locator('[data-vtt-weather-part="text"]');
       await weatherText.click();
       await page.locator('[data-vtt-weather-part="text"]:checked').waitFor();

@@ -14,7 +14,7 @@ export type VillageCycleGrowth=typeof VILLAGE_CYCLE_GROWTH[number];
 export type VillageCycleResult={home:string;day:number;growth:VillageCycleGrowth;previous:number;prosperity:number;die:number;event:number;detail:{ru:string;en:string};resultProsperity:number};
 export type VttCalendarDisplay = {day?: number; month?: number; year?: number; time?: string; climate?:VttClimate};
 export type VttCalendar = ({mode: 'off'} | {mode: 'date'; date: GameDate; keptTime?: string; hidden?: true; parts?: VttCalendarPart[]} |
-  {mode: 'date-time'; date: GameDate; time: string; hidden?: true; parts?: VttCalendarPart[]}) & {climate?:VttClimate; villageCycleAnchor?:number; villageCycleLast?:VillageCycleResult};
+  {mode: 'date-time'; date: GameDate; time: string; hidden?: true; parts?: VttCalendarPart[]}) & {climate?:VttClimate; villageCycleAnchor?:number; villageCycleOffset?:number; villageCycleLast?:VillageCycleResult};
 export type VttCalendarDraft = {mode: VttCalendarMode; year: string; month: string; day: string; time: string};
 
 export const VTT_CALENDAR_LABELS = {
@@ -50,9 +50,10 @@ export function readVttCalendar(value: unknown): VttCalendar | undefined {
   if(value.climate!==undefined&&!isVttClimate(value.climate))return;
   const climate=value.climate===undefined?{}:{climate:value.climate as VttClimate};
   if(value.villageCycleAnchor!==undefined&&!validVillageCycleAnchor(value.villageCycleAnchor))return;
+  if(value.villageCycleOffset!==undefined&&(!Number.isSafeInteger(value.villageCycleOffset)||Math.abs(value.villageCycleOffset as number)>3661000||value.villageCycleAnchor===undefined))return;
   const last=value.villageCycleLast===undefined?undefined:readVillageCycleResult(value.villageCycleLast);
   if(value.villageCycleLast!==undefined&&(!last||value.villageCycleAnchor===undefined))return;
-  const cycle={...(value.villageCycleAnchor!==undefined&&{villageCycleAnchor:value.villageCycleAnchor as number}),...(last&&{villageCycleLast:last})};
+  const cycle={...(value.villageCycleAnchor!==undefined&&{villageCycleAnchor:value.villageCycleAnchor as number}),...(value.villageCycleOffset!==undefined&&{villageCycleOffset:value.villageCycleOffset as number}),...(last&&{villageCycleLast:last})};
   if (value.mode === 'off') return {mode:'off',...climate,...cycle};
   const date = readGameDate(value.date);
   if (!date) return;
@@ -117,7 +118,7 @@ export function toggleVttCalendarPart(calendar: VttCalendar | undefined, part: V
   const visible = visibleVttCalendarParts(calendar);
   const parts = visible.includes(part) ? visible.filter(value => value !== part) : [...visible, part];
   if (calendar.mode === 'date' && part === 'time' && calendar.keptTime) {
-    return {mode:'date-time', date:calendar.date, time:calendar.keptTime, parts,...(calendar.climate&&{climate:calendar.climate}),...(calendar.villageCycleAnchor!==undefined&&{villageCycleAnchor:calendar.villageCycleAnchor}),...(calendar.villageCycleLast&&{villageCycleLast:calendar.villageCycleLast})};
+    return {mode:'date-time', date:calendar.date, time:calendar.keptTime, parts,...(calendar.climate&&{climate:calendar.climate}),...(calendar.villageCycleAnchor!==undefined&&{villageCycleAnchor:calendar.villageCycleAnchor}),...(calendar.villageCycleOffset!==undefined&&{villageCycleOffset:calendar.villageCycleOffset}),...(calendar.villageCycleLast&&{villageCycleLast:calendar.villageCycleLast})};
   }
   return {...calendar, parts, hidden:undefined};
 }
@@ -206,17 +207,28 @@ export function anchorVttVillageCycle(calendar:VttCalendar|undefined):VttCalenda
   return day===undefined?calendar:{...calendar,villageCycleAnchor:day};
 }
 export function preserveVttVillageCycle(calendar:VttCalendar,prior:VttCalendar|undefined):VttCalendar {
-  const {villageCycleAnchor:_incoming,villageCycleLast:_last,...rest}=calendar;
-  return prior?.villageCycleAnchor===undefined?rest:{...rest,villageCycleAnchor:prior.villageCycleAnchor,...(prior.villageCycleLast&&{villageCycleLast:prior.villageCycleLast})};
+  const {villageCycleAnchor:_incoming,villageCycleLast:_last,villageCycleOffset:_offset,...rest}=calendar;
+  return prior?.villageCycleAnchor===undefined?rest:{...rest,villageCycleAnchor:prior.villageCycleAnchor,...(prior.villageCycleOffset!==undefined&&{villageCycleOffset:prior.villageCycleOffset}),...(prior.villageCycleLast&&{villageCycleLast:prior.villageCycleLast})};
 }
 export function villageCycleProgress(calendar:VttCalendar|undefined){
   const day=vttCalendarDay(calendar);
   if(day===undefined||calendar?.villageCycleAnchor===undefined)return undefined;
-  const elapsed=Math.max(0,day-calendar.villageCycleAnchor);
+  const elapsed=Math.max(0,day-calendar.villageCycleAnchor+(calendar.villageCycleOffset??0));
   return {elapsed,progress:Math.min(VILLAGE_CYCLE_DAYS,elapsed),due:elapsed>=VILLAGE_CYCLE_DAYS,overdue:Math.max(0,elapsed-VILLAGE_CYCLE_DAYS)};
+}
+// Manual progress is separate from the date and cycle identity. A correction
+// must not reset institution stock/claims keyed to the cycle's anchor.
+export function adjustVttVillageCycle(calendar:VttCalendar|undefined,delta:unknown):VttCalendar|undefined {
+  const day=vttCalendarDay(calendar),progress=villageCycleProgress(calendar);
+  if(!calendar||calendar.villageCycleAnchor===undefined||day===undefined||!progress||(delta!==1&&delta!==-1))return;
+  const target=progress.elapsed+delta;if(target<0)return;
+  const offset=target-(day-calendar.villageCycleAnchor);
+  if(!Number.isSafeInteger(offset)||Math.abs(offset)>3661000)return;
+  return {...calendar,villageCycleOffset:offset};
 }
 export function completeVttVillageCycle(calendar:VttCalendar|undefined):VttCalendar|undefined {
   if(!calendar||calendar.villageCycleAnchor===undefined||!villageCycleProgress(calendar)?.due)return;
+  if(!validVillageCycleAnchor(calendar.villageCycleAnchor+VILLAGE_CYCLE_DAYS))return;
   return {...calendar,villageCycleAnchor:calendar.villageCycleAnchor+VILLAGE_CYCLE_DAYS};
 }
 

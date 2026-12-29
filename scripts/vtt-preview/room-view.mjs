@@ -1457,7 +1457,7 @@ export function setupRoomView({
       const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);
       return dx <= getHexWidth(HEX_SIZE) / 2 && dy <= HEX_SIZE - dx / Math.sqrt(3);
     });
-    if(direction>=0&&!master&&view.crowRange?.blocked?.includes(direction)){
+    if(direction>=0&&!master&&view.crowRange?.exhausted){
       commandError=document.documentElement.lang==='en'?'Not enough daily travel remaining':'Дневного перехода не хватает';
       updateProgress();return;
     }

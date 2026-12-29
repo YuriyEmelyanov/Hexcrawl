@@ -10,7 +10,7 @@ const carrier=(p,name)=>panel(p).locator('[data-carrier]').filter({has:p.locator
 const expand=async(p,name)=>{const a=carrier(p,name).locator('.jr-carrier-heading');await a.waitFor();if(await a.getAttribute('aria-expanded')!=='true')await a.click();return carrier(p,name);};
 const open=async p=>{await tab(p,'hexcrawl');await p.locator('[data-party-widget]').click();await party(p).waitFor();};
 const addVehicle=async(p,type,name)=>{await panel(p).locator('[data-vtt-roster-add]').click();await panel(p).getByRole('combobox',{name:'Транспорт',exact:true}).selectOption(type);await panel(p).getByRole('button',{name:'Добавить транспорт',exact:true}).click();await carrier(p,name).waitFor();};
-const exportGame=async p=>{if(await party(p).isVisible())await party(p).getByRole('button',{name:'Закрыть',exact:true}).click();await tab(p,'settings');const f=p.locator('[data-vtt-section=files]');if(!await f.evaluate(n=>n.open))await f.locator('summary').click();const [d]=await Promise.all([p.waitForEvent('download'),f.getByRole('button',{name:'JSON игры мастера',exact:true}).click()]);return JSON.parse(await readFile(await d.path()));};
+const exportGame=async p=>{if(await party(p).isVisible())await party(p).getByRole('button',{name:'Закрыть',exact:true}).click();await tab(p,'settings');const f=p.locator('[data-vtt-game-files]');const [d]=await Promise.all([p.waitForEvent('download'),f.getByRole('button',{name:'JSON игры мастера',exact:true}).click()]);return JSON.parse(await readFile(await d.path()));};
 try{
  await open(gm);await addVehicle(gm,'canoe','Каноэ');await addVehicle(gm,'wagon','Фургон');
  const token=party(gm).locator('.jr-group:not(.jr-base) .jr-token').filter({has:gm.getByText('Мира',{exact:true})});

@@ -146,8 +146,8 @@ export function createLocalVttRoomStore() {
   }
 
   function entry(snapshot) {
-    const {masterKey, playerPath, retiredPlayerKeys, activationExpiresAt} = snapshot;
-    return {masterKey, playerPath, retiredPlayerKeys, activationExpiresAt, writeId: crypto.randomUUID(),battleAssetIds:[...assetsFor(snapshot).keys()]};
+    const {masterKey, playerPath, retiredPlayerKeys, activationExpiresAt,deleted} = snapshot;
+    return {masterKey, playerPath, retiredPlayerKeys, activationExpiresAt,...(deleted&&{deleted:true}), writeId: crypto.randomUUID(),battleAssetIds:[...assetsFor(snapshot).keys()]};
   }
 
   async function create(snapshot) {
@@ -200,6 +200,9 @@ export function createLocalVttRoomStore() {
   }
 
   return {
+    listHeaders:()=>transact('readonly',(headers,_snapshots,done)=>{
+      const request=headers.getAll();request.onsuccess=()=>done(request.result);
+    }),
     header: masterKey => lookup(masterKey, undefined, false),
     master: masterKey => lookup(masterKey, undefined, true),
     guest: playerPath => lookup(playerPath, 'byPlayerPath', true),

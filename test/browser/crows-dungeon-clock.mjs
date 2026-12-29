@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,recordFrame,tab} from './crows-r4-fixture.mjs';
 import {waitVttResume} from './vtt-start.mjs';
@@ -9,14 +10,15 @@ const seconds=s=>s.split(':').reduce((n,v)=>n*60+Number(v),0);
 try{
  assert.equal(await clock(gm).count(),0);assert.equal(await clock(guest).count(),0);
  assert.equal(await guest.locator('[data-dungeon-start]').count(),0);
- await tab(gm,'settings');const toggle=gm.locator('[data-vtt-dungeon-widget]');assert.equal(await toggle.isChecked(),true);
+ await tab(gm,'settings');const invitationURL=await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');const toggle=gm.locator('[data-vtt-dungeon-widget]');assert.equal(await toggle.isChecked(),true);
  const duration=gm.locator('[data-vtt-dungeon-duration]'),saveDuration=gm.locator('[data-vtt-dungeon-duration-save]');
  const setDuration=async minutes=>{await duration.fill(String(minutes));await saveDuration.click();await gm.waitForFunction(()=>document.querySelector('[data-vtt-dungeon-duration-save]')?.disabled&&document.querySelector('[data-vtt-dungeon-duration]')?.disabled===false);};
  assert.equal(await duration.inputValue(),'30');await duration.fill('0');assert.equal(await saveDuration.isEnabled(),false);
  // Regression: a real new guest registers while the GM has already
  // authored the duration draft. Wait for the accepted room write, then save
  // without waiting for the GM's next polling cycle.
- await duration.fill('20');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
+ await duration.fill('20');const invitation=new URL(invitationURL);invitation.searchParams.set('lang','ru');
  const extra=await gm.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true});await relay.attach(extra);const late=await extra.newPage();
  const registrations=relay.commands.filter(c=>c.kind==='register-hero-player'&&c.status===200).length;
  const held=relay.holdNextRequest(req=>{try{return JSON.parse(req.body).kind==='register-hero-player'}catch{return false}});
@@ -44,14 +46,14 @@ try{
  const t=seconds(await remain(guest).innerText());assert.ok(t>=1195&&t<=1200);
  await guest.waitForTimeout(1400);assert.ok(seconds(await remain(guest).innerText())<t);
  // Settings is a local visibility switch, not the clock's pause or share operation.
- await tab(gm,'settings');await setDuration(60);
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');await setDuration(60);
  assert.equal(await clock(guest).getAttribute('data-dungeon-duration'),'20');
  assert.equal(await clock(gm).getAttribute('data-dungeon-duration'),'20');
  assert.ok(seconds(await remain(guest).innerText())<t);
  await toggle.uncheck();await clock(gm).waitFor({state:'hidden'});
  const hiddenAt=seconds(await remain(guest).innerText());await guest.waitForTimeout(1400);
  assert.ok(seconds(await remain(guest).innerText())<hiddenAt,'guest continues countdown while master widget hidden');
- await gm.reload();await waitVttResume(gm);await tab(gm,'settings');
+ await gm.reload();await waitVttResume(gm);await tab(gm,'settings');await selectSettingsPage(gm,'widgets');
  await toggle.waitFor();assert.equal(await duration.inputValue(),'60','game duration survives F5');assert.equal(await toggle.isChecked(),false,'master preference survives F5');assert.equal(await clock(gm).count(),0);
  assert.equal(await clock(guest).getAttribute('data-dungeon-turn'),'1');
  await toggle.check();await clock(gm).waitFor();assert.equal(await clock(gm).getAttribute('data-dungeon-turn'),'1');
@@ -65,7 +67,7 @@ try{
  assert.equal(await clock(guest).getAttribute('data-dungeon-duration'),'60');assert.ok(seconds(await remain(guest).innerText())>=3595);
  await op(gm,'pause').click();await guest.locator('[data-dungeon-clock][data-dungeon-running=false]:visible').waitFor();
  const secondPaused=await remain(guest).innerText();
- await tab(gm,'settings');await setDuration(37);assert.equal(await clock(guest).getAttribute('data-dungeon-duration'),'60');
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');await setDuration(37);assert.equal(await clock(guest).getAttribute('data-dungeon-duration'),'60');
  assert.equal(await remain(guest).innerText(),secondPaused);await tab(gm,'hexcrawl');
  await recordFrame(gm,'dungeon-candle-gm');await recordFrame(guest,'dungeon-candle-guest');
  await Promise.all([gm.reload(),guest.reload()]);await waitVttResume(gm);

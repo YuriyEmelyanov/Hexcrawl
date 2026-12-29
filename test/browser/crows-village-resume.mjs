@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
@@ -33,7 +34,7 @@ async function capture(page,file){
   await page.screenshot({path:join(dir,file)});
 }
 async function setLocale(page,locale){
-  await tab(page,'settings');
+  await tab(page,'settings');await selectSettingsPage(page,'general');
   const picker=page.getByRole('group',{name:/^(Язык интерфейса|Interface language)$/});
   await picker.locator(`[data-workspace-language="${locale}"]`).click();
   const applied=page.getByRole('group',{name:locale==='ru'?'Язык интерфейса':'Interface language',exact:true});

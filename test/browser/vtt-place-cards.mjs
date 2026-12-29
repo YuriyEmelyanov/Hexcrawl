@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
@@ -41,7 +42,7 @@ const enter = async (control,value) => {
 const identity = page => page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/});
 async function setLocale(page,locale) {
   const before=page.url();
-  await tab(page,'settings');
+  await tab(page,'settings');await selectSettingsPage(page,'general');
   await page.locator(`[data-workspace-language="${locale}"]`).click();
   assert.equal(page.url(),before);
   assert.equal(await page.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');

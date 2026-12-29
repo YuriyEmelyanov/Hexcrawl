@@ -93,9 +93,9 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   </div>;
 }
 
-export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, classic=false, save,completeVillageCycle,villageCycleHome=true}: {
+export function VttCalendarWidget({calendar, display, revision, language, disabled, crows=false, classic=false, save,completeVillageCycle,adjustVillageCycle,villageCycleHome=true}: {
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
-  revision?:number; crows?:boolean; classic?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
+  revision?:number; crows?:boolean; classic?:boolean; villageCycleHome?:boolean; completeVillageCycle?:(growth:VillageCycleGrowth)=>Promise<boolean|undefined>; adjustVillageCycle?:(delta:1|-1)=>Promise<boolean|undefined>; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
 }) {
   const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
     entries:Partial<Record<Field,string>>; climate?:VttClimate; revision?:number}>();
@@ -164,9 +164,13 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
         aria-expanded={editor?.part === 'hour'} onClick={event => open('hour', event.currentTarget)}>{compact?.time}</button>}
       {climateEnabled&&season&&<button type="button" className="vtt-calendar-climate" data-vtt-current-climate
         aria-label={(ru?'Сезон: ':'Season: ')+season} disabled={disabled} aria-expanded={editor?.part==='date'} onClick={event=>open('date',event.currentTarget)}>{season}</button>}
-      {cycle&&<span data-vtt-village-cycle data-vtt-cycle-due={cycle.due} title={ru?'Цикл деревни — 20 календарных дней':'Village cycle — 20 calendar days'} role="status">
+      {cycle&&<span data-vtt-village-cycle data-vtt-cycle-due={cycle.due} title={ru?'Цикл деревни — 20 игровых дней':'Village cycle — 20 game days'}>
         <span className="vtt-cycle-label">{ru?'Цикл деревни':'Village cycle'}</span>
-        <span data-vtt-cycle-progress>{cycle.progress}/20{cycle.overdue>0?' · +'+cycle.overdue:''}</span>
+        <span className="vtt-cycle-counter">
+          {adjustVillageCycle&&cycle.elapsed>0&&<button type="button" data-vtt-cycle-adjust="-1" disabled={disabled||Boolean(editor)||cycleMenu} aria-label={ru?'Убрать день цикла':'Subtract cycle day'} title={ru?'−1 день цикла (не календаря)':'−1 cycle day (not calendar)'} onClick={()=>void adjustVillageCycle(-1)}>−</button>}
+          <span data-vtt-cycle-progress role="status">{cycle.progress}/20{cycle.overdue>0?' · +'+cycle.overdue:''}</span>
+          {adjustVillageCycle&&<button type="button" data-vtt-cycle-adjust="1" disabled={disabled||Boolean(editor)||cycleMenu} aria-label={ru?'Добавить день цикла':'Add cycle day'} title={ru?'+1 день цикла (не календаря)':'＋1 cycle day (not calendar)'} onClick={()=>void adjustVillageCycle(1)}>+</button>}
+        </span>
         {cycle.due&&<span className="vtt-cycle-state">{ru?'готов':'due'}</span>}</span>}
       {cycle?.due&&completeVillageCycle&&<button type="button" data-vtt-complete-village-cycle disabled={disabled||Boolean(editor)||!villageCycleHome} title={!villageCycleHome?(ru?'Нет домашней деревни':'No home village'):undefined}
         aria-expanded={cycleMenu} onClick={()=>setCycleMenu(v=>!v)}>{ru?'Завершить цикл':'Complete cycle'}</button>}

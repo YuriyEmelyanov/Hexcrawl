@@ -244,7 +244,10 @@ function createPlayerTabs(roomScope, navigationChanged) {
   languageLabel.append(languageCaption,languagePicker);
   const chatProfile=document.createElement('div');
   chatProfile.className='vtt-chat-profile-host';
-  controls.querySelector('#vtt-panel-settings').prepend(languageLabel,chatProfile,diceSetting);
+  const guestSettings=controls.querySelector('#vtt-panel-settings');
+  guestSettings.classList.add('guest-settings-panel');
+  diceSetting.classList.add('guest-settings-dice');
+  guestSettings.prepend(languageLabel,chatProfile,diceSetting);
   function relabel() {
     const localized = VTT_TOOLBAR_LABELS[language];
     worldEmpty.textContent = language === 'ru' ? 'Выберите точку интереса на карте.' : 'Select a point of interest on the map.';

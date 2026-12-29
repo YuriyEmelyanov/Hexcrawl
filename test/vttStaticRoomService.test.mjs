@@ -17,6 +17,7 @@ function memoryRoomStore() {
   let writeId = 0;
   const row = snapshot => ({...snapshot, snapshot, writeId:++writeId});
   return {
+    listHeaders:()=>structuredClone([...records.values()]),
     header: key => structuredClone(records.get(key)),
     master: key => structuredClone(records.get(key)),
     guest: playerPath => structuredClone([...records.values()].find(record => record.playerPath === playerPath)),
@@ -41,7 +42,7 @@ function service(store, chat, paths = poiPaths) {
       ...(after !== undefined && {'x-vtt-travel-after':String(after)}), ...(heroToken && {'x-vtt-hero-access':heroToken}),
       ...(chatClient && {'x-vtt-chat-client':chatClient})}
   }));
-  return Object.assign(request, {clearChat:authority.clearChat});
+  return Object.assign(request, {clearChat:authority.clearChat,listMasterRooms:authority.listMasterRooms});
 }
 
 test('PLACE-AC02/07: a personal place grant follows verified access and a new link after recovery', async () => {
@@ -1077,12 +1078,9 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  assert.equal(guest.segments[0].road,undefined);
  await send({kind:'cancel'});
  await send({kind:'propose-route',route:[2,5,2]});
- await send({kind:'confirm'},false,409);
- await send({kind:'cancel'});
- await send({kind:'propose-route',route:[2]});
  j=await send({kind:'confirm'});
- assert.equal(j.day.spent,1);
- assert.equal(pace(j).day.left,1);
+ assert.equal(j.day.spent,3,'master confirms beyond the daily limit');
+ assert.equal(pace(j).day.left,0);
  assert.equal((await read()).calendar.time,'23:00');
  j=await send({op:'rest'});
  assert.equal(j.day.spent,0);
@@ -1639,4 +1637,34 @@ test('Crows rest continuation after reload replays earlier committed events befo
   await host.receiveChatUpdate(key,{kind:'crow-rest'});
   assert.deepEqual(relay.view(key).events,[],'expired history is not replayed by delayed notifications');
  }
+});
+
+test('campaign deletion is master-only, revision-bound, retains revoked invitation and cannot resume the deleted room', async () => {
+  const store=memoryRoomStore(), request=service(store);
+  const a=await openRoom(request), b=await openRoom(request);
+  const viewA=await (await request('/state',{key:a.key})).json();
+  const viewB=await (await request('/state',{key:b.key})).json();
+  assert.notEqual(a.key,b.key);assert.notEqual(viewA.playerPath,viewB.playerPath);
+  assert.deepEqual((await request.listMasterRooms()).active.sort(),[a.key,b.key].sort());
+  assert.equal((await request('/games',{key:a.key})).status,404,'master key listing is not a network route');
+  const endpoint='/open?delete-game=1&revision='+viewB.revision;
+  assert.equal((await request(endpoint,{method:'DELETE',invite:viewB.playerPath,key:b.key})).status,404);
+  assert.equal((await request('/open?delete-game=1&revision='+(viewB.revision+1),{method:'DELETE',key:b.key})).status,409);
+  assert.equal((await request('/open',{method:'DELETE',key:b.key})).status,204);
+  assert.equal((await request('/state',{key:b.key})).status,200,'ordinary launch cleanup does not delete live games');
+  assert.equal((await request(endpoint,{method:'DELETE',key:b.key})).status,204);
+  assert.equal((await request('/open',{method:'HEAD',key:b.key})).status,410);
+  assert.equal((await request('/open',{method:'POST',key:b.key,body:{...openInput,resume:true,verifyOnly:true}})).status,410);
+  assert.equal((await request('/activate',{method:'POST',key:b.key})).status,404);
+  const after=await request('/state',{invite:viewB.playerPath});
+  assert.equal(after.status,404);
+  assert.equal((await after.json()).revoked,true);
+  const tombstone=await store.master(b.key);
+  assert.deepEqual(Object.keys(tombstone.snapshot).sort(),['deleted','masterKey','retiredPlayerKeys']);
+  assert.equal((await request('/open',{method:'DELETE',key:b.key})).status,204);
+  assert.equal((await request('/open',{method:'HEAD',key:b.key})).status,410,'ordinary cleanup cannot erase a game tombstone');
+  assert.deepEqual(await request.listMasterRooms(),{active:[a.key],deleted:[b.key]});
+  const untouched=await (await request('/state',{key:a.key})).json();
+  assert.deepEqual(untouched,viewA);
+  assert.equal((await request('/state',{invite:viewA.playerPath})).status,200);
 });

@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 const startBlock = page => page.locator('[data-vtt-start]');
 const party = page => page.locator('[data-vtt-party]');
 const roomMode = page => page.locator('[data-vtt-map-edit]');
@@ -39,17 +40,17 @@ export async function chooseVttStart(page) {
   await party(page).and(page.locator(`[data-vtt-party="${key}"]`)).waitFor({state:'attached'});
 }
 
-// Starting a second game deliberately requires Settings, the collapsed game
-// management section, and a native confirmation. Do not bypass these in UI tests.
+// Starting a second game deliberately requires Settings, the Games tab
+// and its list, and a native confirmation. Do not bypass these in UI tests.
 export async function openVttNewGameControl(page) {
   const settings=page.locator('[role=tab][data-vtt-tab=settings]');
   await settings.waitFor();
   if(await settings.getAttribute('aria-selected')!=='true')await settings.click();
   const expand=page.locator('.side-panel-toggle[aria-expanded=false]');
   if(await expand.isVisible())await expand.click();
+  await selectSettingsPage(page,'games');
   const management=page.locator('[data-vtt-section=game-management]');
   await management.waitFor();
-  if(await management.getAttribute('open')===null)await management.locator('summary').click();
   const action=management.locator('[data-vtt-new-game]');
   await action.waitFor();
   return action;

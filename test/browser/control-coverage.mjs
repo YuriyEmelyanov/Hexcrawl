@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {openHexcrawlTab} from './hexcrawl-tabs.mjs';
 import {openEditorTab} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
@@ -28,6 +29,7 @@ const out=process.env.CONTROL_EVIDENCE;
 const screens=[[1363,936],[936,1363],[768,1024],[1024,768],[390,844],[844,390],[320,640]];
 const failures=[];
 async function verifyLanguage(page,lang) {
+ await selectSettingsPage(page,'general');
  const label=locale=>locale==='ru'?'Язык интерфейса':'Interface language';
  const group=page.getByRole('group',{name:label(lang),exact:true});
  const choice=locale=>page.locator(`[data-workspace-language="${locale}"]`);

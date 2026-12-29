@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,tab} from './crows-r4-fixture.mjs';
 import {waitVttResume} from './vtt-start.mjs';
@@ -16,8 +17,15 @@ try{
  assert.equal(await gm.locator('[data-calendar-advance-20]').count(),0);
  await cycle.locator('[data-vtt-cycle-progress]').getByText('0/20',{exact:true}).waitFor();
  assert.equal(await guest.locator('[data-vtt-village-cycle]').count(),0);
+ const unchanged=await date.innerText();
+ for(let i=1;i<=4;i++){await cycle.locator('[data-vtt-cycle-adjust="1"]').click();await cycle.locator('[data-vtt-cycle-progress]').getByText(i+'/20',{exact:true}).waitFor();}
+ assert.equal(await date.innerText(),unchanged);
+ await gm.reload();await waitVttResume(gm);await cycle.locator('[data-vtt-cycle-progress]').getByText('4/20',{exact:true}).waitFor();
+ for(let i=3;i>=0;i--){await cycle.locator('[data-vtt-cycle-adjust="-1"]').click();await cycle.locator('[data-vtt-cycle-progress]').getByText(i+'/20',{exact:true}).waitFor();}
+ assert.equal(await date.innerText(),unchanged);assert.equal(await guest.locator('[data-vtt-cycle-adjust]').count(),0);
+
  // Show year for a deterministic 20-day test even at year boundaries.
- await tab(gm,'settings');
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');
  const toggle=gm.locator('.vtt-calendar-settings').getByRole('checkbox',{name:'Год',exact:true});
  if(!await toggle.isChecked())await toggle.check();
  await toggle.and(gm.locator('input:enabled:checked')).waitFor();

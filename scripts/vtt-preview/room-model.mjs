@@ -51,7 +51,7 @@ import {readRollHistory,lastCrowItemActivations} from './roll-history.mjs';
 import {crowProgressionFields,crowStarterKit, readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
 import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards, readClassicCompanion, recordManualHeroUndo, removeStaleManualHeroUndo, undoManualHeroEdit} from '../../src/vttHeroCards.ts';
-import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar, vttCalendarMinute, anchorVttVillageCycle, preserveVttVillageCycle, completeVttVillageCycle} from '../../src/vttCalendar.ts';
+import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar, vttCalendarMinute, anchorVttVillageCycle, preserveVttVillageCycle, adjustVttVillageCycle, completeVttVillageCycle} from '../../src/vttCalendar.ts';
 import {crowVillageCycleHome,resolveCrowVillageCycle} from './crow-village-cycle.mjs';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather, weatherChoices, crowsWeatherAdjustment, weatherAt} from '../../src/vttWeather.ts';
@@ -189,7 +189,7 @@ export async function withNotesRoomId(room, digestMap) {
 
 export function initialiseRoomWidgets(room) {
   const calendar=initialVttCalendar();
-  return syncVillageNpcs(enterStartingCrowVillage({...room, calendar:room.state.mapMode==='crows'&&room.state.position?anchorVttVillageCycle(calendar):calendar, weather:{enabled:true, current:rollVttWeather(), format:'icon'}}));
+  return syncVillageNpcs(enterStartingCrowVillage({...room, ...(room.state.mapMode==='crows'&&{expedition:{...emptyExpedition(),clock:true}}), calendar:room.state.mapMode==='crows'&&room.state.position?anchorVttVillageCycle(calendar):calendar, weather:{enabled:true, current:rollVttWeather(), format:'icon'}}));
 }
 
 export function canOpenRoom({cells, state}) {
@@ -737,17 +737,23 @@ function guestCrowDay(room,artwork,route){
  const state={...room.state,proposal:route[0]??null,proposedRoute:route};
  return pace(expeditionView({...room,state},[],()=>false,edges)).day;
 }
+function crowActualRangeExhausted(room){
+ if(!room.expedition?.clock)return false;
+ const day=pace(expeditionView({...room,state:{...room.state,proposal:null,proposedRoute:undefined}})).day;
+ return Boolean(day?.ready&&day.remaining===0);
+}
 function guestCrowRange(room,artwork){
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
+ const exhausted=crowActualRangeExhausted(room);
  const day=guestCrowDay(room,artwork,route);
- if(!day)return {known:false};
+ if(!day)return {known:false,...(exhausted&&{exhausted:true})};
  if(!day.ready)return {known:true};
  const blocked=[],eligible=[];
  for(let d=0;d<6;d++){
    const forecast=guestCrowDay(room,artwork,[...route,d]);
-   if(forecast?.ready)(room.expedition?.clock&&forecast.excess?blocked:eligible).push(d);
+   if(forecast?.ready)(exhausted?blocked:eligible).push(d);
  }
- return {known:true,remaining:day.remaining,blocked,eligible};
+ return {known:true,remaining:day.remaining,blocked,eligible,...(exhausted&&{exhausted:true})};
 }
 export function roomView(room, master, linkOrigin, playerId) {
   const {state, cells, pois, history, playerPath} = room;
@@ -1641,6 +1647,11 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     if(!lights||lights.dungeonId!==action.dungeonId||!lights.rows.some(row=>row.id===action.entryId))return null;
     return changeDungeon(room,action,true,{now,random,rejected});
   }
+  if(action.kind==='adjust-village-cycle'){
+    if(!master||room.state.mapMode!=='crows'||!room.state.position||action.revision!==room.state.revision)return null;
+    const calendar=adjustVttVillageCycle(room.calendar,action.delta);if(!calendar)return null;
+    return {...room,calendar,state:nextPlaybackRevision(room.state)};
+  }
   if(action.kind==='complete-village-cycle'){
     if(!master||room.state.mapMode!=='crows'||!room.state.position||activeRest||action.revision!==room.state.revision)return null;
     const calendar=completeVttVillageCycle(room.calendar);if(!calendar)return null;
@@ -2464,26 +2475,18 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   const changedState = applyAction(room.cells, room.state, action, master||ownCancel);
   if (!changedState) return null;
   if(!master&&proposes&&room.state.mapMode==='crows'&&room.expedition?.clock){
-    const route=changedState.proposedRoute??[changedState.proposal];
-    const forecast=guestCrowDay(room,guestMapArtwork(room),route);
-    if(forecast?.ready&&forecast.excess)return null;
+    if(crowActualRangeExhausted(room))return null;
   }
   // Confirm is the natural start-of-movement decision. Validate the original
   // request before consuming dice; resolve the day's pending roles once in
   // the same authority write. Never alter the accepted destination silently.
   if(action.kind==='confirm'&&room.state.mapMode==='crows'&&room.expedition&&room.heroCards?.some(c=>c.crow&&!c.archived&&!room.expedition.profiles.find(h=>h.id===c.id)?.away)){
     const before=room.expedition.procedure;
-    const pending=before?.roles.filter(r=>r.tier===undefined&&room.heroCards?.some(c=>c.id===r.hero&&!c.archived&&!room.expedition.profiles.find(h=>h.id===r.hero)?.away))??[];
-    const potential=Math.max(0,...pending.map(r=>r.task==='normalRoute'?1:r.task==='shortcut'?2:0));
-    const initialDay=pace(expeditionView(room)).day;
-    // Do not roll against an impossible proposal even with every possible
-    // pending guide bonus. An attainable but provisional route can be tried.
-    if(room.expedition.clock&&initialDay?.excess>potential)return null;
+    // The GM may explicitly confirm past the day's range. Roles still resolve normally.
     const prepared=prepareCrowTravelDay(room,{random});if(!prepared)return null;
     const beforeLost=before?procedureEffects(before,room.expedition.day?.mode??2).lost:false;
     const effects=prepared.expedition.procedure&&procedureEffects(prepared.expedition.procedure,prepared.expedition.day?.mode??2);
-    const {day}=pace(expeditionView(prepared));
-    if((effects?.lost&&!beforeLost||day?.excess&&prepared.expedition.clock)&&prepared!==room){
+    if(effects?.lost&&!beforeLost&&prepared!==room){
       // Persist actual dice and private plans, but not motion. Stale
       // confirmation cannot replay against the changed route basis.
       const state=nextPlaybackRevision(room.state);
@@ -2506,7 +2509,6 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   if (action.kind !== 'confirm') return updated;
   if(room.state.mapMode==='crows'&&(room.expedition||room.heroCards?.length)){
     const {day}=pace(expeditionView(room));
-    if(day.excess&&room.expedition?.clock)return null;
     updated.expedition={...(room.expedition??{manual:0,km:8.04672,visible:true,clock:false,stores:[],assets:[],profiles:[]}),day:day.after};
     const p=updated.expedition.procedure;
     if(p&&procedureEffects(p,room.expedition?.day?.mode??2).places){

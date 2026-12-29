@@ -20,6 +20,7 @@ export type ChatUpdate =
   | {kind: 'chat-snapshot-request'}
   | {kind: 'chat-snapshot'; backup?: object; proposal?: object};
 type RoomStore = {
+  listHeaders?(): Promise<RoomHeader[]>;
   header(masterKey: string): Promise<RoomHeader | null>;
   master(masterKey: string): Promise<StoredRoom | null>;
   guest(playerPath: string): Promise<StoredRoom | null>;
@@ -37,6 +38,8 @@ export function createLocalVttRoomService(options?: {
   shareChatUpdate?: (room: string, update: ChatUpdate) => void;
 }): {
   request(request: Request): Promise<Response>;
+  listMasterRooms(): Promise<{active:string[];deleted:string[]}>;
+  listMasterGameAccess(): Promise<Record<string,boolean>>;
   isInviteRevoked(playerPath: string): Promise<boolean>;
   receiveChatUpdate(room: string, update: ChatUpdate): void | Promise<void>;
   clearChat(room: string): void;

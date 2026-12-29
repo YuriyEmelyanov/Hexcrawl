@@ -97,6 +97,97 @@ const tabRoomKey = (roomOrigin: string) => `hexcrawl-vtt-editor-room:${roomOrigi
 const roomMapKey = (origin: string, key: string) => [origin, 'room', key];
 const editKey = (origin: string, key: string) => [origin, 'pending-edit', key];
 
+type GameBinding = {save: unknown; masterKey: string; revision?: number; gameName?: string; lastOpenedAt?: number; deleted?: boolean};
+export type VttSavedGame = {masterKey: string; labelId: string; name?: string; world?: string; mode: 'classic' | 'crows' | 'knave' | 'mythic'; lastOpenedAt?: number};
+const validGameKey = (key: unknown): key is string => typeof key === 'string' && /^[A-Za-z0-9_-]{32}$/.test(key);
+const gameBinding = (value: unknown): value is GameBinding =>
+  !!value && typeof value === 'object' && validGameKey((value as GameBinding).masterKey);
+
+export async function listVttSavedGames(origin: string): Promise<VttSavedGame[]> {
+  const [rooms, legacy] = await Promise.all([
+    cacheTransaction(mapStore, 'readonly', store => store.getAll(IDBKeyRange.bound([origin,'room'], [origin,'room',[]]))),
+    cacheTransaction(mapStore, 'readonly', store => store.get(origin))
+  ]);
+  const bindings = new Map<string, GameBinding>();
+  if (gameBinding(legacy)) bindings.set(legacy.masterKey, legacy);
+  for (const room of rooms) if (gameBinding(room)) bindings.set(room.masterKey, room);
+  const games = await Promise.all([...bindings.values()].filter(room => !room.deleted && room.save && typeof room.save === 'object').map(async room => {
+    const save = room.save as {savedAt?:unknown; map?: {world?: {name?: unknown}}; ui?: {generationMode?: unknown; crowsEnabled?: unknown; knaveEnabled?: unknown}};
+    const mode: VttSavedGame['mode'] = save.ui?.generationMode === 'mythic' ? 'mythic' : save.ui?.crowsEnabled ? 'crows' : save.ui?.knaveEnabled ? 'knave' : 'classic';
+    const world = typeof save.map?.world?.name === 'string' ? save.map.world.name.trim().slice(0,120) : undefined;
+    const savedAt=typeof save.savedAt==='string'?Date.parse(save.savedAt):NaN;
+    return {masterKey:room.masterKey, labelId:(await vttDigest(room.masterKey)).slice(0,8), name:room.gameName, world, mode, lastOpenedAt:room.lastOpenedAt??(Number.isFinite(savedAt)?savedAt:undefined)};
+  }));
+  return games.sort((a,b) => (b.lastOpenedAt??0)-(a.lastOpenedAt??0) || a.labelId.localeCompare(b.labelId));
+}
+
+// Backfill an already existing authoritative room if its map cache was lost.
+// This neither selects that room nor overwrites a newer binding/tombstone.
+export async function indexExistingVttGame(origin:string,key:string,save:unknown,revision:number):Promise<boolean>{
+  if(!validGameKey(key))return false;
+  let indexed=false;
+  await cacheTransaction(mapStore,'readwrite',store=>{
+    const current=store.get(roomMapKey(origin,key));
+    current.onsuccess=()=>{
+      if(current.result?.deleted)return;
+      if(current.result===undefined)store.put({save,masterKey:key,revision},roomMapKey(origin,key));
+      indexed=true;
+    };
+    return current;
+  });
+  return indexed;
+}
+
+export async function renameVttSavedGame(origin:string,key:string,value:string):Promise<boolean> {
+  const name = value.trim();
+  if (!validGameKey(key) || !name || name.length>120) return false;
+  let renamed = false;
+  await cacheTransaction(mapStore,'readwrite',store => {
+    const current = store.get(roomMapKey(origin,key));
+    const put = (binding:unknown) => {
+      if (!gameBinding(binding) || binding.masterKey!==key || binding.deleted || !binding.save) return;
+      store.put({...binding,gameName:name},roomMapKey(origin,key));renamed=true;
+    };
+    current.onsuccess = () => {
+      if (current.result !== undefined) put(current.result);
+      else {
+        const legacy = store.get(origin);
+        legacy.onsuccess = () => put(legacy.result);
+      }
+    };
+    return current;
+  });
+  return renamed;
+}
+
+/** Call only after the authoritative room confirmed removal. The tombstone
+ * prevents delayed writes from another master tab making the game reappear. */
+export async function removeVttSavedGame(origin:string,key:string):Promise<void> {
+  if (!validGameKey(key)) throw new Error('Invalid game key');
+  await cacheTransaction(mapStore,'readwrite',store => {
+    const latest = store.get(origin);
+    latest.onsuccess = () => {
+      if (latest.result===key || gameBinding(latest.result)&&latest.result.masterKey===key) store.delete(origin);
+      store.put({masterKey:key,deleted:true},roomMapKey(origin,key));
+      store.delete(editKey(origin,key));
+      store.delete(draftKey(origin,key));
+      const launches=store.get(launchIndex(origin));
+      launches.onsuccess=()=>{if(Array.isArray(launches.result))store.put(launches.result.filter((id:string)=>id!==key),launchIndex(origin));};
+    };
+    return latest;
+  });
+  try {
+    if (sessionStorage.getItem(tabRoomKey(origin))===key) forgetVttMap(origin);
+    if (draftId(origin)===key) sessionStorage.removeItem(draftSlot(origin));
+  } catch { /* Remains removed in storage. */ }
+  const id=await vttRoomCacheKey(key);
+  await cacheTransaction(roomStore,'readwrite',store=>{
+    store.put({deleted:true},routeBackupKey(id));
+    return store.put({deleted:true},id);
+  });
+}
+
+
 export function rememberVttMap(roomOrigin: string, masterKey: string): void {
   // A new tab may inherit the initial session storage. Later writes are
   // local to that tab, unlike a shared IndexedDB tab-id entry.
@@ -137,41 +228,46 @@ export async function readVttMap(roomOrigin: string, profileOnly = false): Promi
   return readVttRoomMap(roomOrigin, entry);
 }
 
-export function readVttRoomMap(origin: string, key: string): Promise<unknown> {
-  return cacheTransaction(mapStore, 'readonly', store => store.get(roomMapKey(origin, key)));
+export async function readVttRoomMap(origin: string, key: string): Promise<unknown> {
+  const entry = await cacheTransaction(mapStore, 'readonly', store => store.get(roomMapKey(origin, key)));
+  if (entry !== undefined) return entry?.deleted ? undefined : entry;
+  const legacy=await cacheTransaction(mapStore,'readonly',store=>store.get(origin));
+  return gameBinding(legacy)&&legacy.masterKey===key&&!legacy.deleted?legacy:undefined;
 }
 
 export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string, isCurrent: () => boolean,
   selection: 'launch' | 'explicit' = 'launch', revision?: number): Promise<void> {
+  let remembered = false;
   await cacheTransaction(mapStore, 'readwrite', store => {
     const launches = store.get(launchIndex(roomOrigin));
     launches.onsuccess = () => {
       if (!isCurrent()) return;
       const keys: string[] = launches.result ?? [];
       const index = keys.indexOf(masterKey);
-      // A verified private import selects a game explicitly. A deferred
-      // launch only outranks the launches that preceded it. Reloading an
-      // earlier tab may still save its own binding without changing either.
-      if (selection === 'explicit') {
-        store.delete(launchIndex(roomOrigin));
-        store.put(masterKey, roomOrigin);
-      } else if (index >= 0) {
-        store.put(keys.slice(0, index), launchIndex(roomOrigin));
-        store.put(masterKey, roomOrigin);
-      }
       const current = store.get(roomMapKey(roomOrigin, masterKey));
       current.onsuccess = () => {
-        if (!isCurrent()) return;
-        const savedRevision = current.result?.revision;
-        // An older reopen response cannot replace a map promoted by an edit.
-        if (savedRevision === undefined || (revision !== undefined && savedRevision <= revision)) {
-          store.put({save, masterKey, revision}, roomMapKey(roomOrigin, masterKey));
+        if (!isCurrent() || current.result?.deleted) return;
+        // A verified private import selects a game explicitly. A deferred
+        // launch only outranks the launches that preceded it.
+        if (selection === 'explicit') {
+          store.delete(launchIndex(roomOrigin));
+          store.put(masterKey, roomOrigin);
+        } else if (index >= 0) {
+          store.put(keys.slice(0, index), launchIndex(roomOrigin));
+          store.put(masterKey, roomOrigin);
         }
+        const previous = current.result;
+        // An older reopen response cannot replace a map promoted by an edit.
+        if (previous?.revision === undefined || (revision !== undefined && previous.revision <= revision)) {
+          store.put({...previous,save,masterKey,revision,lastOpenedAt:Date.now()},roomMapKey(roomOrigin,masterKey));
+        }
+        remembered=true;
       };
     };
     return launches;
   });
-  if (isCurrent()) rememberVttMap(roomOrigin, masterKey);
+  if (isCurrent() && remembered) rememberVttMap(roomOrigin, masterKey);
+  if (isCurrent() && !remembered) throw new Error('Game has been removed');
 }
 
 export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit | undefined> {
@@ -219,8 +315,8 @@ export async function finishVttMapEdit(origin: string, key: string, id: string, 
         const save = request.result.save;
         const current = store.get(roomMapKey(origin, key));
         current.onsuccess = () => {
-          if (current.result?.revision === undefined || current.result.revision <= revision) {
-            store.put({save, masterKey: key, revision}, roomMapKey(origin, key));
+          if (!current.result?.deleted && (current.result?.revision === undefined || current.result.revision <= revision)) {
+            store.put({...current.result,save, masterKey: key, revision}, roomMapKey(origin, key));
           }
         };
       }
@@ -338,7 +434,7 @@ async function readDraft(roomOrigin: string, id: string): Promise<unknown> {
   if (draft !== undefined || !isLaunchKey(id)) return draft;
   // Another tab may have confirmed a draft we were also restoring.
   const record = await cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', id]));
-  if (record) return {save: record.save, vttLaunch: {masterKey: id, activationExpiresAt: 0}};
+  if (record && !record.deleted) return {save: record.save, vttLaunch: {masterKey: id, activationExpiresAt: 0}};
 }
 
 export async function readVttMapDraft(roomOrigin: string): Promise<unknown> {
@@ -366,15 +462,16 @@ export async function vttRoomCacheKey(masterKey: string): Promise<string> {
   return vttDigest(masterKey);
 }
 
-export function readVttRoom(cacheKey: string): Promise<unknown> {
-  return cacheTransaction(roomStore, 'readonly', store => store.get(cacheKey));
+export async function readVttRoom(cacheKey: string): Promise<unknown> {
+  const entry=await cacheTransaction(roomStore, 'readonly', store => store.get(cacheKey));
+  return entry?.deleted ? undefined : entry;
 }
 
 export function writeVttRoom(cacheKey: string, snapshot: {revision: number}): Promise<unknown> {
   return cacheTransaction(roomStore, 'readwrite', store => {
     const current = store.get(cacheKey);
     current.onsuccess = () => {
-      if (!current.result || current.result.revision <= snapshot.revision) store.put(snapshot, cacheKey);
+      if (!current.result?.deleted && (!current.result || current.result.revision <= snapshot.revision)) store.put(snapshot, cacheKey);
     };
     return current;
   });

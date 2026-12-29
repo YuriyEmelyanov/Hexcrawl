@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -11,7 +12,7 @@ export const waitText=(p,s)=>p.getByText(s,{exact:false}).first().waitFor();
 export const btn=(p,name)=>p.getByRole('button',{name,exact:true});
 export const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
-export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru'}={}){
+export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru',mapMode='crows'}={}){
  const server=await preview({build:{outDir:dist},preview:{host:'127.0.0.1',port:0}});
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--disable-gpu','--renderer-process-limit=3']});
  const contexts=await Promise.all([browser.newContext({viewport:gmViewport}),...Array.from({length:guestCount},()=>browser.newContext({viewport:guestViewport,hasTouch:true,isMobile:true}))]);
@@ -20,7 +21,7 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
  for(const p of [gm,...guests]){p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));}
  const close=async()=>{await browser.close();await new Promise(r=>server.httpServer.close(r));};
  try{
-  const origin=server.resolvedUrls.local[0]+'?lang='+lang;map.ui.crowsEnabled=true;
+  const origin=server.resolvedUrls.local[0]+'?lang='+lang;map.ui.crowsEnabled=mapMode==='crows';
   await gm.goto(origin);await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'R4-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(map))});
   const {q,r}=map.ui.selectedHex;await gm.locator('[data-selected-hex="'+q+','+r+'"]').waitFor({state:'attached'});
@@ -58,9 +59,9 @@ export async function heroBundle(page,name){
 export const heroState=b=>({name:b.hero.name,stamina:b.hero.crow.stamina,effort:b.hero.crow.effort,cruelty:b.hero.crow.cruelty,rations:b.items.filter(t=>t.name==='Ration').reduce((n,t)=>n+t.quantity,0),wounds:Object.fromEntries(Object.entries(b.hero.crow).filter(([k,v])=>/^wound\d+$/.test(k)&&v))});
 
 export async function clock21(gm){
- await tab(gm,'settings');
- const enabled=gm.getByRole('checkbox',{name:'Дневной лимит и календарь',exact:true});
- if(await enabled.count()&&!await enabled.isChecked()){await enabled.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Дневной лимит и календарь'&&l.querySelector('input').checked));}
+ await tab(gm,'settings');await selectSettingsPage(gm,'widgets');
+ const enabled=gm.getByRole('checkbox',{name:'Автоучёт пути и времени',exact:true});
+ if(await enabled.count()&&!await enabled.isChecked()){await enabled.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Автоучёт пути и времени'&&l.querySelector('input').checked));}
  const control=gm.locator('.vtt-calendar-control'),hour=control.locator('.vtt-calendar-hour');
  if(!await hour.count()){const show=gm.locator('.vtt-calendar-settings').getByRole('checkbox',{name:/^(Время|Time)$/});await show.click();await hour.waitFor();}
  await hour.click();const editor=control.locator('.vtt-calendar-editor');await editor.getByRole('textbox',{name:/^(Часы|Hours)$/}).fill('21');

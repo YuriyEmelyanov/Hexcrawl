@@ -58,7 +58,7 @@ export function PartySettings({j,ru,disabled,send}:Props){
  if(j.dungeonInside)return null;
  return <fieldset className="vtt-calendar-settings vtt-widget-settings-row journey-settings"><legend>{ru?'Отряд':'Party'}</legend>
  <label><input disabled={disabled} type="checkbox" checked={j.visible} onChange={()=>send({op:'settings',visible:!j.visible})}/>{ru?'На карте':'On map'}</label>
- <label><input disabled={disabled} type="checkbox" checked={j.clock} onChange={()=>send({op:'settings',clock:!j.clock})}/>{j.day?(ru?'Дневной лимит и календарь':'Daily limit and calendar'):ru?'Автоход времени':'Advance time'}</label>
+ <label title={ru?'Ограничивает дневной путь, продвигает календарь при путешествии и отдыхе.':'Enforces the daily travel limit and advances the calendar during travel and rest.'}><input disabled={disabled} type="checkbox" checked={j.clock} onChange={()=>send({op:'settings',clock:!j.clock})}/>{j.day?(ru?'Автоучёт пути и времени':'Automatic travel and time'):ru?'Автоход времени':'Advance time'}</label>
  </fieldset>
 }
 function Figure({h}:{h:Hero}){return <span className="jr-figure" style={{color:h.color}}>{h.avatar?<Portrait hero={h}/>:<Icon kind="hero"/>}<span>{h.name}</span></span>}

@@ -1,3 +1,4 @@
+import {selectSettingsPage} from './settings-tabs.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -434,7 +435,7 @@ async function exerciseReferenceLibrary(master, guests) {
   assert.deepEqual(exported.cards.map(item => item.title), [privateTitle]);
   const settings = await openTab(master, 'settings');
   const files = settings.locator('[data-vtt-section=files]');
-  if (!await files.evaluate(element => element.open)) await files.locator(':scope > summary').click();
+  await selectSettingsPage(master,'files');
   const [mapDownload] = await Promise.all([
     master.waitForEvent('download'), files.getByRole('button', {name:/^(JSON карты с таблицами|Map JSON with tables)$/}).click()
   ]);
@@ -812,7 +813,7 @@ try {
   await setChatOpen(guest, false);
 
   await openTab(master, 'settings');
-  await master.getByRole('button', {name:/Обновить ссылку|Renew link/}).click();
+  master.once('dialog',d=>d.accept());await master.locator('[data-vtt-game-files] [data-saved-game-renew]').click();
   await master.waitForFunction(oldLink => Array.from(document.querySelectorAll('a')).some(link =>
     link.href.includes('/vtt-play.html#room=') && link.href !== oldLink), invitation);
   const rotated = await playerLink(master).getAttribute('href');
