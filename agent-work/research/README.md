@@ -1,6 +1,6 @@
 ## Краудфандинг — разбор запусков
 
-**Спринт до 70%.** 546 827 / 781 996 известных запусков = 69,92708%. До порога 571. [Контрольная точка](crowdfunding/project-throughput/2026-12-29-144003-crowdfunding-70-game-on-late-pledge-reconciliation/summary.json).
+**Спринт до 70%.** 546 998 / 781 996 известных запусков = 69,94895%. До порога 400. [Контрольная точка](crowdfunding/project-throughput/2026-12-29-144854-crowdfunding-70-ulule-original-publications-and-venues/summary.json).
 
 **Спринт до 65% · 27.12.2026.** Разобрано 501 998 из 771 164 известных кампаний (65,09614%). [Контрольная точка](crowdfunding/project-throughput/2026-12-27-013002-crowdfunding-65/summary.json). [Четыре рейтинга](crowdfunding/final-2026-12-27-v7-65/report.md).
 
