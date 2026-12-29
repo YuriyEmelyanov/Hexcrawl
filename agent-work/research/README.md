@@ -1,6 +1,6 @@
 ## Краудфандинг — разбор запусков
 
-**Спринт до 70%.** Разобрано 541 727 из 781 540 известных уникальных запусков (69,31532%). До порога осталось 5 351. [Отчёт](crowdfunding/project-throughput/2026-12-29-060727-crowdfunding-70-ulule-exact-offer-tail/report.md).
+**Спринт до 70%.** Разобрано 542 096 из 781 540 известных уникальных запусков (69,36254%). До порога осталось 4 982. [Отчёт](crowdfunding/project-throughput/2026-12-29-063053-crowdfunding-70-retained-ulule-funded-objects/report.md).
 
 **Спринт до 65% · 27.12.2026.** Разобрано 501 998 из 771 164 известных кампаний (65,09614%). [Контрольная точка](crowdfunding/project-throughput/2026-12-27-013002-crowdfunding-65/summary.json). [Четыре рейтинга](crowdfunding/final-2026-12-27-v7-65/report.md).
 
