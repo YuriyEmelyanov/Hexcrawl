@@ -276,7 +276,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,dungeonLights,lightAct:action=>submitAction(action,applyProjection,'','',true),
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,dungeonLights,dungeonInside:expedition?.dungeonInside,lightAct:action=>submitAction(action,applyProjection,'','',true),
       act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
@@ -1067,7 +1067,7 @@ export function setupHeroAccess(path, headers, fragment, {
           applyProjection(retried??fresh);return inline?false:undefined;
         }
         if ((inventoryAction||action.kind.startsWith('classic-inventory-')) && fresh.authorized && fresh.revision > action.revision &&
-            !(action.kind==='inventory-add'&&(beforeExpedition?.dungeonInside||fresh.expedition?.dungeonInside)) &&
+            !(['inventory-add','inventory-replenish'].includes(action.kind)&&(beforeExpedition?.dungeonInside||fresh.expedition?.dungeonInside)) &&
             (action.stashBasis===undefined||!replayedTransport&&conflictCode==='room-changed'&&canRetryLocalStashTransfer(action,beforeExpedition,fresh.expedition,inventoryRows,fresh.inventory)) &&
             (inventoryAction?JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows)
               :JSON.stringify(fresh.classicInventory) === JSON.stringify(classicInventory)) &&

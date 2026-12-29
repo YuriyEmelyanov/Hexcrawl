@@ -2155,6 +2155,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     const canManage = holder => !inactive.has(holder)&&(allStashIds.has(holder)
       ?stores.some(s=>s.id===holder):classicH?classicH.some(h=>h.id===holder):master || controlsHero(room.heroAccess, holder, player.id));
     if(room.state.mapMode==='crows'){
+      if(action.kind==='inventory-replenish'&&room.dungeon&&!room.inventory?.receipts.some(r=>r.id===action.requestId))return null;
       if(action.kind==='inventory-transfer'&&action.stashBasis!==undefined){
         const receipt=room.inventory?.receipts.find(r=>r.id===action.requestId);
         const source=receipt?.source??room.inventory?.entries.find(row=>row.id===action.entryId)?.holder;

@@ -376,3 +376,15 @@
 .battle-scene-token[data-battle-mounted]{border:2px solid #9fc6dc;box-shadow:0 1px 3px #000b;border-radius:22%}
 .battle-mounted-ghost{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #9fc6dc;border-radius:22%;overflow:hidden;pointer-events:none}
 .battle-mounted-ghost img{width:100%;height:100%;object-fit:contain}
+
+/* Same quick dice tray on the tactical toolbar. This is hidden when the
+   user's ordinary dice widget preference is off; no world controls appear. */
+.battle-field-toolbar>.battle-field-dice {display:none}
+[data-battle-open]:has(.vtt-map-widgets [data-vtt-dice-widget]:not([hidden])) .battle-field-toolbar>.battle-field-dice {
+ display:inline-grid;place-items:center;gap:0;min-width:44px;width:44px;padding:2px;line-height:1;
+}
+.battle-field-dice img {width:23px;height:23px}
+.battle-field-dice small {max-width:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem}
+@media(max-width:900px){
+ [data-battle-open]:has(#vtt-panel-chat:not([hidden])) .battle-field-toolbar>.battle-field-dice {display:none!important}
+}

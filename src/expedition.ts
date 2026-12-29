@@ -6,7 +6,7 @@ export const kinds=['horse','pet','cart','boat','pack'] as const
 export type Kind=typeof kinds[number]
 export type Asset={id:string,name:string,holder:string,kind:Kind,catalogue?:string,creatureId?:string,mountSeats?:number,speed:number,seats:number,legacy?:boolean,typedPet?:boolean,quantity?:number}
 export type StashHex={q:number,r:number}
-export type Stash={id:string,name:string,owner:string,home?:boolean,legacyShared?:boolean,location?:StashHex}
+export type Stash={id:string,name:string,owner:string,home?:boolean,legacyShared?:boolean,thrownWeapons?:true,location?:StashHex}
 export type StashAction={op:'store',storeId:string,hero:string,name:string,location?:StashHex}
   | {op:'locate-store',storeId:string,location:StashHex}
 export type Profile={id:string,away:boolean,wounds?:number,pace:number,load:number,limit:number,color:string}

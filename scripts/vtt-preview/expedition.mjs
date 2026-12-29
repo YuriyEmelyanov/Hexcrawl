@@ -179,7 +179,11 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  }
  return result;
  });
- const stores=accessibleStashes(room,controlled).filter(s=>!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))
+ // Empty generated recovery stashes stay in authority for receipt replay,
+ // but occupy no space in the current player's sheet.
+ const stores=accessibleStashes(room,controlled).filter(s=>(!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))&&
+   (!s.thrownWeapons||(room.inventory?.entries??[]).some(row=>row.holder===s.id&&row.quantity>0)||
+    e.assets.some(asset=>asset.holder===s.id)||(room.roster?.pets??[]).some(pet=>pet.stashId===s.id)))
  .map(({location,...s})=>({...s,...(location&&canSeeStashLocation(location)&&{location}),
   ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})}));
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
@@ -208,6 +212,7 @@ export function readExpedition(e,cards){
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
     (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow)))&&
     (s.legacyShared===undefined||(s.legacyShared===true&&!s.home&&!s.owner))&&
+    (s.thrownWeapons===undefined||(s.thrownWeapons===true&&!s.home&&!s.legacyShared&&!s.owner&&stashHex(s.location)))&&
     (s.location===undefined||stashHex(s.location)))||
  new Set(e.stores.filter(s=>s.home).map(s=>s.owner)).size!==e.stores.filter(s=>s.home).length||
  !e.assets.every(a=>fresh(a.id)&&name(a.name)&&kinds.includes(a.kind)&&num(a.speed,200)&&count(a.seats,100)&&

@@ -107,6 +107,7 @@ export function starterGear(name) {
 export function crowStoreLabel(store,ru) {
   if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
   if(store.legacyShared)return ru?'Прежний общий схрон':'Former shared stash';
+  if(store.thrownWeapons)return ru?'Брошенное оружие':'Thrown weapons';
   return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
 }
 export function crowStoreContents(assets,storeId) {
@@ -155,4 +156,14 @@ export function localCrowStock(row,ru) {
   if(definition)return definition[ru?'ru':'en'];
   const key=row.catalogue??row.gear?.catalogue;
   return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
+}
+
+// Only the two typed PT3 ration stocks may use the quick replenish path.
+export function crowRationBase(row) {
+  const gear=row?.gear;
+  if(!gear||gear.width!==1||gear.stack!==6||row.containedIn)return;
+  const itemId=gear.itemId??(gear.catalogue==='Ration'?'crow-pt3-item-ration':
+    ['Hearty ration','Hearty Ration'].includes(gear.catalogue)?'crow-pt3-item-hearty-ration':undefined);
+  if(!['crow-pt3-item-ration','crow-pt3-item-hearty-ration'].includes(itemId))return;
+  return crowPT3BaseItemById(itemId);
 }

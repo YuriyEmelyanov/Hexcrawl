@@ -18,6 +18,7 @@ export type InventoryAction = Request & (
   | {kind: 'crow-resolve-pack'; holder:string; entryIds:string[]}
   | {kind: 'inventory-set-defense'; entryId:string; remaining:number}
   | {kind: 'inventory-spend'; entryId: string; quantity: number}
+  | {kind: 'inventory-replenish'; entryId: string; quantity: 1}
   | {kind: 'crow-activate-item'; id:string; entryId:string; stat?:'agility'|'strength';mode?:'melee'|'ranged';reloaded?:true}
   | {kind: 'inventory-link'; entryId: string; cardId: string | null}
 );

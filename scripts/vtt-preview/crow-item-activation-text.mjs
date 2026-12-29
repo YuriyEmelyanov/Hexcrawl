@@ -25,6 +25,7 @@ export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>
     const fortune=action.critical?(knife?label('Крит: ещё одно действие','Crit: one extra action'):label('Крит','Crit')):
       action.doom?label('Рок','Doom'):'';
     return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,reach,
+      action.thrown?label('Брошенное оружие можно подобрать в схроне на гексе боя','Thrown weapon can be recovered from the stash in the battle hex'):'',
       action.ammoRemaining!==undefined?label('Осталось боеприпасов','Ammo remaining')+': '+action.ammoRemaining:'',
       action.dismember?label('Увечье: ведущий сверяется с таблицей','Dismember: GM consults the table')+' '+action.dismember:'',
       action.remainingUsageDice===0?label('Книга исчерпана','Book depleted'):'',...rolls.map(formatRoll)].filter(Boolean).join(' · ');
