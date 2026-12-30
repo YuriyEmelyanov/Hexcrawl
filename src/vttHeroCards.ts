@@ -1,3 +1,4 @@
+import {crowNotesFit} from './crowsNotes.ts';
 import {miasmaFields} from './crowsMiasma.ts';
 import {getClassicCreature} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {getHeroAvatarId,isHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
@@ -92,7 +93,7 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
         !Number.isSafeInteger(item.revision) || item.revision < 0) return null;
     ids.add(item.id);
     const crow = item.crow === undefined ? undefined : readCrow(item.crow);
-    if (crow === null || (item.archived !== undefined && item.archived !== true)) return null;
+    if (crow === null || !crowNotesFit(fields.description,crow) || (item.archived !== undefined && item.archived !== true)) return null;
     const companion=item.classicCompanion===undefined?undefined:readClassicCompanion(item.classicCompanion);
     if(companion===null||companion&&crow)return null;
     const crowEdit = readCrowEdit(item.crowEdit,item.revision);
@@ -194,7 +195,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
   if(own(values,'crow.xp')&&typeof next.restedXP==='number')next.restedXP=Math.min(next.restedXP,Number(next.xp??0));
   keepCrowProfileSource(previous.crow,next as Crow,Object.keys(values).map(field=>field.slice(5)));
   const crow = readCrow(next);
-  if (!normalized || !crow || !valid(crow,previous.crow,values)) return null;
+  if (!normalized || !crow || !crowNotesFit(normalized.description,crow) || !valid(crow,previous.crow,values)) return null;
   if (!Object.keys(values).length) return cards;
   const revision = previous.revision+1;
   const accepted = [...current.accepted,{id:requestId,actor,revision}];
@@ -253,7 +254,7 @@ function restoreManualValues(card:HeroCard,values:Record<string,unknown>):HeroCa
     else (target as Record<string,unknown>)[field]=value;
   }
   const fields=readHeroCardFields(next),crow=card.crow===undefined?undefined:readCrow(raw);
-  if(!fields||crow===null)return null;
+  if(!fields||crow===null||!crowNotesFit(fields.description,crow))return null;
   return {...next,...fields,...(crow&&{crow})};
 }
 function readManualHeroUndo(value:unknown,card:HeroCard):ManualHeroUndo|undefined {
@@ -320,7 +321,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     const avatarId = fields.avatarId ?? previous.avatarId;
     const nextFields = {...fields, ...(avatarId && {avatarId}), ...(classicFields && {classicFields})};
     const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
-    if (crow === null || crow?.restEffort!==previous.crow?.restEffort || miasmaFields.some(key=>JSON.stringify(crow?.[key])!==JSON.stringify(previous.crow?.[key])) || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if (crow === null || !crowNotesFit(nextFields.description,crow) || crow?.restEffort!==previous.crow?.restEffort || miasmaFields.some(key=>JSON.stringify(crow?.[key])!==JSON.stringify(previous.crow?.[key])) || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
     if(crow && crow!==previous.crow && previous.crow?.armorAutoDecided===1)crow.armorAutoDecided=1;
     if(crow && crow.armorEntry!==previous.crow?.armorEntry)crow.armorAutoDecided=1;
     if(crow && crow !== previous.crow && previous.crow)
@@ -336,7 +337,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
   if (action.kind === 'create-hero') {
     const fields = readHeroCardFields(action.card);
     const crow = action.card?.crow === undefined ? undefined : readCrow(action.card.crow);
-    if (!fields || crow === null) return null;
+    if (!fields || crow === null || !crowNotesFit(fields.description,crow)) return null;
     next = [{...fields, ...(crow && {crow}), id:action.id, revision:0}];
   } else {
     const bundle = readHeroCardBundle(action.bundle);

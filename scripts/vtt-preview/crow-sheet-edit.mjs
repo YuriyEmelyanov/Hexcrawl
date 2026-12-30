@@ -1,3 +1,5 @@
+import {crowUnifiedNotes} from '../../src/crowsNotes.ts';
+export {crowUnifiedNotes} from '../../src/crowsNotes.ts';
 import {generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 // A form may have been open before another participant saved. Send only fields
 // changed in this form, never the projected card or its stale snapshot.
@@ -164,18 +166,6 @@ export function bindCrowInline(form, getModel) {
 export function crowInlinePersonalizable(card,path) {
   const field=path.slice(5);
   return path.startsWith('crow.')&&(Boolean((card.crow?.generatedText??0)&generatedProfileBit(field))||Boolean(card.crow?.rules?.[field]?.length));
-}
-
-export function crowUnifiedNotes(description,notes,legacyEffect) {
-  const base=!description||description===notes?notes:!notes?description:
-    notes.startsWith(description+'\n\n')?notes:description+'\n\n'+notes;
-  if(!legacyEffect)return base;
-  // Old v52 saves may still contain this extra free-text field. Preserve it
-  // in the ordinary note, not a second control; don't duplicate an identical
-  // note paragraph. Old JSON remains valid until the user actually edits.
-  if(!base)return legacyEffect;
-  if(('\n\n'+base+'\n\n').includes('\n\n'+legacyEffect+'\n\n'))return base;
-  return base+'\n\n'+legacyEffect;
 }
 
 export function crowInlineValue(card,path,ru) {

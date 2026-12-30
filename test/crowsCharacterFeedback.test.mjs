@@ -98,3 +98,37 @@ test('maximum valid v52 description, notes and retired effect fit an ordinary ed
  assert.equal(readCrow({...profile,temporaryEffects:'x'.repeat(501)}),null);
  assert.equal(readCrow({...profile,feature:'x'.repeat(501)}),null,'other text field limit is unchanged');
 });
+
+test('unified capacity applies to mixed legacy imports and authority edits without discarding existing notes',async()=>{
+ const room=start(),{readStoredHeroCards,applyHeroCardAction}=await import('../src/vttHeroCards.ts');
+ const {readCrowPortable}=await import('../scripts/vtt-preview/crow-portable.mjs');
+ const {crowInlineValue,crowInlineChange}=await import('../scripts/vtt-preview/crow-sheet-edit.mjs');
+ const notes='n'.repeat(crowNotesLength);
+ const card={...room.heroCards[0],description:'',crow:{...profile,notes}};
+ room.heroCards[0]=card;
+ const exported=await exportCrowHero(room,hero,true,undefined,opts.digestMap);
+ assert.equal(readCrowPortable(exported).hero.crow.notes,notes);
+ assert.equal(readStoredHeroCards([card])[0].crow.notes,notes);
+ for(const [description,temporaryEffects] of [['legacy',undefined],['','effect'],['legacy','effect']]){
+  const mixed={...card,description,crow:{...card.crow,...(temporaryEffects&&{temporaryEffects})}};
+  const portable={...exported,hero:{...exported.hero,description,crow:{...exported.hero.crow,...(temporaryEffects&&{temporaryEffects})}}};
+  assert.equal(readStoredHeroCards([mixed]),null,'invalid mixed saved card is rejected, not truncated');
+  assert.equal(readCrowPortable(portable),null,'invalid mixed portable input is rejected');
+  for(const master of [true,false])assert.equal(await nextRoom(room,{kind:'import-crow-hero',requestId:uuid(),bundle:portable},master,opts),null,'authority refuses entire invalid import');
+  assert.equal(applyHeroCardAction([card],{kind:'edit-hero',id:hero,cardRevision:0,card:mixed}),null);
+  const values={description,...(temporaryEffects&&{'crow.temporaryEffects':temporaryEffects})};
+  assert.equal(await nextRoom(room,{kind:'edit-assigned-hero',id:hero,requestId:uuid(),cardRevision:0,crowChange:{values,positions:{}},manualHeroEdit:true},false,opts),null);
+  assert.equal(room.heroCards[0].crow.notes,notes,'original card is unchanged');
+ }
+ const effect='legacy',prefix='description',body=prefix+'\n\n'+ 'x'.repeat(crowNotesLength-prefix.length-effect.length-4)+'\n\n'+effect;
+ const duplicate={...card,description:prefix,crow:{...profile,notes:body,temporaryEffects:effect}};
+ assert.equal(body.length,crowNotesLength);
+ assert.equal(crowInlineValue(duplicate,'crow.notes',true),body);
+ assert.ok(readStoredHeroCards([duplicate]),'deduplicated mixed input fits exactly');
+ const old={...card,description:'d'.repeat(4000),crow:{...profile,notes:'n'.repeat(10000),temporaryEffects:'e'.repeat(500)}};
+ assert.ok(readStoredHeroCards([old]),'all prior valid maxima still fit');
+ const oldBundle={...exported,hero:{...exported.hero,description:old.description,crow:{...exported.hero.crow,notes:old.crow.notes,temporaryEffects:old.crow.temporaryEffects}}};
+ assert.ok(readCrowPortable(oldBundle));
+ const next=await nextRoom(room,{kind:'edit-assigned-hero',id:hero,requestId:uuid(),cardRevision:0,crowChange:crowInlineChange(card,card.crow,'crow.notes','X'+notes.slice(1)),manualHeroEdit:true},false,opts);
+ assert.ok(next);assert.equal(next.heroCards[0].crow.notes.length,crowNotesLength);
+});
