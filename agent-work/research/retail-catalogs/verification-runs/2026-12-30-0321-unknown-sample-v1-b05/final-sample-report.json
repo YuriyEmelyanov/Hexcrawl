@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "scope": "Frozen 120 card stratified sample of unknown-family records; descriptive only",
+  "seed": "hex-catalogue-2026-12-30-unknown-v1",
+  "sampling_design": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-design.json",
+  "full_catalogue_ids": 24129,
+  "frame_ids": 22331,
+  "complete": true,
+  "unique_ids": 120,
+  "verdicts": {
+    "hold_hex_procedure": 100,
+    "verified_system_rule_scope_hold": 19,
+    "verified_publisher_procedure": 1
+  },
+  "badges": {
+    "none_visible": 82,
+    "silver": 16,
+    "electrum": 9,
+    "gold": 7,
+    "copper": 5,
+    "platinum": 1
+  },
+  "by_stratum": [
+    {
+      "stratum": "P4_core_named_srd",
+      "reviewed": 20,
+      "visible_badge": 8,
+      "positive": 0,
+      "holds": 20
+    },
+    {
+      "stratum": "P4_quickstart",
+      "reviewed": 16,
+      "visible_badge": 3,
+      "positive": 0,
+      "holds": 16
+    },
+    {
+      "stratum": "P5_explicit_core_quickstart_game_srd",
+      "reviewed": 24,
+      "visible_badge": 16,
+      "positive": 0,
+      "holds": 24
+    },
+    {
+      "stratum": "P5_untyped",
+      "reviewed": 40,
+      "visible_badge": 9,
+      "positive": 0,
+      "holds": 40
+    },
+    {
+      "stratum": "P5_other",
+      "reviewed": 20,
+      "visible_badge": 2,
+      "positive": 1,
+      "holds": 19
+    }
+  ],
+  "positive_exact_listing": [
+    {
+      "id": "529913",
+      "family": "KERGÜS!",
+      "scope": "standalone solo game; base hex travel verified from publisher and creator clarification",
+      "url": "https://overland-empire.itch.io/kergus",
+      "badge": "none_visible",
+      "ranking_effect": "none"
+    }
+  ],
+  "other_lead": "Cloud Empress companion module evidence is outside the core scope; do not infer base rules from it.",
+  "limits": [
+    "119 exact hex-scope holds are not negatives; source access and scope not exhausted.",
+    "120 stratified cards are not 120 distinct games; translation, quickstart, bundle, product-type errors and periodicals appear.",
+    "No prevalence estimate or extrapolated paid sales. Visible badges are floors for individual eligible products only, not unique buyers."
+  ],
+  "next_steps": [
+    "Run reproducible title+publisher candidate patterns against all 24,129 raw cards; preserve original rows and unknowns. Review collisions and proof for aliases; no title-only merges.",
+    "Map product IDs to proposed family, exact edition, language and bibliographic role (standalone core, referee/player volume, quickstart, revised/translated printing, module, supplement, zine, minis, bundle). Mark provisional/verified separately.",
+    "Separate product evidence, system/edition evidence and actual rule-source evidence. Verify one canonical core per exact edition from official legal sources, then link same-edition aliases only when supported. Prioritize KERGÜS!, Cloud Empress base, remaining known families and high-medal plausible standalone rules.",
+    "Assign mechanics scope separately: verified base hex, hex module only, pointcrawl, sector/space, tactical, unclear. No negative verdict absent explicit support; no transferring rules from modules or between editions.",
+    "Preserve live badge and threshold by exact product ID, not aggregate duplicates, bundles or translations into unique sales; retain unknown paid lower bounds. Produce grouped queue and family-level checklist with counts, then targeted source verification in batches; rating/pool unchanged."
+  ]
+}
