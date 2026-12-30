@@ -1,5 +1,5 @@
-import {crowUnifiedNotes} from '../../src/crowsNotes.ts';
-export {crowUnifiedNotes} from '../../src/crowsNotes.ts';
+import {crowUnifiedNotes} from './crow-notes.mjs';
+export {crowUnifiedNotes} from './crow-notes.mjs';
 import {generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 // A form may have been open before another participant saved. Send only fields
 // changed in this form, never the projected card or its stale snapshot.

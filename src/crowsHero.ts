@@ -1,5 +1,5 @@
-import {crowNotesFit,crowNotesLength} from './crowsNotes.ts';
-export {crowNotesLength} from './crowsNotes.ts';
+import {crowNotesFit,crowNotesLength} from '../scripts/vtt-preview/crow-notes.mjs';
+export {crowNotesLength} from '../scripts/vtt-preview/crow-notes.mjs';
 import {hasMiasma} from './crowsMiasma.ts';
 import {hirelingProfile,hirelingGuardSpec} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {readCrowTraitPurchases} from '../scripts/vtt-preview/crow-traits.mjs';

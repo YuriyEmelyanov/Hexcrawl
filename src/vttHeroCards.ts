@@ -1,4 +1,4 @@
-import {crowNotesFit} from './crowsNotes.ts';
+import {crowNotesFit} from '../scripts/vtt-preview/crow-notes.mjs';
 import {miasmaFields} from './crowsMiasma.ts';
 import {getClassicCreature} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {getHeroAvatarId,isHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';

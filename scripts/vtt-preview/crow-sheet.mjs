@@ -23,7 +23,7 @@ import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacemen
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {createCompendiumItemDetail} from './compendium-item.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
-import {crowNotesLength} from '../../src/crowsHero.ts';
+import {crowNotesLength} from './crow-notes.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 

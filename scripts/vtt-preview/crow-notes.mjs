@@ -3,7 +3,7 @@
 // but the combined representation must always fit without truncation.
 export const crowNotesLength = 4000 + 10000 + 500 + 4;
 
-export function crowUnifiedNotes(description:string | undefined,notes:string | undefined,legacyEffect:string | undefined):string | undefined {
+export function crowUnifiedNotes(description,notes,legacyEffect) {
   const base=!description||description===notes?notes:!notes?description:
     notes.startsWith(description+'\n\n')?notes:description+'\n\n'+notes;
   if(!legacyEffect)return base;
@@ -15,7 +15,7 @@ export function crowUnifiedNotes(description:string | undefined,notes:string | u
   return base+'\n\n'+legacyEffect;
 }
 
-export function crowNotesFit(description:string, crow?:{[key:string]:unknown}):boolean {
+export function crowNotesFit(description,crow) {
   if(!crow)return true;
   const notes=typeof crow.notes==='string'?crow.notes:undefined;
   const effect=typeof crow.temporaryEffects==='string'?crow.temporaryEffects:undefined;

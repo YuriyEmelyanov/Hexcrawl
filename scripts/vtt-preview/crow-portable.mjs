@@ -1,4 +1,4 @@
-import {crowNotesFit} from '../../src/crowsNotes.ts';
+import {crowNotesFit} from './crow-notes.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {readCrow} from '../../src/crowsHero.ts';
