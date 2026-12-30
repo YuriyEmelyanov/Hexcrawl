@@ -105,10 +105,15 @@ export function starterGear(name) {
 // Labels and custody counts are shared by the folio and Party. A stack is
 // one item row, a pet or vehicle one asset, and nested purse coins no row.
 export function crowStoreLabel(store,ru) {
-  if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
-  if(store.legacyShared)return ru?'Прежний общий схрон':'Former shared stash';
-  if(store.thrownWeapons)return ru?'Брошенное оружие':'Thrown weapons';
-  return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
+  const name=store.id==='shared'?(ru?'Общий схрон':'Shared stash'):
+    store.legacyShared?(ru?'Прежний общий схрон':'Former shared stash'):
+    store.thrownWeapons?(ru?'Брошенное оружие':'Thrown weapons'):
+    store.home&&!ru?'Home '+store.name.replace(/^Дом /,''):store.name;
+  // Only trusted master projections carry remote status. Keep guest labels
+  // unchanged and don't infer location or access from a label.
+  if(typeof store.remote!=='boolean')return name;
+  if(!store.location)return name+' · '+(ru?'Гекс не задан':'No hex set');
+  return name+' · '+store.location.q+', '+store.location.r+' · '+(store.remote?(ru?'Вне гекса отряда':'Away from party'):(ru?'Здесь':'Here'));
 }
 export function crowStoreContents(assets,storeId) {
   return assets.filter(asset=>asset.holder===storeId);

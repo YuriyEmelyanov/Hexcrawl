@@ -303,9 +303,10 @@ test('thrown objects are stored recoverably at the actual battle hex, hit or mis
  const {readExpedition}=await import('../scripts/vtt-preview/expedition.mjs');
  assert.ok(readExpedition(hit.expedition,hit.heroCards));
  const {accessibleStashes}=await import('../scripts/vtt-preview/stash-access.mjs');
- assert.deepEqual(accessibleStashes(hit),[]);
+ assert.deepEqual(accessibleStashes(hit,hit.heroCards),[]);
+ assert.equal(accessibleStashes(hit)[0].id,stash.id,'master can manage the remote battle hex');
  const atBattle={...hit,state:{...hit.state,position:stash.location}};
- assert.equal(accessibleStashes(atBattle)[0].id,stash.id);
+ assert.equal(accessibleStashes(atBattle,hit.heroCards)[0].id,stash.id);
  const {applyCrowStock}=await import('../scripts/vtt-preview/inventory.mjs');
  const picked=applyCrowStock(hit.inventory,hit.heroCards,[stash],{kind:'inventory-transfer',entryId:knifeId,holder:heroId,quantity:1,place:'hand:2',
   requestId:crypto.randomUUID(),revision:hit.state.revision},'master',()=>true,hit.state.revision,undefined,undefined);

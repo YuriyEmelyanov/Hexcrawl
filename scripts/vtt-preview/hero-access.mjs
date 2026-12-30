@@ -79,7 +79,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const expedition=expeditionView(room,cards,canSeeStashLocation,publicEdges);
   const classic=room.state.mapMode==='classic';
   const slots=classic?classicInventoryProjection(room,cards,
-    inventoryRows(room.inventory,classicHolders(cards,room.expedition,()=>true,expedition.stores),room.referenceLibrary,player.id)):undefined;
+    inventoryRows(room.inventory,classicHolders(cards,room.expedition,()=>true,expedition.stores),room.referenceLibrary,player.id),expedition.stores):undefined;
   return {...view, ...(classic&&{classicHeroShell:true,classicInventory:slots}),
     ...((crows||room.state.mapMode==='classic')&&{archivedHeroCards:(room.heroCards??[])
       .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name}))}),

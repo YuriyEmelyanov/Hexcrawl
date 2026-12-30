@@ -10,6 +10,8 @@ export type CrowRules = Record<string,string[]>;
 export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; rules?:CrowRules; wornItems?:WornItems; armorEntry?:string; armorAutoDecided?:1; villageId?:string; spentXP?:number; purchasedTraits?:string[]; hirelingProfile?:string;
   [key:string]:string | number | number[] | string[] | WornItems | CrowRules | undefined};
 const stats = ['mind','strength','agility'];
+// temporaryEffects is an old v52 free-text field; it remains readable solely
+// for backwards-compatible JSON and retires into ordinary notes on edit.
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes','temporaryEffects'];
 export const crowProgressionFields = ['level','restedXP','spentXP','purchasedTraits'];
 const fields = ['cruelty','stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];

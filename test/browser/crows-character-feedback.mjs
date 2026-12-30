@@ -3,26 +3,34 @@ import {freshR4,tab,heroBundle} from './crows-r4-fixture.mjs';
 import {waitVttResume} from './vtt-start.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 const map=regionFixture();map.map.regions[0].pointOfInterestKinds={'2,0':'ruins'};
-const hero='Orin',other='Mira';
-const {gm,guests:[player],errors,close,relay}=await freshR4({map,guestCount:1,heroSpecs:[{name:hero,owner:0,rations:5,traits:{cruelty:1,miasmaMask:1}},{name:other,owner:0,rations:2}]});
+const hero='Orin',other='Mira',text='+2 к атаке до конца боя',baseNote='Обычная заметка';
+const {gm,guests:[player],errors,close,relay}=await freshR4({map,guestCount:1,heroSpecs:[{name:hero,owner:0,rations:5,traits:{cruelty:1,miasmaMask:1,notes:baseNote,temporaryEffects:text}},{name:other,owner:0,rations:2}]});
 const open=async(p,name)=>{await tab(p,'characters');await p.locator('[data-crow-hero-tab]').filter({hasText:name}).click();await p.locator('[data-section=sheet]:visible').click();await p.locator('.crow-position-pack:visible').waitFor();};
-const effects=p=>p.locator('[data-crow-field="crow.temporaryEffects"]');
-const editEffect=p=>p.locator('[data-crow-edit-field="temporaryEffects"]');
+const notes=p=>p.locator('[data-crow-field="crow.notes"]');
+const editNote=p=>p.locator('[data-crow-edit-field=notes]');
+const about=p=>p.locator('[data-section=about]:visible').click();
+const normal=p=>p.locator('[data-section=sheet]:visible').click();
+const legacy='R4 controlled acceptance fixture\n\n'+baseNote+'\n\n'+text;
+const edited=legacy+'\n\nДополнение к заметке';
+const noEffect=async p=>{assert.equal(await p.locator('[data-crow-field="crow.temporaryEffects"],[data-crow-edit-field=temporaryEffects],.crow-temporary-effects').count(),0);};
 const add=p=>p.locator('[data-crow-ration-add]:visible');
 const ration=p=>p.locator('[data-crow-anchor=true][data-inventory-entry]').filter({hasText:/Рацион/});
 const clicked=p=>add(p).first().click();
 let stage='open';
 try{
  await open(player,hero);await open(gm,hero);
- await editEffect(player).waitFor();await editEffect(gm).waitFor();
- // The manual value stays a hero note; it creates no automatic stat modifier.
- stage='effect';const text='+2 к атаке до конца боя';
- await editEffect(player).click();await effects(player).fill(text);await effects(player).press('Enter');
- await gm.waitForFunction(value=>document.querySelector('[data-crow-field="crow.temporaryEffects"]')?.value===value,text);
- await open(player,other);assert.equal(await effects(player).inputValue(),'');await open(player,hero);
- const initial=await heroBundle(player,hero);assert.equal(initial.hero.crow.temporaryEffects,text);
- assert.equal(initial.hero.crow.strength,1);
- await open(player,hero);
+ await noEffect(player);await noEffect(gm);
+ // The old JSON text is visible inside the ordinary note before any edit,
+ // with no extra field and no change to real status/character mechanics.
+ stage='legacy note';await about(player);await about(gm);
+ assert.equal(await notes(player).inputValue(),legacy);assert.equal(await notes(gm).inputValue(),legacy);
+ const original=await heroBundle(player,hero);assert.equal(original.hero.crow.temporaryEffects,text);
+ await open(player,hero);await about(player);await editNote(player).click();await notes(player).fill(edited);await notes(player).press('Tab');
+ await gm.waitForFunction(value=>document.querySelector('[data-crow-field="crow.notes"]')?.value===value,edited);
+ await open(player,other);await about(player);assert.doesNotMatch(await notes(player).inputValue(),/\+2 к атаке|Обычная заметка/);
+ await open(player,hero);const initial=await heroBundle(player,hero);assert.equal(initial.hero.crow.temporaryEffects,undefined);
+ assert.equal(initial.hero.crow.notes,edited);assert.equal(initial.hero.crow.strength,1);
+ await open(player,hero);await normal(gm);
  // A real tap/click works without opening an item form, at both viewport sizes.
  stage='ration hit targets';
  for(const p of [player,gm]){
@@ -57,10 +65,11 @@ try{
  const lots=bundle.items.filter(x=>x.gear?.itemId==='crow-pt3-item-ration');
  assert.deepEqual(lots.map(x=>x.quantity).sort(),[1,1,6]);assert.equal(lots.filter(x=>x.dungeonFind?.turn===1).length,1);
  stage='reload';
- await gm.reload();await waitVttResume(gm);await open(gm,hero);await editEffect(gm).waitFor();assert.equal(await effects(gm).inputValue(),text);
- await player.reload();await open(player,hero);assert.equal(await effects(player).inputValue(),text);assert.equal(await add(player).count(),3);
- await editEffect(gm).click();await effects(gm).fill('');await effects(gm).press('Enter');await player.waitForFunction(()=>document.querySelector('[data-crow-field="crow.temporaryEffects"]')?.value==='');
+ await gm.reload();await waitVttResume(gm);await open(gm,hero);await noEffect(gm);await about(gm);await editNote(gm).waitFor();assert.equal(await notes(gm).inputValue(),edited);
+ await player.reload();await open(player,hero);await noEffect(player);assert.equal(await add(player).count(),3);await about(player);assert.equal(await notes(player).inputValue(),edited);
+ await editNote(gm).click();await notes(gm).fill('');await notes(gm).press('Tab');await player.waitForFunction(()=>document.querySelector('[data-crow-field="crow.notes"]')?.value==='');
+ const clean=await heroBundle(player,hero);assert.equal(clean.hero.crow.temporaryEffects,undefined);assert.equal(clean.hero.crow.notes,undefined);
  assert.deepEqual(errors,[]);
- console.log('PASS desktop/mobile: manual effect isolated to hero, editable/reloaded/cleared; quick ration refill, cap rollover, in-dungeon separate lot and provenance, hit targets and sync');
+ console.log('PASS desktop/mobile: legacy effect text in ordinary notes only, editable/reloaded/cleared, no extra field; quick ration refill, cap rollover, in-dungeon separate lot and provenance, hit targets and sync');
 }catch(e){console.error(stage,e.message,JSON.stringify(relay.commands.slice(-10)));console.error((await gm.locator('body').innerText().catch(()=>'' )).slice(0,2000));console.error((await player.locator('body').innerText().catch(()=>'' )).slice(0,2000));process.exitCode=1;}
 finally{await close();}

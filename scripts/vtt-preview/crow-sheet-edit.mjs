@@ -166,22 +166,28 @@ export function crowInlinePersonalizable(card,path) {
   return path.startsWith('crow.')&&(Boolean((card.crow?.generatedText??0)&generatedProfileBit(field))||Boolean(card.crow?.rules?.[field]?.length));
 }
 
-export function crowUnifiedNotes(description,notes) {
-  if(!description||description===notes)return notes;
-  if(!notes)return description;
-  if(notes.startsWith(description+'\n\n'))return notes;
-  return description+'\n\n'+notes;
+export function crowUnifiedNotes(description,notes,legacyEffect) {
+  const base=!description||description===notes?notes:!notes?description:
+    notes.startsWith(description+'\n\n')?notes:description+'\n\n'+notes;
+  if(!legacyEffect)return base;
+  // Old v52 saves may still contain this extra free-text field. Preserve it
+  // in the ordinary note, not a second control; don't duplicate an identical
+  // note paragraph. Old JSON remains valid until the user actually edits.
+  if(!base)return legacyEffect;
+  if(('\n\n'+base+'\n\n').includes('\n\n'+legacyEffect+'\n\n'))return base;
+  return base+'\n\n'+legacyEffect;
 }
 
 export function crowInlineValue(card,path,ru) {
   if(!path.startsWith('crow.'))return card[path];
-  if(path==='crow.notes')return crowUnifiedNotes(card.description,card.crow?.notes);
+  if(path==='crow.notes')return crowUnifiedNotes(card.description,card.crow?.notes,card.crow?.temporaryEffects);
   if(path.startsWith('crow.wornItems.'))return card.crow?.wornItems?.[path.slice('crow.wornItems.'.length)]??0;
   return typeof ru==='boolean'?localCrowProfile(card.crow,path.slice(5),ru):card.crow?.[path.slice(5)];
 }
 
 export function crowInlineChange(card,profile,path,value) {
-  if(path==='crow.notes'&&card.description)return {values:{description:'','crow.notes':value},positions:{}};
+  if(path==='crow.notes')return {values:{...(card.description&&{description:''}),'crow.notes':value,
+    ...(card.crow?.temporaryEffects!==undefined&&{'crow.temporaryEffects':null})},positions:{}};
   if(!path.startsWith('crow.wornItems.'))return {values:{[path]:value},positions:{}};
   const item=path.slice('crow.wornItems.'.length),all=crowSheetChanges(card,{...card,crow:profile});
   const positions=Object.fromEntries(Object.entries(all.positions).filter(([slot,before])=>

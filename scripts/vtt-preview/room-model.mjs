@@ -812,7 +812,7 @@ export function roomView(room, master, linkOrigin, playerId) {
             ...(names&&{names})};
         })
       }),
-      ...(state.mapMode==='classic'&&{classicInventory:classicInventoryProjection(room,active,inventoryRows(inventory,undefined,room.referenceLibrary))}),
+      ...(state.mapMode==='classic'&&{classicInventory:classicInventoryProjection(room,active,inventoryRows(inventory,undefined,room.referenceLibrary),expedition.stores)}),
       ...(room.inventory && {inventory:inventoryRows(state.mapMode === 'crows' ? projectCrowCarriedInventory(inventory,room.roster) : inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(displayWeather && {weather:displayWeather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room, {master:true,visit})), marks: room.marks, routes: room.routes,

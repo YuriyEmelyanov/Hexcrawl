@@ -13,7 +13,7 @@ import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from
 import {routePositions} from './room.mjs';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {defaults,palette,kinds} from '../../src/expedition.ts';
-import {accessibleStashes,localStashes,MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents} from './stash-access.mjs';
+import {accessibleStashes,localStashes,MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents,stashLocation,stashHere} from './stash-access.mjs';
 import {crowTravelProjection} from './roster.mjs';
 import {crowsPetCatalog,crowsVehicleCatalog,crowsPetCanRide} from '../../src/crowsTransport.ts';
 const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
@@ -183,8 +183,13 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  // but occupy no space in the current player's sheet.
  const stores=accessibleStashes(room,controlled).filter(s=>(!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))&&
    (!s.thrownWeapons||stashHasContents(s,e,room.inventory,room.roster)))
- .map(({location,...s})=>({...s,...(location&&canSeeStashLocation(location)&&{location}),
-  ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})}));
+ .map(store=>{
+  const {location:saved,remote:_derived,...s}=store;
+  const location=localStashes(room)?stashLocation(room,store):saved;
+  return {...s,...(location&&canSeeStashLocation(location)&&{location:{q:location.q,r:location.r}}),
+    ...(master&&localStashes(room)&&{remote:!stashHere(room,store)}),
+    ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})};
+ });
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});

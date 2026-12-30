@@ -1,5 +1,5 @@
 export type ClassicInventoryEntry={id:string;name:string;holder:string;quantity:number;definitionId?:string;worn?:true};
-export type ClassicInventoryHolder={id:string;name:string;owner?:string;kind:'pack'|'stash'|'pet';legacyShared?:boolean;creatureId?:string;mountSeats?:number;slotCount:number;
+export type ClassicInventoryHolder={id:string;name:string;owner?:string;kind:'pack'|'stash'|'pet';legacyShared?:boolean;remote?:boolean;location?:{q:number;r:number};creatureId?:string;mountSeats?:number;slotCount:number;
   slots:{slot:number;entry:ClassicInventoryEntry}[]};
 export type ClassicExpeditionAction =
   {op:'store';storeId:string;hero:string;name:string}|

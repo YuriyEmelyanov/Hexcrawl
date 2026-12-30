@@ -211,7 +211,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
 // The saved card revision is required even if an intervening operation happened
 // to restore the value: another operation must not be overwritten.
 const manualFields = new Set(['name','description','avatarId','classicFields',
-  'crow.notes','crow.background','crow.feature','crow.trait','crow.skills',
+  'crow.notes','crow.temporaryEffects','crow.background','crow.feature','crow.trait','crow.skills',
   'crow.npc','crow.relationship','crow.benefit','crow.rules','crow.generatedText']);
 const ruleSourceFields=new Set(['crow.background','crow.feature','crow.trait','crow.skills','crow.relationship','crow.benefit']);
 function sameValue(a:unknown,b:unknown):boolean {

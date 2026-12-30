@@ -42,16 +42,36 @@ test('quick increment denies hand stack, non-ration, provenance mixing and reser
  }
 });
 
-test('personal effect is a persisted manual note only; owner and master can edit, unauthorized guest cannot',async()=>{
- const room=start(),text='+2 к атаке до конца боя';
- const command={kind:'edit-assigned-hero',id:hero,requestId:uuid(),cardRevision:0,crowChange:{values:{'crow.temporaryEffects':text},positions:{}}};
- const result=await nextRoom(room,command,false,opts);
- assert.ok(result);assert.deepEqual(result.heroCards[0].crow,{...profile,temporaryEffects:text});
- assert.equal(result.inventory,room.inventory);
- assert.equal(await nextRoom(room,command,false,{...opts,digestMap:async()=>bDigest}),null);
- const bundle=await exportCrowHero(result,hero,true,undefined,opts.digestMap);
- assert.equal(bundle.hero.crow.temporaryEffects,text);
+test('legacy temporary note stays in old JSON and ordinary note editing retires it without changing gameplay',async()=>{
+ const room=start(),text='+2 к атаке до конца боя',notes='Old character note';
+ const legacy={...profile,notes,temporaryEffects:text};
+ room.heroCards[0]={...room.heroCards[0],crow:legacy};
+ const {crowInlineValue,crowInlineChange,crowUnifiedNotes}=await import('../scripts/vtt-preview/crow-sheet-edit.mjs');
+ const legacyBundle=await exportCrowHero(room,hero,true,undefined,opts.digestMap);
+ assert.equal(legacyBundle.hero.crow.temporaryEffects,text);
+ assert.deepEqual(readCrow(JSON.parse(JSON.stringify(legacyBundle.hero.crow))),{...legacy,slotEntry1:legacyBundle.items[0].id});
+ const seen='Original description\n\n'+notes+'\n\n'+text;
+ assert.equal(crowInlineValue(room.heroCards[0],'crow.notes',true),seen);
+ assert.equal(crowUnifiedNotes('',notes+'\n\n'+text,text),notes+'\n\n'+text);
+ assert.equal(crowUnifiedNotes('',text,text),text);
+ const limit={...profile,notes:'n'.repeat(10000),temporaryEffects:'e'.repeat(500)};
+ assert.deepEqual(readCrow(JSON.parse(JSON.stringify(limit))),limit,'maximum-length legacy data is never truncated');
+ assert.equal(crowUnifiedNotes('',limit.notes,limit.temporaryEffects).length,10502);
  assert.equal(readCrow({...profile,temporaryEffects:'x'.repeat(501)}),null);
- const clear=await nextRoom(result,{...command,kind:'edit-hero',requestId:uuid(),cardRevision:1,crowChange:{values:{'crow.temporaryEffects':null},positions:{}}},true,opts);
- assert.ok(clear);assert.equal(clear.heroCards[0].crow.temporaryEffects,undefined);
+ const change=crowInlineChange(room.heroCards[0],legacy,'crow.notes',seen+'!');
+ assert.deepEqual(change.values,{description:'','crow.notes':seen+'!','crow.temporaryEffects':null});
+ const command={kind:'edit-assigned-hero',id:hero,requestId:uuid(),cardRevision:0,crowChange:change,manualHeroEdit:true};
+ assert.equal(await nextRoom(room,command,false,{...opts,digestMap:async()=>bDigest}),null);
+ const result=await nextRoom(room,command,false,opts);
+ assert.ok(result);assert.deepEqual(result.heroCards[0].crow,{...profile,notes:seen+'!'});
+ assert.equal(result.inventory,room.inventory);
+ const undone=await nextRoom(result,{kind:'undo-manual-hero-edit',id:hero,revision:result.state.revision,cardRevision:1},false,opts);
+ assert.ok(undone);assert.equal(crowInlineValue(undone.heroCards[0],'crow.notes',true),seen);
+ assert.equal(undone.heroCards[0].crow.temporaryEffects,text);
+ const bundle=await exportCrowHero(result,hero,true,undefined,opts.digestMap);
+ assert.equal(bundle.hero.crow.temporaryEffects,undefined);
+ assert.equal(readCrow(JSON.parse(JSON.stringify(bundle.hero.crow))).notes,seen+'!');
+ const cleared=await nextRoom(result,{...command,kind:'edit-hero',manualHeroEdit:undefined,requestId:uuid(),cardRevision:1,crowChange:crowInlineChange(result.heroCards[0],result.heroCards[0].crow,'crow.notes',null)},true,opts);
+ assert.equal(cleared.heroCards[0].crow.notes,undefined);assert.equal(cleared.heroCards[0].crow.temporaryEffects,undefined);
+ assert.equal(crowInlineValue(cleared.heroCards[0],'crow.notes',true),undefined);
 });

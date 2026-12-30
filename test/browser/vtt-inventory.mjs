@@ -140,7 +140,7 @@ try {
   await amount(supplies(second), ration, 1);
   const entryId = await item(supplies(second), ration).getAttribute('data-entry');
   // Move the real party to another cell and reload. The same communal stash
-  // must be unavailable to both players and the GM, then return intact.
+  // must be unavailable to both players, but manually editable by the GM.
   const relocate=async key=>{
     await tab(master,'hexcrawl');await master.locator('[data-vtt-relocate]').click();await master.locator('polygon.hex[data-hex-key="'+key+'"]').first().click();
     await master.locator('[data-vtt-relocation-target="'+key+'"]').waitFor({state:'attached'});
@@ -148,14 +148,20 @@ try {
   };
   await relocate('0,0');
   await supplies(first).waitFor({state:'detached'});await supplies(second).waitFor({state:'detached'});
+  await tab(master,'characters');await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();await stashes(master);
+  await supplies(master).waitFor();assert.equal(await supplies(master).getAttribute('data-stash-remote'),'true');
+  assert.match(await supplies(master).innerText(),/0, 1 · (Вне гекса отряда|Away from party)/);
+  const remoteNote='Предмет добавлен мастером';await addItem(supplies(master),remoteNote,1);await amount(supplies(master),remoteNote,1);
+  assert.equal(await item(first.locator('#vtt-panel-characters'),remoteNote).count(),0);
+  assert.equal(await item(second.locator('#vtt-panel-characters'),remoteNote).count(),0);
   await Promise.all([first.reload(),second.reload()]);
   for(const [page,name] of [[first,'Мира'],[second,'Рен']]){
     await tab(page,'characters');await page.locator('#assigned-heroes').getByRole('button',{name,exact:true}).click();await stashes(page);assert.equal(await supplies(page).count(),0);
   }
-  await relocate('0,1');await amount(supplies(first),ration,1);await amount(supplies(second),ration,1);
+  await relocate('0,1');await amount(supplies(first),ration,1);await amount(supplies(second),ration,1);await amount(supplies(first),remoteNote,1);await amount(supplies(second),remoteNote,1);
   assert.equal(await item(supplies(second),ration).getAttribute('data-entry'),entryId);
   await tab(master,'characters');await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();await stashes(master);
-  await amount(supplies(master),ration,1);
+  await amount(supplies(master),ration,1);assert.equal(await supplies(master).getAttribute('data-stash-remote'),'false');
   let spendId;
   const dropped = loopback.dropNextResponse(({view, body}) => {
     if (view !== 'heroes' || !body) return false;
@@ -187,7 +193,7 @@ try {
 
   const game = await readGameFile(master);
   const previous = JSON.parse(game);
-  assert.equal(previous.vttMaster.snapshot.recovery.inventory.entries.length, 2);
+  assert.equal(previous.vttMaster.snapshot.recovery.inventory.entries.length, 3);
   const spendReceipts = previous.vttMaster.snapshot.recovery.inventory.receipts
     .filter(({change}) => JSON.parse(change)[0] === 'inventory-spend');
   assert.deepEqual(spendReceipts.map(({id}) => id), [spendId]);
@@ -198,7 +204,7 @@ try {
   await tab(restored,'characters');
   await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();
   await amount(personal(restored),ration,1);
-  await stashes(restored);await amount(supplies(restored),ration,0);await play(restored);
+  await stashes(restored);await amount(supplies(restored),ration,0);await amount(supplies(restored),remoteNote,1);await play(restored);
   await item(personal(restored),ration).locator('small').getByText('Рецепт только для мастера',{exact:true}).waitFor();
   const recovered = JSON.parse(await readGameFile(restored));
   assert.notEqual(recovered.vttMaster.masterKey, previous.vttMaster.masterKey);

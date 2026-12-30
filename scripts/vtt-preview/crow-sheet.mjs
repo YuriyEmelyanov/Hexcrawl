@@ -621,18 +621,7 @@ export function createCrowSheet(host, ru) {
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
   }
-  // Personal, manual effects belong with the character's existing states,
-  // not in the GM-only shared clock or narrative description.
-  const temporaryEffects=document.createElement('label');
-  temporaryEffects.className='crow-temporary-effects';
-  temporaryEffects.append(tr('Временные эффекты','Temporary effects'));
-  const temporaryEffectInput=document.createElement('input');
-  temporaryEffectInput.type='text';temporaryEffectInput.maxLength=500;
-  temporaryEffectInput.placeholder=tr('Напр. +2 к атаке до конца боя','E.g. +2 to attacks until the end of combat');
-  temporaryEffectInput.title=tr('Запись для себя и мастера. Не меняет броски автоматически.','A note for you and the GM. Does not change rolls automatically.');
-  temporaryEffectInput.dataset.crowField='crow.temporaryEffects';
-  temporaryEffects.append(temporaryEffectInput);inputs.set('temporaryEffects',temporaryEffectInput);
-  states.append(temporaryEffects,traitEffects);
+  states.append(traitEffects);
   const causes=ru?['Без раны','Обычная','Голод','Истощение']:['No wound','Ordinary','Hunger','Exhaustion'];
   for(let slot=1;slot<=10;slot++){
     const select=document.createElement('select');
@@ -1136,7 +1125,7 @@ export function createCrowSheet(host, ru) {
       const coords=location=>location.q+', '+location.r;
       const hint=document.createElement('small');hint.dataset.crowStashLocation='';
       const position=stores.find(store=>store.location)?.location;
-      hint.textContent=tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.insertBefore(hint,retainedEditor??null);
+      hint.textContent=master?tr('Все схроны','All stashes'):tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.insertBefore(hint,retainedEditor??null);
       const add=control(tr('+ Схрон','+ Stash'),()=>{
         stashDraft=stashDraft?undefined:{id:crypto.randomUUID(),name:''};stashStatus='';refreshCarrying();
         placesNav.querySelector('[data-crow-stash-name]')?.focus({preventScroll:true});
@@ -1949,6 +1938,7 @@ export function createCrowSheet(host, ru) {
     }
     const display=section==='home'?ordered(home?[home,...stores.filter(store=>store!==home)]:stores,'stashes').map(store=>{
       const article=document.createElement('article');article.className='crow-stash-card crow-carry-zone';article.dataset.crowStashCard=store.id;
+      if(master&&typeof store.remote==='boolean')article.dataset.stashRemote=String(store.remote);
       const content=document.createElement('div');content.className='crow-stash-content';
       const grid=document.createElement('div');grid.className='crow-position-grid';grid.append(...renderCarryZone(store.id));content.append(grid);
       listHeader(article,'stashes',store.id,storeLabel(store)+' · '+crowStoreContents(assets,store.id).length,content,store.id===home?.id?{crowHome:store.id}:{});
@@ -2074,7 +2064,7 @@ export function createCrowSheet(host, ru) {
         speedReason.hidden = true;
       }
       for (const [key,input] of inputs) {
-        const value = key==='notes'&&playing?crowUnifiedNotes(legacyDescription,crow?.notes):localCrowProfile(crow,key,ru);
+        const value = key==='notes'&&playing?crowUnifiedNotes(legacyDescription,crow?.notes,crow?.temporaryEffects):localCrowProfile(crow,key,ru);
         if (input.type === 'checkbox') input.checked = value === 1;
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
@@ -2147,8 +2137,8 @@ export function createCrowSheet(host, ru) {
           if (input.checked === (previous[key] === 1)) input.checked = next?.[key] === 1;
         } else {
           const empty = input.tagName === 'SELECT' ? '0' : '';
-          const before=key==='notes'?crowUnifiedNotes(previousDescription,previous?.notes):localCrowProfile(previous,key,ru);
-          const after=key==='notes'?crowUnifiedNotes(legacyDescription,next?.notes):localCrowProfile(next,key,ru);
+          const before=key==='notes'?crowUnifiedNotes(previousDescription,previous?.notes,previous?.temporaryEffects):localCrowProfile(previous,key,ru);
+          const after=key==='notes'?crowUnifiedNotes(legacyDescription,next?.notes,next?.temporaryEffects):localCrowProfile(next,key,ru);
           if (input.value === String(before ?? empty)) input.value = String(after ?? empty);
         }
       }
@@ -2246,7 +2236,12 @@ export function createCrowSheet(host, ru) {
       let updated = {...profile, version:1, edition:'PT3'};
       const rules={...profile?.rules};
       for (const [key,input] of inputs) {
-        if(key==='notes'&&playing&&input.value===(crowUnifiedNotes(legacyDescription,profile?.notes)??''))continue;
+        if(key==='notes'&&playing){
+          if(input.value===(crowUnifiedNotes(legacyDescription,profile?.notes,profile?.temporaryEffects)??''))continue;
+          // Only an explicit note edit retires the hidden legacy field. A
+          // profile read or unrelated save must not discard old manual text.
+          delete updated.temporaryEffects;
+        }
         const picked=ruleSelections.get(key);
         if(picked&&input.value===(picked.visible??'')){
           if(picked.value!==null)updated[key]=picked.value;else delete updated[key];

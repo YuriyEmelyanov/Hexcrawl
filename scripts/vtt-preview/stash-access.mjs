@@ -29,16 +29,20 @@ function linkedHome(room,store){
   return [...(room.pois?.values()??[])].flat().find(p=>pointId(p)===village);
 }
 
-// Only the saved, real party position is authoritative. A route proposal,
-// overview-relative coordinate, selected map tile or an archived hero's
-// location can never grant access to a remote store.
+export const stashLocation=(room,store)=>store.location??(store.home?linkedHome(room,store):undefined);
+export const stashHere=(room,store)=>Boolean(same(stashLocation(room,store),room.state.position));
+
+// Only the saved, real party position grants players access. A route proposal,
+// overview-relative coordinate or selected tile cannot grant remote access.
+// A trusted master (no controlled-player list) may manually manage any active
+// stash, without changing its physical location. Archive ownership is separate.
 export function accessibleStashes(room,controlled){
   const stores=room.expedition?.stores??[];
   const readable=s=>!s.owner||(!controlled
     ? (room.heroCards??[]).some(c=>c.id===s.owner&&!c.archived)
     : controlled.some(c=>c.id===s.owner&&!c.archived));
   if(!localStashes(room))return [{id:'shared',name:'Общий схрон',owner:''},...stores.filter(readable)];
-  return stores.filter(s=>readable(s)&&same(s.location??(s.home?linkedHome(room,s):undefined),room.state.position));
+  return stores.filter(s=>readable(s)&&(!controlled||stashHere(room,s)));
 }
 
 function legacySharedId(room,e){
