@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T02:48:58.512Z",
+  "updated_utc": "2026-12-30T02:54:41.803Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -11,39 +11,46 @@
   "source_unique_records": 24129,
   "observed_catalogue_total": 24141,
   "unresolved_catalogue_gap": 12,
-  "verified_records": 17,
-  "verified_game_systems": 9,
-  "verified_applicability": 17,
+  "verified_records": 21,
+  "verified_game_systems": 12,
+  "verified_applicability": 21,
   "preliminary_cursor": {
     "source_batches_processed": 71,
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "priority_title_review_complete; named_family_crosswalk_batch1_complete; remaining_named_families_and_unknown_sample_pending",
+  "verification_status": "priority_title_review_complete; named_family_crosswalk_batch2_complete; unknown_sample_frozen_not_started; remaining_named_families_pending",
   "active_ranking_changed": false,
-  "verified_records_definition": "12 rule-source + 5 publisher-described specific procedures; records can be different volumes or editions of same family; scope-specific only, source-only families excluded",
-  "verified_item_types": 88,
+  "verified_records_definition": "15 rule-source + 6 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game",
+  "verified_item_types": 112,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
-    "next_stage": "remaining_named_family_crosswalk_then_stratified_unknown_sampling",
-    "total_listing_ids_reviewed": 90,
-    "total_listing_ids_remaining": 24039,
-    "named_family_new_ids_reviewed": 32,
-    "named_family_external_leads": 1
+    "next_stage": "remaining_named_family_crosswalk_or_frozen_unknown_sample",
+    "total_listing_ids_reviewed": 114,
+    "total_listing_ids_remaining": 24015,
+    "named_family_new_ids_reviewed": 56,
+    "named_family_external_leads": 1,
+    "unknown_sample": {
+      "planned": 120,
+      "reviewed": 0,
+      "design": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-design.json",
+      "sample": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-sample.json",
+      "next_id": "593475"
+    }
   },
   "verification_coverage": {
-    "reviewed_ids": 90,
+    "reviewed_ids": 114,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.003729951510630362,
-    "rule_source_confirmed": 12,
-    "publisher_procedure_confirmed": 5,
-    "system_confirmed_exact_listing_scope_hold": 14,
-    "hex_procedure_holds": 73,
-    "actual_visible_metal": 48,
-    "without_visible_metal": 42,
+    "reviewed_fraction": 0.004724605246798458,
+    "rule_source_confirmed": 15,
+    "publisher_procedure_confirmed": 6,
+    "system_confirmed_exact_listing_scope_hold": 26,
+    "hex_procedure_holds": 93,
+    "actual_visible_metal": 68,
+    "without_visible_metal": 46,
     "ranking_changed": false,
     "disambiguated_false_matches": 6
   },
@@ -73,6 +80,20 @@
         "verified_publisher_procedure": 2,
         "verified_system_rule_scope_hold": 13,
         "verified_not_target_family": 6
+      }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/holds.json",
+      "unknown_design": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-design.json",
+      "unknown_sample": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-sample.json",
+      "reviewed_ids": 24,
+      "verdict_counts": {
+        "verified_publisher_procedure": 1,
+        "verified_system_rule_scope_hold": 12,
+        "verified_rule_source": 3,
+        "hold_hex_procedure": 8
       }
     }
   ]
