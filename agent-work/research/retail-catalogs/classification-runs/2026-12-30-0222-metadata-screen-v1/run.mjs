@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {run,csv} from './classify.mjs';
+const [manifestPath,repoRoot,outDir]=process.argv.slice(2);
+if(!manifestPath||!repoRoot||!outDir)throw Error('Usage: node run.mjs <core-current.json> <repo-root> <output-dir>');
+const manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));
+const inputs=await Promise.all(manifest.batches.map(b=>fs.readFile(path.join(repoRoot,b.listings),'utf8')));
+const out=run(manifest,inputs);await fs.mkdir(outDir,{recursive:true});
+for(let i=0;i<out.all.length;i+=1000)await fs.writeFile(path.join(outDir,'listings-'+String(i/1000+1).padStart(3,'0')+'.csv'),csv(out.all.slice(i,i+1000)));
+await fs.writeFile(path.join(outDir,'reproduced-summary.json'),JSON.stringify({counts:out.counts,records:out.all.length,families:out.families},null,2)+'\n');
