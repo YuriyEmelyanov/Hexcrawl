@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T03:23:29.977Z",
+  "updated_utc": "2026-12-30T03:27:34.063Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -11,26 +11,26 @@
   "source_unique_records": 24129,
   "observed_catalogue_total": 24141,
   "unresolved_catalogue_gap": 12,
-  "verified_records": 22,
+  "verified_records": 23,
   "verified_game_systems": 12,
-  "verified_applicability": 22,
+  "verified_applicability": 23,
   "preliminary_cursor": {
     "source_batches_processed": 71,
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "first full provisional family grouping complete; targeted primary rule verification pending",
+  "verification_status": "17 collision reviews reconciled; canonical and ungrouped queues in progress",
   "active_ranking_changed": false,
   "verified_records_definition": "15 rule-source + 6 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game",
-  "verified_item_types": 232,
+  "verified_item_types": 241,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
-    "next_stage": "family_collision_and_exact_core_source_validation",
-    "total_listing_ids_reviewed": 234,
-    "total_listing_ids_remaining": 23895,
+    "next_stage": "canonical_queue_and_ungrouped_priority",
+    "total_listing_ids_reviewed": 243,
+    "total_listing_ids_remaining": 23886,
     "named_family_new_ids_reviewed": 56,
     "named_family_external_leads": 1,
     "unknown_sample": {
@@ -91,18 +91,27 @@
       "b04a": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0313-unknown-sample-v1-b04a/summary.json",
       "b04b": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0316-unknown-sample-v1-b04b/summary.json",
       "b05": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/summary.json"
+    },
+    "family_exact_cursor": {
+      "canonical_queue_reviewed": 9,
+      "canonical_group_rank": 2,
+      "within_group_reviewed": 8,
+      "next_canonical_id": "355135",
+      "ungrouped_priority_reviewed": 0,
+      "next_ungrouped_id": "17644",
+      "resolved_collision_ids": 17
     }
   },
   "verification_coverage": {
-    "reviewed_ids": 234,
+    "reviewed_ids": 243,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.00969787392763894,
+    "reviewed_fraction": 0.010070869078701977,
     "rule_source_confirmed": 15,
-    "publisher_procedure_confirmed": 7,
-    "system_confirmed_exact_listing_scope_hold": 45,
-    "hex_procedure_holds": 212,
-    "actual_visible_metal": 106,
-    "without_visible_metal": 128,
+    "publisher_procedure_confirmed": 8,
+    "system_confirmed_exact_listing_scope_hold": 53,
+    "hex_procedure_holds": 220,
+    "actual_visible_metal": 114,
+    "without_visible_metal": 129,
     "ranking_changed": false,
     "disambiguated_false_matches": 6
   },
@@ -215,6 +224,16 @@
         "verified_publisher_procedure": 1,
         "verified_system_rule_scope_hold": 1
       }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/holds.json",
+      "reviewed_ids": 9,
+      "verdict_counts": {
+        "verified_publisher_procedure": 1,
+        "verified_system_rule_scope_hold": 8
+      }
     }
   ],
   "final_sample_report": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/final-sample-report.json",
@@ -228,6 +247,9 @@
     "multi_card_groups": 2705,
     "collision_review": 17,
     "verified_listing_ids": 234,
-    "followup_groups": 3164
+    "followup_groups": 3164,
+    "collision_review_completed": 17,
+    "reconciliation": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/collisions-resolved.json",
+    "edition_crosswalk": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/same-edition-source-crosswalk.json"
   }
 }
