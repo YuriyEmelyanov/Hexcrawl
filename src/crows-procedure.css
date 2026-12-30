@@ -123,3 +123,12 @@
 .cp-treasure-card{display:grid;gap:.22rem;padding:.28rem 0;border-bottom:1px solid var(--crow-line,#6d67533d);overflow-wrap:anywhere;}
 .cp-treasure-card small{opacity:.83;}
 .cp-treasure-card .cp-row{flex-wrap:wrap;}
+
+/* On a short rest draft, keep the critical facts/warnings and the original
+   confirmation in the priority region. The shared progression still sits
+   immediately above the local tabs, before optional preparation sections. */
+@media (max-width:500px), (orientation:landscape) and (max-height:420px) and (max-width:900px){
+ .cp-inline:has(>[data-crow-rest-plan-summary]):has(>[data-party-status-host]:not(:empty))>[data-party-status-host]{order:1}
+ .cp-inline:has(>[data-crow-rest-plan-summary]):has(>[data-party-status-host]:not(:empty))>.hexcrawl-local-tabs{order:2}
+ .cp-inline:has(>[data-crow-rest-plan-summary]):has(>[data-party-status-host]:not(:empty))>:not(.hexcrawl-local-tabs,[data-party-status-host],[data-crow-rest-plan-summary],[data-crow-draft-warning],.cp-confirm,[role=alert]){order:3}
+}

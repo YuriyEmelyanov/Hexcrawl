@@ -51,9 +51,9 @@ try{
  for(const [width,height] of [[320,568],[480,320],[568,320],[599,320],[640,320],[780,431],[844,390],[375,667],[390,844],[1363,936]]){
   await p.setViewportSize({width,height})
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-  const widget=p.locator('.jr-crows-widget');await p.waitForFunction(()=>{const a=document.querySelector('.jr-crows-widget')?.getBoundingClientRect(),b=document.querySelector('.vtt-map-widgets .vtt-calendar-widget')?.getBoundingClientRect();return a&&b&&Math.abs(a.width-b.width)<=1&&a.height>=44&&a.height<=86},{},{timeout:2000});const bounds=await widget.boundingBox()
+  const widget=p.locator('.jr-crows-widget');await p.waitForFunction(()=>{const a=document.querySelector('.jr-crows-widget')?.getBoundingClientRect(),b=document.querySelector('.vtt-map-widgets .vtt-calendar-widget')?.getBoundingClientRect();return a&&b&&(innerWidth>900?a.width>b.width:Math.abs(a.width-b.width)<=1)&&a.height>=44&&a.height<=125},{},{timeout:2000});const bounds=await widget.boundingBox()
   const date=await p.locator('.vtt-map-widgets .vtt-calendar-widget').first().boundingBox()
-  if(Math.abs(bounds.width-date.width)>1||bounds.height>86||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
+  if((width>900?bounds.width<=date.width:Math.abs(bounds.width-date.width)>1)||bounds.height>125||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
   if(!await widget.evaluate(n=>n.scrollWidth===n.clientWidth))throw Error('Party overflow '+width+' '+await widget.evaluate(n=>JSON.stringify({scroll:n.scrollWidth,client:n.clientWidth,children:[...n.children].map(c=>({class:c.className,rect:c.getBoundingClientRect().toJSON()}))})))
   if(await widget.locator('[data-lane=party] img').count()!==4||await widget.locator('[data-lane=gear] svg').count()!==3)throw Error('Missing party markers')
   if(width<=900){
@@ -62,6 +62,14 @@ try{
    if(marker.y+marker.height>tabs.y)throw Error('Marker under panel '+JSON.stringify([width,marker,tabs]))
   }
  }
+ const grip=p.locator('.jr-widget-grip');await grip.waitFor();
+ const old=await grip.boundingBox();await p.mouse.move(old.x+old.width/2,old.y+old.height/2);await p.mouse.down();await p.mouse.move(old.x-155,old.y+98,{steps:10});await p.mouse.up();
+ const moved=await grip.boundingBox();if(Math.abs(moved.x-old.x)<80)throw Error('Drag did not move widget');
+ if(await p.locator('dialog[open]').count())throw Error('Drag opened party dialog');
+ await p.reload();await grip.waitFor();const again=await grip.boundingBox();if(Math.abs(again.x-moved.x)>2||Math.abs(again.y-moved.y)>2)throw Error('Widget position did not survive reload');
+ await p.setViewportSize({width:320,height:568});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const mounted=await p.locator('.jr-crows-widget').boundingBox();if(mounted.x<0||mounted.y<0||mounted.x+mounted.width>320||mounted.y+mounted.height>568)throw Error('Widget escaped phone viewport');
+ await grip.press('Home');await w.tap();await p.locator('dialog.jr-dialog[open]').waitFor();await p.keyboard.press('Escape');
  await verifyPartyTabs()
  console.log('PASS Crows calendar/village-cycle, party and map remain visible; every header control hittable, quick dice toast and settings react on all sizes.');
 }catch(e){console.log(e.message.slice(0,600),e.stack.split('\n').at(-1));process.exitCode=1}

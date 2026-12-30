@@ -468,9 +468,13 @@ async function run(english) {
   await gm.locator('[data-party-widget]').click();
   const gmCargo=gm.locator('[data-vtt-roster]');
   await gm.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
-  await gmCargo.locator('[data-vtt-roster-add]').click();
-  await gmCargo.getByRole('combobox',{name:/^(Транспорт|Vehicles)$/}).selectOption('canoe');
-  await gmCargo.getByRole('button',{name:/^(Добавить транспорт|Add vehicle)$/}).click();
+  await gm.getByRole('dialog',{name:/^(Отряд|Party)$/}).getByRole('button',{name:/^(Закрыть|Close)$/}).click();
+  await tab(gm,'characters');await gm.getByRole('button',{name:hero,exact:true}).click();await gm.locator('[data-section=pets]').click();
+  const gmPets=gm.locator('.crow-pet-pane');
+  await gmPets.getByRole('button',{name:/^(＋ Транспорт|＋ Vehicle)$/}).click();
+  await gmPets.getByRole('combobox',{name:/^(Тип транспорта|Vehicle type)$/}).selectOption('vehicle:canoe');
+  await gmPets.getByRole('button',{name:/^(Добавить|Add)$/}).click();await gmPets.locator('[data-crow-vehicle]').waitFor();
+  await tab(gm,'hexcrawl');await gm.locator('[data-party-widget]').click();
   await gmCargo.locator('[data-carrier]').filter({hasText:/Каноэ|Canoe/}).waitFor().catch(async error=>{
     console.error('GM transport after creation',await gmCargo.innerText(),await gm.locator('html').getAttribute('lang'));throw error;
   });

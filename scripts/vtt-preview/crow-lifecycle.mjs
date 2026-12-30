@@ -25,7 +25,7 @@ export function changeCrowLifecycle(room,action){
     const holders=new Set([card.id,...owned.map(store=>store.id)]);
     const inventory=room.inventory;
     if(owned.some(store=>!store.home)||room.expedition?.assets.some(asset=>holders.has(asset.holder))||
-      room.roster?.members.some(member=>member.heroId===card.id)||room.roster?.pets?.some(pet=>pet.heroId===card.id||holders.has(pet.stashId))||
+      room.roster?.vehicles.some(v=>v.ownerId===card.id)||room.roster?.members.some(member=>member.heroId===card.id)||room.roster?.pets?.some(pet=>pet.heroId===card.id||holders.has(pet.stashId))||
       inventory?.entries.some(entry=>holders.has(entry.holder)&&entry.quantity>0))return fail('delete-dependencies');
     const removedRows=new Set((inventory?.entries??[]).filter(entry=>holders.has(entry.holder)).map(entry=>entry.id));
     if(inventory?.entries.some(entry=>removedRows.has(entry.containedIn)&&!removedRows.has(entry.id))||
@@ -62,11 +62,14 @@ export function changeCrowLifecycle(room,action){
     return fail('driver-has-passengers');
   const ownPets=(roster?.pets??[]).filter(row=>row.heroId===card.id);
   if(archive&&ownPets.some(row=>row.vehicleId))return fail('pet-harnessed');
+  const ownVehicleIds=new Set((roster?.vehicles??[]).filter(v=>v.ownerId===card.id).map(v=>v.id));
+  if(archive&&roster?.members.some(m=>ownVehicleIds.has(m.vehicleId)&&m.heroId!==card.id))return fail('driver-has-passengers');
+  if(archive&&roster?.pets?.some(p=>ownVehicleIds.has(p.vehicleId)))return fail('pet-harnessed');
   const ownPetIds=new Set(ownPets.map(row=>row.id));
   const ownedHolders=new Set([card.id,...(room.expedition?.stores??[]).filter(row=>row.owner===card.id).map(row=>row.id)]);
   if(archive&&roster?.cargo?.some(row=>{
     const owned=ownedHolders.has(room.inventory?.entries.find(entry=>entry.id===row.entryId)?.holder);
-    const carrier=ownPetIds.has(row.petId);
+    const carrier=ownPetIds.has(row.petId)||ownVehicleIds.has(row.vehicleId);
     return owned!==carrier;
   }))return fail('cargo-dependent');
   try {

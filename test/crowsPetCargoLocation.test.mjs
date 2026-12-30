@@ -71,3 +71,69 @@ test('drop from a pet returns one stock row atomically into the exact allowed ba
   assert.equal(await submit(next,{place:'pack:5',requestId}),next,'retry returns the original accepted room');
   assert.equal(await submit(next,{place:'pack:6',requestId}),null,'request cannot be rewritten to another location');
 });
+
+test('vehicle cargo load, repack and unload cannot teleport stock between party and base',async()=>{
+  const uid=()=>crypto.randomUUID();
+  const person={id:uid(),name:'Owner',digest:'a'.repeat(64)}, stranger={id:uid(),name:'Other',digest:'b'.repeat(64)};
+  const hero=uid(), other=uid(), vehicle=uid(), pet=uid(), entry=uid(), home=uid(), remoteItem=uid();
+  const options=actor=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>actor.digest});
+  const position={q:0,r:0},away={id:hero,away:true,pace:5,load:0,limit:10,color:'#b36a4a'};
+  const room={
+    state:{position,mapMode:'crows',revision:0},
+    heroCards:[{id:hero,revision:0,name:'Crow',description:'',crow:{edition:'PT3',version:1,slotEntry1:entry}},
+      {id:other,revision:0,name:'Other',description:'',crow:{edition:'PT3',version:1}}],
+    heroAccess:{revision:1,players:[person,stranger],assignments:{[hero]:person.id,[other]:stranger.id}},
+    cells:new Map([['0,0',{...position,height:1}]]),pois:new Map(),marks:[],routes:[],history:['0,0'],
+    inventory:{version:1,entries:[{id:entry,holder:hero,name:'Rope',quantity:1,gear:{width:1,stack:1}},
+      {id:remoteItem,holder:home,name:'Spare rope',quantity:1,gear:{width:1,stack:1}}],receipts:[]},
+    expedition:{profiles:[away],assets:[],stores:[{id:home,owner:hero,name:'Home',home:true,location:{q:4,r:4}}]},
+    roster:{version:1,passengerSlots:10,cargo:[],receipts:[],members:[],vehicles:[{id:vehicle,type:'canoe',label:'',ownerId:other,cargoSlots:0}],
+      pets:[{id:pet,heroId:hero,type:'elephant',label:'Elephant',stamina:25}]}
+  };
+  const submit=(before,partial,actor=person,master=false)=>nextRoom(before,{kind:'roster-set-cargo',entryId:entry,requestId:uid(),revision:before.state.revision,...partial},master,options(actor));
+  const load={vehicleId:vehicle,quantity:1,stackSize:1,slotsPerStack:1};
+  const project=(before,actor)=>roomHeroView(before,'c'.repeat(64),options(actor).digestMap,true);
+  const ownActiveView=await project(room,stranger);
+  assert.ok(ownActiveView.roster.vehicles.some(v=>v.id===vehicle));
+  assert.ok(ownActiveView.expedition.assets.some(v=>v.id===vehicle));
+  const otherAway={...room,expedition:{...room.expedition,profiles:[away,{...away,id:other}]}};
+  const foreignAwayView=await project(otherAway,person);
+  assert.ok(!foreignAwayView.roster.vehicles.some(v=>v.id===vehicle));
+  assert.ok(!foreignAwayView.expedition.assets.some(v=>v.id===vehicle),'foreign away vehicle leaves no synthetic asset identity');
+  const ownerAwayView=await project(otherAway,stranger);
+  assert.ok(ownerAwayView.roster.vehicles.some(v=>v.id===vehicle));
+  assert.ok(ownerAwayView.expedition.assets.some(v=>v.id===vehicle),'owner retains own base transport');
+  const parked={...room,roster:{...room.roster,vehicles:[{...room.roster.vehicles[0],stashId:home}]}};
+  const foreignParkedView=await project(parked,person);
+  assert.ok(!foreignParkedView.roster.vehicles.some(v=>v.id===vehicle));
+  assert.ok(!foreignParkedView.expedition.assets.some(v=>v.id===vehicle),'foreign parked vehicle stays private in stash projection');
+  const before=JSON.stringify(room);
+  assert.equal(await submit(room,load),null,'base guest cannot load own item onto active foreign vehicle');
+  assert.equal(await submit(room,load,person,true),null,'GM cannot silently move remotely either');
+  assert.equal(await submit(room,{...load,entryId:remoteItem},person,true),null,'remote stash cannot load active carrier');
+  assert.equal(JSON.stringify(room),before,'rejected actions leave stock and roster untouched');
+  const petLoaded=await submit(room,{petId:pet,quantity:1,stackSize:1,slotsPerStack:1});
+  assert.ok(petLoaded,'hero can manage own base pet');
+  assert.equal(await submit(petLoaded,load),null,'base pet cannot teleport existing cargo into party vehicle');
+  const petUnloaded=await submit(petLoaded,{vehicleId:null});
+  assert.ok(petUnloaded,'hero can unload own base pet');
+  const joined={...room,expedition:{...room.expedition,profiles:[{...away,away:false}]}};
+  const loaded=await submit(joined,load);
+  assert.ok(loaded,'co-located controlled holder can load another hero’s active vehicle');
+  assert.equal(await submit(loaded,{vehicleId:null},stranger),null,'foreign guest cannot unload private cargo');
+  const left={...loaded,expedition:{...loaded.expedition,profiles:[away]}};
+  assert.equal(await submit(left,{vehicleId:null}),null,'existing invalid legacy allocation cannot unload across locations');
+  assert.equal(await submit(left,load,person,true),null,'GM cannot repack existing remote allocation');
+  const unloaded=await submit(loaded,{vehicleId:null});
+  assert.ok(unloaded,'co-located holder can unload');
+  assert.equal(unloaded.roster.cargo.length,0);
+  assert.deepEqual(unloaded.inventory.entries,room.inventory.entries);
+  const ownAtBase={...room,roster:{...room.roster,vehicles:[{...room.roster.vehicles[0],ownerId:hero}]}};
+  const baseLoaded=await submit(ownAtBase,load);
+  assert.ok(baseLoaded,'own vehicle accompanies its owner at base');
+  assert.equal((await project(baseLoaded,person)).roster.vehicles[0].atBase,true);
+  assert.equal(await submit(baseLoaded,{vehicleId:null},stranger),null,'other player cannot unload owner base vehicle');
+  const baseUnloaded=await submit(baseLoaded,{vehicleId:null});
+  assert.ok(baseUnloaded,'co-located owner unloads base vehicle');assert.equal(baseUnloaded.roster.cargo.length,0);
+  assert.deepEqual(baseUnloaded.inventory.entries,ownAtBase.inventory.entries);
+});

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {freshR4,party,recordFrame} from './crows-r4-fixture.mjs';
+import {selectRole,roleField,day,dayBtn} from './crows-day-ui.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+const map=regionFixture();map.map.biomeOverrideByHexKey={};map.map.regions.forEach(r=>{r.heightLevel=1;r.biomeId='open_plains'});map.map.roads=[];map.map.rivers=[];map.map.crossings=[];
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[{name:'Ada',owner:0},{name:'Bram',owner:1}],map,guestCount:2,clearWeather:true});
+const panel=p=>p.locator('[data-party-panel-status]');
+const row=(p,s)=>panel(p).locator('.jr-next-step').filter({hasText:s});
+const open=async p=>{await p.locator('[data-party-widget]').click();await party(p).waitFor()};
+const shut=async p=>party(p).getByRole('button',{name:'Закрыть',exact:true}).click();
+const prompt=async(p,text)=>row(p,text).waitFor();
+const identical=async p=>{await open(p);assert.equal((await party(p).locator('[data-party-next-steps]').textContent()).trim(),(await panel(p).locator('[data-party-next-steps]').textContent()).trim(),'identical semantic status; layout-dependent line breaks are not content');assert.equal(await party(p).locator('.cr-trail i').count(),await panel(p).locator('.cr-trail i').count());await shut(p)};
+try{
+ for(const p of [gm,a,b]){await panel(p).waitFor();await prompt(p,'Назначьте роли');assert.ok(await panel(p).locator('.cr-trail i').count());assert.equal(await party(p).isVisible(),false);await identical(p)}
+ assert.equal(await row(gm,'Назначьте роли').getByRole('button').count(),0,'GM is waiting, not assigning player roles');
+ for(const p of [a,b])assert.equal(await row(p,'Назначьте роли').getByRole('button').count(),1);
+ await panel(gm).getByRole('button',{name:'Настроить переход',exact:true}).click();
+ const dial=party(gm).locator('.cr-dial').filter({hasText:'Гексов на день'});await party(gm).getByRole('button',{name:'Гексов на день +',exact:true}).click();
+ for(let n=Number(await dial.locator('b').innerText());n>1;n=Number(await dial.locator('b').innerText()))await party(gm).getByRole('button',{name:'Гексов на день −',exact:true}).click();
+ await party(gm).getByRole('button',{name:'Применить',exact:true}).click();await shut(gm);
+ await row(a,'Назначьте роли').getByRole('button').click();await roleField(a,'Ada').waitFor();await selectRole(a,'Ada','supportAll');await party(a).waitFor({state:'hidden'});
+ await row(b,'Назначьте роли').getByRole('button').click();await roleField(b,'Bram').waitFor();await selectRole(b,'Bram','shortcut');await party(b).waitFor({state:'hidden'});
+ await row(gm,'Пройдите проверки').waitFor();assert.equal(await row(gm,'Пройдите проверки').getByRole('button').count(),0);await dayBtn(gm,'Роли').click();assert.ok(await day(gm).locator('.cp-roll-role').first().isVisible(),'GM retains explicit manual role action even while the status waits for players');await dayBtn(gm,'Встречи').click();assert.ok(await day(gm).locator('[data-crow-travel-roll]').isVisible(),'manual check remains available before contextual action');
+ await panel(a).getByRole('button',{name:'Проверить роль · Ada',exact:true}).waitFor();assert.match(await row(a,'Пройдите проверки').innerText(),/Помощники.*Проводник/s);assert.equal(await panel(b).getByRole('button',{name:'Проверить роль · Bram',exact:true}).count(),0);
+ await gm.evaluate(()=>{window.__statusRand=Math.random;Math.random=()=>.999});
+ await panel(a).getByRole('button',{name:'Проверить роль · Ada',exact:true}).click();await panel(b).getByRole('button',{name:'Проверить роль · Bram',exact:true}).waitFor();assert.equal(await party(a).isVisible(),false);
+ await panel(a).getByRole('button',{name:'Проверить роль · Ada',exact:true}).waitFor({state:'detached'});await row(a,'Пройдите проверки').waitFor();assert.equal(await row(a,'Пройдите проверки').getByRole('button').count(),0,'A waits for B without a foreign roll control');assert.equal(await row(a,'Проложите путь').count(),0,'A cannot see a false next phase after rolling own role');await identical(a);
+ await open(b);await party(b).getByRole('button',{name:'Проверить роль · Bram',exact:true}).click();
+ await party(b).getByRole('button',{name:'Проверить роль · Bram',exact:true}).waitFor({state:'detached'});await shut(b);
+ await row(gm,'Мастер определяет случайные встречи').waitFor();assert.equal(await dayBtn(gm,'Бросить').count(),1,'one equivalent visible travel roll');assert.equal(await day(gm).locator('[data-crow-travel-roll]').isVisible(),false);assert.ok(await dayBtn(gm,'Пропустить (решение мастера)').isVisible());
+ await row(gm,'Мастер определяет случайные встречи').getByRole('button',{name:'Бросить',exact:true}).click();
+ await row(gm,'Мастер определяет случайные встречи').getByRole('button',{name:'Бросить',exact:true}).click();
+ await prompt(gm,'Проложите путь');assert.equal(await row(gm,'Проложите путь').getByRole('button').count(),0,'GM waits for path');
+ await prompt(a,'Проложите путь');await row(a,'Проложите путь').getByRole('button',{name:'На карте',exact:true}).click();await clickVttNeighbor(a,3);
+ await prompt(gm,'Мастер подтверждает путь');await prompt(a,'Мастер подтверждает путь');assert.equal(await row(a,'Мастер подтверждает путь').getByRole('button').count(),0);
+ await row(gm,'Мастер подтверждает путь').getByRole('button',{name:'Подтвердить',exact:true}).click();
+ await gm.locator('[data-vtt-party="1,0"]').waitFor({state:'attached'});
+ await prompt(gm,'Разбейте лагерь');await prompt(a,'Разбейте лагерь');assert.equal(await row(gm,'Разбейте лагерь').getByRole('button').count(),0);assert.ok(await day(gm).locator('.cp-camp-request').isVisible(),'GM retains manual camp control');if(await day(a).getAttribute('data-crows-day-page')!=='camp')assert.equal(await day(a).locator('.cp-camp-request').isVisible(),false,'guest contextual camp action replaces generic duplicate');
+ await identical(a);await recordFrame(gm,'party-status-shared-gm');await recordFrame(a,'party-status-shared-guest');
+ await row(a,'Разбейте лагерь').getByRole('button',{name:'Лагерь',exact:true}).click();
+ await gm.locator('[data-crow-rest-plan-summary]').waitFor();await prompt(a,'Определите занятия на отдыхе');await prompt(gm,'Определите занятия на отдыхе');
+ assert.equal(await row(gm,'Определите занятия на отдыхе').getByRole('button').count(),0,'GM is waiting for personal rest choices');assert.equal(await row(a,'Завершите отдых').getByRole('button').count(),0,'guest cannot confirm rest for others');
+ assert.equal(await panel(gm).locator('.cr-trail').count(),0,'camp hides daily passage');
+ await identical(a);await row(gm,'Завершите отдых').getByRole('button',{name:'Подтвердить',exact:true}).waitFor();
+ await row(gm,'Завершите отдых').getByRole('button',{name:'Подтвердить',exact:true}).click();
+ await gm.waitForFunction(()=>!document.querySelector('[data-crow-rest-plan-summary]'));
+
+ assert.deepEqual(errors,[]);
+ console.log('PASS shared closed-panel/modal status, private personal role actions, GM-only encounters and confirmation, guest route/camp and actual exhaustion');
+}finally{await close()}

@@ -6,7 +6,7 @@ const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
 const costIsValid = value => Number.isSafeInteger(value) && value >= 1;
 const emptyRoster = {version:1, passengerSlots:defaultPassengerSlots, vehicles:[], members:[], cargo:[], receipts:[]};
-export const isRosterAction = action => ['roster-add-vehicle','roster-rename-vehicle','roster-remove-vehicle',
+export const isRosterAction = action => ['roster-add-vehicle','roster-set-vehicle-owner','roster-set-vehicle-stash','roster-rename-vehicle','roster-remove-vehicle',
   'roster-set-member','roster-set-passenger-slots','roster-set-cargo','roster-add-pet','roster-set-harness',
   'roster-set-vehicle-stamina','roster-set-pet-stamina'].includes(action.kind);
 
@@ -23,8 +23,12 @@ function readChange(action) {
     case 'roster-add-vehicle': {
       const label = typeof action.label === 'string' ? action.label.trim() : '';
       return isCrowsVehicleType(action.vehicleType) && label.length <= 80
-        ? [action.kind, action.vehicleType, label] : null;
+        ? (action.ownerId===undefined?[action.kind, action.vehicleType, label]:typeof action.ownerId==='string'?[action.kind,action.vehicleType,label,action.ownerId]:null) : null;
     }
+    case 'roster-set-vehicle-owner':
+      return isId(action.vehicleId) && typeof action.ownerId==='string' ? [action.kind,action.vehicleId,action.ownerId] : null;
+    case 'roster-set-vehicle-stash':
+      return isId(action.vehicleId)&&(action.stashId===null||isId(action.stashId))?[action.kind,action.vehicleId,action.stashId]:null;
     case 'roster-rename-vehicle': {
       const label = typeof action.label === 'string' ? action.label.trim() : null;
       return isId(action.vehicleId) && label !== null && label.length <= 80
@@ -133,7 +137,7 @@ function vehicleSpeed(vehicle, roster) {
 export function crowTravelProjection(roster,activeIds,inventory,legacyAssets=[]){
   const active=new Set(activeIds);
   const pets=(roster?.pets??[]).filter(p=>!p.stashId&&active.has(p.heroId));
-  const vehicles=roster?.vehicles??[];
+  const vehicles=(roster?.vehicles??[]).filter(v=>!v.stashId&&(!v.ownerId||active.has(v.ownerId)));
   if(!pets.length&&!vehicles.length)return undefined; // old untyped-only campaigns retain their established pooled assets
   const assignments=activeIds.map(id=>{
     const member=roster.members?.find(m=>m.heroId===id);
@@ -154,7 +158,7 @@ export function crowTravelProjection(roster,activeIds,inventory,legacyAssets=[])
   // assigned modern roster. These physical assets remain available alongside
   // typed riders; exclude any same-ID roster animal or vehicle to avoid counting
   // an already migrated carrier twice. Expose only aggregate capacity/speed.
-  const typedIds=new Set([...(roster?.pets??[]),...vehicles].map(a=>a.id));
+  const typedIds=new Set([...(roster?.pets??[]),...(roster?.vehicles??[])].map(a=>a.id));
   const legacy=legacyAssets.filter(a=>active.has(a.holder)&&!typedIds.has(a.id)&&!a.typedPet&&a.seats>0&&(a.kind==='horse'||a.kind==='cart'));
   return {assignments,...(animalSpeed!==undefined&&{animalSpeed}),...(legacy.length&&{legacySeats:legacy.reduce((n,a)=>n+a.seats,0),legacySpeed:Math.min(...legacy.map(a=>a.speed))})};
 }
@@ -165,21 +169,23 @@ export function readStoredRoster(value, cards) {
       !Array.isArray(value.vehicles) || !Array.isArray(value.members) || !Array.isArray(value.receipts)) {
     throw new Error('Invalid saved roster');
   }
+  const heroes = new Set(cards.map(card => card.id));
   const ids = new Set();
   const vehicles = value.vehicles.map(vehicle => {
     if (!isId(vehicle?.id) || ids.has(vehicle.id) || !isCrowsVehicleType(vehicle.type) ||
         typeof vehicle.label !== 'string' || vehicle.label.length > 80 ||
+        (vehicle.ownerId!==undefined&&!heroes.has(vehicle.ownerId)) ||
+        (vehicle.stashId!==undefined&&(!vehicle.ownerId||!isId(vehicle.stashId))) ||
         (vehicle.stamina !== undefined && (!Number.isSafeInteger(vehicle.stamina) || vehicle.stamina < 0 ||
           vehicle.stamina > crowsVehicleCatalog[vehicle.type].stamina)) ||
         (vehicle.cargoSlots !== undefined && (!Number.isSafeInteger(vehicle.cargoSlots) || vehicle.cargoSlots < 0))) {
       throw new Error('Invalid saved roster vehicle');
     }
     ids.add(vehicle.id);
-    return {id:vehicle.id, type:vehicle.type, label:vehicle.label,
+    return {id:vehicle.id, type:vehicle.type, label:vehicle.label,...(vehicle.ownerId&&{ownerId:vehicle.ownerId}),...(vehicle.stashId&&{stashId:vehicle.stashId}),
       ...(vehicle.stamina !== undefined && {stamina:vehicle.stamina}),
       ...(vehicle.cargoSlots !== undefined && {cargoSlots:vehicle.cargoSlots})};
   });
-  const heroes = new Set(cards.map(card => card.id));
   if (value.pets !== undefined && !Array.isArray(value.pets)) throw new Error('Invalid saved roster pets');
   const petIds = new Set();
   const pets = (value.pets ?? []).map(pet => {
@@ -229,10 +235,14 @@ export function readStoredRoster(value, cards) {
     return {entryId:row.entryId,...(row.petId ? {petId:row.petId} : {vehicleId:row.vehicleId}),
       quantity:row.quantity,stackSize:row.stackSize,slotsPerStack:row.slotsPerStack};
   });
+  if(vehicles.some(v=>v.stashId&&((v.cargoSlots??0)>0||members.some(m=>m.vehicleId===v.id)||
+    pets.some(p=>p.vehicleId===v.id)||cargo.some(p=>p.vehicleId===v.id))))throw new Error('Invalid parked vehicle');
   return {version:1, passengerSlots:value.passengerSlots ?? defaultPassengerSlots, vehicles, members, cargo, receipts,...(pets.length && {pets})};
 }
 
-export function applyRosterAction(roster = emptyRoster, action, actor, cards, canManage, revision, inventory) {
+export function applyRosterAction(roster = emptyRoster, action, actor, cards, canManage, revision, inventory, activeIds=cards.map(card=>card.id),reachableStashes=[],legacyGlobalStock=true) {
+  const active=new Set(activeIds);
+  const activeVehicle=v=>v&&!v.stashId&&(!v.ownerId||active.has(v.ownerId));
   const change = readChange(action);
   if (!change) return null;
   const [kind, target, mode, vehicleId] = change;
@@ -240,6 +250,9 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   const cargoEntry = kind === 'roster-set-cargo' ? inventory?.entries.find(row => row.id === target) : undefined;
   if (kind === 'roster-set-member' || kind === 'roster-add-pet') {
     if (!cards.some(card => card.id === target) || !canManage(target)) return null;
+  } else if (kind==='roster-set-vehicle-stash') {
+    const vehicle=roster.vehicles.find(v=>v.id===target);
+    if(!vehicle?.ownerId||!canManage(vehicle.ownerId))return null;
   } else if (kind === 'roster-set-pet-stamina') {
     const pet = roster.pets?.find(row => row.id === target);
     if (!pet || !canManage(pet.heroId)) return null;
@@ -259,7 +272,25 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   if (kind === 'roster-add-vehicle') {
     if (roster.vehicles.some(vehicle => vehicle.id === action.requestId) ||
         roster.pets?.some(pet => pet.id === action.requestId)) return null;
-    return {...next, vehicles:[...roster.vehicles,{id:action.requestId,type:target,label:mode,cargoSlots:0}]};
+    if(vehicleId!==undefined&&!cards.some(card=>card.id===vehicleId&&!card.archived&&canManage(card.id)))return null;
+    return {...next, vehicles:[...roster.vehicles,{id:action.requestId,type:target,label:mode,cargoSlots:0,...(vehicleId&&{ownerId:vehicleId})}]};
+  }
+  if (kind === 'roster-set-vehicle-owner') {
+    const vehicle=roster.vehicles.find(v=>v.id===target);
+    // Shared legacy vehicles retain their existing location; assign only to a
+    // hero in the same party, never teleport a loaded vehicle across locations.
+    if(!vehicle||!cards.some(card=>card.id===mode&&!card.archived&&canManage(card.id))||!active.has(mode)||!activeVehicle(vehicle))return null;
+    return {...next,vehicles:roster.vehicles.map(v=>v===vehicle?{...v,ownerId:mode}:v)};
+  }
+  if(kind==='roster-set-vehicle-stash'){
+    const v=roster.vehicles.find(v=>v.id===target);
+    // Empty vehicle parking is a physical action at the current hex only.
+    // The existing loading authority continues to own all cargo allocations.
+    if(!active.has(v.ownerId)||v.stashId&&!reachableStashes.includes(v.stashId)||mode!==null&&!reachableStashes.includes(mode)||
+      roster.members.some(m=>m.vehicleId===target)||roster.pets?.some(p=>p.vehicleId===target)||
+      roster.cargo?.some(p=>p.vehicleId===target)||cargoWeight(v.id,v.cargoSlots,roster.cargo,inventory)>0n)return null;
+    const {stashId:_old,...unparked}=v;
+    return {...next,vehicles:roster.vehicles.map(row=>row===v?{...unparked,...(mode&&{stashId:mode})}:row)};
   }
   if (kind === 'roster-add-pet') {
     if (roster.pets?.some(row => row.id === action.requestId) || roster.vehicles.some(row => row.id === action.requestId)) return null;
@@ -272,7 +303,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     if (mode !== null) {
       const vehicle = roster.vehicles.find(row => row.id === mode);
       const descriptor = crowsPetCatalog[pet.type];
-      if (!isDraftVehicle(vehicle) || !('draftSlots' in descriptor) || pet.stamina === 0 ||
+      if (!activeVehicle(vehicle) || !active.has(pet.heroId) || !isDraftVehicle(vehicle) || !('draftSlots' in descriptor) || pet.stamina === 0 ||
           roster.members.some(member => member.petId === pet.id) || (pet.vehicleId && pet.vehicleId !== mode) ||
           cargoWeight(pet.id,0,roster.cargo,inventory) > descriptor.draftSlots) return null;
     }
@@ -311,16 +342,28 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   }
   if (kind === 'roster-set-cargo') {
     const existing = (roster.cargo ?? []).find(row => row.entryId === target);
-    if (existing?.petId && !canManage(roster.pets?.find(row => row.id === existing.petId)?.heroId)) return null;
+    // Stock reservations are physical cargo, not a way to move custody
+    // remotely. A travelling hero is at the party hex; an away hero shares
+    // location only with their own carried assets (other homes may differ).
+    // Stashed pet cargo must remain tied to that exact stash. A shared
+    // legacy vehicle follows the party, never a remote holder.
+    const heroLocation=id=>active.has(id)?'party':'hero:'+id;
+    const stockLocation=cards.some(card=>card.id===cargoEntry.holder)
+      ?heroLocation(cargoEntry.holder):cargoEntry.holder==='shared'&&legacyGlobalStock?'party':'stash:'+cargoEntry.holder;
+    const petLocation=pet=>pet?.stashId?'stash:'+pet.stashId:pet?heroLocation(pet.heroId):undefined;
+    const vehicleLocation=v=>v?.stashId?'stash:'+v.stashId:v?(v.ownerId?heroLocation(v.ownerId):'party'):undefined;
+    const oldPet=roster.pets?.find(pet=>pet.id===existing?.petId);
+    const oldVehicle=roster.vehicles.find(v=>v.id===existing?.vehicleId);
+    if (existing?.petId && (!oldPet||!canManage(oldPet.heroId)||petLocation(oldPet)!==stockLocation)) return null;
+    if(existing?.vehicleId&&(!oldVehicle||oldVehicle.stashId||vehicleLocation(oldVehicle)!==stockLocation))return null;
     const cargo = (roster.cargo ?? []).filter(row => row.entryId !== target);
     if (mode === null) return {...next,cargo};
     const {quantity,stackSize,slotsPerStack} = action;
-    const oldPet=roster.pets?.find(row=>row.id===existing?.petId);
     if(oldPet?.stashId&&action.petId!==oldPet.id)return null;
     if (quantity > cargoEntry.quantity) return null;
     if (action.petId) {
       const pet = roster.pets?.find(row => row.id === mode);
-      if (!pet || pet.stamina === 0 || !canManage(pet.heroId)) return null;
+      if (!pet || pet.stamina === 0 || !canManage(pet.heroId)||petLocation(pet)!==stockLocation) return null;
       if(pet.stashId && cargoEntry.holder!==pet.stashId) return null;
       cargo.push({entryId:target,petId:mode,quantity,stackSize,slotsPerStack});
       const before = cargoWeight(mode,0,roster.cargo,inventory);
@@ -328,7 +371,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
       return after > before && after > itemSlots(pet,roster) ? null : {...next,cargo};
     }
     const vehicle = roster.vehicles.find(row => row.id === mode);
-    if (!vehicle || vehicle.stamina === 0) return null;
+    if (!vehicle||vehicle.stashId||vehicle.stamina === 0 || vehicleLocation(vehicle)!==stockLocation) return null;
     cargo.push({entryId:target,vehicleId:mode,quantity,stackSize,slotsPerStack});
     const before = cargoWeight(vehicle.id,vehicle.cargoSlots,roster.cargo,inventory);
     const after = cargoWeight(vehicle.id,vehicle.cargoSlots,cargo,inventory);
@@ -348,7 +391,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   }
   if (member.vehicleId && (current?.vehicleId !== vehicleId || current.mode !== mode)) {
     const vehicle = roster.vehicles.find(entry => entry.id === vehicleId);
-    if (!vehicle || vehicleSpeed(vehicle,roster) === undefined) return null;
+    if (!active.has(target)||!activeVehicle(vehicle) || vehicleSpeed(vehicle,roster) === undefined) return null;
     if (vehicleCapacity(vehicle,roster,inventory).overload !== 0n) return null;
     const capacity = vehicleCapacity(vehicle,{...roster,members},inventory);
     if (mode === 'driver' && capacity.driverOccupied) return null;
@@ -357,17 +400,20 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   return {...next,members:[...members,member]};
 }
 
-export function rosterView(roster = emptyRoster, cards, master = false, inventory, stores = [{id:'shared'}]) {
+export function rosterView(roster = emptyRoster, cards, master = false, inventory, stores = [{id:'shared'}], activeIds=cards.map(card=>card.id)) {
   const allowed = new Set(cards.map(card => card.id));
   const visibleStores=new Set(stores.map(s=>s.id));
+  const active=new Set(activeIds);
+  const visibleVehicles=roster.vehicles.filter(v=>master||!v.ownerId||(!v.stashId&&active.has(v.ownerId))||allowed.has(v.ownerId));
+  const visibleVehicleIds=new Set(visibleVehicles.map(v=>v.id));
   const stock = (inventory?.entries ?? []).filter(row => (allowed.has(row.holder) || visibleStores.has(row.holder)) &&
     (row.quantity > 0 || (roster.cargo ?? []).some(load => load.entryId === row.id)));
   const readableStock = new Set(stock.map(row => row.id));
   const cargo = (roster.cargo ?? []).filter(load => readableStock.has(load.entryId) &&
-      (!load.petId || roster.pets?.some(pet => pet.id === load.petId && (master || allowed.has(pet.heroId)) && (!pet.stashId||visibleStores.has(pet.stashId)))));
+      (!load.vehicleId||visibleVehicleIds.has(load.vehicleId)) && (!load.petId || roster.pets?.some(pet => pet.id === load.petId && (master || allowed.has(pet.heroId)) && (!pet.stashId||visibleStores.has(pet.stashId)))));
   const visibleLoadIds = new Set(cargo.map(load=>load.entryId));
   return {
-    ...(master && {passengerSlots:roster.passengerSlots}),
+    ...(master && {passengerSlots:roster.passengerSlots,vehicleOwnerChoices:[...active]}),
     petSheets:(roster.pets??[]).filter(pet=>allowed.has(pet.heroId)&&(!pet.stashId||visibleStores.has(pet.stashId))).map(pet=>{
       const {id,heroId,type,label,stamina,stashId,vehicleId}=pet;
       const visibleStash=stashId&&stores.some(store=>store.id===stashId);
@@ -402,15 +448,16 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
       ...(gear?.itemId&&{gear:{itemId:gear.itemId}}),
       ...(visibleLoadIds.has(id)&&gear?.catalogue&&{catalogue:gear.catalogue})})),
     cargo,
-    vehicles:roster.vehicles.map(vehicle => {
+    vehicles:visibleVehicles.map(vehicle => {
       const capacity = vehicleCapacity(vehicle, roster, inventory);
       const speed = vehicleSpeed(vehicle,roster);
-      return {id:vehicle.id,type:vehicle.type,label:vehicle.label,driverOccupied:capacity.driverOccupied,
+      return {id:vehicle.id,type:vehicle.type,label:vehicle.label,...(vehicle.ownerId&&{ownerId:vehicle.ownerId}),...(vehicle.stashId&&(visibleStores.has(vehicle.stashId)?{stashId:vehicle.stashId}:{locationUnavailable:true})),
+        ...(vehicle.stashId&&{parked:true}),...(vehicle.ownerId&&!active.has(vehicle.ownerId)&&!vehicle.stashId&&{atBase:true}),driverOccupied:capacity.driverOccupied,
         ...(vehicle.stamina === 0 && {unavailable:true}),
         ...(speed !== undefined && {speed}),
         ...(capacity.places !== undefined && {freeSeats:Math.max(0,capacity.places-capacity.passengers)}),
         ...(capacity.overload > 0n && {overloaded:true,...(master && {overloadSlots:capacity.overload.toString()})}),
-        ...(master && {stamina:vehicle.stamina ?? crowsVehicleCatalog[vehicle.type].stamina,
+        ...((master||allowed.has(vehicle.ownerId)) && {stamina:vehicle.stamina ?? crowsVehicleCatalog[vehicle.type].stamina,
           cargoSlots:visibleCargoSlots(capacity.cargo),passengers:capacity.passengers})};
     })
   };

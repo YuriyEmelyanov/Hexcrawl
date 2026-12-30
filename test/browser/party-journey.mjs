@@ -44,7 +44,7 @@ try{
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
   const widget=p.locator('.jr-crows-widget');const bounds=await widget.boundingBox()
   const date=await p.locator('.vtt-map-widgets .vtt-calendar-widget').first().boundingBox()
-  if(Math.abs(bounds.width-date.width)>1||bounds.height>86||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
+  if((width>900?bounds.width<=date.width:Math.abs(bounds.width-date.width)>1)||bounds.height>125||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
   if(!await widget.evaluate(n=>n.scrollWidth===n.clientWidth))throw Error('Party overflow '+width+' '+await widget.evaluate(n=>JSON.stringify({scroll:n.scrollWidth,client:n.clientWidth,children:[...n.children].map(c=>({class:c.className,rect:c.getBoundingClientRect().toJSON()}))})))
   if(await widget.locator('[data-lane=party] img').count()!==4||await widget.locator('[data-lane=gear] svg').count()!==3)throw Error('Missing party markers')
   if(width<=900){
@@ -85,7 +85,7 @@ try{
  await p.goto(origin+'?lang=ru&trip=caravan')
  const widget=p.locator('.jr-crows-widget')
  await widget.locator('.jr-role-overflow').filter({hasText:'+8'}).waitFor()
- if((await widget.boundingBox()).height>86)throw Error('Large party overflow')
+ if((await widget.boundingBox()).height>125)throw Error('Large party overflow')
  await w.click()
  if(await D.locator('.jr-token').count()!==11)throw Error('Party must open directly to all eleven heroes')
  if(await D.locator('[data-members]').count())throw Error('Crows has duplicate membership navigation')

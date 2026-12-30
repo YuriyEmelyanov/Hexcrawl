@@ -1,6 +1,5 @@
-import {Ridge,TravelSign} from './PartyMarks'
 import {useState} from 'react'
-import {pace,movementLabel,travelPaceLocked,canChooseDailyPace,type Journey} from './expedition'
+import {pace,travelPaceLocked,canChooseDailyPace,type Journey} from './expedition'
 import {travelDay,reachablePrefix,type Day} from './crowsDay'
 import {terrainNames} from './rendering/terrainNames'
 import {VTT_WEATHER} from './vttWeather'
@@ -16,14 +15,20 @@ export const hexes=(n:number,ru:boolean)=>n+' '+(ru?plural(n,['гекс','гек
 export const miles=(n:number,ru:boolean)=>n+' '+(ru?plural(n,['миля','мили','миль']):'mi')
 
 function Trail({j,ru}:Props){
- const result=pace(j),{total,excess}=result.day!,spent=j.day!.spent
+ const result=pace(j),{total,excess,left}=result.day!,spent=j.day!.spent
  const beyond=j.master&&excess?j.steps-reachablePrefix(j,result.calculated):0
+ const span=Math.max(total,spent+j.steps),count=Math.min(10,span)
  const end=beyond?spent+j.steps-beyond:total
- const count=Math.max(1,Math.min(10,Math.max(total,spent+j.steps)))
- return <span className="cr-trail" aria-label={(ru?'Пройдено ':'Travelled ')+spent+' / '+total}>
- {Array.from({length:count},(_,i)=><i key={i} className={i<spent?'done':j.master&&i>=end?'beyond':i<spent+j.steps?'planned':''}/>)}
- {total>10&&<small>…</small>}{beyond>0&&<em>+{beyond}</em>}
+ const exact=(ru?'Пройдено ':'Travelled ')+spent+' / '+total+(ru?' · Осталось ':' · Left ')+left+(beyond?(ru?' · Сверх плана +':' · Over by +')+beyond:'')
+ return <span className="cr-trail" role="img" aria-label={exact} title={exact}>
+ {Array.from({length:count},(_,i)=>{const at=Math.floor(i*span/count);return <i key={i} className={at<spent?'done':j.master&&at>=end?'beyond':at<spent+j.steps?'planned':''}/>})}
+ {span>10&&<small>…</small>}{span===0&&<small>0</small>}
  </span>
+}
+export function DayPassage({j,ru,edit}:Props&{edit:()=>void}){
+ const safe=j.master?j:{...j,steps:0,segments:[],routeDelta:undefined},s=pace(safe),d=s.day!
+ const heading=ru?'Дневной переход':'Daily travel',content=<><span>{heading}{j.day?.manualRange!=null?' ✎':''}</span>{s.active.length||j.day?.manualRange!=null||j.day?.base!=null?s.unknownPace&&!d.ready?<small>—</small>:<Trail j={safe} ru={ru}/>:<small>—</small>}</>
+ return j.master?<button type="button" className="cr-passage" aria-label={ru?'Настроить переход':'Travel settings'} aria-description={(ru?'Пройдено ':'Travelled ')+safe.day!.spent+' / '+d.total+(ru?' · Осталось ':' · Left ')+d.left} title={(ru?'Настроить переход':'Travel settings')+' · '+safe.day!.spent+'/'+d.total} onClick={edit}>{content}</button>:<div className="cr-passage">{content}</div>
 }
 
 export function DayWidget({j,ru}:Props){
@@ -50,12 +55,26 @@ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  {j.master&&d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
  {d.excess>0&&j.clock&&j.day!.manualRange!==null&&manualRangeButton(t('Изменить дневной лимит','Change daily limit'))}</div>
 }
-export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
+export function DayPaceChoices({j,ru,busy,act}:Panel){
+ const s=pace(j),day=j.day!,d=s.day!
+ if(!canChooseDailyPace(j)||s.unknownPace&&!d.ready)return null
+ const t=(r:string,en:string)=>ru?r:en
+ return <><small className="cr-pace-instruction">{t('Выберите темп движения','Choose travel pace')}</small><div className="cr-modes" data-party-pace-picker>{modes.map(n=>{
+ const option=travelDay(j,s.calculated,n)
+ return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy||day.mode===n&&(day.manualRange===null||!j.master)} onClick={()=>act({op:'crow-pace',mode:n})}>
+ {label(n,ru)}<small>{hexes(day.manualRange===null?option.total:option.normal,ru)}</small></button>
+ })}</div></>
+}
+export function DayPanel({j,ru,busy,act}:Panel){
  const s=pace(j),d=s.day!,day=j.day!
  const paceLocked=travelPaceLocked(j),paceChoice=canChooseDailyPace(j)
  const t=(r:string,en:string)=>ru?r:en
- const h=s.walking[0]
- const source=day.base!==null||s.unknownPace?'':s.mounted?(s.animalLimit?t('животное','animal'):s.rideLimitHero?.name??t('все едут','all riding')):h&&s.slow<h.walk?(s.animalLimit?t('животное','animal'):s.rideLimitHero?.name??t('транспорт','transport')):h?h.name+(h.over?t(' · раны',' · wounds'):''):''
+ const ride=j.crowTravel?.assignments.filter(a=>a.mode!=='foot')??[]
+ const candidates=[...(!s.mounted?s.walking.map(h=>({name:h.name,speed:h.walk})):[]),...ride.flatMap(a=>{const h=s.active.find(h=>h.id===a.id);return h&&typeof a.speed==='number'?[{name:h.name,speed:a.speed}]:[]})]
+ const slow=candidates.filter(h=>h.speed===s.calculated)
+ const limited=day.base===null&&day.manualRange===null&&!s.unknownPace&&candidates.some(h=>s.calculated!==null&&h.speed>s.calculated)&&!(s.animalLimit||j.crowTravel?.legacySpeed===s.calculated)
+ const source=limited&&slow.length?(slow.length===1?slow[0].name:t('Медленные герои','Slower heroes')):''
+ const names=slow.map(h=>h.name).join(', ')
  const terrain=Array.from(new Set(j.segments.map(x=>x.terrain).filter(Boolean))).map(id=>terrainNames[id as keyof typeof terrainNames]?.[ru?'ru':'en']||({lake:t('Озеро','Lake'),sea:t('Море','Sea')}[id]||id))
  const weather=VTT_WEATHER[j.weather as keyof typeof VTT_WEATHER]
  const effects=[
@@ -72,21 +91,14 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
   !!day.terrain&&t('местность ','terrain ')+signed(day.terrain)
  ].filter(Boolean).join(' · ')
  return <section className="cr-panel">
- <button className="cr-heading" disabled={!j.master} onClick={edit} aria-label={t('Настроить переход','Travel settings')}>
- <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span aria-hidden="true">✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
- <Ridge/></button>
+ {source&&<small className="cr-limiter" title={names}>{t('Темп ограничивает: ','Pace limited by: ')}{source}</small>}
  {s.unknownPace&&!d.ready ? <small>{t('Проверьте скорость и назначенный транспорт или задайте ход вручную.','Check walking speed and assigned transport or set the range manually.')}</small> : <>
- {!j.master&&!paceChoice&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}
- {day.manualRange!==null&&j.master&&!paceLocked&&<small>{hexes(d.total,ru)} · {t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
- {j.master&&paceLocked&&<div className="cr-locked-mode">{label(day.mode,ru)} · {hexes(d.total,ru)} · {t('До конца отдыха','Until rest completes')}</div>}
- {paceChoice&&<div className="cr-modes" data-party-pace-picker>{modes.map(n=>{
- const option=travelDay(j,s.calculated,n)
- return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy||day.mode===n&&(day.manualRange===null||!j.master)} onClick={()=>act({op:'crow-pace',mode:n})}>
- {label(n,ru)}<small>{hexes(day.manualRange===null?option.total:option.normal,ru)}</small></button>
- })}</div>}
+ {!j.master&&!paceChoice&&<div>{label(day.mode,ru)}</div>}
+ {day.manualRange!==null&&j.master&&!paceLocked&&<small>{t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
+ {j.master&&paceLocked&&<div className="cr-locked-mode" title={t('Темп закреплён до отдыха','Pace locked until rest')}>{label(day.mode,ru)}</div>}
+ <DayPaceChoices j={j} ru={ru} busy={busy} act={act}/>
  <details className="cr-info"><summary>
- <Trail j={j} ru={ru}/>
- <span>{j.master&&d.excess?t('Сверх плана +','Over by ')+(j.master?j.steps-reachablePrefix(j,s.calculated):d.excess):j.steps?t('По плану останется ','Planned left ')+hexes(d.remaining,ru):t('Осталось ','Left ')+hexes(d.left,ru)} · {day.manualRange!==null?t('Вручную','Manual'):'EN '+d.en}</span>
+ <span>{day.manualRange!==null?t('Вручную','Manual')+' · ':''}EN {d.en}</span>
  </summary>
  <div>{hexes(d.total,ru)} · {miles(d.miles,ru)} · {t('Пройдено ','Travelled ')}{day.spent}</div>
  {j.steps>0&&<DayTrip j={j} ru={ru}/>}

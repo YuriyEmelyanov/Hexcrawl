@@ -58,3 +58,46 @@ test('all generated PT3 kits including Dog and Goat transfer without issuing a s
   }finally{Math.random=random;}
   assert.deepEqual([...companions].sort(),['dog','goat']);
 });
+
+test('owned vehicle, its harness and cargo remap without copying foreign occupants or original IDs',()=>{
+  const bundle=fixture(),v=crypto.randomUUID(),p=crypto.randomUUID(),r=crypto.randomUUID();
+  bundle.items.push({id:r,name:'Rope',quantity:1,gear:{width:1,stack:1}});
+  bundle.vehicles=[{id:v,type:'cart',label:'Old cart',stamina:22,cargoSlots:0}];
+  bundle.pets=[{id:p,type:'draft-horse',label:'Dust',stamina:8,vehicleId:v}];
+  bundle.cargo=[{entryId:r,vehicleId:v,quantity:1,stackSize:1,slotsPerStack:1}];
+  const copy=remapCrowPortable(bundle);
+  assert.ok(copy);
+  assert.notEqual(copy.vehicles[0].id,v);
+  assert.equal(copy.vehicles[0].stamina,22);
+  assert.equal(copy.pets[0].vehicleId,copy.vehicles[0].id);
+  assert.equal(copy.cargo[0].vehicleId,copy.vehicles[0].id);
+  assert.notEqual(copy.cargo[0].entryId,r);
+  assert.equal(readCrowPortable({...bundle,vehicles:[{...bundle.vehicles[0],ownerId:'foreign'}]}),null);
+});
+
+test('room import/export recreates owned vehicle with same cargo and harness relationships',async()=>{
+  const {exportCrowHero,nextRoom}=await import('../scripts/vtt-preview/room-model.mjs');
+  const {createHash}=await import('node:crypto');
+  const digestMap=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const options={sharedHeroControl:true,digestMap};
+  const bundle=fixture(),v=crypto.randomUUID(),p=crypto.randomUUID(),r=crypto.randomUUID();
+  bundle.items.push({id:r,name:'Rope',quantity:1,gear:{width:1,stack:1}});
+  bundle.vehicles=[{id:v,type:'cart',label:'Old cart',stamina:22,cargoSlots:0}];
+  bundle.pets=[{id:p,type:'draft-horse',label:'Dust',stamina:8,vehicleId:v}];
+  bundle.cargo=[{entryId:r,vehicleId:v,quantity:1,stackSize:1,slotsPerStack:1}];
+  const base={state:{mapMode:'crows',revision:0}},action={kind:'import-crow-hero',requestId:crypto.randomUUID(),bundle};
+  const room=await nextRoom(base,action,true,options);
+  assert.ok(room);
+  const owner=room.heroCards[0].id,vehicle=room.roster.vehicles[0],pet=room.roster.pets[0];
+  assert.equal(vehicle.ownerId,owner);assert.notEqual(vehicle.id,v);
+  assert.equal(pet.vehicleId,vehicle.id);assert.equal(pet.heroId,owner);
+  assert.equal(room.roster.cargo[0].vehicleId,vehicle.id);
+  assert.ok(room.inventory.entries.some(i=>i.id===room.roster.cargo[0].entryId&&i.holder===owner));
+  assert.equal(await nextRoom(room,action,true,options),room);
+  const exported=await exportCrowHero(room,owner,true);
+  assert.ok(exported);
+  assert.equal(exported.vehicles[0].stamina,22);
+  assert.equal(exported.vehicles[0].id,exported.pets[0].vehicleId);
+  assert.equal(exported.vehicles[0].id,exported.cargo[0].vehicleId);
+  assert.ok(!('ownerId' in exported.vehicles[0]));
+});

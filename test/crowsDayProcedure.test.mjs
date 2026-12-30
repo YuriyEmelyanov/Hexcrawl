@@ -217,6 +217,27 @@ test('specific NPC prepaid first day does not produce second wage; next day uses
  const paid=action(second,'crow-wages-pay',{hero:hench,payer:one});assert.ok(paid);assert.equal(qty(paid,money),30);assert.equal(action(paid,'crow-wages-pay',{hero:hench,payer:one}),null);
 });
 
+test('public role readiness exposes only unfinished risky checks, and safe roles never wait for a roll',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'supportAll',stat:'mind',targets:[two]});assert.ok(r);
+ r=action(r,'crow-role',{hero:two,task:'shortcut',stat:'agility'});assert.ok(r);
+ const own=()=>expeditionView(r,[r.heroCards[0]]),hero=(view,id)=>view.heroes.find(h=>h.id===id);
+ assert.equal(hero(own(),one).roleCheckPending,true);assert.equal(hero(own(),two).roleCheckPending,true);
+ assert.equal(hero(own(),two).roleCanRoll,undefined);assert.equal(hero(own(),two).roleOutcome,undefined);
+ assert.ok(!own().procedureRoles.some(x=>x.hero===two),'foreign task and roll are not projected');
+ r=action(r,'crow-role-roll',{hero:one},false,[r.heroCards[0]],()=>.9);assert.ok(r);
+ assert.equal(hero(own(),one).roleCheckPending,undefined);assert.equal(hero(own(),one).roleCommitted,true);
+ assert.equal(hero(own(),two).roleCheckPending,true);assert.equal(hero(own(),two).roleOutcome,undefined);
+ r=action(r,'crow-role-roll',{hero:two},false,[r.heroCards[1]],()=>.9);assert.ok(r);
+ assert.equal(hero(own(),two).roleCheckPending,undefined);assert.equal(hero(own(),two).roleCommitted,true);
+ assert.equal(hero(own(),two).roleOutcome,undefined);
+ // Safe normal route never needs a role check even before the travel action applies it.
+ let safe=setup();safe.room=action(safe.room,'crow-role',{hero:safe.one,task:'normalRoute'});
+ const safeView=expeditionView(safe.room,[safe.room.heroCards[1]]);
+ assert.equal(hero(safeView,safe.one).roleCheckPending,undefined);
+ assert.equal(hero(safeView,safe.one).roleCommitted,undefined);
+});
+
 test('four-person party: first scout check leaves the two unassigned members editable until travel checks',()=>{
  let {room:r,one:guide,two:scout,hench:other}=setup();
  // Four ordinary PCs, two unassigned when the scout rolls.

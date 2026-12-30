@@ -18480,7 +18480,7 @@ export function App() {
             {showVttPanelTabs&&showVttDiceWidget&&<button type="button" className="vtt-dice-widget" data-vtt-dice-widget aria-controls="vtt-dice-widget-panel" aria-expanded="false" aria-label={VTT_TOOLBAR_LABELS[language].dice} title={VTT_TOOLBAR_LABELS[language].dice}><img src="/workspace/dice.svg" alt="" aria-hidden="true"/><small data-dice-widget-caption>{VTT_TOOLBAR_LABELS[language].dice}</small></button>}
             {!vttAsPlayer && vttReady && vttView?.expedition && (vttParty || vttView.mapMode === 'crows') &&
               <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy}
-                showWidget={Boolean(vttParty)} send={a=>sendVttAction('expedition',a)} rosterView={vttView.roster} sendRoster={({kind,...action})=>sendVttAction(kind,action)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}}
+                players={vttView.heroPlayers} assignments={vttView.heroAssignments} pendingMovement={vttView.proposal!=null} showWidget={Boolean(vttParty)} send={a=>sendVttAction('expedition',a)} rosterView={vttView.roster} sendRoster={({kind,...action})=>sendVttAction(kind,action)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}}
                 create={name=>sendVttAction('create-hero',{id:crypto.randomUUID(),card:{name,description:''}})}/>}
             {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
               <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}

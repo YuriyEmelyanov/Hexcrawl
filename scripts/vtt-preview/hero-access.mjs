@@ -83,7 +83,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   return {...view, ...(classic&&{classicHeroShell:true,classicInventory:slots}),
     ...((crows||room.state.mapMode==='classic')&&{archivedHeroCards:(room.heroCards??[])
       .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name}))}),
-    ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
+    ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores,expedition.heroes.filter(h=>!h.away).map(h=>h.id))}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : classic ? classicHolders(cards,room.expedition,()=>true,expedition.stores) : cards, room.referenceLibrary, crows ? player.id : undefined),

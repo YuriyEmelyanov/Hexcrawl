@@ -65,7 +65,7 @@ function legacy(room){
  const r=room.roster;
  return [...(r?.pets??[]).map(p=>{const type=crowsPetCatalog[p.type],ride=!p.stashId&&!p.vehicleId&&p.stamina>0&&crowsPetCanRide(p.type);
  return {id:p.id,name:p.label||type.name.ru,kind:ride?'horse':'pet',seats:+ride,speed:type.speed,holder:p.stashId??p.heroId,legacy:true,typedPet:true}}),
- ...(r?.vehicles??[]).map(v=>{const type=crowsVehicleCatalog[v.type];return {id:v.id,name:v.label||type.name.ru,holder:r.members?.find(m=>m.vehicleId===v.id&&m.mode==='driver')?.heroId||'shared',kind:type.speed?'boat':'cart',seats:0,speed:0,legacy:true}})];
+ ...(r?.vehicles??[]).map(v=>{const type=crowsVehicleCatalog[v.type];return {id:v.id,name:v.label||type.name.ru,holder:v.stashId||v.ownerId||r.members?.find(m=>m.vehicleId===v.id&&m.mode==='driver')?.heroId||'shared',kind:type.speed?'boat':'cart',seats:0,speed:0,legacy:true}})];
 }
 
 function travelEdges(room,route){
@@ -159,6 +159,8 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
    const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
    if(assignment?.tier!==undefined)result.roleCommitted=true;
+   // Public procedure readiness only: never disclose a foreign task, roll or outcome.
+   if(assignment&&assignment.tier===undefined&&travelTasks[assignment.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     result.roleCanRoll=pendingRisky?.hero===id;
@@ -190,8 +192,16 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
     ...(master&&localStashes(room)&&{remote:!stashHere(room,store)}),
     ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})};
  });
+ const visibleVehicle=a=>{
+  const vehicle=crows&&room.roster?.vehicles?.find(v=>v.id===a.id);
+  // Match roster projection: foreign transport is public while it travels
+  // with the party, not when its owner is on base or it is parked. Even a
+  // redacted synthetic asset ID would reveal the foreign physical asset.
+  return master||!vehicle?.ownerId||can(vehicle.ownerId)||
+    (!vehicle.stashId&&heroes.some(h=>h.id===vehicle.ownerId&&!h.away));
+ };
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
- .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
+ .filter(a=>visibleVehicle(a)&&(heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder)))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});
  for(const row of carried?.entries??[]){
   if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
@@ -235,6 +245,16 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(a.op==='hero'&&h){
  const {id,pace,load,limit,color,away}={...h,...a.fields,id:h.id};
  if(v.day&&(Object.hasOwn(a.fields??{},'pace')||Object.hasOwn(a.fields??{},'wounds')))return null;
+ if(away!==h.away&&room.roster){
+  const r=room.roster, futureAway=id=>id===h.id?away:Boolean(v.heroes.find(hero=>hero.id===id)?.away);
+  // A vehicle and its attached occupants/team must stay in the same location.
+  // Keep the relationship intact; GM can unseat/unhitch first.
+  if(r.vehicles.some(vehicle=>vehicle.ownerId&&!vehicle.stashId&&
+    [...r.members.filter(m=>m.vehicleId===vehicle.id).map(m=>m.heroId),
+     ...(r.pets??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>p.heroId),
+     ...(r.cargo??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>room.inventory?.entries.find(row=>row.id===p.entryId)?.holder).filter(id=>v.heroes.some(hero=>hero.id===id))]
+      .some(id=>futureAway(id)!==futureAway(vehicle.ownerId))))return null;
+ }
  const savedPace=v.day?(e.profiles.find(p=>p.id===id)?.pace??5):pace;
  e.profiles=[...e.profiles.filter(p=>p.id!==id),{id,pace:savedPace,load,limit,color,away}];
  // Before anyone's daytime checks have committed, a departed member

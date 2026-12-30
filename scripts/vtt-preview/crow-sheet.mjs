@@ -10,7 +10,7 @@ import {crowItemActivationText} from './crow-item-activation-text.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowSpellbookRecipe,minorHealingBookId} from './crow-item-activation.mjs';
 import {crowAmmoCapacity,crowAmmoId,crowWeaponRecipe} from './crow-weapon-recipes.mjs';
-import {crowsPetCatalog,crowsPetProfileId} from './crow-pet-catalog.mjs';
+import {crowsPetCatalog,crowsPetProfileId,crowsVehicleCatalog} from './crow-pet-catalog.mjs';
 import {crowEarnedLevel,planCrowCard} from './crow-advancement.mjs';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
 import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
@@ -761,7 +761,7 @@ export function createCrowSheet(host, ru) {
     host.dataset.folioSection=section;
     host.dispatchEvent(new CustomEvent('crow-folio-section',{bubbles:true,detail:section}));
   }
-  for(const [id,title] of [['sheet',tr('Игра','Play')],['about',tr('О персонаже','About')],['home',tr('Схроны','Stashes')],['pets',tr('Питомцы','Pets')]]) {
+  for(const [id,title] of [['sheet',tr('Игра','Play')],['about',tr('О персонаже','About')],['home',tr('Схроны','Stashes')],['pets',tr('Питомцы и транспорт','Pets and transport')]]) {
     const button=control(title,()=>{
       if(id==='home'){
         const home=carrying?.stores.find(store=>store.home&&store.owner===carrying.id);
@@ -1005,8 +1005,8 @@ export function createCrowSheet(host, ru) {
       for(const field of petPane.querySelectorAll('button,input,select'))field.disabled=true;
       let saved=false;
       try{saved=Boolean(await model.petAct({...action,requestId:petRequest.id,revision:model.revision}));}catch{}
-      petStatus=saved?'':tr('Не удалось сохранить. Проверьте доступ и состояние питомца.','Not saved. Check access and pet status.');
-      if(saved){petRequest=undefined;if(action.kind==='roster-add-pet'){petAdding=false;petDraftForm=undefined;}}
+      petStatus=saved?'':tr('Не удалось сохранить. Проверьте доступ, груз и местонахождение.','Not saved. Check access, cargo and location.');
+      if(saved){petRequest=undefined;if(['roster-add-pet','roster-add-vehicle'].includes(action.kind)){petAdding=false;petDraftForm=undefined;}}
       petSaving=false;refreshPets();return saved;
     }
     function card(pet,isLegacy=false){
@@ -1055,19 +1055,68 @@ export function createCrowSheet(host, ru) {
       }
       return card;
     }
+    const vehicles=model?.roster?.vehicles?.filter(v=>v.ownerId===model.id)??[];
     nodes.push(...rows.map(pet=>card(pet)),...legacy.map(pet=>card(pet,true)));
-    if(!nodes.length){const empty=document.createElement('p');empty.textContent=tr('Питомцев нет','No pets');nodes.push(empty);}
+    for(const v of vehicles){
+      const def=crowsVehicleCatalog[v.type], article=document.createElement('article');
+      article.className='crow-pet-card';article.dataset.crowVehicle=v.id;
+      const title=document.createElement('h5');title.textContent=v.label||def.name[lang];article.append(title);
+      const stats=document.createElement('div');stats.className='crow-pet-stats';
+      stats.textContent=tr('Выносливость ','Stamina ')+(v.stamina??def.stamina)+'/'+def.stamina+' · '+tr('Груз ','Cargo ')+(v.cargoSlots??0)+'/'+def.slots;
+      article.append(stats);
+      // The party panel is intentionally absent for vehicles left at base.
+      // Permit the owner to unload their own retained stock into the sheet
+      // (the normal packing authority still rejects a full backpack).
+      if(v.atBase){
+        for(const load of model.roster.cargo.filter(l=>l.vehicleId===v.id)){
+          const stock=model.roster.cargoStock.find(row=>row.id===load.entryId&&row.holder===model.id);
+          if(!stock)continue;
+          const row=document.createElement('div');row.className='jr-cargo-actions';
+          row.append(localCrowStock(stock,ru)+' ×'+load.quantity);
+          const unload=control(tr('Снять','Unload'),()=>void sendPet({kind:'roster-set-cargo',entryId:load.entryId,vehicleId:null}));
+          unload.disabled=!interactive;row.append(unload);article.append(row);
+        }
+      }
+      if(v.locationUnavailable){const note=document.createElement('small');note.textContent=tr('Схрон недоступен','Stash unavailable');article.append(note);}
+      else{
+        const place=document.createElement('select');place.setAttribute('aria-label',tr('Место транспорта','Vehicle location'));
+        place.append(new Option(tr('При персонаже','With character'),''));
+        for(const stash of model.stores.filter(s=>!s.remote||s.id===v.stashId))place.append(new Option(crowStoreLabel(stash,ru),stash.id));
+        place.value=v.stashId??'';place.disabled=!interactive||Boolean(model.stores.find(s=>s.id===v.stashId)?.remote)||
+          Boolean(v.cargoSlots)||v.driverOccupied||model.roster.members.some(m=>m.vehicleId===v.id)||model.roster.pets?.some(p=>p.vehicleId===v.id);
+        place.onchange=()=>void sendPet({kind:'roster-set-vehicle-stash',vehicleId:v.id,stashId:place.value||null});article.append(place);
+      }
+      if(model.master&&!v.parked&&model.roster.vehicleOwnerChoices?.includes(model.id)){
+        const owner=document.createElement('select');owner.setAttribute('aria-label',tr('Владелец транспорта','Vehicle owner'));
+        for(const hero of model.heroes.filter(h=>model.roster.vehicleOwnerChoices?.includes(h.id)))owner.append(new Option(hero.name,hero.id));
+        owner.value=model.id;owner.disabled=!interactive;owner.onchange=()=>void sendPet({kind:'roster-set-vehicle-owner',vehicleId:v.id,ownerId:owner.value});
+        article.append(owner);
+      }
+      nodes.push(article);
+    }
+    const shared=model?.master&&model.roster.vehicleOwnerChoices?.includes(model.id)?model.roster?.vehicles?.filter(v=>!v.ownerId)??[]:[];
+    for(const v of shared){
+      const button=control(tr('Закрепить за персонажем: ','Assign to character: ')+(v.label||crowsVehicleCatalog[v.type].name[lang]),()=>void sendPet({kind:'roster-set-vehicle-owner',vehicleId:v.id,ownerId:model.id}));
+      button.disabled=!interactive;nodes.push(button);
+    }
+    if(!nodes.length){const empty=document.createElement('p');empty.textContent=tr('Нет питомцев и транспорта','No pets or transport');nodes.push(empty);}
     if(petAdding){
       if(!petDraftForm){
         const form=document.createElement('form');form.className='crow-pet-add';
-        const type=document.createElement('select');type.setAttribute('aria-label',tr('Вид питомца','Pet type'));
+        const type=document.createElement('select');type.setAttribute('aria-label',petAdding==='vehicle'?tr('Тип транспорта','Vehicle type'):tr('Вид питомца','Pet type'));
         for(const ordinary of [true,false]){
           const group=document.createElement('optgroup');group.label=ordinary?tr('Обычные питомцы','Ordinary pets'):tr('Верховые и вьючные животные','Mounts and pack animals');
           for(const [id,def] of Object.entries(crowsPetCatalog))if(Boolean(def.ordinary)===ordinary)group.append(new Option(def.name[lang],id));
           type.append(group);
         }
+        if(petAdding==='vehicle'&&model?.master){
+          type.replaceChildren();
+          const group=document.createElement('optgroup');group.label=tr('Транспорт','Vehicles');
+          for(const [id,def] of Object.entries(crowsVehicleCatalog))group.append(new Option(def.name[lang],'vehicle:'+id));
+          type.append(group);
+        }
         const name=document.createElement('input');name.maxLength=80;name.placeholder=tr('Имя (необязательно)','Name (optional)');
-        name.setAttribute('aria-label',tr('Имя питомца','Pet name'));
+        name.setAttribute('aria-label',petAdding==='vehicle'?tr('Название транспорта','Vehicle name'):tr('Имя питомца','Pet name'));
         const save=control(tr('Добавить','Add'),()=>{});
         const cancel=control(tr('Отмена','Cancel'),()=>{petAdding=false;petDraftForm=undefined;refreshPets();});
         form.onsubmit=e=>{e.preventDefault();save.click();};
@@ -1076,12 +1125,13 @@ export function createCrowSheet(host, ru) {
       const [type,name,save,cancel]=petDraftForm.children;
       // Preserve the unsaved draft DOM and focus across remote revisions, but
       // bind the save to the latest owner, room revision and permissions.
-      save.onclick=()=>void sendPet({kind:'roster-add-pet',heroId:model.id,petType:type.value,label:name.value});
+      save.onclick=()=>void sendPet(type.value.startsWith('vehicle:')?{kind:'roster-add-vehicle',ownerId:model.id,vehicleType:type.value.slice(8),label:name.value}:{kind:'roster-add-pet',heroId:model.id,petType:type.value,label:name.value});
       for(const field of [type,name,save,cancel])field.disabled=!interactive;
       nodes.push(petDraftForm);
     }else{
       const add=control(tr('＋ Питомец','＋ Pet'),()=>{petAdding=true;refreshPets();petPane.querySelector('form select')?.focus();});
       add.disabled=!interactive;nodes.push(add);
+      if(model?.master){const transport=control(tr('＋ Транспорт','＋ Vehicle'),()=>{petAdding='vehicle';refreshPets();petPane.querySelector('form select')?.focus();});transport.disabled=!interactive;nodes.push(transport);}
     }
     if(petAdding&&petDraftForm?.parentElement===petPane){
       // Never detach a live text input/select just because another player

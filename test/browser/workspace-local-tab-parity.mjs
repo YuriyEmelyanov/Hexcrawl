@@ -100,7 +100,7 @@ try{
    else console.log('baseline differing properties',width,mapStyle,charStyle);
    await setWorkspaceLanguage(page,'ru');
    const localized=characterTabs(page);
-   assert.deepEqual(await localized.locator('button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
+   assert.deepEqual(await localized.locator('button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы и транспорт']);
    await fit(localized);await capture(page,`${width}-character-ru`);
    const mapContext=await browser.newContext({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
    try{

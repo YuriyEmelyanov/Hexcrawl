@@ -128,6 +128,14 @@ test('current stash cannot silently reserve active vehicle cargo; legacy shared 
  const migrated=locateLegacyStashes(legacy),old=migrated.expedition.stores.find(s=>s.legacyShared);
  assert.equal(migrated.inventory.entries[0].holder,old.id);assert.equal(migrated.inventory.entries[0].quantity,3);
  assert.deepEqual(migrated.roster.cargo,[],'old traveling reservation is released without removing stock');
+ // A real pre-migration legacy save can be opened and unloaded without
+ // creating a second cargo or deleting shared stock. Physical migration
+ // releases it into the same actual shared stash, not the party.
+ const unloaded=await act(legacy,{kind:'roster-set-cargo',entryId:item,vehicleId:null},owner,true);
+ assert.ok(unloaded);
+ assert.equal(unloaded.roster.cargo.length,0);
+ assert.equal(unloaded.inventory.entries.find(row=>row.id===item).holder,unloaded.expedition.stores.find(s=>s.legacyShared).id);
+ assert.equal(unloaded.inventory.entries.find(row=>row.id===item).quantity,3);
 });
 
 for(const mode of ['crows','classic'])test(mode+' master sees located or pending active stashes without a party; archive and guest boundaries persist',async()=>{
