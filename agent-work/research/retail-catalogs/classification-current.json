@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T02:22:30.953Z",
+  "updated_utc": "2026-12-30T02:34:39.255Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -11,14 +11,51 @@
   "source_unique_records": 24129,
   "observed_catalogue_total": 24141,
   "unresolved_catalogue_gap": 12,
-  "verified_records": 0,
-  "verified_game_systems": 0,
-  "verified_applicability": 0,
+  "verified_records": 6,
+  "verified_game_systems": 3,
+  "verified_applicability": 6,
   "preliminary_cursor": {
     "source_batches_processed": 71,
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "not_started",
-  "active_ranking_changed": false
+  "verification_status": "priority_title_review_complete; named_family_crosswalk_and_unknown_sampling_pending",
+  "active_ranking_changed": false,
+  "verified_records_definition": "3 rule-source + 3 specific publisher-described hex procedures; distinct confidence levels; no full rule verification claimed for descriptions",
+  "verified_item_types": 56,
+  "verification_cursor": {
+    "explicit_title_reviewed": 4,
+    "explicit_title_total": 4,
+    "related_title_reviewed": 54,
+    "related_title_total": 54,
+    "next_stage": "named_family_crosswalk_and_unknown_sample",
+    "total_listing_ids_reviewed": 58,
+    "total_listing_ids_remaining": 24071
+  },
+  "verification_coverage": {
+    "reviewed_ids": 58,
+    "source_unique_records": 24129,
+    "reviewed_fraction": 0.0024037465290728996,
+    "rule_source_confirmed": 3,
+    "publisher_procedure_confirmed": 3,
+    "system_confirmed_exact_listing_scope_hold": 1,
+    "hex_procedure_holds": 52,
+    "actual_visible_metal": 31,
+    "without_visible_metal": 27,
+    "ranking_changed": false
+  },
+  "verification_runs": [
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0234-priority-title-v1/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0234-priority-title-v1/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0234-priority-title-v1/holds.json",
+      "reviewed_ids": 58,
+      "verdict_counts": {
+        "hold_hex_procedure": 51,
+        "verified_publisher_procedure": 3,
+        "verified_rule_source": 3,
+        "verified_system_rule_scope_hold": 1
+      }
+    }
+  ]
 }
