@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T20:54:52.502Z",
+  "updated_utc": "2026-12-30T21:11:35.558Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -11,26 +11,26 @@
   "source_unique_records": 24129,
   "observed_catalogue_total": 24141,
   "unresolved_catalogue_gap": 12,
-  "verified_records": 23,
+  "verified_records": 24,
   "verified_game_systems": 12,
-  "verified_applicability": 23,
+  "verified_applicability": 24,
   "preliminary_cursor": {
     "source_batches_processed": 71,
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "Browser active; completed six canonical families' candidate queues (63 cards). All exact listing/edition/role checked; no new hex proof.",
+  "verification_status": "Browser active; completed 62 canonical candidates from 12 family groups. New publisher-scope confirmation of B/X Expert 1981 wilderness hex exploration; exact numeric rules not read.",
   "active_ranking_changed": false,
-  "verified_records_definition": "15 rule-source + 6 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game",
-  "verified_item_types": 382,
+  "verified_records_definition": "15 rule-source + 9 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game.",
+  "verified_item_types": 444,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
     "next_stage": "canonical_queue_and_ungrouped_priority",
-    "total_listing_ids_reviewed": 384,
-    "total_listing_ids_remaining": 23745,
+    "total_listing_ids_reviewed": 446,
+    "total_listing_ids_remaining": 23683,
     "named_family_new_ids_reviewed": 56,
     "named_family_external_leads": 1,
     "unknown_sample": {
@@ -93,10 +93,10 @@
       "b05": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/summary.json"
     },
     "family_exact_cursor": {
-      "canonical_queue_reviewed": 142,
-      "canonical_group_rank": 10,
+      "canonical_queue_reviewed": 204,
+      "canonical_group_rank": 22,
       "within_group_reviewed": 0,
-      "next_canonical_id": "110213",
+      "next_canonical_id": "556817",
       "ungrouped_priority_reviewed": 8,
       "next_ungrouped_id": "55229",
       "resolved_collision_ids": 17
@@ -122,18 +122,18 @@
       ]
     },
     "browser_resume_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/summary.json",
-    "latest_browser_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2054-family-exact-v1-b05/summary.json"
+    "latest_browser_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2111-family-exact-v1-b06/summary.json"
   },
   "verification_coverage": {
-    "reviewed_ids": 384,
+    "reviewed_ids": 446,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.015914459778689542,
+    "reviewed_fraction": 0.018483981930457125,
     "rule_source_confirmed": 15,
-    "publisher_procedure_confirmed": 8,
-    "system_confirmed_exact_listing_scope_hold": 194,
-    "hex_procedure_holds": 361,
-    "actual_visible_metal": 224,
-    "without_visible_metal": 160,
+    "publisher_procedure_confirmed": 9,
+    "system_confirmed_exact_listing_scope_hold": 255,
+    "hex_procedure_holds": 422,
+    "actual_visible_metal": 274,
+    "without_visible_metal": 172,
     "ranking_changed": false,
     "disambiguated_false_matches": 6
   },
@@ -293,6 +293,16 @@
       "verdict_counts": {
         "verified_system_rule_scope_hold": 63
       }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2111-family-exact-v1-b06/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2111-family-exact-v1-b06/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2111-family-exact-v1-b06/holds.json",
+      "reviewed_ids": 62,
+      "verdict_counts": {
+        "verified_system_rule_scope_hold": 61,
+        "verified_publisher_procedure": 1
+      }
     }
   ],
   "final_sample_report": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/final-sample-report.json",
@@ -310,5 +320,29 @@
     "collision_review_completed": 17,
     "reconciliation": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/collisions-resolved.json",
     "edition_crosswalk": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/same-edition-source-crosswalk.json"
+  },
+  "distinct_scope_positive_family_labels": {
+    "count": 18,
+    "labels": [
+      "DreamCrawl",
+      "Ironmarsh Solo Hex Crawl / system-agnostic",
+      "Lone Wilderlands",
+      "Fearsome Wilderness: The Roleplaying Game / Year Zero Engine",
+      "Solus Domini / D&D compatible",
+      "Delving Deeper",
+      "Knave",
+      "Forbidden Lands",
+      "Old-School Essentials",
+      "Worlds Without Number",
+      "Mythic Bastionland",
+      "Dolmenwood",
+      "Twilight:2000",
+      "Ashes Without Number",
+      "ACKS",
+      "OSRIC",
+      "KERGÜS!",
+      "Dungeons & Dragons"
+    ],
+    "definition": "Distinct labels in all positive retail verification rows, including system-agnostic/solo products; not a count of independent RPG systems. Legacy verified_game_systems unchanged pending consistent reclassification."
   }
 }
