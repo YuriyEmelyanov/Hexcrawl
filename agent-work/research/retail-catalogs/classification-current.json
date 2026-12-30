@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T04:47:02.070Z",
+  "updated_utc": "2026-12-30T20:22:30Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -19,18 +19,18 @@
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "Browser paused; independent edition/role rule proofs captured separately; retail coverage unchanged",
+  "verification_status": "Browser explicitly reauthorized by owner; resumed exact canonical queue and inspected 35 new listings.",
   "active_ranking_changed": false,
   "verified_records_definition": "15 rule-source + 6 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game",
-  "verified_item_types": 249,
+  "verified_item_types": 284,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
     "next_stage": "canonical_queue_and_ungrouped_priority",
-    "total_listing_ids_reviewed": 251,
-    "total_listing_ids_remaining": 23878,
+    "total_listing_ids_reviewed": 286,
+    "total_listing_ids_remaining": 23843,
     "named_family_new_ids_reviewed": 56,
     "named_family_external_leads": 1,
     "unknown_sample": {
@@ -93,10 +93,10 @@
       "b05": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/summary.json"
     },
     "family_exact_cursor": {
-      "canonical_queue_reviewed": 9,
+      "canonical_queue_reviewed": 44,
       "canonical_group_rank": 2,
-      "within_group_reviewed": 8,
-      "next_canonical_id": "355135",
+      "within_group_reviewed": 43,
+      "next_canonical_id": "460024",
       "ungrouped_priority_reviewed": 8,
       "next_ungrouped_id": "55229",
       "resolved_collision_ids": 17
@@ -116,22 +116,23 @@
       "catalogue_crosswalk": "agent-work/research/retail-catalogs/edition-rule-proof-runs/2026-12-30-0447-official-source-v6/source-proof-catalogue-crosswalk.json",
       "crosswalk_records": 50,
       "crosswalk_exact_metadata_ids": 34,
-      "next": "Exact text for held core titles (including Scarlet Heroes and Hyperborea core) unavailable in independent source search. Dragon Warriors publisher distributes a legal PDF, but not indexed as text in ordinary search. No retailer access; further systematic work requires authorized primary text or restoration of permitted card access. Avoid repeating holds.",
+      "next": "Retail browser resumed; preserve existing 88 official-source records and apply only exact-edition crosswalks as relevant.",
       "next_queue": [
-        "Wait for primary rules evidence for holds or restored ordinary retail access. Do not retry failed access or speculative search loops."
+        "Continue retail queue from exact canonical/ungrouped cursors; independent source procedure holds unchanged."
       ]
-    }
+    },
+    "browser_resume_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/summary.json"
   },
   "verification_coverage": {
-    "reviewed_ids": 251,
+    "reviewed_ids": 286,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.010402420324091343,
+    "reviewed_fraction": 0.011852957022669816,
     "rule_source_confirmed": 15,
     "publisher_procedure_confirmed": 8,
-    "system_confirmed_exact_listing_scope_hold": 61,
-    "hex_procedure_holds": 228,
-    "actual_visible_metal": 122,
-    "without_visible_metal": 129,
+    "system_confirmed_exact_listing_scope_hold": 96,
+    "hex_procedure_holds": 263,
+    "actual_visible_metal": 152,
+    "without_visible_metal": 134,
     "ranking_changed": false,
     "disambiguated_false_matches": 6
   },
@@ -263,6 +264,15 @@
       "reviewed_ids": 8,
       "verdict_counts": {
         "verified_system_rule_scope_hold": 8
+      }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/holds.json",
+      "reviewed_ids": 35,
+      "verdict_counts": {
+        "verified_system_rule_scope_hold": 35
       }
     }
   ],
