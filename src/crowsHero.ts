@@ -12,6 +12,10 @@ export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:nu
 const stats = ['mind','strength','agility'];
 // temporaryEffects is an old v52 free-text field; it remains readable solely
 // for backwards-compatible JSON and retires into ordinary notes on edit.
+// A complete valid v52 record may combine 4,000 description characters,
+// 10,000 notes, 500 legacy effect characters, and two paragraph separators.
+// Only the ordinary unified note gets this compatibility capacity.
+export const crowNotesLength = 4000 + 10000 + 500 + 4;
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes','temporaryEffects'];
 export const crowProgressionFields = ['level','restedXP','spentXP','purchasedTraits'];
 const fields = ['cruelty','stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
@@ -62,7 +66,7 @@ export function readCrow(value:unknown): Crow | null {
       continue;
     }
     if (textKeys.includes(k)) {
-      if (typeof v !== 'string' || v.length > (k==='notes'?10000:500)) return null;
+      if (typeof v !== 'string' || v.length > (k==='notes'?crowNotesLength:500)) return null;
       out[k] = v;
       continue;
     }

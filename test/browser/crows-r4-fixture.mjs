@@ -30,10 +30,10 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
   if(clearWeather)await chooseClearCrowsWeather(gm);
   for(const p of guests){await p.goto(invitation.href);await tab(p,'characters');await p.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});}
   for(const spec of heroSpecs){
-   const {name,owner=0,rations=3,traits={},items=[]}=spec;
+   const {name,owner=0,rations=3,traits={},items=[],description='R4 controlled acceptance fixture'}=spec;
    const page=guests[owner],ration=crypto.randomUUID();
    const pack=[...items,...(rations?[{id:ration,name:'Ration',quantity:rations,gear:{width:1,stack:6,itemId:'crow-pt3-item-ration',catalogue:'Ration'}}]:[])];
-   const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name,description:'R4 controlled acceptance fixture',crow:{edition:'PT3',version:1,stamina:3,maxStamina:7,mind:0,strength:1,agility:2,speed:5,effort:1,maxEffort:2,cruelty:0,xp:0,level:1,restedXP:0,...(rations?{slotEntry1:ration}:{}),...traits}},items:pack,pets:[],cargo:[]};
+   const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name,description,crow:{edition:'PT3',version:1,stamina:3,maxStamina:7,mind:0,strength:1,agility:2,speed:5,effort:1,maxEffort:2,cruelty:0,xp:0,level:1,restedXP:0,...(rations?{slotEntry1:ration}:{}),...traits}},items:pack,pets:[],cargo:[]};
    await tab(page,'characters');await page.locator('.crow-create-toggle').click();
    const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/^(Загрузить|Upload|Import)$/}).click()]);
    await picker.setFiles({name:name+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});

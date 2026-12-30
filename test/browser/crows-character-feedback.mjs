@@ -4,7 +4,9 @@ import {waitVttResume} from './vtt-start.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 const map=regionFixture();map.map.regions[0].pointOfInterestKinds={'2,0':'ruins'};
 const hero='Orin',other='Mira',text='+2 к атаке до конца боя',baseNote='Обычная заметка';
-const {gm,guests:[player],errors,close,relay}=await freshR4({map,guestCount:1,heroSpecs:[{name:hero,owner:0,rations:5,traits:{cruelty:1,miasmaMask:1,notes:baseNote,temporaryEffects:text}},{name:other,owner:0,rations:2}]});
+const largeDescription='d'.repeat(4000),largeNote='n'.repeat(10000),largeEffect='e'.repeat(500);
+const largeLegacy=[largeDescription,largeNote,largeEffect].join('\n\n'),largeEdited='X'+largeLegacy.slice(1);
+const {gm,guests:[player],errors,close,relay}=await freshR4({map,guestCount:1,heroSpecs:[{name:hero,owner:0,rations:5,traits:{cruelty:1,miasmaMask:1,notes:baseNote,temporaryEffects:text}},{name:other,owner:0,rations:2,description:largeDescription,traits:{notes:largeNote,temporaryEffects:largeEffect}}]});
 const open=async(p,name)=>{await tab(p,'characters');await p.locator('[data-crow-hero-tab]').filter({hasText:name}).click();await p.locator('[data-section=sheet]:visible').click();await p.locator('.crow-position-pack:visible').waitFor();};
 const notes=p=>p.locator('[data-crow-field="crow.notes"]');
 const editNote=p=>p.locator('[data-crow-edit-field=notes]');
@@ -28,6 +30,20 @@ try{
  await open(player,hero);await about(player);await editNote(player).click();await notes(player).fill(edited);await notes(player).press('Tab');
  await gm.waitForFunction(value=>document.querySelector('[data-crow-field="crow.notes"]')?.value===value,edited);
  await open(player,other);await about(player);assert.doesNotMatch(await notes(player).inputValue(),/\+2 к атаке|Обычная заметка/);
+ // The complete maximum valid v52 record fits without deleting even one
+ // character. Verify the actual editor limit and the authority save, then F5
+ // + one-click undo reconstitutes the original three fields.
+ stage='maximum legacy note';assert.equal(await notes(player).inputValue(),largeLegacy);
+ assert.equal(Number(await notes(player).getAttribute('maxlength')),largeLegacy.length);
+ await editNote(player).click();await notes(player).fill(largeEdited);await notes(player).press('Tab');
+ await open(gm,other);await about(gm);await gm.waitForFunction(value=>document.querySelector('[data-crow-field="crow.notes"]')?.value===value,largeEdited);
+ const full=await heroBundle(player,other);assert.equal(full.hero.crow.notes,largeEdited);assert.equal(full.hero.crow.temporaryEffects,undefined);
+ await player.reload();await open(player,other);await about(player);assert.equal(await notes(player).inputValue(),largeEdited);
+ await player.locator('[data-manual-hero-undo]').waitFor();await player.locator('[data-manual-hero-undo]').click();
+ await player.waitForFunction(value=>document.querySelector('[data-crow-field="crow.notes"]')?.value===value,largeLegacy);
+ await gm.waitForFunction(value=>document.querySelector('[data-crow-field="crow.notes"]')?.value===value,largeLegacy);
+ const undone=await heroBundle(player,other);assert.equal(undone.hero.crow.temporaryEffects,largeEffect);assert.equal(undone.hero.crow.notes,largeNote);
+ await open(gm,hero);await about(gm);
  await open(player,hero);const initial=await heroBundle(player,hero);assert.equal(initial.hero.crow.temporaryEffects,undefined);
  assert.equal(initial.hero.crow.notes,edited);assert.equal(initial.hero.crow.strength,1);
  await open(player,hero);await normal(gm);
@@ -70,6 +86,6 @@ try{
  await editNote(gm).click();await notes(gm).fill('');await notes(gm).press('Tab');await player.waitForFunction(()=>document.querySelector('[data-crow-field="crow.notes"]')?.value==='');
  const clean=await heroBundle(player,hero);assert.equal(clean.hero.crow.temporaryEffects,undefined);assert.equal(clean.hero.crow.notes,undefined);
  assert.deepEqual(errors,[]);
- console.log('PASS desktop/mobile: legacy effect text in ordinary notes only, editable/reloaded/cleared, no extra field; quick ration refill, cap rollover, in-dungeon separate lot and provenance, hit targets and sync');
+ console.log('PASS desktop/mobile: legacy effect text in ordinary notes only, maximum old note editable without loss, F5 and undo, no extra field; quick ration refill, cap rollover, in-dungeon separate lot and provenance, hit targets and sync');
 }catch(e){console.error(stage,e.message,JSON.stringify(relay.commands.slice(-10)));console.error((await gm.locator('body').innerText().catch(()=>'' )).slice(0,2000));console.error((await player.locator('body').innerText().catch(()=>'' )).slice(0,2000));process.exitCode=1;}
 finally{await close();}

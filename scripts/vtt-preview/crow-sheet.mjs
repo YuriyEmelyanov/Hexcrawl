@@ -23,6 +23,7 @@ import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacemen
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {createCompendiumItemDetail} from './compendium-item.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
+import {crowNotesLength} from '../../src/crowsHero.ts';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 
@@ -470,7 +471,7 @@ export function createCrowSheet(host, ru) {
       input.min = String(min);
       input.max = key==='xp'?String(Number.MAX_SAFE_INTEGER):'9999';
       input.step = '1';
-    } else input.maxLength = key==='notes'?10000:500;
+    } else input.maxLength = key==='notes'?crowNotesLength:500;
     label.append(input);
     if (['ad','maxAd'].includes(key)) input.readOnly=true;
     else if (typeof min === 'number') attributes.append(label);

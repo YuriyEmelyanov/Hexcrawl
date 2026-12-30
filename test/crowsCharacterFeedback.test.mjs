@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {nextRoom,exportCrowHero} from '../scripts/vtt-preview/room-model.mjs';
 import {applyCrowStock} from '../scripts/vtt-preview/inventory.mjs';
-import {readCrow} from '../src/crowsHero.ts';
+import {crowNotesLength,readCrow} from '../src/crowsHero.ts';
 const uuid=()=>crypto.randomUUID();
 const hero=uuid(),ration=uuid(),owner=uuid(),another=uuid(),digest='a'.repeat(64),bDigest='b'.repeat(64);
 const profile={version:1,edition:'PT3',slotEntry1:ration,stamina:3,maxStamina:7,effort:1,maxEffort:2};
@@ -74,4 +74,27 @@ test('legacy temporary note stays in old JSON and ordinary note editing retires 
  const cleared=await nextRoom(result,{...command,kind:'edit-hero',manualHeroEdit:undefined,requestId:uuid(),cardRevision:1,crowChange:crowInlineChange(result.heroCards[0],result.heroCards[0].crow,'crow.notes',null)},true,opts);
  assert.equal(cleared.heroCards[0].crow.notes,undefined);assert.equal(cleared.heroCards[0].crow.temporaryEffects,undefined);
  assert.equal(crowInlineValue(cleared.heroCards[0],'crow.notes',true),undefined);
+});
+
+
+test('maximum valid v52 description, notes and retired effect fit an ordinary edit and undo',async()=>{
+ const room=start(),description='d'.repeat(4000),notes='n'.repeat(10000),temporaryEffects='e'.repeat(500);
+ const old={...profile,notes,temporaryEffects};room.heroCards[0]={...room.heroCards[0],description,crow:old};
+ const {crowInlineValue,crowInlineChange}=await import('../scripts/vtt-preview/crow-sheet-edit.mjs');
+ const legacy=crowInlineValue(room.heroCards[0],'crow.notes',true);
+ assert.equal(legacy.length,14504);assert.equal(crowNotesLength,legacy.length);
+ const edited='X'+legacy.slice(1);
+ const change=crowInlineChange(room.heroCards[0],old,'crow.notes',edited);
+ const action={kind:'edit-assigned-hero',id:hero,requestId:uuid(),cardRevision:0,crowChange:change,manualHeroEdit:true};
+ const next=await nextRoom(room,action,false,opts);assert.ok(next);
+ assert.equal(next.heroCards[0].crow.notes,edited);assert.equal(next.heroCards[0].description,'');
+ assert.equal(next.heroCards[0].crow.temporaryEffects,undefined);assert.equal(next.inventory,room.inventory);
+ const {readStoredHeroCards}=await import('../src/vttHeroCards.ts');const restored={...next,heroCards:readStoredHeroCards(JSON.parse(JSON.stringify(next.heroCards)))};
+ assert.equal(restored.heroCards[0].crow.notes,edited);
+ const undone=await nextRoom(restored,{kind:'undo-manual-hero-edit',id:hero,revision:next.state.revision,cardRevision:1},false,opts);
+ assert.ok(undone);assert.equal(crowInlineValue(undone.heroCards[0],'crow.notes',true),legacy);
+ assert.equal(undone.heroCards[0].crow.temporaryEffects,temporaryEffects);
+ assert.equal(readCrow({...profile,notes:'x'.repeat(crowNotesLength+1)}),null);
+ assert.equal(readCrow({...profile,temporaryEffects:'x'.repeat(501)}),null);
+ assert.equal(readCrow({...profile,feature:'x'.repeat(501)}),null,'other text field limit is unchanged');
 });
