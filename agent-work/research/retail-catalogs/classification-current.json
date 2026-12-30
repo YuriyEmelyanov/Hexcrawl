@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-30T03:04:02.501Z",
+  "updated_utc": "2026-12-30T03:09:00.014Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -19,31 +19,32 @@
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "unknown_sample_batch2_complete; 36/120 frozen sample reviewed; remaining named family crosswalk pending",
+  "verification_status": "unknown_sample_batch3_complete; 60/120 frozen sample reviewed; remaining named family crosswalk pending",
   "active_ranking_changed": false,
   "verified_records_definition": "15 rule-source + 6 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game",
-  "verified_item_types": 148,
+  "verified_item_types": 172,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
-    "next_stage": "frozen_unknown_sample_batch3",
-    "total_listing_ids_reviewed": 150,
-    "total_listing_ids_remaining": 23979,
+    "next_stage": "frozen_unknown_sample_batch4",
+    "total_listing_ids_reviewed": 174,
+    "total_listing_ids_remaining": 23955,
     "named_family_new_ids_reviewed": 56,
     "named_family_external_leads": 1,
     "unknown_sample": {
       "planned": 120,
-      "reviewed": 36,
+      "reviewed": 60,
       "design": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-design.json",
       "sample": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0254-named-family-v2/unknown-sample.json",
-      "next_id": "541180",
-      "next": "P5_explicit_core_quickstart_game_srd",
-      "last_reviewed_id": "397413",
+      "next_id": "180927",
+      "next": "P5_untyped",
+      "last_reviewed_id": "445092",
       "completed_strata": [
         "P4_core_named_srd",
-        "P4_quickstart"
+        "P4_quickstart",
+        "P5_explicit_core_quickstart_game_srd"
       ],
       "per_stratum": [
         {
@@ -63,9 +64,9 @@
         {
           "stratum": "P5_explicit_core_quickstart_game_srd",
           "planned_n": 24,
-          "reviewed": 0,
-          "holds": 0,
-          "positive_core_hex_evidence": null
+          "reviewed": 24,
+          "holds": 24,
+          "positive_core_hex_evidence": 0
         },
         {
           "stratum": "P5_untyped",
@@ -83,19 +84,20 @@
         }
       ],
       "first_batch": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0300-unknown-sample-v1-b01/summary.json",
-      "second_batch": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0304-unknown-sample-v1-b02/summary.json"
+      "second_batch": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0304-unknown-sample-v1-b02/summary.json",
+      "third_batch": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0309-unknown-sample-v1-b03/summary.json"
     }
   },
   "verification_coverage": {
-    "reviewed_ids": 150,
+    "reviewed_ids": 174,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.006216585851050603,
+    "reviewed_fraction": 0.007211239587218699,
     "rule_source_confirmed": 15,
     "publisher_procedure_confirmed": 6,
-    "system_confirmed_exact_listing_scope_hold": 36,
-    "hex_procedure_holds": 129,
-    "actual_visible_metal": 79,
-    "without_visible_metal": 71,
+    "system_confirmed_exact_listing_scope_hold": 40,
+    "hex_procedure_holds": 153,
+    "actual_visible_metal": 95,
+    "without_visible_metal": 79,
     "ranking_changed": false,
     "disambiguated_false_matches": 6
   },
@@ -162,6 +164,17 @@
       "verdict_counts": {
         "hold_hex_procedure": 11,
         "verified_system_rule_scope_hold": 5
+      }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0309-unknown-sample-v1-b03/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0309-unknown-sample-v1-b03/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0309-unknown-sample-v1-b03/holds.json",
+      "family_patterns": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0309-unknown-sample-v1-b03/family-patterns.json",
+      "reviewed_ids": 24,
+      "verdict_counts": {
+        "hold_hex_procedure": 20,
+        "verified_system_rule_scope_hold": 4
       }
     }
   ]
