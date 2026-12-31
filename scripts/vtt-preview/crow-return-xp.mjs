@@ -67,7 +67,8 @@ export function trackReturnXp(before,after,action){
   // Transfer/split preserves the lot ID and total quantity. Only explicit
   // consumption, sale and mechanically expended supplies count as used.
   const restContinuation=before.expedition?.procedure?.rest&&['crow-check-done','crow-check-suggest','crow-resist-ack'].includes(action.op);
-  const consumption=['inventory-spend','crow-institution-sale','crow-activate-item','crow-combat-action','battle-opponent-action'].includes(action.kind)||action.kind==='expedition'&&(/rest|camp|craft|repair|consume|provision/.test(action.op??'')||restContinuation)||action.kind==='dungeon'&&['douse','refuel','next'].includes(action.op);
+  const templeExchange=action.kind==='crow-village-service-request'&&action.building==='temple'&&action.service==='exchange';
+  const consumption=templeExchange||['inventory-spend','crow-institution-sale','crow-activate-item','crow-combat-action','battle-opponent-action'].includes(action.kind)||action.kind==='expedition'&&(/rest|camp|craft|repair|consume|provision/.test(action.op??'')||restContinuation)||action.kind==='dungeon'&&['douse','refuel','next'].includes(action.op);
   if(consumption){records=records.map(l=>{if(l.state!=='pending')return l;const diff=Math.max(0,quantity(before,l.id)-quantity(after,l.id));if(!diff)return l;changed=true;return {...l,spent:Math.min(l.quantity-(l.settled??0),l.spent+diff)};});}
  }
  return changed?store(after,records):after;
