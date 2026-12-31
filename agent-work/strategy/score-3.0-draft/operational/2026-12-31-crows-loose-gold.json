@@ -1,0 +1,40 @@
+{
+  "observed_utc": "2026-12-31T11:28:59.610Z",
+  "scope": "CROWS only",
+  "production": {
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315"
+  },
+  "active_candidate": "PR599 v8 (XP) independent; untouched",
+  "source": {
+    "work": "Crows Public Playtest October 2026 Character Booklet",
+    "page": "PDF page31, Equipment/Money",
+    "rule": "One inventory slot stores 250 loose gold coins or one purse containing up to 500 coins. Gold is the common currency for village trade."
+  },
+  "reproduction": [
+    {
+      "action": "actual nextRoom: add 12 gc to backpack slot, no purse, buy canonical sword 12gc at home smithy",
+      "expected": "12gc spendable and sword bought",
+      "actual": "projected funds 0, rejected crow-purchase-funds; all 12 still in backpack",
+      "evidence": {
+        "actual_gc": 12,
+        "projected_gc": 0,
+        "stock_preserved": true
+      }
+    },
+    {
+      "action": "actual nextRoom: full 500gc purse plus sword in pack2, 8 other free pack slots, sell sword for6gc",
+      "expected": "sale pays6gc in free loose coin slot (subject to capacity)",
+      "actual": "crow-sale-purse rejection, sword retained",
+      "evidence": {
+        "purse": 500,
+        "free_pack_slots": 8,
+        "payout": 6
+      }
+    }
+  ],
+  "existing_tests": "7/7 direct institution tests green; one deliberately asserts current full-purse refusal. New isolated production probe both reproduce.",
+  "proposal": "First-class loose gold stacks max250 per pack/belt slot and purses max500; all local spendable coins counted by institution transactions, rest/lodging and hiring; sale fills existing purse/loose stacks then available legal slots, atomic refuse only if total capacity insufficient; no magic creation or remote cargo use; preserve existing saves and receipts. No duplicate separate task; extend HX-BL-103/239 and common Crows stock rules. Classic not counted. Owner approval needed before implementation.",
+  "status": "proposed_no_runtime_change",
+  "full_profile_remeasured": false
+}
