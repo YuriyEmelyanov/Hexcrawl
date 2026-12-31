@@ -1,0 +1,64 @@
+{
+  "observed_at": "2026-12-31T14:50:00Z",
+  "scope": "crows_only",
+  "production_commit": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "related_backlog": [
+    "HX-BL-237",
+    "HX-BL-095",
+    "HX-BL-089"
+  ],
+  "new_backlog_ticket": false,
+  "owner_expected_sequence": "Role checks → GM determines random encounters → plot route → GM confirms. Only responsible actor gets action.",
+  "reproduction": {
+    "fixture": "test/browser/crows-party-status-shared.mjs",
+    "exact_source_build": true,
+    "isolated_disposable_room": true,
+    "guest_count": 2,
+    "gm": {
+      "text": "Мастер определяет случайные встречи",
+      "button": "Бросить"
+    },
+    "guests": [
+      {
+        "name": "Ada",
+        "panel": "Проложите путь / На карте",
+        "widget": "Проложите путь / На карте",
+        "route_buttons": 1,
+        "roll_buttons": 0
+      },
+      {
+        "name": "Bram",
+        "panel": "Проложите путь / На карте",
+        "widget": "Проложите путь / На карте",
+        "route_buttons": 1,
+        "roll_buttons": 0
+      }
+    ],
+    "existing_test_continued_after_roll": true,
+    "live_campaign_affected": false
+  },
+  "candidate": {
+    "status": "local_prototype_only",
+    "description": "Add one coarse pending initial travel check flag to guest projection. Render neutral GM-waiting prompt in both shared surfaces without guest action. Preserve route server authorization, manual GM skip, and hidden encounters.",
+    "after": "Both guests have waiting prompt and no route/roll action, GM retains roll and manual skip; after no-hit roll guests can plot route without encounter information.",
+    "checks": {
+      "typescript": "pass",
+      "build": "pass",
+      "targeted_units": {
+        "passed": 20,
+        "total": 20
+      },
+      "browser_fixture_subscenarios": {
+        "passed": 2,
+        "total": 2
+      },
+      "full_suite": "in progress; no full CI claim"
+    },
+    "production_modified": false,
+    "test_stand_modified": false,
+    "pr599_modified": false,
+    "independent_review": "not yet performed"
+  },
+  "recommendation": "Bundle into next agreed party-widget correction, not the existing XP candidate. Preserve private encounter results and current manual GM controls.",
+  "score_change": null
+}
