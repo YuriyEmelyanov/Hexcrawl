@@ -13,11 +13,11 @@ export const MAX_SHARED_STASHES=100;
 export function stashHasContents(store,expedition,inventory,roster){
   return (inventory?.entries??[]).some(row=>row.holder===store.id&&row.quantity>0)||
     (expedition?.assets??[]).some(asset=>asset.holder===store.id)||
-    (roster?.pets??[]).some(pet=>pet.stashId===store.id);
+    [...(roster?.pets??[]),...(roster?.vehicles??[])].some(pet=>pet.stashId===store.id);
 }
 export function occupiedSharedStashCount(expedition,inventory,roster){
   const occupied=new Set([...(inventory?.entries??[]).filter(row=>row.quantity>0).map(row=>row.holder),
-    ...(expedition?.assets??[]).map(asset=>asset.holder),...(roster?.pets??[]).map(pet=>pet.stashId)]);
+    ...(expedition?.assets??[]).map(asset=>asset.holder),...[...(roster?.pets??[]),...(roster?.vehicles??[])].map(pet=>pet.stashId)]);
   return (expedition?.stores??[]).filter(store=>!store.home&&!store.legacyShared&&
     (!store.thrownWeapons||occupied.has(store.id))).length;
 }

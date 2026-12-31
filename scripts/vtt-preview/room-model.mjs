@@ -22,7 +22,7 @@ import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
-import {accessibleStashes,localStashes,locateLegacyStashes,MAX_SHARED_STASHES,occupiedSharedStashCount} from './stash-access.mjs';
+import {accessibleStashes,stashHere,localStashes,locateLegacyStashes,MAX_SHARED_STASHES,occupiedSharedStashCount} from './stash-access.mjs';
 import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
@@ -805,7 +805,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       }), ...(state.mapMode === 'crows' && {
         crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
         inventoryTradeRecipients:crowTradeRecipients(room),
-        roster:rosterView(roster, active, true, inventory, expedition.stores),
+        roster:rosterView(roster, active, true, inventory, expedition.stores,expedition.heroes.filter(h=>!h.away).map(h=>h.id)),
         heroVillages:crowVillages(room).map(point => {
           const names=linkedVillageNames(room,point);
           return {id:noteIdOf(point),name:point.authorFields?.name||point.label||`${point.q}, ${point.r}`,q:point.q,r:point.r,
@@ -1495,7 +1495,9 @@ export async function exportCrowHero(room,id,master,token,digestMap){
     }
     delete crow.villageId;
   }
-  const pets=(room.roster?.pets??[]).filter(row=>row.heroId===id&&!row.stashId).map(({id,type,label,stamina})=>({id,type,label,stamina}));
+  const vehicles=(room.roster?.vehicles??[]).filter(v=>v.ownerId===id&&!v.stashId).map(({ownerId,...v})=>v);
+  const ownVehicles=new Set(vehicles.map(v=>v.id));
+  const pets=(room.roster?.pets??[]).filter(row=>row.heroId===id&&!row.stashId).map(({id,type,label,stamina,vehicleId})=>({id,type,label,stamina,...(ownVehicles.has(vehicleId)&&{vehicleId})}));
   const activePets=new Set(pets.map(pet=>pet.id));
   const owned=(room.inventory?.entries??[]).filter(row=>row.holder===id&&row.quantity>0);
   const ownIds=new Set(owned.map(row=>row.id));
@@ -1503,7 +1505,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   const excluded=new Map();
   for(const load of room.roster?.cargo??[]){
     if(!ownIds.has(load.entryId))continue;
-    if(activePets.has(load.petId))cargo.push(load);else excluded.set(load.entryId,load.quantity);
+    if(activePets.has(load.petId)||ownVehicles.has(load.vehicleId))cargo.push(load);else excluded.set(load.entryId,load.quantity);
   }
   const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId,dungeonFind,treasureFind})=>{
     const amount=quantity-(excluded.get(id)??0);
@@ -1527,7 +1529,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   if(physical.some(row=>!used.has(row.id)&&(crow.wornItems?.[row.id]??0)+
       (loaded.get(row.id)??0)<row.quantity))return null;
   return remapCrowPortable({schema:'hexcrawl-crows-hero',version:1,edition:'PT3',
-    hero:{name:card.name,description:card.description,crow,avatarId:getHeroAvatarId(card)},items,pets,cargo,...(companions.length&&{companions})});
+    hero:{name:card.name,description:card.description,crow,avatarId:getHeroAvatarId(card)},items,pets,cargo,...(vehicles.length&&{vehicles}),...(companions.length&&{companions})});
 }
 
 export function importedCrowHeroId(room,requestId){
@@ -1577,8 +1579,9 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
   const inventory=readStoredInventory({version:1,entries:[...(room.inventory?.entries??[]),...entries],
     receipts:[...(room.inventory?.receipts??[]),{id:action.requestId,actor,source:id,change}]},cards);
   let roster=room.roster;
-  if(bundle.pets.length||bundle.cargo.length) roster=readStoredRoster({
+  if(bundle.pets.length||bundle.cargo.length||bundle.vehicles?.length) roster=readStoredRoster({
     ...(roster??{version:1,passengerSlots:defaultPassengerSlots,vehicles:[],members:[],receipts:[]}),
+    vehicles:[...(roster?.vehicles??[]),...(bundle.vehicles??[]).map(v=>({...v,ownerId:id}))],
     pets:[...(roster?.pets??[]),...bundle.pets.map(pet=>({...pet,heroId:id}))],
     cargo:[...(roster?.cargo??[]),...bundle.cargo]},cards);
   const carried=crowCarriedInventory(inventory,roster);
@@ -2113,7 +2116,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     if([cargoPet,referencedPet,existingCargoPet].some(p=>p?.stashId&&!reachable(p.stashId)))return null;
     const roster = applyRosterAction(room.roster, action, master ? 'master' : player.id, room.heroCards ?? [],
       holder => !inactive.has(holder)&&reachable(holder)&&(master || (action.kind === 'roster-set-cargo' && (holder === 'shared'||holder===allowedCargoStash)) ||
-        controlsHero(room.heroAccess, holder, player.id)), room.state.revision, room.inventory);
+        controlsHero(room.heroAccess, holder, player.id)), room.state.revision, room.inventory,expeditionView(room).heroes.filter(h=>!h.away).map(h=>h.id),stashAccess.filter(stash=>stashHere(room,stash)).map(s=>s.id),!localStashes(room));
     if (!roster) return null;
     if (roster===room.roster) return room;
     if(action.kind==='roster-set-cargo'&&action.vehicleId!==null){
@@ -2670,7 +2673,7 @@ export function restoreRoom(snapshot, poiPaths) {
   let inventory = readStoredInventory(snapshot.inventory,[...heroCards,...(expedition?.stores??[]),...pets],classic);
   let roster = state.mapMode === 'crows' ? readStoredRoster(snapshot.roster, heroCards) : undefined;
   if(occupiedSharedStashCount(expedition,inventory,roster)>MAX_SHARED_STASHES)throw Error('Invalid expedition');
-  if(roster?.pets?.some(p=>p.stashId&&p.stashId!=='shared'&&!expedition?.stores.some(s=>s.id===p.stashId)))
+  if([...(roster?.pets??[]),...(roster?.vehicles??[])].some(p=>p.stashId&&p.stashId!=='shared'&&!expedition?.stores.some(s=>s.id===p.stashId)))
     throw Error('Invalid saved Crows pet location');
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);
   if (heroAccess === null) throw new Error('Invalid saved VTT hero assignments');

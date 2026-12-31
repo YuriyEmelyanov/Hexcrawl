@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -46,7 +47,7 @@ try{
  await tab(gm,'characters');for(const n of names)await gm.locator('[data-crow-hero-tab]').filter({hasText:n}).waitFor();
  assert.equal(await p1.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).count(),0);
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
- for(const n of names){await dialog(gm).getByRole('button',{name:new RegExp(n+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:new RegExp(n+' (на базу|оставить|leave)','i')}).waitFor();}
+ for(const n of names){await joinPartyHero(dialog(gm),n);}
  await btn(gm,'Закрыть').click();
  await Promise.all([openRolePane(p1,names[0]),openRolePane(p2,names[1])]);
  stage='10 role submissions, two concurrent distinct owners per round';

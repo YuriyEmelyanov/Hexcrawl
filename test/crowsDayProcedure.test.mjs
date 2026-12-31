@@ -6,6 +6,7 @@ import {expeditionView,readExpedition,emptyExpedition} from '../scripts/vtt-prev
 import {readStoredHeroCards} from '../src/vttHeroCards.ts';
 import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
 import {dawn} from '../src/crowsDay.ts';
+import {partyRoleReadiness} from '../src/expedition.ts';
 import {initialVttCalendar} from '../src/vttCalendar.ts';
 const uuid=()=>crypto.randomUUID();
 const setup=()=>{
@@ -217,6 +218,43 @@ test('specific NPC prepaid first day does not produce second wage; next day uses
  const paid=action(second,'crow-wages-pay',{hero:hench,payer:one});assert.ok(paid);assert.equal(qty(paid,money),30);assert.equal(action(paid,'crow-wages-pay',{hero:hench,payer:one}),null);
 });
 
+test('public role readiness exposes only unfinished risky checks, and safe roles never wait for a roll',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'supportAll',stat:'mind',targets:[two]});assert.ok(r);
+ r=action(r,'crow-role',{hero:two,task:'shortcut',stat:'agility'});assert.ok(r);
+ const own=()=>expeditionView(r,[r.heroCards[0]]),hero=(view,id)=>view.heroes.find(h=>h.id===id);
+ assert.equal(hero(own(),one).roleCheckPending,true);assert.equal(hero(own(),two).roleCheckPending,true);
+ assert.equal(hero(own(),two).roleCanRoll,undefined);assert.equal(hero(own(),two).roleOutcome,undefined);
+ assert.ok(!own().procedureRoles.some(x=>x.hero===two),'foreign task and roll are not projected');
+ r=action(r,'crow-role-roll',{hero:one},false,[r.heroCards[0]],()=>.9);assert.ok(r);
+ assert.equal(hero(own(),one).roleCheckPending,undefined);assert.equal(hero(own(),one).roleCommitted,true);
+ assert.equal(hero(own(),two).roleCheckPending,true);assert.equal(hero(own(),two).roleOutcome,undefined);
+ r=action(r,'crow-role-roll',{hero:two},false,[r.heroCards[1]],()=>.9);assert.ok(r);
+ assert.equal(hero(own(),two).roleCheckPending,undefined);assert.equal(hero(own(),two).roleCommitted,true);
+ assert.equal(hero(own(),two).roleOutcome,undefined);
+ // Safe normal route never needs a role check even before the travel action applies it.
+ let safe=setup();safe.room=action(safe.room,'crow-role',{hero:safe.one,task:'normalRoute'});
+ const safeView=expeditionView(safe.room,[safe.room.heroCards[1]]);
+ assert.equal(hero(safeView,safe.one).roleCheckPending,undefined);
+ assert.equal(hero(safeView,safe.one).roleCommitted,undefined);
+});
+
+test('converted GM NPC stays in travel pace without requiring a role; explicit NPC checks stay ordered and private',()=>{
+ let {room:r,one,two,hench}=setup();
+ r={...r,heroCards:r.heroCards.filter(c=>c.id!==hench).map(c=>c.id===two?{...c,crow:{...c.crow,miasmaPermanent:1}}:c),expedition:{...r.expedition,profiles:r.expedition.profiles.filter(p=>p.id!==hench)}};
+ const gm=()=>expeditionView(r),guest=()=>expeditionView(r,[r.heroCards[0]]),npc=view=>view.heroes.find(h=>h.id===two);
+ for(const view of [gm(),guest()]){assert.equal(view.heroes.length,2);assert.equal(npc(view).roleRequired,false);assert.equal(partyRoleReadiness(view.heroes).eligibleRoleCount,1);assert.deepEqual(partyRoleReadiness(view.heroes).unsetRoles.map(h=>h.id),[one]);}
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});assert.ok(r);
+ for(const view of [gm(),guest()])assert.equal(partyRoleReadiness(view.heroes).hasAllRoles,true);
+ r=action(r,'crow-role',{hero:two,task:'hunt',stat:'strength'});assert.ok(r);
+ assert.equal(npc(gm()).roleGroup,'tracker');assert.equal(npc(gm()).roleCanRoll,true);assert.equal(npc(guest()).roleGroup,'none');assert.equal(npc(guest()).roleCheckPending,true);assert.equal(npc(guest()).roleCanRoll,undefined);assert.equal(npc(guest()).roleOutcome,undefined);
+ assert.ok(!guest().procedureRoles.some(x=>x.hero===two));
+ r=action(r,'crow-role-roll',{hero:two});assert.ok(r);assert.equal(proc(r).roles.find(x=>x.hero===two).tier,3);
+ for(const view of [gm(),guest()]){assert.equal(partyRoleReadiness(view.heroes).hasAllRoles,true);assert.equal(npc(view).roleCheckPending,undefined);}
+ assert.equal(npc(guest()).roleOutcome,undefined);assert.equal(partyRoleReadiness([npc(gm())]).hasAllRoles,true);
+ r=action(r,'crow-check',{kindOf:'travel',skip:true});assert.ok(r);
+});
+
 test('four-person party: first scout check leaves the two unassigned members editable until travel checks',()=>{
  let {room:r,one:guide,two:scout,hench:other}=setup();
  // Four ordinary PCs, two unassigned when the scout rolls.
@@ -264,4 +302,42 @@ test('tier III hunt yields food and typed animal parts independently, preserves 
  assert.equal(food.inventory.entries.filter(x=>x.gear?.itemId==='crow-pt3-item-creature-part-animal').reduce((n,x)=>n+x.quantity,0),6);
  assert.equal(procedureEffects(proc(food),2).food,12);assert.equal(procedureEffects(proc(food),2).parts,0);
  assert.ok(readExpedition(food.expedition,food.heroCards));assert.deepEqual(readStoredInventory(food.inventory,food.heroCards),food.inventory);
+});
+
+test('no-roll guide and danger scout modify day numbers immediately without locking or double applying',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ assert.equal(expeditionView(r).roleGuide,1);
+ assert.equal(expeditionView(r,[r.heroCards[1]]).roleGuide,1);
+ assert.equal(proc(r).roles[0].tier,undefined,'assignment stays editable until committed');
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ assert.equal(expeditionView(r).roleEncounterDelta,-1);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).roleEncounterDelta,-1);
+ r=action(r,'crow-role',{hero:one,task:'shortcut',stat:'agility'});
+ assert.equal(expeditionView(r).roleGuide,0,'risky pending role has no preview effect');
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:two,task:'none'});
+ assert.equal(expeditionView(r).roleEncounterDelta,0,'removing assignment removes deterministic modifier');
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ let dice=0;
+ r=action(r,'crow-roles-all',{},true,[],()=>{dice++;return .9});
+ assert.equal(dice,0);
+ assert.equal(expeditionView(r).roleGuide,1);
+ assert.equal(expeditionView(r).roleEncounterDelta,-1);
+ assert.equal(procedureEffects(proc(r),2).travelEN,3);
+});
+
+test('GM rolls all daily encounters once, including unresolved hits, no guest or replay',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ const previous=r;
+ assert.equal(action(r,'crow-check-all',{},false,[r.heroCards[0]]),null);
+ r=action(r,'crow-check-all',{},true,[],()=>0);
+ assert.ok(r);const plan=proc(r).checks;
+ assert.equal(plan.length,2);
+ assert.ok(plan.every(c=>c.kind==='travel'&&c.en===3&&c.die===1&&!c.done&&c.plannedFrom&&!c.hex));
+ assert.equal(action(r,'crow-check-all'),r,'already planned day cannot roll again');
+ assert.equal(changeCrowDay(r,{op:'crow-check-all',revision:previous.state.revision,serial:proc(r).serial},true),null);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).procedure,undefined);
 });

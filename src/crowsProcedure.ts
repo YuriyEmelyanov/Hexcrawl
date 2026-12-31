@@ -36,9 +36,13 @@ export const encounterCategories={
   monster:['Бродячие чудовища','Wandering monsters'],nearby:['Из ближайшего логова','Nearby monsters'],weather:['Непогода','Bad weather'],merchant:['Торговцы','Merchants'],touched:['Миазменные люди','Miasma-touched'],strong:['Сильная Миазма','Strong Miasma'],traveler:['Путники','Travelers'],animal:['Дикие звери','Wild animals']
 } as const;
 export const encounterCategory=(d:number)=>d<=20?'monster':d<=40?'nearby':d<=45?'weather':d<=50?'merchant':d<=70?'touched':d<=75?'strong':d<=80?'traveler':'animal';
-export function procedureEffects(p:DayProcedure,mode:number){
+export function procedureEffects(p:DayProcedure,mode:number,previewActive?:ReadonlySet<string>){
  const result={guide:0,travel:0,rest:0,travelChecks:2,campChecks:1,food:0,parts:0,shelter:false,lost:false,backOnTrack:0,places:false,treasures:0,support:{} as Record<string,number>,miasmaSupport:{} as Record<string,number>};
- for(const a of p.roles){const t=a.tier; if(t===undefined)continue;
+ for(const a of p.roles){
+  // Planning reveals only the two deterministic numeric modifiers. The
+  // assignments stay editable and consume no dice until normal resolution.
+  const t=a.tier??(previewActive?.has(a.hero)&&['normalRoute','scoutDanger'].includes(a.task)?3:undefined);
+  if(t===undefined)continue;
   const add=(record:Record<string,number>,n:number)=>{for(const id of a.targets)record[id]=(record[id]??0)+n;};
   switch(a.task){
    case 'supportMiasma':add(result.miasmaSupport,1);break;

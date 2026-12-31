@@ -1,3 +1,4 @@
+import {joinPartyHero} from './party-membership.mjs';
 import {selectSettingsPage} from './settings-tabs.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
@@ -43,8 +44,9 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
    await tab(gm,'characters');for(const spec of heroSpecs)await gm.locator('[data-crow-hero-tab]').filter({hasText:spec.name}).waitFor();
    await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
    for(const spec of heroSpecs){
-    const c=party(gm).getByRole('button',{name:new RegExp(escape(spec.name)+' (взять|в отряд|take)','i')});
-    if(await c.count()){await c.click();await c.waitFor({state:'detached'});}
+    if(mapMode==='crows')await joinPartyHero(party(gm),spec.name,lang==='ru');
+    else{const c=party(gm).getByRole('button',{name:new RegExp(escape(spec.name)+' (взять|в отряд|take)','i')});
+    if(await c.count()){await c.click();await c.waitFor({state:'detached'});}}
    }
    await party(gm).getByRole('button',{name:/^(Закрыть|Close)$/}).click();
   }

@@ -215,3 +215,149 @@
 .vtt-map-widgets button.jr-widget:has(.jr-classic-portraits) .jr-reading svg{width:16px;height:16px}
 .jr-classic-portraits .jr-count-overflow{flex:0 0 auto;font-size:11px;line-height:1}
 .jr-classic-portraits .jr-seat-label{font-size:10px;line-height:1.1}
+
+/* Crows expanded party: one title, compact daily passage and roster actions. */
+.jr-dialog header.jr-party-header{gap:4px;padding-block:9px;justify-content:space-between}
+.jr-dialog header.jr-party-header:after{display:none}
+.jr-dialog header.jr-party-header h3{display:flex;align-items:center;gap:4px;font:600 22px/1.1 Georgia,serif;color:var(--ink-accent-strong);white-space:nowrap;margin-right:auto}
+.jr-dialog .jr-party-motion svg{width:24px;height:24px}
+.jr-dialog header.jr-party-header > button:last-child{order:2;flex:0 0 32px;width:32px;padding:0}
+.jr-dialog .cr-passage{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;max-width:54%;width:auto;min-width:0;height:auto;padding:3px 4px;font:600 11px/1.1 system-ui;color:var(--ink-accent-strong)}
+.jr-dialog .cr-passage .cr-trail{max-width:100%;width:100%;gap:2px}
+.jr-dialog .cr-passage .cr-trail i{width:12px;min-width:4px;height:13px;flex-shrink:1}
+.jr-dialog .cr-passage span:first-child{white-space:nowrap}
+.jr-dialog .jr-crows-group .jr-line{align-items:flex-start;gap:4px}
+.jr-dialog .jr-crows-group .jr-party-shift{width:32px;height:32px;min-height:32px;border-radius:6px;padding:0;font:600 18px/1 system-ui;color:var(--ink-accent);background:var(--ink-field)}
+.jr-dialog .jr-crows-group .jr-plus.jr-crows-plus{width:36px;height:36px;min-height:36px;padding:0;font:500 24px/1 system-ui;align-self:start;margin-top:3px}
+.jr-dialog .jr-crows-group.jr-base{padding:5px 8px;margin:6px 0;border-radius:8px;min-height:36px;border:1px dashed var(--ink-border)}
+.jr-dialog .jr-crows-group.jr-base:not(:has(.jr-token)) .jr-line{min-height:24px;flex:1}
+.jr-dialog .jr-crows-group.jr-base h4{margin:4px 0}
+.jr-dialog .jr-crows-group.jr-many .jr-token{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px;align-items:center}
+.jr-dialog .jr-crows-group.jr-many .jr-token .jr-roster-role{grid-column:1;grid-row:2;margin:0;justify-self:start;max-width:100%}
+.jr-dialog .jr-crows-group.jr-many .jr-token .jr-party-shift{grid-column:2;grid-row:1/3;align-self:center}
+.jr-dialog .jr-crows-group.jr-many .jr-token .jr-member-travel{grid-column:1/-1}
+.jr-dialog .cr-info summary{min-height:32px}
+@media(max-width:355px){.jr-dialog header.jr-party-header h3{font-size:19px}.jr-dialog .jr-party-motion svg{width:18px;height:18px}.jr-dialog .cr-passage{padding-inline:1px;font-size:10px}.jr-dialog .cr-passage .cr-trail i{width:10px;height:10px}}
+/* Persistent floating party widget; contained grip never steals role clicks. */
+.vtt-map-widgets > .jr-widget.jr-crows-widget{position:relative;isolation:isolate;padding:4px 5px}
+.jr-pace-instruction,.jr-dialog .jr-next-step{color:var(--ink-accent-strong)}
+.jr-dialog .jr-next-step{display:flex;justify-content:flex-start;padding:4px 6px;margin:2px 0;min-height:30px;font-size:12px;width:100%;text-align:left;background:var(--ink-field)}
+@media(min-width:901px){
+ .vtt-map-widgets > .jr-widget.jr-crows-widget{width:9rem;inline-size:9rem;padding:3px 8px;gap:2px}
+ .jr-crows-widget .jr-widget-main .jr-reading{font-size:16px}
+ .jr-crows-widget .jr-widget-main .jr-daily{font-size:13px}
+ .jr-crows-widget .jr-role-token,.jr-crows-widget .jr-role-overflow{flex-basis:30px;max-width:30px;width:30px;height:30px}
+ .jr-crows-widget .jr-role-badge{width:15px;height:15px}
+}
+@media(max-width:900px) and (max-height:400px) and (orientation:landscape){
+ .vtt-map-widgets > .jr-widget.jr-crows-widget{padding:1px 2px}
+}
+.jr-dialog .jr-check-order{display:grid;gap:2px;margin:3px 0 6px;padding:4px 5px;background:var(--ink-field);border-radius:5px;font-size:12px}
+.jr-check-order b{font-weight:500}.jr-check-order .jr-check-done{color:var(--ink-muted)}.jr-check-order .jr-check-next{color:var(--ink-accent-strong);font-weight:700}
+.jr-dialog .jr-roster-role[data-role-next=true]{outline:1px solid var(--ink-accent);outline-offset:-1px}
+/* At mobile widths keep the old rail footprint: the drag grip sits on the
+   upper rim, separate from open/role actions. */
+@media(max-width:900px){
+ .vtt-map-widgets > .jr-widget.jr-crows-widget{padding:2px;gap:1px}
+}
+.jr-dialog .jr-next-step{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;line-height:1.25;color:var(--ink-accent-strong)}
+.jr-dialog .jr-next-step>span{min-width:0;overflow-wrap:anywhere;flex:1}
+.jr-dialog .jr-next-action{background:var(--ink-control-hover);color:var(--ink-accent-strong);border:1px solid var(--ink-border);border-radius:5px;padding:3px 7px;min-height:30px;font:600 11px/1.2 system-ui;flex:0 0 auto}
+.jr-dialog .jr-decision-row{width:100%}.jr-dialog .jr-decision-row .jr-next-step{margin:0}
+.jr-dialog .jr-check-order .jr-next-step{margin:0;padding:0}
+/* The exact same context/action rows are mounted above Hexcrawl's local tabs
+   even while the party dialog is closed. */
+[data-party-status-host]:empty{display:none}
+.jr-panel-travel-status{display:grid;gap:3px;padding:4px 6px;border:1px solid var(--ink-border);border-radius:8px;min-width:0;background:var(--ink-field);font-size:12px}
+.jr-panel-status-head,.jr-panel-status-head .jr-party-motion{display:flex;align-items:center;gap:5px;min-width:0}
+.jr-panel-status-head{justify-content:space-between}
+.jr-panel-status-head .jr-party-motion{color:var(--ink-accent-strong)}
+.jr-panel-status-head .jr-party-motion svg{width:24px;height:24px}
+.jr-panel-travel-status .cr-passage{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;max-width:60%;width:auto;min-width:0;padding:2px 3px;font:600 11px/1.1 system-ui;color:var(--ink-accent-strong);background:none;border:0;box-shadow:none}
+.jr-panel-travel-status .cr-passage .cr-trail{max-width:100%;width:100%;gap:2px}
+.jr-panel-travel-status .cr-passage .cr-trail i{width:12px;min-width:4px;height:13px;flex-shrink:1}
+.jr-panel-travel-status .cr-passage span:first-child{white-space:nowrap}
+.jr-panel-travel-status .jr-next-step{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;line-height:1.2;color:var(--ink-accent-strong);padding:2px 0}
+.jr-panel-travel-status .jr-next-step>span{display:block;min-width:0;flex:1;overflow-wrap:anywhere}
+.jr-panel-travel-status .jr-next-action{background:var(--ink-control-hover);color:var(--ink-accent-strong);border:1px solid var(--ink-border);border-radius:5px;padding:3px 7px;min-height:30px;font:600 11px/1.2 system-ui;flex:0 0 auto;box-shadow:none}
+.jr-panel-travel-status .jr-check-order{padding:0;margin:0;background:none;font-size:12px}
+.jr-panel-travel-status .jr-decision-row,.jr-panel-travel-status .jr-decisions-expanded{width:100%}
+.jr-panel-travel-status .cr-pace-instruction{font-size:11px;color:var(--ink-muted)}
+.jr-panel-travel-status .cr-modes{padding:2px;margin:0;border-radius:5px}
+.jr-panel-travel-status .cr-modes button{min-width:0;flex:1;min-height:30px;padding:3px 2px;font:600 11px/1.2 system-ui;background:transparent;color:var(--ink-text);border:1px solid var(--ink-border);border-radius:4px;box-shadow:none}
+.jr-panel-travel-status .cr-modes button[aria-pressed=true]{background:var(--ink-accent);color:var(--ink-on-accent)}
+.jr-panel-travel-status .cr-modes small{display:block;font:10px/1.1 system-ui;color:inherit}
+@media(max-height:600px){.jr-panel-travel-status{padding:2px 4px;gap:1px}.jr-panel-travel-status .jr-panel-status-head svg{width:19px;height:19px}.jr-panel-travel-status .cr-pace-instruction{font-size:10px}.jr-panel-travel-status .cr-modes small{display:inline}}
+/* The equivalent contextual camp action keeps the original accessible name.
+   Hide only its raw duplicate; absent shortcut (including pace choice or GM
+   manual control), the conventional action is always available. */
+[data-crows-day-page]:has([data-party-panel-status] [data-party-context-camp]>button) > .cp-camp-request{display:none}
+
+/* The current encounter roll is already actionable in the persistent
+   status. Keep skip, EN, and the manual raw roll whenever that contextual
+   action is absent (including unfinished roles or an unresolved encounter). */
+[data-crows-day-workspace]:has([data-party-panel-status] [data-party-context-encounter-roll]>button) [data-crow-travel-roll]{display:none}
+
+/* A voluntary early camp is still available while the next step is a route.
+   In a short landscape panel, keep the existing manual button beside the
+   shared status instead of forcing another row below the visible map. The
+   contextual exhausted-path action still suppresses its exact duplicate. */
+@media (min-width:480px) and (max-width:900px) and (max-height:420px) and (orientation:landscape){
+ [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button)){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:4px
+ }
+ [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button))>*{grid-column:1/-1}
+ [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button))>[data-party-status-host]{grid-column:1;grid-row:1;min-width:0}
+ [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button))>.cp-camp-request{grid-column:2;grid-row:1;align-self:start;justify-self:end;width:auto}
+}
+
+/* Party daily passage: compact pace selector and authoritative encounter summary. */
+.jr-dialog .cr-passage .cr-passage-meta,.jr-panel-travel-status .cr-passage .cr-passage-meta{white-space:normal;overflow-wrap:normal;font:500 10px/1.2 system-ui}
+.jr-dialog .cr-modes{padding:2px;margin:2px 0;border-radius:6px;gap:3px}
+.jr-dialog .cr-modes button{min-height:30px;padding:3px 4px;font:600 12px/1.2 system-ui;border-radius:4px}
+.jr-dialog .jr-crows-group.jr-many .jr-token{grid-template-columns:minmax(0,1fr)}
+.jr-dialog .jr-add-member-list{display:grid;gap:4px;margin:4px 0}
+
+.jr-dialog .jr-roster-role [data-party-role-effect]{display:block;font:600 10px/1.1 system-ui;color:var(--ink-accent-strong);max-width:100%;overflow-wrap:anywhere}
+.jr-crows-widget .jr-role-token:has(.jr-role-effect){height:auto;min-height:32px;padding-bottom:12px}
+.jr-crows-widget .jr-role-effect{position:absolute;bottom:0;left:0;right:0;font:600 9px/1.1 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;color:var(--ink-accent-strong);background:var(--ink-surface)}
+
+.jr-dialog .cr-passage .cr-passage-mods,.jr-panel-travel-status .cr-passage .cr-passage-mods{white-space:normal;line-height:1.15;font-size:10px;color:var(--ink-muted)}
+
+.jr-encounters{display:grid;gap:3px;min-width:0}.jr-encounter-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;font:500 11px/1.2 system-ui}.jr-encounter-row>span{min-width:0;overflow-wrap:anywhere}.jr-crows-widget .jr-encounter-row{flex-wrap:wrap}.jr-no-encounters{font:500 11px/1.2 system-ui;color:var(--ink-muted)}
+
+.jr-crows-widget .jr-widget-travel-meta,.jr-crows-widget .jr-widget-travel-mods{display:block;font:500 9px/1.1 system-ui;white-space:normal;overflow-wrap:normal;color:var(--ink-muted)}
+/* One small grip on the edge; no dedicated row in any viewport. */
+.jr-crows-widget .jr-role-token:has(.jr-role-effect) .jr-role-badge{bottom:12px}
+.jr-crows-widget .jr-role-effect{font-size:9px;min-height:11px}
+
+.cr-pace-marks{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;white-space:nowrap}.cr-pace-marks i{display:block;width:8px;height:9px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:currentColor}.jr-crows-widget .jr-daily .cr-trail{max-width:100%;margin:auto;justify-content:center}.jr-crows-widget .jr-daily .cr-trail i{width:11px;height:12px}.jr-dialog .cr-modes button{flex-direction:row;gap:3px}.jr-panel-travel-status .cr-modes button{display:flex;align-items:center;justify-content:center;gap:2px}
+
+
+.jr-crows-widget .jr-encounter-row>button{width:100%;min-height:24px;padding:2px 3px;font:600 10px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}
+
+.jr-dialog .jr-base-picker-row{display:flex;align-items:center;gap:8px;min-width:0}.jr-dialog .jr-base-picker-row>.jr-row{flex:1;min-width:0;overflow-wrap:anywhere}.jr-dialog .jr-base-picker-row>.jr-next-action{flex:none}
+/* A longer party readout must never cover the mobile navigation rail, even
+   with a large saved panel height or after a day modifier changes. */
+@media(max-width:900px){
+ [data-workspace-panel]:has(.jr-crows-widget):not(:has(.vtt-calendar-editor,.vtt-weather-control[open],.vtt-effect-popover)) > .vtt-panel-header{z-index:25}
+}
+
+.jr-cruelty{display:block;white-space:nowrap;color:var(--ink-muted);font:600 10px/1.2 system-ui}.jr-cruelty-active{color:#e89b83}.jr-crows-widget .jr-role-token:has(.jr-cruelty){height:auto;min-height:36px;padding-bottom:12px}.jr-crows-widget .jr-role-token:has(.jr-role-effect):has(.jr-cruelty){padding-bottom:23px}.jr-crows-widget .jr-role-token:has(.jr-cruelty) .jr-role-badge{bottom:12px}.jr-crows-widget .jr-role-token:has(.jr-role-effect):has(.jr-cruelty) .jr-role-badge{bottom:23px}.jr-crows-widget .jr-role-token:has(.jr-cruelty) .jr-role-effect{bottom:12px}.jr-crows-widget .jr-cruelty{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;background:var(--ink-surface)}
+
+.jr-crows-widget [data-party-drag-header],.jr-dialog [data-party-dialog-title]{touch-action:none;user-select:none;cursor:grab}.jr-crows-widget [data-party-drag-header]:active,.jr-dialog [data-party-dialog-title]:active{cursor:grabbing}.jr-dialog:has([data-party-dialog-title]) header{touch-action:none;user-select:none;cursor:grab}.jr-dialog:has([data-party-dialog-title]) header button{cursor:pointer;touch-action:manipulation}
+
+.jr-dungeon-portrait{display:grid;justify-items:center;min-width:0}.jr-crows-widget .jr-dungeon-portrait .jr-cruelty{position:static;background:none}.jr-dialog .jr-crows-group.jr-many .jr-token>.jr-cruelty{grid-column:1/-1}
+
+/* Expanded Crows roster: room for long names/effects; no hidden members or two-column list. */
+.jr-dialog[data-party-expanded] .jr-crows-group>.jr-line{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));align-items:start;gap:8px}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-token{width:auto;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:4px 2px}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-token>button:first-child{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:2px;min-height:0}
+.jr-dialog[data-party-expanded] .jr-token .jr-portrait{width:44px;height:44px}
+.jr-dialog[data-party-expanded] .jr-token .jr-figure{width:100%}.jr-dialog[data-party-expanded] .jr-token .jr-figure span{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-roster-role{width:100%;max-width:none;justify-content:center;text-align:center;min-height:26px;margin:0;padding:2px 3px;line-height:1.2}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-roster-role>span{min-width:0;overflow-wrap:normal}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-plus.jr-crows-plus{justify-self:center;align-self:start;margin-top:8px}
+.jr-dialog[data-party-expanded] .jr-next-step{box-sizing:border-box}
+.jr-dialog[data-party-expanded] .jr-context-steps{max-width:100%;min-width:0}
+@media(max-width:500px){.jr-dialog[data-party-expanded] .jr-crows-group>.jr-line{grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr));gap:4px}.jr-dialog[data-party-expanded] .jr-token .jr-portrait{width:36px;height:36px}}

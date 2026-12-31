@@ -110,3 +110,36 @@ test('Classic archives survive persisted card readback and keep canonical stock,
  assert.equal((await projection(restored,owner)).cards[0].id,id);
  assert.equal((await projection(restored,owner)).inventory[0].holder,id);
 });
+
+test('permanent deletion cannot remove a home holding another hero’s parked vehicle',async()=>{
+ const {createHash}=await import('node:crypto');
+ const {regionFixture}=await import('./helpers/region-fixture.mjs');
+ const {candidateRoom,nextRoom,serialiseRoom,restoreRoom}=await import('../scripts/vtt-preview/room-model.mjs');
+ const uid=()=>crypto.randomUUID(),homeOwner=uid(),vehicleOwner=uid(),vehicleId=uid();
+ const save=regionFixture();save.ui.crowsEnabled=true;const at={q:2,r:0},paths=new Set();
+ const base=candidateRoom({save,position:at,routes:[],marks:[],pois:[]},paths);
+ const card=(id,name)=>({id,name,description:'',revision:0,crow:{version:1,edition:'PT3',stamina:5,maxStamina:7,effort:1,maxEffort:2,speed:5,mind:1,agility:1,strength:1}});
+ const cards=[card(homeOwner,'Mira'),card(vehicleOwner,'Ren')];
+ let expedition=withNewCrowAtBase(undefined,cards,homeOwner);expedition=withNewCrowAtBase(expedition,cards,vehicleOwner);
+ expedition={...expedition,profiles:expedition.profiles.map(p=>({...p,away:false})),stores:expedition.stores.map(s=>({...s,location:at}))};
+ let room={...base,masterKey:'m'.repeat(32),playerPath:'/play/'+'p'.repeat(22),mapDigest:createHash('sha256').update(JSON.stringify(save.map)).digest('hex'),retiredPlayerKeys:[],heroCards:cards,expedition,inventory:{version:1,entries:[],receipts:[]}};
+ const act=(r,cmd,master=true,opts={})=>nextRoom(r,{requestId:uid(),revision:r.state.revision,...cmd},master,{sharedHeroControl:true,...opts});
+ const home=expedition.stores.find(s=>s.owner===homeOwner).id;
+ room=await act(room,{kind:'roster-add-vehicle',requestId:vehicleId,vehicleType:'canoe',ownerId:vehicleOwner});assert.ok(room);
+ room=await act(room,{kind:'roster-set-vehicle-stash',vehicleId,stashId:home});assert.ok(room);
+ assert.equal(room.roster.vehicles[0].stashId,home);
+ const reopened=r=>restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);
+ assert.equal(reopened(room).roster.vehicles[0].stashId,home);
+ const del={kind:'delete-crow-hero',id:homeOwner,confirm:'delete-crow-hero'};
+ // The lifecycle command has no request ID; use the actual API envelope.
+ const remove=(r,who=true,rejected=()=>{})=>nextRoom(r,{...del,revision:r.state.revision},who,{sharedHeroControl:true,rejected});
+ const before=JSON.stringify(serialiseRoom(room));let rejected;
+ assert.equal(await remove(room,true,reason=>rejected=reason),null,'cannot delete a house with another owner’s parked vehicle');
+ assert.equal(rejected,'crow-lifecycle-delete-dependencies','the GM receives the concrete dependency warning');
+ assert.equal(JSON.stringify(serialiseRoom(room)),before,'rejection leaves campaign and boat intact');
+ room=await act(room,{kind:'roster-set-vehicle-stash',vehicleId,stashId:null});assert.ok(room);
+ const deleted=await remove(room);assert.ok(deleted);assert.deepEqual(deleted.heroCards.map(c=>c.id),[vehicleOwner]);
+ assert.equal(deleted.expedition.stores.some(s=>s.id===home),false);
+ assert.deepEqual(deleted.roster.vehicles.map(v=>({id:v.id,owner:v.ownerId,stashId:v.stashId})),[{id:vehicleId,owner:vehicleOwner,stashId:undefined}]);
+ const loaded=reopened(deleted);assert.equal(loaded.roster.vehicles[0].id,vehicleId);assert.equal(loaded.roster.vehicles[0].ownerId,vehicleOwner);
+});

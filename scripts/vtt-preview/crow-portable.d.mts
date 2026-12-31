@@ -4,8 +4,9 @@ export type PortableHero = {
   schema:'hexcrawl-crows-hero'; version:1; edition:'PT3';
   hero:{name:string;description:string;crow:Crow};
   items:{id:string;name:string;quantity:number;gear?:{width:number;stack:number;coinPurse?:true;catalogue?:string};containedIn?:string;equipment?:'armor'|'wearable'}[];
-  pets:{id:string;type:string;label:string;stamina:number}[];
-  cargo:{entryId:string;petId:string;quantity:number;stackSize:number;slotsPerStack:number}[];
+  pets:{id:string;type:string;label:string;stamina:number;vehicleId?:string}[];
+  vehicles?:{id:string;type:string;label:string;stamina?:number;cargoSlots?:number}[];
+  cargo:{entryId:string;petId?:string;vehicleId?:string;quantity:number;stackSize:number;slotsPerStack:number}[];
   companions?:{id:string;type:'Dog'|'Goat';name:string}[];
 };
 export function readCrowPortable(value:unknown):PortableHero|null;

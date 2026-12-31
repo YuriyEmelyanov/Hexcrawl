@@ -65,7 +65,7 @@ function legacy(room){
  const r=room.roster;
  return [...(r?.pets??[]).map(p=>{const type=crowsPetCatalog[p.type],ride=!p.stashId&&!p.vehicleId&&p.stamina>0&&crowsPetCanRide(p.type);
  return {id:p.id,name:p.label||type.name.ru,kind:ride?'horse':'pet',seats:+ride,speed:type.speed,holder:p.stashId??p.heroId,legacy:true,typedPet:true}}),
- ...(r?.vehicles??[]).map(v=>{const type=crowsVehicleCatalog[v.type];return {id:v.id,name:v.label||type.name.ru,holder:r.members?.find(m=>m.vehicleId===v.id&&m.mode==='driver')?.heroId||'shared',kind:type.speed?'boat':'cart',seats:0,speed:0,legacy:true}})];
+ ...(r?.vehicles??[]).map(v=>{const type=crowsVehicleCatalog[v.type];return {id:v.id,name:v.label||type.name.ru,holder:v.stashId||v.ownerId||r.members?.find(m=>m.vehicleId===v.id&&m.mode==='driver')?.heroId||'shared',kind:type.speed?'boat':'cart',seats:0,speed:0,legacy:true}})];
 }
 
 function travelEdges(room,route){
@@ -156,9 +156,18 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
  if(crows||room.state.mapMode==='classic'){const npc=room.villageNpcs?.people.find(n=>n.id===card.id&&n.employment);result.avatar=npc?villageNpcPortrait(npc.portraitId):heroAvatarSource(card);}
  if(crows){
-   const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
+   // Permanently converted characters remain travelling GM NPCs, but do
+   // not need a player role. An explicit GM assignment still participates
+   // in ordered checks. Guests receive only its public pending bit, never
+   // the NPC's assignment or outcome.
+   const optional=crow?.miasmaPermanent===1;
+   if(optional)result.roleRequired=false;
+   const actual=!result.away?e.procedure?.roles.find(a=>a.hero===id):undefined;
+   const assignment=!optional||master?actual:undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
    if(assignment?.tier!==undefined)result.roleCommitted=true;
+   // Public procedure readiness only: never disclose a foreign task, roll or outcome.
+   if(actual&&actual.tier===undefined&&travelTasks[actual.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     result.roleCanRoll=pendingRisky?.hero===id;
@@ -190,8 +199,16 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
     ...(master&&localStashes(room)&&{remote:!stashHere(room,store)}),
     ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})};
  });
+ const visibleVehicle=a=>{
+  const vehicle=crows&&room.roster?.vehicles?.find(v=>v.id===a.id);
+  // Match roster projection: foreign transport is public while it travels
+  // with the party, not when its owner is on base or it is parked. Even a
+  // redacted synthetic asset ID would reveal the foreign physical asset.
+  return master||!vehicle?.ownerId||can(vehicle.ownerId)||
+    (!vehicle.stashId&&heroes.some(h=>h.id===vehicle.ownerId&&!h.away));
+ };
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
- .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
+ .filter(a=>visibleVehicle(a)&&(heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder)))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});
  for(const row of carried?.entries??[]){
   if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
@@ -199,7 +216,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  }
  const crowTravel=crows?crowTravelProjection(room.roster,heroes.filter(h=>!h.away).map(h=>h.id),room.inventory,e.assets):undefined;
  const proc=crows?{...procedureFor(room,master,controlled),...treasureFor(room,master,controlled)}:null;
- const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2):null;
+ const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2,new Set(heroes.filter(h=>!h.away).map(h=>h.id))):null;
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
  ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
@@ -235,6 +252,36 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(a.op==='hero'&&h){
  const {id,pace,load,limit,color,away}={...h,...a.fields,id:h.id};
  if(v.day&&(Object.hasOwn(a.fields??{},'pace')||Object.hasOwn(a.fields??{},'wounds')))return null;
+ if(away!==h.away&&room.roster){
+  const r=room.roster, futureAway=id=>id===h.id?away:Boolean(v.heroes.find(hero=>hero.id===id)?.away);
+  // A vehicle and its attached occupants/team must stay in the same location.
+  // Keep the relationship intact; GM can unseat/unhitch first.
+  // Shared legacy vehicles always remain with the party. Prevent a
+  // departing hero from leaving their stock reserved on that carrier.
+  // Limit this check to the changing holder so old inconsistent snapshots
+  // can be recovered by returning the holder without blocking other heroes.
+  if(away&&(r.cargo??[]).some(load=>load.vehicleId&&
+    r.vehicles.some(vehicle=>vehicle.id===load.vehicleId&&!vehicle.ownerId&&!vehicle.stashId)&&
+    room.inventory?.entries.some(row=>row.id===load.entryId&&row.holder===h.id)))return null;
+  // The same co-location invariant also applies to carried pet cargo.
+  // Distinct heroes at base are at distinct (possibly distant) homes.
+  // A parked pet and stash remain exactly where they are; only the
+  // participant changing attendance may introduce a new separation.
+  const futureHeroLocation=heroId=>futureAway(heroId)?'hero:'+heroId:'party';
+  if((r.cargo??[]).some(load=>{
+    const pet=r.pets?.find(p=>p.id===load.petId&&!p.stashId);
+    const holder=room.inventory?.entries.find(row=>row.id===load.entryId)?.holder;
+    if(!pet||!holder||(holder!==h.id&&pet.heroId!==h.id))return false;
+    const stockLocation=v.heroes.some(hero=>hero.id===holder)?futureHeroLocation(holder):
+      holder==='shared'&&!localStashes(room)?'party':'stash:'+holder;
+    return stockLocation!==futureHeroLocation(pet.heroId);
+  }))return null;
+  if(r.vehicles.some(vehicle=>vehicle.ownerId&&!vehicle.stashId&&
+    [...r.members.filter(m=>m.vehicleId===vehicle.id).map(m=>m.heroId),
+     ...(r.pets??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>p.heroId),
+     ...(r.cargo??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>room.inventory?.entries.find(row=>row.id===p.entryId)?.holder).filter(id=>v.heroes.some(hero=>hero.id===id))]
+      .some(id=>futureAway(id)!==futureAway(vehicle.ownerId))))return null;
+ }
  const savedPace=v.day?(e.profiles.find(p=>p.id===id)?.pace??5):pace;
  e.profiles=[...e.profiles.filter(p=>p.id!==id),{id,pace:savedPace,load,limit,color,away}];
  // Before anyone's daytime checks have committed, a departed member

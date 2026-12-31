@@ -15,6 +15,7 @@ export const crowsPetCatalog = {
   cat:{name:{ru:'Кошка',en:'Cat'},size:'Tiny',stamina:4,speed:5,slots:1,ordinary:true},
   goat:{name:{ru:'Коза',en:'Goat'},size:'Medium',stamina:8,speed:5,slots:2,ordinary:true},
   wolf:{name:{ru:'Волк',en:'Wolf'},size:'Medium',stamina:10,speed:7,slots:5,ordinary:true},
+  camel:{name:{ru:'Верблюд',en:'Camel'},size:'Large',stamina:15,speed:8,slots:10,draftSlots:0},
   donkey:{name:{ru:'Осёл',en:'Donkey'},size:'Medium',stamina:5,speed:6,slots:10},
   elephant:{name:{ru:'Слон',en:'Elephant'},size:'Huge',stamina:25,speed:5,slots:25,draftSlots:15},
   'draft-horse':{name:{ru:'Тягловая лошадь',en:'Draft horse'},size:'Large',stamina:10,speed:8,slots:15,draftSlots:5},

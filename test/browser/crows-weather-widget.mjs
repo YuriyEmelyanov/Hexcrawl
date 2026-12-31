@@ -57,7 +57,7 @@ try{
  // weather is offered; the guest must still see Clear until the GM accepts it.
  await gm.evaluate(()=>{window.__weatherRandom=Math.random;Math.random=()=>.41;});
  await dayBtn(gm,'Бросить').click();
- const card=day(gm).locator('.cp-check').filter({hasText:'Непогода'});await card.waitFor();
+ const cards=day(gm).locator('.cp-check').filter({hasText:'Непогода'});await cards.nth(1).waitFor();const card=cards.first();
  const apply=card.locator('[data-crow-apply-weather]').first();await apply.waitFor();
  assert.equal(await card.locator('[data-weather-climate]').count(),4);
  assert.equal(await card.locator('[data-weather-climate] svg').count(),4);
@@ -70,12 +70,14 @@ try{
  await apply.click();await card.getByText('Погода принята:',{exact:false}).waitFor();
  await guest.waitForFunction(()=>document.querySelector('[data-vtt-weather]')?.getAttribute('aria-label')!=='Ясно');
  assert.equal(await card.locator('[data-crow-apply-weather]').count(),0);
+ await cards.nth(1).locator('[data-crow-apply-weather]').first().click();await cards.nth(1).getByText('Погода принята:',{exact:false}).waitFor();
+ await dayBtn(gm,'Лагерь').click();await dayBtn(gm,'Только следующий день без отдыха').click();await dayBtn(gm,'Подтвердить следующий день').click();await dayBtn(gm,'Встречи').click();await day(gm).getByRole('button',{name:'Увеличить EN пути'}).click();await day(gm).getByText('Поправка +1',{exact:true}).waitFor();
  // The next actual encounter applies the configured spring outcome without a
  // choice and without a duplicate roll. Manual weather override still exists.
  await chooseClimate('spring');await guest.locator('[data-vtt-climate]').filter({hasText:'Весна'}).waitFor();
  await gm.evaluate(()=>{window.__weatherRandom=Math.random;Math.random=()=>.41;});
  await dayBtn(gm,'Бросить').click();
- const automatic=day(gm).locator('.cp-check').filter({hasText:'Погода применена автоматически:'});
+ const automatic=day(gm).locator('.cp-check').filter({hasText:'Погода применена автоматически:'}).first();
  await automatic.waitFor();await gm.evaluate(()=>{Math.random=window.__weatherRandom;delete window.__weatherRandom;});
  assert.equal(await automatic.locator('[data-crow-apply-weather]').count(),0);
  await guest.locator('[data-vtt-weather-penalty]').filter({hasText:'−1 гекс/день'}).waitFor();

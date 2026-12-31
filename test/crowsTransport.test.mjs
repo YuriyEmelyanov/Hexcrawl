@@ -231,3 +231,66 @@ test('ordinary Crows pets use existing animal profiles and cannot take mount or 
   assert.deepEqual(readStoredRoster(JSON.parse(JSON.stringify(roster)),cards),roster);
   assert.equal(rosterView(roster,[cards[1]],false).pets.length,0);
 });
+
+test('owned vehicle attendance follows its owner, not its driver; legacy shared is preserved',()=>{
+  const cards=[{id:'mira'},{id:'ren'},{id:'ivo'}];
+  const id=crypto.randomUUID(),shared=crypto.randomUUID(),actor=crypto.randomUUID();
+  const apply=(roster,cmd,{who='master',active=cards.map(c=>c.id)}={})=>applyRosterAction(roster,
+    {requestId:crypto.randomUUID(),revision:0,...cmd},who,cards,()=>true,0,undefined,active);
+  const create={kind:'roster-add-vehicle',requestId:id,vehicleType:'canoe',ownerId:'mira'};
+  assert.equal(apply(undefined,create,{who:actor}),null);
+  const owned=apply(undefined,create);
+  assert.equal(owned.vehicles[0].ownerId,'mira');
+  const legacy=apply(owned,{kind:'roster-add-vehicle',requestId:shared,vehicleType:'rowboat'});
+  assert.equal(legacy.vehicles[1].ownerId,undefined);
+  assert.deepEqual(readStoredRoster(JSON.parse(JSON.stringify(legacy)),cards),legacy);
+  assert.equal(apply(legacy,{kind:'roster-set-vehicle-owner',vehicleId:shared,ownerId:'mira'},{who:actor}),null);
+  assert.equal(apply(legacy,{kind:'roster-set-vehicle-owner',vehicleId:shared,ownerId:'mira'},{active:['ren']}),null);
+  const seats=apply(legacy,{kind:'roster-set-member',heroId:'ren',mode:'driver',vehicleId:id});
+  assert.equal(seats.vehicles[0].ownerId,'mira');
+  assert.equal(crowTravelProjection(seats,['mira','ren']).assignments[1].speed,5);
+  assert.equal(crowTravelProjection(seats,['ren']).assignments[0].speed,null);
+  assert.equal(apply(legacy,{kind:'roster-set-member',heroId:'ren',mode:'driver',vehicleId:id},{active:['ren']}),null);
+  assert.deepEqual(rosterView(legacy,[cards[1]],false,undefined,undefined,['ren']).vehicles.map(v=>v.id),[shared]);
+  assert.deepEqual(rosterView(legacy,[cards[0]],false,undefined,undefined,['ren']).vehicles.map(v=>v.id),[id,shared]);
+  const assigned=apply(legacy,{kind:'roster-set-vehicle-owner',vehicleId:shared,ownerId:'mira'});
+  assert.equal(assigned.vehicles[1].id,shared);
+  assert.equal(assigned.vehicles[1].ownerId,'mira');
+  assert.equal(crowsPetCatalog.camel.speed,8);
+  assert.equal(crowsPetCatalog.camel.draftSlots,0,'PT3 p47 Large animal can haul; no Draft Animal capacity exception');
+  assert.equal(crowsVehicleSpeed('cart',[crowsPetCatalog.camel]),8);
+});
+
+test('empty owned vehicle parks at a reachable stash and cannot teleport or be boarded from remote',()=>{
+  const cards=[{id:'mira'},{id:'ren'}],id=crypto.randomUUID(),stash=crypto.randomUUID(),actor=crypto.randomUUID();
+  const apply=(roster,cmd,{who='master',active=['mira','ren'],places=[],canManage=()=>true}={})=>
+    applyRosterAction(roster,{requestId:crypto.randomUUID(),revision:0,...cmd},who,cards,canManage,0,undefined,active,places);
+  const own=apply(undefined,{kind:'roster-add-vehicle',requestId:id,vehicleType:'canoe',ownerId:'mira'});
+  const park={kind:'roster-set-vehicle-stash',vehicleId:id,stashId:stash};
+  assert.equal(apply(own,park),null);
+  assert.equal(apply(own,park,{who:actor,places:[stash],canManage:x=>x==='ren'}),null);
+  const parked=apply(own,park,{who:actor,places:[stash],canManage:x=>x==='mira'});
+  assert.equal(parked.vehicles[0].stashId,stash);
+  assert.deepEqual(readStoredRoster(JSON.parse(JSON.stringify(parked)),cards),parked);
+  assert.equal(rosterView(parked,[cards[0]]).vehicles[0].locationUnavailable,true);
+  assert.equal(rosterView(parked,[cards[1]]).vehicles.length,0);
+  assert.equal(apply(parked,{kind:'roster-set-vehicle-stash',vehicleId:id,stashId:null}),null);
+  assert.equal(apply(parked,{kind:'roster-set-member',heroId:'ren',mode:'driver',vehicleId:id}),null);
+  const retrieved=apply(parked,{kind:'roster-set-vehicle-stash',vehicleId:id,stashId:null},{places:[stash]});
+  assert.equal(retrieved.vehicles[0].id,id);assert.equal(retrieved.vehicles[0].stashId,undefined);
+});
+
+test('legacy global shared stock still works when physical stash restrictions are not enabled',()=>{
+  const id=crypto.randomUUID(),entryId=crypto.randomUUID(),cards=[{id:'mira'}];
+  const inventory={entries:[{id:entryId,holder:'shared',name:'Rope',quantity:1}]};
+  const action=(kind,data)=>({kind,requestId:crypto.randomUUID(),revision:0,...data});
+  const apply=(roster,cmd,legacyGlobalStock)=>applyRosterAction(roster,cmd,'master',cards,()=>true,0,inventory,['mira'],[],legacyGlobalStock);
+  const roster=apply(undefined,action('roster-add-vehicle',{requestId:id,vehicleType:'cart'}),true);
+  const command=action('roster-set-cargo',{entryId,vehicleId:id,quantity:1,stackSize:1,slotsPerStack:1});
+  assert.equal(apply(roster,command,false),null,'physical shared stash cannot reserve cargo on party vehicle');
+  const loaded=apply(roster,command,true);
+  assert.ok(loaded);
+  assert.equal(apply(loaded,action('roster-set-cargo',{entryId,vehicleId:null}),false),null);
+  const unloaded=apply(loaded,action('roster-set-cargo',{entryId,vehicleId:null}),true);
+  assert.ok(unloaded);assert.equal(unloaded.cargo.length,0);
+});

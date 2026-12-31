@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -347,7 +348,9 @@ async function run(english) {
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   assert.equal(await map.getAttribute('viewBox'),originalView,'returning to the map preserves its camera at the same viewport');
   await guest.locator('[data-party-widget]').click();
+  await roster(guest).getByRole('button',{name:tr('Добавить героя','Add hero'),exact:true}).click();
   await roster(guest).getByRole('button',{name:hero,exact:true}).click();
+  await roster(guest).getByRole('button',{name:hero+(english?' take':' в отряд'),exact:true}).waitFor(); // inspect a base hero without joining the expedition
   await roster(guest).getByText(/(?:Пеший ход|Walking) · 5/).waitFor();
   await roster(guest).getByRole('button',{name:tr('Открыть лист героя','Open hero sheet'),exact:true}).click();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
@@ -432,6 +435,7 @@ async function run(english) {
     await guest.locator('[data-party-widget]').click();
   };
   await openParty();
+  await guestParty.getByRole('button',{name:tr('Добавить героя','Add hero'),exact:true}).click();
   await guestParty.getByRole('button',{name:hero,exact:true}).click();
   await guestParty.getByRole('button',{name:tr('＋ Добавить','＋ Add'),exact:true}).click();
   await guestParty.getByRole('button',{name:tr('Питомец','Pet'),exact:true}).click();
@@ -461,16 +465,20 @@ async function run(english) {
 
   // Membership stays owned by Party even if a transport panel is available.
   await openParty();
-  await guestParty.getByRole('button',{name:hero+tr(' в отряд',' take'),exact:true}).click();
+  await joinPartyHero(guestParty,hero,!english);
   await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
   await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
   await tab(gm,'hexcrawl');
   await gm.locator('[data-party-widget]').click();
   const gmCargo=gm.locator('[data-vtt-roster]');
   await gm.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
-  await gmCargo.locator('[data-vtt-roster-add]').click();
-  await gmCargo.getByRole('combobox',{name:/^(Транспорт|Vehicles)$/}).selectOption('canoe');
-  await gmCargo.getByRole('button',{name:/^(Добавить транспорт|Add vehicle)$/}).click();
+  await gm.getByRole('dialog',{name:/^(Отряд|Party)$/}).getByRole('button',{name:/^(Закрыть|Close)$/}).click();
+  await tab(gm,'characters');await gm.getByRole('button',{name:hero,exact:true}).click();await gm.locator('[data-section=pets]').click();
+  const gmPets=gm.locator('.crow-pet-pane');
+  await gmPets.getByRole('button',{name:/^(＋ Транспорт|＋ Vehicle)$/}).click();
+  await gmPets.getByRole('combobox',{name:/^(Тип транспорта|Vehicle type)$/}).selectOption('vehicle:canoe');
+  await gmPets.getByRole('button',{name:/^(Добавить|Add)$/}).click();await gmPets.locator('[data-crow-vehicle]').waitFor();
+  await tab(gm,'hexcrawl');await gm.locator('[data-party-widget]').click();
   await gmCargo.locator('[data-carrier]').filter({hasText:/Каноэ|Canoe/}).waitFor().catch(async error=>{
     console.error('GM transport after creation',await gmCargo.innerText(),await gm.locator('html').getAttribute('lang'));throw error;
   });

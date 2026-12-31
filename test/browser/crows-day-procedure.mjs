@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -30,16 +31,20 @@ try{
  const guestCard=guest.locator('[data-crow-hero-tab]').first();await guestCard.waitFor();const hero=(await guestCard.innerText()).trim();
  await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
  stage='master adds to party';
- await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:new RegExp(hero+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:hero+' на базу',exact:true}).waitFor();
+ await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await joinPartyHero(dialog(gm),hero);
  await btn(gm,'Закрыть').click();
  stage='guest role assignment via own sheet permission';
  await tab(guest,'hexcrawl');await rolePane(guest,[hero]);await selectRole(guest,hero,'forage');await roleClose(guest);
  stage='GM roles and encounters';
  await rolePane(gm,[hero]);await roleField(gm,hero).locator('option:checked').filter({hasText:'Собирать пищу'}).waitFor({state:'attached'});await roleClose(gm);await dayBtn(gm,'Роли').click();
  await dayText(gm,'1 рацион');assert.equal(await day(gm).locator('.cp-roll-role').count(),0);await dayBtn(gm,'Встречи').click();
- await dayBtn(gm,'Бросить').click();await day(gm).locator('.cp-check').waitFor();await dayBtn(gm,'Роли').click();await dayText(gm,'Свежая пища: 1');await dayBtn(gm,'Встречи').click();
- if(await dayBtn(gm,'Встреча разыграна').count()){await openEncounterNote(day(gm));await day(gm).getByRole('textbox',{name:'Решение мастера'}).fill('Обошли стороной');await dayBtn(gm,'Встреча разыграна').click();}
- await dayBtn(gm,'Пропустить (решение мастера)').click();await dayText(gm,'Пропущено мастером');
+ assert.equal(await dayBtn(gm,'Бросить').count(),1,'one equivalent visible encounter roll');const contextualRoll=day(gm).locator('[data-party-panel-status] [data-party-context-encounter-roll] > button');assert.equal(await day(gm).locator('[data-crow-travel-roll]').isVisible(),!await contextualRoll.isVisible(),'raw roll remains exactly when contextual equivalent is absent');assert.ok(await dayBtn(gm,'Пропустить (решение мастера)').isVisible(),'skip remains');await dayBtn(gm,'Бросить').click();await day(gm).locator('.cp-check').first().waitFor();await dayBtn(gm,'Роли').click();await dayText(gm,'Свежая пища: 1');await dayBtn(gm,'Встречи').click();
+ await day(gm).getByText(/Встречи в пути · 2\/2/).waitFor();
+ for(const check of await day(gm).locator('.cp-check').all()){
+  if(await check.locator('[data-crow-pending-check]').count())continue;
+  if(await check.getAttribute('data-crow-pending-check')){await openEncounterNote(check);await check.getByRole('textbox',{name:'Решение мастера'}).fill('Обошли стороной');await check.getByRole('button',{name:'Встреча разыграна',exact:true}).click();}
+ }
+ assert.equal(await dayBtn(gm,'Бросить').count(),0,'one action completes all daily checks');
  stage='guest requests; inspect plan; cancel';
  await dayBtn(guest,'Разбить лагерь').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor();await dayText(guest,'Заявка на отдых отправлена');await gm.locator('[data-party-decision=rest-request]').waitFor();assert.equal(await guest.locator('[data-party-decisions]').count(),0);assert.equal(await gm.locator('[data-party-camp]').count(),0);assert.equal(await guest.locator('[data-party-camp]').count(),0);assert.equal(await day(gm).locator('.cp-check').count(),0,'no camp outcome in draft');assert.equal(await gm.locator('dialog.jr-dialog[open]').count(),0);
  await dayBtn(guest,'Отменить заявку').click();await dayBtn(gm,'Разбить лагерь').waitFor();await gm.locator('[data-party-decision=rest-request]').waitFor({state:'detached'});
@@ -49,7 +54,7 @@ try{
  await gm.evaluate(()=>{window.__r4CampRandom=Math.random;Math.random=()=>.1;});await confirm.click();await dayText(gm,'Событие остановило отдых');await gm.locator('[data-party-camp=event]').filter({hasText:'Лагерь'}).waitFor();await guest.locator('[data-party-camp=event]').filter({hasText:'Лагерь'}).waitFor();await gm.locator('[data-party-decision=camp]').getByText('1',{exact:true}).waitFor();assert.equal(await guest.locator('[data-party-decisions]').count(),0);await gm.locator('[data-party-decision=camp]').click();await gm.waitForFunction(()=>['camp','shelter'].includes(document.activeElement?.getAttribute('data-crow-pending-check')));
  await gm.evaluate(()=>{Math.random=window.__r4CampRandom;delete window.__r4CampRandom;});
  assert.equal(await confirm.count(),0,'not a second confirmation');
- await dayBtn(gm,'Прервать отдых').click();await gm.locator('[data-crow-rest-interrupted]').waitFor();await gm.locator('[data-party-camp]').waitFor({state:'detached'});await guest.locator('[data-party-camp]').waitFor({state:'detached'});assert.equal(await gm.locator('[data-party-decisions]').count(),0);
+ await dayBtn(gm,'Прервать отдых').click();await gm.locator('[data-crow-rest-interrupted]').waitFor();await gm.locator('[data-party-camp]').waitFor({state:'detached'});await guest.locator('[data-party-camp]').waitFor({state:'detached'});assert.equal(await gm.locator('[data-party-decisions]').count(),0);assert.equal(await dayBtn(gm,'Лагерь').count(),1,'interrupted rest action does not duplicate Camp navigation');await dayBtn(gm,'Открыть подготовку отдыха').click();
  stage='one confirmation succeeds after optional plan override';
  await requestRest(gm);await campConditions(gm);await setCheckbox(gm,'В Миазме',false);await campChecks(gm);await dayBtn(gm,'Отключить все').click();
  await gm.screenshot({path:'/tmp/crows-day-camp-desktop.png'});

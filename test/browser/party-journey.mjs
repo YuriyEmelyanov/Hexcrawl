@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs'
@@ -17,13 +18,14 @@ async function verifyPartyTabs(){
  await p.locator('[data-vtt-tab="chat"]').click()
  for(const [width,height] of [[320,568],[568,320],[320,568]]){
   await p.setViewportSize({width,height})
+  await p.locator('.workspace-panel-grip').press('End')
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
   for(const button of await p.locator('.vtt-panel-header button').all()){
    if(!await button.isVisible())continue
    if(!await button.evaluate(el=>{
     const b=el.getBoundingClientRect()
     return [0.1,0.5,0.9].every(y=>el.contains(document.elementFromPoint(b.x+b.width/2,b.y+y*b.height)))
-   }))throw Error('Covered button '+await button.getAttribute('aria-label')+' at '+width)
+   }))throw Error('Covered button '+await button.getAttribute('aria-label')+' at '+width+' '+JSON.stringify(await button.evaluate(el=>{const b=el.getBoundingClientRect();return {rect:b.toJSON(),hits:[0.1,0.5,0.9].map(y=>{const h=document.elementFromPoint(b.x+b.width/2,b.y+y*b.height);return {tag:h?.tagName,cls:h?.getAttribute('class'),rect:h?.getBoundingClientRect().toJSON()}})}})))
   }
   await p.locator('[data-vtt-tab="settings"]').tap()
   await p.locator('[data-vtt-tab="settings"][aria-selected="true"]').waitFor()
@@ -44,7 +46,7 @@ try{
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
   const widget=p.locator('.jr-crows-widget');const bounds=await widget.boundingBox()
   const date=await p.locator('.vtt-map-widgets .vtt-calendar-widget').first().boundingBox()
-  if(Math.abs(bounds.width-date.width)>1||bounds.height>86||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
+  if((width>900?bounds.width<=date.width:Math.abs(bounds.width-date.width)>1)||bounds.height>125||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
   if(!await widget.evaluate(n=>n.scrollWidth===n.clientWidth))throw Error('Party overflow '+width+' '+await widget.evaluate(n=>JSON.stringify({scroll:n.scrollWidth,client:n.clientWidth,children:[...n.children].map(c=>({class:c.className,rect:c.getBoundingClientRect().toJSON()}))})))
   if(await widget.locator('[data-lane=party] img').count()!==4||await widget.locator('[data-lane=gear] svg').count()!==3)throw Error('Missing party markers')
   if(width<=900){
@@ -61,8 +63,8 @@ try{
  await D.getByText('Быстро',{exact:false}).first().click();await val('3 гекса/день');await val('Замедлены')
  await w.click();await D.getByText('Обычно',{exact:false}).first().click();await val('2 гекса/день');await w.click()
  if(await D.locator('[data-members]').count())throw Error('Crows has duplicate membership navigation')
- await D.locator('.jr-group .jr-token').last().dragTo(D.locator('.jr-base'))
- await val('Верхом');if(await D.getByRole('button',{name:'Отменить',exact:true}).count())throw Error('Redundant membership undo');await D.locator('.jr-base [aria-label$=" в отряд"]').first().click();await val('Замедлены')
+ const lastHero=await D.locator('.jr-group .jr-token').last().locator('button').first().innerText();await leavePartyHero(D,lastHero.trim())
+ await val('Верхом');if(await D.getByRole('button',{name:'Отменить',exact:true}).count())throw Error('Redundant membership undo');await joinPartyHero(D,lastHero.trim());await val('Замедлены')
  await btn('Настроить переход');
  await btn('Базовая скорость +');await btn('Применить');await val('Вручную')
  await btn('Настроить переход');await btn('Базовая скорость · сброс');await btn('Применить');await val('Замедлены')
@@ -85,16 +87,21 @@ try{
  await p.goto(origin+'?lang=ru&trip=caravan')
  const widget=p.locator('.jr-crows-widget')
  await widget.locator('.jr-role-overflow').filter({hasText:'+8'}).waitFor()
- if((await widget.boundingBox()).height>86)throw Error('Large party overflow')
+ if((await widget.boundingBox()).height>125)throw Error('Large party overflow')
  await w.click()
  if(await D.locator('.jr-token').count()!==11)throw Error('Party must open directly to all eleven heroes')
  if(await D.locator('[data-members]').count())throw Error('Crows has duplicate membership navigation')
- const filter=D.getByRole('searchbox')
- await filter.fill('ИВ')
- await D.getByLabel('Ива на базу').click()
+ // The expanded Crows roster now keeps every hero visible in an adaptive grid.
+ if(await D.getByRole('searchbox').count())throw Error('Expanded roster must not require a separate filter')
+ if(!await D.evaluate(el=>el.scrollWidth<=el.clientWidth+1))throw Error('Eleven-hero roster overflows horizontally')
+ const cards=await D.locator('.jr-crows-group:not(.jr-base) .jr-token').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+ if(cards.length!==11||cards.some(r=>r.width<72)||new Set(cards.map(r=>Math.round(r.x))).size<6)throw Error('Large roster is not an adaptive grid')
+ await activePartyHero(D,'Ива').waitFor({state:'visible'})
+ await leavePartyHero(D,'Ива')
  await val('Пешком')
- await D.getByLabel('Ива в отряд').click()
+ await joinPartyHero(D,'Ива')
  await val('Замедлены')
+ if(await D.locator('.jr-crows-group:not(.jr-base) .jr-token').count()!==11)throw Error('Party roster did not restore all eleven heroes')
  await btn('Закрыть')
  await p.setViewportSize({width:320,height:550})
  await p.locator('[data-vtt-tab="characters"]').click()

@@ -200,12 +200,27 @@ test('Tend Wounds and Repair Armor apply only to selected eligible members and c
  r.inventory.entries.push({id:armor,holder:two,name:'Light armor',quantity:1,gear:{width:2,stack:1,itemId:'crow-pt3-item-light-armor',catalogue:'Light armor',defenseRemaining:1}},
  {id:shield,holder:two,name:'Shield',quantity:1,gear:{width:1,stack:1,itemId:'crow-pt3-item-shield',catalogue:'Shield',defenseRemaining:2}});
  r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:false});
+ assert.equal(campPreview(r,proc(r)).canConfirm,true,'default rest requires no acknowledgment per hero');
  r=action(r,'crow-camp-set',{field:'activities',hero:one,value:'tend'},false,[r.heroCards[0]]);
+ assert.equal(campPreview(r,proc(r)).canConfirm,false,'ordinary confirmation cannot silently discard a feasible chosen tending activity');
+ assert.equal(expeditionView(r,[r.heroCards[0]]).procedureRest.own[0].activityPending,true);
+ assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,undefined,'no foreign pending activity leaks into guest projection');
+ assert.equal(action(r,'crow-confirm-camp',{requestId:uuid()}),null);
  assert.equal(action(r,'crow-camp-set',{field:'activityTarget',hero:one,value:one}),null);
  r=action(r,'crow-camp-set',{field:'activityTarget',hero:one,value:two},false,[r.heroCards[0]]);
  r=action(r,'crow-camp-set',{field:'activities',hero:two,value:'repair'},false,[r.heroCards[1]]);
+ const beforePending=JSON.stringify(r);let rolled=0;
+ assert.equal(campPreview(r,proc(r)).canConfirm,false,'ordinary confirmation cannot silently discard chosen repair');
+ assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,true);
+ assert.equal(action(r,'crow-confirm-camp',{requestId:uuid(),afterThreeDT:true},true,[],()=>{rolled++;return .99}),null);
+ assert.equal(rolled,0);assert.equal(JSON.stringify(r),beforePending,'no inventory or state mutation before target');
+ // The Ref can deliberately clear a nonresponsive player's chosen activity;
+ // it is the explicit draft change, not the normal confirm button, that skips it.
+ const cleared=action(r,'crow-camp-set',{field:'activities',hero:two,value:'none'});
+ assert.equal(campPreview(cleared,proc(cleared)).canConfirm,true);
  assert.equal(action(r,'crow-camp-set',{field:'activityTarget',hero:two,value:armor},false,[r.heroCards[0]]),null);
  r=action(r,'crow-camp-set',{field:'activityTarget',hero:two,value:armor},false,[r.heroCards[1]]);
+ assert.equal(campPreview(r,proc(r)).canConfirm,true);assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,undefined);
  assert.equal(expeditionView(r,[r.heroCards[0]]).procedureRest.own[0].repairChoices,undefined);
  assert.deepEqual(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].repairChoices.map(x=>x.id),[armor,shield]);
  assert.equal(r.inventory.entries.find(x=>x.id===armor).gear.defenseRemaining,1);
@@ -341,4 +356,49 @@ test('watch is independent of rest activity, including no activity and legacy wa
  const previous=proc(r);delete previous.camp.watchHours[one];
  r={...r,expedition:{...r.expedition,procedure:previous}};
  set('activities','repair');assert.equal(row().watchHours,2);
+});
+
+test('Selected activity with no feasible target or no recovery does not strand a rest',()=>{
+ let {room:r,one,two,ration2}=setup();
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:false});
+ r=action(r,'crow-camp-set',{field:'activities',hero:two,value:'repair'},false,[r.heroCards[1]]);
+ assert.equal(campPreview(r,proc(r)).canConfirm,true,'no damaged armor means there is no target to wait for');
+ const armor=uuid();r.heroCards[1].crow={...r.heroCards[1].crow,slotEntry2:armor};
+ r.inventory.entries.push({id:armor,holder:two,name:'Light armor',quantity:1,gear:{width:2,stack:1,itemId:'crow-pt3-item-light-armor',catalogue:'Light armor',defenseRemaining:1}});
+ assert.equal(campPreview(r,proc(r)).canConfirm,false);
+ r.inventory.entries=r.inventory.entries.map(x=>x.id===ration2?{...x,quantity:0}:x);
+ assert.equal(campPreview(r,proc(r)).canConfirm,true,'hungry member cannot repair; other eligible members still rest');
+ assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,undefined);
+ r=action(r,'crow-camp-set',{field:'activities',hero:one,value:'tend'},false,[r.heroCards[0]]);
+ assert.equal(campPreview(r,proc(r)).canConfirm,true,'no eligible second resting person with wounds means no target to wait for');
+});
+
+test('Pending tending never traps camp behind a reservation held by an ineligible tender',()=>{
+ let {room:r,one,two,hench}=setup();
+ const ration=uuid();const recipient=r.heroCards[2];delete recipient.crow.hirelingProfile;
+ recipient.crow={...recipient.crow,slotEntry1:ration,wound1:1,wound2:1};
+ r.inventory.entries.push({id:ration,holder:hench,name:'Ration',quantity:2,gear:{width:1,stack:6,itemId:'crow-pt3-item-ration',catalogue:'Ration'}});
+ // The first tender is not another possible recipient.
+ r.heroCards[0].crow={...r.heroCards[0].crow,wound1:0,wound2:0,wound3:0};
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:false});
+ r=action(r,'crow-camp-set',{field:'activities',hero:one,value:'tend'},false,[r.heroCards[0]]);
+ r=action(r,'crow-camp-set',{field:'activityTarget',hero:one,value:hench},false,[r.heroCards[0]]);
+ r=action(r,'crow-camp-set',{field:'food',hero:one,value:'none'});
+ r=action(r,'crow-camp-set',{field:'activities',hero:two,value:'tend'},false,[r.heroCards[1]]);
+ assert.equal(action(r,'crow-camp-set',{field:'activityTarget',hero:two,value:hench},false,[r.heroCards[1]]),null,'existing explicit reservation cannot be stolen');
+ assert.equal(campPreview(r,proc(r)).canConfirm,true,'no selectable wounded ally remains, so no mandatory target');
+ assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,undefined);
+ assert.equal(proc(r).camp.activityTarget[one],hench,'first owner selection survives, not silently revoked');
+ // The first owner or master can explicitly clear the reservation. Now it is
+ // feasible for the second member and ordinary confirmation waits for them.
+ r=action(r,'crow-camp-set',{field:'activities',hero:one,value:'none'});
+ assert.equal(campPreview(r,proc(r)).canConfirm,false);
+ assert.equal(expeditionView(r,[r.heroCards[1]]).procedureRest.own[0].activityPending,true);
+ r=action(r,'crow-camp-set',{field:'activityTarget',hero:two,value:hench},false,[r.heroCards[1]]);
+ assert.equal(campPreview(r,proc(r)).canConfirm,true);
+ r=action(r,'crow-camp-plan',{key:'all',enabled:false});
+ const done=action(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);
+ assert.equal(done.heroCards[2].crow.wound1,0);assert.equal(done.heroCards[2].crow.wound2,0);
+ assert.equal(proc(done).last.activities.filter(h=>h.activity==='tend'&&h.applied).length,1);
+ assert.ok(validDayProcedure(proc(done)));
 });

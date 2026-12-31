@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {changeCrowDay,campPreview,validDayProcedure,clearLocalMiasma} from '../scripts/vtt-preview/crow-day-procedure.mjs';
+import {changeCrowDay,campPreview,validDayProcedure,clearLocalMiasma,procedureFor} from '../scripts/vtt-preview/crow-day-procedure.mjs';
 import {expeditionView,emptyExpedition,readExpedition} from '../scripts/vtt-preview/expedition.mjs';
 import {readStoredHeroAccess,changeHeroAccess,assignedHeroView} from '../scripts/vtt-preview/hero-access.mjs';
 import {readCrow} from '../src/crowsHero.ts';
@@ -91,6 +91,12 @@ test('pairs 1–12 are automatic except genuine wound/item and jealousy decision
   assert.equal(proc(d).rest,undefined);assert.equal(proc(d).last.miasma.find(x=>x.id===one).pair,pair);
   const c=crow(d,one);assert.ok(hasMiasma(c,pair));assert.ok(readCrow(c));assert.equal(c.effort,1);
   assert.equal(hasMiasma(crow(d,two),pair),false);
+  const own=procedureFor(d,false,[d.heroCards[0]]),other=procedureFor(d,false,[d.heroCards[1]]);
+  assert.equal(own.procedureRestLast.own[0].miasmaPair,pair);
+  assert.equal(other.procedureRestLast.own[0].id,two);
+  assert.equal(other.procedureRestLast.own[0].miasmaPair,undefined);
+  assert.equal(other.procedureStats.some(x=>x.id===one),false);
+  if(pair===4)assert.equal(own.procedureStats[0].miasmaJealousOf,two);
   if(pair===3){assert.equal(c.wound1,1);assert.equal(miasmaEdgeCount(c),1);assert.equal(hasMiasma(useMiasmaEdges(c),3),false);}
   if(pair===4)assert.equal(c.miasmaJealousOf,two);
   assert.ok(miasmaDetail(pair,true).length>40);
