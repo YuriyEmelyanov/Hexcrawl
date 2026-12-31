@@ -17,7 +17,9 @@ const identical=async p=>{await open(p);assert.equal((await party(p).locator('[d
 try{
  for(const p of [gm,a,b]){await panel(p).waitFor();await prompt(p,'Назначьте роли');assert.ok(await panel(p).locator('.cr-trail i').count());assert.equal(await party(p).isVisible(),false);await identical(p)}
  assert.equal(await row(gm,'Назначьте роли').getByRole('button').count(),0,'GM is waiting, not assigning player roles');
- for(const p of [a,b])assert.equal(await row(p,'Назначьте роли').getByRole('button').count(),1);
+ // Each guest may receive another hero's attendance revision first. Wait for
+ // the local owner's actionable assignment, then assert the unique button.
+ for(const p of [a,b]){const own=row(p,'Назначьте роли').getByRole('button');await own.waitFor();assert.equal(await own.count(),1)}
  // The ordinary default can be zero while fast travel is still possible.
  // This is a pace decision, not an obligation to camp; manual camp remains.
  await setTerrain(-2);

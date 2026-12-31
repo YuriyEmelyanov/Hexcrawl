@@ -43,6 +43,10 @@ try{
   await p2.getByRole('button',{name:'Переименовать',exact:true}).click();
   const name=p2.getByRole('textbox',{name:'Изменить имя',exact:true});names[1]='Проверка Синк Два';await name.fill(names[1]);await name.press('Enter');await p2.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).waitFor();
  }
+ // Keep the pet lane present in every run, not only when the randomly
+ // generated background happens to supply a companion. A cat doesn't change pace.
+ await tab(p1,'characters');await p1.getByRole('button',{name:names[0],exact:true}).click();await p1.locator('[data-section=pets]').click();
+ const pet=p1.locator('.crow-pet-pane');await pet.getByRole('button',{name:'＋ Питомец'}).click();await pet.getByRole('combobox',{name:'Вид питомца'}).selectOption('cat');await pet.getByRole('textbox',{name:'Имя питомца'}).fill('Проверка виджета');await pet.getByRole('button',{name:'Добавить',exact:true}).click();await pet.locator('[data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
  await tab(gm,'characters');for(const n of names)await gm.locator('[data-crow-hero-tab]').filter({hasText:n}).waitFor();
  assert.equal(await p1.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).count(),0);
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
@@ -53,6 +57,7 @@ try{
  const widget=p=>p.locator('.jr-crows-widget');
  const token=(p,n)=>widget(p).getByRole('button',{name:new RegExp('^'+n+' · ')});
  await Promise.all(pages.flatMap(p=>names.map(n=>token(p,n).waitFor())));
+ await widget(gm).locator('[data-lane=gear]').waitFor();
  for(const p of pages){
    assert.equal(await widget(p).locator('.jr-role-token img').count(),2);
    assert.equal(await widget(p).locator('.jr-role-overflow').count(),0);
@@ -68,8 +73,11 @@ try{
  await btn(gm,'Закрыть').click();
  for(const [w,h] of [[320,568],[390,844],[568,320],[1363,936]]){
    await gm.setViewportSize({width:w,height:h});
+   // Layout/ResizeObserver must settle after switching between portrait,
+   // landscape and desktop; measure the resulting real geometry.
+   await gm.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const measure=await widget(gm).evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,scroll:e.scrollWidth,client:e.clientWidth,roles:[...e.querySelectorAll('.jr-role-token')].map(x=>{const b=x.getBoundingClientRect();return {w:b.width,h:b.height,hit:x.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}})}});
-   assert.ok(measure.h<=120&&measure.scroll<=measure.client+1);assert.ok(measure.roles.every(x=>x.w>=20&&x.h>=24&&x.hit));console.log('WIDGET',w,h,JSON.stringify(measure));
+   console.log('WIDGET',w,h,JSON.stringify(measure));assert.ok(measure.h<=120&&measure.scroll<=measure.client+1);assert.ok(measure.roles.every(x=>x.w>=20&&x.h>=24&&x.hit));
    await gm.screenshot({path:'/tmp/crows-role-widget-'+w+'x'+h+'.png'});
  }
  stage='compact EN adjustment before rolls';

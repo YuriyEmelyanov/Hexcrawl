@@ -48,7 +48,7 @@ function lifecycleNotice(code:string,ru:boolean){
     'crow-lifecycle-driver-has-passengers':ru?'Сначала пересадите пассажиров.':'Move the passengers first.',
     'crow-lifecycle-pet-harnessed':ru?'Сначала распрягите питомца.':'Unharness the pet first.',
     'crow-lifecycle-cargo-dependent':ru?'Сначала снимите чужой или общий груз.':'Unload shared or other players’ cargo first.',
-    'crow-lifecycle-delete-dependencies':ru?'Сначала перенесите вещи, питомцев и содержимое схронов, освободите место в транспорте.':'Move items, pets and stash contents and free the vehicle seat first.',
+    'crow-lifecycle-delete-dependencies':ru?'Сначала перенесите вещи, питомцев и транспорт из схронов, освободите место в транспорте.':'Move items, pets and parked vehicles out of storage, and free the vehicle seat first.',
     'crow-lifecycle-recover-home':ru?'Сначала восстановите существующий дом.':'Recover the existing Home first.'
   } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
 }

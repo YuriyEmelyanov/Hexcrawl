@@ -25,7 +25,7 @@ export function changeCrowLifecycle(room,action){
     const holders=new Set([card.id,...owned.map(store=>store.id)]);
     const inventory=room.inventory;
     if(owned.some(store=>!store.home)||room.expedition?.assets.some(asset=>holders.has(asset.holder))||
-      room.roster?.vehicles.some(v=>v.ownerId===card.id)||room.roster?.members.some(member=>member.heroId===card.id)||room.roster?.pets?.some(pet=>pet.heroId===card.id||holders.has(pet.stashId))||
+      room.roster?.vehicles.some(v=>v.ownerId===card.id||holders.has(v.stashId))||room.roster?.members.some(member=>member.heroId===card.id)||room.roster?.pets?.some(pet=>pet.heroId===card.id||holders.has(pet.stashId))||
       inventory?.entries.some(entry=>holders.has(entry.holder)&&entry.quantity>0))return fail('delete-dependencies');
     const removedRows=new Set((inventory?.entries??[]).filter(entry=>holders.has(entry.holder)).map(entry=>entry.id));
     if(inventory?.entries.some(entry=>removedRows.has(entry.containedIn)&&!removedRows.has(entry.id))||
