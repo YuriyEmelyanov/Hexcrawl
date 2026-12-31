@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {freshR4,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
+import {day,dayBtn,rolePane,selectRole,roleClose,roleRow,rollRole} from './crows-day-ui.mjs';
+import {crowOwnedTraits} from '../../scripts/vtt-preview/crow-traits.mjs';
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[
+ {name:'Ada',owner:0,rations:1,traits:{agility:2,strength:1,trait:'Travel: Foraging Expert',rules:{trait:['crow-pt3-starter-trait-43']}}},
+ {name:'Bram',owner:1,rations:1,traits:{agility:2,strength:1}}],guestCount:2,clearWeather:true});
+const count=b=>b.items.filter(x=>x.gear?.itemId==='crow-pt3-item-ration').reduce((n,x)=>n+x.quantity,0);
+const own=(h)=>crowOwnedTraits(h.hero.crow).map(x=>x.id);
+const assign=async(p,name)=>{await tab(p,'hexcrawl');await rolePane(p,[name]);await selectRole(p,name,'hunt');await roleClose(p);await dayBtn(p,'Роли').click()};
+try{
+ const beforeA=await heroBundle(a,'Ada'),beforeB=await heroBundle(b,'Bram');
+ assert.deepEqual(own(beforeA),['trait-travel-3']);assert.deepEqual(own(beforeB),[]);assert.equal(count(beforeA),1);assert.equal(count(beforeB),1);
+ await assign(a,'Ada');await assign(b,'Bram');await dayBtn(gm,'Роли').click();
+ await roleRow(gm,'Ada').getByText('Охотиться',{exact:true}).waitFor();await roleRow(gm,'Bram').getByText('Охотиться',{exact:true}).waitFor();
+ // Fixed identical d10,d10,d6 inputs on the disposable local host only.
+ await gm.evaluate(()=>{window.__testRandom=Math.random;Math.random=()=>.55;});
+ await rollRole(a,'Ada');await rollRole(b,'Bram');
+ await gm.evaluate(()=>{Math.random=window.__testRandom;delete window.__testRandom;});
+ for(const name of ['Ada','Bram']){
+  const row=roleRow(gm,name);await row.getByText(/Рационы: 4/).waitFor();console.log(name,await row.innerText());
+  await row.locator('.cp-role-result').hover();await row.getByRole('tooltip').waitFor();console.log('ROLL',name,await row.getByRole('tooltip').innerText());
+ }
+ for(const [p,name,other] of [[a,'Ada','Bram'],[b,'Bram','Ada']]){
+  await roleRow(p,name).getByText(/Рационы: 4/).waitFor();
+  assert.equal(await roleRow(p,other).count(),0);
+  assert.equal(await p.locator('[data-crow-hunt-yield]').count(),0);
+ }
+ const yieldRow=name=>day(gm).locator('[data-crow-hunt-yield=food]').filter({hasText:name});
+ for(const name of ['Ada','Bram']){await yieldRow(name).getByRole('button',{name:'В рюкзак ×4',exact:true}).click();await yieldRow(name).waitFor({state:'detached'});}
+ await recordFrame(gm,'hunt-foraging-trait-result');
+ const afterA=await heroBundle(a,'Ada'),afterB=await heroBundle(b,'Bram');
+ console.log('RATION PACKS',count(afterA),count(afterB));assert.equal(count(afterA),5);assert.equal(count(afterB),5);
+ await a.reload();await tab(a,'hexcrawl');await dayBtn(a,'Роли').click();await roleRow(a,'Ada').getByText(/Рационы: 4/).waitFor();
+ const afterReload=await heroBundle(a,'Ada');assert.equal(count(afterReload),5);assert.deepEqual(own(afterReload),['trait-travel-3']);
+ assert.deepEqual(errors,[]);console.log('PASS observed identical hunter yield despite owned Foraging Expert; GM only packing; exact 4 each, persistent after reload.');
+}finally{await close()}
