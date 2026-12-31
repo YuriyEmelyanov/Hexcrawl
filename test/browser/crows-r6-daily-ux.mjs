@@ -10,7 +10,7 @@ const {gm,guests:[a,b],errors,close,relay}=await freshR4({map,heroSpecs:[
  {name:'Ada',owner:0,rations:3},
  {name:'Bram',owner:1,rations:3,traits:{wound1:1,wound2:1,slotEntry2:armor},items:[{id:armor,name:'Light armor',quantity:1,gear:{width:2,stack:1,itemId:'crow-pt3-item-light-armor',catalogue:'Light armor',defenseRemaining:1}}]},
  {name:'Cleo',owner:0,rations:3}
-],guestCount:2});
+],guestCount:2,clearWeather:true});
 const widget=p=>p.locator('.jr-crows-widget');
 const token=(p,n)=>widget(p).locator('[data-party-role]').and(widget(p).getByRole('button',{name:new RegExp('^'+n+'(?: ·|$)')}));
 const modal=p=>p.locator('dialog.jr-dialog[open]');
@@ -81,7 +81,12 @@ try{
  await tab(a,'hexcrawl');
  stage='J10 landscape, camp button visible without a scroll';
  await a.setViewportSize({width:844,height:390});
+ // A voluntary camp while there is still movement must remain available, not
+ // just the exhausted-path shortcut. The fixed clear-weather fixture and fast
+ // pace plus successful guide check leave at least one usable movement point.
+ await D(a).locator('[data-party-panel-status]').getByText('Проложите путь',{exact:true}).waitFor();
  const campBtn=D(a).getByRole('button',{name:'Разбить лагерь',exact:true});
+ assert.equal(await campBtn.count(),1,'one camp action in the panel, even with remaining movement');
  const rect=await campBtn.boundingBox();
  console.log('LANDSCAPE camp initial',JSON.stringify(rect));
  await recordFrame(a,'r6-landscape-camp');
