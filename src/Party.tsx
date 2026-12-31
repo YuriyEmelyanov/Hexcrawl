@@ -179,7 +179,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const camping=campRest?.phase==='event'||campRest?.phase==='miasma';
  const restMembers:any[]=drafting?(j.master?j.procedureCamp?.heroRows??[]:j.procedureRest?.own??[]):[];
  const restMember=restMembers.find(h=>h.id===roleHero);
- const activityPreparations=restMembers.filter(h=>!h.activityTarget&&(h.activity==='repair'&&!!h.repairChoices?.length||h.activity==='tend'&&s.active.some(a=>a.id!==h.id)))
+ const activityPreparations=restMembers.filter(h=>h.activityPending)
  const restActivities:Record<string,string>=Object.fromEntries(restMembers.map(h=>[h.id,h.activity==='watch'||!h.activity||h.activity==='none'?(h.watchHours?'watch':'none'):h.activity]));
  const restLabel=(id:string)=>{const h=restMembers.find(row=>row.id===id);return restActivitySummary(h?.activity,h?.watchHours,ru)};
  const roleMember=j.heroes.find(h=>h.id===roleHero&&h.editable&&!h.away)

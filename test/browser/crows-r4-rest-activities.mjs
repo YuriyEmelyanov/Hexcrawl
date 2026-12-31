@@ -26,6 +26,16 @@ try {
  await gm.waitForFunction(()=>[...document.querySelectorAll('select')].some(s=>s.getAttribute('aria-label')==='Занятие на отдыхе · Ada'&&s.value==='goodSleep'));
  const repair=b.getByRole('combobox',{name:'Починка · Bram',exact:true});await repair.waitFor();await repair.locator('option').filter({hasText:'Light armor'}).waitFor({state:'attached'});
  await gm.waitForFunction(()=>[...document.querySelectorAll('select')].some(s=>s.getAttribute('aria-label')==='Занятие на отдыхе · Bram'&&s.value==='repair'));
+ const status=p=>p.locator('[data-party-panel-status]');
+ await status(gm).getByText(/Bram · Выберите предмет для починки/).waitFor();
+ const ordinary=btn(gm,'Подтвердить отдых');await ordinary.waitFor();
+ assert.equal(await ordinary.isEnabled(),false,'ordinary GM confirmation cannot silently skip selected but untargeted repair');
+ assert.equal(await status(gm).getByText('Завершите отдых',{exact:true}).count(),0);
+ const repairButton=p=>p.getByRole('button',{name:'Починить · Bram',exact:true});
+ await repairButton(status(b)).waitFor();assert.equal(await repairButton(status(a)).count(),0);assert.equal(await repairButton(status(gm)).count(),0);
+ await b.locator('[data-party-widget]').click();const pendingDialog=b.getByRole('dialog',{name:'Отряд'});await repairButton(pendingDialog).waitFor();
+ await pendingDialog.getByRole('button',{name:'Закрыть',exact:true}).click();await pendingDialog.waitFor({state:'hidden'});
+
  await choice(a,'Cleo').and(a.locator('select:enabled')).waitFor();assertPair(activityStart,'Concurrent activities');
  assert.equal(await a.getByText('Light armor · AD 1/5',{exact:true}).count(),0,'only owner sees armor repair list');
  await choice(a,'Cleo').selectOption('tend');
@@ -33,6 +43,7 @@ try {
  const targetStart=campPosts().length;const pairedTargets=relay.pairNextRequests(matches('activityTarget'));
  await Promise.all([repair.selectOption({label:'Light armor · AD 1/5'}),tend.selectOption({label:'Bram'}),pairedTargets]);
  await gm.waitForFunction(()=>['Починка · Bram','Уход за ранами · Cleo'].every(label=>[...document.querySelectorAll('select')].some(s=>s.getAttribute('aria-label')===label&&s.value)));
+ await ordinary.and(gm.locator('button:enabled')).waitFor();assert.equal(await status(gm).getByText(/Bram · Выберите предмет для починки/).count(),0);
  await tend.and(a.locator('select:enabled')).waitFor();await repair.and(b.locator('select:enabled')).waitFor();assertPair(targetStart,'Concurrent targets');
  // Watch is not a mutually exclusive activity. Both guest and GM see the
  // same duration while the chosen repair target remains unchanged.
