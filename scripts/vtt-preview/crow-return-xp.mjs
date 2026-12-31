@@ -5,6 +5,7 @@ import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
 import {emptyExpedition} from './expedition.mjs';
+import {stashLocation} from './stash-access.mjs';
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
 const int=(n,max=100000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const label=s=>typeof s==='string'&&s.length>0&&s.length<=150;
@@ -15,9 +16,10 @@ const party=r=>r.heroCards?.filter(c=>c.crow&&!c.archived&&!c.crow.hirelingProfi
 const here=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
 const homePoint=(r,p)=>{const key=p?.visibilityKey,locator=key?.startsWith('poi:')?key.slice(4,key.lastIndexOf(':')):undefined;
  return !!locator&&(r.authorSave?.map?.crowsSettlements?.byPoi?.[locator]?.home===true||(!Object.values(r.authorSave?.map?.crowsSettlements?.byPoi??{}).some(s=>s.home)&&party(r).length>0&&party(r).every(c=>c.crow.villageId===p.noteId)));};
-const homeHex=r=>r.state.position&&(r.pois?.get(`${r.state.position.q},${r.state.position.r}`)??[]).some(p=>homePoint(r,p));
+const homeHex=(r,pos=r.state.position)=>pos&&(r.pois?.get(`${pos.q},${pos.r}`)??[]).some(p=>homePoint(r,p));
 const homeVisit=r=>{const v=activeCrowVillage(r);return v?.site.kind==='village'&&homePoint(r,v.point)?v:undefined;};
 const eligibleHero=(r,id)=>party(r).some(c=>c.id===id);
+const acquireLocation=(r,holder)=>eligibleHero(r,holder)?r.state.position:stashLocation(r,r.expedition?.stores?.find(s=>s.id===holder)??{});
 const quantity=(r,id)=>entries(r).filter(x=>x.xpFindId===id).reduce((a,x)=>a+x.quantity,0);
 const store=(r,records)=>({...r,expedition:{...(r.expedition??emptyExpedition()),returnXp:{version:1,lots:records}}});
 const monsterPart=x=>x.gear?.itemId==='crow-pt3-item-creature-part'||(x.gear?.itemId?.startsWith('crow-pt3-item-creature-part-')&&x.gear.itemId!=='crow-pt3-item-creature-part-animal')||/^(?:corpse:|monster part|creature part|часть чудовища|часть существа|тело )/i.test(x.treasureFind?.en??x.name);
@@ -27,24 +29,46 @@ export function validReturnXp(x){return x?.version===1&&Array.isArray(x.lots)&&x
 // All authoritative actions flow through the room reducer. Tag newly recovered
 // physical lots once, and retain known consumption even after a row reaches 0.
 export function trackReturnXp(before,after,action){
- if(!after||after===before||after.state.mapMode!=='crows'||!after.inventory||!before.state.position||action.kind==='crow-return-xp')return after;
- if(homeHex(before)&&!homeHex(after)&&lots(after).some(l=>l.state==='awaiting-departure'))after=store(after,lots(after).map(l=>l.state==='awaiting-departure'?{...l,state:'pending'}:l));
- if(after.inventory===before.inventory)return after;
- const oldIds=new Set(entries(before).map(r=>r.id));const previouslyPacked=new Set((before.expedition?.treasures??[]).flatMap(r=>r.items.filter(x=>x.status==='packed').map(x=>x.id)));const newlyPacked=new Map((after.expedition?.treasures??[]).flatMap(r=>r.items.filter(x=>x.status==='packed'&&!previouslyPacked.has(x.id)).map(x=>[x.id,r.source])));let records=lots(after),changed=false;const known=new Set(records.map(l=>l.id));
- const map=entries(after).map(row=>{
-  if(oldIds.has(row.id)||row.xpFindId||!row.quantity||known.has(row.id)||!eligibleHero(after,row.holder)||monsterPart(row)||row.treasureFind?.exchange)return row;
-  const source=row.treasureFind&&newlyPacked.has(row.treasureFind.id)?'treasure':action.kind==='inventory-add'&&row.dungeonFind?'dungeon':action.kind==='inventory-add'?'manual':undefined;
-  const atHome=homeHex(before),preplanned=atHome&&source==='treasure'&&newlyPacked.get(row.treasureFind.id)?.startsWith('scout:');
-  if(!source||atHome&&!preplanned||records.length>=5000)return row;
-  const base=crowPT3BaseItemById(row.gear?.itemId);const name=row.treasureFind?.ru??base?.ru??row.name,nameEn=row.treasureFind?.en??base?.en??row.name;
-  if(!label(name))return row;
-  records=[...records,{id:row.id,name,...(label(nameEn)&&{nameEn}),quantity:row.quantity,spent:0,source,unitCents:valueCents(row),state:preplanned?'awaiting-departure':'pending'}];known.add(row.id);changed=true;return {...row,xpFindId:row.id};
- });
- if(changed)after={...after,inventory:{...after.inventory,entries:map}};
- // A transfer/split preserves the lot ID and total quantity. Only explicit
- // consumption, sale or mechanically consumed supplies count as expended.
- const consumption=['inventory-spend','crow-institution-sale','crow-activate-item','crow-combat-action','battle-opponent-action'].includes(action.kind)||action.kind==='expedition'&&/rest|camp|craft|repair|consume|provision/.test(action.op??'');
- if(consumption){records=records.map(l=>{if(l.state!=='pending')return l;const diff=Math.max(0,quantity(before,l.id)-quantity(after,l.id));if(!diff)return l;changed=true;return {...l,spent:Math.min(l.quantity-(l.settled??0),l.spent+diff)};});}
+ if(!after||after===before||after.state.mapMode!=='crows'||!before.state.position||action.kind==='crow-return-xp')return after;
+ let records=lots(after),changed=false,tagged=false;
+ if(homeHex(before)&&!homeHex(after)&&records.some(l=>l.state==='awaiting-departure')){
+  records=records.map(l=>l.state==='awaiting-departure'?{...l,state:'pending'}:l);changed=true;
+ }
+ const originalFinds=new Map((before.expedition?.treasures??[]).flatMap(r=>r.items.map(x=>[x.id,x.status])));
+ const newPacked=new Map();const known=new Set(records.map(l=>l.id));
+ // The roll, not packing, establishes discovery provenance. A find awaiting
+ // a free slot or recipient can be packed even at home without losing it.
+ for(const record of after.expedition?.treasures??[])for(const find of record.items){
+  if(find.status==='packed'&&originalFinds.get(find.id)!=='packed')newPacked.set(find.id,record);
+  if(originalFinds.has(find.id)||known.has(find.id)||record.exchange||records.length>=5000)continue;
+  const preplanned=homeHex(before)&&record.source.startsWith('scout:');
+  if(homeHex(before)&&!preplanned)continue;
+  const pseudo={name:find.en,treasureFind:find,gear:{itemId:find.itemId},dungeonFind:record.dungeonFind};
+  if(monsterPart(pseudo)||!label(find.ru)||!label(find.en))continue;
+  records=[...records,{id:find.id,name:find.ru,nameEn:find.en,quantity:1,spent:0,source:'treasure',unitCents:valueCents(pseudo),state:preplanned?'awaiting-departure':'pending'}];known.add(find.id);changed=true;
+ }
+ if(after.inventory!==before.inventory){
+  const oldIds=new Set(entries(before).map(r=>r.id));
+  const map=entries(after).map(row=>{
+   if(oldIds.has(row.id)||row.xpFindId||!row.quantity||monsterPart(row)||row.treasureFind?.exchange)return row;
+   const findId=row.treasureFind?.id;
+   if(findId&&newPacked.has(findId)&&known.has(findId)){
+    const lot=records.find(l=>l.id===findId);if(!lot||!['pending','awaiting-departure'].includes(lot.state))return row;
+    records=records.map(l=>l===lot?{...l,name:row.treasureFind.ru,nameEn:row.treasureFind.en,quantity:row.quantity,unitCents:valueCents(row)}:l);
+    changed=tagged=true;return {...row,xpFindId:findId};
+   }
+   if(action.kind!=='inventory-add'||known.has(row.id)||row.treasureFind||records.length>=5000)return row;
+   const pos=acquireLocation(after,row.holder);if(!pos||homeHex(after,pos))return row;
+   const source=row.dungeonFind?'dungeon':'manual',base=crowPT3BaseItemById(row.gear?.itemId),name=base?.ru??row.name,nameEn=base?.en??row.name;
+   if(!label(name))return row;
+   records=[...records,{id:row.id,name,...(label(nameEn)&&{nameEn}),quantity:row.quantity,spent:0,source,unitCents:valueCents(row),state:'pending'}];known.add(row.id);changed=tagged=true;return {...row,xpFindId:row.id};
+  });
+  if(tagged)after={...after,inventory:{...after.inventory,entries:map}};
+  // Transfer/split preserves the lot ID and total quantity. Only explicit
+  // consumption, sale and mechanically expended supplies count as used.
+  const consumption=['inventory-spend','crow-institution-sale','crow-activate-item','crow-combat-action','battle-opponent-action'].includes(action.kind)||action.kind==='expedition'&&/rest|camp|craft|repair|consume|provision/.test(action.op??'')||action.kind==='dungeon'&&['douse','refuel','next'].includes(action.op);
+  if(consumption){records=records.map(l=>{if(l.state!=='pending')return l;const diff=Math.max(0,quantity(before,l.id)-quantity(after,l.id));if(!diff)return l;changed=true;return {...l,spent:Math.min(l.quantity-(l.settled??0),l.spent+diff)};});}
+ }
  return changed?store(after,records):after;
 }
 function atHomeRows(r,l,visit){const ids=new Set(party(r).map(c=>c.id));const stashes=new Set((r.expedition?.stores??[]).filter(s=>here(s.location,visit.position)).map(s=>s.id));const hasLocalCargo=x=>!(r.roster?.cargo??[]).some(load=>{if(load.entryId!==x.id)return false;const carrier=load.petId?r.roster?.pets?.find(p=>p.id===load.petId):r.roster?.vehicles?.find(v=>v.id===load.vehicleId);if(!carrier)return true;if(carrier.stashId)return !stashes.has(carrier.stashId);const owner=carrier.heroId??carrier.ownerId;return owner&&!ids.has(owner);});return entries(r).filter(x=>x.xpFindId===l.id&&(ids.has(x.holder)||stashes.has(x.holder))&&hasLocalCargo(x));}
