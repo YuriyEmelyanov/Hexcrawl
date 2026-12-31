@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,tab,party,recordFrame} from './crows-r4-fixture.mjs';
 const {gm,guests:[a,b],errors,close}=await freshR4({heroSpecs:[{name:'Ada'},{name:'Bram'},{name:'Slow',traits:{speed:3}}],guestCount:2,clearWeather:true});
@@ -9,17 +10,16 @@ try{
  assert.equal(await party(gm).locator('.jr-group:not(.jr-base) h4').count(),0);
  assert.equal(await party(gm).locator('.jr-crows-group:not(.jr-base) .jr-token').count(),3);
  assert.equal(await party(gm).locator('.cr-limiter').textContent(),'Темп ограничивает: Slow');
- await party(gm).getByRole('button',{name:'Slow на базу',exact:true}).click();
- await party(gm).getByRole('button',{name:'Slow в отряд',exact:true}).waitFor();
+ await leavePartyHero(party(gm),'Slow');
  assert.equal(await party(gm).locator('.cr-limiter').count(),0);
- for(const name of ['Bram']){await party(gm).getByRole('button',{name:name+' на базу',exact:true}).click();await party(gm).getByRole('button',{name:name+' в отряд',exact:true}).waitFor()}
+ await leavePartyHero(party(gm),'Bram');
  assert.equal(await party(gm).locator('.jr-crows-group:not(.jr-base) .jr-token').count(),1);
  assert.equal(await party(gm).locator('.cr-limiter').count(),0);
- await party(gm).getByRole('button',{name:'Ada на базу',exact:true}).click();await party(gm).getByRole('button',{name:'Ada в отряд',exact:true}).waitFor();
+ await leavePartyHero(party(gm),'Ada');
  assert.equal(await party(gm).locator('.jr-crows-group:not(.jr-base) .jr-token').count(),0);
- for(const name of ['Ada','Bram','Slow']){await party(gm).getByRole('button',{name:name+' в отряд',exact:true}).click();await party(gm).getByRole('button',{name:name+' на базу',exact:true}).waitFor()}
+ for(const name of ['Ada','Bram','Slow'])await joinPartyHero(party(gm),name);
  assert.equal(await party(gm).locator('.jr-crows-group:not(.jr-base) .jr-token').count(),3);
- assert.equal(await party(gm).locator('.jr-base h4').textContent(),'На базе');
+ assert.equal(await party(gm).locator('.jr-base, .jr-party-shift').count(),0);
  assert.equal(await party(gm).getByRole('button',{name:/Назначьте персонажа игроку/}).count(),1);
  await party(gm).getByRole('button',{name:/Назначьте персонажа игроку/}).click();await gm.locator('[data-vtt-tab=characters][aria-selected=true]').waitFor();
  const assignments=gm.locator('details.vtt-hero-card[open]').filter({has:gm.getByText('Назначения игрокам',{exact:true})});await assignments.waitFor();assert.ok(await assignments.locator(':scope > label select').inputValue(),'specific missing player selected');

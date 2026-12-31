@@ -303,3 +303,41 @@ test('tier III hunt yields food and typed animal parts independently, preserves 
  assert.equal(procedureEffects(proc(food),2).food,12);assert.equal(procedureEffects(proc(food),2).parts,0);
  assert.ok(readExpedition(food.expedition,food.heroCards));assert.deepEqual(readStoredInventory(food.inventory,food.heroCards),food.inventory);
 });
+
+test('no-roll guide and danger scout modify day numbers immediately without locking or double applying',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ assert.equal(expeditionView(r).roleGuide,1);
+ assert.equal(expeditionView(r,[r.heroCards[1]]).roleGuide,1);
+ assert.equal(proc(r).roles[0].tier,undefined,'assignment stays editable until committed');
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ assert.equal(expeditionView(r).roleEncounterDelta,-1);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).roleEncounterDelta,-1);
+ r=action(r,'crow-role',{hero:one,task:'shortcut',stat:'agility'});
+ assert.equal(expeditionView(r).roleGuide,0,'risky pending role has no preview effect');
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:two,task:'none'});
+ assert.equal(expeditionView(r).roleEncounterDelta,0,'removing assignment removes deterministic modifier');
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ let dice=0;
+ r=action(r,'crow-roles-all',{},true,[],()=>{dice++;return .9});
+ assert.equal(dice,0);
+ assert.equal(expeditionView(r).roleGuide,1);
+ assert.equal(expeditionView(r).roleEncounterDelta,-1);
+ assert.equal(procedureEffects(proc(r),2).travelEN,3);
+});
+
+test('GM rolls all daily encounters once, including unresolved hits, no guest or replay',()=>{
+ let {room:r,one,two}=setup();
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});
+ r=action(r,'crow-role',{hero:two,task:'scoutDanger'});
+ const previous=r;
+ assert.equal(action(r,'crow-check-all',{},false,[r.heroCards[0]]),null);
+ r=action(r,'crow-check-all',{},true,[],()=>0);
+ assert.ok(r);const plan=proc(r).checks;
+ assert.equal(plan.length,2);
+ assert.ok(plan.every(c=>c.kind==='travel'&&c.en===3&&c.die===1&&!c.done&&c.plannedFrom&&!c.hex));
+ assert.equal(action(r,'crow-check-all'),r,'already planned day cannot roll again');
+ assert.equal(changeCrowDay(r,{op:'crow-check-all',revision:previous.state.revision,serial:proc(r).serial},true),null);
+ assert.equal(expeditionView(r,[r.heroCards[0]]).procedure,undefined);
+});

@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
@@ -68,8 +69,7 @@ try{
  // baseline transport; that path is retained as a separate audit finding.
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();const party=gm.getByRole('dialog',{name:'Отряд'});
  if(await party.locator('[data-members]').isVisible())await party.locator('[data-members]').click();
- const join=party.getByRole('button',{name:'Мира в отряд',exact:true});const leave=party.getByRole('button',{name:'Мира на базу',exact:true});
- await join.or(leave).waitFor();if(await join.isVisible())await join.click();await leave.waitFor();
+ await joinPartyHero(party,'Мира');
  await party.getByRole('button',{name:'Закрыть',exact:true}).click();
 
  // H09: ordinary dog is the default choice, no name or mount input.

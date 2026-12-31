@@ -626,7 +626,7 @@ export function prepareCrowTravelDay(room,{random=Math.random}={}){
  }
  return validDayProcedure(p)?{...next,expedition:{...next.expedition,procedure:p},state:nextPlaybackRevision(next.state)}:null;
 }
-const roleOps=new Set(['crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay','crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler']);
+const roleOps=new Set(['crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-all','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay','crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler']);
 export const isCrowDayAction=a=>a.kind==='expedition'&&roleOps.has(a.op);
 export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,now=Date.now}={}){
  if(!hasPositions(room)||room.state.mapMode!=='crows'||!room.expedition)return null;
@@ -677,6 +677,11 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
  }
 
  if(a.revision!==room.state.revision||a.serial!==current.serial)return null;
+ if(a.op==='crow-check-all'){
+  if(!master||room.dungeon||isRestActive(current)||!activeCards(room).length||
+    current.roles.some(r=>r.tier===undefined&&cardBy(room,r.hero)&&travelTasks[r.task].stats.length))return null;
+  return prepareCrowTravelDay(room,{random});
+ }
  if(!master&&!['crow-role','crow-role-roll','crow-camp-request','crow-camp-cancel','crow-camp-set'].includes(a.op))return null;
  if(!master&&a.op==='crow-camp-set'&&!(current.rest?.phase==='draft'&&(['activities','activityTarget','watchHours','lodging'].includes(a.field)||!!room.dungeon&&['food','wounds','miasmaWound2'].includes(a.field))&&controlled.some(c=>c.id===a.hero)))return null;
  if(!master&&['crow-camp-request','crow-camp-cancel'].includes(a.op)&&!guestHero)return null;

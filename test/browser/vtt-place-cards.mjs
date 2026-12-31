@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {selectSettingsPage} from './settings-tabs.mjs';
 import {openVisibilityDock} from './hexcrawl-tabs.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
@@ -233,7 +234,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     const action=JSON.parse(body);
     return action.kind==='expedition'&&action.op==='hero'&&action.fields?.away===false;
   });
-  await party.getByLabel('Перенесённый герой в отряд',{exact:true}).click();
+  await joinPartyHero(party,'Перенесённый герой',true,{wait:false});
   await party.getByRole('button',{name:'Закрыть',exact:true}).click();
   await party.waitFor({state:'hidden'});
   await tab(guest,'characters');

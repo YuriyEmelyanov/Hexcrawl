@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -37,7 +38,7 @@ try{
  await picker.setFiles({name:'miasma.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
  await guest.getByRole('button',{name:hero,exact:true}).waitFor();await guest.locator('[data-crow-miasma]').filter({hasText:'Жестокость: 11'}).waitFor();
  await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
- await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:new RegExp(hero+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:hero+' на базу',exact:true}).waitFor();await btn(gm,'Закрыть').click();
+ await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await joinPartyHero(dialog(gm),hero);await btn(gm,'Закрыть').click();
  await dayBtn(gm,'Встречи').click();
  await dayBtn(gm,'Пропустить (решение мастера)').click();await dayText(gm,'Встречи в пути · 1/2');await dayBtn(gm,'Пропустить (решение мастера)').click();await dayText(gm,'Встречи в пути · 2/2');
  await requestRest(gm);await campConditions(gm);await setCheckbox(gm,'В Миазме',true);await disablePlan(gm,label=>!label.includes('Миазма'));
@@ -62,7 +63,7 @@ try{
  // character. The NPC remains a member, not an obligatory player role.
  const replacement='Новый проводник',newBundle={...bundle,hero:{...bundle.hero,name:replacement,crow:{...bundle.hero.crow,cruelty:0,miasmaMask:0,wound1:0}}};
  await guest.locator('.crow-create-toggle').click();const [replacementPicker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);await replacementPicker.setFiles({name:'replacement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(newBundle))});await guest.getByRole('button',{name:replacement,exact:true}).waitFor();
- await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:replacement}).waitFor();await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:replacement+' в отряд',exact:true}).click();await dialog(gm).getByRole('button',{name:replacement+' на базу',exact:true}).waitFor();await btn(gm,'Закрыть').click();await tab(guest,'hexcrawl');
+ await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:replacement}).waitFor();await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await joinPartyHero(dialog(gm),replacement);await btn(gm,'Закрыть').click();await tab(guest,'hexcrawl');
  const status=p=>p.locator('[data-party-panel-status]');
  for(const p of [gm,guest])await status(p).getByText(/Не назначено 1 из 1/).waitFor();
  await rolePane(guest,[replacement]);await selectRole(guest,replacement,'normalRoute');await roleClose(guest);

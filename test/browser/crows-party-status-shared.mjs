@@ -24,14 +24,14 @@ try{
  // This is a pace decision, not an obligation to camp; manual camp remains.
  await setTerrain(-2);
  for(const p of [gm,a,b]){
-  await panel(p).getByRole('button',{name:/Быстро.*1 гекс/s}).waitFor();await panel(p).getByText('Выберите темп движения',{exact:true}).waitFor();
+  await panel(p).locator('[data-party-pace-picker] button[title^="1 гекс · EN"]').filter({hasText:"Быстро"}).waitFor();await panel(p).getByText('Выберите темп движения',{exact:true}).waitFor();
   assert.equal(await row(p,'Разбейте лагерь').count(),0,'do not suggest camp before viable pace selection');
   assert.equal(await row(p,'Назначьте роли').count(),0,'pace precedes roles in the zero-default case');
   await dayBtn(p,'Лагерь').click();assert.equal(await dayBtn(p,campAction).count(),1,'manual camp remains during the pace choice');
  }
  // A deliberate slow pace can also give zero: camp now has a single direct
  // action with the established accessible name, not a second raw duplicate.
- await panel(a).getByRole('button',{name:/^Медленно.*0 гексов/s}).click();
+ await panel(a).getByRole('button',{name:/^Медленно/}).click();
  for(const p of [gm,a,b]){await prompt(p,'Разбейте лагерь');assert.equal(await dayBtn(p,'Лагерь').count(),1);assert.equal(await dayBtn(p,campAction).count(),1);assert.equal(await panel(p).getByText('Выберите темп движения',{exact:true}).count(),0,'chosen zero is not a new obligatory pace decision')}
  await setTerrain(0);await panel(a).getByRole('button',{name:/^Обычно/}).click();await panel(gm).locator('[data-party-pace-picker] button[aria-pressed=true]').filter({hasText:'Обычно'}).waitFor();
  // Deterministic zero-day range: no role roll or movement is needed to
@@ -53,7 +53,9 @@ try{
  await party(b).getByRole('button',{name:'Проверить роль · Bram',exact:true}).waitFor({state:'detached'});await shut(b);
  await row(gm,'Мастер определяет случайные встречи').waitFor();assert.equal(await dayBtn(gm,'Бросить').count(),1,'one equivalent visible travel roll');assert.equal(await day(gm).locator('[data-crow-travel-roll]').isVisible(),false);assert.ok(await dayBtn(gm,'Пропустить (решение мастера)').isVisible());
  await row(gm,'Мастер определяет случайные встречи').getByRole('button',{name:'Бросить',exact:true}).click();
- await row(gm,'Мастер определяет случайные встречи').getByRole('button',{name:'Бросить',exact:true}).click();
+ await panel(gm).locator('[data-party-no-encounters]').waitFor();
+ assert.equal(await panel(a).locator('[data-party-encounters],[data-party-no-encounters]').count(),0);
+ await day(gm).getByText(/Встречи в пути · 2\/2/).waitFor();
  await prompt(gm,'Проложите путь');assert.equal(await row(gm,'Проложите путь').getByRole('button').count(),0,'GM waits for path');
  await prompt(a,'Проложите путь');await row(a,'Проложите путь').getByRole('button',{name:'На карте',exact:true}).click();await clickVttNeighbor(a,3);
  await prompt(gm,'Мастер подтверждает путь');await prompt(a,'Мастер подтверждает путь');assert.equal(await row(a,'Мастер подтверждает путь').getByRole('button').count(),0);
@@ -72,3 +74,41 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS shared closed-panel/modal status, private personal role actions, GM-only encounters and confirmation, guest route/camp and actual exhaustion');
 }finally{await close()}
+
+// A normal guide and danger scout modify the visible daily arithmetic as
+// soon as chosen, with no roll or irreversible role lock. Both clients
+// receive the aggregate, but never the other player's hidden role details
+// or the GM's encounter categories.
+{
+ const {gm,guests:[a,b],errors,close}=await freshR4({heroSpecs:[{name:'Ada',owner:0},{name:'Bram',owner:1}],guestCount:2,clearWeather:true});
+ try {
+  for(const p of [gm,a,b])await panel(p).locator('.cr-trail i').nth(1).waitFor();
+  await panel(a).getByRole('button',{name:/^Быстро/}).click();
+  for(const p of [gm,a,b])await panel(p).locator('[data-party-travel-meta]').filter({hasText:'Быстро'}).waitFor();
+  await panel(b).getByRole('button',{name:/^Обычно/}).click();
+  for(const p of [gm,a,b])await panel(p).locator('[data-party-travel-meta]').filter({hasText:'Обычно'}).waitFor();
+  await row(a,'Назначьте роли').getByRole('button').click();await selectRole(a,'Ada','normalRoute');
+  for(const p of [gm,a,b])await panel(p).locator('.cr-trail i').nth(2).waitFor();
+  await gm.locator('.jr-crows-widget [data-party-role-effect][title="+1 гекс"]').waitFor();
+  assert.equal(await b.locator('.jr-crows-widget [data-party-role-effect][title="+1 гекс"]').count(),0);
+  await row(b,'Назначьте роли').getByRole('button').click();await selectRole(b,'Bram','scoutDanger');
+  for(const p of [gm,a,b])await panel(p).locator('[data-party-travel-meta]').filter({hasText:'EN 4→3'}).waitFor();
+  await gm.locator('.jr-crows-widget [data-party-role-effect][title="EN пути −1"]').waitFor();
+  await gm.locator('[data-vtt-weather]:visible').click();await gm.locator('[data-vtt-weather-value]').selectOption('rain');
+  for(const p of [gm,a,b])await panel(p).locator('[data-party-travel-modifiers]').filter({hasText:'−1'}).waitFor();
+  assert.equal(await panel(gm).locator('.cr-trail i').count(),2);
+  assert.equal(await gm.locator('[data-party-widget] .cr-trail i').count(),2);
+  await gm.evaluate(()=>{window.__calcRng=Math.random;Math.random=()=>0});
+  await row(gm,'Мастер определяет случайные встречи').getByRole('button',{name:'Бросить',exact:true}).click();
+  await panel(gm).locator('[data-party-encounters] .jr-encounter-row').nth(1).waitFor();
+  await gm.evaluate(()=>{Math.random=window.__calcRng;delete window.__calcRng});
+  assert.equal(await panel(gm).locator('[data-party-encounters] .jr-encounter-row').count(),2);
+  assert.equal(await panel(a).locator('[data-party-encounters],[data-party-no-encounters]').count(),0);
+  assert.equal(await panel(b).locator('[data-party-encounters],[data-party-no-encounters]').count(),0);
+  await panel(gm).locator('[data-party-encounters] .jr-encounter-row').nth(1).getByRole('button',{name:/Разыграть встречу/}).click();
+  await gm.waitForFunction(()=>document.activeElement?.getAttribute('data-crow-encounter-index')==='1');
+  assert.equal(await day(gm).locator('.cp-check').count(),2);
+  assert.deepEqual(errors,[]);
+  console.log('PASS pace selection and graphic base/total; no-roll guide/scout immediate, named weather modifier; one GM roll, both hidden hits, second encounter focused.');
+ }finally{await close()}
+}

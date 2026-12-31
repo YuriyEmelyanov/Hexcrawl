@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,tab,party,heroBundle} from './crows-r4-fixture.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
@@ -18,7 +19,7 @@ try{
  }
  assert.notEqual(names[0],names[1]);
  stage='party and enter';await gm.waitForTimeout(3000);await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
- for(const n of names){const c=party(gm).getByRole('button',{name:new RegExp(n+' (взять|в отряд|take)','i')});if(await c.count()){await c.click();await c.waitFor({state:'detached'});}}
+ for(const n of names)await joinPartyHero(party(gm),n);
  await party(gm).getByRole('button',{name:'Закрыть',exact:true}).click();await gm.locator('[data-dungeon-start]:visible').click();await gm.locator('.vtt-dungeon-dialog[open] [data-dungeon-enter]').click();await gm.locator('[data-dungeon-clock]:visible').waitFor();await gm.locator('[data-dungeon-expand]:visible').click();
  const panel=gm.locator('[data-dungeon-workspace]:visible');await panel.locator('[data-dungeon-light]').first().waitFor();assert.equal(await panel.locator('[data-dungeon-light]').count(),2);
  for(const [i,p] of guests.entries()){await control(p).waitFor();assert.equal(await control(p).count(),1);assert.equal(await control(p).getAttribute('data-crow-light'),ids[i]);}

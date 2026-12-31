@@ -216,7 +216,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  }
  const crowTravel=crows?crowTravelProjection(room.roster,heroes.filter(h=>!h.away).map(h=>h.id),room.inventory,e.assets):undefined;
  const proc=crows?{...procedureFor(room,master,controlled),...treasureFor(room,master,controlled)}:null;
- const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2):null;
+ const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2,new Set(heroes.filter(h=>!h.away).map(h=>h.id))):null;
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
  ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),

@@ -14205,14 +14205,33 @@ export function App() {
   // Common campaign management: choose an existing room key, never make a
   // new room from a cached map. Verify both the authoritative document and
   // current view before changing the current editor/host.
-  const launchSavedGame=async(key:string)=>{
+  const launchSavedGame=async(key:string,saveFirst=false)=>{
     if(!staticVtt||!vttPreview||vttAsPlayer||documentBusy()||mutationBlocked(false)||vttCommand.current||vttRoomLaunch.current||vttPendingImport.current||vttStagedRoom.current)return false;
     if(vttPlay&&activeVttKey.current===key)return true;
     setSavedGamesError(undefined);
     const previous=activeVttKey.current;
     const binding=vttCachedRoom.current;
     if(binding&&binding.identity!==vttMapIdentity(saveForVttRoom(binding.identity))){
-      setSavedGamesError(language==='ru'?'Сначала сохраните изменения текущего мира.':'Save changes to the current world first.');return false;
+      if(!saveFirst){
+        setSavedGamesError(language==='ru'?'В текущем мире есть изменения. Нажмите «Сохранить и открыть игру».':'The current world has changes. Choose Save and open game.');return false;
+      }
+      // Save the current room with its existing protected map transaction,
+      // never overwrite the requested room with the current document.
+      const savedRevision=documentRevision.current;
+      const expected=vttMapIdentity(saveForVttRoom(binding.identity));
+      if(previous!==binding.masterKey||vttKey!==previous){
+        setSavedGamesError(language==='ru'?'Текущая игра не подключена. Откройте её и повторите.':'The current game is not connected. Open it and try again.');return false;
+      }
+      await returnToVtt();
+      if(activeVttKey.current!==previous||documentRevision.current!==savedRevision||
+        vttCachedRoom.current?.masterKey!==previous||vttCachedRoom.current?.identity!==expected||
+        vttCommand.current||documentBusy()){
+        setSavedGamesError(language==='ru'?'Не удалось подтвердить сохранение мира. Другая игра не открыта.':'Could not confirm the world was saved. The other game was not opened.');return false;
+      }
+      // The old world's undo floor advances only after the save is confirmed,
+      // including when the selected other game later cannot be opened.
+      setWorldUndoFloor(undoHistoryRef.current[undoHistoryRef.current.length-1]);
+      setWorldUndone(false);worldUncommitted.current=false;setRedoHistory([]);
     }
     if(!binding&&worldStarted&&!window.confirm(language==='ru'?'Открыть другую игру? Несохранённая карта будет закрыта. Если она нужна, сначала выгрузите её JSON.':'Open another game? The unsaved map will be closed. Export its JSON first if you need it.'))return false;
     const revision=documentRevision.current;
@@ -18098,6 +18117,8 @@ export function App() {
   },[workspaceActiveTab,isSidePanelCollapsed]);
   const settingsPageLabels=language==='ru'?{games:'Игры',widgets:'Виджеты',files:'Файлы',general:'Общие'}:
     {games:'Games',widgets:'Widgets',files:'Files',general:'General'};
+  const savedGamesNeedsSave=workspaceActiveTab==='settings'&&currentSettingsPage==='games'&&
+    !!vttCachedRoom.current&&vttCachedRoom.current.identity!==vttMapIdentity(saveForVttRoom(vttCachedRoom.current.identity));
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
     {(!isSidePanelCollapsed||vttPlay)&&workspaceSettingsFamilies}
@@ -18129,7 +18150,7 @@ export function App() {
     {hasGameManagement && workspaceActiveTab==='settings' && !isSidePanelCollapsed &&
       <section ref={savedGamesMenu} className="vtt-panel-section vtt-new-game-section" data-vtt-section="game-management" key={vttKey??'editor'} aria-label={language==='ru'?'Мои игры':'My games'}>
         {staticVtt&&<><VttSavedGames games={savedGames} language={language} running={vttPlay?vttKey:undefined} busy={vttCommandBusy||documentBusy()||vttLaunchStatus==='pending'||isImporting}
-          rename={renameSavedGame} launch={launchSavedGame} share={savedGamePlayerLink} renew={renewSavedGameLink} exportGame={exportSavedGame} activeLink={vttPlayerLink} access={savedGameAccess} remove={deleteSavedGame}/>
+          rename={renameSavedGame} launch={launchSavedGame} needsSave={savedGamesNeedsSave} share={savedGamePlayerLink} renew={renewSavedGameLink} exportGame={exportSavedGame} activeLink={vttPlayerLink} access={savedGameAccess} remove={deleteSavedGame}/>
           {savedGamesError&&<small role="alert" data-saved-games-error>{savedGamesError}</small>}</>}
         <div className="saved-game-footer"><small title={language==='ru'?'JSON игры — резервная копия и перенос на другое устройство.':'Master game JSON backs up and transfers a game.'}>{staticVtt
           ?(language==='ru'?'В этом браузере':'In this browser')

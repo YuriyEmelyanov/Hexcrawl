@@ -152,8 +152,24 @@ for(const viewport of [{width:1363,height:936},{width:390,height:844}]){
   const stale=await gm.context().newPage();
   stale.on('pageerror',e=>errors.push(e.message));
   await stale.goto(gm.url());await vttMapRestored(stale).waitFor({state:'attached'});
-  await rowNamed(gm,'Первая кампания').locator('[data-saved-game-launch]').click();
+  // Leaving the world with a committed but unsaved map edit must provide
+  // a direct save-and-switch action instead of sending the GM to another tab.
+  await tab(gm,'world');
+  await gm.locator('[data-vtt-map-detail=world]').click();
+  const world=gm.locator('[data-world-info]:visible');
+  await world.getByRole('button',{name:'Название мира'}).click();
+  const worldName=world.getByRole('textbox',{name:'Название мира'});
+  await worldName.fill('Сохранённые изменения B');await worldName.press('Enter');
+  await gm.locator('[data-world-save]:visible').waitFor();
+  await openList(gm);
+  const target=rowNamed(gm,'Первая кампания');
+  await target.getByRole('button',{name:'Сохранить и открыть игру Первая кампания',exact:true}).click();
   await party(gm).and(gm.locator(`[data-vtt-party="${posA}"]`)).waitFor();
+  await openList(gm);
+  const [savedB]=await Promise.all([gm.waitForEvent('download'),rowNamed(gm,'Вторая кампания').locator('[data-saved-game-export]').click()]);
+  assert.equal(JSON.parse(await readFile(await savedB.path(),'utf8')).map.world.name,'Сохранённые изменения B');
+  const [savedA]=await Promise.all([gm.waitForEvent('download'),target.locator('[data-saved-game-export]').click()]);
+  assert.deepEqual(JSON.parse(await readFile(await savedA.path(),'utf8')).map.world,aFile.map.world);
   await waitGuest(guestA,posA);await offline(guestB);
   await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:'Only In A'}).waitFor();
   await openList(gm);assert.equal(await invite(gm).getAttribute('href'),a);

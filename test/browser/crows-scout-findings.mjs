@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {selectSettingsPage} from './settings-tabs.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
@@ -46,7 +47,7 @@ try {
  const [a,b]=heroNames; stageLog('Heroes generated '+heroNames.join(', '));
  stage='party';
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
- for(let i=0;i<heroNames.length;i++){await dlg(gm).getByRole('button',{name:new RegExp(heroNames[i]+' (взять|в отряд|take)','i')}).click();await dlg(gm).getByRole('button',{name:heroNames[i]+' на базу',exact:true}).waitFor();}
+ for(let i=0;i<heroNames.length;i++){await joinPartyHero(dlg(gm),heroNames[i]);}
  await btn(gm,'Закрыть').click();
  const beforeRations=[await getRation(p1,a),await getRation(p2,b)];stageLog('Stock before: '+JSON.stringify(beforeRations));
  stage='roles';

@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs'
@@ -61,8 +62,8 @@ try{
  await D.getByText('Быстро',{exact:false}).first().click();await val('3 гекса/день');await val('Замедлены')
  await w.click();await D.getByText('Обычно',{exact:false}).first().click();await val('2 гекса/день');await w.click()
  if(await D.locator('[data-members]').count())throw Error('Crows has duplicate membership navigation')
- await D.locator('.jr-group .jr-token').last().dragTo(D.locator('.jr-base'))
- await val('Верхом');if(await D.getByRole('button',{name:'Отменить',exact:true}).count())throw Error('Redundant membership undo');await D.locator('.jr-base [aria-label$=" в отряд"]').first().click();await val('Замедлены')
+ const lastHero=await D.locator('.jr-group .jr-token').last().locator('button').first().innerText();await leavePartyHero(D,lastHero.trim())
+ await val('Верхом');if(await D.getByRole('button',{name:'Отменить',exact:true}).count())throw Error('Redundant membership undo');await joinPartyHero(D,lastHero.trim());await val('Замедлены')
  await btn('Настроить переход');
  await btn('Базовая скорость +');await btn('Применить');await val('Вручную')
  await btn('Настроить переход');await btn('Базовая скорость · сброс');await btn('Применить');await val('Замедлены')
@@ -91,9 +92,9 @@ try{
  if(await D.locator('[data-members]').count())throw Error('Crows has duplicate membership navigation')
  const filter=D.getByRole('searchbox')
  await filter.fill('ИВ')
- await D.getByLabel('Ива на базу').click()
+ await leavePartyHero(D,'Ива')
  await val('Пешком')
- await D.getByLabel('Ива в отряд').click()
+ await joinPartyHero(D,'Ива')
  await val('Замедлены')
  await btn('Закрыть')
  await p.setViewportSize({width:320,height:550})

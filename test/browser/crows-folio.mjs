@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -461,7 +462,7 @@ async function run(english) {
 
   // Membership stays owned by Party even if a transport panel is available.
   await openParty();
-  await guestParty.getByRole('button',{name:hero+tr(' в отряд',' take'),exact:true}).click();
+  await joinPartyHero(guestParty,hero,!english);
   await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
   await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
   await tab(gm,'hexcrawl');

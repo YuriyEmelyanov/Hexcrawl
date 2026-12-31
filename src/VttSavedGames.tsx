@@ -5,7 +5,8 @@ import type {VttSavedGame} from './vttMapCache';
 type Props = {
   games: VttSavedGame[]; language: 'ru'|'en'; running?:string; busy:boolean;
   rename:(key:string,name:string)=>Promise<boolean>;
-  launch:(key:string)=>Promise<boolean>;
+  launch:(key:string,saveFirst?:boolean)=>Promise<boolean>;
+  needsSave?:boolean;
   share:(key:string)=>Promise<string|undefined>;
   renew:(key:string)=>Promise<boolean>;
   exportGame:(key:string)=>Promise<boolean>;
@@ -16,7 +17,7 @@ type Props = {
 const modeNames={classic:'Classic',crows:'CROWS',knave:'Knave',mythic:'Mythic Bastionland'};
 export const savedGameTitle=(game:VttSavedGame, ru:boolean)=>game.name||game.world||((ru?'Игра ':'Game ')+game.labelId);
 
-export function VttSavedGames({games,language,running,busy,rename,launch,share,renew,exportGame,activeLink,access,remove}:Props) {
+export function VttSavedGames({games,language,running,busy,rename,launch,needsSave,share,renew,exportGame,activeLink,access,remove}:Props) {
   const ru=language==='ru';
   const [editing,setEditing]=useState<string>();
   const [name,setName]=useState('');
@@ -52,7 +53,7 @@ export function VttSavedGames({games,language,running,busy,rename,launch,share,r
           <small className="saved-game-meta">{modeNames[game.mode]} · {game.labelId}{game.lastOpenedAt?' · '+new Intl.DateTimeFormat(ru?'ru':'en',{day:'numeric',month:'short',...(new Date(game.lastOpenedAt).getFullYear()!==new Date().getFullYear()&&{year:'numeric' as const})}).format(game.lastOpenedAt):''}{active&&(ru?' · Активна':' · Active')}</small>
         </div>
         <div className="saved-game-actions" data-vtt-game-files={active||undefined}>
-          {!active&&<button type="button" className="secondary saved-game-icon osr-icon-button" data-saved-game-launch data-command-label={ru?'Запуск':'Play'}
+          {!active&&!needsSave&&<button type="button" className="secondary saved-game-icon osr-icon-button" data-saved-game-launch data-command-label={ru?'Запуск':'Play'}
             aria-label={(ru?'Запустить ':'Launch ')+title} title={ru?'Запустить':'Launch'} disabled={disabled}
             onClick={()=>{setLink(undefined);setCopied(undefined);void launch(game.masterKey);}}><InkCommandIcon kind="play"/></button>}
           {active&&activeLink?<a href={activeLink} className="secondary saved-game-icon osr-icon-button vtt-game-controls__invite" data-saved-game-share data-command-label={ru?'Ссылка':'Link'}
@@ -71,6 +72,10 @@ export function VttSavedGames({games,language,running,busy,rename,launch,share,r
             aria-label={(ru?'Удалить ':'Delete ')+title} title={ru?'Удалить игру':'Delete game'} disabled={disabled}
             onClick={()=>{if(window.confirm(ru?`Удалить игру «${title}»? Её персонажи, прогресс и приглашение будут удалены из этого браузера. Выгруженные JSON-файлы не затрагиваются.`:`Delete “${title}”? Its characters, progress and invitation will be removed from this browser. Exported JSON files are not affected.`)){setLink(undefined);setCopied(undefined);void remove(game.masterKey);}}}><InkCommandIcon kind="delete"/></button>
         </div>
+        {!active&&needsSave&&<button type="button" className="secondary saved-game-save-launch" data-saved-game-save-launch
+          aria-label={(ru?'Сохранить и открыть игру ':'Save and open game ')+title} disabled={disabled}
+          onClick={async()=>{setLink(undefined);setCopied(undefined);setWorking(true);try{await launch(game.masterKey,true);}finally{setWorking(false);}}}>
+          <InkCommandIcon kind="done"/><span>{ru?'Сохранить и открыть игру':'Save and open game'}</span></button>}
         {copied===game.masterKey&&<small role="status" data-saved-game-copied>{ru?'Ссылка скопирована.':'Link copied.'}{!active&&(ru?' Игроки подключатся после запуска.':' Players can connect when the game is launched.')}</small>}
         {link?.key===game.masterKey&&<input className="saved-game-link" aria-label={ru?'Ссылка для игроков':'Player link'} readOnly value={link.url} onFocus={event=>event.target.select()}/>}
       </li>;

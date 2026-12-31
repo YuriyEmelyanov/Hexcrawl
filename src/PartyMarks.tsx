@@ -21,17 +21,28 @@ export function roleOutcome(hero:Hero,ru:boolean){return hero.roleOutcome==='hid
 export function RoleOutcome({hero}:{hero:Hero}){return hero.roleOutcome!==undefined?<span className="jr-role-outcome">{hero.roleOutcome==='safe'||hero.roleOutcome==='hidden'?'✓':roleOutcome(hero,false)}</span>:null}
 export function RoleMark({hero}:{hero:Hero}){return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={rolePaths[hero.roleGroup??'none']} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/></svg>}
 export function Portrait({hero}:{hero:Hero}){return <img className="jr-portrait" src={hero.avatar??heroAvatarSource(hero)} alt="" draggable={false}/>}
-export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,edit,overflow}:{heroes:Hero[],ru:boolean,disabled:boolean,camping:boolean,restActivities?:Record<string,string>,restLabel?:(id:string)=>string,edit:(id:string)=>void,overflow:()=>void}){
+function compactRoleEffect(effect:string){
+ const hex=effect.match(/([+−-]\d+)\s*(?:гекс|hex)/i),en=effect.match(/(?:EN(?: пути| лагеря)?\s*([+−-]\d+)|([+−-]\d+)\s*EN)/i);
+ if(hex)return hex[1]+'⬡';
+ if(en)return (en[1]??en[2])+'EN';
+ if(/проверка|encounter check/i.test(effect))return '+1⚄';
+ if(/сокровище|treasure/i.test(effect))return '◇';
+ if(/рацион/i.test(effect))return 'Еда';
+ if(/ration/i.test(effect))return 'Food';
+ return effect.length>8?'✓':effect;
+}
+export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,roleEffect,edit,overflow}:{heroes:Hero[],ru:boolean,disabled:boolean,camping:boolean,restActivities?:Record<string,string>,restLabel?:(id:string)=>string,roleEffect?:(hero:Hero)=>string,edit:(id:string)=>void,overflow:()=>void}){
  const limit=heroes.length>4?3:4;
  const activityMark:Record<string,string>={none:'+',watch:'◉',goodSleep:'☾',repair:'⌁',tend:'✚',seclude:'◇',manual:'·',heal:'·'};
  return <span className="jr-role-tokens" data-lane="party">{heroes.slice(0,limit).map(hero=>{
   const ownRest=restActivities&&Object.prototype.hasOwnProperty.call(restActivities,hero.id),activity=restActivities?.[hero.id];
+  const effect=!camping&&!restActivities?roleEffect?.(hero):'';
   const caption=camping||restActivities&&!ownRest?hero.name:restActivities?hero.name+' · '+restLabel?.(hero.id):hero.name+' · '+roleLabel(hero,ru)+(roleOutcome(hero,ru)?' · '+roleOutcome(hero,ru):'');
   return <button type="button" className="jr-role-token" data-party-role={hero.id} key={hero.id}
-   data-party-rest-activity={ownRest?activity:undefined} title={caption} aria-label={caption}
+   data-party-rest-activity={ownRest?activity:undefined} title={caption+(effect?' · '+effect:'')} aria-label={caption}
    disabled={camping||disabled||!hero.editable||!!restActivities&&!ownRest} onClick={()=>edit(hero.id)}>
    <Portrait hero={hero}/>
-   {!camping&&(restActivities?ownRest&&<span className="jr-role-badge" aria-hidden="true">{activityMark[activity??'none']??'·'}</span>:<><span className="jr-role-badge"><RoleMark hero={hero}/></span><RoleOutcome hero={hero}/></>)}
+   {!camping&&(restActivities?ownRest&&<span className="jr-role-badge" aria-hidden="true">{activityMark[activity??'none']??'·'}</span>:<><span className="jr-role-badge"><RoleMark hero={hero}/></span>{effect?<small className="jr-role-effect" data-party-role-effect title={effect}>{compactRoleEffect(effect)}</small>:<RoleOutcome hero={hero}/>}</>)}
   </button>
  })}{heroes.length>limit&&<button type="button" className="jr-role-overflow" aria-label={(ru?'Остальные участники: ':'Other members: ')+(heroes.length-limit)} onClick={overflow}>+{heroes.length-limit}</button>}</span>
 }

@@ -221,7 +221,7 @@
 .jr-dialog header.jr-party-header:after{display:none}
 .jr-dialog header.jr-party-header h3{display:flex;align-items:center;gap:4px;font:600 22px/1.1 Georgia,serif;color:var(--ink-accent-strong);white-space:nowrap;margin-right:auto}
 .jr-dialog .jr-party-motion svg{width:24px;height:24px}
-.jr-dialog header.jr-party-header button:last-child{order:2;flex:0 0 32px;width:32px;padding:0}
+.jr-dialog header.jr-party-header > button:last-child{order:2;flex:0 0 32px;width:32px;padding:0}
 .jr-dialog .cr-passage{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;max-width:54%;width:auto;min-width:0;height:auto;padding:3px 4px;font:600 11px/1.1 system-ui;color:var(--ink-accent-strong)}
 .jr-dialog .cr-passage .cr-trail{max-width:100%;width:100%;gap:2px}
 .jr-dialog .cr-passage .cr-trail i{width:12px;min-width:4px;height:13px;flex-shrink:1}
@@ -314,3 +314,30 @@
  [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button))>[data-party-status-host]{grid-column:1;grid-row:1;min-width:0}
  [data-crows-day-workspace]:not([data-crows-dungeon-workspace]):has(>.cp-camp-request):has(>[data-party-status-host]:not(:empty)):not(:has([data-party-panel-status] [data-party-context-camp]>button))>.cp-camp-request{grid-column:2;grid-row:1;align-self:start;justify-self:end;width:auto}
 }
+
+/* Party daily passage: compact pace selector and authoritative encounter summary. */
+.jr-dialog .cr-passage .cr-passage-meta,.jr-panel-travel-status .cr-passage .cr-passage-meta{white-space:normal;overflow-wrap:normal;font:500 10px/1.2 system-ui}
+.jr-dialog .cr-modes{padding:2px;margin:2px 0;border-radius:6px;gap:3px}
+.jr-dialog .cr-modes button{min-height:30px;padding:3px 4px;font:600 12px/1.2 system-ui;border-radius:4px}
+.jr-dialog .jr-crows-group.jr-many .jr-token{grid-template-columns:minmax(0,1fr)}
+.jr-dialog .jr-add-member-list{display:grid;gap:4px;margin:4px 0}
+
+.jr-dialog .jr-roster-role [data-party-role-effect]{display:block;font:600 10px/1.1 system-ui;color:var(--ink-accent-strong);max-width:100%;overflow-wrap:anywhere}
+.jr-crows-widget .jr-role-token:has(.jr-role-effect){height:auto;min-height:32px;padding-bottom:12px}
+.jr-crows-widget .jr-role-effect{position:absolute;bottom:0;left:0;right:0;font:600 9px/1.1 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;color:var(--ink-accent-strong);background:var(--ink-surface)}
+
+.jr-dialog .cr-passage .cr-passage-mods,.jr-panel-travel-status .cr-passage .cr-passage-mods{white-space:normal;line-height:1.15;font-size:10px;color:var(--ink-muted)}
+
+.jr-encounters{display:grid;gap:3px;min-width:0}.jr-encounter-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;font:500 11px/1.2 system-ui}.jr-encounter-row>span{min-width:0;overflow-wrap:anywhere}.jr-crows-widget .jr-encounter-row{flex-wrap:wrap}.jr-no-encounters{font:500 11px/1.2 system-ui;color:var(--ink-muted)}
+
+.jr-crows-widget .jr-widget-travel-meta,.jr-crows-widget .jr-widget-travel-mods{display:block;font:500 9px/1.1 system-ui;white-space:normal;overflow-wrap:normal;color:var(--ink-muted)}
+/* One small grip on the edge; no dedicated row in any viewport. */
+.vtt-map-widgets .jr-crows-widget .jr-widget-grip{position:absolute;top:0;left:auto;right:0;width:24px;min-width:24px;min-height:24px;height:24px;margin:0;padding:0;border:1px solid var(--ink-border);border-radius:4px;background:var(--ink-field);font-size:15px;z-index:2}
+.jr-crows-widget .jr-role-token:has(.jr-role-effect) .jr-role-badge{bottom:12px}
+.jr-crows-widget .jr-role-effect{font-size:9px;min-height:11px}
+
+.cr-pace-marks{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;white-space:nowrap}.cr-pace-marks i{display:block;width:8px;height:9px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:currentColor}.jr-crows-widget .jr-daily .cr-trail{max-width:100%;margin:auto;justify-content:center}.jr-crows-widget .jr-daily .cr-trail i{width:11px;height:12px}.jr-dialog .cr-modes button{flex-direction:row;gap:3px}.jr-panel-travel-status .cr-modes button{display:flex;align-items:center;justify-content:center;gap:2px}
+
+.jr-crows-widget .jr-widget-main .jr-reading{padding-inline-end:18px;box-sizing:border-box}
+
+.jr-crows-widget .jr-encounter-row>button{width:100%;min-height:24px;padding:2px 3px;font:600 10px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}

@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -57,8 +58,8 @@ try{
   if(i===3||i===10){
    await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
    await tab(gm,'hexcrawl');await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-party-open]').click();
-   for(let j=i===3?0:4;j<=i;j++){let b=dialog(gm).getByRole('button',{name:new RegExp(names[j]+' (взять|в отряд|take)','i')});if(await b.count()){await b.click();await b.waitFor({state:'detached'});}}
-   await dialog(gm).getByRole('button',{name:hero+' на базу',exact:true}).waitFor();await btn(gm,'Закрыть').click();
+   for(let j=i===3?0:4;j<=i;j++)await joinPartyHero(dialog(gm),names[j]);
+   await activePartyHero(dialog(gm),hero).waitFor();await btn(gm,'Закрыть').click();
    await panel(gm).getByRole('button',{name:'Лагерь',exact:true}).click();
    await audit(gm,'group-'+(i+1)+'-pc-idle');
    await gm.setViewportSize({width:320,height:780});await audit(gm,'group-'+(i+1)+'-320-idle');

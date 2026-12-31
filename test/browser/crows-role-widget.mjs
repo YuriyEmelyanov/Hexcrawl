@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
@@ -55,7 +56,7 @@ try{
  await gm.locator('.crow-pet-pane [data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
  assert.equal(await p1.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).count(),0);
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
- for(const n of names){await dialog(gm).getByRole('button',{name:new RegExp(n+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:new RegExp(n+' (на базу|оставить|leave)','i')}).waitFor();}
+ for(const n of names){await joinPartyHero(dialog(gm),n);}
 
  await btn(gm,'Закрыть').click();
  stage='real tokens and role edit direct from map, no redundant member notice';
@@ -74,7 +75,7 @@ try{
  await token(p2,names[1]).click();await role(p2,names[1]).waitFor();await selectRole(p2,names[1],'normalRoute');await waitSaved(p2);
  await widget(gm).getByRole('button',{name:names[0]+' · Помощник',exact:true}).waitFor();await widget(gm).getByRole('button',{name:names[1]+' · Проводник',exact:true}).waitFor();
  await widget(p1).getByRole('button',{name:names[1]+' · Проводник',exact:true}).waitFor();assert.equal(await role(p1,names[1]).count(),0,'foreign role details not rendered');
- await gm.locator('[data-party-widget]').click();assert.equal(await dialog(gm).locator('.jr-note').count(),0);assert.equal(await dialog(gm).getByRole('button',{name:'Отменить',exact:true}).count(),0);assert.equal(await dialog(gm).locator('.jr-group:not(.jr-base) h4').count(),0);assert.equal(await dialog(gm).locator('header .cr-trail').count(),1);assert.equal(await dialog(gm).locator('.cr-panel .cr-trail').count(),0);assert.equal(await dialog(gm).locator('.jr-party-shift').first().textContent(),'↓');
+ await gm.locator('[data-party-widget]').click();assert.equal(await dialog(gm).locator('.jr-note').count(),0);assert.equal(await dialog(gm).getByRole('button',{name:'Отменить',exact:true}).count(),0);assert.equal(await dialog(gm).locator('.jr-group:not(.jr-base) h4').count(),0);assert.equal(await dialog(gm).locator('header .cr-trail').count(),1);assert.equal(await dialog(gm).locator('.cr-panel .cr-trail').count(),0);assert.equal(await dialog(gm).locator('.jr-party-shift').count(),0);assert.equal(await dialog(gm).locator('.jr-base').count(),0);
  await btn(gm,'Закрыть').click();
  for(const [w,h] of [[320,568],[390,844],[568,320],[1363,936]]){
    await gm.setViewportSize({width:w,height:h});
@@ -118,7 +119,7 @@ try{
  assert.equal(await gm.locator('[data-vtt-party="1,0"]').count(),1);await widget(gm).getByRole('button',{name:names[1]+' · Проводник · I',exact:true}).waitFor();
  assert.equal(await p2.getByText('Проводник потерял путь.',{exact:false}).count(),0);
  await widget(p2).getByRole('button',{name:names[1]+' · Проводник · проверено',exact:true}).waitFor();
- const badge=widget(gm).locator('[data-party-decision=encounters]');await badge.getByText('2',{exact:true}).waitFor();await widget(gm).locator('[data-party-decision=route]').waitFor();assert.equal(await p1.locator('[data-party-decisions]').count(),0);assert.equal(await p2.locator('[data-party-decisions]').count(),0);
+ const badge=widget(gm).locator('[data-party-decision=encounters]');await badge.nth(1).waitFor();assert.equal(await badge.count(),2);await widget(gm).locator('[data-party-decision=route]').waitFor();assert.equal(await p1.locator('[data-party-decisions]').count(),0);assert.equal(await p2.locator('[data-party-decisions]').count(),0);
  for(const [w,h] of [[320,568],[390,844],[568,320],[1363,936]]){
   await gm.setViewportSize({width:w,height:h});
   const m=await widget(gm).evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,scroll:e.scrollWidth,client:e.clientWidth,buttons:[...e.querySelectorAll('.jr-decision,.jr-role-token')].map(x=>{const b=x.getBoundingClientRect();return {w:b.width,h:b.height,hit:x.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}})}});
@@ -126,10 +127,10 @@ try{
   await gm.screenshot({path:'/tmp/crows-daily-decision-'+w+'x'+h+'.png'});
  }
  await widget(gm).locator('[data-party-decision=route]').click();await gm.waitForFunction(()=>document.activeElement?.hasAttribute('data-crow-lost-route'));
- await gm.locator('[data-party-widget]').click();const expanded=dialog(gm).locator('[data-party-decision=encounters]');await expanded.getByText('Мастер определяет случайные встречи · 2',{exact:true}).waitFor();await gm.screenshot({path:'/tmp/crows-daily-decision-expanded.png'});await expanded.getByRole('button').click();await dialog(gm).waitFor({state:'hidden'});await gm.waitForFunction(()=>document.activeElement?.getAttribute('data-crow-pending-check')==='travel');
- await dayBtn(gm,'Роли').click();await badge.click();await gm.waitForFunction(()=>document.activeElement?.getAttribute('data-crow-pending-check')==='travel');
- await gm.screenshot({path:'/tmp/crows-role-widget-lost.png'});await dayText(gm,'Встречи в пути · 2/2');const planned=(await day(gm).locator('.cp-check').allTextContents()).join('\n');assert.match(planned,/Запланировано на сегодня/);await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await dayBtn(gm,'Встречи').click();assert.equal((await day(gm).locator('.cp-check').allTextContents()).join('\n'),planned);await badge.getByText('2',{exact:true}).waitFor();
- await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-confirm]').click();await gm.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});await dayBtn(gm,'Встречи').click();const check=day(gm).locator('.cp-check');await check.first().getByRole('button',{name:'Отменить встречу',exact:true}).click();await check.first().getByText('Мастер отменил встречу',{exact:true}).waitFor();await badge.getByText('1',{exact:true}).waitFor();await openEncounterNote(check.nth(1));await check.nth(1).getByRole('textbox',{name:'Решение мастера'}).fill('Обошли стороной');await check.nth(1).getByRole('button',{name:'Встреча разыграна',exact:true}).click();await check.nth(1).getByText('Место встречи: 0,0',{exact:true}).waitFor();await badge.waitFor({state:'detached'});assert.equal(await gm.locator('[data-party-decisions]').count(),0);
+ await gm.locator('[data-party-widget]').click();const expanded=dialog(gm).locator('[data-party-decision=encounters]');await expanded.nth(1).waitFor();assert.equal(await expanded.count(),2);assert.equal(await expanded.first().getByText('Чудовище',{exact:true}).count(),1);await gm.screenshot({path:'/tmp/crows-daily-decision-expanded.png'});await expanded.nth(1).getByRole('button').click();await dialog(gm).waitFor({state:'hidden'});await gm.waitForFunction(()=>document.activeElement?.getAttribute('data-crow-pending-check')==='travel');
+ await dayBtn(gm,'Роли').click();await badge.first().getByRole('button').click();await gm.waitForFunction(()=>document.activeElement?.getAttribute('data-crow-pending-check')==='travel');
+ await gm.screenshot({path:'/tmp/crows-role-widget-lost.png'});await dayText(gm,'Встречи в пути · 2/2');const planned=(await day(gm).locator('.cp-check').allTextContents()).join('\n');assert.match(planned,/Запланировано на сегодня/);await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await dayBtn(gm,'Встречи').click();assert.equal((await day(gm).locator('.cp-check').allTextContents()).join('\n'),planned);await badge.nth(1).waitFor();assert.equal(await badge.count(),2);
+ await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-confirm]').click();await gm.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});await dayBtn(gm,'Встречи').click();const check=day(gm).locator('.cp-check');await check.first().getByRole('button',{name:'Отменить встречу',exact:true}).click();await check.first().getByText('Мастер отменил встречу',{exact:true}).waitFor();await badge.nth(1).waitFor({state:'detached'});assert.equal(await badge.count(),1);await openEncounterNote(check.nth(1));await check.nth(1).getByRole('textbox',{name:'Решение мастера'}).fill('Обошли стороной');await check.nth(1).getByRole('button',{name:'Встреча разыграна',exact:true}).click();await check.nth(1).getByText('Место встречи: 0,0',{exact:true}).waitFor();await badge.first().waitFor({state:'detached'});assert.equal(await gm.locator('[data-party-decisions]').count(),0);
  assert.equal(relay.commands.filter(c=>c.op==='crow-role-roll'&&c.status===200).length,1);assert.equal(relay.commands.filter(c=>c.op==='crow-roles-all').length,0);
  stage='late independent role assignment after another player has rolled';
  await dayBtn(gm,'Лагерь').click();await dayBtn(gm,'Только следующий день без отдыха').click();await dayBtn(gm,'Подтвердить следующий день').click();

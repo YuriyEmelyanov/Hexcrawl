@@ -1,3 +1,4 @@
+import {joinPartyHero,leavePartyHero,activePartyHero} from './party-membership.mjs';
 import assert from 'node:assert/strict';
 import {freshR4,tab,btn,heroBundle} from './crows-r4-fixture.mjs';
 const {gm,guests:[a,b],errors,close}=await freshR4({heroSpecs:[{name:'Ada',owner:0,rations:1},{name:'Aren',owner:0,rations:1},{name:'Bor',owner:1,rations:1}],guestCount:2});
@@ -28,18 +29,18 @@ await inspect(a,'Каноэ',2);await inspect(b,'Каноэ',2);
  await selectMove(gm,'Ada','Пешком');
  await selectMove(gm,'Bor','Каноэ · Управлять');
  const canoeId=await carrier(gm,'Каноэ').getAttribute('data-carrier');
- await party(gm).getByRole('button',{name:'Ada на базу',exact:true}).click();
+ await leavePartyHero(party(gm),'Ada',true,{reject:true});
  await carrier(gm,'Каноэ').locator('.jr-carrier-heading').waitFor();
- assert.equal(await party(gm).getByRole('button',{name:'Ada на базу',exact:true}).count(),1);
+ assert.equal(await activePartyHero(party(gm),'Ada').count(),1);
  await selectMove(gm,'Bor','Пешком');
- await party(gm).getByRole('button',{name:'Ada на базу',exact:true}).click();
+ await leavePartyHero(party(gm),'Ada');
  await carrier(gm,'Каноэ').waitFor({state:'detached'});
  await carrier(b,'Каноэ').waitFor({state:'detached'});
  // The owner's independent projection may still be one attendance revision
  // behind the GM and the other guest. Observe her actual base state before
  // opening the cargo menu; do not treat an old projection as current.
  await carrier(a,'Каноэ').waitFor({state:'detached'});
- await party(a).getByRole('button',{name:'Ada в отряд',exact:true}).waitFor();
+ await activePartyHero(party(a),'Ada').waitFor({state:'detached'});
  // Ada owns private rations but is at base. Master and her controller can
  // load co-located Aren's rations, not Ada's, onto Bor's active rowboat.
  for(const p of [gm,a]){
@@ -52,7 +53,7 @@ await inspect(a,'Каноэ',2);await inspect(b,'Каноэ',2);
    assert.ok(!options.some(text=>text.includes('Ada')),'base stock is not offered');
    await boat.getByRole('button',{name:'Отмена',exact:true}).click();
  }
- await party(gm).getByRole('button',{name:'Ada в отряд',exact:true}).click();
+ await joinPartyHero(party(gm),'Ada');
  await carrier(gm,'Каноэ').waitFor();await carrier(b,'Каноэ').waitFor();
  assert.equal(await carrier(gm,'Каноэ').getAttribute('data-carrier'),canoeId);
  await party(a).getByRole('button',{name:'Закрыть',exact:true}).click();
