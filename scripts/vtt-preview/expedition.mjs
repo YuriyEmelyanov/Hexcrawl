@@ -263,6 +263,19 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
   if(away&&(r.cargo??[]).some(load=>load.vehicleId&&
     r.vehicles.some(vehicle=>vehicle.id===load.vehicleId&&!vehicle.ownerId&&!vehicle.stashId)&&
     room.inventory?.entries.some(row=>row.id===load.entryId&&row.holder===h.id)))return null;
+  // The same co-location invariant also applies to carried pet cargo.
+  // Distinct heroes at base are at distinct (possibly distant) homes.
+  // A parked pet and stash remain exactly where they are; only the
+  // participant changing attendance may introduce a new separation.
+  const futureHeroLocation=heroId=>futureAway(heroId)?'hero:'+heroId:'party';
+  if((r.cargo??[]).some(load=>{
+    const pet=r.pets?.find(p=>p.id===load.petId&&!p.stashId);
+    const holder=room.inventory?.entries.find(row=>row.id===load.entryId)?.holder;
+    if(!pet||!holder||(holder!==h.id&&pet.heroId!==h.id))return false;
+    const stockLocation=v.heroes.some(hero=>hero.id===holder)?futureHeroLocation(holder):
+      holder==='shared'&&!localStashes(room)?'party':'stash:'+holder;
+    return stockLocation!==futureHeroLocation(pet.heroId);
+  }))return null;
   if(r.vehicles.some(vehicle=>vehicle.ownerId&&!vehicle.stashId&&
     [...r.members.filter(m=>m.vehicleId===vehicle.id).map(m=>m.heroId),
      ...(r.pets??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>p.heroId),

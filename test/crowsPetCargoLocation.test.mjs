@@ -158,3 +158,45 @@ test('vehicle cargo load, repack and unload cannot teleport stock between party 
   assert.ok(baseUnloaded,'co-located owner unloads base vehicle');assert.equal(baseUnloaded.roster.cargo.length,0);
   assert.deepEqual(baseUnloaded.inventory.entries,ownAtBase.inventory.entries);
 });
+
+test('pet cargo and attendance cannot separate a stock holder from another hero’s pet',async()=>{
+  const uid=()=>crypto.randomUUID(), a=uid(),b=uid(),c=uid(), pet=uid(), entry=uid();
+  const person={id:uid(),name:'A',digest:'a'.repeat(64)},stranger={id:uid(),name:'B',digest:'b'.repeat(64)};
+  const options=actor=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>actor.digest});
+  const profile=(id,away=false)=>({id,away,pace:5,load:0,limit:10,color:'#ff947b'});
+  const room={
+    state:{position:{q:0,r:0},mapMode:'crows',revision:0},
+    heroCards:[a,b,c].map((id,i)=>({id,revision:0,name:'Hero '+i,description:'',crow:{edition:'PT3',version:1,...(id===a&&{slotEntry1:entry})}})),
+    heroAccess:{revision:1,players:[person,stranger],assignments:{[a]:person.id,[b]:stranger.id}},
+    cells:new Map([['0,0',{q:0,r:0,height:1}]]),pois:new Map(),marks:[],routes:[],history:['0,0'],
+    inventory:{version:1,entries:[{id:entry,holder:a,name:'Rope',quantity:1,gear:{width:1,stack:1}}],receipts:[]},
+    expedition:{...emptyExpedition(),profiles:[profile(a),profile(b),profile(c)]},
+    roster:{version:1,passengerSlots:10,cargo:[],receipts:[],members:[],vehicles:[],pets:[{id:pet,heroId:b,type:'elephant',label:'Elephant',stamina:25}]}
+  };
+  const submit=(before,partial,master=true,actor=person)=>nextRoom(before,{kind:'roster-set-cargo',entryId:entry,requestId:uid(),revision:before.state.revision,...partial},master,options(actor));
+  const attendance=(before,id,away,master=true,actor=person)=>nextRoom(before,{kind:'expedition',op:'hero',hero:id,fields:{away},revision:before.state.revision},master,options(actor));
+  const load={petId:pet,quantity:1,stackSize:1,slotsPerStack:1};
+  const loaded=await submit(room,load);
+  assert.ok(loaded,'GM can load co-located hero stock onto another owner’s pet');
+  assert.equal(await attendance(loaded,a,true),null,'GM cannot separate stock holder from loaded pet');
+  assert.equal(await attendance(loaded,b,true),null,'GM cannot separate pet owner from stock holder');
+  assert.equal(await attendance(loaded,a,true,false,person),null,'stock holder cannot strand cargo');
+  assert.equal(await attendance(loaded,b,true,false,stranger),null,'pet owner cannot strand cargo');
+  assert.ok(await attendance(loaded,c,true),'unrelated member can leave');
+  const unloaded=await submit(loaded,{vehicleId:null});
+  assert.ok(unloaded);
+  assert.ok(await attendance(unloaded,a,true));
+  assert.ok(await attendance(unloaded,b,true));
+  assert.deepEqual(unloaded.inventory.entries,room.inventory.entries);
+  const oldStranded={...loaded,expedition:{...loaded.expedition,profiles:[profile(a,true),profile(b),profile(c)]}};
+  assert.ok(await attendance(oldStranded,c,true),'legacy allocation must not block unrelated attendance');
+  const recovered=await attendance(oldStranded,a,false);
+  assert.ok(recovered,'legacy return restores co-location');
+  assert.ok(await submit(recovered,{vehicleId:null}));
+  const ownPetRoom={...room,roster:{...room.roster,pets:[{...room.roster.pets[0],heroId:a}]}};
+  const ownPetLoaded=await submit(ownPetRoom,load);
+  assert.ok(ownPetLoaded);
+  const ownPetAtBase=await attendance(ownPetLoaded,a,true);
+  assert.ok(ownPetAtBase,'own stock stays with own carried pet');
+  assert.ok(await submit(ownPetAtBase,{vehicleId:null}));
+});
