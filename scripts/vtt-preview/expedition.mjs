@@ -256,6 +256,13 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
   const r=room.roster, futureAway=id=>id===h.id?away:Boolean(v.heroes.find(hero=>hero.id===id)?.away);
   // A vehicle and its attached occupants/team must stay in the same location.
   // Keep the relationship intact; GM can unseat/unhitch first.
+  // Shared legacy vehicles always remain with the party. Prevent a
+  // departing hero from leaving their stock reserved on that carrier.
+  // Limit this check to the changing holder so old inconsistent snapshots
+  // can be recovered by returning the holder without blocking other heroes.
+  if(away&&(r.cargo??[]).some(load=>load.vehicleId&&
+    r.vehicles.some(vehicle=>vehicle.id===load.vehicleId&&!vehicle.ownerId&&!vehicle.stashId)&&
+    room.inventory?.entries.some(row=>row.id===load.entryId&&row.holder===h.id)))return null;
   if(r.vehicles.some(vehicle=>vehicle.ownerId&&!vehicle.stashId&&
     [...r.members.filter(m=>m.vehicleId===vehicle.id).map(m=>m.heroId),
      ...(r.pets??[]).filter(p=>p.vehicleId===vehicle.id).map(p=>p.heroId),

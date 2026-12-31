@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {nextRoom,roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
 import {crowCarriedInventory} from '../scripts/vtt-preview/inventory.mjs';
+import {emptyExpedition} from '../scripts/vtt-preview/expedition.mjs';
 
 test('a guest manages elephant cargo in the same accessible stash only',async()=>{
   const uid=()=>crypto.randomUUID();
@@ -77,7 +78,7 @@ test('vehicle cargo load, repack and unload cannot teleport stock between party 
   const person={id:uid(),name:'Owner',digest:'a'.repeat(64)}, stranger={id:uid(),name:'Other',digest:'b'.repeat(64)};
   const hero=uid(), other=uid(), vehicle=uid(), pet=uid(), entry=uid(), home=uid(), remoteItem=uid();
   const options=actor=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>actor.digest});
-  const position={q:0,r:0},away={id:hero,away:true,pace:5,load:0,limit:10,color:'#b36a4a'};
+  const position={q:0,r:0},away={id:hero,away:true,pace:5,load:0,limit:10,color:'#ff947b'};
   const room={
     state:{position,mapMode:'crows',revision:0},
     heroCards:[{id:hero,revision:0,name:'Crow',description:'',crow:{edition:'PT3',version:1,slotEntry1:entry}},
@@ -86,7 +87,7 @@ test('vehicle cargo load, repack and unload cannot teleport stock between party 
     cells:new Map([['0,0',{...position,height:1}]]),pois:new Map(),marks:[],routes:[],history:['0,0'],
     inventory:{version:1,entries:[{id:entry,holder:hero,name:'Rope',quantity:1,gear:{width:1,stack:1}},
       {id:remoteItem,holder:home,name:'Spare rope',quantity:1,gear:{width:1,stack:1}}],receipts:[]},
-    expedition:{profiles:[away],assets:[],stores:[{id:home,owner:hero,name:'Home',home:true,location:{q:4,r:4}}]},
+    expedition:{...emptyExpedition(),profiles:[away],assets:[],stores:[{id:home,owner:hero,name:'Home',home:true,location:{q:4,r:4}}]},
     roster:{version:1,passengerSlots:10,cargo:[],receipts:[],members:[],vehicles:[{id:vehicle,type:'canoe',label:'',ownerId:other,cargoSlots:0}],
       pets:[{id:pet,heroId:hero,type:'elephant',label:'Elephant',stamina:25}]}
   };
@@ -121,6 +122,26 @@ test('vehicle cargo load, repack and unload cannot teleport stock between party 
   const loaded=await submit(joined,load);
   assert.ok(loaded,'co-located controlled holder can load another hero’s active vehicle');
   assert.equal(await submit(loaded,{vehicleId:null},stranger),null,'foreign guest cannot unload private cargo');
+  // A legacy shared vehicle stays with the party even when a cargo holder
+  // goes home. It must not strand their goods in an unreachable carrier.
+  const shared={...joined,roster:{...joined.roster,vehicles:[{id:vehicle,type:'canoe',label:'',cargoSlots:0}]}};
+  const sharedLoaded=await submit(shared,load);
+  assert.ok(sharedLoaded);
+  const attendance=(before,id,away,master=true,actor=person)=>nextRoom(before,{kind:'expedition',op:'hero',hero:id,fields:{away},revision:before.state.revision},master,options(actor));
+  assert.equal(await attendance(sharedLoaded,hero,true),null,'GM cannot separate shared-vehicle cargo from its holder');
+  assert.equal(await attendance(sharedLoaded,hero,true,false),null,'owner cannot strand their own cargo');
+  const unrelatedLeft=await attendance(sharedLoaded,other,true);
+  assert.ok(unrelatedLeft,'unrelated character can leave');
+  const sharedUnloaded=await submit(sharedLoaded,{vehicleId:null});
+  const sharedLeft=await attendance(sharedUnloaded,hero,true);
+  assert.ok(sharedLeft,'unload permits departure');
+  assert.equal(sharedLeft.roster.cargo.length,0);
+  assert.deepEqual(sharedLeft.inventory.entries,shared.inventory.entries);
+  // A prior inconsistent save remains recoverable by returning the holder.
+  const stranded={...sharedLoaded,expedition:{...sharedLoaded.expedition,profiles:[away]}};
+  const recovered=await attendance(stranded,hero,false);
+  assert.ok(recovered);
+  assert.ok(await submit(recovered,{vehicleId:null}));
   const left={...loaded,expedition:{...loaded.expedition,profiles:[away]}};
   assert.equal(await submit(left,{vehicleId:null}),null,'existing invalid legacy allocation cannot unload across locations');
   assert.equal(await submit(left,load,person,true),null,'GM cannot repack existing remote allocation');
