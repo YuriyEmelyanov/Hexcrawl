@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "PR597-live-feedback",
+  "stage": "production",
+  "scope_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+  "baseline": {
+    "channel": "production",
+    "head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/current.json"
+  },
+  "candidate": {
+    "channel": "production",
+    "head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+    "tree": "1e424db08a24c457b852d661c17e24f1dca4f072",
+    "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md"
+  },
+  "decision": {
+    "kind": "score-neutral",
+    "basis": "Scoped evidence strengthens historical previously PASS cases; no complete profile remeasurement; no new counted functional criteria.",
+    "roles": [],
+    "work_units": []
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "R03.2",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Guest current-hex only; master manages remote physical stash, exact location, stale and replay tests.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CLASSIC",
+      "case_id": "R03.2",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Same scoped generic stash access verified independently; no PT3 rules transferred.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.3",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Safe manual village-cycle stale rebase, exact 20-day cycle, no date jump, replay prevention.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R01.1",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Increment existing ration respecting stack limits, new slot if needed.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R02.2",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Thrown weapon leaves inventory and appears in physical recoverable local stash; no duplicate.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "C05.1",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Dice widget maintains combat screen; no new combat formula coverage.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "W02.4",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Institutions initially collapsed; no service availability rules changed.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P04.3",
+      "applicability": "APPLICABLE",
+      "before": "PASS",
+      "expected": "Targeted correction, no inferred score increase",
+      "after": null,
+      "observation": "Removed redundant free-text effect note; legacy text preserved in notes, mechanical effect state not changed.",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "candidate_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "work_unit_id": null
+    }
+  ],
+  "gates": {
+    "exact_ci": "PASS",
+    "independent_review": "PASS",
+    "pages_deployment": "PASS",
+    "runtime_readback": "PASS",
+    "controlled_browser": "PASS",
+    "native_relay_guest_join": "NOT_RUN_TO_COMPLETION_EXTERNAL_CONNECTIVITY",
+    "weighted_score": "NOT_RUN"
+  },
+  "full_score": null,
+  "weight_set_ref": null,
+  "notes": "before reflects last canonical Model 3.0 historical baseline, not a new whole-profile assessment; after null intentionally means no new whole-case rating from scoped correction. Production release verified; live native joining unverified. No Classic Crows-specific claims."
+}

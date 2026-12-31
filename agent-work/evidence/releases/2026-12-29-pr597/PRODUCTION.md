@@ -1,0 +1,16 @@
+# PR #597 — verified production publication
+Release authorized by user after both corrections (31 Dec 01:19–01:25 Tyumen). Merge accepted head `dac308cd17877629cd5533da13a02c24e4b02b7b`, tree `1e424db08a24c457b852d661c17e24f1dca4f072` = main merge `133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2`. Independent [review clean](https://github.com/YuriyEmelyanov/Hexcrawl/pull/597#issuecomment-8234332780), exact [Check 52836315018](https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/52836315018) all seven mandatory jobs and aggregate green; optional engraved comparison skipped.
+
+Actual [Deploy 52867442385](https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/52867442385) completed SUCCESS on main exact head at 2026-12-31 01:10:18 UTC. Build and deploy jobs both green: exact 1079/1079 unit tests, TSC and build, complete sequential 140 browser command chain successful (some conditional commands may no-op), upload and GitHub Pages deploy success.
+
+Actual HTTPS readback from app.hexcrawl.ru at 01:15 UTC, all four downloaded response bytes match approved local v54 artifact:
+- index.html `2a52a834505a91cab43f0fa4531ae06e9d129e984e1132094197cde41ddee10f`
+- vtt-play.html `4bfd50f17fbb192f9e1aa436f633929e182979697fff5b7469024148d292408f`
+- assets/editor-Cd8sViH3.js `74757b62de986828230598987687ba6b20c5ba4bd3af3ca17f3c8034be317e63`
+- assets/player-D0QVPwrM.js `5d69ee8e031a259f6c6a67b13feabc98f2e7d5c4cc6a1f69ba657d5c35e78d61`.
+
+Actual public browser loaded the editor, selected Crows, generated a new synthetic region and opened its game screen, with expected Crows tabs and start control. No actual user campaign touched. Final start in production was not authorized by the review guard because it could persist real room state; did not bypass. The release public-relay QA script on exact matching source used only disposable fixtures and produced native invite; **guest join not verified**: all three configured relays returned ERR_EMPTY_RESPONSE, zero sent/received frames on GM/two guests, no native RTC connection. Separate unchanged v52 baseline run in same environment yielded identical failure before guest join and zero frames. Direct raw source comparison prior production v49 vs current main confirmed identical src/vttPeerTransport.ts and scripts/vtt-static/chat-relay.mjs. This is a network verification limit, not proof production players cannot connect; do not claim live guest join success. Controlled actual browser cases, including guest privacy, stash co-location, combat and room recovery, passed in CI.
+
+Included: institution initial collapse, dice access without leaving combat, thrown knife recoverable physical stash, ration increment, clear disconnected state, safe calendar cycle rebase, full physical stash management by GM with guest current-hex restriction, duplicate temporary free-text effect removed with lossless bounded notes compatibility. Original map-loss root cause, color/unequal circles/search feedback not proven corrected. No new reference-site publication, no PR598 production publication.
+
+Model 3.0 scope evidence: see operational/2026-12-31-pr597-scoped-evidence.json. Prior historical PASS on these criteria is strengthened, not counted as new functional coverage or new full score. No weights or user-time estimates.
