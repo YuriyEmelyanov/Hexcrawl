@@ -6,6 +6,7 @@ import {expeditionView,readExpedition,emptyExpedition} from '../scripts/vtt-prev
 import {readStoredHeroCards} from '../src/vttHeroCards.ts';
 import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
 import {dawn} from '../src/crowsDay.ts';
+import {partyRoleReadiness} from '../src/expedition.ts';
 import {initialVttCalendar} from '../src/vttCalendar.ts';
 const uuid=()=>crypto.randomUUID();
 const setup=()=>{
@@ -236,6 +237,22 @@ test('public role readiness exposes only unfinished risky checks, and safe roles
  const safeView=expeditionView(safe.room,[safe.room.heroCards[1]]);
  assert.equal(hero(safeView,safe.one).roleCheckPending,undefined);
  assert.equal(hero(safeView,safe.one).roleCommitted,undefined);
+});
+
+test('converted GM NPC stays in travel pace without requiring a role; explicit NPC checks stay ordered and private',()=>{
+ let {room:r,one,two,hench}=setup();
+ r={...r,heroCards:r.heroCards.filter(c=>c.id!==hench).map(c=>c.id===two?{...c,crow:{...c.crow,miasmaPermanent:1}}:c),expedition:{...r.expedition,profiles:r.expedition.profiles.filter(p=>p.id!==hench)}};
+ const gm=()=>expeditionView(r),guest=()=>expeditionView(r,[r.heroCards[0]]),npc=view=>view.heroes.find(h=>h.id===two);
+ for(const view of [gm(),guest()]){assert.equal(view.heroes.length,2);assert.equal(npc(view).roleRequired,false);assert.equal(partyRoleReadiness(view.heroes).eligibleRoleCount,1);assert.deepEqual(partyRoleReadiness(view.heroes).unsetRoles.map(h=>h.id),[one]);}
+ r=action(r,'crow-role',{hero:one,task:'normalRoute'});assert.ok(r);
+ for(const view of [gm(),guest()])assert.equal(partyRoleReadiness(view.heroes).hasAllRoles,true);
+ r=action(r,'crow-role',{hero:two,task:'hunt',stat:'strength'});assert.ok(r);
+ assert.equal(npc(gm()).roleGroup,'tracker');assert.equal(npc(gm()).roleCanRoll,true);assert.equal(npc(guest()).roleGroup,'none');assert.equal(npc(guest()).roleCheckPending,true);assert.equal(npc(guest()).roleCanRoll,undefined);assert.equal(npc(guest()).roleOutcome,undefined);
+ assert.ok(!guest().procedureRoles.some(x=>x.hero===two));
+ r=action(r,'crow-role-roll',{hero:two});assert.ok(r);assert.equal(proc(r).roles.find(x=>x.hero===two).tier,3);
+ for(const view of [gm(),guest()]){assert.equal(partyRoleReadiness(view.heroes).hasAllRoles,true);assert.equal(npc(view).roleCheckPending,undefined);}
+ assert.equal(npc(guest()).roleOutcome,undefined);assert.equal(partyRoleReadiness([npc(gm())]).hasAllRoles,true);
+ r=action(r,'crow-check',{kindOf:'travel',skip:true});assert.ok(r);
 });
 
 test('four-person party: first scout check leaves the two unassigned members editable until travel checks',()=>{

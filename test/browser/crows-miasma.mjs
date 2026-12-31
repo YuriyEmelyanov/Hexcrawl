@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {day,dayBtn,dayText,requestRest,campConditions,campChecks,setCheckbox,disablePlan} from './crows-day-ui.mjs';
+import {day,dayBtn,dayText,requestRest,campConditions,campChecks,setCheckbox,disablePlan,rolePane,selectRole,roleClose} from './crows-day-ui.mjs';
 import {chooseVttStart,waitVttResume} from './vtt-start.mjs';
 
 const server=await preview({build:{outDir:process.env.VTT_DIST_DIR??'dist'},preview:{host:'127.0.0.1',port:0}});
@@ -58,7 +58,22 @@ try{
  await tab(gm,'characters');const assignment=gm.locator('details.vtt-hero-card').filter({has:gm.getByText('Назначения игрокам',{exact:true})});await assignment.locator('summary').first().click();const player=assignment.getByRole('combobox',{name:'Игрок',exact:true});await player.selectOption({index:1});const check=assignment.getByRole('checkbox',{name:new RegExp(hero)});assert.equal(await check.isDisabled(),true);assert.equal(await check.isChecked(),false);
  await gm.reload();await waitVttResume(gm);await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).click();await gm.locator('[data-crow-miasma]').filter({hasText:'Необратимое превращение в NPC'}).waitFor();
  await guest.reload();await tab(guest,'characters');await guest.locator('#hero-player-name').filter({hasText:/Вы:/}).waitFor({state:'attached'});assert.equal(await guest.locator('[data-crow-hero-tab]').filter({hasText:hero}).count(),0);
- await tab(gm,'hexcrawl');await requestRest(gm);await campChecks(gm);assert.equal(await day(gm).locator('.cp-plan-row').filter({hasText:'Миазма · '+hero}).count(),0,'permanent NPC is immune in next plan');
+ // Keep the converted NPC on the road and give its former player a new
+ // character. The NPC remains a member, not an obligatory player role.
+ const replacement='Новый проводник',newBundle={...bundle,hero:{...bundle.hero,name:replacement,crow:{...bundle.hero.crow,cruelty:0,miasmaMask:0,wound1:0}}};
+ await guest.locator('.crow-create-toggle').click();const [replacementPicker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);await replacementPicker.setFiles({name:'replacement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(newBundle))});await guest.getByRole('button',{name:replacement,exact:true}).waitFor();
+ await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:replacement}).waitFor();await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await dialog(gm).getByRole('button',{name:replacement+' в отряд',exact:true}).click();await dialog(gm).getByRole('button',{name:replacement+' на базу',exact:true}).waitFor();await btn(gm,'Закрыть').click();await tab(guest,'hexcrawl');
+ const status=p=>p.locator('[data-party-panel-status]');
+ for(const p of [gm,guest])await status(p).getByText(/Не назначено 1 из 1/).waitFor();
+ await rolePane(guest,[replacement]);await selectRole(guest,replacement,'normalRoute');await roleClose(guest);
+ await status(gm).getByText('Мастер определяет случайные встречи',{exact:true}).waitFor();assert.equal(await status(gm).getByText(/Не назначено/).count(),0);
+ // If the master voluntarily assigns the NPC, the actual ordered check
+ // remains available to the master, while its private result stays hidden.
+ await rolePane(gm,[hero]);await selectRole(gm,hero,'hunt');await roleClose(gm);
+ const npcRoll=status(gm).getByRole('button',{name:'Проверить роль · '+hero,exact:true});await npcRoll.waitFor();await status(guest).getByText('Мастер завершает проверки',{exact:true}).waitFor();assert.equal(await status(guest).getByRole('button',{name:'Проверить роль · '+hero,exact:true}).count(),0);assert.equal(await status(guest).getByText('Проложите путь',{exact:true}).count(),0);
+ await gm.evaluate(()=>{window.__roleRand=Math.random;Math.random=()=>.999});await npcRoll.click();await status(gm).getByText('Мастер определяет случайные встречи',{exact:true}).waitFor();await gm.evaluate(()=>{Math.random=window.__roleRand;delete window.__roleRand});await status(guest).getByText('Мастер завершает проверки',{exact:true}).waitFor({state:'detached'});
+ assert.equal(await status(gm).getByText(/Не назначено/).count(),0);assert.equal(await guest.locator('[data-party-role]').filter({hasText:'III'}).count(),0);
+ await requestRest(gm);await campChecks(gm);assert.equal(await day(gm).locator('.cp-plan-row').filter({hasText:'Миазма · '+hero}).count(),0,'permanent NPC is immune in next plan');
  assert.deepEqual(errors,[]);
  console.log('PASS full 13+ camp: 2 rations, explicit irreversible consent, atomic Effort/corruption/ownership, immutable NPC in GM sheet and no guest access after F5; immune in next camp; controlled transport.');
 }catch(e){console.error(e.message);console.error(await gm.locator('body').innerText());console.error(await guest.locator('body').innerText());process.exitCode=1;}

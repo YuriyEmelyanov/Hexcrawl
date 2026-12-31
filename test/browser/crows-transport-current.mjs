@@ -35,6 +35,11 @@ await inspect(a,'Каноэ',2);await inspect(b,'Каноэ',2);
  await party(gm).getByRole('button',{name:'Ada на базу',exact:true}).click();
  await carrier(gm,'Каноэ').waitFor({state:'detached'});
  await carrier(b,'Каноэ').waitFor({state:'detached'});
+ // The owner's independent projection may still be one attendance revision
+ // behind the GM and the other guest. Observe her actual base state before
+ // opening the cargo menu; do not treat an old projection as current.
+ await carrier(a,'Каноэ').waitFor({state:'detached'});
+ await party(a).getByRole('button',{name:'Ada в отряд',exact:true}).waitFor();
  // Ada owns private rations but is at base. Master and her controller can
  // load co-located Aren's rations, not Ada's, onto Bor's active rowboat.
  for(const p of [gm,a]){

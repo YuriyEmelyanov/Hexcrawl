@@ -156,11 +156,18 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
  if(crows||room.state.mapMode==='classic'){const npc=room.villageNpcs?.people.find(n=>n.id===card.id&&n.employment);result.avatar=npc?villageNpcPortrait(npc.portraitId):heroAvatarSource(card);}
  if(crows){
-   const assignment=!result.away&&crow?.miasmaPermanent!==1?e.procedure?.roles.find(a=>a.hero===id):undefined;
+   // Permanently converted characters remain travelling GM NPCs, but do
+   // not need a player role. An explicit GM assignment still participates
+   // in ordered checks. Guests receive only its public pending bit, never
+   // the NPC's assignment or outcome.
+   const optional=crow?.miasmaPermanent===1;
+   if(optional)result.roleRequired=false;
+   const actual=!result.away?e.procedure?.roles.find(a=>a.hero===id):undefined;
+   const assignment=!optional||master?actual:undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
    if(assignment?.tier!==undefined)result.roleCommitted=true;
    // Public procedure readiness only: never disclose a foreign task, roll or outcome.
-   if(assignment&&assignment.tier===undefined&&travelTasks[assignment.task].stats.length)result.roleCheckPending=true;
+   if(actual&&actual.tier===undefined&&travelTasks[actual.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     result.roleCanRoll=pendingRisky?.hero===id;

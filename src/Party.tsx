@@ -7,7 +7,7 @@ import {terrainNames} from './rendering/terrainNames';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
-import {pace,movementLabel,palette,kinds,type Journey,type Asset,type Kind,type Hero} from './expedition'
+import {pace,movementLabel,partyRoleReadiness,palette,kinds,type Journey,type Asset,type Kind,type Hero} from './expedition'
 import {roleOrder,taskGroup,travelTasks,procedureEffects} from './crowsProcedure'
 import {pendingPartyDecisions,type PartyDecision} from './crowsDailyDecision'
 import './party.css'
@@ -233,17 +233,16 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  useEffect(()=>{if(transportFocus)requestAnimationFrame(()=>dialog.current?.querySelector('[data-vtt-roster] .jr-transport-edit')?.scrollIntoView({block:'nearest'}))},[transportFocus]);
  const hasOwners=(id:string)=>{const a=assignments?.[id];return Array.isArray(a)?a.length>0:!!a}
  const canActFor=(id:string)=>!!j.heroes.find(h=>h.id===id&&h.editable)&&(j.master?!hasOwners(id):true)
- const unsetRoles=s.active.filter(h=>!h.roleGroup||h.roleGroup==='none')
+ const {unsetRoles,eligibleRoleCount,hasAllRoles}=partyRoleReadiness(s.active)
  const roleToAssign=unsetRoles.find(h=>canActFor(h.id))
- const eligibleRoleCount=s.active.length
  const showRolePrompt=!!(j.day&&!j.day.spent&&!hasPendingRoute&&!underground&&!camping&&!drafting&&unsetRoles.length)
  const assignedRoles=(j.procedure?.roles??j.procedureRoles??[]).filter(r=>s.active.some(h=>h.id===r.hero&&(j.master||h.editable))&&travelTasks[r.task]?.stats.length>0)
- const hasAllRoles=s.active.length>0&&s.active.every(h=>h.roleGroup&&h.roleGroup!=='none')
  const pendingChecks=assignedRoles.filter(r=>r.tier===undefined&&!s.active.find(h=>h.id===r.hero)?.roleCommitted)
  const pendingRoleHeroes=s.active.filter(h=>!h.roleCommitted&&(h.roleCheckPending||pendingChecks.some(r=>r.hero===h.id)))
  const roleGroupNames:Record<string,string>={support:t('Помощники','Supporters'),guide:t('Проводник','Guide'),scout:t('Разведчик','Scout'),tracker:t('Следопыты','Trackers')}
  const visibleCheckGroups=roleOrder.filter(g=>j.master?assignedRoles.some(r=>taskGroup(r.task)===g):s.active.some(h=>h.roleGroup===g&&g!=='none'&&(h.roleCommitted||pendingRoleHeroes.some(p=>p.id===h.id))))
  const groupChecked=(g:string)=>!pendingRoleHeroes.some(h=>h.roleGroup===g)
+ const waitingForGmNpc=!j.master&&pendingRoleHeroes.some(h=>h.roleRequired===false&&(!h.roleGroup||h.roleGroup==='none'))
  const nextCheck=s.active.find(h=>h.roleCanRoll&&pendingRoleHeroes.some(p=>p.id===h.id))
  const checkPrompt=!!(j.day&&!j.day.spent&&!hasPendingRoute&&!underground&&!camping&&!drafting&&hasAllRoles&&pendingRoleHeroes.length)
 
@@ -311,7 +310,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {!underground&&addOwnHero&&stepRow(t('Добавьте персонажа','Add a character'),t('Добавить','Add'),()=>navigateCharacters(),t('Добавьте персонажа','Add a character'))}
  {showRolePrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&stepRow(t('Назначьте роли','Assign roles')+' · '+t('Не назначено ','Unassigned ')+unsetRoles.length+t(' из ',' of ')+eligibleRoleCount,roleToAssign?t('Назначить','Assign'):undefined,roleToAssign?()=>editRole(roleToAssign.id):undefined,t('Назначьте роли','Assign roles'))}
  {checkPrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&<div className="jr-check-order" data-party-check-order>
- {stepRow(<><small>{t('Пройдите проверки в порядке','Make checks in order')}</small><span>{visibleCheckGroups.map((g,i)=><span key={g}>{i>0&&' → '}<b className={groupChecked(g)?'jr-check-done':nextCheck?.roleGroup===g?'jr-check-next':''}>{roleGroupNames[g]}{groupChecked(g)&&' ✓'}</b></span>)}</span></>,nextCheck&&canActFor(nextCheck.id)?t('Бросить','Roll'):undefined,nextCheck&&canActFor(nextCheck.id)?()=>void rollNext(nextCheck):undefined,nextCheck?t('Проверить роль · ','Roll role · ')+nextCheck.name:undefined)}
+ {stepRow(<>{visibleCheckGroups.length>0&&<><small>{t('Пройдите проверки в порядке','Make checks in order')}</small><span>{visibleCheckGroups.map((g,i)=><span key={g}>{i>0&&' → '}<b className={groupChecked(g)?'jr-check-done':nextCheck?.roleGroup===g?'jr-check-next':''}>{roleGroupNames[g]}{groupChecked(g)&&' ✓'}</b></span>)}</span></>}{waitingForGmNpc&&<small>{t('Мастер завершает проверки','GM finishes checks')}</small>}</>,nextCheck&&canActFor(nextCheck.id)?t('Бросить','Roll'):undefined,nextCheck&&canActFor(nextCheck.id)?()=>void rollNext(nextCheck):undefined,nextCheck?t('Проверить роль · ','Roll role · ')+nextCheck.name:undefined)}
  </div>}
  {encounterStage&&stepRow(t('Мастер определяет случайные встречи','GM determines random encounters'),t('Бросить','Roll'),()=>void applyStep({op:'crow-check',kindOf:'travel',serial:j.procedure?.serial??j.procedureSerial??1}))}
  {routeStage&&stepRow(t('Проложите путь','Plot a route'),ownActive?t('На карте','On map'):undefined,ownActive?()=>mapRoute():undefined)}
