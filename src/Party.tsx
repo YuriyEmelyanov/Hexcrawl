@@ -315,11 +315,11 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {encounterStage&&stepRow(t('Мастер определяет случайные встречи','GM determines random encounters'),t('Бросить','Roll'),()=>void applyStep({op:'crow-check',kindOf:'travel',serial:j.procedure?.serial??j.procedureSerial??1}))}
  {routeStage&&stepRow(t('Проложите путь','Plot a route'),ownActive?t('На карте','On map'):undefined,ownActive?()=>mapRoute():undefined)}
  {confirmStage&&stepRow(t('Мастер подтверждает путь','GM confirms the route'),j.master?t('Подтвердить','Confirm'):undefined,j.master?()=>mapRoute(true):undefined)}
- {campStage&&stepRow(t('Разбейте лагерь','Make camp'),ownActive?t('Лагерь','Camp'):undefined,ownActive?()=>void applyStep({op:'crow-camp-request',serial:j.procedure?.serial??j.procedureSerial??1}):undefined)}
+ {campStage&&stepRow(t('Разбейте лагерь','Make camp'),ownActive?t('Разбить','Set camp'):undefined,ownActive?()=>void applyStep({op:'crow-camp-request',serial:j.procedure?.serial??j.procedureSerial??1}):undefined,t('Разбить лагерь после перехода','Make camp after travel'))}
  {drafting&&!underground&&activityPreparations.map(h=><div key={h.id}>{stepRow(h.name+' · '+(h.activity==='repair'?t('Выберите предмет для починки','Select item to repair'):t('Выберите союзника для ухода','Select ally to tend')),canActFor(h.id)?h.activity==='repair'?t('Починить','Repair'):t('Уход','Tend'):undefined,canActFor(h.id)?()=>editRole(h.id):undefined,h.activity==='repair'?t('Починить · ','Repair · ')+h.name:t('Уход · ','Tend · ')+h.name)}</div>)}
  {drafting&&!underground&&!activityPreparations.length&&restMembers.some(h=>restActivities[h.id]==='none')&&stepRow(t('Определите занятия на отдыхе','Choose rest activities'),restActivityToAssign?t('Выбрать','Choose'):undefined,restActivityToAssign?()=>editRole(restActivityToAssign.id):undefined)}
 {drafting&&!underground&&j.master&&j.procedureCamp?.canConfirm&&!activityPreparations.length&&stepRow(t('Завершите отдых','Finish rest'),t('Подтвердить','Confirm'),()=>void applyStep({op:'crow-confirm-camp',requestId:crypto.randomUUID(),serial:j.procedure?.serial??j.procedureSerial??1}))}
- {interruptedRest&&stepRow(t('Отдых прерван','Rest interrupted'),t('Лагерь','Camp'),()=>{dismiss();openParty('camp')})}
+ {interruptedRest&&stepRow(t('Отдых прерван','Rest interrupted'),t('К отдыху','Rest plan'),()=>{dismiss();openParty('camp')},t('Открыть подготовку отдыха','Open rest plan'))}
  {j.master&&!camping&&!!j.procedureCamp?.wagePending?.length&&stepRow(t('Оплатите наёмников','Pay hirelings'),t('Открыть','Open'),()=>{dismiss();openParty('camp')})}
 </>}
  </div>
