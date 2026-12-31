@@ -1,0 +1,63 @@
+{
+  "observed_utc": "2026-12-31T15:27:48.654Z",
+  "scope": "CROWS only; feature gap, not failure of manual rest",
+  "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "candidate_pr599": "not changed, not published",
+  "sources": [
+    {
+      "title": "Crows Public Playtest 3 Rules Booklet, October 2026",
+      "pdf_pages": [
+        15,
+        36
+      ],
+      "facts": "Craft Equipment: one crafting roll on completed rest; prerequisites are expertise, Mind complexity, material and tools. Total gives cumulative project points, min 1 except doom; critical allows another roll. Materials turn into unfinished item when positive progress begins, completion and excess points handled per rules. Craft can also be done in town."
+    },
+    {
+      "title": "Crows Public Playtest 3 Character Booklet, October 2026",
+      "pdf_pages": [
+        32,
+        33,
+        34,
+        41
+      ],
+      "facts": "Standard spear: Blacksmithing, complexity 1, iron bar x1, goal 5. Healing potion: Alchemy, complexity 1, one monster part, goal 5. Oil flask and torch recipes produce four items per completed project."
+    }
+  ],
+  "repro": {
+    "device": "desktop GM, two independent 390x844 guest contexts; local exact source build, loopback, disposable game",
+    "qualified_hero": "Ada Mind 1, canonical Blacksmithing, in pack blacksmith tools and one iron bar; two rations; valid portable import",
+    "actual_ui_options": [
+      "none",
+      "goodSleep",
+      "repair",
+      "tend",
+      "seclude",
+      "manual"
+    ],
+    "guest_choices": "Only other activity/manual; tooltip says crafting, identification and harvesting adjudicated by GM, no automatic inventory changes.",
+    "actual_after_completed_6h_rest_and_reload": {
+      "iron": 1,
+      "spear": 0,
+      "rations": 1
+    },
+    "receipt": "Другoе занятие (решает мастер) · решает мастер",
+    "foreign_guest_cannot_select_Ada": true,
+    "errors": [],
+    "unit_existing": "19/19 Crows day procedure tests pass",
+    "scope_limit": "No specific recipe roll exists to drive; no claim that a manual adjudication or independent craft roll was performed. No WAN measurement."
+  },
+  "recommended": "First implement personal craft projects in rest and town; player selects a recipe, sees expertise/tools/material/Mind, rolls when they are entitled; accumulate points, reserve/consume physical ingredients once, unfinished project stays in inventory, finished item placed if capacity, preserve manual GM override for exceptions. Start with standard items and one alchemy recipe; then extend exact verified recipes and trait modifiers. Handle interruptions, duplicate rewards, and excess points, no action by other player. Do not mix with XP or loose-gold package.",
+  "related_backlog": [
+    "HX-BL-103"
+  ],
+  "related_model": [
+    "H05.1",
+    "P04.2"
+  ],
+  "no_new_ticket": true,
+  "score_change": null,
+  "implementation_authorized": false,
+  "production_changed": false,
+  "priority": "High gameplay utility: removes master work for recurring post-harvest activity; user asked how to craft spear and poison in live session."
+}

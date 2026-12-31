@@ -1,0 +1,24 @@
+// Copy into test/browser/crows-craft-probe-local.mjs in an isolated checkout of exact #598; run after npm run build.
+import assert from 'node:assert/strict';
+import {freshR4,btn,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+const tools=crypto.randomUUID(),iron=crypto.randomUUID();
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({map:regionFixture(),heroSpecs:[
+ {name:'Ada',owner:0,rations:2,traits:{mind:1,skills:'Blacksmithing',rules:{skills:['blacksmithing']},slotEntry2:tools,slotEntry3:iron},items:[{id:tools,name:'Blacksmith’s Tools',quantity:1,gear:{width:1,stack:1,itemId:'crow-pt3-item-blacksmith-s-tools',catalogue:'Blacksmith’s tools'}},{id:iron,name:'Iron bar',quantity:1,gear:{width:1,stack:2,itemId:'crow-pt3-item-crafting-material-bar'}}]},
+ {name:'Bram',owner:1,rations:2,traits:{mind:0}}],guestCount:2,clearWeather:true});
+const choice=(p,name)=>p.getByRole('combobox',{name:'Занятие на отдыхе · '+name,exact:true});
+try {
+ const before=await heroBundle(a,'Ada');console.log('BEFORE',JSON.stringify({mind:before.hero.crow.mind,skills:before.hero.crow.skills,rules:before.hero.crow.rules,tool:before.items.find(x=>x.id===tools),iron:before.items.find(x=>x.id===iron)}));
+ assert.equal(before.hero.crow.mind,1);assert.deepEqual(before.hero.crow.rules.skills,['blacksmithing']);assert.ok(before.items.find(x=>x.gear?.itemId==='crow-pt3-item-blacksmith-s-tools'));assert.ok(before.items.find(x=>x.gear?.itemId==='crow-pt3-item-crafting-material-bar'));
+ await tab(a,'hexcrawl');await gm.evaluate(()=>{Math.random=()=>.999});
+ await btn(a,'Разбить лагерь').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor();await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
+ const opts=await choice(a,'Ada').locator('option').allTextContents();console.log('OPTIONS',JSON.stringify(opts));assert.ok(opts.some(x=>x.includes('Другое занятие')));assert.ok(!opts.some(x=>/изготовление|ремесло|крафт/i.test(x)));
+ await choice(a,'Ada').selectOption('manual');await a.getByText(/Ремесло, опознание и разделка пока разрешаются мастером/).waitFor();await recordFrame(a,'craft-probe-guest');
+ await gm.locator('[data-camp-detail=recovery]').click();await choice(gm,'Ada').waitFor();await gm.waitForFunction(()=>[...document.querySelectorAll('select')].some(s=>s.getAttribute('aria-label')==='Занятие на отдыхе · Ada'&&s.value==='manual'));
+ assert.equal(await choice(b,'Ada').count(),0,'foreign player cannot choose Ada activity');
+ await btn(gm,'Подтвердить отдых').waitFor();await btn(gm,'Подтвердить отдых').click();await a.locator('[data-crow-guest-rest-receipt]').waitFor();console.log('RECEIPT',await a.locator('[data-crow-guest-rest-receipt]').innerText());await recordFrame(gm,'craft-probe-gm');
+ const after=await heroBundle(a,'Ada');const summary=x=>({iron:x.items.filter(y=>y.gear?.itemId==='crow-pt3-item-crafting-material-bar').reduce((n,y)=>n+y.quantity,0),spear:x.items.filter(y=>y.gear?.itemId==='crow-pt3-item-spear').reduce((n,y)=>n+y.quantity,0),rations:x.items.filter(y=>y.gear?.itemId==='crow-pt3-item-ration').reduce((n,y)=>n+y.quantity,0)});
+ console.log('AFTER',JSON.stringify(summary(after)));assert.deepEqual(summary(after),{iron:1,spear:0,rations:1});
+ await a.reload();await tab(a,'characters');await a.getByRole('button',{name:'Ada',exact:true}).waitFor();const again=await heroBundle(a,'Ada');assert.deepEqual(summary(again),summary(after));assert.deepEqual(errors,[]);
+ console.log('PASS observed manual-only crafting gap for qualified player with materials; no automatic item or debit after complete rest and reload');
+}finally{await close()}
