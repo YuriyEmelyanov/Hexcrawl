@@ -348,7 +348,9 @@ async function run(english) {
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   assert.equal(await map.getAttribute('viewBox'),originalView,'returning to the map preserves its camera at the same viewport');
   await guest.locator('[data-party-widget]').click();
+  await roster(guest).getByRole('button',{name:tr('Добавить героя','Add hero'),exact:true}).click();
   await roster(guest).getByRole('button',{name:hero,exact:true}).click();
+  await roster(guest).getByRole('button',{name:hero+(english?' take':' в отряд'),exact:true}).waitFor(); // inspect a base hero without joining the expedition
   await roster(guest).getByText(/(?:Пеший ход|Walking) · 5/).waitFor();
   await roster(guest).getByRole('button',{name:tr('Открыть лист героя','Open hero sheet'),exact:true}).click();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
@@ -433,6 +435,7 @@ async function run(english) {
     await guest.locator('[data-party-widget]').click();
   };
   await openParty();
+  await guestParty.getByRole('button',{name:tr('Добавить героя','Add hero'),exact:true}).click();
   await guestParty.getByRole('button',{name:hero,exact:true}).click();
   await guestParty.getByRole('button',{name:tr('＋ Добавить','＋ Add'),exact:true}).click();
   await guestParty.getByRole('button',{name:tr('Питомец','Pet'),exact:true}).click();

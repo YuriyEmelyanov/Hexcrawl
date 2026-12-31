@@ -409,7 +409,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {s.active.length>0&&company}<span>›</span></button>}
  {quick&&saddle(quick)}
  </>:page==='add-member'&&j.day&&!underground?<>
- {j.heroes.some(h=>h.away&&h.editable)&&<div className="jr-add-member-list" data-party-base-picker>{j.heroes.filter(h=>h.away&&h.editable).map(h=><button type="button" className="jr-row jr-gold" key={h.id} aria-label={h.name+t(' в отряд',' take')} disabled={disabled||camping||drafting} onClick={()=>toggle(h)}><Portrait hero={h}/>{h.name}<span>{t('В отряд','Join')}</span></button>)}</div>}
+ {j.heroes.some(h=>h.away&&h.editable)&&<div className="jr-add-member-list" data-party-base-picker>{j.heroes.filter(h=>h.away&&h.editable).map(h=><div className="jr-base-picker-row" key={h.id}><button type="button" className="jr-row jr-gold" aria-label={h.name} onClick={()=>go(h.id)}><Portrait hero={h}/>{h.name}</button><button type="button" className="jr-next-action" aria-label={h.name+t(' в отряд',' take')} disabled={disabled||camping||drafting} onClick={()=>toggle(h)}>{t('В отряд','Join')}</button></div>)}</div>}
  {create&&<button type="button" className="jr-row jr-gold" onClick={()=>go('create')}>＋ {t('Новый герой','New hero')}</button>}
  </>:page==='members'?<>
  {findHero}

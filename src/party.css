@@ -341,3 +341,10 @@
 .jr-crows-widget .jr-widget-main .jr-reading{padding-inline-end:18px;box-sizing:border-box}
 
 .jr-crows-widget .jr-encounter-row>button{width:100%;min-height:24px;padding:2px 3px;font:600 10px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}
+
+.jr-dialog .jr-base-picker-row{display:flex;align-items:center;gap:8px;min-width:0}.jr-dialog .jr-base-picker-row>.jr-row{flex:1;min-width:0;overflow-wrap:anywhere}.jr-dialog .jr-base-picker-row>.jr-next-action{flex:none}
+/* A longer party readout must never cover the mobile navigation rail, even
+   with a large saved panel height or after a day modifier changes. */
+@media(max-width:900px){
+ [data-workspace-panel]:has(.jr-crows-widget):not(:has(.vtt-calendar-editor,.vtt-weather-control[open],.vtt-effect-popover)) > .vtt-panel-header{z-index:25}
+}

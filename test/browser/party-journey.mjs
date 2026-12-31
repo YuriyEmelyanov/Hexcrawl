@@ -18,13 +18,14 @@ async function verifyPartyTabs(){
  await p.locator('[data-vtt-tab="chat"]').click()
  for(const [width,height] of [[320,568],[568,320],[320,568]]){
   await p.setViewportSize({width,height})
+  await p.locator('.workspace-panel-grip').press('End')
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
   for(const button of await p.locator('.vtt-panel-header button').all()){
    if(!await button.isVisible())continue
    if(!await button.evaluate(el=>{
     const b=el.getBoundingClientRect()
     return [0.1,0.5,0.9].every(y=>el.contains(document.elementFromPoint(b.x+b.width/2,b.y+y*b.height)))
-   }))throw Error('Covered button '+await button.getAttribute('aria-label')+' at '+width)
+   }))throw Error('Covered button '+await button.getAttribute('aria-label')+' at '+width+' '+JSON.stringify(await button.evaluate(el=>{const b=el.getBoundingClientRect();return {rect:b.toJSON(),hits:[0.1,0.5,0.9].map(y=>{const h=document.elementFromPoint(b.x+b.width/2,b.y+y*b.height);return {tag:h?.tagName,cls:h?.getAttribute('class'),rect:h?.getBoundingClientRect().toJSON()}})}})))
   }
   await p.locator('[data-vtt-tab="settings"]').tap()
   await p.locator('[data-vtt-tab="settings"][aria-selected="true"]').waitFor()

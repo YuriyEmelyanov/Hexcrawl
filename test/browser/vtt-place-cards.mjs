@@ -65,7 +65,8 @@ async function prepareCrowHero(master) {
   const expedition = master.locator('[data-party-open]');
   await expedition.click();
   const dialog = master.getByRole('dialog',{name:/^(Отряд|Party)$/});
-  await dialog.getByText(name,{exact:true}).waitFor();
+  await dialog.getByRole('button',{name:/^(Добавить героя|Add hero)$/}).click();
+  await dialog.getByRole('button',{name,exact:true}).waitFor();
   assert.equal(await dialog.locator('[data-members]').count(),0);
   if (process.env.CROWS_HERO_EVIDENCE) {
     await mkdir(process.env.CROWS_HERO_EVIDENCE,{recursive:true});
