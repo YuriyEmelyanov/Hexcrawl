@@ -1,0 +1,151 @@
+diff --git a/scripts/vtt-preview/command-retry.mjs b/scripts/vtt-preview/command-retry.mjs
+index 3a4ee30..6c44a7d 100644
+--- a/scripts/vtt-preview/command-retry.mjs
++++ b/scripts/vtt-preview/command-retry.mjs
+@@ -326,8 +326,8 @@ export function bindCrowRestDraftChoice(a,j){
+  return {...a,draftId:j.procedureRest.draftId,restBasis:j.procedureRestBasis};
+ }
+ const ownDraft=(j,id)=>j?.procedureRest?.own?.find(h=>h.id===id);
+-const ownDraftInputs=h=>h&&{activity:h.activity,activityTarget:h.activityTarget??'',activityHours:h.activityHours,watchHours:h.watchHours,
+- sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,plannedRations:h.plannedRations,choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo,hireling:!!h.hireling,repairChoices:h.repairChoices??[]};
++const ownDraftInputs=(h,includeWounds=true)=>h&&{activity:h.activity,activityTarget:h.activityTarget??'',activityHours:h.activityHours,watchHours:h.watchHours,
++ sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,plannedRations:h.plannedRations,choice:h.choice,...(includeWounds&&{ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo}),hireling:!!h.hireling,repairChoices:h.repairChoices??[]};
+ export function canRetryCrowRestDraftChoice(a,before,after){
+  if(!isCrowRestDraftChoice(a)||before?.master!==false||after?.master!==false||serial(before)!==a.serial||serial(after)!==a.serial||
+   !uuid(a.draftId)||before.procedureRest?.draftId!==a.draftId||after.procedureRest?.draftId!==a.draftId||
+@@ -336,10 +336,16 @@ export function canRetryCrowRestDraftChoice(a,before,after){
+   !Number.isSafeInteger(before.procedureRest.hours)||before.procedureRest.hours!==after.procedureRest.hours||
+   !active(before,a.hero)?.editable||!active(after,a.hero)?.editable)return false;
+  const old=ownDraft(before,a.hero),fresh=ownDraft(after,a.hero);
+- if(!old||!fresh||!same(ownDraftInputs(old),ownDraftInputs(fresh)))return false;
+- if(['food','wounds','miasmaWound2'].includes(a.field)){
+-  if(!before.dungeonInside||!after.dungeonInside)return false;
+-  return a.field==='food'||a.value===0||old.ordinary?.includes(a.value);
++ const woundChoice=['wounds','miasmaWound2'].includes(a.field);
++ // Another PC tending this hero can change derived recovery choices without
++ // changing their repair target. Preserve the previous overland rebase policy
++ // for non-wound choices; a wound selection must revalidate its own inputs.
++ if(Boolean(before.dungeonInside)!==Boolean(after.dungeonInside))return false;
++ const includeWounds=woundChoice||Boolean(before.dungeonInside);
++ if(!old||!fresh||!same(ownDraftInputs(old,includeWounds),ownDraftInputs(fresh,includeWounds)))return false;
++ if(a.field==='food')return Boolean(before.dungeonInside&&after.dungeonInside);
++ if(woundChoice){
++  return a.value===0||old.ordinary?.includes(a.value);
+  }
+  if(a.field==='lodging'){
+   const lodging=h=>({visit:h.lodgingVisit,options:h.lodgings??[],choice:h.lodging??'',paid:!!h.lodgingPaid,gold:h.lodgingGold??0,invalid:!!h.lodgingInvalid});
+diff --git a/scripts/vtt-preview/crow-day-procedure.mjs b/scripts/vtt-preview/crow-day-procedure.mjs
+index 437b0e6..38907d3 100644
+--- a/scripts/vtt-preview/crow-day-procedure.mjs
++++ b/scripts/vtt-preview/crow-day-procedure.mjs
+@@ -111,7 +111,7 @@ export function procedureFor(room,master,controlled=[]){
+  const roles=p.roles.filter(a=>controlled.some(c=>c.id===a.hero)).map(({hero,task,stat,targets,targetText,modifier,edge,tier,faces,total,weatherBanes,food,parts,claimed,claimedParts})=>({hero,task,stat,targets,targetText,modifier,edge,...(taskGroup(task)!=='guide'&&tier!==undefined&&{tier,...(faces&&{faces,total}),...(weatherBanes&&{weatherBanes}),...(food!==undefined&&{food}),...(parts!==undefined&&{parts}),...(claimed!==undefined&&{claimed}),...(claimedParts!==undefined&&{claimedParts})})}));
+  const ownRest=p.rest&&campPreview(room,p).heroRows.filter(h=>controlled.some(c=>c.id===h.id)).map(h=>({
+   id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.rest.phase==='draft'&&h.activityPending&&{activityPending:true}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,...(h.magicBlocked&&{magicBlocked:true}),
+-  ...(room.dungeon&&p.rest.phase==='draft'&&{choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo}),
++  ...(p.rest.phase==='draft'&&{ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo,...(room.dungeon&&{choice:h.choice})}),
+   lodgings:h.lodgings,lodging:h.lodging,lodgingVisit:h.lodgingVisit,lodgingPaid:h.lodgingPaid,lodgingGold:h.lodgingGold,lodgingInvalid:h.lodgingInvalid,
+   plannedRations:(p.rest.phase==='draft'?h.used:(p.rest.debit??[]).filter(d=>d.owner===h.id&&d.kind==='food')).reduce((n,d)=>n+d.quantity,0)
+  }));
+@@ -684,7 +684,7 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
+   return prepareCrowTravelDay(room,{random});
+  }
+  if(!master&&!['crow-role','crow-role-roll','crow-camp-request','crow-camp-cancel','crow-camp-set'].includes(a.op))return null;
+- if(!master&&a.op==='crow-camp-set'&&!(current.rest?.phase==='draft'&&(['activities','activityTarget','watchHours','lodging'].includes(a.field)||!!room.dungeon&&['food','wounds','miasmaWound2'].includes(a.field))&&controlled.some(c=>c.id===a.hero)))return null;
++ if(!master&&a.op==='crow-camp-set'&&!(current.rest?.phase==='draft'&&(['activities','activityTarget','watchHours','lodging','wounds','miasmaWound2'].includes(a.field)||!!room.dungeon&&a.field==='food')&&controlled.some(c=>c.id===a.hero)))return null;
+  if(!master&&['crow-camp-request','crow-camp-cancel'].includes(a.op)&&!guestHero)return null;
+  if(isRestActive(current)&&!['crow-camp-continue','crow-interrupt','crow-check-suggest','crow-check-done','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-camp-set'].includes(a.op))return null;
+  let p={...current,roles:[...current.roles],checks:[...current.checks],camp:{...current.camp}};
+diff --git a/src/CrowsDayProcedure.tsx b/src/CrowsDayProcedure.tsx
+index 68e6316..48ad55f 100644
+--- a/src/CrowsDayProcedure.tsx
++++ b/src/CrowsDayProcedure.tsx
+@@ -62,8 +62,15 @@ export function RestActivityEditor({h,roster,ru,lock,campSet,compact=false}:{h:a
+  </div>}
+  </>;
+ }
++function RestWoundChoice({h,ru,lock,campSet}:{h:any,ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>}){
++ const t=(r:string,en:string)=>ru?r:en,ordinary=h.ordinary??[];
++ return <>
++   {ordinary.length>1&&h.ok&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Снять рану · ','Heal wound · ')+h.name}>{ordinary.map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound===n} onClick={()=>void campSet('wounds',n,h.id)}>{n}</button>)}</div>}
++   {h.healTwo&&h.ok&&ordinary.length>2&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Вторая рана · ','Second wound · ')+h.name}>{ordinary.filter((n:number)=>n!==h.wound).map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound2===n} onClick={()=>void campSet('miasmaWound2',n,h.id)}>{n}</button>)}</div>}
++ </>;
++}
+ function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){
+- const t=(r:string,en:string)=>ru?r:en,choice=h.choice??'stock',ordinary=h.ordinary??[];
++ const t=(r:string,en:string)=>ru?r:en,choice=h.choice??'stock';
+  const food=choice==='equivalent'?t('Накормили','Provided'):choice==='none'?t('Без еды','No food'):t('Запасы','Provisions');
+  const issues=h.magicBlocked?t('Снимите лишние магические предметы','Remove excess magic items'):!(h.foodOk??h.ok)?t('Нет еды','No food'):h.sleep<4?t('Недосып','Short sleep'):'';
+  return <section className="cp-dungeon-person" data-camp-person={h.name}>
+@@ -71,8 +78,7 @@ function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onTog
+   {(!master||expanded)&&<>
+    <div className="cp-row cp-rest-choices" role="group" aria-label={t('Питание · ','Food · ')+h.name}>{(['stock','equivalent','none'] as const).map((key,i)=><button type="button" key={key} aria-pressed={choice===key} disabled={lock} onClick={()=>void campSet('food',key,h.id)}>{[t('Запасы','Provisions'),t('Накормили','Provided'),t('Без еды','No food')][i]}</button>)}</div>
+    <RestActivityEditor h={h} roster={roster} ru={ru} lock={lock||Boolean(h.magicBlocked)} campSet={campSet} compact/>
+-   {ordinary.length>1&&h.ok&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Снять рану · ','Heal wound · ')+h.name}>{ordinary.map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound===n} onClick={()=>void campSet('wounds',n,h.id)}>{n}</button>)}</div>}
+-   {h.healTwo&&h.ok&&ordinary.length>2&&<div className="cp-row cp-rest-choices" role="group" aria-label={t('Вторая рана · ','Second wound · ')+h.name}>{ordinary.filter((n:number)=>n!==h.wound).map((n:number)=><button key={n} type="button" disabled={lock} aria-pressed={h.wound2===n} onClick={()=>void campSet('miasmaWound2',n,h.id)}>{n}</button>)}</div>}
++   <RestWoundChoice h={h} ru={ru} lock={lock} campSet={campSet}/>
+   </>}
+  </section>
+ }
+@@ -365,7 +371,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
+  {!j.master&&!j.dungeonInside&&page==='camp'&&phase==='draft'&&!!j.procedureRest?.own?.length&&<div className="cp-overview">
+  <span>{t('Ваши герои: ','Your heroes: ')}{j.procedureRest.own.filter(h=>h.foodOk).length}/{j.procedureRest.own.length}{t(' с едой',' fed')}</span>
+  {j.procedureRest.own.filter(h=>!h.foodOk||h.sleep<4||h.magicBlocked).map(h=><small className="cp-alert" key={h.id}>{h.name} · {h.magicBlocked?t('Снимите лишние магические предметы','Remove excess magic items'):!h.foodOk?t('нет еды','no food'):t('недосып','short sleep')}</small>)}
+- <section className="cp-camp-detail"><strong>{t('Ваш дозор и запасы','Your watch and provisions')}</strong>{j.procedureRest.own.map(h=><div className="cp-plan-row" key={h.id}><span>{h.name} · {h.sleep}{t(' ч сна',' h sleep')} · {h.plannedRations}{t(' из запасов',' from provisions')}</span>{lodgingSelect(h)}<RestActivityEditor h={h} roster={j.heroes.filter(k=>!k.away)} ru={ru} lock={lock||Boolean(h.magicBlocked)} campSet={campSet}/></div>)}</section>
++ <section className="cp-camp-detail"><strong>{t('Ваш дозор и запасы','Your watch and provisions')}</strong>{j.procedureRest.own.map(h=><div className="cp-plan-row" key={h.id}><span>{h.name} · {h.sleep}{t(' ч сна',' h sleep')} · {h.plannedRations}{t(' из запасов',' from provisions')}</span>{lodgingSelect(h)}<RestActivityEditor h={h} roster={j.heroes.filter(k=>!k.away)} ru={ru} lock={lock||Boolean(h.magicBlocked)} campSet={campSet}/><RestWoundChoice h={h} ru={ru} lock={lock} campSet={campSet}/></div>)}</section>
+  </div>}
+  {!j.master&&page==='camp'&&phase==='draft'&&campStock&&<CrowsCampProvisions stock={campStock} j={j} ru={ru} disabled={lock}/>}
+  {!j.master&&page==='camp'&&!phase&&j.procedureRestLast&&<div className="cp-overview" data-crow-guest-rest-receipt role="status"><strong>{t('Итог вашего отдыха','Your rest result')}{j.procedureRestLast.elapsed!==undefined?' · '+j.procedureRestLast.elapsed+t(' мин',' min'):''}</strong>{j.procedureRestLast.own.map(h=><span key={h.id} className={h.recovered?'':'cp-alert'}>{h.name} · {h.recovered?t('восстановился','recovered'):h.reason==='magic'?t('перенасыщение магией','magic overload'):h.reason==='sleep'?t('недосып','short sleep'):t('нет еды','no food')} · {t('Рационы','Rations')} {h.rations}{h.activity&&<> · <ActivityResult value={h.activity} ru={ru}/></>}{h.miasmaPair&&<> · {t('Миазма','Miasma')}: {miasmaLabel(h.miasmaPair,ru)}</>}</span>)}</div>}
+diff --git a/test/commandRetry.test.mjs b/test/commandRetry.test.mjs
+index b239c3e..5e9571e 100644
+--- a/test/commandRetry.test.mjs
++++ b/test/commandRetry.test.mjs
+@@ -195,6 +195,15 @@ test('camp-choice rebase cannot cross actor changes, legacy draft identity, rout
+  const changed=(projection={},row={})=>({...base,...projection,procedureRest:{...base.procedureRest,...projection.procedureRest,own:[{...own,...row}]}});
+  assert.equal(canRetryCrowRestDraftChoice(target,base,base),true);
+  assert.equal(canRetryCrowRestDraftChoice(watch,base,base),true);
++ const healing=changed({}, {ordinary:[3,5],wound:3,wound2:0,healTwo:false});
++ const tended=changed({}, {ordinary:[3,5],wound:3,wound2:5,healTwo:true});
++ const choice=make('wounds',5,healing);
++ assert.equal(canRetryCrowRestDraftChoice(choice,healing,healing),true);
++ assert.equal(canRetryCrowRestDraftChoice(choice,healing,tended),false,'derived wound options changed');
++ assert.equal(canRetryCrowRestDraftChoice(make('activityTarget',item,healing),healing,tended),true,'overland tending projection does not invalidate independent repair choice');
++ assert.equal(canRetryCrowRestDraftChoice(make('food','equivalent',healing),healing,healing),false);
++ assert.equal(canRetryCrowRestDraftChoice(choice,healing,{...healing,dungeonInside:true}),false);
++
+  assert.equal(canRetryCrowRestDraftChoice(target,base,changed({procedureRest:{hours:8}})),false);
+  assert.equal(canRetryCrowRestDraftChoice(target,base,changed({procedureRestBasis:43})),false);
+  assert.equal(canRetryCrowRestDraftChoice(target,base,changed({procedureSerial:2})),false);
+diff --git a/test/crowsRestR4.test.mjs b/test/crowsRestR4.test.mjs
+index 1359566..284eeb7 100644
+--- a/test/crowsRestR4.test.mjs
++++ b/test/crowsRestR4.test.mjs
+@@ -402,3 +402,28 @@ test('Pending tending never traps camp behind a reservation held by an ineligibl
+  assert.equal(proc(done).last.activities.filter(h=>h.activity==='tend'&&h.applied).length,1);
+  assert.ok(validDayProcedure(proc(done)));
+ });
++
++test('overland rest: owner may choose ordinary wounds only in draft; other heroes and food settings remain protected',()=>{
++ let {room:r,one,two,ration,ration2}=setup();
++ r.heroCards[0].crow.wound4=1;r.heroCards[1].crow.wound5=1;r.heroCards[1].crow.wound6=1;
++ // Move the first ration off the injured slot without changing its quantity.
++ r.heroCards[0].crow.slotEntry7=ration;delete r.heroCards[0].crow.slotEntry4;
++ r=action(r,'crow-camp-request');
++ r=action(r,'crow-camp-set',{field:'miasma',value:false});
++ const a=()=>[r.heroCards[0]],b=()=>[r.heroCards[1]];
++ const own=expeditionView(r,a()).procedureRest.own;
++ assert.equal(own.length,1);assert.deepEqual(own[0].ordinary,[1,4]);assert.equal(own[0].choice,undefined);
++ assert.equal(action(r,'crow-camp-set',{field:'wounds',hero:two,value:6},false,a()),null);
++ assert.equal(action(r,'crow-camp-set',{field:'food',hero:one,value:'equivalent'},false,a()),null);
++ assert.equal(action(r,'crow-camp-set',{field:'wounds',hero:one,value:2},false,a()),null);
++ r=action(r,'crow-camp-set',{field:'wounds',hero:one,value:4},false,a());assert.ok(r);
++ r=action(r,'crow-camp-set',{field:'wounds',hero:two,value:6},false,b());assert.ok(r);
++ assert.equal(expeditionView(r,a()).procedureRest.own[0].wound,4);
++ assert.equal(expeditionView(r,b()).procedureRest.own[0].wound,6);
++ r=action(r,'crow-camp-plan',{key:'all',enabled:false});
++ const done=action(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);
++ assert.equal(done.heroCards[0].crow.wound1,1);assert.equal(done.heroCards[0].crow.wound4,0);
++ assert.equal(done.heroCards[1].crow.wound5,1);assert.equal(done.heroCards[1].crow.wound6,0);
++ assert.equal(qty(done,ration),3);assert.equal(qty(done,ration2),3);
++ assert.equal(action(done,'crow-camp-set',{field:'wounds',hero:one,value:1},false,[done.heroCards[0]]),null);
++});

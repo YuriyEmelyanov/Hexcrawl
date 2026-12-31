@@ -1,0 +1,141 @@
+{
+  "date_utc": "2026-12-31T23:31:20.022Z",
+  "profile": "CROWS",
+  "cases": [
+    "H05.1",
+    "H05.3",
+    "P04.2"
+  ],
+  "related_backlog": [
+    "HX-BL-096",
+    "HX-BL-097"
+  ],
+  "scope": "Player ownership of selecting an ordinary wound on an overland rest. Not a complete case or profile score; no Classic credit.",
+  "production": {
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "live_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+    "exact_local_index_match": true
+  },
+  "other_candidate": {
+    "pr": 599,
+    "head": "5e71822eb82ed370ef2c6237f3974bede2733805",
+    "state": "open",
+    "draft": true,
+    "not_modified": true
+  },
+  "source": {
+    "edition": "Crows October 2026 Public Playtest 3, user-authorized original archive",
+    "document": "Rules Booklet",
+    "physical_page": 15,
+    "rule": "A completed valid rest recovers all Stamina and removes one wound chosen by the affected PC; not limited to dungeons. The choice of ordinary wound controls which inventory cell becomes available."
+  },
+  "owner_preference": "31 December: players are responsible for their own actions; GM handles world/encounters and confirms rest. No extra confirmation if the default is acceptable.",
+  "fixture": {
+    "profile": "Crows",
+    "network": "isolated local browser loopback",
+    "master": "desktop 1363x936",
+    "guests": "2 actual owners, mobile touch 390x844",
+    "location": "overland, no dungeon",
+    "conditions": "GM sets outside Miasma; controlled no encounter RNG; rest 360 min with 4 hours sleep",
+    "ada": {
+      "ordinary_wounds": [
+        3,
+        5
+      ],
+      "rations": 2,
+      "stamina": 3,
+      "max_stamina": 7
+    },
+    "bram": {
+      "ordinary_wounds": [
+        4,
+        6
+      ],
+      "rations": 2,
+      "stamina": 3,
+      "max_stamina": 7
+    }
+  },
+  "production_observed": {
+    "guest_wound_choices": 0,
+    "gm_wound_choices": 2,
+    "foreign_guest_controls": 0,
+    "ada_gm_selects": 5,
+    "bram_default": 4,
+    "after": {
+      "ada": {
+        "remaining_wounds": [
+          3
+        ],
+        "rations": 1,
+        "stamina": 7
+      },
+      "bram": {
+        "remaining_wounds": [
+          6
+        ],
+        "rations": 1,
+        "stamina": 7
+      }
+    },
+    "reload_identical": true,
+    "existing_units": "48/48",
+    "page_errors": 0
+  },
+  "expected": "At draft, affected owner may choose their own valid ordinary wound if more than one, with default retained if they choose nothing. GM may assist or adjudicate, but need not operate each hero's sheet. Recovery and resource debit follow existing completion only. No foreign control or extra food permission.",
+  "prototype": {
+    "status": "isolated only, not production or stand, no adoption approval",
+    "files": [
+      "scripts/vtt-preview/crow-day-procedure.mjs",
+      "src/CrowsDayProcedure.tsx",
+      "scripts/vtt-preview/command-retry.mjs",
+      "test/crowsRestR4.test.mjs",
+      "test/commandRetry.test.mjs"
+    ],
+    "patch_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-overland-wound-choice-candidate.patch.txt",
+    "patch_sha256": "e832ee6257c70e96124c67e5848acdc1881b4dd886378a3fb23002c10d5e2611",
+    "build_index_sha256": "8614276576a5163f34ab5fb1a9d9298638944f49cee772c1bf298b17cc6a8c6d",
+    "results": {
+      "own_guest_choices": 1,
+      "foreign_controls": 0,
+      "ada_selects": 5,
+      "bram_selects": 6,
+      "paired_same_revision_commands": [
+        200,
+        409,
+        200
+      ],
+      "after": {
+        "ada": {
+          "remaining_wounds": [
+            3
+          ],
+          "rations": 1,
+          "stamina": 7
+        },
+        "bram": {
+          "remaining_wounds": [
+            4
+          ],
+          "rations": 1,
+          "stamina": 7
+        }
+      },
+      "reload_identical": true,
+      "page_errors": 0,
+      "targeted_units": "74/74",
+      "tsc": "PASS",
+      "vite": "PASS",
+      "existing_browser_rest_activities": "PASS v2; exact baseline also PASS",
+      "existing_browser_dungeon_rest": "PASS v2"
+    },
+    "adversarial_iterations": [
+      "The first local candidate exposed derived wound options and broke independent stale repair/tending rebase (tending changes healTwo on another actor). Exact baseline passed. V2 keeps overland wound-derived values out of the comparison for other actions; wound choices compare them and stay bound to the same draft, location, owner, phase and permitted slot. Existing activity race passed v2.",
+      "Unsynchronized paired click after a separate GM exposure change occasionally began with both guests one revision stale: both rejected at old revision, one retry accepted and another rejected at the retry limit. No invalid state applied, but one guest must retry. One unsynchronized v2 run passed, two failed to achieve both choices. With actual guest reload of the saved draft before intentionally racing the two independent actions, both commits and the single definitive 409 were verified. Do not claim arbitrary simultaneous edit robustness; independent review and complete full CI required."
+    ]
+  },
+  "recommendation": "Bundle with next authorized rest UI change, use same existing dungeon choice component for ordinary overland wounds; concise visible label for choices (avoid unlabeled numbers), only show when there is a choice, retain defaults and GM override, no invented healing rule. Add second/tended wound cases, no food entitlement changes; review explicit conflicting writes, role of widget and late updates, robust retries where safe. No separate journal or repeated confirmations.",
+  "limits": "Only the concrete ordinary overland rest and chosen slots verified; two-wound tend/miasma component existing tests not a new complete scope, no new widget control in prototype, no WAN or all locale coverage. No whole model reassessment, no source changes on main, no new task duplicate.",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-overland-wound-choice-probe.mjs.txt"
+}

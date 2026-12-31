@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {freshR4,btn,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[
+ {name:'Ada',owner:0,rations:2,traits:{wound3:1,wound5:1}},
+ {name:'Bram',owner:1,rations:2,traits:{wound4:1,wound6:1}}
+],guestCount:2,clearWeather:true});
+const wounds=(p,name)=>p.getByRole('group',{name:'Снять рану · '+name,exact:true});
+const gmWound=name=>gm.locator('[data-camp-person="'+name+'"]').locator('label').filter({hasText:'Снять обычную рану'}).locator('select');
+const read=async(p,name)=>{const x=await heroBundle(p,name);return {wounds:Object.fromEntries(Object.entries(x.hero.crow).filter(([k,v])=>/^wound\d+$/.test(k)&&v)),rations:x.items.filter(y=>y.gear?.itemId==='crow-pt3-item-ration').reduce((n,y)=>n+y.quantity,0),stamina:x.hero.crow.stamina};};
+const fixed=process.env.EXPECT_FIXED==='1';
+try {
+ assert.deepEqual(await read(a,'Ada'),{wounds:{wound3:1,wound5:1},rations:2,stamina:3});
+ assert.deepEqual(await read(b,'Bram'),{wounds:{wound4:1,wound6:1},rations:2,stamina:3});
+ await tab(a,'hexcrawl');await tab(b,'hexcrawl');await gm.evaluate(()=>{Math.random=()=>.999});
+ await btn(a,'Разбить лагерь').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor();await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
+ await gm.locator('[data-camp-detail=conditions]').click();const outside=gm.getByRole('checkbox',{name:'В Миазме',exact:true});if(await outside.isChecked()){await outside.click();await gm.waitForFunction(()=>[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='В Миазме'&&l.querySelector('input')?.checked===false));}await gm.locator('[data-camp-detail=recovery]').click();
+ // The GM changed exposure just above. Reopen both actual guests on the
+ // saved draft before intentionally racing two independent choices so the
+ // tested conflict is only their mutual write, not an earlier stale setting.
+ if(fixed){
+  await Promise.all([a.reload(),b.reload()]);
+  await Promise.all([tab(a,'hexcrawl'),tab(b,'hexcrawl')]);
+  await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
+ }
+ console.log('GM_RECOVERY',await gm.locator('[data-camp-panel=recovery]').innerText(),await gm.locator('[data-camp-person=\"Ada\"] select').evaluateAll(els=>els.map(e=>({label:e.parentNode.textContent,html:e.outerHTML}))));await gmWound('Ada').waitFor();await gmWound('Bram').waitFor();assert.equal(await gmWound('Ada').inputValue(),'3');assert.equal(await gmWound('Bram').inputValue(),'4');
+ const guests={a:await wounds(a,'Ada').count(),b:await wounds(b,'Bram').count(),otherA:await wounds(a,'Bram').count(),otherB:await wounds(b,'Ada').count()};
+ console.log('PREP',JSON.stringify({guests,master:[await gmWound('Ada').locator('option').allTextContents(),await gmWound('Bram').locator('option').allTextContents()]}));
+ assert.deepEqual(guests,{a:fixed?1:0,b:fixed?1:0,otherA:0,otherB:0});
+ await recordFrame(a,'overland-wounds-owner');
+ if(fixed){
+  const start=relay.commands.length;
+  const pair=relay.pairNextRequests(f=>{try{const x=JSON.parse(f.body);return f.method==='POST'&&f.view==='heroes'&&x.kind==='expedition'&&x.op==='crow-camp-set'&&x.field==='wounds';}catch{return false;}});
+  await Promise.all([wounds(a,'Ada').getByRole('button',{name:'5',exact:true}).click(),wounds(b,'Bram').getByRole('button',{name:'6',exact:true}).click(),pair]);
+  await gm.waitForFunction(()=>[...document.querySelector('[data-camp-person="Ada"]').querySelectorAll('select')].some(s=>s.value==='5')&&[...document.querySelector('[data-camp-person="Bram"]').querySelectorAll('select')].some(s=>s.value==='6'));
+  assert.deepEqual(relay.commands.slice(start).filter(x=>x.op==='crow-camp-set').map(x=>x.status).sort(),[200,200,409]);
+  assert.equal(await gmWound('Ada').inputValue(),'5');assert.equal(await gmWound('Bram').inputValue(),'6');
+ }else{
+  // Ada must tell the GM her choice; Bram is not offered a choice and gets the default.
+  await gmWound('Ada').selectOption('5');
+  await gm.waitForFunction(()=>[...document.querySelector('[data-camp-person="Ada"]').querySelectorAll('select')].some(s=>s.value==='5'));
+  assert.equal(await gmWound('Bram').inputValue(),'4');
+ }
+ await recordFrame(gm,'overland-wounds-master');
+ await btn(gm,'Подтвердить отдых').and(gm.locator('button:enabled')).click();
+ await a.locator('[data-crow-guest-rest-receipt]').waitFor();await b.locator('[data-crow-guest-rest-receipt]').waitFor();
+ console.log('RECEIPTS',await a.locator('[data-crow-guest-rest-receipt]').innerText(),await b.locator('[data-crow-guest-rest-receipt]').innerText());
+ const ar=await read(a,'Ada'),br=await read(b,'Bram');
+ assert.deepEqual(ar,{wounds:{wound3:1},rations:1,stamina:7});
+ assert.deepEqual(br,{wounds:fixed?{wound4:1}:{wound6:1},rations:1,stamina:7});
+ await Promise.all([a.reload(),b.reload()]);await tab(a,'characters');await tab(b,'characters');await a.getByRole('button',{name:'Ada',exact:true}).waitFor();await b.getByRole('button',{name:'Bram',exact:true}).waitFor();
+ assert.deepEqual(await read(a,'Ada'),ar);assert.deepEqual(await read(b,'Bram'),br);assert.deepEqual(errors,[]);
+ console.log('PASS',JSON.stringify({fixed,ar,br,commands:relay.commands.filter(x=>x.op==='crow-camp-set'),errors}));
+}catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText()).slice(-3000));console.error('A',(await a.locator('body').innerText()).slice(-2000));console.error('B',(await b.locator('body').innerText()).slice(-2000));throw e;}finally{await close();}
