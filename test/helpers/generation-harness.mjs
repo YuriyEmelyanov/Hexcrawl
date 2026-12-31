@@ -99,6 +99,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
       : name === './EditIcon' ? {EditIcon:()=>null}
       : name === './Party' ? {Party:()=>null,PartySettings:()=>null,Trip:()=>null,openParty:()=>{}}
       : name === './CrowsDayProcedure' ? {CrowsDayProcedure:()=>null}
+      : name === './CrowsReturnXp' ? {CrowsReturnXp:()=>null}
       : name === './VttDungeonClock' ? {VttDungeonClock:()=>null,VttDungeonDurationSetting:()=>null}
       : name === './VttPlaceFields' ? {FieldAccess:() => null,CardSearch:() => null}
       : name === './VttPlaceDescription' ? {__esModule:true,default:() => null}

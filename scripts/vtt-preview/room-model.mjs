@@ -1,3 +1,4 @@
+import {trackReturnXp,returnXpView,confirmReturnXp} from './crow-return-xp.mjs';
 import {templeExchangeItems} from './crow-treasure-room.mjs';
 import {changeVillageEmployment,villageNpcHired} from './crow-village-employment.mjs';
 import {readVillageNpcs,syncVillageNpcs,projectVillageNpcs,villageNpcLocationKnown,villageNpcHeroProjection,changeVillageNpc} from './crow-village-npcs.mjs';
@@ -796,7 +797,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     const inventory=room.inventory&&{...room.inventory,entries:room.inventory.entries.filter(row=>!inactive.has(row.holder)&&(!visibleHolders||visibleHolders.has(row.holder)))};
     const roster=room.roster&&{...room.roster,pets:(room.roster.pets??[]).filter(row=>!inactive.has(row.heroId))};
     const homeCycle=crowVillageCycleHome(room);
-    return {...view, ...(homeCycle&&{villageCycleHome:homeCycle.owner}), ...masterRouteSummary(room.routeJournal), ...(room.routeLineageId && {routeLineageId:room.routeLineageId}),
+    return {...view, ...(state.mapMode==='crows'&&{returnXp:returnXpView(room)}), ...(homeCycle&&{villageCycleHome:homeCycle.owner}), ...masterRouteSummary(room.routeJournal), ...(room.routeLineageId && {routeLineageId:room.routeLineageId}),
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
@@ -1619,6 +1620,7 @@ export async function nextRoom(room,action,master,options={}) {
     }
     if(cards!==next.heroCards)next={...next,heroCards:cards};
   }
+  next=trackReturnXp(normalized,next,action);
   const moved=['confirm','relocate-party','place-party'].includes(action.kind);
   next=reconcileVillageVisit(locateLegacyStashes(moved?{...next,villageVisit:undefined}:next));
   return syncVillageNpcBattles(syncVillageNpcs(action.kind==='place-party'&&normalized.state.position===null?enterStartingCrowVillage(next):next),normalized);
@@ -1626,6 +1628,7 @@ export async function nextRoom(room,action,master,options={}) {
 
 async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now, random=Math.random,villageNpcInternal=false}) {
   if(!villageNpcInternal&&['create-hero','create-player-hero'].includes(action.kind)&&room.villageNpcs?.people.some(n=>n.id===action.id))return null;
+  if(action.kind==='crow-return-xp')return room.state.mapMode==='crows'?confirmReturnXp(room,action,master):null;
   if(action.kind==='village-npc'){
     if(['hire','dismiss'].includes(action.op))return changeVillageEmployment(room,action,master,c=>nextRoomAction(room,c,true,{newPlayerPath,digestMap,heroAccessToken,sharedHeroControl,historyActor,rejected,now,random,villageNpcInternal:true}),saveHeroAccess,rejected);
     return changeVillageNpc(room,action,master);
