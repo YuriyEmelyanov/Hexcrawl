@@ -118,12 +118,23 @@
     "tree": "96be930314c9ff67433dbbf3cf8c2025dbd452ad",
     "channel": "candidate_private_v7",
     "assessment_ref": "agent-work/evidence/releases/2026-12-31-pr598/STAND-V7.md",
-    "status": "owner-private exact v7 deployed; 1093/1093 units, 143/144 full browser (old searchbox expectation); test-only correction passed local; new exact CI pending",
+    "status": "owner-private exact v7 runtime; full CI green on test-only aligned head (1093/1093 unit,144/144 browser; extras); independent review clean; no production credit",
     "test_alignment": {
       "head": "a39b5689697852fef71a6a6122ee8536bd86abe4",
       "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
       "ref": "agent-work/evidence/releases/2026-12-31-pr598/V7-CI-TEST-ALIGNMENT.md",
-      "runtime_equivalent": true
+      "runtime_equivalent": true,
+      "final_ci_ref": "agent-work/evidence/releases/2026-12-31-pr598/V7-FINAL-CI.md",
+      "check_run": 52931732938,
+      "status": "success",
+      "unit": {
+        "passed": 1093,
+        "total": 1093
+      },
+      "browser": {
+        "passed": 144,
+        "total": 144
+      }
     }
   }
 }
