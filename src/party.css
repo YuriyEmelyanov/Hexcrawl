@@ -292,9 +292,10 @@
 .jr-panel-travel-status .cr-modes button[aria-pressed=true]{background:var(--ink-accent);color:var(--ink-on-accent)}
 .jr-panel-travel-status .cr-modes small{display:block;font:10px/1.1 system-ui;color:inherit}
 @media(max-height:600px){.jr-panel-travel-status{padding:2px 4px;gap:1px}.jr-panel-travel-status .jr-panel-status-head svg{width:19px;height:19px}.jr-panel-travel-status .cr-pace-instruction{font-size:10px}.jr-panel-travel-status .cr-modes small{display:inline}}
-/* A guest's actual context camp action replaces the generic duplicate on
-   other local pages. The explicit Camp tab and GM manual controls remain. */
-[data-crows-day-page]:not([data-crows-day-page=camp]):has([data-party-panel-status] [data-party-context-camp]>button) > .cp-camp-request{display:none}
+/* The equivalent contextual camp action keeps the original accessible name.
+   Hide only its raw duplicate; absent shortcut (including pace choice or GM
+   manual control), the conventional action is always available. */
+[data-crows-day-page]:has([data-party-panel-status] [data-party-context-camp]>button) > .cp-camp-request{display:none}
 
 /* The current encounter roll is already actionable in the persistent
    status. Keep skip, EN, and the manual raw roll whenever that contextual

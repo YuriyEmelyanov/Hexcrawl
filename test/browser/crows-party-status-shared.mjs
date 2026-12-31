@@ -10,19 +10,34 @@ const row=(p,s)=>panel(p).locator('.jr-next-step').filter({hasText:s});
 const open=async p=>{await p.locator('[data-party-widget]').click();await party(p).waitFor()};
 const shut=async p=>party(p).getByRole('button',{name:'Закрыть',exact:true}).click();
 const prompt=async(p,text)=>row(p,text).waitFor();
-const campAction='Разбить лагерь после перехода';
+const campAction='Разбить лагерь';
+const setTerrain=async n=>{await panel(gm).getByRole('button',{name:'Настроить переход',exact:true}).click();if(n===0)await party(gm).getByRole('button',{name:'Местность · сброс',exact:true}).click();else for(let i=0;i<Math.abs(n);i++)await party(gm).getByRole('button',{name:'Местность '+(n>0?'+':'−'),exact:true}).click();await party(gm).getByRole('button',{name:'Применить',exact:true}).click();await shut(gm)};
 const setRange=async n=>{await panel(gm).getByRole('button',{name:'Настроить переход',exact:true}).click();const dial=party(gm).locator('.cr-dial').filter({hasText:'Гексов на день'});if(await party(gm).getByRole('button',{name:'Гексов на день · сброс',exact:true}).isEnabled()===false)await party(gm).getByRole('button',{name:'Гексов на день +',exact:true}).click();let current=Number(await dial.locator('b').innerText());while(current!==n){await party(gm).getByRole('button',{name:'Гексов на день '+(current>n?'−':'+'),exact:true}).click();current=Number(await dial.locator('b').innerText())}await party(gm).getByRole('button',{name:'Применить',exact:true}).click();await shut(gm)};
 const identical=async p=>{await open(p);assert.equal((await party(p).locator('[data-party-next-steps]').textContent()).trim(),(await panel(p).locator('[data-party-next-steps]').textContent()).trim(),'identical semantic status; layout-dependent line breaks are not content');assert.equal(await party(p).locator('.cr-trail i').count(),await panel(p).locator('.cr-trail i').count());await shut(p)};
 try{
  for(const p of [gm,a,b]){await panel(p).waitFor();await prompt(p,'Назначьте роли');assert.ok(await panel(p).locator('.cr-trail i').count());assert.equal(await party(p).isVisible(),false);await identical(p)}
  assert.equal(await row(gm,'Назначьте роли').getByRole('button').count(),0,'GM is waiting, not assigning player roles');
  for(const p of [a,b])assert.equal(await row(p,'Назначьте роли').getByRole('button').count(),1);
+ // The ordinary default can be zero while fast travel is still possible.
+ // This is a pace decision, not an obligation to camp; manual camp remains.
+ await setTerrain(-2);
+ for(const p of [gm,a,b]){
+  await panel(p).getByRole('button',{name:/Быстро.*1 гекс/s}).waitFor();await panel(p).getByText('Выберите темп движения',{exact:true}).waitFor();
+  assert.equal(await row(p,'Разбейте лагерь').count(),0,'do not suggest camp before viable pace selection');
+  assert.equal(await row(p,'Назначьте роли').count(),0,'pace precedes roles in the zero-default case');
+  await dayBtn(p,'Лагерь').click();assert.equal(await dayBtn(p,campAction).count(),1,'manual camp remains during the pace choice');
+ }
+ // A deliberate slow pace can also give zero: camp now has a single direct
+ // action with the established accessible name, not a second raw duplicate.
+ await panel(a).getByRole('button',{name:/^Медленно.*0 гексов/s}).click();
+ for(const p of [gm,a,b]){await prompt(p,'Разбейте лагерь');assert.equal(await dayBtn(p,'Лагерь').count(),1);assert.equal(await dayBtn(p,campAction).count(),1);assert.equal(await panel(p).getByText('Выберите темп движения',{exact:true}).count(),0,'chosen zero is not a new obligatory pace decision')}
+ await setTerrain(0);await panel(a).getByRole('button',{name:/^Обычно/}).click();await panel(gm).locator('[data-party-pace-picker] button[aria-pressed=true]').filter({hasText:'Обычно'}).waitFor();
  // Deterministic zero-day range: no role roll or movement is needed to
  // expose the camp action. The navigation remains unambiguous in every client.
  await setRange(0);
- for(const p of [gm,a,b]){await prompt(p,'Разбейте лагерь');assert.equal(await dayBtn(p,'Лагерь').count(),1,'one unambiguous Camp navigation tab');await dayBtn(p,'Лагерь').click();assert.equal(await dayBtn(p,'Разбить лагерь').count(),1,'conventional explicit Camp control remains')}
+ for(const p of [gm,a,b]){await prompt(p,'Разбейте лагерь');assert.equal(await dayBtn(p,'Лагерь').count(),1,'one unambiguous Camp navigation tab');await dayBtn(p,'Лагерь').click();assert.equal(await dayBtn(p,'Разбить лагерь').count(),1,'one usable Camp action, conventional or contextual')}
  assert.equal(await row(gm,'Разбейте лагерь').getByRole('button').count(),0,'GM is waiting for player initiative');
- for(const p of [a,b])assert.equal(await row(p,'Разбейте лагерь').getByRole('button',{name:campAction,exact:true}).count(),1);
+ for(const p of [a,b]){assert.equal(await row(p,'Разбейте лагерь').getByRole('button',{name:campAction,exact:true}).count(),1);assert.equal(await day(p).locator('.cp-camp-request').isVisible(),false,'raw duplicate hidden in Camp tab only with actual equivalent action')}
  await identical(a);await row(a,'Разбейте лагерь').getByRole('button',{name:campAction,exact:true}).click();await gm.locator('[data-crow-rest-plan-summary]').waitFor();await dayBtn(a,'Отменить заявку').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor({state:'detached'});
  await setRange(1);
  await row(a,'Назначьте роли').getByRole('button').click();await roleField(a,'Ada').waitFor();await selectRole(a,'Ada','supportAll');await party(a).waitFor({state:'hidden'});

@@ -55,11 +55,21 @@ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  {j.master&&d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
  {d.excess>0&&j.clock&&j.day!.manualRange!==null&&manualRangeButton(t('Изменить дневной лимит','Change daily limit'))}</div>
 }
+// The ordinary mode is the initial default, not an irreversible pace choice.
+ // If it currently permits no hexes but fast travel is possible, offer the
+// existing pace selector before suggesting camp. Explicit slow/manual zero
+// and actual spent/locked days retain their normal completion affordance.
+export function needsPaceDecisionBeforeCamp(j:Journey){
+ const day=j.day
+ if(!day||day.mode!==2||day.spent||day.manualRange!==null||travelPaceLocked(j)||j.steps)return false
+ const s=pace(j)
+ return !!(s.day?.ready&&s.day.left===0&&travelDay(j,s.calculated,3).left>0)
+}
 export function DayPaceChoices({j,ru,busy,act}:Panel){
  const s=pace(j),day=j.day!,d=s.day!
  if(!canChooseDailyPace(j)||s.unknownPace&&!d.ready)return null
  const t=(r:string,en:string)=>ru?r:en
- return <><small className="cr-pace-instruction">{t('Выберите темп движения','Choose travel pace')}</small><div className="cr-modes" data-party-pace-picker>{modes.map(n=>{
+ return <><small className="cr-pace-instruction">{d.left<=0&&!needsPaceDecisionBeforeCamp(j)?t('Темп движения','Travel pace'):t('Выберите темп движения','Choose travel pace')}</small><div className="cr-modes" data-party-pace-picker>{modes.map(n=>{
  const option=travelDay(j,s.calculated,n)
  return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy||day.mode===n&&(day.manualRange===null||!j.master)} onClick={()=>act({op:'crow-pace',mode:n})}>
  {label(n,ru)}<small>{hexes(day.manualRange===null?option.total:option.normal,ru)}</small></button>

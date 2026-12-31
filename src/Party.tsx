@@ -1,7 +1,7 @@
 import type {CampStock} from './CrowsCampProvisions'
 import {Company,TravelSign,Crest,Portrait,RoleTokens,RoleMark,roleLabel,roleOutcome,CampMark} from './PartyMarks'
 import {crowStoreContents,crowStoreLabel,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
-import {DayPanel,DayEditor,DayWidget,DayPassage,DayPaceChoices,DayTrip,hexes,miles} from './CrowsJourney'
+import {DayPanel,DayEditor,DayWidget,DayPassage,DayPaceChoices,needsPaceDecisionBeforeCamp,DayTrip,hexes,miles} from './CrowsJourney'
 import {CrowsDayProcedure,RoleCard,RestActivityEditor,restActivitySummary} from './CrowsDayProcedure'
 import {terrainNames} from './rendering/terrainNames';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
@@ -280,7 +280,8 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const routeStage=readyForRoute&&!encounterStage&&!decisions.length&&!hasPendingRoute&&!j.procedure?.interrupted
  const confirmStage=!!(j.day&&hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!encounterStage&&!unresolvedAssignment)
  const interruptedRest=!!(j.master&&j.procedureCamp?.lastInterrupted&&!campRest)
- const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&s.day.left<=0&&!interruptedRest)
+ const paceDecisionBeforeCamp=!hasPendingRoute&&needsPaceDecisionBeforeCamp(j)
+ const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&s.day.left<=0&&!interruptedRest&&!paceDecisionBeforeCamp)
 
  const decisionLabel=(d:PartyDecision)=>({encounters:t('Встречи требуют решения','Encounters need a decision'),camp:t('Событие лагеря','Camp event'),miasma:t('Решение по Миазме','Miasma decision'), 'rest-request':t('Заявка на лагерь','Rest request'),route:t('Потеря пути','Lost way')}[d.kind])+(d.count!==undefined?' · '+d.count:'');
  const decide=(d:PartyDecision)=>{
@@ -308,14 +309,14 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {j.day&&decisionSummary(true,panel)}{j.day&&!j.master&&campRest?.phase==='miasma'&&stepRow(t('Мастер определяет последствия миазмы','GM determines miasma consequences'))}{j.day&&!j.master&&campRest?.phase==='event'&&stepRow(t('Ожидайте продолжения отдыха','Wait for the rest to continue'))}
  {j.day&&<>{!underground&&unassignedPlayers.map(player=><div key={player.id}>{stepRow(t('Назначьте персонажа игроку','Assign character to player')+' · '+player.name,t('Назначить','Assign'),()=>navigateCharacters(player.id),t('Назначьте персонажа игроку','Assign character to player')+' · '+player.name)}</div>)}
  {!underground&&addOwnHero&&stepRow(t('Добавьте персонажа','Add a character'),t('Добавить','Add'),()=>navigateCharacters(),t('Добавьте персонажа','Add a character'))}
- {showRolePrompt&&!unresolvedAssignment&&!campStage&&stepRow(t('Назначьте роли','Assign roles')+' · '+t('Не назначено ','Unassigned ')+unsetRoles.length+t(' из ',' of ')+eligibleRoleCount,roleToAssign?t('Назначить','Assign'):undefined,roleToAssign?()=>editRole(roleToAssign.id):undefined,t('Назначьте роли','Assign roles'))}
- {checkPrompt&&!unresolvedAssignment&&!campStage&&<div className="jr-check-order" data-party-check-order>
+ {showRolePrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&stepRow(t('Назначьте роли','Assign roles')+' · '+t('Не назначено ','Unassigned ')+unsetRoles.length+t(' из ',' of ')+eligibleRoleCount,roleToAssign?t('Назначить','Assign'):undefined,roleToAssign?()=>editRole(roleToAssign.id):undefined,t('Назначьте роли','Assign roles'))}
+ {checkPrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&<div className="jr-check-order" data-party-check-order>
  {stepRow(<><small>{t('Пройдите проверки в порядке','Make checks in order')}</small><span>{visibleCheckGroups.map((g,i)=><span key={g}>{i>0&&' → '}<b className={groupChecked(g)?'jr-check-done':nextCheck?.roleGroup===g?'jr-check-next':''}>{roleGroupNames[g]}{groupChecked(g)&&' ✓'}</b></span>)}</span></>,nextCheck&&canActFor(nextCheck.id)?t('Бросить','Roll'):undefined,nextCheck&&canActFor(nextCheck.id)?()=>void rollNext(nextCheck):undefined,nextCheck?t('Проверить роль · ','Roll role · ')+nextCheck.name:undefined)}
  </div>}
  {encounterStage&&stepRow(t('Мастер определяет случайные встречи','GM determines random encounters'),t('Бросить','Roll'),()=>void applyStep({op:'crow-check',kindOf:'travel',serial:j.procedure?.serial??j.procedureSerial??1}))}
  {routeStage&&stepRow(t('Проложите путь','Plot a route'),ownActive?t('На карте','On map'):undefined,ownActive?()=>mapRoute():undefined)}
  {confirmStage&&stepRow(t('Мастер подтверждает путь','GM confirms the route'),j.master?t('Подтвердить','Confirm'):undefined,j.master?()=>mapRoute(true):undefined)}
- {campStage&&stepRow(t('Разбейте лагерь','Make camp'),ownActive?t('Разбить','Set camp'):undefined,ownActive?()=>void applyStep({op:'crow-camp-request',serial:j.procedure?.serial??j.procedureSerial??1}):undefined,t('Разбить лагерь после перехода','Make camp after travel'))}
+ {campStage&&stepRow(t('Разбейте лагерь','Make camp'),ownActive?t('Разбить','Set camp'):undefined,ownActive?()=>void applyStep({op:'crow-camp-request',serial:j.procedure?.serial??j.procedureSerial??1}):undefined,t('Разбить лагерь','Make camp'))}
  {drafting&&!underground&&activityPreparations.map(h=><div key={h.id}>{stepRow(h.name+' · '+(h.activity==='repair'?t('Выберите предмет для починки','Select item to repair'):t('Выберите союзника для ухода','Select ally to tend')),canActFor(h.id)?h.activity==='repair'?t('Починить','Repair'):t('Уход','Tend'):undefined,canActFor(h.id)?()=>editRole(h.id):undefined,h.activity==='repair'?t('Починить · ','Repair · ')+h.name:t('Уход · ','Tend · ')+h.name)}</div>)}
  {drafting&&!underground&&!activityPreparations.length&&restMembers.some(h=>restActivities[h.id]==='none')&&stepRow(t('Определите занятия на отдыхе','Choose rest activities'),restActivityToAssign?t('Выбрать','Choose'):undefined,restActivityToAssign?()=>editRole(restActivityToAssign.id):undefined)}
 {drafting&&!underground&&j.master&&j.procedureCamp?.canConfirm&&!activityPreparations.length&&stepRow(t('Завершите отдых','Finish rest'),t('Подтвердить','Confirm'),()=>void applyStep({op:'crow-confirm-camp',requestId:crypto.randomUUID(),serial:j.procedure?.serial??j.procedureSerial??1}))}
