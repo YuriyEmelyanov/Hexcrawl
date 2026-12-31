@@ -1,0 +1,7 @@
+# PR #599 — private stand v8
+
+- Exact PR head 5e71822eb82ed370ef2c6237f3974bede2733805; tree a5a0a3aeabc5c6f174c95d525f7600a96b6b35b1; local 0a098c662c716dfe952ee31af4c0f5de7dc87abd. Independent review completed no findings at 10:47:22 UTC.
+- Full [Check 52950218366](https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/52950218366): 1102/1102 units, 145/145 browser (36+36+36+37), browser-extra, world-random and aggregate passed. Engraved-map-comparison skipped as configured, not mandatory.
+- Browser real GM and two mobile guests: road find 10 gc, home return, one approval yields 5 XP each, no restedXP until rest and no repeat on reload/re-entry; guest approval panel absent. 26/26 direct XP, treasure and dungeon authority cases green.
+- Existing owner-private test stand version 8 published and succeeded at 11:14:51 UTC; 586/586 runtime files in archive identical to accepted build, plus packaging-generated hosting manifest. Source mirrored all 11 PR files and preserved unrelated site files. Site source commit bba10205ed29c95eab03d6d28f79b31c19cf4031, version appgprj_6b3580719ccc81918ffb8c9f5743c36e~appgver_6fc8fc8e6bb481918da85d7836c4712b, deployment appgdep_6b36391da7188191b91e5eb6a63a98a6. Archive SHA256 25d50abd5fb59b34d54ab1807bad5a78da4ec319821f0e5df4fee228b95f9111.
+- [Private test stand](https://hexcrawl-crows-party-transport-test.peppyhull9.chatgpt.site). No production authorization or credit. Historical full profiles unchanged. Crows-specific gain, Classic regression only.
