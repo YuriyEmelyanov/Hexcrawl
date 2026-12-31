@@ -6,22 +6,43 @@ export const localStashes=room=>['crows','classic'].includes(room.state?.mapMode
 const same=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
 const pointId=p=>p.noteId??(p.visibilityKey?'legacy:'+p.visibilityKey:undefined);
 
+// Generated recoverable-weapon holders keep their IDs for historical inventory
+// receipts. Only a holder with physical contents consumes a shared stash slot.
+// Ordinary named/personal stashes count even when empty.
+export const MAX_SHARED_STASHES=100;
+export function stashHasContents(store,expedition,inventory,roster){
+  return (inventory?.entries??[]).some(row=>row.holder===store.id&&row.quantity>0)||
+    (expedition?.assets??[]).some(asset=>asset.holder===store.id)||
+    (roster?.pets??[]).some(pet=>pet.stashId===store.id);
+}
+export function occupiedSharedStashCount(expedition,inventory,roster){
+  const occupied=new Set([...(inventory?.entries??[]).filter(row=>row.quantity>0).map(row=>row.holder),
+    ...(expedition?.assets??[]).map(asset=>asset.holder),...(roster?.pets??[]).map(pet=>pet.stashId)]);
+  return (expedition?.stores??[]).filter(store=>!store.home&&!store.legacyShared&&
+    (!store.thrownWeapons||occupied.has(store.id))).length;
+}
+
+
 function linkedHome(room,store){
   const village=room.heroCards?.find(card=>card.id===store.owner)?.crow?.villageId;
   if(!village)return undefined;
   return [...(room.pois?.values()??[])].flat().find(p=>pointId(p)===village);
 }
 
-// Only the saved, real party position is authoritative. A route proposal,
-// overview-relative coordinate, selected map tile or an archived hero's
-// location can never grant access to a remote store.
+export const stashLocation=(room,store)=>store.location??(store.home?linkedHome(room,store):undefined);
+export const stashHere=(room,store)=>Boolean(same(stashLocation(room,store),room.state.position));
+
+// Only the saved, real party position grants players access. A route proposal,
+// overview-relative coordinate or selected tile cannot grant remote access.
+// A trusted master (no controlled-player list) may manually manage any active
+// stash, without changing its physical location. Archive ownership is separate.
 export function accessibleStashes(room,controlled){
   const stores=room.expedition?.stores??[];
   const readable=s=>!s.owner||(!controlled
     ? (room.heroCards??[]).some(c=>c.id===s.owner&&!c.archived)
     : controlled.some(c=>c.id===s.owner&&!c.archived));
   if(!localStashes(room))return [{id:'shared',name:'Общий схрон',owner:''},...stores.filter(readable)];
-  return stores.filter(s=>readable(s)&&same(s.location??(s.home?linkedHome(room,s):undefined),room.state.position));
+  return stores.filter(s=>readable(s)&&(!controlled||stashHere(room,s)));
 }
 
 function legacySharedId(room,e){

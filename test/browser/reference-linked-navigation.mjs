@@ -31,6 +31,10 @@ async function mount(cfg,language='ru'){
     localStorage.setItem('hexcrawl-ui-language',lang);
   },{side:cfg.side,lang:language});
   await p.reload();
+  // A real user cannot open Load while the author document is busy.
+  // setInputFiles bypasses that disabled button, so wait for the real
+  // document-ready state rather than drop a file during startup hydration.
+  await p.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
   await p.locator('input[type=file]').first().setInputFiles({name:'review-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await p.locator('[data-selected-hex="0,1"]').first().waitFor({state:'attached'});
   return {ctx,p};

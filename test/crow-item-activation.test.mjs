@@ -52,7 +52,7 @@ function roomFixture() {
  const hero={id:heroId,revision:0,name:'Мира',description:'',crow:{version:1,edition:'PT3',mind:-1,agility:1,
   stamina:4,maxStamina:5,handEntry1:bookId,handEntry2:knifeId,trait:'Benefaction: Enhanced Healing',
   rules:{trait:['crow-pt3-starter-trait-12']}}};
- return {state:{mapMode:'crows',revision:2},heroCards:[hero],inventory:{version:1,entries:[
+ return {state:{mapMode:'crows',revision:2,position:{q:0,r:0}},heroCards:[hero],inventory:{version:1,entries:[
    {id:bookId,holder:heroId,name:'Spellbook · minor healing',gear:{width:1,stack:1,catalogue:'Spellbook · minor healing'},quantity:1},
    {id:knifeId,holder:heroId,name:'Knife',gear:{width:1,stack:1,catalogue:'Knife'},quantity:1}
  ],receipts:[]}};
@@ -98,7 +98,9 @@ test('Doom produces a backlash and no Stamina change; attack has no pretend vict
  assert.equal(failed.heroCards,room.heroCards);
  assert.deepEqual(failed.rollHistory[0].rolls.map(x=>x.formula),['2d10-1','1d100','1d6']);
  const attack=await activateCrowItem(room,{...action,entryId:knifeId,stat:'agility',mode:'ranged'},true,options(9,9));
- assert.equal(attack.heroCards,room.heroCards);
+ assert.notEqual(attack.heroCards,room.heroCards);
+ assert.equal(attack.heroCards[0].crow.handEntry2,undefined);
+ assert.equal(attack.inventory.entries.find(entry=>entry.id===knifeId).holder,attack.expedition.stores[0].id);
  assert.equal(attack.rollHistory[0].activation.amount,5);
  assert.equal(attack.rollHistory[0].activation.mode,'ranged');
  const packed=roomFixture();delete packed.heroCards[0].crow.handEntry1;packed.heroCards[0].crow.slotEntry1=bookId;
@@ -268,4 +270,111 @@ test('chat reports the exact selected Crows weapon mode range in Russian and Eng
   }
   assert.ok(crowItemActivationText({...attack,item:'crow-pt3-item-shortbow',mode:'ranged'},[],'en').includes('Range: 10 sq.'));
   assert.ok(!crowItemActivationText({...attack,item:'Spellbook · minor healing',mode:undefined,effect:'healing',applied:2},[],'ru').includes('Дальность:'));
+});
+
+test('thrown objects are stored recoverably at the actual battle hex, hit or miss, one copy only with durable replay',async()=>{
+ const room=roomFixture(), sceneId=crypto.randomUUID();
+ room.battleScene={id:sceneId,status:'active',hex:{q:3,r:2},participants:[{kind:'hero',heroId,position:{col:1,row:1}}]};
+ // PT3 permits one object per hand even when knives are stackable in the
+ // pack; an independent knife in the other hand must not be lost.
+ room.inventory.entries[0]={id:bookId,holder:heroId,name:'Knife',gear:{width:1,stack:2,catalogue:'Knife'},quantity:1};
+ const shot={...action,entryId:knifeId,mode:'ranged',battleSceneId:sceneId,battleSceneStatus:'active'};
+ const miss=await activateCrowItem(room,shot,true,options(2,2));
+ assert.equal(miss.rollHistory[0].activation.effect,'miss');
+ assert.equal(miss.rollHistory[0].activation.thrown,true);
+ assert.equal(miss.heroCards[0].crow.handEntry2,undefined);
+ assert.equal(miss.heroCards[0].crow.handEntry1,bookId,'second independent knife remains held');
+ const stash=miss.expedition.stores.find(s=>s.thrownWeapons);
+ assert.deepEqual(stash.location,{q:3,r:2});assert.equal(stash.owner,'');
+ assert.equal(miss.inventory.entries.find(s=>s.id===knifeId).holder,stash.id);
+ assert.deepEqual(miss.inventory.entries.find(s=>s.id===knifeId).gear,room.inventory.entries[1].gear);
+ assert.equal(await activateCrowItem(miss,shot,true,options()),miss);
+ const lastShot={...shot,entryId:bookId,revision:miss.state.revision,requestId:crypto.randomUUID()};
+ const hit=await activateCrowItem(miss,lastShot,true,options(10,9));
+ assert.equal(hit.rollHistory[1].activation.effect,'damage');
+ assert.equal(hit.heroCards[0].crow.handEntry1,undefined);
+ assert.equal(hit.expedition.stores.filter(s=>s.thrownWeapons).length,1);
+ assert.equal(hit.inventory.entries.find(s=>s.id===bookId).holder,stash.id);
+ assert.equal(hit.inventory.entries.filter(s=>s.holder===stash.id).reduce((n,s)=>n+s.quantity,0),2);
+ assert.equal(await activateCrowItem(hit,lastShot,true,options()),hit);
+ assert.equal(await activateCrowItem(hit,{...lastShot,requestId:crypto.randomUUID(),revision:hit.state.revision},true,options()),null);
+ assert.ok(readRollHistory(JSON.parse(JSON.stringify(hit.rollHistory))));
+ assert.ok(readStoredInventory(hit.inventory,[...hit.heroCards,...hit.expedition.stores]));
+ const {readExpedition}=await import('../scripts/vtt-preview/expedition.mjs');
+ assert.ok(readExpedition(hit.expedition,hit.heroCards));
+ const {accessibleStashes}=await import('../scripts/vtt-preview/stash-access.mjs');
+ assert.deepEqual(accessibleStashes(hit,hit.heroCards),[]);
+ assert.equal(accessibleStashes(hit)[0].id,stash.id,'master can manage the remote battle hex');
+ const atBattle={...hit,state:{...hit.state,position:stash.location}};
+ assert.equal(accessibleStashes(atBattle,hit.heroCards)[0].id,stash.id);
+ const {applyCrowStock}=await import('../scripts/vtt-preview/inventory.mjs');
+ const picked=applyCrowStock(hit.inventory,hit.heroCards,[stash],{kind:'inventory-transfer',entryId:knifeId,holder:heroId,quantity:1,place:'hand:2',
+  requestId:crypto.randomUUID(),revision:hit.state.revision},'master',()=>true,hit.state.revision,undefined,undefined);
+ assert.equal(picked.heroCards[0].crow.handEntry2,knifeId);
+ assert.equal(picked.inventory.entries.find(row=>row.id===knifeId).holder,heroId);
+ const unknown=roomFixture();delete unknown.state.position;
+ assert.equal(await activateCrowItem(unknown,{...action,entryId:knifeId,mode:'ranged'},true,options()),null);
+ assert.equal(await activateCrowItem(room,{...shot,battleSceneStatus:'paused'},true,options()),null);
+});
+
+test('melee attacks never move the held object, and ammunition weapons remain held',async()=>{
+ const room=roomFixture();
+ const melee=await activateCrowItem(room,{...action,entryId:knifeId,mode:'melee'},true,options(2,2));
+ assert.equal(melee.inventory,room.inventory);assert.equal(melee.heroCards,room.heroCards);
+ assert.equal(melee.rollHistory[0].activation.thrown,undefined);
+});
+
+
+test('only occupied generated recovery stores count, even after save/reopen, with exact throw and pickup replay', async()=>{
+ const {candidateRoom,nextRoom,restoreRoom,serialiseRoom,confirmedMasterBackup,recoverMasterBackup}=await import('../scripts/vtt-preview/room-model.mjs');
+ const {regionFixture}=await import('./helpers/region-fixture.mjs');
+ const {emptyExpedition,readExpedition,expeditionView}=await import('../scripts/vtt-preview/expedition.mjs');
+ const {occupiedSharedStashCount}=await import('../scripts/vtt-preview/stash-access.mjs');
+ const save=regionFixture();save.ui.crowsEnabled=true;
+ const base=candidateRoom({save,position:{q:1,r:0},routes:[],marks:[],pois:[]},new Set());
+ let r={...base,masterKey:'m'.repeat(32),playerPath:'/play/'+'p'.repeat(22),mapDigest:await digestMap([base.state.mapMode,save.map]),retiredPlayerKeys:[],
+   heroCards:roomFixture().heroCards.map(c=>({...c,crow:{...c.crow,effort:1,maxEffort:2,speed:5,strength:1}})),inventory:roomFixture().inventory,
+   expedition:emptyExpedition()};
+ const ordinary=Array.from({length:99},(_,i)=>({id:crypto.randomUUID(),owner:'',name:`Empty ordinary ${i}`,location:{q:0,r:0}}));
+ r.expedition.stores=ordinary;
+ const count=r=>occupiedSharedStashCount(r.expedition,r.inventory,r.roster);
+ const throwAt=async r=>{const a={...action,requestId:crypto.randomUUID(),entryId:knifeId,mode:'ranged',revision:r.state.revision};return [await activateCrowItem(r,a,true,options(2,2)),a]};
+ const pick=async (r,stash)=>{const a={kind:'inventory-transfer',entryId:knifeId,holder:heroId,quantity:1,place:'hand:2',stashBasis:r.routeInputRevision??0,requestId:crypto.randomUUID(),revision:r.state.revision}; const out=await nextRoom(r,a,true,{sharedHeroControl:true,digestMap});assert.ok(out);assert.equal(out.inventory.receipts.at(-1).source,stash.id);return [out,a]};
+ const [first,firstShot]=await throwAt(r);assert.ok(first);assert.equal(count(first),100);
+ const firstStore=first.expedition.stores.find(s=>s.thrownWeapons);
+ const [picked,firstPickup]=await pick(first,firstStore);assert.equal(count(picked),99);assert.equal(await nextRoom(picked,firstPickup,true,{sharedHeroControl:true,digestMap}),picked);
+ const reopen=r=>restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),new Set());
+ r=reopen(picked);assert.equal(count(r),99);assert.equal(await activateCrowItem(r,firstShot,true,options()),r);
+ assert.equal((await nextRoom(r,firstPickup,true,{sharedHeroControl:true,digestMap})).inventory,r.inventory);
+ assert.deepEqual(expeditionView(r).stores.filter(s=>s.thrownWeapons),[]);
+ assert.ok(r.expedition.stores.some(s=>s.id===firstStore.id));
+ const moved={...r,state:{...r.state,revision:r.state.revision+1,position:{q:2,r:0}}};
+ const [second,shot]=await throwAt(moved);assert.ok(second);assert.equal(count(second),100);
+ const secondStore=second.expedition.stores.find(s=>s.thrownWeapons&&s.id!==firstStore.id);assert.ok(secondStore);
+ assert.equal(second.expedition.stores.filter(s=>!s.home&&!s.legacyShared).length,101);
+ assert.deepEqual(second.expedition.stores.filter(s=>!s.home&&!s.thrownWeapons),ordinary);
+ assert.equal(second.inventory.entries.find(row=>row.id===knifeId).holder,secondStore.id);
+ assert.equal(await activateCrowItem(second,shot,true,options()),second);
+ assert.ok(readExpedition(second.expedition,second.heroCards,second.inventory,second.roster));
+ const [secondPicked,secondPickup]=await pick(reopen(second),secondStore);r=reopen(secondPicked);
+ const backup=await confirmedMasterBackup(r,digestMap);
+ r=await recoverMasterBackup(r.masterKey,{snapshot:backup,save:r.authorSave},digestMap,new Set());
+ assert.equal(count(r),99);assert.equal(r.inventory.entries.filter(row=>row.id===knifeId).length,1);assert.equal(r.inventory.entries.find(row=>row.id===knifeId).quantity,1);
+ assert.equal((await nextRoom(r,secondPickup,true,{sharedHeroControl:true,digestMap})).inventory,r.inventory);
+ const [third,thirdShot]=await throwAt(r);assert.ok(third);assert.equal(third.expedition.stores.filter(s=>s.thrownWeapons).length,2,'same hex reuses ID');
+ assert.equal(third.inventory.entries.find(row=>row.id===knifeId).holder,secondStore.id);assert.equal(await activateCrowItem(third,thirdShot,true,options()),third);
+ const [again]=await pick(third,secondStore);r=reopen(again);
+ const create={kind:'expedition',op:'store',storeId:crypto.randomUUID(),name:'100th ordinary',revision:r.state.revision};
+ const full=await nextRoom(r,create,true,{sharedHeroControl:true,digestMap});assert.ok(full);assert.equal(count(full),100);
+ assert.ok(full.expedition.stores.some(s=>s.id===create.storeId));assert.deepEqual(full.expedition.stores.filter(s=>ordinary.some(o=>o.id===s.id)),ordinary);
+ const before=full.inventory;const [blocked]=await throwAt(full);assert.equal(blocked,null,'empty historical destination still needs one occupied slot');
+ assert.equal(await nextRoom(full,{...create,storeId:crypto.randomUUID(),revision:full.state.revision},true,{sharedHeroControl:true,digestMap}),null);
+ assert.equal(await nextRoom(full,{kind:'inventory-transfer',entryId:knifeId,holder:secondStore.id,quantity:1,requestId:crypto.randomUUID(),revision:full.state.revision},true,{sharedHeroControl:true,digestMap}),null,'stale hidden store cannot bypass capacity');
+ assert.equal(full.inventory,before);assert.equal(reopen(full).expedition.stores.filter(s=>s.thrownWeapons).length,2);
+ const atNewHex={...full,state:{...full.state,position:{q:0,r:0},revision:full.state.revision+1}};
+ const [blockedNew]=await throwAt(atNewHex);assert.equal(blockedNew,null,'new hex also cannot exceed genuinely occupied limit');
+ const assets={...r.expedition,assets:[{id:crypto.randomUUID(),holder:firstStore.id}]};
+ assert.equal(occupiedSharedStashCount(assets,r.inventory,{pets:[{stashId:secondStore.id}]}),101,'assets and stored animals count as physical contents');
+ const bad={...full,inventory:{...full.inventory,entries:full.inventory.entries.map(row=>row.id===knifeId?{...row,holder:secondStore.id}:row)}};
+ assert.throws(()=>reopen(bad),/Invalid expedition/);
 });

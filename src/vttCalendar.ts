@@ -67,6 +67,13 @@ export function readVttCalendar(value: unknown): VttCalendar | undefined {
   if (value.mode === 'date-time' && validTime(value.time)) return {mode:'date-time', date, time:value.time, ...display};
 }
 
+// Use the normalized authoritative calendar, not the room revision, as
+// the conflict boundary for an explicit edit. Chat and hero updates may
+// advance the room revision without changing what the GM is editing.
+export function sameVttCalendar(a: VttCalendar | undefined, b: VttCalendar | undefined): boolean {
+  return JSON.stringify(readVttCalendar(a)) === JSON.stringify(readVttCalendar(b));
+}
+
 export function randomVttCalendarDraft(random = Math.random): VttCalendarDraft {
   const year = Math.floor(random() * 10_001);
   let day = 1 + Math.floor(random() * (leap(year) ? 366 : 365));

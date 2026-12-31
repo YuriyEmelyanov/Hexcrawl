@@ -1,3 +1,4 @@
+import {crowNotesFit} from './crow-notes.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {readCrow} from '../../src/crowsHero.ts';
@@ -32,7 +33,7 @@ export function readCrowPortable(value) {
        !object(hero.crow)||Object.hasOwn(hero.crow,'villageId')||!rows(items,128)||!rows(pets,32)||
        !rows(cargo,128)||!rows(companions,32))return null;
     const h=readHeroCardFields(hero), crow=readCrow(hero.crow);
-    if(!h||!crow|| (hero.crow.wornItems!==undefined&&!object(hero.crow.wornItems)))return null;
+    if(!h||!crow||!crowNotesFit(h.description,crow)|| (hero.crow.wornItems!==undefined&&!object(hero.crow.wornItems)))return null;
     if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind','treasureFind'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||
       (r.equipment!==undefined&&!['armor','wearable'].includes(r.equipment))))return null;
     if(pets.some(r=>!keys(r,['id','type','label','stamina'])||!id(r.id))||

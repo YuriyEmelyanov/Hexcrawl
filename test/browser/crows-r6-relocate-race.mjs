@@ -3,7 +3,7 @@ import {freshR4,tab,btn,recordFrame} from './crows-r4-fixture.mjs';
 import {rolePane,selectRole} from './crows-day-ui.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
-const {gm,guests:[one,two],relay,errors,close}=await freshR4({heroSpecs:[{name:'Мира',owner:0},{name:'Рен',owner:1}]});
+const {gm,guests:[one,two],relay,errors,close}=await freshR4({clearWeather:true,heroSpecs:[{name:'Мира',owner:0},{name:'Рен',owner:1}]});
 const openStash=async(p,name)=>{await tab(p,'characters');await btn(p,name).click();await p.locator('[data-section=home]').click();};
 const item=(p,id)=>p.locator('[data-crow-stash-card] [data-inventory-entry="'+id+'"]');
 const create=async(p,name)=>{await btn(p,'+ Схрон').click();await p.getByLabel('Название схрона',{exact:true}).fill(name);await btn(p,'Создать схрон').click();const s=p.locator('[data-crow-stash-card]').filter({hasText:name});await s.waitFor();return s;};

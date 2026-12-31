@@ -4,7 +4,7 @@ import {preview} from 'vite';
 import {readFile,mkdir} from 'node:fs/promises';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart,chooseClearCrowsWeather} from './vtt-start.mjs';
 
 export const tab=(p,k)=>p.locator('[role=tab][data-vtt-tab="'+k+'"]').click();
 export const party=p=>p.getByRole('dialog',{name:'Отряд'});
@@ -12,7 +12,7 @@ export const waitText=(p,s)=>p.getByText(s,{exact:false}).first().waitFor();
 export const btn=(p,name)=>p.getByRole('button',{name,exact:true});
 export const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
-export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru',mapMode='crows'}={}){
+export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={width:1363,height:936},guestViewport={width:390,height:844},guestCount=2,dist=process.env.VTT_DIST_DIR??'dist',lang='ru',mapMode='crows',clearWeather=false}={}){
  const server=await preview({build:{outDir:dist},preview:{host:'127.0.0.1',port:0}});
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--disable-gpu','--renderer-process-limit=3']});
  const contexts=await Promise.all([browser.newContext({viewport:gmViewport}),...Array.from({length:guestCount},()=>browser.newContext({viewport:guestViewport,hasTouch:true,isMobile:true}))]);
@@ -27,12 +27,13 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
   const {q,r}=map.ui.selectedHex;await gm.locator('[data-selected-hex="'+q+','+r+'"]').waitFor({state:'attached'});
   await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
   await tab(gm,'settings');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang',lang);
+  if(clearWeather)await chooseClearCrowsWeather(gm);
   for(const p of guests){await p.goto(invitation.href);await tab(p,'characters');await p.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});}
   for(const spec of heroSpecs){
-   const {name,owner=0,rations=3,traits={},items=[]}=spec;
+   const {name,owner=0,rations=3,traits={},items=[],description='R4 controlled acceptance fixture'}=spec;
    const page=guests[owner],ration=crypto.randomUUID();
    const pack=[...items,...(rations?[{id:ration,name:'Ration',quantity:rations,gear:{width:1,stack:6,itemId:'crow-pt3-item-ration',catalogue:'Ration'}}]:[])];
-   const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name,description:'R4 controlled acceptance fixture',crow:{edition:'PT3',version:1,stamina:3,maxStamina:7,mind:0,strength:1,agility:2,speed:5,effort:1,maxEffort:2,cruelty:0,xp:0,level:1,restedXP:0,...(rations?{slotEntry1:ration}:{}),...traits}},items:pack,pets:[],cargo:[]};
+   const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name,description,crow:{edition:'PT3',version:1,stamina:3,maxStamina:7,mind:0,strength:1,agility:2,speed:5,effort:1,maxEffort:2,cruelty:0,xp:0,level:1,restedXP:0,...(rations?{slotEntry1:ration}:{}),...traits}},items:pack,pets:[],cargo:[]};
    await tab(page,'characters');await page.locator('.crow-create-toggle').click();
    const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/^(Загрузить|Upload|Import)$/}).click()]);
    await picker.setFiles({name:name+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});

@@ -43,6 +43,7 @@ export const publicVttAssets = [
     ['/crow-vitals.mjs', 'text/javascript; charset=utf-8', './crow-vitals.mjs'],
     ['/item-position.mjs', 'text/javascript; charset=utf-8', './item-position.mjs'],
     ['/crow-packing.mjs', 'text/javascript; charset=utf-8', './crow-packing.mjs'],
+    ['/crow-notes.mjs', 'text/javascript; charset=utf-8', './crow-notes.mjs'],
     ['/crow-sheet-edit.mjs', 'text/javascript; charset=utf-8', './crow-sheet-edit.mjs'],
     ['/crow-mobile-edit.mjs', 'text/javascript; charset=utf-8', './crow-mobile-edit.mjs'],
     ['/crow-walking.mjs', 'text/javascript; charset=utf-8', './crow-walking.mjs'],

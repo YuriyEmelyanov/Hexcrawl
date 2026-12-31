@@ -105,9 +105,15 @@ export function starterGear(name) {
 // Labels and custody counts are shared by the folio and Party. A stack is
 // one item row, a pet or vehicle one asset, and nested purse coins no row.
 export function crowStoreLabel(store,ru) {
-  if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
-  if(store.legacyShared)return ru?'Прежний общий схрон':'Former shared stash';
-  return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
+  const name=store.id==='shared'?(ru?'Общий схрон':'Shared stash'):
+    store.legacyShared?(ru?'Прежний общий схрон':'Former shared stash'):
+    store.thrownWeapons?(ru?'Брошенное оружие':'Thrown weapons'):
+    store.home&&!ru?'Home '+store.name.replace(/^Дом /,''):store.name;
+  // Only trusted master projections carry remote status. Keep guest labels
+  // unchanged and don't infer location or access from a label.
+  if(typeof store.remote!=='boolean')return name;
+  if(!store.location)return name+' · '+(ru?'Гекс не задан':'No hex set');
+  return name+' · '+store.location.q+', '+store.location.r+' · '+(store.remote?(ru?'Вне гекса отряда':'Away from party'):(ru?'Здесь':'Here'));
 }
 export function crowStoreContents(assets,storeId) {
   return assets.filter(asset=>asset.holder===storeId);
@@ -155,4 +161,14 @@ export function localCrowStock(row,ru) {
   if(definition)return definition[ru?'ru':'en'];
   const key=row.catalogue??row.gear?.catalogue;
   return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
+}
+
+// Only the two typed PT3 ration stocks may use the quick replenish path.
+export function crowRationBase(row) {
+  const gear=row?.gear;
+  if(!gear||gear.width!==1||gear.stack!==6||row.containedIn)return;
+  const itemId=gear.itemId??(gear.catalogue==='Ration'?'crow-pt3-item-ration':
+    ['Hearty ration','Hearty Ration'].includes(gear.catalogue)?'crow-pt3-item-hearty-ration':undefined);
+  if(!['crow-pt3-item-ration','crow-pt3-item-hearty-ration'].includes(itemId))return;
+  return crowPT3BaseItemById(itemId);
 }

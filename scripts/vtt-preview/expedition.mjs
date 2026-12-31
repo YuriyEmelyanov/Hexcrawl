@@ -13,7 +13,7 @@ import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from
 import {routePositions} from './room.mjs';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {defaults,palette,kinds} from '../../src/expedition.ts';
-import {accessibleStashes,localStashes} from './stash-access.mjs';
+import {accessibleStashes,localStashes,MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents,stashLocation,stashHere} from './stash-access.mjs';
 import {crowTravelProjection} from './roster.mjs';
 import {crowsPetCatalog,crowsVehicleCatalog,crowsPetCanRide} from '../../src/crowsTransport.ts';
 const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
@@ -179,9 +179,17 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  }
  return result;
  });
- const stores=accessibleStashes(room,controlled).filter(s=>!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))
- .map(({location,...s})=>({...s,...(location&&canSeeStashLocation(location)&&{location}),
-  ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})}));
+ // Empty generated recovery stashes stay in authority for receipt replay,
+ // but occupy no space in the current player's sheet.
+ const stores=accessibleStashes(room,controlled).filter(s=>(!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))&&
+   (!s.thrownWeapons||stashHasContents(s,e,room.inventory,room.roster)))
+ .map(store=>{
+  const {location:saved,remote:_derived,...s}=store;
+  const location=localStashes(room)?stashLocation(room,store):saved;
+  return {...s,...(location&&canSeeStashLocation(location)&&{location:{q:location.q,r:location.r}}),
+    ...(master&&localStashes(room)&&{remote:!stashHere(room,store)}),
+    ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})};
+ });
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});
@@ -198,17 +206,21 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  steps:(classicGuest||crows&&!master)&&!publicEdges?0:route.length,
  ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
 }
-export function readExpedition(e,cards){
+export function readExpedition(e,cards,inventory,roster){
  if(e===undefined)return;
  const hero=h=>cards.some(c=>c.id===h),seen=new Set(cards.map(c=>c.id));
  const fresh=h=>id(h)&&!seen.has(h)&&seen.add(h);
  if(!e||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
- !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||e.stores.filter(s=>!s.home&&!s.legacyShared).length>100||e.stores.filter(s=>s.legacyShared).length>1||e.stores.length>101+cards.length||e.assets.length>1000||
+ !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||occupiedSharedStashCount(e,inventory,roster)>MAX_SHARED_STASHES||e.stores.filter(s=>s.legacyShared).length>1||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
     (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow)))&&
     (s.legacyShared===undefined||(s.legacyShared===true&&!s.home&&!s.owner))&&
+    (s.thrownWeapons===undefined||(s.thrownWeapons===true&&!s.home&&!s.legacyShared&&!s.owner&&stashHex(s.location)))&&
     (s.location===undefined||stashHex(s.location)))||
+ // One generated historical holder per actual hex, reused on future throws.
+ // This prevents repeated recovery at one location from growing the save.
+ new Set(e.stores.filter(s=>s.thrownWeapons).map(s=>`${s.location.q},${s.location.r}`)).size!==e.stores.filter(s=>s.thrownWeapons).length||
  new Set(e.stores.filter(s=>s.home).map(s=>s.owner)).size!==e.stores.filter(s=>s.home).length||
  !e.assets.every(a=>fresh(a.id)&&name(a.name)&&kinds.includes(a.kind)&&num(a.speed,200)&&count(a.seats,100)&&
  (hero(a.holder)||a.holder==='shared'||e.stores.some(s=>s.id===a.holder))&&(a.creatureId===undefined?a.mountSeats===undefined:a.kind==='pet'&&animalProfile(a.creatureId,a.mountSeats))))throw Error('Invalid expedition');
@@ -280,5 +292,5 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  }else if(a.op==='remove'&&asset&&!asset.legacy){
  e.assets=e.assets.filter(x=>x.id!==asset.id);
  }else return null;
- try{return readExpedition(e,room.heroCards??[])}catch{return null}
+ try{return readExpedition(e,room.heroCards??[],room.inventory,room.roster)}catch{return null}
 }

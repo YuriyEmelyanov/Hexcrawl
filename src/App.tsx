@@ -71,7 +71,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
+import {adjustVttVillageCycle, canToggleVttCalendarPart, readVttCalendar, sameVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {VttMapEditLockTimeout, VttStorageBusyError, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt, listLocalVttRooms, listLocalVttGameAccess} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup, listVttSavedGames, renameVttSavedGame, removeVttSavedGame, indexExistingVttGame, type VttSavedGame} from './vttMapCache';
@@ -13484,9 +13484,14 @@ export function App() {
     if (!reply.ok) throw new Error('Unable to activate room');
   };
 
-  const sendVttAction = async (kind: string, options = {}) => {
+  const sendVttAction = async (kind: string, options = {}, calendarBasis?: VttCalendar) => {
     if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
+    const calendarEdit=kind==='set-calendar'&&calendarBasis!==undefined;
+    if(calendarEdit&&!sameVttCalendar(calendarBasis,vttView.calendar))return false;
+    const cycleAdjustment=kind==='adjust-village-cycle'&&!vttAsPlayer;
+    const cycleTarget=cycleAdjustment&&'delta' in options?adjustVttVillageCycle(vttView.calendar,options.delta):undefined;
+    let cycleTransportUncertain=false;
     if(kind==='complete-village-cycle'){
       const binding=vttCachedRoom.current;
       if(vttAsPlayer||documentBusy()||vttStagedRoom.current||!binding||binding.identity!==vttMapIdentity(saveForVttRoom(binding.identity)))return false;
@@ -13503,8 +13508,12 @@ export function App() {
       const postAction = (action: object) => fetchVttRoom(actionUrl, {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify(action),
-        signal: AbortSignal.timeout(kind==='battle-create'?60000:5000)});
+        signal: AbortSignal.timeout(kind==='battle-create'?60000:5000)}).catch(error=>{
+          if(cycleAdjustment)cycleTransportUncertain=true;
+          throw error;
+        });
       const action = bindDungeonRestSetting(bindCrowPace(bindLocalStashCreate(bindCrowRestCancel(bindCrowRestConfirm(bindCrowRestRequest({kind, revision: vttView.revision, ...options,
+        ...(calendarEdit&&{revision:vttView.revision}),
         ...(isRouteCommand({kind})&&Number.isSafeInteger(vttView.routeBasis)&&{routeBasis:vttView.routeBasis})},vttView.expedition),vttView.expedition),vttView.expedition),vttView.expedition,vttView),vttView.expedition),vttView);
       let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
@@ -13514,20 +13523,21 @@ export function App() {
       });
       const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowRoleRoll(action)||isCrowTreasureRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
+      const calendarRetry=calendarToggle||calendarEdit||cycleAdjustment;
       const villageVisit=isVillageVisitCommand(action);
       const villageNpcDismiss=isVillageNpcDismiss(action);
       const dungeonDuration=kind==='dungeon-clock'&&'op' in options&&options.op==='duration'&&'minutes' in options;
-      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarToggle||villageVisit||villageNpcDismiss||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
-      // A settings checkbox is a change to the current calendar display,
-      // not a timed editor draft. Registration or chat can change only the
-      // room revision. Rebase once on a definitive rejection if the entire
-      // calendar is still the exact one used to compute that toggle.
-      if(calendarToggle&&reply.status===409&&problem?.code==='room-changed'&&activeVttKey.current===vttKey){
+      let problem = (reference||recoverableRole||isRouteCommand(action)||isRelocateCommand(action)||calendarRetry||villageVisit||villageNpcDismiss||dungeonDuration) && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+      // Registration or other room writes can advance the room revision
+      // without changing the authoritative calendar. Rebase a calendar
+      // edit or a single cycle correction at most once after a definite
+      // rejection, and only while the entire original calendar matches.
+      if(calendarRetry&&reply.status===409&&problem?.code==='room-changed'&&activeVttKey.current===vttKey){
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision){
           acceptVttView(vttKey,fresh);
-          if(JSON.stringify(fresh.calendar)===JSON.stringify(vttView.calendar)){
+          if(sameVttCalendar(fresh.calendar,calendarBasis??vttView.calendar)){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
           }
@@ -13630,6 +13640,18 @@ export function App() {
       if (activeVttKey.current !== vttKey) return;
       if (battle) return false;
       if (reference) throw error;
+      if(cycleAdjustment){
+        // A lost response may follow a committed relative correction.
+        // Never send another +/- request here. Read the actual state so
+        // the GM sees the completed counter, not a stale value to repeat.
+        const current=await fetchVttRoom(new URL('/state',vttPreview.url),{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
+          .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(current&&activeVttKey.current===vttKey&&current.mapVersion===vttView.mapVersion&&
+            vttCachedRoom.current?.mapVersion===current.mapVersion&&current.revision>=vttView.revision){
+          acceptVttView(vttKey,current);
+          if(cycleTransportUncertain&&cycleTarget&&current.revision>vttView.revision&&sameVttCalendar(cycleTarget,current.calendar))return true;
+        }
+      }
       if(isCrowTreasureRoll({kind,...options})){
         // A transport failure is not a definitive rejection. Read the
         // authoritative receipt; never throw a second set of treasure dice.
@@ -18468,7 +18490,8 @@ export function App() {
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language} crows={confirmedVtt.mapMode==='crows'} classic={confirmedVtt.mapMode==='classic'}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
+            restLocked={confirmedVtt.mapMode==='crows'&&(['event','miasma'].includes(vttView?.expedition?.procedure?.rest?.phase??vttView?.expedition?.procedureRest?.phase??''))}
+            save={vttAsPlayer ? undefined : (calendar, revision, basis) => sendVttAction('set-calendar', {calendar, revision}, basis)}
             villageCycleHome={Boolean(vttView?.villageCycleHome)} completeVillageCycle={!vttAsPlayer&&confirmedVtt.mapMode==='crows'?growth=>sendVttAction('complete-village-cycle',{growth}):undefined} adjustVillageCycle={!vttAsPlayer&&confirmedVtt.mapMode==='crows'?delta=>sendVttAction('adjust-village-cycle',{delta}):undefined}/> }
             {confirmedVtt?.position&&confirmedVtt.mapMode==='crows'&&<VttDungeonClock key={'dungeon:'+vttKey}
              dungeon={vttAsPlayer?undefined:vttView?.dungeon} choices={vttAsPlayer?[]:vttView?.dungeonEntryChoices} inside={vttAsPlayer?playerProjection?.dungeonInside:vttView?.dungeonInside} onDungeon={vttAsPlayer?undefined:sendDungeon} onOpenDungeon={vttAsPlayer?undefined:openDungeonPanel} onRest={openDungeonRest}

@@ -297,14 +297,20 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let quickTimer:ReturnType<typeof setTimeout>|undefined;
   const quickToast=document.createElement('div');quickToast.className='vtt-dice-popup';quickToast.setAttribute('role','status');
   root?.append(quickToast);
-  function widgetButton(){return root?.querySelector<HTMLButtonElement>('[data-vtt-dice-widget]');}
+  function widgetButton(){
+    if(root?.hasAttribute('data-battle-open')) {
+      const field=root.querySelector<HTMLButtonElement>('[data-battle-dice-widget]');
+      if(field?.getClientRects().length)return field;
+    }
+    return root?.querySelector<HTMLButtonElement>('[data-vtt-dice-widget]');
+  }
   function layoutQuick(){
     if(quickPanel.hidden||!root)return;
     const widget=widgetButton();
     if(!widget||widget.hidden||!widget.getClientRects().length){closeQuick(false);return;}
     const r=root.getBoundingClientRect(),w=widget.getBoundingClientRect(),rail=root.querySelector('.vtt-panel-header')?.getBoundingClientRect();
     const narrow=matchMedia('(max-width:900px)').matches;
-    const viewport=root.querySelector('.map-viewport')?.getBoundingClientRect();
+    const viewport=root.querySelector(root.hasAttribute('data-battle-open')?'.battle-scene-board':'.map-viewport:not([hidden])')?.getBoundingClientRect();
     // The map and rail reserve space: never extend the dialog onto the tab
     // buttons, and keep it scrollable on a short phone.
     const bottom=Math.min(r.bottom,innerHeight,narrow&&rail?rail.top:r.bottom);
@@ -366,7 +372,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   quickClose.addEventListener('click',()=>closeQuick(),{signal:abort.signal});
   root?.addEventListener('click',event=>{
     const target=event.target as Element;
-    if(target.closest('[data-vtt-dice-widget]')){
+    if(target.closest('[data-vtt-dice-widget],[data-battle-dice-widget]')){
       if(quickPanel.hidden)openQuick();else closeQuick();
     }else if(target.closest('[data-vtt-tab]'))closeQuick(false);
   },{signal:abort.signal});
@@ -377,7 +383,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   panel.addEventListener('click',()=>queueMicrotask(syncQuick),{signal:abort.signal});
   quickPanel.addEventListener('click',()=>queueMicrotask(syncQuick),{signal:abort.signal});
   const quickFit=new ResizeObserver(layoutQuick);
-  if(root){quickFit.observe(root);const map=root.querySelector('.map-viewport');if(map)quickFit.observe(map);}
+  if(root){quickFit.observe(root);const map=root.querySelector('.map-viewport');if(map)quickFit.observe(map);const battle=root.querySelector('.battle-scene-board');if(battle)quickFit.observe(battle);}
   window.addEventListener('resize',layoutQuick,{signal:abort.signal});
   const chatTab=host.closest<HTMLElement>('[role=tabpanel]');
   const quickTabObserver=new MutationObserver(()=>{if(chatTab&&!chatTab.hidden&&!quickPanel.hidden)closeQuick(false);});
@@ -1195,7 +1201,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const showResult = fromTray ? async (response: Response) => {
       const reply: {roll?:DiceRoll} = await response.json();
       diceResult.textContent = reply.roll ? rollText(reply.roll) : label('Результат в чате', 'Result in chat');
-      if(quick)popup(diceResult.textContent);
+      if(quick&&(!root?.hasAttribute('data-battle-open')||chatTab&&!chatTab.hidden&&!root?.classList.contains('is-panel-collapsed')))popup(diceResult.textContent);
     } : undefined;
     await send(action, async response => {
       await showResult?.(response);

@@ -368,11 +368,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
     crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
-      heroes:cards,roster,tradeRecipients,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),petAct:change=>submitInventory.current(change),stashAct:stashAction,master:true});
+      heroes:cards,roster,tradeRecipients,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),petAct:change=>submitInventory.current(change),stashAct:stashAction,master:true,dungeonInside:journey?.dungeonInside});
     crowSheet.current.setActionResult(actionRecords?.find(record=>record.heroId===draft.id),openChat);
     const pending=pendingStore.current;
     if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
-  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru,actionRecords,openChat,tradeRecipients]);
+  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,journey?.dungeonInside,roster,ru,actionRecords,openChat,tradeRecipients]);
   const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
         <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}

@@ -22,7 +22,7 @@ import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
-import {accessibleStashes,localStashes,locateLegacyStashes} from './stash-access.mjs';
+import {accessibleStashes,localStashes,locateLegacyStashes,MAX_SHARED_STASHES,occupiedSharedStashCount} from './stash-access.mjs';
 import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
@@ -812,7 +812,7 @@ export function roomView(room, master, linkOrigin, playerId) {
             ...(names&&{names})};
         })
       }),
-      ...(state.mapMode==='classic'&&{classicInventory:classicInventoryProjection(room,active,inventoryRows(inventory,undefined,room.referenceLibrary))}),
+      ...(state.mapMode==='classic'&&{classicInventory:classicInventoryProjection(room,active,inventoryRows(inventory,undefined,room.referenceLibrary),expedition.stores)}),
       ...(room.inventory && {inventory:inventoryRows(state.mapMode === 'crows' ? projectCrowCarriedInventory(inventory,room.roster) : inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(displayWeather && {weather:displayWeather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room, {master:true,visit})), marks: room.marks, routes: room.routes,
@@ -1598,6 +1598,10 @@ export async function nextRoom(room,action,master,options={}) {
   if(normalized.state.mapMode==='crows'&&normalized.state.position&&normalized.calendar&&normalized.calendar.villageCycleAnchor===undefined)
     normalized={...normalized,calendar:anchorVttVillageCycle(normalized.calendar)};
   let next=await nextRoomAction(normalized,action,master,options);
+  // Every custody path (including a stale hidden generated holder ID) must
+  // obey the same physical capacity without discarding history or items.
+  if(next&&(next.expedition!==normalized.expedition||next.inventory!==normalized.inventory||next.roster!==normalized.roster)&&
+    occupiedSharedStashCount(next.expedition,next.inventory,next.roster)>MAX_SHARED_STASHES)return null;
   if(next?.dungeon&&!validDungeonContext(next)){options.rejected?.('dungeon-douse-first');return null;}
   if(next?.state.mapMode==='crows'&&next.state.position&&next.calendar&&next.calendar.villageCycleAnchor===undefined)
     next={...next,calendar:anchorVttVillageCycle(next.calendar)};
@@ -1648,7 +1652,14 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     return changeDungeon(room,action,true,{now,random,rejected});
   }
   if(action.kind==='adjust-village-cycle'){
-    if(!master||room.state.mapMode!=='crows'||!room.state.position||action.revision!==room.state.revision)return null;
+    if(!master||room.state.mapMode!=='crows'||!room.state.position||![-1,1].includes(action.delta))return null;
+    if(action.revision!==room.state.revision){
+      // A stale relative correction cannot be applied by the authority.
+      // Let the client rebase once only if its exact calendar basis still
+      // matches. Invalid/future requests remain ordinary rejections.
+      if(Number.isSafeInteger(action.revision)&&action.revision<room.state.revision)rejected?.('room-changed');
+      return null;
+    }
     const calendar=adjustVttVillageCycle(room.calendar,action.delta);if(!calendar)return null;
     return {...room,calendar,state:nextPlaybackRevision(room.state)};
   }
@@ -2155,6 +2166,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     const canManage = holder => !inactive.has(holder)&&(allStashIds.has(holder)
       ?stores.some(s=>s.id===holder):classicH?classicH.some(h=>h.id===holder):master || controlsHero(room.heroAccess, holder, player.id));
     if(room.state.mapMode==='crows'){
+      if(action.kind==='inventory-replenish'&&room.dungeon&&!room.inventory?.receipts.some(r=>r.id===action.requestId))return null;
       if(action.kind==='inventory-transfer'&&action.stashBasis!==undefined){
         const receipt=room.inventory?.receipts.find(r=>r.id===action.requestId);
         const source=receipt?.source??room.inventory?.entries.find(row=>row.id===action.entryId)?.holder;
@@ -2657,6 +2669,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const pets=classic?(expedition?.assets??[]).filter(asset=>asset.kind==='pet'):[];
   let inventory = readStoredInventory(snapshot.inventory,[...heroCards,...(expedition?.stores??[]),...pets],classic);
   let roster = state.mapMode === 'crows' ? readStoredRoster(snapshot.roster, heroCards) : undefined;
+  if(occupiedSharedStashCount(expedition,inventory,roster)>MAX_SHARED_STASHES)throw Error('Invalid expedition');
   if(roster?.pets?.some(p=>p.stashId&&p.stashId!=='shared'&&!expedition?.stores.some(s=>s.id===p.stashId)))
     throw Error('Invalid saved Crows pet location');
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);

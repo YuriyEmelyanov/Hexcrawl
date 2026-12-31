@@ -18,7 +18,7 @@ export function classicHolders(cards, expedition, include = () => true, visibleS
   const stores=visibleStores.filter(s=>!s.owner||active.has(s.owner));
   const parents=new Set([...active,...stores.map(s=>s.id)]);
   return [...cards.filter(card=>active.has(card.id)).map(c=>({id:c.id,name:c.name,kind:'pack'})),
-    ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash',...(s.legacyShared&&{legacyShared:true})})),
+    ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash',...(s.legacyShared&&{legacyShared:true}),...(typeof s.remote==='boolean'&&{remote:s.remote,...(s.location&&{location:s.location})})})),
     ...(expedition?.assets??[]).filter(a=>a.kind==='pet'&&parents.has(a.holder))
       .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet',...(a.creatureId&&{creatureId:a.creatureId,mountSeats:a.mountSeats})}))];
 }
@@ -65,8 +65,8 @@ export function readClassicEntry(entry, classic) {
   return {slot:entry.slot,...(definition&&{definitionId:definition.id}),...(entry.worn&&{worn:true})};
 }
 
-export function classicInventoryProjection(room, cards, projectedRows) {
-  return classicHolders(cards,room.expedition,()=>true,accessibleStashes(room,cards)).map(holder=>{
+export function classicInventoryProjection(room, cards, projectedRows, visibleStores=accessibleStashes(room,cards)) {
+  return classicHolders(cards,room.expedition,()=>true,visibleStores).map(holder=>{
     const {count,assigned}=classicSlotView({...room.inventory,entries:projectedRows},holder.id);
     return {...holder,slotCount:count,slots:[...assigned].map(([slot,entry])=>({slot,entry}))};
   });

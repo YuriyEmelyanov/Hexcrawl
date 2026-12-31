@@ -2,7 +2,8 @@ import {useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowOwnedTraits,crowBowRangeTraits} from './crow-traits.mjs';
 import {crowAmmoCapacity,crowAmmoId} from './crow-weapon-recipes.mjs';
 import {crowItemActivationPlan, crowSpellbookRecipe, resolveCrowItemActivation} from './crow-item-activation.mjs';
-import {crowCarriedInventory} from './inventory.mjs';
+import {crowCarriedInventory,retainCrowEquipment} from './inventory.mjs';
+import {defaults} from '../../src/expedition.ts';
 import {crowPlacement} from './crow-packing.mjs';
 import {archivedRoll} from './roll-history.mjs';
 import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
@@ -10,6 +11,7 @@ import {changeCrowSheet} from '../../src/vttHeroCards.ts';
 import {nextPlaybackRevision} from './room.mjs';
 import {findHeroPlayer,controlsHero} from './hero-access.mjs';
 import {battleHeroActionVisibility} from './battle-scene.mjs';
+import {MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents} from './stash-access.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const isCrowActivationGear=(gear)=>Boolean(crowSpellbookRecipe(gear));
@@ -63,6 +65,31 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   const ammo=weapon?.ammo&&stock.find(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
     (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
   if(weapon?.ammo&&!ammo)return null;
+  // PT3 Rules, Making Attacks/Ranged Attacks: a ranged attack with a
+  // thrown weapon commits the one thrown object even on a miss, but it
+  // remains recoverable. There is no prescribed landing square. Use the
+  // actual battle hex (or current party hex for a sheet attack), never a
+  // route proposal, inspected location or fabricated target.
+  let thrownStore,expedition=room.expedition;
+  const thrown=weapon&&plan.mode==='ranged'&&!weapon.ammo;
+  if(thrown){
+    const hex=(action.battleSceneId!==undefined?room.battleScene?.hex:undefined)??room.state.position;
+    if(!hex||!Number.isSafeInteger(hex.q)||!Number.isSafeInteger(hex.r)||room.cells&&!room.cells.has(hex.q+','+hex.r))return null;
+    // Refuse an unavailable destination before rolling; never destroy stock.
+    expedition=expedition??{...defaults,miles:true,profiles:[],assets:[],stores:[]};
+    const stored=room.inventory.entries.find(entry=>entry.id===entryId);
+    if(!stored||stored.holder!==id||stored.quantity<1||stored.quantity>1&&room.inventory.entries.some(entry=>entry.id===requestId))return null;
+    thrownStore=expedition.stores.find(store=>store.thrownWeapons&&!store.owner&&
+      store.location?.q===hex.q&&store.location?.r===hex.r);
+    if((!thrownStore||!stashHasContents(thrownStore,expedition,room.inventory,room.roster))&&
+      occupiedSharedStashCount(expedition,room.inventory,room.roster)>=MAX_SHARED_STASHES)return null;
+    if(!thrownStore){
+      const storeId=crypto.randomUUID();
+      if([...(room.heroCards??[]),...expedition.stores,...expedition.assets,...room.inventory.entries,...(room.roster?.pets??[]),...(room.roster?.vehicles??[])].some(item=>item.id===storeId)||storeId===requestId)return null;
+      thrownStore={id:storeId,owner:'',name:'Брошенное оружие',thrownWeapons:true,location:{q:hex.q,r:hex.r}};
+      expedition={...expedition,stores:[...expedition.stores,thrownStore]};
+    }
+  }
   const outcome=resolveCrowItemActivation(plan,roll);
   if(!outcome)return null;
   const {effect,tier,critical,doom,remainingUsageDice,dismember,rolls}=outcome;
@@ -80,15 +107,25 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   const ammoRemaining=ammo?(ammo.gear.ammoRemaining??crowAmmoCapacity(ammo.gear))-1:undefined;
   if(ammo)inventory={...inventory,entries:inventory.entries.map(entry=>entry.id===ammo.id?
     {...entry,gear:{...entry.gear,ammoRemaining}}:entry)};
+  if(thrownStore){
+    const entry=inventory.entries.find(item=>item.id===entryId);
+    // Keep a sole item's identity; a split preserves its metadata and the
+    // other held/cargo copy. An exhausted hand is normalized atomically.
+    const entries=entry.quantity===1?inventory.entries.map(item=>item===entry?{...item,holder:thrownStore.id}:item)
+      :[...inventory.entries.map(item=>item===entry?{...item,quantity:item.quantity-1}:item),
+        {...entry,id:requestId,holder:thrownStore.id,quantity:1}];
+    inventory={...inventory,entries};
+    heroCards=retainCrowEquipment(heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary);
+  }
   if(remainingUsageDice===0)inventory={...inventory,entries:inventory.entries.map(entry=>entry.id===entryId?
     {...entry,gear:{...entry.gear,usageDice:0}}:entry)};
   const history=archivedRoll({at:now(),kind:'crow-item',visibility,rolls},eventId,undefined,{actor:{role:master?'master':'player',name:hero.name},positions:[]});
   if(!history)return null;
   const rangeTraits=crowBowRangeTraits(hero.crow,weapon,plan.mode).map(t=>t.id);
   const activation={...(plan.hirelingRange&&{hirelingRange:plan.hirelingRange}),...(rangeTraits.length&&{rangeTraits}),hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
-    ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
+    ...(plan.mode&&{mode:plan.mode}),...(thrownStore&&{thrown:true}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
   if(miasmaEdgeCount(hero.crow))heroCards=heroCards.map(c=>c.id===id?{...c,crow:useMiasmaEdges(c.crow),revision:c.revision+(c===hero?1:0)}:c);
-  return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),
+  return {...room,inventory,heroCards,...(thrownStore&&{expedition}),state:nextPlaybackRevision(room.state),
     rollHistory:[...(room.rollHistory??[]),{...history,activation,activationHeroId:id,activationRequest:change}]};
 }

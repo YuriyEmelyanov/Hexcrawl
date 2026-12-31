@@ -19,10 +19,11 @@ import {crowItemNames,crowPT3InventoryItems,crowPT3BaseItemById} from './crow-pt
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
-import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace} from './crow-packing.mjs';
+import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace,crowRationBase} from './crow-packing.mjs';
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {createCompendiumItemDetail} from './compendium-item.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
+import {crowNotesLength} from './crow-notes.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 
@@ -470,7 +471,7 @@ export function createCrowSheet(host, ru) {
       input.min = String(min);
       input.max = key==='xp'?String(Number.MAX_SAFE_INTEGER):'9999';
       input.step = '1';
-    } else input.maxLength = key==='notes'?10000:500;
+    } else input.maxLength = key==='notes'?crowNotesLength:500;
     label.append(input);
     if (['ad','maxAd'].includes(key)) input.readOnly=true;
     else if (typeof min === 'number') attributes.append(label);
@@ -1092,7 +1093,7 @@ export function createCrowSheet(host, ru) {
   }
 
   function refreshCarrying() {
-    const {id,rows,stores,assets,heroes,roster,links,act,revision,stashAct,master,tradeRecipients}=carrying;
+    const {id,rows,stores,assets,heroes,roster,links,act,revision,stashAct,master,tradeRecipients,dungeonInside}=carrying;
     playPack.hidden=!id||section==='about'||section==='pets';
     if(section!=='home'||!id||!stashAct)placesNav.replaceChildren();
     if(section==='pets'){refreshPets();return;}
@@ -1125,7 +1126,7 @@ export function createCrowSheet(host, ru) {
       const coords=location=>location.q+', '+location.r;
       const hint=document.createElement('small');hint.dataset.crowStashLocation='';
       const position=stores.find(store=>store.location)?.location;
-      hint.textContent=tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.insertBefore(hint,retainedEditor??null);
+      hint.textContent=master?tr('Все схроны','All stashes'):tr('Схроны в текущем гексе','Stashes in this hex')+(position?' · '+coords(position):'');placesNav.insertBefore(hint,retainedEditor??null);
       const add=control(tr('+ Схрон','+ Stash'),()=>{
         stashDraft=stashDraft?undefined:{id:crypto.randomUUID(),name:''};stashStatus='';refreshCarrying();
         placesNav.querySelector('[data-crow-stash-name]')?.focus({preventScroll:true});
@@ -1500,6 +1501,27 @@ export function createCrowSheet(host, ru) {
       toggle.setAttribute('aria-pressed',String(isWorn));
       return toggle;
     }
+    function rationAdd(row,place){
+      const ration=crowRationBase(row);
+      if(!ration||visibleStore||!place||row.holder!==id)return;
+      // Do not mix separately tracked dungeon lots or pet-reserved stock.
+      // An overflowing stack starts a separate lot in the first free slot.
+      const canMerge=!dungeonInside&&!row.dungeonFind&&!row.treasureFind&&
+        !place.startsWith('hand:')&&row.quantity<ration.stack&&!(roster?.cargo??[]).some(x=>x.entryId===row.id);
+      const nextPlace=canMerge?undefined:crowAvailablePlaces(confirmed,own,{id:'new-ration',quantity:1,gear:{width:ration.slots,stack:ration.stack}})[0];
+      const focus='replenish:'+row.id;
+      const add=enable(control('+1',()=>{if(add.disabled||moving)return;
+        void send(canMerge?{kind:'inventory-replenish',entryId:row.id,quantity:1}:
+          {kind:'inventory-add',holder:id,itemId:ration.id,quantity:1,place:nextPlace},focus);
+      }));
+      add.className='crow-ration-add';add.dataset.crowRationAdd=row.id;add.dataset.crowPackFocus=focus;
+      add.disabled=disabled||moving||(!canMerge&&!nextPlace);
+      add.setAttribute('aria-label',tr('Добавить 1: ','Add 1: ')+localCrowStock(row,ru));
+      add.title=canMerge?tr('Добавить один рацион в стопку','Add one ration to the stack'):
+        nextPlace?tr('Добавить в отдельную свободную ячейку','Add to a separate free slot'):
+          tr('Нет свободной ячейки','No free slot');
+      return add;
+    }
     function card(row,place,magicOnly=false){
       const id=row?.id;
       const anchor=place&&row?occupied.get(place)?.place:undefined;
@@ -1601,10 +1623,12 @@ export function createCrowSheet(host, ru) {
           event.preventDefault();draggingEntry=undefined;void makeMove(source,holder,undefined,source.quantity);
         };
       }
+      const replenish=row&&isAnchor?rationAdd(row,place):undefined;
       if(place?.startsWith('pack:')){
         const cell=slotWithWound(button,place.slice(5));
         const wear=row&&isAnchor?wearButton(row,place):undefined;
         if(wear){cell.classList.add('crow-slot-with-armor');cell.insertBefore(wear,cell.lastElementChild);}
+        if(replenish){cell.classList.add('crow-slot-with-ration');cell.insertBefore(replenish,cell.lastElementChild);}
         children.push(cell);
       }else{
         const quick=row&&isAnchor?slotActivation(row,place):undefined;
@@ -1617,8 +1641,9 @@ export function createCrowSheet(host, ru) {
           quick.ondragleave=event=>{if(!hand.contains(event.relatedTarget))button.ondragleave?.(event);};
           quick.ondrop=event=>button.ondrop?.(event);
           }
-          hand.append(button);if(quick)hand.append(quick);children.push(hand);
-        }else children.push(button);
+          hand.append(button);if(quick)hand.append(quick);if(replenish){hand.classList.add('crow-ration-slot');hand.append(replenish);}children.push(hand);
+        }else if(replenish){const wrap=document.createElement('div');wrap.className='crow-ration-slot';wrap.append(button,replenish);children.push(wrap);}
+        else children.push(button);
       }
       if(row&&isAnchor&&selected?.id===id)inline(children,row,place,magicOnly);
     }
@@ -1914,6 +1939,7 @@ export function createCrowSheet(host, ru) {
     }
     const display=section==='home'?ordered(home?[home,...stores.filter(store=>store!==home)]:stores,'stashes').map(store=>{
       const article=document.createElement('article');article.className='crow-stash-card crow-carry-zone';article.dataset.crowStashCard=store.id;
+      if(master&&typeof store.remote==='boolean')article.dataset.stashRemote=String(store.remote);
       const content=document.createElement('div');content.className='crow-stash-content';
       const grid=document.createElement('div');grid.className='crow-position-grid';grid.append(...renderCarryZone(store.id));content.append(grid);
       listHeader(article,'stashes',store.id,storeLabel(store)+' · '+crowStoreContents(assets,store.id).length,content,store.id===home?.id?{crowHome:store.id}:{});
@@ -2039,7 +2065,7 @@ export function createCrowSheet(host, ru) {
         speedReason.hidden = true;
       }
       for (const [key,input] of inputs) {
-        const value = key==='notes'&&playing?crowUnifiedNotes(legacyDescription,crow?.notes):localCrowProfile(crow,key,ru);
+        const value = key==='notes'&&playing?crowUnifiedNotes(legacyDescription,crow?.notes,crow?.temporaryEffects):localCrowProfile(crow,key,ru);
         if (input.type === 'checkbox') input.checked = value === 1;
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
@@ -2087,7 +2113,7 @@ export function createCrowSheet(host, ru) {
     },
     setInventory(model) {
       if(carrying?.id!==model?.id){placesNav.replaceChildren();actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;magicPicker=false;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
-      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.dungeonInside,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
@@ -2112,8 +2138,8 @@ export function createCrowSheet(host, ru) {
           if (input.checked === (previous[key] === 1)) input.checked = next?.[key] === 1;
         } else {
           const empty = input.tagName === 'SELECT' ? '0' : '';
-          const before=key==='notes'?crowUnifiedNotes(previousDescription,previous?.notes):localCrowProfile(previous,key,ru);
-          const after=key==='notes'?crowUnifiedNotes(legacyDescription,next?.notes):localCrowProfile(next,key,ru);
+          const before=key==='notes'?crowUnifiedNotes(previousDescription,previous?.notes,previous?.temporaryEffects):localCrowProfile(previous,key,ru);
+          const after=key==='notes'?crowUnifiedNotes(legacyDescription,next?.notes,next?.temporaryEffects):localCrowProfile(next,key,ru);
           if (input.value === String(before ?? empty)) input.value = String(after ?? empty);
         }
       }
@@ -2211,7 +2237,12 @@ export function createCrowSheet(host, ru) {
       let updated = {...profile, version:1, edition:'PT3'};
       const rules={...profile?.rules};
       for (const [key,input] of inputs) {
-        if(key==='notes'&&playing&&input.value===(crowUnifiedNotes(legacyDescription,profile?.notes)??''))continue;
+        if(key==='notes'&&playing){
+          if(input.value===(crowUnifiedNotes(legacyDescription,profile?.notes,profile?.temporaryEffects)??''))continue;
+          // Only an explicit note edit retires the hidden legacy field. A
+          // profile read or unrelated save must not discard old manual text.
+          delete updated.temporaryEffects;
+        }
         const picked=ruleSelections.get(key);
         if(picked&&input.value===(picked.visible??'')){
           if(picked.value!==null)updated[key]=picked.value;else delete updated[key];

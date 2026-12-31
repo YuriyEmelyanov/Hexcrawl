@@ -54,16 +54,26 @@ try {
  const until=Date.now()+10000;while(!relay.commands.some(c=>c.kind==='inventory-transfer'&&c.status===409)&&Date.now()<until)await new Promise(r=>setTimeout(r,50));
  const transfer=relay.commands.filter(c=>c.kind==='inventory-transfer');assert.ok(transfer.some(x=>x.status===409),'held remote withdrawal rejected by host');
  assert.equal(await card(owner,'Дом Мира').count(),0);assert.equal(await owner.locator('[data-inventory-entry="'+privateItem+'"]').count(),0);
- await openStash(gm,'Мира');assert.equal(await gm.locator('[data-crow-stash-card]').count(),0,'GM cannot access other hex storage');
+ await openStash(gm,'Мира');
+ const remote=card(gm,'Личный клад А');await remote.waitFor();
+ assert.equal(await remote.getAttribute('data-stash-remote'),'true');
+ assert.match(await remote.innerText(),/2, 0 · Вне гекса отряда/);
+ const amendedItem=await add(gm,remote,'Мастер добавил удалённо');
+ assert.equal(await owner.locator('[data-inventory-entry="'+amendedItem+'"]').count(),0);
+ assert.equal(await other.locator('[data-inventory-entry="'+amendedItem+'"]').count(),0);
+ await recordFrame(gm,'stash-master-remote');
  await recordFrame(owner,'stash-owner-away');
  await Promise.all([gm.reload(),owner.reload(),other.reload()]);await waitVttResume(gm);
  await openStash(owner,'Мира');await openStash(other,'Рен');await openStash(gm,'Мира');
- for(const p of [owner,other,gm])assert.equal(await p.locator('[data-crow-stash-card]').count(),0);
+ for(const p of [owner,other])assert.equal(await p.locator('[data-crow-stash-card]').count(),0);
+ await card(gm,'Личный клад А').locator('[data-inventory-entry="'+amendedItem+'"]').waitFor();
  const bId=await create(owner,'Личный клад Б');await card(owner,'Личный клад Б').waitFor();await card(gm,'Личный клад Б').waitFor();
  await moveParty('2,0');
  await card(owner,'Личный клад А').waitFor();await card(other,'Общий у лагеря').waitFor();
  assert.equal(await card(owner,'Личный клад Б').count(),0);assert.equal(await owner.locator('[data-crow-stash-card="'+bId+'"]').count(),0);
  assert.equal(await card(owner,'Личный клад А').locator('[data-inventory-entry="'+privateItem+'"]').count(),1);
+ assert.equal(await card(owner,'Личный клад А').locator('[data-inventory-entry="'+amendedItem+'"]').count(),1);
+ await openStash(gm,'Мира');await card(gm,'Личный клад А').waitFor();assert.equal(await card(gm,'Личный клад А').getAttribute('data-stash-remote'),'false');
  assert.equal(await owner.locator('[data-crow-stash-card="'+homeId+'"]').locator('[data-inventory-entry="'+homeItem+'"]').count(),1);
  assert.equal(await card(other,'Общий у лагеря').locator('[data-inventory-entry="'+publicItem+'"]').count(),1);
  assert.equal(await card(other,'Личный клад А').count(),0);
@@ -72,5 +82,5 @@ try {
  assert.equal(await dialog.locator('.jr-caches').count(),0);assert.doesNotMatch(await dialog.innerText(),/Личный клад|Общий у лагеря|Дом Мира/);
  await recordFrame(owner,'stash-party-no-storage');
  assert.deepEqual(errors,[]);
- console.log('PASS Crows: private home and local stores, shared explicit GM stash, two guests, held withdrawal 409 after actual move, no remote access even GM, F5+return same ids and stock, no party storage section.');
+ console.log('PASS Crows: private home and local stores, shared explicit GM stash, two guests, held withdrawal 409 after actual move, GM remote label and edit, guests denied, F5+return same ids and stock, no party storage section.');
 } finally {await close();}

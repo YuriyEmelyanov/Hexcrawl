@@ -509,9 +509,10 @@ export function setupRoomView({
           controls.append(qty,send);item.append(label,price,controls);parent.append(item);
         };
         const saleContainers=[];
-        for(const [index,b] of (selected.buildings??[]).entries()){
+        for(const b of (selected.buildings??[])){
           const details=document.createElement('details'),summary=document.createElement('summary');details.dataset.institution=b.type;summary.textContent=(ru?b.ru:b.en)+' · '+(ru?'уровень ':'level ')+b.level;details.append(summary);
-          details.open=sameVisit?openTypes.has(b.type):index===0;
+          // Start every institution collapsed; only keep an explicit opening within this visit.
+          details.open=openTypes.has(b.type);
           const sell=document.createElement('div');saleContainers.push({sell,b});details.append(sell);
           const rows=options.filter(o=>o.type===b.type);
           const stock=merchandise.filter(o=>o.type===b.type);

@@ -2,6 +2,7 @@ import {classicCreatureCatalog,getClassicCreature} from './creature-catalog.mjs'
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemView} from './crow-item-catalogue.mjs';
 import {classicItemActionText} from './classic-inventory.mjs';
+import {crowStoreLabel} from './crow-packing.mjs';
 import {paintItemPosition} from './item-position.mjs';
 
 const el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
@@ -150,15 +151,15 @@ export function mountClassicInventory(host, makePicker) {
     grid.replaceChildren();
     host.hidden=!model||sectionName==='about';
     if(host.hidden)return;
-    if(sectionName==='stashes'){const label=el('small');label.textContent=msg('Схроны в текущем гексе','Stashes in this hex');manage.append(label);}
+    if(sectionName==='stashes'){const label=el('small');label.textContent=model.master?msg('Все схроны','All stashes'):msg('Схроны в текущем гексе','Stashes in this hex');manage.append(label);}
     management(sectionName==='stashes'?'stash':sectionName==='pets'?'pet':undefined);
     const newDraft=manage.querySelector('input[type=text],input:not([type])');
     if(newDraft&&draftValue!==undefined){newDraft.value=draftValue;if(restoreDraft)newDraft.focus({preventScroll:true});}
-    const visibleParent=new Set([model.hero,...model.holders.filter(h=>h.kind==='stash'&&(!h.owner||h.owner===model.hero)).map(h=>h.id)]);
+    const visibleParent=new Set([model.hero,...model.holders.filter(h=>h.kind==='stash'&&(model.master||!h.owner||h.owner===model.hero)).map(h=>h.id)]);
     let hasHolder=false;
     for(const holder of model.holders){
       if(holder.kind==='pack'&&holder.id!==model.hero)continue;
-      if(holder.owner&&holder.kind==='stash'&&holder.owner!==model.hero)continue;
+      if(!model.master&&holder.owner&&holder.kind==='stash'&&holder.owner!==model.hero)continue;
       if(holder.kind==='pet'&&!visibleParent.has(holder.owner))continue;
       if(sectionName==='play'&&(holder.kind==='stash'||holder.kind==='pet'&&holder.owner!==model.hero))continue;
       if(sectionName==='stashes'&&(holder.kind==='pack'||holder.kind==='pet'&&holder.owner===model.hero))continue;
@@ -166,7 +167,8 @@ export function mountClassicInventory(host, makePicker) {
       hasHolder=true;
       const section=el('article','crow-carry-zone');
       section.dataset.classicHolder=holder.id;
-      const caption=holder.kind==='pack'?msg('Рюкзак','Backpack'):holder.legacyShared?msg('Прежний общий схрон','Former shared stash'):holder.name||msg('Схрон','Stash');
+      const caption=holder.kind==='pack'?msg('Рюкзак','Backpack'):holder.kind==='stash'?crowStoreLabel(holder,ru()):holder.name||msg('Схрон','Stash');
+      if(holder.kind==='stash'&&model.master&&typeof holder.remote==='boolean')section.dataset.stashRemote=String(holder.remote);
       const header=el('div',holder.kind==='pack'?'classic-slot-heading':'crow-storage-heading');
       const addSlot=button('+',()=>send({kind:'classic-inventory-resize',holder:holder.id}));
       addSlot.setAttribute('aria-label',msg('+ Слот','+ Slot'));addSlot.title=msg('Добавить слот','Add slot');
@@ -196,8 +198,8 @@ export function mountClassicInventory(host, makePicker) {
         const location=el('label','crow-pet-compact');
         const options=el('select');options.disabled=busy||model.disabled;
         options.setAttribute('aria-label',msg('Место питомца · ','Pet location · ')+caption);
-        for(const target of model.holders.filter(h=>h.kind==='pack'||h.kind==='stash'&&(!h.owner||h.owner===model.hero))){
-          options.append(new Option(target.name||msg('Общий схрон','Shared stash'),target.id));
+        for(const target of model.holders.filter(h=>h.kind==='pack'||h.kind==='stash'&&(model.master||!h.owner||h.owner===model.hero))){
+          options.append(new Option(target.kind==='stash'?crowStoreLabel(target,ru()):target.name||msg('Общий схрон','Shared stash'),target.id));
         }
         options.value=holder.owner;
         options.onchange=()=>void manageHolder({op:'move',asset:holder.id,holder:options.value});
@@ -267,7 +269,7 @@ export function mountClassicInventory(host, makePicker) {
           selected={id:entry.id,holder:holder.id,slot:index};render();
         });
         transfer.setAttribute('aria-pressed',String(active));controls.append(transfer);
-        const recipients=[...new Map([...(model.recipients??[]),...model.holders.filter(h=>h.kind==='stash').map(h=>({id:h.id,name:h.name}))].map(row=>[row.id,row])).values()].filter(row=>row.id!==holder.id);
+        const recipients=[...new Map([...(model.recipients??[]),...model.holders.filter(h=>h.kind==='stash').map(h=>({id:h.id,name:crowStoreLabel(h,ru())}))].map(row=>[row.id,row])).values()].filter(row=>row.id!==holder.id);
         if(recipients.length)controls.append(details(msg('Передать','Transfer'),recipients,msg('Получатель','Recipient'),
           (target,quantity)=>send({kind:'classic-inventory-transfer',entryId:entry.id,holder:target,quantity}),entry.quantity));
         if(model.links?.length||entry.cardId)controls.append(details(msg('Связать с карточкой','Link item card'),

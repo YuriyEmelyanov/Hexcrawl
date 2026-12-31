@@ -9,14 +9,22 @@ const balance=bundle=>bundle.items.filter(x=>x.name==='gc').reduce((n,x)=>n+x.qu
 const row=(p,id)=>smith(p).locator(`[data-merchandise-id="crow-pt3-item-${id}"]`);
 const visit=()=>gm.getByRole('button',{name:/^Войти ·/});
 let stage='before';try{
+ await a.setViewportSize({width:1363,height:936});
  for(const p of [a,b]){await point(p).click();assert.equal(await service(p).isVisible(),false);}
  await visit().click();await gm.getByRole('button',{name:/^Выйти ·/}).waitFor();
- for(const p of [a,b]){await service(p).waitFor();assert.equal(await smith(p).evaluate(x=>x.open),true);}
+ for(const p of [a,b]){
+  await service(p).waitFor();
+  assert.deepEqual(await service(p).locator('details[data-institution]').evaluateAll(xs=>xs.map(x=>[x.dataset.institution,x.open])),[['smithy',false],['shop',false],['alchemyLab',false]],`all institutions initially collapsed at ${p.viewportSize().width}px`);
+  assert.equal(await row(p,'sword').isVisible(),false,'smithy items hidden until explicit click');
+  await smith(p).locator('summary').click();assert.equal(await row(p,'sword').isVisible(),true);
+ }
+ assert.equal(await gm.locator('#point-services').count(),0,'guest commerce controls not mounted in GM editor');
  stage='filtered stock and own gold';assert.match(await service(a).locator('[data-commerce-gold]').innerText(),/50/);assert.match(await service(b).locator('[data-commerce-gold]').innerText(),/5/);
  assert.equal(await smith(a).locator('[data-merchandise-id="crow-pt3-item-bear-trap"]').count(),0);
  await alchemy(a).locator('summary').click();assert.equal(await alchemy(a).locator('[data-merchandise-id="crow-pt3-item-strong-poison"]').count(),1);assert.equal(await alchemy(a).locator('[data-merchandise-id="crow-pt3-item-greater-healing-potion"]').count(),0);
  assert.equal(await row(b,'sword').getByRole('button',{name:'Купить'}).isDisabled(),true);
  stage='purchase';await row(a,'sword').getByRole('button',{name:'Купить'}).click();await service(a).locator('[data-commerce-gold]').filter({hasText:'38'}).waitFor();
+ assert.equal(await smith(a).evaluate(x=>x.open),true,'purchase refresh preserves explicit smithy opening');assert.equal(await shop(a).evaluate(x=>x.open),false,'purchase refresh does not open other merchants');
  const buy=relay.commands.filter(c=>c.kind==='crow-institution-purchase');assert.equal(buy.filter(c=>c.status===200).length,1);
  await recordFrame(a,'commerce-v39-smithy');
  stage='sale only correct merchant';await shop(a).locator('summary').click();assert.equal(await shop(a).locator('[data-sale-entry]').filter({hasText:'Меч'}).count(),0);

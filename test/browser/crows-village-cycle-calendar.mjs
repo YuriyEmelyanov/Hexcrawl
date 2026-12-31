@@ -6,7 +6,8 @@ import {regionFixture} from '../helpers/region-fixture.mjs';
 import {readFile} from 'node:fs/promises';
 
 const map=regionFixture();const home='poi:1:2,0';map.map.crowsSettlements={starterGranted:true,byPoi:{[home]:{home:true,prosperity:0,buildings:[{type:'beacon',level:1},{type:'shop',level:1}]}}};
-const {gm,guests:[guest],errors,close}=await freshR4({map,guestCount:1});
+const {gm,guests:[guest],errors,relay,close}=await freshR4({map,guestCount:1});
+let extraContext;
 const cycle=gm.locator('[data-vtt-village-cycle]');
 const date=gm.locator('[data-vtt-calendar] button').filter({hasText:/\d/}).first();
 const editor=gm.locator('.vtt-calendar-editor');
@@ -18,7 +19,39 @@ try{
  await cycle.locator('[data-vtt-cycle-progress]').getByText('0/20',{exact:true}).waitFor();
  assert.equal(await guest.locator('[data-vtt-village-cycle]').count(),0);
  const unchanged=await date.innerText();
- for(let i=1;i<=4;i++){await cycle.locator('[data-vtt-cycle-adjust="1"]').click();await cycle.locator('[data-vtt-cycle-progress]').getByText(i+'/20',{exact:true}).waitFor();}
+ // Reproduce the actual stale room write with a second guest registration.
+ // Delay only the original, unmodified GM request body and the real guest
+ // registration; neither the request revision nor any response is forged.
+ await tab(gm,'settings');const invitation=await gm.getByRole('link',{name:'Ссылка игроков'}).getAttribute('href');await tab(gm,'hexcrawl');
+ extraContext=await gm.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await relay.attach(extraContext);
+ const extra=await extraContext.newPage();extra.setDefaultTimeout(18000);extra.on('pageerror',error=>errors.push(error.message));
+ const matchesRegister=fields=>{try{return fields.method==='POST'&&JSON.parse(fields.body??'{}').kind==='register-hero-player'}catch{return false}};
+ const held=relay.holdNextRequest(matchesRegister);
+ try{
+  await extra.goto(invitation);await tab(extra,'characters');await held.arrived;
+  await gm.evaluate(()=>{
+   const NativeRequest=window.Request;const race=window.__cycleRace={attempts:[],release:null,restore:()=>{window.Request=NativeRequest;}};
+   window.Request=new Proxy(NativeRequest,{construct(Target,args){
+    const [input,init]=args;let action;try{action=JSON.parse(init?.body);}catch{}
+    if(action?.kind==='adjust-village-cycle'&&action.delta===1){
+     race.attempts.push(action.revision);
+     if(race.attempts.length===1){const bytes=new TextEncoder().encode(init.body);const body=new ReadableStream({start(controller){race.release=()=>{controller.enqueue(bytes);controller.close();};}});return new Target(input,{...init,body,duplex:'half'});}
+    }
+    return new Target(...args);
+   }});
+  });
+  await cycle.locator('[data-vtt-cycle-adjust="1"]').click();await gm.waitForFunction(()=>typeof window.__cycleRace.release==='function');
+  held.release();await extra.locator('#hero-player-name').filter({hasText:/Вы:/}).waitFor({state:'attached'});
+ }finally{
+  held.release();await gm.evaluate(()=>window.__cycleRace?.release?.());
+ }
+ await cycle.locator('[data-vtt-cycle-progress]').getByText('1/20',{exact:true}).waitFor();
+ const attempts=await gm.evaluate(()=>{window.__cycleRace.restore();return window.__cycleRace.attempts;});
+ assert.equal(attempts.length,2,'stale cycle correction rebases exactly once');assert.ok(attempts[1]>attempts[0]);
+ assert.equal(await date.innerText(),unchanged);
+ console.log('PASS real guest registration stale +1 correction',attempts);
+ await extraContext.close();extraContext=undefined;
+ for(let i=2;i<=4;i++){await cycle.locator('[data-vtt-cycle-adjust="1"]').click();await cycle.locator('[data-vtt-cycle-progress]').getByText(i+'/20',{exact:true}).waitFor();}
  assert.equal(await date.innerText(),unchanged);
  await gm.reload();await waitVttResume(gm);await cycle.locator('[data-vtt-cycle-progress]').getByText('4/20',{exact:true}).waitFor();
  for(let i=3;i>=0;i--){await cycle.locator('[data-vtt-cycle-adjust="-1"]').click();await cycle.locator('[data-vtt-cycle-progress]').getByText(i+'/20',{exact:true}).waitFor();}
@@ -74,4 +107,4 @@ try{
  assert.equal(await gm.locator('[data-vtt-complete-village-cycle]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('PASS real UI village cycle 0/20→20/20→0/20, exact prosperity map save and GM-only event, only GM, no date jump, growth choice, cancel, F5, rewind.');
-}catch(e){console.error('UI state', (await gm.locator('body').innerText()).slice(0,3500));console.error('guest', (await guest.locator('body').innerText()).slice(0,1200));await gm.screenshot({path:'/tmp/v26-cycle-error.png'});throw e;}finally{await close();}
+}catch(e){console.error('UI state', (await gm.locator('body').innerText()).slice(0,3500));console.error('guest', (await guest.locator('body').innerText()).slice(0,1200));await gm.screenshot({path:'/tmp/v26-cycle-error.png'});throw e;}finally{await extraContext?.close();await close();}

@@ -26,6 +26,14 @@ try {
  await gm.evaluate(()=>{window.__r4CampRandom=Math.random;Math.random=()=>.1});
  await confirm.click();await dayText(gm,'Событие остановило отдых');
  await gm.evaluate(()=>{Math.random=window.__r4CampRandom;delete window.__r4CampRandom});
+ // The authority fixes the elapsed clock during an interrupted rest.
+ // Explain that deliberate lock in the real calendar editor rather than
+ // leaving the master clicking a save that the authority will reject.
+ await gm.locator('[data-vtt-calendar]').getByRole('button',{name:/^Дата:/}).click();
+ const dateEditor=gm.locator('.vtt-calendar-editor');
+ await dateEditor.locator('[data-vtt-calendar-rest-lock]').waitFor();
+ assert.equal(await dateEditor.getByRole('button',{name:'Сохранить',exact:true}).isEnabled(),false);
+ await dateEditor.getByRole('button',{name:'Отмена',exact:true}).click();
  await Promise.all(pages.map(p=>tab(p,'chat')));
  await Promise.all(pages.map(p=>rows(p).filter({hasText:/Отдых начат/}).first().waitFor()));
  await Promise.all(pages.map(p=>rows(p).filter({hasText:/23:00/}).first().waitFor()));

@@ -6,7 +6,7 @@ import {crowAmmoCapacity} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemStarterKey,isCrowManualIcon} from './crow-item-catalogue.mjs';
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
-import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace,crowSwapPlacement} from './crow-packing.mjs';
+import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace,crowSwapPlacement,crowRationBase} from './crow-packing.mjs';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
@@ -33,6 +33,9 @@ function readChange(action) {
       Object.keys(action).every(key=>['kind','entryId','remaining','requestId','revision'].includes(key))
       ?[action.kind,action.entryId,action.remaining]:null;
   }
+  if(action.kind==='inventory-replenish')return isId(action.entryId)&&action.quantity===1&&
+    Object.keys(action).every(key=>['kind','entryId','quantity','requestId','revision'].includes(key))
+    ?[action.kind,action.entryId,1]:null;
   const place = action.place;
   const trading=action.recipientPlayerId!==undefined;
   if(trading&&(action.kind!=='inventory-transfer'||place!==undefined||!isId(action.recipientPlayerId)))return null;
@@ -64,7 +67,7 @@ function readChange(action) {
 }
 
 export function isInventoryAction(action) {
-  return ['inventory-add', 'inventory-spend', 'inventory-transfer', 'inventory-link', 'inventory-place', 'inventory-set-defense'].includes(action.kind);
+  return ['inventory-add', 'inventory-spend', 'inventory-transfer', 'inventory-link', 'inventory-place', 'inventory-set-defense','inventory-replenish'].includes(action.kind);
 }
 
 function holdersFor(heroCards) {
@@ -289,7 +292,7 @@ export function reconcileCrowCargo(cards,inventory,before,after,library,returnPl
 
 export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false, available = entry=>entry.quantity, canReceive = ()=>false) {
   const change = readChange(action);
-  if (!change || (!crows && (action.kind==='inventory-set-defense'||action.kind==='inventory-place' || action.place!==undefined || action.itemId!==undefined || action.iconId!==undefined || action.recipientPlayerId!==undefined))) return null;
+  if (!change || (!crows && (action.kind==='inventory-set-defense'||action.kind==='inventory-replenish'||action.kind==='inventory-place' || action.place!==undefined || action.itemId!==undefined || action.iconId!==undefined || action.recipientPlayerId!==undefined))) return null;
   if (action.kind === 'inventory-link' && actor !== 'master') return null;
 
   const encoded = JSON.stringify(change);
@@ -318,7 +321,18 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
 
   let entries = inventory.entries;
   const placingWhole=placing && quantity===available(entry);
-  if(kind==='inventory-set-defense'){
+  if(kind==='inventory-replenish'){
+    const ration=crowRationBase(entry);
+    if(!ration||entry.quantity<1||entry.dungeonFind||entry.treasureFind||available(entry)!==entry.quantity||
+      entry.quantity>=ration.stack)return null;
+    // A physical carry slot already exists. In particular a single held
+    // ration cannot become a two-item hand stack.
+    const hero=heroCards.find(c=>c.id===source&&c.crow);
+    const stock=inventory.entries.filter(row=>row.holder===source);
+    const anchor=hero&&crowPlacement(hero.crow,stock).anchors.get(entry.id);
+    if(!anchor||anchor.startsWith('hand:'))return null;
+    entries=entries.map(row=>row===entry?{...row,quantity:row.quantity+1}:row);
+  } else if(kind==='inventory-set-defense'){
     const cap=crowEquipment(entry?.gear)?.defense;
     if(!cap||available(entry)!==1||action.remaining>cap)return null;
     entries=entries.map(row=>row===entry?{...row,gear:{...row.gear,defenseRemaining:action.remaining}}:row);
@@ -351,6 +365,10 @@ export function applyCrowStock(inventory, cards, stores, action, actor, canManag
   const prior = inventory?.entries.find(row=>row.id===action.entryId);
   const current=crowCarriedInventory(inventory,roster);
   const getAmount=entry=>current?.entries.find(row=>row.id===entry.id)?.quantity??entry.quantity;
+  if(action.kind==='inventory-replenish'&&!inventory?.receipts.some(r=>r.id===action.requestId)){
+    const target=cards.find(card=>card.id===prior?.holder&&card.crow);
+    if(!target||!prior||!crowPlacement(target.crow,current.entries.filter(row=>row.holder===target.id)).anchors.has(prior.id))return null;
+  }
   const updated = applyInventoryAction(inventory,action,actor,[...cards,...stores],canManage,revision,library,true,getAmount,canReceive);
   if (!updated) return null;
   if (updated===inventory) return {inventory,heroCards:cards};

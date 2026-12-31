@@ -52,6 +52,10 @@ function createPlayerTabs(roomScope, navigationChanged) {
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
+  const mapViewport = room.querySelector('.map-viewport');
+  const connectionStatus = document.createElement('p');
+  connectionStatus.id = 'vtt-connection-status';
+  connectionStatus.setAttribute('role','status');
   sidebar.id = 'vtt-side-panel';
   room.classList.add('vtt-has-panel-header');
   room.dataset.vttPanelRoot = '';
@@ -87,6 +91,10 @@ function createPlayerTabs(roomScope, navigationChanged) {
     const restore = layout.anchor();
     room.classList.toggle('is-panel-collapsed', value);
     sidebar.inert = value;
+    // Keep the single live status reachable even when the workspace is
+    // collapsed: an offline guest has a deliberately blank projected map.
+    if (value && connectionStatus.parentNode !== mapViewport) mapViewport.append(connectionStatus);
+    else if (!value && connectionStatus.parentNode !== controls.parentNode) controls.before(connectionStatus);
     grip.tabIndex = value ? -1 : 0;
     if (persist) layout.setCollapsed(value);
     updateToggle(value);
@@ -128,10 +136,6 @@ function createPlayerTabs(roomScope, navigationChanged) {
   setOrientation();
   list.setAttribute('aria-label', toolbarLabels.panel);
   list.className = 'vtt-tab-bar';
-  const connectionStatus = document.createElement('p');
-  connectionStatus.id = 'vtt-connection-status';
-  connectionStatus.setAttribute('role','status');
-  controls.before(connectionStatus);
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
   // The guest uses precisely the projected artwork, never the master's map.
