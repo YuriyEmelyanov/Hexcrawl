@@ -206,6 +206,9 @@ const repairChoices=(room,hero)=>remainingItems(room).flatMap(row=>{
  return row.holder===hero&&row.quantity===1&&!row.containedIn&&Number.isInteger(cap)&&Number.isInteger(current)&&current<cap&&current>=0?[{id:row.id,name:row.name,current,max:cap}]:[];
 });
 const countWounds=c=>Array.from({length:10},(_,i)=>c.crow['wound'+(i+1)]).filter(Boolean).length;
+// The pending-target check and the write path must agree: a target reserved
+// by another active tender is not selectable, even if they cannot recover.
+const tendTargetReserved=(p,ids,actor,target)=>Object.entries(p.camp.activityTarget??{}).some(([hero,selected])=>hero!==actor&&ids.has(hero)&&p.camp.activities[hero]==='tend'&&selected===target);
 const dayStamp=calendar=>calendar?.date&&vttCalendarMinute({mode:'date',date:calendar.date});
 
 function lodgingOptions(room,c,visit=activeCrowVillage(room)){
@@ -276,7 +279,7 @@ export function campPreview(room,p=baseProcedure(room)){
  if(p.rest?.phase==='draft')for(const row of heroRows){
   if(!row.ok||row.hireling||p.camp.hours<=row.sleep)continue;
   if(row.activity==='repair'&&!row.repair&&row.repairChoices.length)row.activityPending=true;
-  if(row.activity==='tend'&&!row.tendApplied&&heroRows.some(h=>h.id!==row.id&&h.ok&&!h.tendedBy&&countWounds(cardBy(room,h.id))>=2))row.activityPending=true;
+  if(row.activity==='tend'&&!row.tendApplied&&heroRows.some(h=>h.id!==row.id&&h.ok&&!tendTargetReserved(p,ids,row.id,h.id)&&countWounds(cardBy(room,h.id))>=2))row.activityPending=true;
  }
  const petRows=pets.map(pet=>{const forage=p.camp.feed==='forage'&&p.camp.outdoors;const res=activeRest?{ok:p.rest.petFed.includes(pet.id),used:[]}:forage||p.dayPetMeals?.includes(pet.id)?{ok:true,used:[]}:allocate('feed',pet.need,pet.owner);return {...pet,forage,ok:res.ok,used:res.used};});
  const wages=cards.filter(c=>c.crow.hirelingProfile&&!villagePrepaid(room,c.id)).map(c=>{
@@ -876,7 +879,7 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
    if(field==='activityTarget'&&value!==''){
     const kind=p.camp.activities[a.hero];
     if(kind==='repair'){if(!repairChoices(room,a.hero).some(x=>x.id===value))return null;}
-    else if(kind==='tend'){if(value===a.hero||!heroIds.has(value)||Object.entries(p.camp.activityTarget??{}).some(([hero,target])=>hero!==a.hero&&heroIds.has(hero)&&p.camp.activities[hero]==='tend'&&target===value))return null;}else return null;
+    else if(kind==='tend'){if(value===a.hero||!heroIds.has(value)||tendTargetReserved(p,heroIds,a.hero,value))return null;}else return null;
    }
    p.camp[field]={...p.camp[field],[a.hero]:value};
    if(field==='food'){p.camp.resist={...p.camp.resist};delete p.camp.resist[a.hero];dropInvalidAids(p);}
