@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {freshR4,btn,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
+const book=crypto.randomUUID();
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[
+ {name:'Ada',owner:0,traits:{mind:1,stamina:1,maxStamina:7,effort:2,maxEffort:2,skills:'Benefaction',rules:{skills:['benefaction']},handEntry1:book},items:[{id:book,name:'Minor Healing Book',quantity:1,gear:{width:1,stack:1,itemId:'crow-pt3-item-spellbook-minor-healing',catalogue:'Spellbook · minor healing'}}]},
+ {name:'Bram',owner:1}],guestCount:2,clearWeather:true});
+try {
+ const before=await heroBundle(a,'Ada'); assert.equal(before.hero.crow.stamina,1);assert.equal(before.hero.crow.effort,2);assert.deepEqual(before.hero.crow.rules.skills,['benefaction']);
+ await a.locator('[data-section=sheet]').click();
+ const form=a.locator('#assigned-hero-form'),result=form.locator('.crow-hand-result');
+ const click=form.getByRole('button',{name:'Исцелить себя · в чат',exact:true});await click.waitFor();
+ await a.locator('.crow-play-expertise').getByText('Помощь',{exact:true}).waitFor();await form.locator('[data-crow-effort-pips]').getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().waitFor();
+ // Force only dice RNG (Uint16Array(1)) in the isolated GM authority; leave other entropy alone.
+ await gm.evaluate(()=>{const original=crypto.getRandomValues.bind(crypto);window.__probeDice=[5,6,2];window.__probeUsed=[];crypto.getRandomValues=function(a){if(a instanceof Uint16Array&&a.length===1&&window.__probeDice.length){a[0]=window.__probeDice.shift();window.__probeUsed.push(a[0]+1);return a;}return original(a);};});
+ await click.click();await result.filter({hasText:/Ступень 2/}).waitFor();
+ const text=await result.innerText();console.log('RESULT',text);assert.match(text,/Восстановлено выносливости: 3/);
+ const used=await gm.evaluate(()=>window.__probeUsed);console.log('DICE',used);assert.deepEqual(used,[6,7,3]);
+ const actionButtons=await result.getByRole('button').allTextContents();console.log('RESULT_BUTTONS',JSON.stringify(actionButtons));assert.deepEqual(actionButtons,['Чат']);
+ await recordFrame(a,'effort-cast-before');
+ const mid=await heroBundle(a,'Ada');assert.equal(mid.hero.crow.stamina,4);assert.equal(mid.hero.crow.effort,2);
+ await a.locator('[data-section=sheet]').click();
+ await form.locator('[data-crow-effort-pips]').getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
+ await form.locator('[data-crow-effort-pips][aria-label="Усилие: 1 / 2"]').waitFor();
+ await result.filter({hasText:/Ступень 2/}).waitFor();console.log('AFTER MANUAL',await result.innerText());
+ const after=await heroBundle(a,'Ada');assert.equal(after.hero.crow.stamina,4);assert.equal(after.hero.crow.effort,1);
+ await tab(b,'characters');assert.equal(await b.getByRole('button',{name:'Ada',exact:true}).count(),0);
+ await tab(gm,'chat');const row=p=>p.locator('ol > li').filter({hasText:/Ada применяет «Малое исцеление»/});
+ await row(gm).first().waitFor();assert.equal(await row(gm).count(),1);assert.match(await row(gm).innerText(),/Ступень 2/);
+ await a.reload();await tab(a,'chat');await row(a).first().waitFor();assert.match(await row(a).innerText(),/Ступень 2/);assert.equal(await row(a).count(),1);
+ const again=await heroBundle(a,'Ada');assert.equal(again.hero.crow.stamina,4);assert.equal(again.hero.crow.effort,1);
+ assert.deepEqual(errors,[]);console.log('PASS qualification, authoritative tier 2 cast 1→4 Sta, separate effort 2→1 no tier or healing update, unchanged after reload; minor healing result only Chat, other guest cannot control.');
+}finally{await close()}

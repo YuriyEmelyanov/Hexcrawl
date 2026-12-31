@@ -1,0 +1,83 @@
+{
+  "observed_utc": "2026-12-31T17:26:21.848Z",
+  "scope": "CROWS-only known manual gap; base casting works, optional expertise is not integrated into authoritative item result. No complete combat or profile score.",
+  "production_head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "candidate_pr599": "open draft, unchanged, not production",
+  "sources": [
+    {
+      "title": "October 2026 Crows PT3 Rules Booklet",
+      "pdf_pages": [
+        8,
+        9,
+        31
+      ],
+      "facts": "After seeing a non-doom test outcome, an applicable expertise permits spending one Effort to raise one tier, maximum III, once per test. Benefaction expertise applies to Benefaction casting. Casting is a Mind test; ordinary tier-I spells can trigger chaos, critical casting skips usage die."
+    },
+    {
+      "title": "October 2026 Crows PT3 Inventory Cards",
+      "pdf_pages": [
+        6
+      ],
+      "facts": "Minor Healing is rank 0 Benefaction, maneuver, instant, one usage die. Target self or one creature; tier II 2 + Mind Stamina, tier III 4 + Mind Stamina."
+    }
+  ],
+  "repro": {
+    "device": "desktop GM and two independent 390x844 guest contexts; built exact main on loopback disposable room; not WAN",
+    "pre": {
+      "hero": "Ada",
+      "mind": 1,
+      "stamina": 1,
+      "maxStamina": 7,
+      "effort": 2,
+      "expertise": "Benefaction",
+      "book": "Minor Healing, held, one usage die"
+    },
+    "controlled_dice": [
+      6,
+      7,
+      3
+    ],
+    "roll": "2d10+1=14 (tier II); usage 1d6=3",
+    "actual_after_cast": {
+      "stamina": 4,
+      "effort": 2,
+      "tier": 2,
+      "healed": 3,
+      "result_buttons": [
+        "Чат"
+      ]
+    },
+    "actual_after_manual_spend_and_reload": {
+      "stamina": 4,
+      "effort": 1,
+      "tier": 2,
+      "healed": 3,
+      "one_chat_receipt": true
+    },
+    "expected_if_actor_chooses_expertise_on_this_roll": {
+      "stamina": 6,
+      "effort": 1,
+      "tier": 3,
+      "healed": 5,
+      "one_chat_receipt": true
+    },
+    "negative": "Other guest cannot control Ada; existing unit suite covers unauthorized actor, stale revision, replay, doom and critical. No page errors.",
+    "unit": "19/19 existing crow-item-activation tests pass",
+    "scope_limit": "Only a self cast and existing manual pip edit tested; no claim that an accepted tier-up command failed, because this UI has no command; no complete fight or global role tests. Controlled dice injected only into the isolated mock authority."
+  },
+  "recommendation": "For known profile-driven tests, show optional expertise spend after dice are visible and before irreversible effects/chaos outcome; accept original tier without extra confirmation when not eligible, and offer player one explicit choice when eligible. Preserve ordinary manual pip editing for contextual GM adjudication, match expertise and actor, consume temporary Effort before normal if player chooses/appropriate rule, cap tier III, forbid Doom and repeated spending. Apply final healing, usage, any Chaos/Backlash and chat receipt atomically; verify exact source timing incl. Tier I→II and manual override; no new global journal. Include lower tier choice for spell casting only if source-supported. Extend existing HX-BL-100/101/238, not separate duplicate.",
+  "related_backlog": [
+    "HX-BL-100",
+    "HX-BL-101",
+    "HX-BL-238"
+  ],
+  "related_model": [
+    "P02.2",
+    "C05.1",
+    "P02.1"
+  ],
+  "implementation_authorized": false,
+  "score_change": null,
+  "production_changed": false
+}
