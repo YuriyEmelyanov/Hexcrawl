@@ -4,7 +4,7 @@ import {freshR4,tab,party,recordFrame} from './crows-r4-fixture.mjs';
 const {gm,guests:[a,b],errors,close}=await freshR4({heroSpecs:[{name:'Ada'},{name:'Bram'},{name:'Slow',traits:{speed:3}}],guestCount:2,clearWeather:true});
 const open=async p=>{await p.locator('[data-party-widget]').click();await party(p).waitFor()};
 const shut=async p=>party(p).getByRole('button',{name:'Закрыть',exact:true}).click();
-const grip=p=>p.locator('.jr-widget-grip');
+const grip=p=>p.locator('[data-party-drag-header]');
 try{
  await open(gm);
  assert.equal(await party(gm).locator('.jr-group:not(.jr-base) h4').count(),0);
@@ -55,3 +55,23 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS compact roster 0/1/3, equal/slow speed, base shifts, own/GM missing-character workflow, bounded passage and individual touch relocation');
 }finally{await close()}
+
+// A real large roster: every member remains visible without a search or a
+// special truncated list, and the expanded dialog grows with the roster.
+const large=await freshR4({heroSpecs:Array.from({length:9},(_,i)=>({name:'Длинное имя героя '+(i+1),owner:i%2})),guestCount:2,clearWeather:true});
+try{
+ for(const p of [large.gm,large.guests[0]]){
+  await open(p);const d=party(p),members=d.locator('.jr-crows-group:not(.jr-base) .jr-token');
+  assert.equal(await members.count(),9);
+  assert.equal(await d.locator('.jr-search').count(),0);
+  assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'large roster horizontal fit');
+  const metrics=await members.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}));
+  assert.ok(metrics.every(r=>r.w>=72),'usable card widths');
+  if(p===large.gm){assert.ok((await d.boundingBox()).width>=900);assert.ok(new Set(metrics.map(r=>Math.round(r.x))).size>=6);}
+  else assert.ok(new Set(metrics.map(r=>Math.round(r.x))).size>=3,'phone grid, not a narrow single column');
+  await recordFrame(p,p===large.gm?'party-nine-desktop':'party-nine-phone');
+  await shut(p);
+ }
+ assert.deepEqual(large.errors,[]);
+ console.log('PASS 9-member expanded party, adaptive desktop and mobile grid, no hidden members');
+}finally{await large.close()}

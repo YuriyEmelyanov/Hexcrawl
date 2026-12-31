@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {day,dayBtn,dayText,requestRest,campConditions,campChecks,setCheckbox,disablePlan,rolePane,selectRole,roleClose} from './crows-day-ui.mjs';
-import {chooseVttStart,waitVttResume} from './vtt-start.mjs';
+import {chooseVttStart,waitVttResume,chooseClearCrowsWeather} from './vtt-start.mjs';
 
 const server=await preview({build:{outDir:process.env.VTT_DIST_DIR??'dist'},preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
@@ -30,15 +30,19 @@ try{
  const fixture=regionFixture();fixture.ui.crowsEnabled=true;
  await gm.goto(origin);await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'miasma-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
- await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
+ await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await chooseClearCrowsWeather(gm);
  await tab(gm,'settings');const invitation=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));invitation.searchParams.set('lang','ru');
  await guest.goto(invitation.href);await tab(guest,'characters');
  await guest.locator('#hero-player-name').filter({hasText:/Вы:/}).waitFor({state:'attached'});
  await guest.locator('.crow-create-toggle').click();const [picker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);
  await picker.setFiles({name:'miasma.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
  await guest.getByRole('button',{name:hero,exact:true}).waitFor();await guest.locator('[data-crow-miasma]').filter({hasText:'Жестокость: 11'}).waitFor();
+ for(const name of ['Уныние','Ненасытность','Жажда насилия'])await guest.locator('[data-crow-miasma]').getByText(name,{exact:true}).waitFor();
+ await guest.locator('[data-crow-miasma]').getByText(/1 пронзающий урон/).waitFor();
  await tab(gm,'characters');await gm.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor();
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();await joinPartyHero(dialog(gm),hero);await btn(gm,'Закрыть').click();
+ for(const p of [gm,guest])await p.locator('.jr-crows-widget [data-party-cruelty="11"]').waitFor();
+ await gm.locator('[data-party-open]').click();await dialog(gm).locator('[data-party-cruelty="11"]').waitFor();await btn(gm,'Закрыть').click();
  await dayBtn(gm,'Встречи').click();
  await dayBtn(gm,'Пропустить (решение мастера)').click();await dayText(gm,'Встречи в пути · 1/2');await dayBtn(gm,'Пропустить (решение мастера)').click();await dayText(gm,'Встречи в пути · 2/2');
  await requestRest(gm);await campConditions(gm);await setCheckbox(gm,'В Миазме',true);await disablePlan(gm,label=>!label.includes('Миазма'));
@@ -53,6 +57,7 @@ try{
  const during=await exportHero(guest);assert.equal(during.items.find(x=>x.name==='Ration').quantity,2,'food paid at start');assert.equal(during.hero.crow.cruelty,11);assert.equal(during.hero.crow.effort,1);
  await dayBtn(gm,'Подтвердить необратимую передачу мастеру').click();await dayText(gm,'Предыдущий отдых: 1');
  await guest.locator('[data-crow-hero-tab]').filter({hasText:hero}).waitFor({state:'detached'});
+ await guest.locator('.jr-crows-widget [data-party-cruelty="11"]').waitFor({state:'detached'});
  const after=await exportHero(gm);
  assert.equal(after.hero.crow.miasmaPermanent,1);assert.equal(after.hero.crow.cruelty,0);assert.equal(after.hero.crow.miasmaMask,undefined);assert.equal(after.hero.crow.effort,2);assert.equal(after.items.find(x=>x.name==='Ration').quantity,2);
  await gm.locator('[data-crow-miasma]').filter({hasText:'Необратимое превращение в NPC'}).waitFor();

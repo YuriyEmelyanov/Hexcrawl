@@ -62,11 +62,20 @@ try{
    if(marker.y+marker.height>tabs.y)throw Error('Marker under panel '+JSON.stringify([width,marker,tabs]))
   }
  }
- const grip=p.locator('.jr-widget-grip');await grip.waitFor();
+ const grip=p.locator('[data-party-drag-header]');await grip.waitFor();
  const old=await grip.boundingBox();await p.mouse.move(old.x+old.width/2,old.y+old.height/2);await p.mouse.down();await p.mouse.move(old.x-155,old.y+98,{steps:10});await p.mouse.up();
  const moved=await grip.boundingBox();if(Math.abs(moved.x-old.x)<80)throw Error('Drag did not move widget');
  if(await p.locator('dialog[open]').count())throw Error('Drag opened party dialog');
  await p.reload();await grip.waitFor();const again=await grip.boundingBox();if(Math.abs(again.x-moved.x)>2||Math.abs(again.y-moved.y)>2)throw Error('Widget position did not survive reload');
+ await w.click();
+ const opened=p.locator('dialog.jr-dialog[open]'),title=opened.locator('[data-party-dialog-title]');
+ await title.waitFor();const beforeTitle=await title.boundingBox();
+ await p.mouse.move(beforeTitle.x+beforeTitle.width/2,beforeTitle.y+beforeTitle.height/2);await p.mouse.down();
+ await p.mouse.move(beforeTitle.x+beforeTitle.width/2+85,beforeTitle.y+beforeTitle.height/2+60,{steps:10});await p.mouse.up();
+ const shifted=await title.boundingBox();if(Math.abs(shifted.x-beforeTitle.x)<50)throw Error('Expanded dialog title did not drag');
+ await opened.getByRole('button',{name:'Закрыть',exact:true}).click();
+ await w.click();await title.waitFor();if(Math.abs((await title.boundingBox()).x-shifted.x)>2)throw Error('Expanded position not preserved');
+ await title.press('Home');await p.keyboard.press('Escape');
  await p.setViewportSize({width:320,height:568});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const mounted=await p.locator('.jr-crows-widget').boundingBox();if(mounted.x<0||mounted.y<0||mounted.x+mounted.width>320||mounted.y+mounted.height>568)throw Error('Widget escaped phone viewport');
  await grip.press('Home');await w.tap();await p.locator('dialog.jr-dialog[open]').waitFor();await p.keyboard.press('Escape');

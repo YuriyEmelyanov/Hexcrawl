@@ -77,10 +77,9 @@ export function createCrowSheet(host, ru) {
   summaryConditions.hidden = true;
   const miasmaWrap=document.createElement('div');miasmaWrap.dataset.crowMiasma='';
   const miasmaLine=document.createElement('div');miasmaLine.dataset.crowMiasmaSummary='';
-  const miasmaStatus=document.createElement('details');
+  const miasmaStatus=document.createElement('div');
   miasmaWrap.append(miasmaLine,miasmaStatus);
   miasmaStatus.hidden=true;
-  const miasmaHeading=document.createElement('summary');miasmaStatus.append(miasmaHeading);
   const miasmaBody=document.createElement('div');miasmaStatus.append(miasmaBody);
   const moveStatus = document.createElement('p');
   moveStatus.className = 'crow-move-status';
@@ -2013,6 +2012,20 @@ export function createCrowSheet(host, ru) {
     restStatus.hidden = count === 0 || (playing&&section!=='sheet');
 
   }
+  function renderMiasma() {
+    const miasma=miasmaSheetStatus(confirmed,ru);
+    miasmaLine.textContent=miasma.expandable?tr('Миазма · Жестокость: ','Miasma · Cruelty: ')+Number(confirmed?.cruelty??0):miasma.status;
+    miasmaStatus.hidden=!miasma.expandable;
+    miasmaBody.replaceChildren(...miasma.pairs.map(pair=>{
+      const row=document.createElement('div');row.className='crow-miasma-effect';
+      const label=document.createElement('strong');label.textContent=miasmaLabel(pair,ru);
+      const detail=document.createElement('p');detail.textContent=miasmaDetail(pair,ru);row.append(label,detail);
+      if(pair===4){const target=document.createElement('small');target.textContent=tr('Объект зависти: ','Jealous target: ')+(carrying?.heroes.find(h=>h.id===confirmed?.miasmaJealousOf)?.name??tr('Уточните у мастера','Ask the GM'));row.append(target);}
+      return row;
+    }));
+    if(miasma.pending){const p=document.createElement('p');p.textContent=tr('Есть преимущество к следующему тесту','Edge pending on next test');miasmaBody.append(p);}
+  }
+
   function refreshSummary() {
     refreshArmorSummary();
     const background = inputs.get('background').value;
@@ -2037,14 +2050,7 @@ export function createCrowSheet(host, ru) {
     const active = conditions.filter(([key]) => inputs.get(key).checked);
     summaryConditions.replaceChildren(...active.map(([id,label])=>{const span=document.createElement('span');span.append(crowConditionIcon(id,ru),ru?label:id);return span;}));
     summaryConditions.hidden = playing || active.length === 0;
-    const miasma=miasmaSheetStatus(confirmed,ru);
-    miasmaLine.hidden=miasma.expandable;
-    miasmaLine.textContent=miasma.expandable?'':miasma.status;
-    miasmaStatus.hidden=!miasma.expandable;
-    if(!miasma.expandable)miasmaStatus.open=false;
-    miasmaHeading.textContent=miasma.expandable?miasma.status:'';
-    miasmaBody.replaceChildren(...miasma.pairs.map(pair=>{const p=document.createElement('p');p.textContent=miasmaLabel(pair,ru)+' · '+miasmaDetail(pair,ru);return p;}));
-    if(miasma.pending){const p=document.createElement('p');p.textContent=tr('Есть преимущество к следующему тесту','Edge pending on next test');miasmaBody.append(p);}
+    renderMiasma();
     refreshPack();
     reason.removeAttribute('aria-expanded');
     reason.onclick = () => {
@@ -2166,7 +2172,7 @@ export function createCrowSheet(host, ru) {
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.dungeonInside,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
-      if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
+      if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;renderMiasma();refreshPack();}
     },
     openStore(storeId) {
       if(!carrying?.stores.some(store=>store.id===storeId))return false;

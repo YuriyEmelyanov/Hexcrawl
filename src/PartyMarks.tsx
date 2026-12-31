@@ -1,5 +1,6 @@
 import type {Asset,Hero,Journey} from './expedition'
 import {pace} from './expedition'
+import {miasmaLabel,miasmaPairs} from './crowsMiasma'
 import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs'
 
 // Ink silhouettes. Cut-outs stay transparent on both the map and the sheet.
@@ -31,7 +32,13 @@ function compactRoleEffect(effect:string){
  if(/ration/i.test(effect))return 'Food';
  return effect.length>8?'✓':effect;
 }
-export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,roleEffect,edit,overflow}:{heroes:Hero[],ru:boolean,disabled:boolean,camping:boolean,restActivities?:Record<string,string>,restLabel?:(id:string)=>string,roleEffect?:(hero:Hero)=>string,edit:(id:string)=>void,overflow:()=>void}){
+export function CrueltyMark({stats,ru,compact=false}:{stats?:NonNullable<Journey['procedureStats']>[number],ru:boolean,compact?:boolean}){
+ if(stats?.cruelty===undefined)return null;
+ const effects=miasmaPairs(stats).map(p=>miasmaLabel(p,ru));
+ const label=(ru?'Жестокость: ':'Cruelty: ')+stats.cruelty+(effects.length?' · '+effects.join(', '):'');
+ return <span className={'jr-cruelty'+(stats.cruelty>0?' jr-cruelty-active':'')} data-party-cruelty={stats.cruelty} title={label} aria-label={label}>{compact?(ru?'Ж':'C'):ru?'Жестокость':'Cruelty'} {stats.cruelty}</span>
+}
+export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,roleEffect,stats,edit,overflow}:{heroes:Hero[],ru:boolean,disabled:boolean,camping:boolean,restActivities?:Record<string,string>,restLabel?:(id:string)=>string,roleEffect?:(hero:Hero)=>string,stats?:Journey['procedureStats'],edit:(id:string)=>void,overflow:()=>void}){
  const limit=heroes.length>4?3:4;
  const activityMark:Record<string,string>={none:'+',watch:'◉',goodSleep:'☾',repair:'⌁',tend:'✚',seclude:'◇',manual:'·',heal:'·'};
  return <span className="jr-role-tokens" data-lane="party">{heroes.slice(0,limit).map(hero=>{
@@ -43,6 +50,7 @@ export function RoleTokens({heroes,ru,disabled,camping,restActivities,restLabel,
    disabled={camping||disabled||!hero.editable||!!restActivities&&!ownRest} onClick={()=>edit(hero.id)}>
    <Portrait hero={hero}/>
    {!camping&&(restActivities?ownRest&&<span className="jr-role-badge" aria-hidden="true">{activityMark[activity??'none']??'·'}</span>:<><span className="jr-role-badge"><RoleMark hero={hero}/></span>{effect?<small className="jr-role-effect" data-party-role-effect title={effect}>{compactRoleEffect(effect)}</small>:<RoleOutcome hero={hero}/>}</>)}
+   <CrueltyMark stats={stats?.find(x=>x.id===hero.id)} ru={ru} compact/>
   </button>
  })}{heroes.length>limit&&<button type="button" className="jr-role-overflow" aria-label={(ru?'Остальные участники: ':'Other members: ')+(heroes.length-limit)} onClick={overflow}>+{heroes.length-limit}</button>}</span>
 }

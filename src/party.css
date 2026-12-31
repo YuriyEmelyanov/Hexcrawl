@@ -240,8 +240,6 @@
 @media(max-width:355px){.jr-dialog header.jr-party-header h3{font-size:19px}.jr-dialog .jr-party-motion svg{width:18px;height:18px}.jr-dialog .cr-passage{padding-inline:1px;font-size:10px}.jr-dialog .cr-passage .cr-trail i{width:10px;height:10px}}
 /* Persistent floating party widget; contained grip never steals role clicks. */
 .vtt-map-widgets > .jr-widget.jr-crows-widget{position:relative;isolation:isolate;padding:4px 5px}
-.jr-crows-widget .jr-widget-grip{touch-action:none;user-select:none;cursor:grab;appearance:none;display:grid;place-items:center;min-height:20px;min-width:40px;margin:-2px auto 0;padding:0 6px;border:0;background:none;color:var(--ink-muted);box-shadow:none;font-size:17px;line-height:1}
-.jr-crows-widget .jr-widget-grip:active{cursor:grabbing;color:var(--ink-accent-strong)}
 .jr-pace-instruction,.jr-dialog .jr-next-step{color:var(--ink-accent-strong)}
 .jr-dialog .jr-next-step{display:flex;justify-content:flex-start;padding:4px 6px;margin:2px 0;min-height:30px;font-size:12px;width:100%;text-align:left;background:var(--ink-field)}
 @media(min-width:901px){
@@ -253,7 +251,6 @@
 }
 @media(max-width:900px) and (max-height:400px) and (orientation:landscape){
  .vtt-map-widgets > .jr-widget.jr-crows-widget{padding:1px 2px}
- .jr-crows-widget .jr-widget-grip{position:absolute;top:0;left:0;min-width:15px;min-height:20px;padding:0;font-size:12px}
 }
 .jr-dialog .jr-check-order{display:grid;gap:2px;margin:3px 0 6px;padding:4px 5px;background:var(--ink-field);border-radius:5px;font-size:12px}
 .jr-check-order b{font-weight:500}.jr-check-order .jr-check-done{color:var(--ink-muted)}.jr-check-order .jr-check-next{color:var(--ink-accent-strong);font-weight:700}
@@ -262,7 +259,6 @@
    upper rim, separate from open/role actions. */
 @media(max-width:900px){
  .vtt-map-widgets > .jr-widget.jr-crows-widget{padding:2px;gap:1px}
- .jr-crows-widget .jr-widget-grip{position:absolute;top:-8px;left:-9px;min-width:24px;min-height:24px;padding:0;border-radius:4px;background:var(--ink-field);border:1px solid var(--ink-border);font-size:15px;z-index:1}
 }
 .jr-dialog .jr-next-step{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;line-height:1.25;color:var(--ink-accent-strong)}
 .jr-dialog .jr-next-step>span{min-width:0;overflow-wrap:anywhere;flex:1}
@@ -332,13 +328,11 @@
 
 .jr-crows-widget .jr-widget-travel-meta,.jr-crows-widget .jr-widget-travel-mods{display:block;font:500 9px/1.1 system-ui;white-space:normal;overflow-wrap:normal;color:var(--ink-muted)}
 /* One small grip on the edge; no dedicated row in any viewport. */
-.vtt-map-widgets .jr-crows-widget .jr-widget-grip{position:absolute;top:0;left:auto;right:0;width:24px;min-width:24px;min-height:24px;height:24px;margin:0;padding:0;border:1px solid var(--ink-border);border-radius:4px;background:var(--ink-field);font-size:15px;z-index:2}
 .jr-crows-widget .jr-role-token:has(.jr-role-effect) .jr-role-badge{bottom:12px}
 .jr-crows-widget .jr-role-effect{font-size:9px;min-height:11px}
 
 .cr-pace-marks{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;white-space:nowrap}.cr-pace-marks i{display:block;width:8px;height:9px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:currentColor}.jr-crows-widget .jr-daily .cr-trail{max-width:100%;margin:auto;justify-content:center}.jr-crows-widget .jr-daily .cr-trail i{width:11px;height:12px}.jr-dialog .cr-modes button{flex-direction:row;gap:3px}.jr-panel-travel-status .cr-modes button{display:flex;align-items:center;justify-content:center;gap:2px}
 
-.jr-crows-widget .jr-widget-main .jr-reading{padding-inline-end:18px;box-sizing:border-box}
 
 .jr-crows-widget .jr-encounter-row>button{width:100%;min-height:24px;padding:2px 3px;font:600 10px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}
 
@@ -348,3 +342,22 @@
 @media(max-width:900px){
  [data-workspace-panel]:has(.jr-crows-widget):not(:has(.vtt-calendar-editor,.vtt-weather-control[open],.vtt-effect-popover)) > .vtt-panel-header{z-index:25}
 }
+
+.jr-cruelty{display:block;white-space:nowrap;color:var(--ink-muted);font:600 10px/1.2 system-ui}.jr-cruelty-active{color:#e89b83}.jr-crows-widget .jr-role-token:has(.jr-cruelty){height:auto;min-height:36px;padding-bottom:12px}.jr-crows-widget .jr-role-token:has(.jr-role-effect):has(.jr-cruelty){padding-bottom:23px}.jr-crows-widget .jr-role-token:has(.jr-cruelty) .jr-role-badge{bottom:12px}.jr-crows-widget .jr-role-token:has(.jr-role-effect):has(.jr-cruelty) .jr-role-badge{bottom:23px}.jr-crows-widget .jr-role-token:has(.jr-cruelty) .jr-role-effect{bottom:12px}.jr-crows-widget .jr-cruelty{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;background:var(--ink-surface)}
+
+.jr-crows-widget [data-party-drag-header],.jr-dialog [data-party-dialog-title]{touch-action:none;user-select:none;cursor:grab}.jr-crows-widget [data-party-drag-header]:active,.jr-dialog [data-party-dialog-title]:active{cursor:grabbing}.jr-dialog:has([data-party-dialog-title]) header{touch-action:none;user-select:none;cursor:grab}.jr-dialog:has([data-party-dialog-title]) header button{cursor:pointer;touch-action:manipulation}
+
+.jr-dungeon-portrait{display:grid;justify-items:center;min-width:0}.jr-crows-widget .jr-dungeon-portrait .jr-cruelty{position:static;background:none}.jr-dialog .jr-crows-group.jr-many .jr-token>.jr-cruelty{grid-column:1/-1}
+
+/* Expanded Crows roster: room for long names/effects; no hidden members or two-column list. */
+.jr-dialog[data-party-expanded] .jr-crows-group>.jr-line{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));align-items:start;gap:8px}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-token{width:auto;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:4px 2px}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-token>button:first-child{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:2px;min-height:0}
+.jr-dialog[data-party-expanded] .jr-token .jr-portrait{width:44px;height:44px}
+.jr-dialog[data-party-expanded] .jr-token .jr-figure{width:100%}.jr-dialog[data-party-expanded] .jr-token .jr-figure span{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-roster-role{width:100%;max-width:none;justify-content:center;text-align:center;min-height:26px;margin:0;padding:2px 3px;line-height:1.2}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-roster-role>span{min-width:0;overflow-wrap:normal}
+.jr-dialog[data-party-expanded] .jr-crows-group .jr-plus.jr-crows-plus{justify-self:center;align-self:start;margin-top:8px}
+.jr-dialog[data-party-expanded] .jr-next-step{box-sizing:border-box}
+.jr-dialog[data-party-expanded] .jr-context-steps{max-width:100%;min-width:0}
+@media(max-width:500px){.jr-dialog[data-party-expanded] .jr-crows-group>.jr-line{grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr));gap:4px}.jr-dialog[data-party-expanded] .jr-token .jr-portrait{width:36px;height:36px}}

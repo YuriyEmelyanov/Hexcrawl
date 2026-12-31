@@ -1,5 +1,5 @@
 import type {CampStock} from './CrowsCampProvisions'
-import {Company,TravelSign,Crest,Portrait,RoleTokens,RoleMark,roleLabel,roleOutcome,CampMark} from './PartyMarks'
+import {Company,TravelSign,Crest,Portrait,RoleTokens,RoleMark,roleLabel,roleOutcome,CampMark,CrueltyMark} from './PartyMarks'
 import {crowStoreContents,crowStoreLabel,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
 import {DayPanel,DayEditor,DayWidget,DayPassage,DayPaceChoices,needsPaceDecisionBeforeCamp,DayTrip,hexes,miles} from './CrowsJourney'
 import {CrowsDayProcedure,RoleCard,RestActivityEditor,restActivitySummary,restResult} from './CrowsDayProcedure'
@@ -69,40 +69,51 @@ function readWidgetPosition(key:string):WidgetPosition{
  try{const p=JSON.parse(localStorage.getItem(key)??'null');if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))return p}catch{}
  return {x:0,y:0}
 }
-function MoveablePartyWidget({master,ru,children}:{master:boolean,ru:boolean,children:ReactNode}){
- const key='hexcrawl-party-widget-position-'+(master?'gm':'guest')
- const [position,setPosition]=useState(()=>readWidgetPosition(key))
- const widget=useRef<HTMLDivElement>(null)
- const current=useRef(position);current.current=position
- const drag=useRef<null|{id:number,x:number,y:number,start:WidgetPosition}>(null)
+function usePartyDrag(key:string,widget:React.RefObject<HTMLElement|null>,compact:boolean,enabled=true){
+ const [position,setPosition]=useState(()=>readWidgetPosition(key));
+ const current=useRef(position);current.current=position;
+ const drag=useRef<null|{id:number,x:number,y:number,start:WidgetPosition,moved:boolean}>(null);
+ const suppressClick=useRef(false);
  const clamp=(next:WidgetPosition)=>{
-  const el=widget.current;if(!el||!el.offsetWidth)return {x:0,y:0}
-  const rect=el.getBoundingClientRect(),rendered=el.style.translate.split(' ').map(parseFloat),originX=rect.left-(rendered[0]||0),originY=rect.top-(rendered[1]||0)
-  let bottom=innerHeight-8
-  if(innerWidth<=900){const panel=document.querySelector<HTMLElement>('.vtt-panel-header');if(panel&&panel.getBoundingClientRect().top>originY) bottom=Math.min(bottom,panel.getBoundingClientRect().top-5)}
-  const minX=8-originX,maxX=innerWidth-8-rect.width-originX,minY=8-originY,maxY=bottom-rect.height-originY
+  const el=widget.current;if(!el||!el.offsetWidth)return next;
+  const rect=el.getBoundingClientRect(),rendered=el.style.translate.split(' ').map(parseFloat),originX=rect.left-(rendered[0]||0),originY=rect.top-(rendered[1]||0);
+  let bottom=innerHeight-8;
+  if(compact&&innerWidth<=900){const panel=document.querySelector<HTMLElement>('.vtt-panel-header');if(panel&&panel.getBoundingClientRect().top>originY) bottom=Math.min(bottom,panel.getBoundingClientRect().top-5)}
+  const minX=8-originX,maxX=innerWidth-8-rect.width-originX,minY=8-originY,maxY=bottom-rect.height-originY;
   return {x:minX<=maxX?Math.min(maxX,Math.max(minX,next.x)):0,y:minY<=maxY?Math.min(maxY,Math.max(minY,next.y)):0}
- }
+ };
  const move=(next:WidgetPosition,save=false)=>{
-  const p=clamp(next);current.current=p;setPosition(p)
+  const p=clamp(next);current.current=p;setPosition(prev=>prev.x===p.x&&prev.y===p.y?prev:p);
   if(save)try{localStorage.setItem(key,JSON.stringify(p))}catch{}
- }
+ };
  useLayoutEffect(()=>{
-  const fit=()=>{if(current.current.x||current.current.y)move(current.current,true)}
-  fit();window.addEventListener('resize',fit)
-  const observer=new ResizeObserver(fit);if(widget.current)observer.observe(widget.current)
+  if(!enabled)return;
+  const fit=()=>{if(current.current.x||current.current.y)move(current.current,true)};
+  fit();window.addEventListener('resize',fit);
+  const observer=new ResizeObserver(fit);if(widget.current)observer.observe(widget.current);
   return ()=>{window.removeEventListener('resize',fit);observer.disconnect()}
- },[key])
- const caption=ru?'Переместить виджет отряда (стрелки; Home — вернуть)':'Move party widget (arrow keys; Home — reset)'
- return <div ref={widget} className="jr-widget jr-crows-widget" data-party-draggable style={{translate:position.x+'px '+position.y+'px'}}>
-  <button type="button" className="jr-widget-grip" title={caption} aria-label={caption}
-   onPointerDown={e=>{if(e.button!==0)return;e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:current.current}}}
-   onPointerMove={e=>{const d=drag.current;if(d?.id!==e.pointerId)return;move({x:d.start.x+e.clientX-d.x,y:d.start.y+e.clientY-d.y})}}
-   onPointerUp={e=>{if(drag.current?.id!==e.pointerId)return;drag.current=null;move(current.current,true)}}
-   onPointerCancel={()=>{drag.current=null;move(current.current,true)}}
-   onLostPointerCapture={()=>{if(drag.current){drag.current=null;move(current.current,true)}}}
-   onKeyDown={e=>{const offsets:Record<string,[number,number]>={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]};const offset=offsets[e.key];if(e.key==='Home'||offset){e.preventDefault();e.stopPropagation();move(offset?{x:current.current.x+offset[0],y:current.current.y+offset[1]}:{x:0,y:0},true)}}}><span aria-hidden="true">⠿</span></button>
- {children}</div>
+ },[key,enabled]);
+ const finish=(e:React.PointerEvent<HTMLElement>)=>{if(drag.current?.id!==e.pointerId)return;const moved=drag.current.moved;drag.current=null;if(moved){move(current.current,true);suppressClick.current=true;}};
+ const handlers={
+  onPointerDown:(e:React.PointerEvent<HTMLElement>)=>{
+   const target=e.target as HTMLElement;
+   suppressClick.current=false;
+   if(!enabled||e.button!==0||(!compact&&target.closest('button,input,select,a'))||(compact&&!target.closest('[data-party-widget]')))return;
+   drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:current.current,moved:false};
+   // Capture on the actual press target so an ordinary tap still opens the widget.
+   target.setPointerCapture(e.pointerId);
+  },
+  onPointerMove:(e:React.PointerEvent<HTMLElement>)=>{const d=drag.current;if(d?.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<5)return;d.moved=true;e.preventDefault();move({x:d.start.x+dx,y:d.start.y+dy})},
+  onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish,
+  onClickCapture:(e:React.MouseEvent<HTMLElement>)=>{if(suppressClick.current){suppressClick.current=false;e.preventDefault();e.stopPropagation()}},
+  onKeyDown:(e:React.KeyboardEvent<HTMLElement>)=>{if(compact&&!(e.target as HTMLElement).closest('[data-party-widget]')||!compact&&(e.target as HTMLElement).closest('button,input,select,a'))return;const offsets:Record<string,[number,number]>={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]};const offset=offsets[e.key];if(e.key==='Home'||offset){e.preventDefault();e.stopPropagation();move(offset?{x:current.current.x+offset[0],y:current.current.y+offset[1]}:{x:0,y:0},true)}}
+ };
+ return {style:{translate:position.x+'px '+position.y+'px'},handlers};
+}
+function MoveablePartyWidget({master,ru,children}:{master:boolean,ru:boolean,children:ReactNode}){
+ const widget=useRef<HTMLDivElement>(null);
+ const draggable=usePartyDrag('hexcrawl-party-widget-position-'+(master?'gm':'guest'),widget,true);
+ return <div ref={widget} className="jr-widget jr-crows-widget" data-party-draggable style={draggable.style} {...draggable.handlers}>{children}</div>
 }
 export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rosterView,sendRoster,players,assignments,addOwnHero,pendingMovement}:Props){
  const t=(r:string,en:string)=>ru?r:en
@@ -111,6 +122,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const [transportFocus,focusTransport]=useState('')
  const [query,search]=useState(''),[roleHero,setRoleHero]=useState(''),[roleBusy,setRoleBusy]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
+ const dialogDrag=usePartyDrag('hexcrawl-party-dialog-position-'+(j.master?'gm':'guest'),dialog,false,!!j.day&&page!==null)
  const [statusHost,setStatusHost]=useState<HTMLElement|null>(null)
  const [stepBusy,setStepBusy]=useState(false),stepGuard=useRef(false)
  useLayoutEffect(()=>{
@@ -255,12 +267,13 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const unassignedPlayers=j.master&&j.day?players?.filter(player=>!j.heroes.some(h=>{const assigned=assignments?.[h.id];return (Array.isArray(assigned)?assigned:[assigned]).includes(player.id)}))??[]:[]
  const navigateCharacters=(playerId?:string)=>{dismiss();document.querySelector<HTMLButtonElement>('[data-vtt-tab=characters]')?.click();requestAnimationFrame(()=>playerId?window.dispatchEvent(new CustomEvent('journey-assign-player',{detail:playerId})):addOwnHero?.())}
  const many=j.heroes.length>5
- const matching=(h:Hero)=>!many||h.name.toLowerCase().includes(query.trim().toLowerCase())
+ const matching=(h:Hero)=>j.day&&page==='party'||!many||h.name.toLowerCase().includes(query.trim().toLowerCase())
  const findHero=many&&<input className="jr-search" type="search" aria-label={t('Найти по имени','Find by name')} placeholder={t('Найти по имени','Find by name')} value={query} onChange={event=>search(event.target.value)}/>
  const group=(away:boolean)=><section className={'jr-group'+(many?' jr-many':'')+(away?' jr-base':'')+(j.day?' jr-crows-group':'')} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const h=j.heroes.find(h=>h.id===e.dataTransfer.getData('text/plain')&&h.editable);if(!underground&&h&&h.away!==away)toggle(h)}}>
  {(away||!j.day)&&<h4>{away?t('На базе','At base'):t('В пути','On the road')}{!j.day&&' · '+j.heroes.filter(h=>h.away===away).length}</h4>}
  <div className="jr-line">{j.heroes.filter(h=>h.away===away&&matching(h)).map(h=><div key={h.id} className="jr-token" draggable={!underground&&h.editable} onDragStart={e=>e.dataTransfer.setData('text/plain',h.id)}>
  <button disabled={!h.editable} title={h.name} onClick={()=>go(h.id)}>{many?<>{h.avatar?<Portrait hero={h}/>:<Crest kind="hero" color={h.color}/>}<span>{h.name}</span></>:<Figure h={h}/>}</button>
+ {j.day&&<CrueltyMark stats={j.procedureStats?.find(x=>x.id===h.id)} ru={ru}/>}
  {j.day&&!underground&&!away&&!camping&&(drafting?Object.prototype.hasOwnProperty.call(restActivities,h.id):true)&&<button type="button" className="jr-roster-role" data-role-next={checkPrompt&&nextCheck?.id===h.id||undefined} disabled={disabled||!h.editable} title={drafting?restLabel(h.id):roleLabel(h,ru)+(roleOutcome(h,ru)?' · '+roleOutcome(h,ru):'')} aria-label={h.name+' · '+(drafting?restLabel(h.id):roleLabel(h,ru)+(roleOutcome(h,ru)?' · '+roleOutcome(h,ru):''))} onClick={()=>editRole(h.id)}>{drafting?<CampMark/>:<RoleMark hero={h}/>}<span>{drafting?restLabel(h.id):roleLabel(h,ru)+(roleEffect(h)?'':roleOutcome(h,ru)?' · '+roleOutcome(h,ru):'')}{!drafting&&roleEffect(h)&&<small data-party-role-effect>{roleEffect(h)}</small>}</span></button>}
  {j.day&&!rosterView&&held(h.id).some(a=>a.kind==='pack')&&<small>{t('Вещи','Gear')} · {held(h.id).filter(a=>a.kind==='pack').length}</small>}
  {j.day&&!underground&&!away&&!drafting&&!camping&&!drafting&&rosterView&&(transport.length>0||j.crowTravel?.assignments.some(a=>a.mode!=='foot'))&&<button type="button" className="jr-member-travel" disabled={!h.editable||disabled||(camping||drafting)||!transport.length} onClick={()=>focusTransport(transportFocus===h.id?'':h.id)} aria-label={h.name+' · '+ridingLabel(rosterView,h,ru,j)}>{ridingLabel(rosterView,h,ru,j)}</button>}
@@ -368,7 +381,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const saddle=(a:Asset)=><button className="jr-row jr-gold" key={a.id} onClick={()=>openItem(a)}><Crest kind="horse"/><span>{localCrowStock(a,ru)} · {title(a.holder)} ›{s.active.some(h=>h.editable)&&<small>{preview(j,moved(a,s.active.find(h=>h.editable)!.id))}</small>}</span></button>
  const action=(op:string,data:Action={})=>({op,...data})
  const input=(key:string,label:string,value:number,min=0,max=10000,step=1)=><label>{label}<input type="number" min={min} max={max} step={step} required name={key} defaultValue={value}/></label>
- const widgetMain=underground?<button type="button" className="jr-widget-main" data-party-widget data-party-inside onClick={()=>go('party')} aria-label={t('Отряд','Party')+' · '+namesLabel} title={namesLabel}><span className="jr-reading">{t('Отряд','Party')}</span><span className="jr-lane" data-lane="party">{s.active.slice(0,4).map(h=><Portrait key={h.id} hero={h}/>)}{s.active.length>4&&<span>+{s.active.length-4}</span>}</span><span className="jr-access">{namesLabel}</span></button>:<button type="button" className={j.day?'jr-widget-main':'jr-widget'} data-party-widget onClick={()=>go(!j.day&&!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
+ const widgetMain=underground?<button type="button" className="jr-widget-main" data-party-widget data-party-drag-header data-party-inside onClick={()=>go('party')} aria-label={t('Отряд','Party')+' · '+namesLabel} title={namesLabel}><span className="jr-reading">{t('Отряд','Party')}</span><span className="jr-lane" data-lane="party">{s.active.slice(0,4).map(h=><span className="jr-dungeon-portrait" key={h.id}><Portrait hero={h}/><CrueltyMark stats={j.procedureStats?.find(x=>x.id===h.id)} ru={ru} compact/></span>)}{s.active.length>4&&<span>+{s.active.length-4}</span>}</span><span className="jr-access">{namesLabel}</span></button>:<button type="button" className={j.day?'jr-widget-main':'jr-widget'} data-party-widget data-party-drag-header={j.day?'':undefined} onClick={()=>go(!j.day&&!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
  {s.active.length===0&&!manualSpeed&&!manualDay?<span className="jr-empty"><Icon kind="hero"/>{empty}</span>:<>
  <span className="jr-reading" data-motion={j.day?speedLabel:undefined} data-party-camp={camping?campRest?.phase:undefined} data-pace-unknown={!camping&&!drafting&&s.unknownPace||undefined}>
  {camping?<CampMark/>:drafting?null:<>{!manualSpeed&&s.active.length>0&&<TravelSign j={j}/>}{manualSpeed&&<span aria-hidden="true">✎ </span>}</>}{speedLabel}
@@ -380,10 +393,10 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  </>}</button>
  return <>
  {panelStatus&&statusHost?.isConnected&&createPortal(panelStatus,statusHost)}
- {showWidget&&j.visible&&(j.day?<MoveablePartyWidget master={j.master} ru={ru}>{widgetMain}{encounterRows()}{decisionSummary()}{!underground&&s.active.length>0&&<RoleTokens heroes={s.active} ru={ru} disabled={disabled} camping={camping} restActivities={drafting?restActivities:undefined} restLabel={restLabel} roleEffect={roleEffect} edit={editRole} overflow={()=>go('party')}/>} {!underground&&!camping&&!drafting&&rosterView&&transport.length>0?<span className="jr-lane jr-transport-widget" data-lane="gear">{transport.slice(0,3).map(x=><button type="button" key={x.id} title={transportHint(x.id)} aria-label={transportHint(x.id)} onClick={()=>transportOpen(x.id)}><Crest kind={transportIcon(rosterView,x.id)}/>{rosterView.members.some(a=>a.petId===x.id||a.vehicleId===x.id)&&<span className="jr-widget-riders">{rosterView.members.filter(a=>a.petId===x.id||a.vehicleId===x.id).map(a=>{const h=j.heroes.find(h=>h.id===a.heroId);return h?<Portrait hero={h} key={h.id}/>:null})}</span>}{rosterView.cargo.some(a=>a.petId===x.id||a.vehicleId===x.id)&&<span aria-label={t('Есть груз','Carries cargo')}>·◆</span>}</button>)}{carriedPets.slice(0,Math.max(1,3-transport.length)).map(x=><span key={x.id} title={x.name}><Crest kind="pet" color={s.active.find(h=>h.id===x.holder)?.color}/></span>)}{transport.length>3&&<button onClick={()=>transportOpen('')}>+{transport.length-3}</button>}{carriedPets.length>Math.max(1,3-transport.length)&&<span>+{carriedPets.length-Math.max(1,3-transport.length)}</span>}</span>:!underground&&!camping&&!drafting&&!!pool.length&&<span className="jr-lane" data-lane="gear">{pool.slice(0,4).map(x=><span key={x.id} title={x.name}><Crest kind={x.kind} color={s.active.find(h=>h.id===x.holder)?.color}/></span>)}{pool.length>4&&<span>+{pool.length-4}</span>}</span>}</MoveablePartyWidget>:widgetMain)}
- {createPortal(<dialog className="jr-dialog" ref={dialog} lang={ru?'ru':'en'} onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===dialog.current)dismiss()}} aria-label={t('Отряд','Party')}>
+ {showWidget&&j.visible&&(j.day?<MoveablePartyWidget master={j.master} ru={ru}>{widgetMain}{encounterRows()}{decisionSummary()}{!underground&&s.active.length>0&&<RoleTokens heroes={s.active} ru={ru} disabled={disabled} camping={camping} restActivities={drafting?restActivities:undefined} restLabel={restLabel} roleEffect={roleEffect} stats={j.procedureStats} edit={editRole} overflow={()=>go('party')}/>} {!underground&&!camping&&!drafting&&rosterView&&transport.length>0?<span className="jr-lane jr-transport-widget" data-lane="gear">{transport.slice(0,3).map(x=><button type="button" key={x.id} title={transportHint(x.id)} aria-label={transportHint(x.id)} onClick={()=>transportOpen(x.id)}><Crest kind={transportIcon(rosterView,x.id)}/>{rosterView.members.some(a=>a.petId===x.id||a.vehicleId===x.id)&&<span className="jr-widget-riders">{rosterView.members.filter(a=>a.petId===x.id||a.vehicleId===x.id).map(a=>{const h=j.heroes.find(h=>h.id===a.heroId);return h?<Portrait hero={h} key={h.id}/>:null})}</span>}{rosterView.cargo.some(a=>a.petId===x.id||a.vehicleId===x.id)&&<span aria-label={t('Есть груз','Carries cargo')}>·◆</span>}</button>)}{carriedPets.slice(0,Math.max(1,3-transport.length)).map(x=><span key={x.id} title={x.name}><Crest kind="pet" color={s.active.find(h=>h.id===x.holder)?.color}/></span>)}{transport.length>3&&<button onClick={()=>transportOpen('')}>+{transport.length-3}</button>}{carriedPets.length>Math.max(1,3-transport.length)&&<span>+{carriedPets.length-Math.max(1,3-transport.length)}</span>}</span>:!underground&&!camping&&!drafting&&!!pool.length&&<span className="jr-lane" data-lane="gear">{pool.slice(0,4).map(x=><span key={x.id} title={x.name}><Crest kind={x.kind} color={s.active.find(h=>h.id===x.holder)?.color}/></span>)}{pool.length>4&&<span>+{pool.length-4}</span>}</span>}</MoveablePartyWidget>:widgetMain)}
+ {createPortal(<dialog className="jr-dialog" data-party-expanded={j.day&&page==='party'&&!sel?String(s.active.length):undefined} ref={dialog} style={j.day?{...dialogDrag.style,...(page==='party'&&!sel&&{width:'min('+Math.max(500,Math.min(1080,110*Math.min(s.active.length+1,9)+42))+'px, calc(100vw - 20px))'})}:undefined} lang={ru?'ru':'en'} onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===dialog.current)dismiss()}} aria-label={t('Отряд','Party')}>
  <div key={(page||'')+pick} className="jr-body">
- <header className={j.day&&page==='party'&&!sel?'jr-party-header':undefined}>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={goBack}>←</button>}<h3>{j.day&&page==='party'&&!sel&&!underground&&s.active.length>0&&<span className="jr-party-motion" title={camping||drafting?t('Лагерь','Camp'):movementLabel(j,ru)}>{motionMark}</span>}{(sel&&localCrowStock(sel,ru))||hero?.name||(page==='member-action'&&!underground&&roleMember?.name)||(stash&&(stash.home?storeLabel(stash)+' · '+storeContents(stash.id).length:storeLabel(stash)))||({party:t('Отряд','Party'),members:t('Состав','Members'),'add-member':t('Добавить героя','Add hero'),procedure:t('День путешествия','Travel day'),camp:t('Лагерь','Camp'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3>{j.day&&page==='party'&&!sel&&!underground&&!camping&&!drafting&&<DayPassage j={j} ru={ru} edit={()=>go('settings')}/>}<button aria-label={t('Закрыть','Close')} onClick={dismiss}>×</button></header>
+ <header className={j.day&&page==='party'&&!sel?'jr-party-header':undefined} {...(j.day?dialogDrag.handlers:{})}>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={goBack}>←</button>}<h3 {...(j.day?{tabIndex:0,title:t('Перетащите за заголовок; стрелки — переместить, Home — вернуть','Drag title; arrow keys to move, Home to reset'),'data-party-dialog-title':''}:{})}>{j.day&&page==='party'&&!sel&&!underground&&s.active.length>0&&<span className="jr-party-motion" title={camping||drafting?t('Лагерь','Camp'):movementLabel(j,ru)}>{motionMark}</span>}{(sel&&localCrowStock(sel,ru))||hero?.name||(page==='member-action'&&!underground&&roleMember?.name)||(stash&&(stash.home?storeLabel(stash)+' · '+storeContents(stash.id).length:storeLabel(stash)))||({party:t('Отряд','Party'),members:t('Состав','Members'),'add-member':t('Добавить героя','Add hero'),procedure:t('День путешествия','Travel day'),camp:t('Лагерь','Camp'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3>{j.day&&page==='party'&&!sel&&!underground&&!camping&&!drafting&&<DayPassage j={j} ru={ru} edit={()=>go('settings')}/>}<button aria-label={t('Закрыть','Close')} onClick={dismiss}>×</button></header>
  {msg&&<div className="jr-note" role="status">{msg}{undo&&<button onClick={()=>apply(undo,page||'party')}>{t('Отменить','Undo')}</button>}</div>}
  {sel?<><p>{title(sel.holder)} · {names[sel.kind]}</p><h4>{t('Куда переместить','Move to')}</h4>{findHero}
  {Array.from(new Set(j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder).map(h=>h.away?t('На базе','At base'):preview(j,moved(sel,h.id))))).map(outcome=><section key={outcome}><p className="jr-outcome">{outcome}</p><div className="jr-line">{j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder&&(h.away?t('На базе','At base'):preview(j,moved(sel,h.id)))===outcome).map(h=><button key={h.id} className={many?"jr-destination jr-long":"jr-destination"} disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),j.localStashes&&j.stores.some(s=>s.id===from)?from:'party',action('move',{asset:sel.id,holder:sel.holder}),localCrowStock(sel,ru)+' → '+h.name)}><Figure h={h}/></button>)}</div></section>)}
@@ -394,7 +407,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {drafting&&restMember?<RestActivityEditor h={restMember} roster={j.heroes.filter(h=>!h.away)} ru={ru} lock={disabled||roleBusy} campSet={saveActivity} compact/>:!drafting&&!camping?<RoleCard key={roleMember.id} hero={roleMember} j={j} role={roleAssignment} ru={ru} disabled={disabled||roleBusy} readOnly={rolesLocked} send={saveRole} quick/>:null}
  </section>:page==='party'?<>
  {j.day&&renderNextSteps()}
- {j.day&&<>{findHero}{group(false)}{!underground&&rosterView&&sendRoster&&!camping&&!drafting&&transport.length>0&&<CrowsTransportPanel roster={rosterView} j={j} ru={ru} disabled={disabled} send={sendRoster} focus={transportFocus} select={focusTransport}/>}{!j.localStashes&&stashLinks}</>}
+ {j.day&&<>{group(false)}{!underground&&rosterView&&sendRoster&&!camping&&!drafting&&transport.length>0&&<CrowsTransportPanel roster={rosterView} j={j} ru={ru} disabled={disabled} send={sendRoster} focus={transportFocus} select={focusTransport}/>}{!j.localStashes&&stashLinks}</>}
  {j.day?(underground?null:camping||drafting?<p className="jr-camp-status">{camping&&<CampMark/>}{camping?t('Лагерь','Camp'):t('План лагеря','Camp plan')} · {campStatus}</p>:s.active.length||manualSpeed||manualDay?<DayPanel j={j} ru={ru} busy={disabled} act={a=>apply(a,a.op==='crow-pace'&&j.master?null:'party')}/>:null):<>
  <button title={t('Скорость и время','Speed and time')} className="jr-speed" disabled={!j.master} onClick={()=>go('settings')}><b>{s.speed}{unit(ru,j.metric)}</b> {paceText} {j.master?' ›':''}</button>
  <Trip j={j} ru={ru}/>
