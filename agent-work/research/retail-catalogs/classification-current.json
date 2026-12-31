@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-31T08:42:39.241Z",
+  "updated_utc": "2026-12-31T08:56:58.116Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -11,26 +11,26 @@
   "source_unique_records": 24129,
   "observed_catalogue_total": 24141,
   "unresolved_catalogue_gap": 12,
-  "verified_records": 28,
+  "verified_records": 31,
   "verified_game_systems": 12,
-  "verified_applicability": 28,
+  "verified_applicability": 31,
   "preliminary_cursor": {
     "source_batches_processed": 71,
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "85 new exact cards; all scope holds; no new confirmed hex procedure, no ranking change.",
+  "verification_status": "85 new exact cards; 3 publisher scope positives (2 Sacrifice editions + BYTE included No Coin for Charon mini-setting). No ranking change.",
   "active_ranking_changed": false,
-  "verified_records_definition": "18 rule-source (includes 2 space-sector SRD formats) + 10 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game.",
-  "verified_item_types": 1213,
+  "verified_records_definition": "18 rule-source (includes 2 space-sector SRD formats) + 13 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game; BYTE is included mini-setting only",
+  "verified_item_types": 1298,
   "verification_cursor": {
     "explicit_title_reviewed": 4,
     "explicit_title_total": 4,
     "related_title_reviewed": 54,
     "related_title_total": 54,
     "next_stage": "canonical_queue_and_ungrouped_priority",
-    "total_listing_ids_reviewed": 1215,
-    "total_listing_ids_remaining": 22914,
+    "total_listing_ids_reviewed": 1300,
+    "total_listing_ids_remaining": 22829,
     "named_family_new_ids_reviewed": 56,
     "named_family_external_leads": 1,
     "unknown_sample": {
@@ -93,10 +93,10 @@
       "b05": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/summary.json"
     },
     "family_exact_cursor": {
-      "canonical_queue_reviewed": 973,
-      "canonical_group_rank": 325,
-      "within_group_reviewed": 1,
-      "next_canonical_id": "289933",
+      "canonical_queue_reviewed": 1058,
+      "canonical_group_rank": 368,
+      "within_group_reviewed": 0,
+      "next_canonical_id": "543320",
       "ungrouped_priority_reviewed": 8,
       "next_ungrouped_id": "55229",
       "resolved_collision_ids": 17
@@ -122,19 +122,19 @@
       ]
     },
     "browser_resume_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/summary.json",
-    "latest_browser_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0842-family-exact-v1-b19/summary.json",
+    "latest_browser_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0856-family-exact-v1-b20/summary.json",
     "latest_browser_internal_error_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2120-family-exact-v1-b07-renderer-stop/summary.json"
   },
   "verification_coverage": {
-    "reviewed_ids": 1215,
+    "reviewed_ids": 1300,
     "source_unique_records": 24129,
-    "reviewed_fraction": 0.050354345393509886,
+    "reviewed_fraction": 0.053877077375771895,
     "rule_source_confirmed": 18,
-    "publisher_procedure_confirmed": 10,
-    "system_confirmed_exact_listing_scope_hold": 1020,
-    "hex_procedure_holds": 1187,
-    "actual_visible_metal": 634,
-    "without_visible_metal": 581,
+    "publisher_procedure_confirmed": 13,
+    "system_confirmed_exact_listing_scope_hold": 1102,
+    "hex_procedure_holds": 1269,
+    "actual_visible_metal": 660,
+    "without_visible_metal": 640,
     "ranking_changed": false,
     "disambiguated_false_matches": 6,
     "space_sector_rule_source_confirmed": 2
@@ -434,6 +434,16 @@
       "verdict_counts": {
         "verified_system_rule_scope_hold": 85
       }
+    },
+    {
+      "summary": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0856-family-exact-v1-b20/summary.json",
+      "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0856-family-exact-v1-b20/ledger.json",
+      "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0856-family-exact-v1-b20/holds.json",
+      "reviewed_ids": 85,
+      "verdict_counts": {
+        "verified_system_rule_scope_hold": 82,
+        "verified_publisher_procedure": 3
+      }
     }
   ],
   "final_sample_report": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0321-unknown-sample-v1-b05/final-sample-report.json",
@@ -453,7 +463,7 @@
     "edition_crosswalk": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0327-family-exact-v1-b01/same-edition-source-crosswalk.json"
   },
   "distinct_scope_positive_family_labels": {
-    "count": 21,
+    "count": 23,
     "labels": [
       "DreamCrawl",
       "Ironmarsh Solo Hex Crawl / system-agnostic",
@@ -475,7 +485,9 @@
       "Dungeons & Dragons",
       "Cepheus Engine",
       "Land of Eem",
-      "Blood Prairie"
+      "Blood Prairie",
+      "No Coin for Charon / BYTE",
+      "Sacrifice: An Incense & Iron RPG"
     ],
     "definition": "Distinct labels in all positive retail verification rows, including system-agnostic/solo products; not a count of independent RPG systems. Legacy verified_game_systems unchanged pending consistent reclassification."
   }
