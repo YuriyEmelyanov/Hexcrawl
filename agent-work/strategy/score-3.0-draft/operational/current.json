@@ -27,7 +27,15 @@
       }
     },
     "full_score": null,
-    "weight_set_ref": null
+    "weight_set_ref": null,
+    "head_semantics": "Last full historical profile measurement, not latest deployed source",
+    "latest_verified_deployment": {
+      "head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+      "tree": "1e424db08a24c457b852d661c17e24f1dca4f072",
+      "evidence_ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr597-scoped-evidence.json",
+      "profile_measurement": "not rerun whole profile on this head"
+    }
   },
   "candidates": [
     {
@@ -74,9 +82,24 @@
       "channel": "candidate",
       "assessment_ref": "agent-work/evidence/releases/2026-12-27-pr583/private-stand-v40/assessment.json",
       "scope": "v40 startup village + actual generated hero at home 12→7 buying pole with no GM party action; R05.1 remains PASS, W02.4 PASS,W02.1 PARTIAL. Fixed 119 carried-forward 72→75; pending exact full CI; no production credit."
+    },
+    {
+      "pr": 598,
+      "head": "c9926c98d4967ef954c79ab69936c8db44839a51",
+      "tree": "c5a78ffa690c36a21e6eea8dcdb0bfe93643e400",
+      "channel": "candidate_private_v5",
+      "assessment_ref": "agent-work/evidence/releases/2026-12-31-pr598/FINAL-CI.md",
+      "scope": "144/144 browser, 1090/1090 unit; user-tested; no production credit."
     }
   ],
   "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
   "legacy_score_unchanged": true,
-  "publication_authorization_changed": false
+  "publication_authorization_changed": false,
+  "latest_reconciliation_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-product-reconciliation-greed.json",
+  "active_candidate": {
+    "pr": 598,
+    "head": "918bb593df846b6ede67c0b5707574a302ada289",
+    "channel": "draft_not_deployed",
+    "status": "under independent review after precise cargo attendance correction; no production credit"
+  }
 }

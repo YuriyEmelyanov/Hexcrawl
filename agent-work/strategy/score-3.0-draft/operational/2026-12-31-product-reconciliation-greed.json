@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2026-12-31T07:32:09.923Z",
+  "mode": "3.0 operational",
+  "production": {
+    "deployed_head": "133d91e4d5e0e35019e37a0ce54554cf0e8e4bb2",
+    "tree": "1e424db08a24c457b852d661c17e24f1dca4f072",
+    "main_verified": true,
+    "ref": "agent-work/evidence/releases/2026-12-29-pr597/PRODUCTION.md",
+    "scoped_model_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr597-scoped-evidence.json",
+    "last_full_profile_head": "5ea59e642ce4fc7711b3925bbbf25d52e218bc6b",
+    "full_profile_counts_historical": {
+      "CROWS": {
+        "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c59bdcb9532c4d25152c284accb2f3bd4d2992c4/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-rumor-identity/crows-evidence-filled.json",
+        "counts": {
+          "PASS": 72,
+          "PARTIAL": 54,
+          "FAIL": 2,
+          "NOT_RUN": 43
+        }
+      },
+      "CLASSIC": {
+        "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/259d6d6264d759fc3783a5c811f1b2f0317c0525/agent-work/strategy/score-3.0-draft/pilot-crows-classic-2026-12-26/observations-2026-12-27-services/classic-evidence-filled.json",
+        "counts": {
+          "PASS": 39,
+          "PARTIAL": 26,
+          "FAIL": 0,
+          "NOT_RUN": 106
+        }
+      }
+    },
+    "ratings_changed": false
+  },
+  "candidate": {
+    "private_v5": "c9926c98d4967ef954c79ab69936c8db44839a51",
+    "ref": "agent-work/evidence/releases/2026-12-31-pr598/FINAL-CI.md",
+    "current_draft": "918bb593df846b6ede67c0b5707574a302ada289",
+    "runtime": "private v5 verified; newer draft v6 not deployed",
+    "scope": [
+      "H02.2",
+      "H02.5",
+      "H04.5",
+      "H05.4",
+      "R03.3"
+    ],
+    "scope_observation": "Pace readout, role modifiers, encounters, roster and transport ownership/cargo. These historical CROWS cases were PASS; new UX and safety evidence does not establish a new score. Classic separate."
+  },
+  "actual_scenario": {
+    "id": "CROWS-GREED-SALE-01",
+    "production_tree_verified": true,
+    "source_rule": "agent-work/research/requirements/CROWS-PT3-v2-source-core.json#CROWS-R14-GREED, PT3 R p14, source commit67562b36650ee67e6a114d2fd3760271cac81741",
+    "rules_summary": "First expedition finds in DT1/2/3 get +30/20/10% value, not repeated for same dungeon/players.",
+    "scope": "Exact production source controlled authority, no public room or user campaign. 13/13 existing treasure/dungeon loot/progression tests, plus one actual merchant sale probe.",
+    "case_links": [
+      "R04.4",
+      "W02.4",
+      "D06.1"
+    ],
+    "before": "Treasure roll/recipient/provenance and first/repeat tracked; sheet displays value bonus. Home village merchant direct sale amount uses catalogue base × sale fraction without dungeonFind.",
+    "fixture": {
+      "item": "Cold Weather Gear",
+      "origin": "actual minor treasure result 34, synthetic source ID, first dungeon DT1",
+      "base_price_gc": 10,
+      "home_prosperity": 0,
+      "sale_percent": 50,
+      "starting_gold": 10,
+      "actual_offer_base": 10,
+      "actual_sale_gc": 5,
+      "expected_if_existing_rounding_applied": 6,
+      "proposed_price_6_rejected": "crow-purchase-offer",
+      "ending_gold": 15,
+      "item_quantity_after": 0
+    },
+    "probe": "Exact local tree matched deployed main. Used fixture from test/crowsInstitutionPurchase.test.mjs, injected canonical item + immutable treasureFind/dungeonFind, activeCrowVillage/projectCrowSales then sellCrowInstitutionItem twice on original room (price6 rejected, price5 accepted). No source mutation. Probe pass denotes reproduced gap, not feature pass.",
+    "interpretation": "Value bonus not mechanically consumed in ordinary seller path. Existing rounding applied to increased value would be 6; verify rule interpretation/rounding and all applicable trade routes before deciding implementation.",
+    "proposal": "Use same source-bound Greed valuation for treasure preview and actual sale, including no repeat/unknown automatic bonus, no double claim, display base→bonus→vendor payout and next action. Reuse existing provenance, vendor/purse authority, not new journal. Confirm rules and sale types; later add source-bound expedition reward/XP tally only where rules establish it, distinct from Greed sale correction.",
+    "priority": "High gameplay usefulness: owner explicitly requested first dungeon loot marking and automatic transfers; treasure valuation spans dungeon→village, prevents manual arithmetic and silent underpayment.",
+    "backlog": "Search task titles/requirements/acceptance for Greed/treasure value/bonus: no exact match found; don't alter backlog or implement without owner decision. Existing broader D01.2 task not duplicate."
+  },
+  "score": {
+    "change": null,
+    "reason": "No complete profile remeasurement; scoped gap and 13 passing components don't yield case-level PASS/FAIL count, weights or time estimates."
+  }
+}
