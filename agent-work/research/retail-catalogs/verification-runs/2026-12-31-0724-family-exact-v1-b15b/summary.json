@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "batch": "family-exact-v1-b15b",
+  "previous_catalogue_commit": "ce6308c75e467832b645c3d71a24d8905a17e317",
+  "observed_utc": "2026-12-31T07:25:27.112Z",
+  "owner_authorization": "Sentinel_00250b677de481919f3adb0c9d374219",
+  "browser": {
+    "status": "partial 20 verified after local QA; next developer check due",
+    "navigation_delay_seconds_minimum": 5.1,
+    "parallel_navigation": false,
+    "logins": false,
+    "site_denials": 0,
+    "captchas": 0,
+    "user_aborts": 0,
+    "batch_observation_start": "2026-12-31T07:19:51.141Z",
+    "batch_observation_end": "2026-12-31T07:22:06.475Z",
+    "incidents": [
+      {
+        "id": "545102",
+        "kind": "selector_mismatch",
+        "detail": "DETAILS visible AX but text selector failed; same loaded card verified without renavigation."
+      },
+      {
+        "kind": "medal_field_correction",
+        "detail": "Body text did not expose badge tooltip; corrected all 20 using ordinary sequential back navigation and visible bestseller icon alt; no card counted twice. Next batch extract visible badge alt initially."
+      }
+    ]
+  },
+  "planned_records": 85,
+  "batch_records": 20,
+  "ledger": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0724-family-exact-v1-b15b/ledger.json",
+  "holds": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-0724-family-exact-v1-b15b/holds.json",
+  "new_ids": [
+    "545102",
+    "416005",
+    "495925",
+    "512999",
+    "513002",
+    "496357",
+    "537644",
+    "553032",
+    "553065",
+    "402112",
+    "387844",
+    "57965",
+    "172430",
+    "281664",
+    "423940",
+    "269549",
+    "308974",
+    "368511",
+    "368512",
+    "554546"
+  ],
+  "previous_ledger_ids": 935,
+  "prior_unique_ids": 935,
+  "duplicate_with_previous": 0,
+  "batch_medals": {
+    "not_observed": 12,
+    "copper": 3,
+    "silver": 4,
+    "gold": 1
+  },
+  "batch_scope_holds": 20,
+  "relevant_positive_new": 0,
+  "source_only_rule_records": 88,
+  "cursor_before": {
+    "canonical_queue_reviewed": 693,
+    "canonical_group_rank": 185,
+    "within_group_reviewed": 1,
+    "next_canonical_id": "545102",
+    "ungrouped_priority_reviewed": 8,
+    "next_ungrouped_id": "55229",
+    "resolved_collision_ids": 17
+  },
+  "cursor_after": {
+    "canonical_queue_reviewed": 713,
+    "canonical_group_rank": 195,
+    "within_group_reviewed": 1,
+    "next_canonical_id": "573058",
+    "ungrouped_priority_reviewed": 8,
+    "next_ungrouped_id": "55229",
+    "resolved_collision_ids": 17
+  },
+  "coverage_before": {
+    "reviewed_ids": 935,
+    "source_unique_records": 24129,
+    "reviewed_fraction": 0.03875005180488209,
+    "rule_source_confirmed": 17,
+    "publisher_procedure_confirmed": 9,
+    "system_confirmed_exact_listing_scope_hold": 742,
+    "hex_procedure_holds": 909,
+    "actual_visible_metal": 513,
+    "without_visible_metal": 422,
+    "ranking_changed": false,
+    "disambiguated_false_matches": 6,
+    "space_sector_rule_source_confirmed": 2
+  },
+  "coverage_after": {
+    "reviewed_ids": 955,
+    "source_unique_records": 24129,
+    "reviewed_fraction": 0.03957892991835551,
+    "rule_source_confirmed": 17,
+    "publisher_procedure_confirmed": 9,
+    "system_confirmed_exact_listing_scope_hold": 762,
+    "hex_procedure_holds": 929,
+    "actual_visible_metal": 521,
+    "without_visible_metal": 434,
+    "ranking_changed": false,
+    "disambiguated_false_matches": 6,
+    "space_sector_rule_source_confirmed": 2
+  },
+  "next": "Canonical 573058 rank195 within1; continue normal sequential UI, visible medal alt in same initial pass."
+}
