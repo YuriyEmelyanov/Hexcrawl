@@ -1,0 +1,37 @@
+{
+  "observed_at": "2026-12-31T09:29:00Z",
+  "profile": "CROWS",
+  "case_id": "D06.1",
+  "source": "Authorized original Crows PT3 Character Booklet October 2026, PDF p6 Advancement",
+  "rule_summary": "At return to home village, each PC receives XP from eligible equipment/treasure recovered outside, divided by number of players; includes eligible consumed items or items sold in other villages. Purchased, crafted, animal/pet/monster parts and property taken from innocent people or allies excluded. Advancement and trait purchases require rest after earning XP.",
+  "exact_source": {
+    "pr": 598,
+    "review_head": "a39b5689697852fef71a6a6122ee8536bd86abe4",
+    "merge": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "channel": "runtime-equivalent private v7; merged but live deployment still old #597 when checked"
+  },
+  "browser": {
+    "fixture": "Two independent player contexts, GM desktop, guests mobile; home settlement map flag, real adjacent route 2,0→1,0→2,0, actual minor treasure d100 34 assigned to Ada, enter home, export both sheets, reload.",
+    "result": "Successful browser run: treasure Cold Weather Gear value10 packed once, XP [0,0] before, outside, after entering home, after reload, zero page errors. Portable export strips villageId; individual home association not established by that run and not claimed. Subsequent attempts to validate association through portable export not suitable; see direct authority."
+  },
+  "authority": {
+    "fixture": "Two distinct assigned players and two PCs with matching actual home noteId; initial place, leave, relocate outside, roll 34 through createCrowTreasure, relocate home and enter explicit visit through nextRoom.",
+    "expectedXP": [
+      5,
+      5
+    ],
+    "actualXP": [
+      0,
+      0
+    ],
+    "packedItems": 1,
+    "baseValue": 10,
+    "verifiedLinkedHome": true
+  },
+  "regression": "13/13 existing treasure/advancement/dungeon provenance tests PASS on exact local tree; repeated treasure claims already rejected; no code change; no live campaign touched.",
+  "assessment": "D06.1 source-bound treasure packing is real; home-return XP calculation/settlement is a concrete remaining gap; do not score complete criterion or whole profile from a scoped probe.",
+  "backlog": "Extend agreed HX-BL-239 (campaign integration) and HX-BL-238 (character development), no duplicate ticket.",
+  "proposal": "At home return show one GM confirmation with eligible loot sum, XP per active player, list of exclusions; apply XP to each PC atomically once. Preserve source/expedition receipt even if consumed or sold elsewhere; account for provenance and distinguish new loot, purchased/crafted transfers; handle unknown legacy origin manually and no duplicate on revisiting. Reuse existing total XP and rest eligibility. Manual GM adjustment remains; do not create a new manual journal.",
+  "status": "proposal only, no implementation release authorization"
+}
