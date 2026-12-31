@@ -1,0 +1,83 @@
+{
+  "date_utc": "2026-12-31T21:28:59.274Z",
+  "profile": "CLASSIC",
+  "case": "R03.2",
+  "related_backlog": "HX-BL-089",
+  "scope": "Subcase of remote stash access: in-progress local transfer loses its source while party moves. Not a whole case reassessment, no score or Crows credit.",
+  "production": {
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "live_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+    "exact_local_index_match": true
+  },
+  "other_candidate": {
+    "pr": 599,
+    "head": "5e71822eb82ed370ef2c6237f3974bede2733805",
+    "state": "open",
+    "draft": true,
+    "not_modified": true
+  },
+  "fixture": {
+    "profile": "Classic; isolated regionFixture; GM 1363x936 RU, two actual mobile-sized touch guests 320x844 RU and 390x844 EN; loopback browser relay, no live game modifications",
+    "actors": [
+      "Ива",
+      "Ren"
+    ],
+    "start_hex": "2,0",
+    "away_hex": "1,0",
+    "item": "Верёвка",
+    "stock_initial": 1
+  },
+  "reproduction": [
+    "Ива creates personal camp stash and adds canonical Rope through item picker.",
+    "Ива selects Rope, clicks Move, goes to Play; both empty backpack cells say «Сюда».",
+    "Ren proposes adjacent hex 1,0, master confirms; both guests move while Ива's selection is active.",
+    "Stash disappears as intended. Ива returns to Play. Both empty bag cells remain «Сюда», no ordinary Add or Cancel. Click destination; UI displays «Изменение не сохранено» and selection remains armed.",
+    "GM sees remote stash and single original item; second guest never sees personal stash. Reload restores regular bag controls; on return to 2,0 original item ID and quantity remain."
+  ],
+  "observed": {
+    "before_move_destinations": 2,
+    "away_destinations": 2,
+    "away_add_buttons": 0,
+    "away_cancel_buttons": 0,
+    "after_failed_move_destinations": 2,
+    "saved": false,
+    "item_count_gm": 1,
+    "other_guest_visibility": false,
+    "normal_controls_after_reload": true,
+    "original_item_after_return": true,
+    "page_errors": 0
+  },
+  "expected": "When projected source or selected slot ceases to be accessible, discard local transfer selection; regular empty-slot actions remain immediately usable. Do not clear selection merely when switching sheet tabs while source remains accessible. Server rights and physical stash location unchanged.",
+  "local_prototype": {
+    "changed_file": "scripts/vtt-preview/classic-inventory-ui.mjs",
+    "patch_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-classic-stash-selection-candidate.patch.txt",
+    "patch_sha256": "174d5fad6eb83ce3c17383d692c159f2197bc6ded0811045405c1655c7c19180",
+    "index_sha256": "0e71357da5b8de3a07daf0b7c00dfdfa7d0f58f0d89d8ae9e4e2a73a36ceeec5",
+    "awaiting_independent_acceptance": true,
+    "production_and_stand_unchanged": true,
+    "results": {
+      "away_destinations": 0,
+      "away_add_buttons": 2,
+      "added_new_custom_bag": true,
+      "new_bag_persisted_reload": true,
+      "original_rope_persisted_in_stash_and_return": true,
+      "other_guest_denied": true,
+      "page_errors": 0,
+      "tsc": "PASS",
+      "vite_build": "PASS",
+      "existing_classic_hero_shell": "PASS",
+      "existing_classic_inventory_local_stash_unit": "13/13 on unchanged source; only UI patch, no authority changes"
+    }
+  },
+  "recommendation": "Bundle this small neutral UI correction with the next approved common inventory/stash patch. Verify cache updates, valid cross-tab source, removal/reorder, held requests, independent full regression before stand or release. No change to authority or XP PR.",
+  "limits": "No byte-identical check of every deployed asset in this wake; prior full verified deployment remains referenced. Only Classic tested, not Crows or WAN. No full model remeasurement. No publication authorization. The current patch only handles lost or changed source identity, not arbitrary stale picker or expanded menus.",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-classic-stash-selection-probe.mjs.txt",
+  "commands": [
+    "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/classic-stash-selection-probe-local.mjs",
+    "node --test test/localStashAccess.test.mjs test/classicInventory.test.mjs",
+    "tsc --noEmit; vite build --outDir /tmp/hc-classic-stash-candidate-dist",
+    "EXPECT_FIXED=1 VTT_DIST_DIR=/tmp/hc-classic-stash-candidate-dist CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/classic-stash-selection-probe-local.mjs",
+    "VTT_DIST_DIR=/tmp/hc-classic-stash-candidate-dist CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/classic-hero-shell.mjs"
+  ]
+}

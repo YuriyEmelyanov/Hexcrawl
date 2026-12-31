@@ -1,0 +1,17 @@
+diff --git a/scripts/vtt-preview/classic-inventory-ui.mjs b/scripts/vtt-preview/classic-inventory-ui.mjs
+index e2ddce0..e6ba12f 100644
+--- a/scripts/vtt-preview/classic-inventory-ui.mjs
++++ b/scripts/vtt-preview/classic-inventory-ui.mjs
+@@ -297,6 +297,12 @@ export function mountClassicInventory(host, makePicker) {
+     sectionName=next;createKind=undefined;sharedStashDraft=false;closePicker();render();
+   },update(next){
+     if(next?.hero!==model?.hero){selected=undefined;expandedEntry=undefined;createKind=undefined;sharedStashDraft=false;lastAction=undefined;closePicker();}
++    // A real move, transfer, or room update may remove the source from
++    // this player's projected holders while a local move is armed.
++    // Never leave every free slot as a destination for an inaccessible item.
++    if(selected&&!next?.holders.some(h=>h.id===selected.holder&&h.slots.some(({slot,entry})=>slot===selected.slot&&entry.id===selected.id))){
++      selected=undefined;expandedEntry=undefined;
++    }
+     model=next;
+     // Polls refresh revision and callbacks, but must not erase a focused
+     // quantity field or collapse a menu when the actual stock is unchanged.
