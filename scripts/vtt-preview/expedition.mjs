@@ -1,3 +1,4 @@
+import {validReturnXp} from './crow-return-xp.mjs';
 import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
@@ -227,7 +228,7 @@ export function readExpedition(e,cards,inventory,roster){
  if(e===undefined)return;
  const hero=h=>cards.some(c=>c.id===h),seen=new Set(cards.map(c=>c.id));
  const fresh=h=>id(h)&&!seen.has(h)&&seen.add(h);
- if(!e||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
+ if(!e||(e.returnXp!==undefined&&!validReturnXp(e.returnXp))||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
  !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||occupiedSharedStashCount(e,inventory,roster)>MAX_SHARED_STASHES||e.stores.filter(s=>s.legacyShared).length>1||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&

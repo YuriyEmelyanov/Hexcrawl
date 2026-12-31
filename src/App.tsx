@@ -1,3 +1,4 @@
+import {CrowsReturnXp,type CrowReturnXpView} from './CrowsReturnXp';
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {procedureEffects} from './crowsProcedure';
 import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
@@ -12898,7 +12899,7 @@ export function App() {
     sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
   }>();
   const vttRoomLaunch = useRef<symbol>();
-  type LiveRoomView = {dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
+  type LiveRoomView = {returnXp?:CrowReturnXpView;dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
     villageNpcs?:VillageNpcView[]; villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
     battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; routeBasis?:number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
@@ -17576,6 +17577,7 @@ export function App() {
       </div>
       <div {...vttTabPanel('battle')}>{staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden/>}</div>
       <div {...vttTabPanel('hexcrawl')}>
+      {!vttAsPlayer&&vttView?.returnXp&&<CrowsReturnXp view={vttView.returnXp} language={language} busy={vttCommandBusy} onConfirm={rows=>void sendVttAction('crow-return-xp',{visitId:vttView.returnXp?.visitId,rows})}/>}
       {vttReady&&!vttAsPlayer&&vttView?.expedition?.day?<CrowsDayProcedure key={'day-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} legacyNext={()=>void sendVttAction('expedition',{op:'rest'})} page={hexcrawlPage} onPageChange={setHexcrawlPage} dungeonPanel={vttView.dungeon&&<VttDungeonWorkspace dungeon={vttView.dungeon} clock={vttView.dungeonClock} language={language} disabled={vttCommandBusy||!vttReady} send={op=>void sendVttAction('dungeon-clock',{op})} onDungeon={sendDungeon} onBattle={openDungeonBattle} onRest={openDungeonRest} onAddMap={()=>battleUi.current?.startNewAt(vttView.dungeon!.hex)}/>} mapPanels={{movement:renderMovementPanel(),visibility:renderVisibilityPanel(),pendingMovement:vttView?.proposal!=null}}/>:
         (vttReady||vttAsPlayer)&&<section className="cp-panel cp-inline hexcrawl-standard">
           <HexcrawlLocalTabs pages={vttAsPlayer?['visibility']:['movement','visibility']} page={vttAsPlayer||hexcrawlPage==='visibility'?'visibility':'movement'} onSelect={setHexcrawlPage} ru={language==='ru'} pendingMovement={vttView?.proposal!=null}/>
