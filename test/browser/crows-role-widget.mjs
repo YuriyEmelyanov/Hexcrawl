@@ -48,6 +48,11 @@ try{
  await tab(p1,'characters');await p1.getByRole('button',{name:names[0],exact:true}).click();await p1.locator('[data-section=pets]').click();
  const pet=p1.locator('.crow-pet-pane');await pet.getByRole('button',{name:'＋ Питомец'}).click();await pet.getByRole('combobox',{name:'Вид питомца'}).selectOption('cat');await pet.getByRole('textbox',{name:'Имя питомца'}).fill('Проверка виджета');await pet.getByRole('button',{name:'Добавить',exact:true}).click();await pet.locator('[data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
  await tab(gm,'characters');for(const n of names)await gm.locator('[data-crow-hero-tab]').filter({hasText:n}).waitFor();
+ // The guest's pet receipt alone does not mean the GM's polling view has
+ // incorporated that revision. Observe the actual pet on the GM sheet
+ // before issuing attendance commands, which reject stale revisions.
+ await gm.getByRole('button',{name:names[0],exact:true}).click();await gm.locator('[data-section=pets]').click();
+ await gm.locator('.crow-pet-pane [data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
  assert.equal(await p1.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).count(),0);
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
  for(const n of names){await dialog(gm).getByRole('button',{name:new RegExp(n+' (взять|в отряд|take)','i')}).click();await dialog(gm).getByRole('button',{name:new RegExp(n+' (на базу|оставить|leave)','i')}).waitFor();}
