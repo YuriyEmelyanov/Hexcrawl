@@ -1,0 +1,10 @@
+# PR #600 — owner-only private test stand
+
+Owner acceptance of feature: Sentinel_28132102baa08191990a9842f6bd0ac8, 01 Jan 2027, 12:44 Tyumen. Production publication NOT authorized.
+
+- Source head 91518c64edc15facf413cb5dc4089bdf41ce24b6, tree 3843935765e6f744b56dccdd0f0d89561ca39d48, base c3782d4. Draft PR only. PR599 remains separate and unchanged.
+- Independent review initially found two actual UI/authority P2s (pet-reserved currency capacity, marked found currency sharing physical sale payout slot). Both corrected; independent exact review: 63/63 focused units, 500 deterministic conservation cases, real browser purchase/sale/owner isolation/F5, both revised P2 repros passed. No unresolved blocker.
+- [Exact full CI](https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53111062475) completed success; check, world-random, four shards, browser-extra, browser aggregate all success. Engraved-map-comparison skipped as configured.
+- Exact candidate runtime 586/586 files byte-identical to archive; extra dist/.openai/hosting.json only. Source staging uses matching tree with Site-specific manifest and no deployment database migrations, no production changes. Index SHA256 8cd7a37ddac7cb87a5980f7d4384948046ba4cedfadcda641a72c3f412b28939; vtt-play SHA256 44505391abbaac71fe5a9057212312c2b70843d1d751f806c09a0f3e7c402437; package SHA256 1fa2950413f15726a8af2e6211ab64b13801e7ab8ccd0370e3214fd71daffd23.
+- Site source commit 020cda3dc15bebb0a8fee4107b93a425affca1a8, project appgprj_6b376748c34881919d78acb0386e327e, version appgprj_6b376748c34881919d78acb0386e327e~appgver_192945b97a088191b68fc35618bcc75a, deployment appgdep_6b3767b99f1c8191ba4d9068f24804da, succeeded. Confirmed access custom with one owner allowed. [Private stand](https://hexcrawl-crows-gold-test.peppyhull9.chatgpt.site). User informed at 13:46 Tyumen, Sentinel_33086578d8c08191ae4e76010d7a2859. No user campaign data used.
+- Integration with XP PR599 requires separate source-aware coin ledger/1gc/consumption crosswalk; do not merge unauthorized XP. No whole-model credit or production score.
