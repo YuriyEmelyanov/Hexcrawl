@@ -234,7 +234,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});
  for(const row of carried?.entries??[]){
   if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
-  assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:false});
+  assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,...(row.rationUnits&&{rationUnits:row.rationUnits}),legacy:false});
  }
  const crowTravel=crows?crowTravelProjection(room.roster,heroes.filter(h=>!h.away).map(h=>h.id),room.inventory,e.assets):undefined;
  const proc=crows?{...procedureFor(room,master,controlled),...treasureFor(room,master,controlled)}:null;

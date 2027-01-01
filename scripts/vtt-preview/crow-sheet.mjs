@@ -18,7 +18,7 @@ import {crowPT3ConnectionReminder,crowPT3ExpertiseRule,crowPT3TraitRule} from '.
 import {crowItemNames,crowPT3InventoryItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
-import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
+import {crowStoreContents,crowStoreLabel,localCrowStock,displayedRationAmount} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace,crowRationBase} from './crow-packing.mjs';
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {createCompendiumItemDetail} from './compendium-item.mjs';
@@ -1071,7 +1071,7 @@ export function createCrowSheet(host, ru) {
           const stock=model.roster.cargoStock.find(row=>row.id===load.entryId&&row.holder===model.id);
           if(!stock)continue;
           const row=document.createElement('div');row.className='jr-cargo-actions';
-          row.append(localCrowStock(stock,ru)+' ×'+load.quantity);
+          row.append(localCrowStock(stock,ru)+' ×'+displayedRationAmount(load));
           const unload=control(tr('Снять','Unload'),()=>void sendPet({kind:'roster-set-cargo',entryId:load.entryId,vehicleId:null}));
           unload.disabled=!interactive;row.append(unload);article.append(row);
         }
@@ -1279,7 +1279,7 @@ export function createCrowSheet(host, ru) {
     function description(row,place){
       const coins=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0):0;
       const footprint=place?crowFootprint(place,row):[];
-      return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(row.gear?.coinPurse?' · '+coins+' gc':'')+
+      return localCrowStock(row,ru)+(row.quantity>1||row.rationUnits?' ×'+displayedRationAmount(row):'')+(row.gear?.coinPurse?' · '+coins+' gc':'')+
         (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'')+(row.gear?.lightDice!==undefined?' · '+row.gear.lightDice+'d6':'');
     }
     function activationBlock(row,weapon,spell){
@@ -1836,7 +1836,7 @@ export function createCrowSheet(host, ru) {
               [...slots.querySelectorAll('[data-crow-cargo-entry]')].find(x=>x.dataset.crowCargoEntry===key)?.focus({preventScroll:true});});
             cell.className='crow-position-card';cell.dataset.crowCargoEntry=key;
             cell.disabled=!canEdit;cell.setAttribute('aria-expanded',String(cargoDestination===key));
-            renderCell(cell,row,'',localCrowStock(row,ru)+' ×'+row.quantity);
+            renderCell(cell,row,'',localCrowStock(row,ru)+' ×'+displayedRationAmount(row));
             if(canEdit){
               cell.draggable=true;
               cell.ondragstart=event=>{
@@ -1916,7 +1916,7 @@ export function createCrowSheet(host, ru) {
           if(petCargoAdding===asset.id&&sources.length){
             const form=document.createElement('form');form.dataset.crowCargoLoadForm='';
             const options=document.createElement('select');options.setAttribute('aria-label',tr('Предмет для питомца','Item for pet'));
-            for(const row of sources)options.append(new Option(localCrowStock(row,ru)+' ×'+row.quantity+
+            for(const row of sources)options.append(new Option(localCrowStock(row,ru)+' ×'+displayedRationAmount(row)+
               (row.holder===holder?'':' · '+storeLabel(stashById.get(row.holder))),row.id));
             const qty=document.createElement('input');qty.type='number';qty.min='1';qty.required=true;
             qty.setAttribute('aria-label',tr('Количество груза','Cargo quantity'));
@@ -2092,8 +2092,8 @@ export function createCrowSheet(host, ru) {
     showRule(benefitRule,crowPT3ConnectionReminder(benefitId,ru));
     playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
   }
-  const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
-    ({id,name,quantity,gear,containedIn,card,category:card?.crowsEquipment ?? crowEquipment(gear,card)?.kind}));
+  const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn,rationUnits}) =>
+    ({id,name,quantity,gear,containedIn,card,rationUnits,category:card?.crowsEquipment ?? crowEquipment(gear,card)?.kind}));
   function refreshWrittenVillage() {
     const linked = Boolean(villageSelection || visibleVillageName);
     // When the map supplies choices, keep the old written value as the

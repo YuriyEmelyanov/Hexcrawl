@@ -8,7 +8,7 @@ import {crowPT3BaseItemById,crowPT3LooseGoldItem} from './crow-pt3-base-items.mj
 import {isLooseCrowGold,splitCrowStock,projectCrowStock,publicCoinLots,recordLooseGoldSpend,coinLotFingerprint,looseGoldLots} from './crow-gold-lots.mjs';
 import {crowItemStarterKey,isCrowManualIcon} from './crow-item-catalogue.mjs';
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
-import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace,crowSwapPlacement,crowRationBase} from './crow-packing.mjs';
+import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace,crowSwapPlacement,crowRationBase,validRationUnits} from './crow-packing.mjs';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
@@ -170,10 +170,11 @@ export function readStoredInventory(value, heroCards, classic=false) {
     if (entry.containedIn !== undefined && (!isId(entry.containedIn) || entry.name!=='gc'))
       throw new Error('Invalid purse contents');
     const coinLots=readCoinLots(entry,gear,classic);
+    if(!validRationUnits({...entry,gear},classic))throw new Error("Invalid ration packets");
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
       ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.craft&&{craft:{...gear.craft}}),...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
-      ...(entry.containedIn && {containedIn:entry.containedIn}), ...(entry.xpFindId&&{xpFindId:entry.xpFindId}), ...(treasureFind&&{treasureFind}), ...(dungeonFind&&{dungeonFind:copyDungeonFind(dungeonFind)}), ...(coinLots&&{coinLots}), ...readClassicEntry(entry,classic)};
+      ...(entry.containedIn && {containedIn:entry.containedIn}), ...(entry.xpFindId&&{xpFindId:entry.xpFindId}), ...(treasureFind&&{treasureFind}), ...(dungeonFind&&{dungeonFind:copyDungeonFind(dungeonFind)}), ...(coinLots&&{coinLots}), ...(entry.rationUnits?.includes(1)&&{rationUnits:[...entry.rationUnits]}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {
     const purse=entries.find(row=>row.id===entry.containedIn && row.holder===entry.holder && row.gear?.coinPurse);
@@ -392,7 +393,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
     const stock=inventory.entries.filter(row=>row.holder===source);
     const anchor=hero&&crowPlacement(hero.crow,stock).anchors.get(entry.id);
     if(!anchor||anchor.startsWith('hand:'))return null;
-    entries=entries.map(row=>row===entry?{...row,quantity:row.quantity+1}:row);
+    entries=entries.map(row=>row===entry?{...row,quantity:row.quantity+1,...(row.rationUnits&&{rationUnits:[...row.rationUnits,2]})}:row);
   } else if(kind==='inventory-set-defense'){
     const cap=crowEquipment(entry?.gear)?.defense;
     if(!cap||available(entry)!==1||action.remaining>cap)return null;
@@ -417,7 +418,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
       ...(base.id==='crow-pt3-item-coin-purse'&&{coinPurse:true})}
       :adding&&action.iconId?{width:1,stack:500,iconId:action.iconId}:entry?.gear;
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
-      ...(entry?.cardId && {cardId:entry.cardId}), ...(sourceLot?.xpFindId&&{xpFindId:sourceLot.xpFindId}), ...(sourceLot?.dungeonFind&&{dungeonFind:sourceLot.dungeonFind}), ...(sourceLot?.treasureFind&&{treasureFind:sourceLot.treasureFind}), ...(sourceLot?.coinLots&&{coinLots:sourceLot.coinLots}), ...(gear&&{gear})}];
+      ...(entry?.cardId && {cardId:entry.cardId}), ...(sourceLot?.xpFindId&&{xpFindId:sourceLot.xpFindId}), ...(sourceLot?.dungeonFind&&{dungeonFind:sourceLot.dungeonFind}), ...(sourceLot?.treasureFind&&{treasureFind:sourceLot.treasureFind}), ...(sourceLot?.coinLots&&{coinLots:sourceLot.coinLots}), ...(sourceLot?.rationUnits&&{rationUnits:sourceLot.rationUnits}), ...(gear&&{gear})}];
   }
   const spentCoinLots=kind==='inventory-spend'?recordLooseGoldSpend(inventory.spentCoinLots,split.taken):inventory.spentCoinLots;
   return {...inventory,version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}],...(spentCoinLots&&{spentCoinLots})};

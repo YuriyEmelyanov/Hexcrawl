@@ -4,7 +4,7 @@ export type PortableLegacy = {schema:'hexcrawl-hero-cards'; version:1; cards:[{n
 export type PortableHero = {
   schema:'hexcrawl-crows-hero'; version:1; edition:'PT3';
   hero:{name:string;description:string;crow:Crow};
-  items:{id:string;name:string;quantity:number;gear?:{width:number;stack:number;coinPurse?:true;catalogue?:string};containedIn?:string;equipment?:'armor'|'wearable';coinLots?:CrowCoinLot[]}[];
+  items:{id:string;name:string;quantity:number;gear?:{width:number;stack:number;coinPurse?:true;catalogue?:string};containedIn?:string;equipment?:'armor'|'wearable';coinLots?:CrowCoinLot[];rationUnits?:number[]}[];
   pets:{id:string;type:string;label:string;stamina:number;vehicleId?:string}[];
   vehicles?:{id:string;type:string;label:string;stamina?:number;cargoSlots?:number}[];
   cargo:{entryId:string;petId?:string;vehicleId?:string;quantity:number;stackSize:number;slotsPerStack:number}[];

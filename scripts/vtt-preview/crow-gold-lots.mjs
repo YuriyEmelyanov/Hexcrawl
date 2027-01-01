@@ -2,6 +2,7 @@
 // Amounts are fungible, but a newly paid coin must never become a dungeon find.
 // Ordered lots are spent/split from the carried prefix; reserved cargo is the
 // suffix. Transfers preserve sourceId and marks even if the entry ID changes.
+import {splitRationStock} from './crow-packing.mjs';
 import {crowPT3LooseGoldItem} from './crow-pt3-base-items.mjs';
 export const looseGoldId=crowPT3LooseGoldItem.id;
 export const looseGoldCapacity=crowPT3LooseGoldItem.stack;
@@ -35,6 +36,7 @@ function withLots(row,lots){
  return {...other,quantity,...(compact.some(l=>l.sourceId)&&{coinLots:compact})};
 }
 export function splitCrowStock(row,quantity,offset=0){
+ if(row.rationUnits)return splitRationStock(row,quantity,offset);
  if(!isLooseCrowGold(row))return {taken:{...row,quantity},remaining:{...row,quantity:row.quantity-quantity}};
  if(!row.coinLots&&!row.dungeonFind&&!row.treasureFind&&!row.xpFindId)return {taken:{...row,quantity},remaining:{...row,quantity:row.quantity-quantity}};
  let cursor=0;const taken=[],remaining=[];

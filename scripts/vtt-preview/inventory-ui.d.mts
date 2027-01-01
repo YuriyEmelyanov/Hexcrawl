@@ -11,7 +11,7 @@ export type InventoryRow = {
   gear?: {width:number;stack:number;coinPurse?:true;catalogue?:string;usageDice?:0;lightDice?:number;ammoRemaining?:number;defenseRemaining?:number;itemId?:string;iconId?:string};
   containedIn?: string;
   dungeonFind?: CrowDungeonFind;
-  coinLots?: CrowCoinLot[];
+  coinLots?: CrowCoinLot[]; rationUnits?:number[];
   card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 

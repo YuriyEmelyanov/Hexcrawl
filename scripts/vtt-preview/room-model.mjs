@@ -1508,10 +1508,10 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   const items=owned.flatMap(row=>{
     const amount=row.quantity-(excluded.get(row.id)??0);
     if(amount<=0)return [];
-    const {id,name,gear,containedIn,cardId,dungeonFind,treasureFind,coinLots}=projectCrowStock(row,amount);
+    const {id,name,gear,containedIn,cardId,dungeonFind,treasureFind,coinLots,rationUnits}=projectCrowStock(row,amount);
     const reference=room.referenceLibrary?.cards.find(row=>row.id===cardId&&row.type==='item');
     const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&!crowEquipment(gear)&&reference?.crowsEquipment;
-    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(treasureFind&&{treasureFind}),...(coinLots&&{coinLots:publicCoinLots(coinLots)}),...(equipment&&{equipment})}];
+    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(treasureFind&&{treasureFind}),...(coinLots&&{coinLots:publicCoinLots(coinLots)}),...(rationUnits&&{rationUnits}),...(equipment&&{equipment})}];
   });
   const retained=new Set(items.map(item=>item.id));
   for(const key of Object.keys(crow))if(crowCarryField.test(key)&&!retained.has(crow[key]))delete crow[key];

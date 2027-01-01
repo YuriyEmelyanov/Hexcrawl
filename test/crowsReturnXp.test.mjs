@@ -57,3 +57,22 @@ test('combined crafting: road oil and four crafted flasks do not merge; remote o
  r=await home(r,noteId);assert.equal(returnXpView(r).rows.length,1);assert.equal(returnXpView(r).rows[0].quantity,1);assert.equal(returnXpView(r).rows[0].unitCents,500);
  r=await award(r,true,[{id:found,include:true,unitCents:500}]);assert.deepEqual(r.heroCards.map(c=>c.crow.xp),[2,2]);assert.equal(returnXpView(r),undefined);
 });
+
+test('found ration consumed half while remainder left remotely: only consumed half and later physical remainder count once',async()=>{
+ let {room,ids,noteId}=fixture();const one=room.heroCards[0];Object.assign(one.crow,{mind:1,agility:1,strength:1,effort:0,maxEffort:1,xp:3500,restedXP:3500,spentXP:3000,purchasedTraits:['trait-leverage-1','trait-leverage-4','trait-leverage-8']});
+ Object.assign(room.heroCards[1].crow,{mind:1,agility:1,strength:1,effort:0,maxEffort:1});
+ let r=await leave(room);const id=uid();r=await cmd(r,'inventory-add',{requestId:id,holder:ids[0],itemId:'crow-pt3-item-ration',quantity:1,place:'pack:2'});assert.ok(r);
+ r={...r,expedition:{...r.expedition,returnXp:{version:1,lots:r.expedition.returnXp.lots.map(({rationHalf,spentUnits,settledUnits,...l})=>l)}}};
+ const rest=(op,fields={})=>cmd(r,'expedition',{op,serial:r.expedition.procedure.serial,...fields},true,()=>.99);
+ for(const [op,fields] of [['crow-camp-request',{}],['crow-camp-set',{field:'miasma',value:false}],['crow-camp-set',{field:'outdoors',value:false}],['crow-camp-set',{hero:ids[1],field:'food',value:'equivalent'}],['crow-confirm-camp',{requestId:uid()}]]){r=await rest(op,fields);assert.ok(r,op);}
+ assert.deepEqual(r.inventory.entries.find(x=>x.id===id).rationUnits,[1]);assert.equal(r.expedition.returnXp.lots[0].spentUnits,1);
+ const stash=uid();r=await cmd(r,'expedition',{op:'store',storeId:stash,name:'Remote'});assert.ok(r);r=await cmd(r,'inventory-transfer',{entryId:id,holder:stash,quantity:1,requestId:uid()});assert.ok(r);
+ r=await home(r,noteId);let view=returnXpView(r);assert.equal(view.rows[0].quantity,.5);assert.equal(view.rows[0].consumed,.5);
+ const unitCents=view.rows[0].unitCents;assert.ok(unitCents>0);const prior=r.heroCards.map(c=>c.crow.xp??0);
+ r=await award(r,true,[{id,include:true,unitCents}]);assert.ok(r);assert.equal(r.expedition.returnXp.lots[0].settledUnits,1);assert.equal(returnXpView(r),undefined);assert.equal(r.inventory.entries.find(x=>x.id===id).xpFindId,id);
+ assert.deepEqual(r.heroCards.map(c=>c.crow.xp??0),prior.map(n=>n+Math.floor(unitCents/400)));
+ r=await cmd(r,'leave-village');r=await cmd(r,'relocate-party',{position:{q:1,r:0}});
+ r=await cmd(r,'inventory-transfer',{entryId:id,holder:ids[0],quantity:1,requestId:uid()});assert.ok(r);
+ r=await home(r,noteId);view=returnXpView(r);assert.equal(view.rows[0].quantity,.5);assert.equal(view.rows[0].consumed,0);
+ r=await award(r,true,[{id,include:true,unitCents}]);assert.ok(r);assert.equal(r.expedition.returnXp.lots[0].settledUnits,2);assert.equal(r.expedition.returnXp.lots[0].state,'awarded');assert.equal(returnXpView(r),undefined);assert.equal(r.inventory.entries.find(x=>x.id===id).xpFindId,undefined);assert.ok(validReturnXp(r.expedition.returnXp));
+});

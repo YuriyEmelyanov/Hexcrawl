@@ -425,7 +425,7 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
         return [{id:entry.id,name:entry.name,quantity:amount,
           ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue}),
           ...(entry.gear&&{gear:{...entry.gear}}),...(entry.dungeonFind&&{dungeonFind:master?entry.dungeonFind:publicDungeonFind(entry.dungeonFind)}),
-          ...(entry.coinLots&&{coinLots:master?entry.coinLots:publicCoinLots(entry.coinLots)})}];
+          ...(entry.coinLots&&{coinLots:master?entry.coinLots:publicCoinLots(entry.coinLots)}),...(entry.rationUnits&&{rationUnits:entry.rationUnits})}];
       });
       return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
         cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),
@@ -446,7 +446,7 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
       ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-visibleCargoSlots(cargoWeight(pet.id,0,roster.cargo,inventory))),
       mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCanRide(pet.type)
     }))}),
-    cargoStock:stock.filter(row=>allowed.has(row.holder)||row.holder==='shared').map(({id,name,quantity,gear,holder})=>({id,name,quantity,holder,
+    cargoStock:stock.filter(row=>allowed.has(row.holder)||row.holder==='shared').map(({id,name,quantity,gear,holder,rationUnits})=>({id,name,quantity,holder,...(rationUnits&&{rationUnits}),
       ...(gear&&{stackSize:gear.stack??1,slotsPerStack:gear.width??1}),
       ...(gear?.itemId&&{gear:{itemId:gear.itemId}}),
       ...(visibleLoadIds.has(id)&&gear?.catalogue&&{catalogue:gear.catalogue})})),

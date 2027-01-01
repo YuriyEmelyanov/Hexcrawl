@@ -1,3 +1,4 @@
+import {fullRationPrefix} from './crow-packing.mjs';
 import {activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {crowsInstitutionMerchandise,crowsInstitutionSaleOffers} from './crow-institution-catalogue.mjs';
 import {crowPT3BaseItemById,crowPT3BaseItems} from './crow-pt3-base-items.mjs';
@@ -80,7 +81,8 @@ export function projectCrowSales(room,visit,hero){
  for(const row of stock.filter(r=>r.holder===hero.id&&r.quantity>0&&!r.containedIn)){
   const itemId=rowItemId(row);if(!itemId)continue;
   if(row.gear?.coinPurse&&stock.some(r=>r.containedIn===row.id&&r.quantity>0))continue;
-  for(const offer of offers.filter(o=>o.itemId===itemId))out.push({...offer,entryId:row.id,maxQuantity:row.quantity,percent,...(offer.mode==='direct'&&{price:offer.price})});
+  const maxQuantity=fullRationPrefix(row);if(!maxQuantity)continue;
+  for(const offer of offers.filter(o=>o.itemId===itemId))out.push({...offer,entryId:row.id,maxQuantity,percent,...(offer.mode==='direct'&&{price:offer.price})});
  }
  return out;
 }
