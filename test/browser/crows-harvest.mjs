@@ -15,7 +15,8 @@ async function waitDraft(){
  await gm.locator('[data-crow-rest-plan-summary]').waitFor();await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
 }
 async function setCheck(label,value){const checkbox=gm.getByRole('checkbox',{name:label,exact:true});if(await checkbox.isChecked()!==value){await checkbox.and(gm.locator('input:enabled')).waitFor();await checkbox.click();await checkbox.and(gm.locator(value?'input:checked':'input:not(:checked)')).waitFor();}}
-async function setDice(...faces){await gm.evaluate(f=>{let i=0;Math.random=()=>((f[i++]??6)-.5)/6;},faces);}
+// Every d6 is exactly 4. A sequential global RNG fixture is vulnerable to unrelated asynchronous UI/network calls consuming the intended faces.
+async function setHarvestDice(){await gm.evaluate(()=>{Math.random=()=>.5;});}
 try{
  await tab(gm,'battle');await battle(gm).locator('[data-battle-new-scene]').click();await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('12');await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('8');
@@ -57,18 +58,18 @@ try{
  await setCheck('В Миазме',false);await setCheck('В дикой местности',false);
  await choice(a,'Ada').waitFor();assert.equal(await choice(a,'Ada').inputValue(),key);
  await gm.locator('[data-camp-detail=recovery]').click();await gm.waitForFunction(k=>document.querySelector('select[aria-label="Разделка · Ada"]')?.value===k,key);
- await setDice(4,3);await btn(gm,'Подтвердить отдых').click();
- await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 3 = 7/);assert.match(result,/5 в инвентаре/);assert.match(result,/2 в схроне/);
+ await setHarvestDice();await btn(gm,'Подтвердить отдых').click();
+ await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 4 = 8/);assert.match(result,/5 в инвентаре/);assert.match(result,/3 в схроне/);
  assert.equal(qty(await heroBundle(a,'Ada')),5);assert.equal(qty(await heroBundle(b,'Bram')),0);
- await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 3 = 7/);
+ await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 4 = 8/);
  assert.equal(qty(await heroBundle(a,'Ada')),5);
  // Another guest may legally recover the shared overflow, not harvest again.
- await tab(b,'characters');await btn(b,'Bram').click();await b.locator('[data-section=home]').click();
+ await tab(b,'characters');await btn(b,'Bram').and(b.locator('[data-crow-hero-tab]')).click();await b.locator('[data-section=home]').click();
  const stash=b.locator('[data-crow-stash-card]').filter({hasText:'Добыча: Демон G'});await stash.waitFor();
- const part=stash.locator('[data-inventory-entry]').filter({hasText:'Часть демона'});await part.waitFor();assert.match(await part.innerText(),/2/);
+ const part=stash.locator('[data-inventory-entry]').filter({hasText:'Часть демона'});await part.waitFor();assert.match(await part.innerText(),/3/);
  await part.click();await stash.getByRole('button',{name:'Переложить',exact:true}).click();
  await stash.locator('.crow-position-destination[data-crow-pack-focus="pack:2"]').click();await part.waitFor({state:'detached'});
- assert.equal(qty(await heroBundle(b,'Bram')),2);
+ assert.equal(qty(await heroBundle(b,'Bram')),3);
  await tab(gm,'battle');assert.equal(await monster.count(),0);
- assert.deepEqual(errors,[]);console.log('PASS hidden local Demon G approved by GM; two guests exclusive; reload; interrupted rest no parts; completed roll 4+3; 5 carried + 2 local stash; body destroyed');
+ assert.deepEqual(errors,[]);console.log('PASS hidden local Demon G approved by GM; two guests exclusive; reload; interrupted rest no parts; completed roll 4+4; 5 carried + 3 local stash; body destroyed');
 }catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText().catch(()=>'<closed>')).slice(-4000));console.error('ADA',(await a.locator('body').innerText().catch(()=>'<closed>')).slice(-3500));throw e;}finally{await close();}

@@ -55,7 +55,7 @@ export async function freshR4({heroSpecs=[],map=regionFixture(),gmViewport={widt
  }catch(e){await close();throw e;}
 }
 export async function heroBundle(page,name){
- await tab(page,'characters');await page.getByRole('button',{name,exact:true}).click();
+ await tab(page,'characters');await page.getByRole('button',{name,exact:true}).and(page.locator('[data-crow-hero-tab]')).click();
  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:/^(Выгрузить героя|Export character)$/}).click()]);
  return JSON.parse(await readFile(await d.path(),'utf8'));
 }

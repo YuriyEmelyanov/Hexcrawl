@@ -15,7 +15,8 @@ async function waitDraft(){
  await gm.locator('[data-crow-rest-plan-summary]').waitFor();await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
 }
 async function setCheck(label,value){const checkbox=gm.getByRole('checkbox',{name:label,exact:true});if(await checkbox.isChecked()!==value){await checkbox.and(gm.locator('input:enabled')).waitFor();await checkbox.click();await checkbox.and(gm.locator(value?'input:checked':'input:not(:checked)')).waitFor();}}
-async function setDice(...faces){await gm.evaluate(f=>{let i=0;Math.random=()=>((f[i++]??6)-.5)/6;},faces);}
+// Every d6 is exactly 4. A sequential global RNG fixture is vulnerable to unrelated asynchronous UI/network calls consuming the intended faces.
+async function setHarvestDice(){await gm.evaluate(()=>{Math.random=()=>.5;});}
 try{
  await tab(gm,'battle');await battle(gm).locator('[data-battle-new-scene]').click();await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('12');await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('8');
@@ -57,11 +58,11 @@ try{
  await setCheck('В Миазме',false);await setCheck('В дикой местности',false);
  await choice(a,'Ada').waitFor();assert.equal(await choice(a,'Ada').inputValue(),key);
  await gm.locator('[data-camp-detail=recovery]').click();await gm.waitForFunction(k=>document.querySelector('select[aria-label="Разделка · Ada"]')?.value===k,key);
- await setDice(4,3);await btn(gm,'Подтвердить отдых').click();
- await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 3 = 7/);assert.match(result,/7 в инвентаре/);
- assert.equal(qty(await heroBundle(a,'Ada')),7);assert.equal(qty(await heroBundle(b,'Bram')),0);
- await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 3 = 7/);
- assert.equal(qty(await heroBundle(a,'Ada')),7);
+ await setHarvestDice();await btn(gm,'Подтвердить отдых').click();
+ await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 4 = 8/);assert.match(result,/8 в инвентаре/);
+ assert.equal(qty(await heroBundle(a,'Ada')),8);assert.equal(qty(await heroBundle(b,'Bram')),0);
+ await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 4 = 8/);
+ assert.equal(qty(await heroBundle(a,'Ada')),8);
  // Both guests re-enter after recovery; only Ada possesses materials and tool.
  await gm.evaluate(()=>{Math.random=()=>.999});await tab(a,'hexcrawl');await tab(b,'hexcrawl');await tab(gm,'hexcrawl');
  await btn(a,'Разбить лагерь').click();await waitDraft();await setCheck('В Миазме',false);await setCheck('В дикой местности',false);
@@ -74,8 +75,8 @@ try{
  const pane=a.locator('[data-crow-crafting-panel]');await pane.waitFor();await gm.evaluate(()=>{Math.random=()=>.45});await pane.locator('[data-crow-craft-roll]').click();
  await pane.locator('[data-crow-craft-result]').waitFor();await a.reload();await tab(a,'hexcrawl');await pane.locator('[data-crow-craft-result]').waitFor();
  assert.equal(await pane.locator('[data-crow-craft-roll]').count(),0);await btn(pane,'Принять').click();await receipt(a).waitFor();
- const completed=await heroBundle(a,'Ada');assert.equal(qty(completed),6);assert.equal(completed.items.filter(x=>x.gear?.itemId===prefix+'oil-flask').reduce((n,x)=>n+x.quantity,0),4);
+ const completed=await heroBundle(a,'Ada');assert.equal(qty(completed),7);assert.equal(completed.items.filter(x=>x.gear?.itemId===prefix+'oil-flask').reduce((n,x)=>n+x.quantity,0),4);
  assert.equal(completed.hero.crow.xp??0,0);assert.equal((await heroBundle(b,'Bram')).hero.crow.xp??0,0);
  await tab(gm,'battle');assert.equal(await monster.count(),0);
- assert.deepEqual(errors,[]);console.log('PASS GM + two guests: hidden Demon G, interruption no award, exactly 7 parts, reload, craft 4 oil flasks from 1 part, 6 retained, XP unchanged, body absent');
+ assert.deepEqual(errors,[]);console.log('PASS GM + two guests: hidden Demon G, interruption no award, exactly 8 parts, reload, craft 4 oil flasks from 1 part, 7 retained, XP unchanged, body absent');
 }catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText().catch(()=>'<closed>')).slice(-4000));console.error('ADA',(await a.locator('body').innerText().catch(()=>'<closed>')).slice(-3500));throw e;}finally{await close();}
