@@ -1,0 +1,51 @@
+{
+  "checked_utc": "2027-01-01T07:26:07.224Z",
+  "kind": "scoped_positive_regression",
+  "title": "Live point-of-interest description and marker revocation while players inspect it",
+  "production_head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "live_and_local_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+  "separate_pr599_draft": "5e71822eb82ed370ef2c6237f3974bede2733805",
+  "scenario": "Two distinct disposable browser fixtures: Classic and Crows, desktop GM, mobile touch guest A and desktop guest B. Initial known village with private authored description. Both guests open the same point inspector before sharing; GM grants description, both receive it in place. Guest A writes private personal note; B has no note. GM revokes description while both panels remain open, both lose disclosed text without reload and A retains note. GM shares description again, then hides point while both panels are open. Both markers disappear, after update label becomes generic personal note and description blank; both guest pages reload, point and description remain absent. GM reveals point again, both see description with unchanged previous grants, A note retained and B empty; zero page errors.",
+  "results": {
+    "classic": {
+      "browser_pass": true,
+      "hidden_description": [
+        "",
+        ""
+      ],
+      "hidden_title": [
+        "Личная заметка",
+        "Личная заметка"
+      ],
+      "note_isolation": true
+    },
+    "crows": {
+      "browser_pass": true,
+      "hidden_description": [
+        "",
+        ""
+      ],
+      "hidden_title": [
+        "Личная заметка",
+        "Личная заметка"
+      ],
+      "note_isolation": true
+    },
+    "browser_total": 2,
+    "unit_pass": 28,
+    "unit_fail": 0,
+    "browser_errors": 0
+  },
+  "evidence": "Real exact build local loopback GM and two guest clients per mode. Initial probe selected CSS existence rather than text; corrected because inspector has empty static description placeholder. Final repeated runs passed both modes.",
+  "expected": "Live revoke of published description does not require the player to reload; explicit point Hide withdraws marker and previously shared description, preserves player's private observation. Re-reveal restores previously granted description and note. Do not equate already-read information with erasure from a player's memory or an earlier exported file.",
+  "related_backlog": [
+    "HX-BL-093",
+    "HX-BL-210",
+    "HX-BL-242"
+  ],
+  "model_credit": "Scoped positive evidence only, no full profile reassessment or new model score; Classic and Crows separately tested.",
+  "recommendation": "Retain existing behavior; include this active-inspector negative branch in future point-card/visibility acceptance. No runtime change or new task.",
+  "limitations": "No private campaign data, WAN or physical devices, not a network payload security audit or measurements of live update latency; personal note preservation only on same player browser/room, not transfer across devices.",
+  "test_command": "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/poi-live-revoke-probe-local.mjs; node --test test/connectedOverviewRoom.test.mjs test/guestWorldText.test.mjs"
+}

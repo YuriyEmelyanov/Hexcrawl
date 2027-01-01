@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const tab=async(p,k)=>{const t=p.locator('[role=tab][data-vtt-tab="'+k+'"]');if(await t.getAttribute('aria-selected')!=='true')await t.click()};
+const auth=p=>p.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+const marker=p=>p.locator('#map [data-poi="0,0"] circle').first();
+const text='Тайна старой мельницы — только после раскрытия';
+const note='Моё личное наблюдение';
+const clickMaster=async gm=>{const c=gm.locator('[data-engraved-poi="0,0"] circle').first();
+const s=await c.evaluate(n=>new DOMPoint(n.cx.baseVal.value,n.cy.baseVal.value).matrixTransform(n.getScreenCTM()).toJSON());
+await gm.mouse.click(s.x,s.y)};
+try{for(const crows of [false,true]){
+ const loop=createVttLoopbackFixture();
+ const contexts=await Promise.all([browser.newContext({viewport:{width:1363,height:936}}),browser.newContext({viewport:{width:390,height:844},hasTouch:true}),browser.newContext({viewport:{width:1363,height:936}})]);
+ try{
+ await Promise.all(contexts.map(c=>loop.attach(c))); const [gm,a,b]=await Promise.all(contexts.map(c=>c.newPage()));const errors=[];
+ for(const p of [gm,a,b]){p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message))}
+ const f=regionFixture();f.ui.crowsEnabled=crows;f.ui.selectedHex={q:0,r:0};
+ const r=f.map.regions[0];r.hexes=[0,1,2,3,4,5].map(q=>({q,r:0}));r.centerHex=r.anchorHex={q:0,r:0};r.heightLevel=1;r.biomeId='open_plains';r.pointsOfInterest=[{q:0,r:0}];r.pointOfInterestKinds={'0,0':'village'};
+ const r2=f.map.regions[1];r2.hexes=[{q:6,r:0}];r2.centerHex=r2.anchorHex={q:6,r:0};r2.pointsOfInterest=[];r2.pointOfInterestKinds={};
+ f.map.roads=[];f.map.crossings=[];f.map.rivers=[];f.map.terrainByHexKey={};f.map.biomeOverrideByHexKey={};f.map.poiDiscovery={'poi:1:0,0':'passage'};f.map.gmNotesByHexKey={'0,0':text};
+ await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
+ await gm.locator('[data-author-workspace][aria-busy=false]').waitFor({state:'attached'});
+ await gm.locator('input[type=file]').first().setInputFiles({name:'poi-live-revoke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(f))});
+ await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
+ await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).first().click();await chooseVttStart(gm);await tab(gm,'settings');
+ const invite=await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+ await Promise.all([a.goto(invite),b.goto(invite)]);await Promise.all([auth(a),auth(b)]);
+ await Promise.all([tab(gm,'world'),tab(a,'world'),tab(b,'world')]);
+ await clickMaster(gm);const grant=gm.locator('[data-vtt-point-field="description"]:visible').first();await grant.waitFor();
+ await Promise.all([marker(a).click(),marker(b).click()]);
+ assert.equal(await a.locator('#point-description').filter({hasText:text}).count(),0);assert.equal(await b.locator('#point-description').filter({hasText:text}).count(),0);
+ await grant.click();await grant.and(gm.locator('[aria-pressed=true]')).waitFor();
+ await Promise.all([a,b].map(p=>p.locator('#point-description').filter({hasText:text}).waitFor()));
+ await a.locator('#personal-note').fill(note);assert.equal(await b.locator('#personal-note').inputValue(),'');
+ await grant.click();await grant.and(gm.locator('[aria-pressed=false]')).waitFor();
+ await Promise.all([a,b].map(p=>p.locator('#point-description').filter({hasText:text}).waitFor({state:'detached'})));
+ assert.equal(await a.locator('#personal-note').inputValue(),note);
+ await grant.click();await grant.and(gm.locator('[aria-pressed=true]')).waitFor();
+ await Promise.all([a,b].map(p=>p.locator('#point-description').filter({hasText:text}).waitFor()));
+ const dock=gm.locator('[data-vtt-visibility-dock-toggle]');await dock.click();await clickMaster(gm);
+ await gm.locator('[data-vtt-visibility-hide]').click();
+ await Promise.all([a,b].map(p=>marker(p).waitFor({state:'detached'})));
+ 
+ await Promise.all([a,b].map(p=>p.locator('#point-description').filter({hasText:text}).waitFor({state:'detached'})));
+ console.log(crows?'CROWS':'CLASSIC','HIDE settled panel',await Promise.all([a,b].map(async p=>({description:await p.locator('#point-description').allTextContents(),title:await p.locator('#point-title').allTextContents(),note:await p.locator('#personal-note').count()}))));
+ await Promise.all([a.reload(),b.reload()]);await Promise.all([auth(a),auth(b)]);await Promise.all([tab(a,'world'),tab(b,'world')]);
+ assert.equal(await marker(a).count(),0);assert.equal(await marker(b).count(),0);assert.equal(await a.locator('#point-description').filter({hasText:text}).count(),0);assert.equal(await b.locator('#point-description').filter({hasText:text}).count(),0);
+ await clickMaster(gm);await gm.locator('[data-vtt-visibility-show]').click();
+ await Promise.all([marker(a).waitFor(),marker(b).waitFor()]);await Promise.all([marker(a).click(),marker(b).click()]);
+ await Promise.all([a,b].map(p=>p.locator('#point-description').filter({hasText:text}).waitFor()));
+ assert.equal(await a.locator('#personal-note').inputValue(),note);assert.equal(await b.locator('#personal-note').inputValue(),'');
+ assert.deepEqual(errors,[]);console.log(crows?'CROWS':'CLASSIC','PASS live description revoke, point hide, both guests reload, re-reveal and private note retained');
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
+}}finally{await browser.close();await new Promise(r=>server.httpServer.close(r))}
