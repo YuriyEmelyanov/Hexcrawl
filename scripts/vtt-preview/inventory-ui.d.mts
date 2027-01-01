@@ -1,3 +1,6 @@
+export type CrowDungeonFind = {dungeonId:string;pointId?:string;turn:number;greedEligibility?:'first'|'return'|'unknown'};
+export type CrowCoinLot = {quantity:number;sourceId?:string;dungeonFind?:CrowDungeonFind;
+  treasureFind?:{id:string;ru:string;en:string;value?:number;exchange?:true;manualRules?:true;variantBase?:string;rounds?:number;magic?:true}};
 export type InventoryHolder = {id: string; name: string; alias?: string};
 export type InventoryRow = {
   id: string;
@@ -7,7 +10,8 @@ export type InventoryRow = {
   cardId?: string;
   gear?: {width:number;stack:number;coinPurse?:true;catalogue?:string;usageDice?:0;lightDice?:number;ammoRemaining?:number;defenseRemaining?:number;itemId?:string;iconId?:string};
   containedIn?: string;
-  dungeonFind?: {dungeonId:string;pointId?:string;turn:number;greedEligibility?:'first'|'return'|'unknown'};
+  dungeonFind?: CrowDungeonFind;
+  coinLots?: CrowCoinLot[];
   card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 

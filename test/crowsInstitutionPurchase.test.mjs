@@ -2,8 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,projectCrowMerchandise,projectCrowSales,crowPurchaseGold} from '../scripts/vtt-preview/crow-institution-purchase.mjs';
 import {activeCrowVillage} from '../scripts/vtt-preview/crow-institution-visits.mjs';
-import {readStoredInventory,applyCrowStock} from '../scripts/vtt-preview/inventory.mjs';
+import {readStoredInventory,applyCrowStock,crowCarriedInventory,reconcileCrowCargo,inventoryRows} from '../scripts/vtt-preview/inventory.mjs';
 import {looseGoldGear,looseGoldId,crowGoldRows,creditCrowGold} from '../scripts/vtt-preview/crow-money.mjs';
+import {splitCrowStock,looseGoldLots} from '../scripts/vtt-preview/crow-gold-lots.mjs';
+import {transferCrowPetCargo,moveCrowPetWithCargo,transferCrowStashCargo} from '../scripts/vtt-preview/crow-stash-cargo.mjs';
+import {remapCrowPortable,readCrowPortable} from '../scripts/vtt-preview/crow-portable.mjs';
+import {readStoredRoster,applyRosterAction} from '../scripts/vtt-preview/roster.mjs';
 import {crowPlaces,setCrowPlace,crowPlacement} from '../scripts/vtt-preview/crow-packing.mjs';
 function fixture({gold=200,full=false,foreign=false,prosperity=0}={}){
  const id=crypto.randomUUID(),actor=crypto.randomUUID(),noteId=crypto.randomUUID(),visitId=crypto.randomUUID(),locator='poi:1:0,0',purse=crypto.randomUUID(),cash=crypto.randomUUID();
@@ -97,9 +101,10 @@ test('paying into loose stacks when no purse exists, preserving cargo reservatio
  const source=addStock(room,hero,'pack:1','Gold coins',249,looseGoldGear());
  room.roster={cargo:[{entryId:source.id,quantity:200}]};
  const paid=creditCrowGold(room,id,503);assert.ok(paid);
- assert.equal(paid.inventory.entries.find(r=>r.id===source.id).quantity,250);
+ assert.equal(paid.inventory.entries.find(r=>r.id===source.id).quantity,200);
  const received=paid.inventory.entries.filter(r=>r.id!==source.id);
- assert.deepEqual(received.map(r=>r.quantity),[250,250,2]);
+ assert.deepEqual(received.map(r=>r.quantity),[250,250,52]);
+ assert.equal(paid.heroCards[0].crow.slotEntry1,received[0].id);
  assert.equal(crowPurchaseGold({...room,...paid},id),552);
 });
 test('sale proceeds do not change a previously found loose or purse lot',()=>{
@@ -109,12 +114,129 @@ test('sale proceeds do not change a previously found loose or purse lot',()=>{
  const found=addStock(room,hero,'pack:2','Gold coins',249,looseGoldGear());found.dungeonFind=mark;
  const paid=creditCrowGold(room,id,6);assert.ok(paid);
  const entries=paid.inventory.entries;
- assert.equal(entries.find(r=>r.id===found.id).quantity,249);
+ const mixed=entries.find(r=>r.id===found.id);
+ assert.equal(mixed.quantity,250);
+ assert.deepEqual(mixed.coinLots,[{quantity:249,sourceId:found.id,dungeonFind:mark},{quantity:1}]);
  assert.equal(entries.find(r=>r.dungeonFind&&r.containedIn).quantity,499);
  assert.equal(entries.find(r=>!r.dungeonFind&&r.containedIn).quantity,1);
- assert.equal(entries.find(r=>!r.dungeonFind&&r.gear?.itemId===looseGoldId).quantity,5);
+ assert.equal(entries.find(r=>r.id!==found.id&&r.gear?.itemId===looseGoldId).quantity,4);
  assert.equal(crowPurchaseGold({...room,...paid},id),754);
  assert.deepEqual(readStoredInventory(paid.inventory,paid.heroCards),paid.inventory);
+});
+test('full pack, partial cargo: a real 50-coin carried stack can receive 5, with the old 200-cargo ID stable',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ room.inventory.entries=[];delete hero.crow.slotEntry1;
+ const money=addStock(room,hero,'pack:1','Gold coins',250,looseGoldGear());
+ const knives=addStock(room,hero,'pack:2','Knife',2,{width:1,stack:2,itemId:'crow-pt3-item-knife',catalogue:'Knife'});
+ fillRemaining(room,hero);
+ const petId=crypto.randomUUID();
+ room.roster={version:1,vehicles:[],members:[],pets:[{id:petId,heroId:id,type:'riding-horse',label:'',stamina:10}],
+   cargo:[{entryId:money.id,petId,quantity:200,stackSize:250,slotsPerStack:1}],receipts:[]};
+ const before=structuredClone(room);
+ assert.equal(crowPurchaseGold(room,id),50);
+ const sold=f.sell(room,{...f.cmd(room,undefined,5),entryId:knives.id});assert.ok(sold);
+ assert.equal(crowPurchaseGold(sold,id),55);
+ assert.deepEqual(room,before);assert.deepEqual(sold.roster,room.roster);
+ assert.equal(sold.inventory.entries.find(r=>r.id===money.id).quantity,200);
+ const newId=sold.heroCards[0].crow.slotEntry1;
+ assert.notEqual(newId,money.id);
+ assert.equal(sold.inventory.entries.find(r=>r.id===newId).quantity,55);
+ assert.deepEqual(readStoredInventory(sold.inventory,sold.heroCards),sold.inventory);
+ assert.ok(readStoredRoster(sold.roster,sold.heroCards));
+ // Releasing the preserved cargo reference needs a real slot; it cannot
+ // duplicate or overlap the newly rebound local stack.
+ const unload={kind:'roster-set-cargo',entryId:money.id,vehicleId:null,requestId:crypto.randomUUID(),revision:sold.state.revision};
+ const roster=applyRosterAction(sold.roster,unload,'master',sold.heroCards,()=>true,sold.state.revision,sold.inventory);
+ assert.ok(roster);
+ assert.equal(reconcileCrowCargo(sold.heroCards,sold.inventory,sold.roster,roster,undefined),null);
+ const cleared=applyCrowStock(sold.inventory,sold.heroCards,[],{kind:'inventory-spend',entryId:knives.id,quantity:1,requestId:crypto.randomUUID(),revision:sold.state.revision},'master',()=>true,sold.state.revision,undefined,sold.roster);
+ assert.ok(cleared);const cards=reconcileCrowCargo(cleared.heroCards,cleared.inventory,sold.roster,roster,undefined);
+ assert.ok(cards);assert.equal(crowPurchaseGold({...sold,...cleared,roster,heroCards:cards},id),255);
+});
+test('full pack marked loose lot receives plain credit without claiming it as a find; debit, transfer and reserve preserve exact portions',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ room.inventory.entries=[];delete hero.crow.slotEntry1;
+ const mark={dungeonId:crypto.randomUUID(),turn:1,pointId:'PRIVATE POINT',greedEligibility:'first'};
+ const found=addStock(room,hero,'pack:1','Gold coins',50,looseGoldGear());found.dungeonFind=mark;
+ const knives=addStock(room,hero,'pack:2','Knife',2,{width:1,stack:2,itemId:'crow-pt3-item-knife',catalogue:'Knife'});
+ fillRemaining(room,hero);
+ const sold=f.sell(room,{...f.cmd(room,undefined,5),entryId:knives.id});assert.ok(sold);
+ const mixed=sold.inventory.entries.find(r=>r.id===found.id);
+ assert.equal(mixed.quantity,55);assert.equal(mixed.dungeonFind,undefined);
+ assert.deepEqual(mixed.coinLots,[{quantity:50,sourceId:found.id,dungeonFind:mark},{quantity:5}]);
+ assert.equal(sold.heroCards[0].crow.slotEntry1,found.id);
+ assert.deepEqual(readStoredInventory(sold.inventory,sold.heroCards),sold.inventory);
+ assert.equal(JSON.stringify(inventoryRows(sold.inventory,sold.heroCards)).includes('PRIVATE POINT'),false);
+ assert.throws(()=>readStoredInventory({...sold.inventory,entries:sold.inventory.entries.map(r=>r===mixed?{...r,quantity:56}:r)},sold.heroCards),/Invalid loose Crows coin lot/);
+ const split=splitCrowStock(mixed,7,48);
+ assert.deepEqual(split.taken.coinLots,[{quantity:2,sourceId:found.id,dungeonFind:mark},{quantity:5}]);
+ assert.deepEqual(looseGoldLots(split.remaining),[{quantity:48,sourceId:found.id,dungeonFind:mark}]);
+ // Explicit transfer to a stash (same source ID), debit from carry, then
+ // a new partial reservation; source amounts reflect the prefix/suffix.
+ const stash=crypto.randomUUID(),moveId=crypto.randomUUID(),rev=sold.state.revision;
+ const moved=applyCrowStock(sold.inventory,sold.heroCards,[{id:stash}],{kind:'inventory-transfer',entryId:found.id,holder:stash,quantity:3,requestId:moveId,revision:rev},'master',()=>true,rev);
+ assert.ok(moved);
+ assert.deepEqual(moved.inventory.entries.find(r=>r.id===moveId).coinLots,[{quantity:3,sourceId:found.id,dungeonFind:mark}]);
+ const debited=applyCrowStock(moved.inventory,moved.heroCards,[],{kind:'inventory-spend',entryId:found.id,quantity:2,requestId:crypto.randomUUID(),revision:rev},'master',()=>true,rev);
+ // Keep stash in holders for persisted validation; other owner stock unchanged.
+ assert.ok(debited);
+ const remaining=debited.inventory.entries.find(r=>r.id===found.id);
+ assert.deepEqual(remaining.coinLots,[{quantity:45,sourceId:found.id,dungeonFind:mark},{quantity:5}]);
+ assert.deepEqual(debited.inventory.spentCoinLots,[{quantity:2,sourceId:found.id,dungeonFind:mark}]);
+ const cargo={cargo:[{entryId:found.id,quantity:6}]};
+ assert.deepEqual(crowCarriedInventory(debited.inventory,cargo).entries.find(r=>r.id===found.id).coinLots,[{quantity:44,sourceId:found.id,dungeonFind:mark}]);
+ assert.deepEqual(readStoredInventory(debited.inventory,[...debited.heroCards,{id:stash}]),debited.inventory);
+ const spend={kind:'inventory-spend',entryId:found.id,quantity:50,requestId:crypto.randomUUID(),revision:rev};
+ const empty=applyCrowStock(debited.inventory,debited.heroCards,[],spend,'master',()=>true,rev);assert.ok(empty);
+ assert.deepEqual(empty.inventory.spentCoinLots,[{quantity:47,sourceId:found.id,dungeonFind:mark}]);
+ assert.equal(empty.inventory.entries.find(r=>r.id===found.id).quantity,0);
+ assert.equal(applyCrowStock(empty.inventory,empty.heroCards,[],spend,'master',()=>true,rev).inventory,empty.inventory);
+ assert.equal(JSON.stringify(inventoryRows(empty.inventory,empty.heroCards)).includes('PRIVATE POINT'),false);
+ assert.deepEqual(readStoredInventory(empty.inventory,[...empty.heroCards,{id:stash}]),empty.inventory);
+});
+
+test('moving an actual mixed reserved suffix between pets and stabling it leaves the carried prefix unchanged',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ room.inventory.entries=[];delete hero.crow.slotEntry1;
+ const money=addStock(room,hero,'pack:1','Gold coins',55,looseGoldGear()),sourceId=crypto.randomUUID();
+ const mark={dungeonId:crypto.randomUUID(),turn:1};
+ money.coinLots=[{quantity:50,sourceId,dungeonFind:mark},{quantity:5}];
+ const from=crypto.randomUUID(),into=crypto.randomUUID(),stash=crypto.randomUUID();
+ room.roster={version:1,vehicles:[],members:[],pets:[from,into].map(id0=>({id:id0,heroId:id,type:'riding-horse',label:'',stamina:10})),
+   cargo:[{entryId:money.id,petId:from,quantity:20,stackSize:250,slotsPerStack:1}],receipts:[]};
+ const transferId=crypto.randomUUID(),revision=room.state.revision;
+ const a={kind:'roster-transfer-pet-cargo',entryId:money.id,fromPetId:from,petId:into,quantity:6,revision,requestId:transferId};
+ const transferred=transferCrowPetCargo(room,a,'master',room.heroCards,[{id:stash}]);assert.ok(transferred);
+ assert.equal(transferCrowPetCargo(transferred,a,'master',room.heroCards,[{id:stash}]),transferred);
+ assert.equal(crowPurchaseGold(transferred,id),35);
+ assert.deepEqual(transferred.inventory.entries.find(r=>r.id===transferId).coinLots,[{quantity:6,sourceId,dungeonFind:mark}]);
+ assert.deepEqual(transferred.inventory.entries.find(r=>r.id===money.id).coinLots,[{quantity:44,sourceId,dungeonFind:mark},{quantity:5}]);
+ const stabled=moveCrowPetWithCargo(transferred,{holder:stash,requestId:crypto.randomUUID(),revision},'master',room.roster.pets[0],room.heroCards,[{id:stash}]);assert.ok(stabled);
+ assert.equal(crowPurchaseGold(stabled,id),35);
+ const cargoId=stabled.roster.cargo.find(l=>l.petId===from).entryId;
+ const cargoRow=stabled.inventory.entries.find(r=>r.id===cargoId);
+ assert.equal(cargoRow.holder,stash);
+ assert.deepEqual(cargoRow.coinLots,[{quantity:9,sourceId,dungeonFind:mark},{quantity:5}]);
+ assert.deepEqual(stabled.inventory.entries.find(r=>r.id===money.id).coinLots,[{quantity:35,sourceId,dungeonFind:mark}]);
+ const unloaded=transferCrowStashCargo(stabled,{kind:'roster-transfer-stash-cargo',requestId:crypto.randomUUID(),entryId:cargoId,petId:from,stashId:stash,direction:'unload',quantity:4,revision},'master',room.heroCards,[{id:stash}]);assert.ok(unloaded);
+ const local=crowCarriedInventory(unloaded.inventory,unloaded.roster).entries.find(r=>r.id===cargoId);
+ assert.deepEqual(local.coinLots,[{quantity:4,sourceId,dungeonFind:mark}]);
+ assert.equal(crowPurchaseGold(unloaded,id),35);
+ assert.deepEqual(readStoredInventory(unloaded.inventory,[...room.heroCards,{id:stash}]),unloaded.inventory);
+});
+test('portable mixed coin copies retain exact source portions, remap lot IDs once, and reject private locators',()=>{
+ const a=crypto.randomUUID(),b=crypto.randomUUID(),sourceId=crypto.randomUUID(),mark={dungeonId:crypto.randomUUID(),turn:2};
+ const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',hero:{name:'Mira',description:'',crow:{version:1,edition:'PT3',slotEntry1:a,slotEntry2:b}},items:[
+  {id:a,name:'Gold coins',quantity:7,gear:looseGoldGear(),coinLots:[{quantity:5,sourceId,dungeonFind:mark},{quantity:2}]},
+  {id:b,name:'Gold coins',quantity:3,gear:looseGoldGear(),coinLots:[{quantity:3,sourceId,dungeonFind:mark}]}
+ ],pets:[],cargo:[]};
+ assert.ok(readCrowPortable(bundle));
+ const copy=remapCrowPortable(bundle);assert.ok(copy);
+ const source=copy.items[0].coinLots[0].sourceId;assert.notEqual(source,sourceId);
+ assert.equal(copy.items[1].coinLots[0].sourceId,source);
+ assert.deepEqual(copy.items.map(r=>r.quantity),[7,3]);
+ const hidden=structuredClone(bundle);hidden.items[0].coinLots[0].dungeonFind.pointId='PRIVATE';
+ assert.equal(readCrowPortable(hidden),null);
 });
 test('unambiguous old tagged currency migrates, same-name custom rows do not; typed stack cap and ordinary transfer enforced',()=>{
  const f=fixture({gold:0}),{room,hero,id}=f;

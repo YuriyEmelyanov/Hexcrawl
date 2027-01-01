@@ -23,12 +23,53 @@ and pending wages. It counts physically positioned loose coins and nested
 coins of a positioned purse, not stashes or cargo reserved on a creature or
 vehicle. Debit uses loose stacks first (smallest first) so it can free space.
 A sale credits the purses, then the actual carried loose stacks, then free
-slots (including the slot just released by the sold item). It neither exceeds
-a physical stack cap nor merges ordinary proceeds into a previously
-source-marked find. Existing one-item hand slot constraints still apply. If
+slots (including the slot just released by the sold item). It never exceeds a physical stack cap or attributes ordinary proceeds to a previous find. A marked and an ordinary lot may occupy the same slot. Existing one-item hand slot constraints still apply. If
 the entire sale payout cannot be placed, neither the item nor any gold nor
 the receipt changes. Buying likewise checks currency and placement atomically;
 merchant prices, existing shop stock randomness and rounding remain unchanged.
+
+## Independent-review corrections and source identity
+
+Both reproduced full-pack false rejections now have specific regression
+coverage, using a player with two knives in one slot selling only one for
+5 gc (so no new slot is freed):
+
+1. A 250-coin row with 200 reserved as horse cargo has 50 physically carried.
+   On payment the reserved 200 retain their original row ID and unchanged
+   cargo allocation/receipt; the original carried position is rebound to a
+   55-coin stack with a new row ID. No extra slot is required.
+2. A 50-coin local stack found in a dungeon receives the same 5 gc as ordinary
+   proceeds, without a new slot and without marking 55 as found. Its ordered
+   coinLots sum to 55: source-marked 50 with stable sourceId, ordinary 5.
+   The player sees 50 found, not 55.
+
+An ordered mixed stack has a carried prefix and any reserved suffix. Debits
+and ordinary transfers remove from the carried prefix; pet/stash transfers
+move the corresponding reserved portion, preserving marks and sourceId.
+If new proceeds enter a partially reserved row, separate its existing
+reserved suffix first (the reservation and its ID are unchanged). Source IDs
+survive splits, archive/recovery, and room backups. Portable hero export
+redacts private pointId and remaps source IDs consistently inside the copy;
+import labels eligibility unknown. Spent marked loose coins are retained by
+source in the master inventory's spentCoinLots metadata, not on transferable
+stock or in a portable hero copy. Ordinary proceeds and ordinary spent coins
+carry no found-source mark. No experience is awarded here.
+
+## Separate XP integration gate (#599)
+
+Do not merge the XP draft into this change. Before combining exact accepted
+versions, adapt its ledger to count sourceId/coinLots quantities pre/post
+rather than the physical row ID or total stack quantity, plus explicit
+consumption by purchase, inn, NPC hire and pending wages. Typed gc is 1 gc per
+coin for XP evaluation, not a merchant price. This item deliberately has no
+base shop price. A source may need mapping to the existing xpFindId; imported
+copies and old spent metadata must not become a fresh or retroactive award
+without the applicable existing home-return decision. Test marked 50 +
+unmarked 5, partial spending, cargo movement, sold-beyond-home provenance
+and one-time XP at home against the combined candidate. Current independent
+PR #599's existing row-level XP code is not yet a consumer of coinLots; do
+not release a combined candidate until this compatibility is independently
+verified. No production authorization or score change is implied.
 
 ## Acceptance
 
@@ -48,4 +89,5 @@ merchant prices, existing shop stock randomness and rounding remain unchanged.
 Tests: `test/crowsInstitutionPurchase.test.mjs`, paired loose scenarios in
 `crowsDayProcedure.test.mjs`, `crowsRestR4.test.mjs`, `crowsVillageNpcs.test.mjs`,
 and real desktop GM/two player browser
-`test/browser/crows-loose-gold.mjs` (one desktop and one touch/mobile viewport).
+`test/browser/crows-loose-gold.mjs` (one desktop and one touch/mobile viewport), plus
+`test/browser/crows-loose-gold-lots.mjs` for both independently reproduced full-pack cases.

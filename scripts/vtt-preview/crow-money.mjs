@@ -5,12 +5,9 @@ import {crowPT3LooseGoldItem} from './crow-pt3-base-items.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from './inventory.mjs';
 import {crowAvailablePlaces,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 
-export const looseGoldId=crowPT3LooseGoldItem.id;
-const capacity=crowPT3LooseGoldItem.stack;
+import {looseGoldId,looseGoldGear,looseGoldCapacity as capacity,isLooseCrowGold,splitCrowStock,spendCrowStock,addLooseCrowGold} from './crow-gold-lots.mjs';
+export {looseGoldId,looseGoldGear,isLooseCrowGold};
 const purseCapacity=500;
-export const looseGoldGear=()=>({width:1,stack:capacity,itemId:looseGoldId,catalogue:'gc'});
-export const isLooseCrowGold=row=>!row?.containedIn&&row?.gear?.width===1&&row.gear.stack===capacity&&
-  row.gear.itemId===looseGoldId&&row.gear.catalogue==='gc'&&row.quantity<=capacity;
 
 function carried(room,id){
  const stock=(crowCarriedInventory(room.inventory,room.roster)?.entries??[]).filter(r=>r.holder===id);
@@ -40,7 +37,7 @@ export function planCrowGoldDebit(room,id,amount){
 export function applyCrowGoldDebit(inventory,debit){
  if(!debit.length)return inventory;
  const totals=new Map(debit.map(r=>[r.id,r.quantity]));
- return {...inventory,entries:inventory.entries.map(r=>totals.has(r.id)?{...r,quantity:r.quantity-totals.get(r.id)}:r)};
+ return spendCrowStock(inventory,totals);
 }
 const canCombine=row=>!row.cardId&&!row.dungeonFind&&!row.treasureFind;
 
@@ -62,15 +59,27 @@ export function creditCrowGold(room,id,amount){
   }
   if(!left)break;
  }
- // Fill only actual carried loose rows (not pet-only stock, not a held
- // single coin into an illegal multi-item hand stack). Preserve source lots.
+ // Fill the physically carried prefix, irrespective of how much of the
+ // original row is reserved on a pet/vehicle. Preserve the old ID for the
+ // reservation and rebind its carried slot to a separate typed row, so
+ // cargo/receipt references never point at newly earned coins.
  for(const row of stock){
   if(!left)break;
   const place=anchors.get(row.id);
-  if(!row.quantity||!place||place.startsWith('hand:')||!isLooseCrowGold(row)||!canCombine(row))continue;
-  const actual=entries.find(r=>r.id===row.id);
-  const credit=Math.min(left,capacity-actual.quantity);
-  if(credit>0){actual.quantity+=credit;left-=credit;}
+  if(!row.quantity||!place||place.startsWith('hand:')||!isLooseCrowGold(row))continue;
+  const index=entries.findIndex(r=>r.id===row.id),actual=entries[index];
+  const credit=Math.min(left,capacity-row.quantity);
+  if(credit<=0)continue;
+  if(actual.quantity!==row.quantity){
+   const reserve=room.roster?.cargo?.find(load=>load.entryId===actual.id);
+   if(!reserve||reserve.quantity!==actual.quantity-row.quantity)return null;
+   const {taken,remaining}=splitCrowStock(actual,row.quantity);
+   const id=crypto.randomUUID();
+   entries[index]=remaining;
+   entries.push(addLooseCrowGold({...taken,id},credit));
+   crow=setCrowPlace(crow,id,place);
+  }else entries[index]=addLooseCrowGold(actual,credit);
+  left-=credit;
  }
  // Select valid physical cells; the one-coin hand exception is the same
  // existing placement rule as other items. Can also reuse a sold item's slot.

@@ -12,6 +12,7 @@ import {activeCrowVillage} from './crow-institution-visits.mjs';
 import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {crowCarriedInventory,retainCrowEquipment,applyCrowStock} from './inventory.mjs';
 import {crowGoldRows,isLooseCrowGold,planCrowGoldDebit} from './crow-money.mjs';
+import {spendCrowStock} from './crow-gold-lots.mjs';
 import {hirelingWage} from './crow-hirelings.mjs';
 import {rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
@@ -345,7 +346,7 @@ export function campPreview(room,p=baseProcedure(room)){
 function spentStock(room,preview){
  if(!room.inventory)return room.inventory;
  const totals=new Map();for(const d of preview.debit)totals.set(d.id,(totals.get(d.id)??0)+d.quantity);
- return {...room.inventory,entries:room.inventory.entries.map(r=>totals.has(r.id)?{...r,quantity:r.quantity-totals.get(r.id)}:r)};
+ return spendCrowStock(room.inventory,totals);
 }
 const addWound=(crow,type)=>{for(let i=1;i<=10;i++)if(!crow['wound'+i]){crow['wound'+i]=type;return true;}return false;};
 function restoreCard(card,row,camp,p){
