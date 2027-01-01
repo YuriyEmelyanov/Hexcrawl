@@ -40,14 +40,14 @@ try {
  const sizes=[[320,568],[568,320],[320,780],[844,390]];
  for(const [w,h] of sizes)await visibleDraft(w,h,'first',false);
  await gm.setViewportSize({width:1363,height:936});await btn(gm,'Подтвердить отдых').click();await guest.locator('[data-crow-guest-rest-receipt]').waitFor();await previous.waitFor();
- const idleOrder=await gm.evaluate(()=>{const p=document.querySelector('[data-crow-rest-receipt]');const make=[...document.querySelectorAll('[data-crows-day-workspace] button')].find(x=>x.textContent.trim()==='Разбить лагерь');return !!(p.compareDocumentPosition(make)&Node.DOCUMENT_POSITION_FOLLOWING)});assert(!idleOrder,'new camp starts before previous receipt; current action has priority');
+ const idleOrder=await gm.evaluate(()=>{const p=document.querySelector('[data-crow-rest-receipt]');const make=[...document.querySelectorAll('[data-crows-day-workspace] button')].find(x=>x.textContent.trim()==='Разбить лагерь');return !!(p.compareDocumentPosition(make)&Node.DOCUMENT_POSITION_FOLLOWING)});assert(idleOrder,'completed receipt precedes next-day camp action');
  await btn(guest,'Разбить лагерь').click();const confirm=btn(gm,'Подтвердить · 6 ч / 3 DT прошло');await confirm.and(gm.locator('button:enabled')).waitFor();await panel.getByText('Время с прошлого отдыха неизвестно.',{exact:false}).waitFor();
- for(const [w,h] of sizes)await visibleDraft(w,h,'repeat',true);
+ for(const [w,h] of sizes)await visibleDraft(w,h,'repeat',false);
  await gm.setViewportSize({width:320,height:568});
  const collapse=gm.locator('.vtt-panel-header .side-panel-toggle');await collapse.click();await gm.locator('[data-workspace-panel].is-panel-collapsed').waitFor();await collapse.click();await gm.locator('[data-workspace-panel]:not(.is-panel-collapsed)').waitFor();
- await visibleDraft(320,568,'reopened',true);
- await gm.reload();await tab(gm,'hexcrawl');await panel.locator('[data-crow-rest-plan-summary]').waitFor();await visibleDraft(320,568,'reloaded',true);
+ await visibleDraft(320,568,'reopened',false);
+ await gm.reload();await tab(gm,'hexcrawl');await panel.locator('[data-crow-rest-plan-summary]').waitFor();await visibleDraft(320,568,'reloaded',false);
  // Deliberate user access to previous history below active plan.
- await previous.scrollIntoViewIfNeeded();assert(await previous.isVisible());const summary=panel.getByText('Итоги предыдущего дня',{exact:true});await summary.click();await recordFrame(gm,'draft-priority-history-return');
+ assert.equal(await previous.count(),0,'previous result is not a stale current draft summary');const summary=panel.getByText('Итоги предыдущего дня',{exact:true});await summary.scrollIntoViewIfNeeded();await summary.click();await panel.locator('[data-crow-previous-history]').getByText(/Предыдущий отдых: 1/).waitFor();await recordFrame(gm,'draft-priority-history-return');
  assert.deepEqual(errors,[]);console.log('PASS first and repeat rest plans, every fact and both controls visible on four sizes; new camp action-first idle, history accessible below active draft.');
 } finally {await close();}

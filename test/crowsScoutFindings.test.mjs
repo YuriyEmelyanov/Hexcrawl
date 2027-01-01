@@ -117,7 +117,7 @@ test('new Lost outcome holds position and invalidates basis; explicit GM actual 
  assert.ok(held);assert.equal(dice,4);assert.deepEqual(held.state.position,{q:0,r:0});assert.equal(held.state.proposal,0);assert.equal(held.expedition.day.spent,0);assert.equal(proc(held).roles[0].tier,1);assert.notEqual(held.routeInputRevision,r.routeInputRevision);
  const guest=expeditionView(held,[held.heroCards[0]]);assert.equal(guest.heroes[0].roleOutcome,'hidden');assert.equal(guest.procedureRoles[0].tier,undefined);assert.equal(guest.procedureRoles[0].faces,undefined);
  assert.equal(await nextRoom(held,{...action,revision:held.state.revision},true,{random:()=>{dice++;return 0}}),null);
- const actual=await nextRoom(held,{kind:'confirm',revision:held.state.revision,routeBasis:held.routeInputRevision},true,{random:()=>{dice++;return 0}});
+ const actual=await nextRoom(held,{kind:'confirm',revision:held.state.revision,routeBasis:held.routeInputRevision,crowLostMode:'override',actualRoute:[0]},true,{random:()=>{dice++;return 0}});
  assert.ok(actual);assert.deepEqual(actual.state.position,{q:1,r:0});assert.equal(dice,4);assert.equal(actual.rollHistory.length,3);
 });
 test('a shorter day permits the GM to confirm the entire overlong route, not a partial move; results remain committed',async()=>{

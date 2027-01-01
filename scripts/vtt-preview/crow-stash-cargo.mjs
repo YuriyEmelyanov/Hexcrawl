@@ -1,23 +1,25 @@
 import {applyInventoryAction,crowCarriedInventory} from './inventory.mjs';
 import {applyRosterAction} from './roster.mjs';
+import {splitCrowStock} from './crow-gold-lots.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const isId=value=>typeof value==='string'&&uuid.test(value);
 const kind='roster-transfer-stash-cargo';
 
-function transferStock(inventory,entry,destination,action,actor,holders,canManage,revision,roster) {
+function transferStock(inventory,entry,destination,action,actor,holders,canManage,revision,roster,offset=0) {
   const available=crowCarriedInventory(inventory,roster)?.entries.find(row=>row.id===entry.id)?.quantity;
   if(!(available>=action.quantity))return null;
   if(destination===entry.holder) {
     // Dividing the remaining stash stack for another pet must not change its
     // existing reservation; the new physical part gets the request ID.
     if(inventory.entries.some(row=>row.id===action.requestId))return null;
-    const entries=inventory.entries.map(row=>row===entry?{...row,quantity:row.quantity-action.quantity}:row);
-    return {...inventory,entries:[...entries,{...entry,id:action.requestId,quantity:action.quantity}]};
+    const {taken,remaining}=splitCrowStock(entry,action.quantity,offset);
+    const entries=inventory.entries.map(row=>row===entry?remaining:row);
+    return {...inventory,entries:[...entries,{...taken,id:action.requestId}]};
   }
   const moved=applyInventoryAction(inventory,{kind:'inventory-transfer',entryId:entry.id,holder:destination,
     quantity:action.quantity,requestId:action.requestId,revision},actor,holders,canManage,revision,undefined,true,
-    row=>row.id===entry.id?available:row.quantity);
+    row=>row.id===entry.id?available:row.quantity,()=>false,offset);
   // Only the splayed reservation+stock transaction owns a receipt. A guessed
   // internal inventory command should not share its replay record.
   return moved&&moved!==inventory?{...moved,receipts:inventory.receipts}:null;
@@ -67,7 +69,7 @@ export function transferCrowStashCargo(room,action,actor,cards,stores) {
     // Unloading may lower the load even from an injured or overloaded pet.
     nextRoster={...roster,cargo:roster.cargo.flatMap(row=>row!==existing?[row]:remaining?[{...row,quantity:remaining}]:[])};
     if(holder!==stashId){
-      nextStock=transferStock(inventory,entry,stashId,action,actor,holders,canManage,revision,nextRoster);
+      nextStock=transferStock(inventory,entry,stashId,action,actor,holders,canManage,revision,nextRoster,entry.quantity-existing.quantity);
       if(!nextStock)return null;
     }
   }
@@ -103,7 +105,7 @@ export function transferCrowPetCargo(room,action,actor,cards,stores) {
   const release={...roster,cargo:roster.cargo.flatMap(row=>row!==existing?[row]:remaining?[{...row,quantity:remaining}]:[])};
   let nextStock=inventory,movedId=entry.id;
   if(destination!==entry.holder||remaining>0){
-    nextStock=transferStock(inventory,entry,destination,action,actor,[...cards,...stores],canManage,revision,release);
+    nextStock=transferStock(inventory,entry,destination,action,actor,[...cards,...stores],canManage,revision,release,entry.quantity-existing.quantity);
     if(!nextStock)return null;
     if(quantity!==entry.quantity)movedId=requestId;
   }
@@ -138,7 +140,7 @@ export function moveCrowPetWithCargo(room,action,actor,pet,cards,stores) {
     const splitId=crypto.randomUUID();
     const released={...roster,cargo:cargo.filter(entry=>entry!==load)};
     inventory=transferStock(inventory,row,holder,{quantity:load.quantity,requestId:splitId},actor,
-      [...cards,...stores],canManage,revision,released);
+      [...cards,...stores],canManage,revision,released,row.quantity-load.quantity);
     if(!inventory)return null;
     if(load.quantity!==row.quantity)cargo=cargo.map(entry=>entry===load?{...entry,entryId:splitId}:entry);
   }

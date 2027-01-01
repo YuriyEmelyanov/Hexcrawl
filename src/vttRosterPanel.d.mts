@@ -1,3 +1,4 @@
+import type {CrowCoinLot} from '../scripts/vtt-preview/inventory-ui.mjs';
 import type {CrowsPetType,CrowsVehicleType} from './crowsTransport';
 export type RosterView = {
   passengerSlots?: number;
@@ -5,8 +6,8 @@ export type RosterView = {
   members: {heroId:string; mode:'foot'|'driver'|'passenger'|'mount'|'unassigned'; vehicleId?:string; petId?:string; speed?:number}[];
   vehicles: {id:string; type:CrowsVehicleType; label:string; ownerId?:string;stashId?:string;parked?:true;atBase?:true;locationUnavailable?:true; freeSeats?:number; driverOccupied:boolean; cargoSlots?:number; passengers?:number; overloaded?:boolean; overloadSlots?:string; speed?:number; stamina?:number; unavailable?:boolean}[];
   pets?: {id:string; heroId:string; type:CrowsPetType; label:string; stamina:number; vehicleId?:string; freeSlots:number; mountable:boolean}[];
-  petSheets?: {id:string;heroId:string;type:CrowsPetType;label:string;stamina:number;stashId?:string;locationUnavailable?:true;moveLocked?:true;cargoUsed?:number;cargoCapacity?:number;cargoLoads?:{id:string;name:string;quantity:number;catalogue?:string;dungeonFind?:{dungeonId:string;pointId?:string;turn:number;greedEligibility?:'first'|'return'|'unknown'};gear?:{itemId:string;catalogue?:string}}[]}[];
-  cargoStock: {id:string; name:string; quantity:number; holder?:string; stackSize?:number; slotsPerStack?:number; catalogue?:string; gear?:{itemId:string;catalogue?:string}}[];
+  petSheets?: {id:string;heroId:string;type:CrowsPetType;label:string;stamina:number;stashId?:string;locationUnavailable?:true;moveLocked?:true;cargoUsed?:number;cargoCapacity?:number;cargoLoads?:{id:string;name:string;quantity:number;catalogue?:string;dungeonFind?:{dungeonId:string;pointId?:string;turn:number;greedEligibility?:'first'|'return'|'unknown'};gear?:{itemId:string;catalogue?:string};coinLots?:CrowCoinLot[];rationUnits?:number[]}[]}[];
+  cargoStock: {id:string; name:string; quantity:number; rationUnits?:number[]; holder?:string; stackSize?:number; slotsPerStack?:number; catalogue?:string; gear?:{itemId:string;catalogue?:string}}[];
   cargo: {entryId:string; vehicleId?:string; petId?:string; quantity:number; stackSize:number; slotsPerStack:number}[];
 };
 export type RosterAction = {requestId:string} & (

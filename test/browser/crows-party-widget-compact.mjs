@@ -62,6 +62,10 @@ const large=await freshR4({heroSpecs:Array.from({length:9},(_,i)=>({name:'Дли
 try{
  for(const p of [large.gm,large.guests[0]]){
   await open(p);const d=party(p),members=d.locator('.jr-crows-group:not(.jr-base) .jr-token');
+  // The host added all nine, but the latest attendance frame can reach the
+  // guest while the dialog is opening. Require all nine rendered cards,
+  // then retain exact count and every layout assertion.
+  await members.nth(8).waitFor();
   assert.equal(await members.count(),9);
   assert.equal(await d.locator('.jr-search').count(),0);
   assert.ok(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'large roster horizontal fit');

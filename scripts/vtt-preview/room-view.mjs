@@ -879,6 +879,16 @@ export function setupRoomView({
   function draw(next) {
     const firstView = !view;
     const openedVillage=!master&&next.villageVisitBasis&&next.villageVisitBasis!==view?.villageVisitBasis;
+    const samePosition=!view||view.position&&next.position&&key(view.position)===key(next.position);
+    const campVisible=heroAccess.activeTab?.()==='hexcrawl'&&document.querySelector('[data-crows-day-workspace][data-crows-day-page=camp]');
+    // The guest map projection deliberately carries only crowCampPhase,
+    // never private party procedures. Use that actual authority bit to keep
+    // Hexcrawl selected through a same-location village projection refresh.
+    // Once the rest ends, a visible receipt for the same visit also remains
+    // in the workspace; a genuinely new visit outside a rest still opens World.
+    const readingReceipt=campVisible&&document.querySelector('[data-crow-guest-rest-receipt],[data-crow-guest-interrupted]');
+    const retainCamp=Boolean(next.mapMode==='crows'&&samePosition&&heroAccess.activeTab?.()==='hexcrawl'&&
+      (next.crowCampPhase||view?.crowCampPhase||readingReceipt&&(!view||view.villageVisitNoteId===next.villageVisitNoteId)));
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
@@ -895,7 +905,7 @@ export function setupRoomView({
       heroAccess.updateWorld?.(next);
       // A village entry is a deliberate action (initial village or GM enters).
       // Show it on the map workspace; don't interrupt a hero, chat or battle.
-      if(openedVillage&&selectedNote===next.villageVisitNoteId&&['hexcrawl','world'].includes(heroAccess.activeTab?.()))heroAccess.showPoint?.();
+      if(openedVillage&&!retainCamp&&selectedNote===next.villageVisitNoteId&&['hexcrawl','world'].includes(heroAccess.activeTab?.()))heroAccess.showPoint?.();
       if(!guestPlayingTravel)personalAccess.observeWorld?.(next);
     }
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
@@ -1359,7 +1369,7 @@ export function setupRoomView({
         ?(ru?'Не удалось сохранить состояние комнаты':'Could not save room state')
         :isRouteCommand(command)&&['room-changed','route-changed'].includes(problem?.code)
           ?(ru?'Маршрут изменился. Проверьте карту и предложите ход снова.':'The route changed. Check the map and propose again.')
-          :({'crow-purchase-funds':ru?'Недостаточно золота':'Insufficient gold','crow-purchase-space':ru?'Нет места в инвентаре':'No inventory space','crow-purchase-stock':ru?'Товара нет в наличии':'Out of stock','crow-sale-purse':ru?'Недостаточно места в кошеле':'Not enough purse capacity','crow-purchase-offer':ru?'Цена или предложение изменились':'Offer or price changed','crow-purchase-visit':ru?'Вы больше не в учреждении':'No longer visiting this institution','room-changed':ru?'Состояние изменилось, повторите действие':'State changed, try again'})[problem?.code]??(ru?'Действие не применено':'Action not applied');
+          :({'crow-purchase-funds':ru?'Недостаточно золота':'Insufficient gold','crow-purchase-space':ru?'Нет места в инвентаре':'No inventory space','crow-purchase-stock':ru?'Товара нет в наличии':'Out of stock','crow-sale-space':ru?'Нет места для монет':'No inventory space for coins','crow-purchase-offer':ru?'Цена или предложение изменились':'Offer or price changed','crow-purchase-visit':ru?'Вы больше не в учреждении':'No longer visiting this institution','room-changed':ru?'Состояние изменилось, повторите действие':'State changed, try again'})[problem?.code]??(ru?'Действие не применено':'Action not applied');
       await refresh(true);
     } catch {
       commandError = 'Связь с комнатой потеряна';

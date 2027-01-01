@@ -1,3 +1,4 @@
+import {crowCraftRecipe} from './crow-crafting-recipes.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 export const crowGroups = {pack:10,belt:4,hand:2};
@@ -156,6 +157,10 @@ export function starterCatalogueKey(name) {
   return catalogue.has(key)?key:undefined;
 }
 export function localCrowStock(row,ru) {
+  if(row.gear?.craft){
+    const base=crowPT3BaseItemById(row.gear.craft.recipe);
+    if(base)return (ru?'Заготовка: ':'Unfinished: ')+base[ru?'ru':'en']+' · '+row.gear.craft.points+'/'+(crowCraftRecipe(row.gear.craft.recipe)?.goal??'?');
+  }
   if(row.treasureFind)return row.treasureFind[ru?'ru':'en'];
   const definition=crowPT3BaseItemById(row.gear?.itemId);
   if(definition)return definition[ru?'ru':'en'];
@@ -163,12 +168,40 @@ export function localCrowStock(row,ru) {
   return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
 }
 
-// Only the two typed PT3 ration stocks may use the quick replenish path.
-export function crowRationBase(row) {
-  const gear=row?.gear;
-  if(!gear||gear.width!==1||gear.stack!==6||row.containedIn)return;
-  const itemId=gear.itemId??(gear.catalogue==='Ration'?'crow-pt3-item-ration':
-    ['Hearty ration','Hearty Ration'].includes(gear.catalogue)?'crow-pt3-item-hearty-ration':undefined);
-  if(!['crow-pt3-item-ration','crow-pt3-item-hearty-ration'].includes(itemId))return;
-  return crowPT3BaseItemById(itemId);
+// Recognize the same explicit catalogue aliases as legacy rest provisioning.
+export function crowRationKind(row){
+ const key=row?.gear?.itemId??row?.gear?.catalogue;
+ if(['crow-pt3-item-ration','Ration','Рацион','Паёк','Паек'].includes(key))return 'normal';
+ if(['crow-pt3-item-hearty-ration','Hearty ration','Hearty Ration','Сытный рацион','Сытный паёк','Сытный паек'].includes(key))return 'hearty';
 }
+// Only canonically sized food stocks may use the quick replenish path.
+export function crowRationBase(row) {
+ const gear=row?.gear,kind=crowRationKind(row);
+ if(!gear||gear.width!==1||gear.stack!==6||row.containedIn||!kind)return;
+ return crowPT3BaseItemById(kind==='normal'?'crow-pt3-item-ration':'crow-pt3-item-hearty-ration');
+}
+// Each physical ration packet retains either one half or two half-units.
+export const rationPackets=row=>row.rationUnits??Array(row.quantity).fill(2);
+export const rationUnits=row=>row.rationUnits?.reduce((a,b)=>a+b,0)??row.quantity*2;
+export const validRationUnits=(row,classic)=>row.rationUnits===undefined||(!classic&&!!crowRationKind(row)&&!row.containedIn&&!row.coinLots&&Array.isArray(row.rationUnits)&&row.rationUnits.length===row.quantity&&row.quantity>0&&row.quantity<=500&&row.rationUnits.every(n=>n===1||n===2));
+export function withRationPackets(row,packets){
+ const {rationUnits:_,...rest}=row;
+ return {...rest,quantity:packets.length,...(packets.includes(1)&&{rationUnits:packets})};
+}
+export function splitRationStock(row,quantity,offset=0){
+ const packets=rationPackets(row);
+ return {taken:withRationPackets(row,packets.slice(offset,offset+quantity)),remaining:withRationPackets(row,[...packets.slice(0,offset),...packets.slice(offset+quantity)])};
+}
+export function consumeRationUnits(row,units,carriedCount=row.quantity){
+ if(!row.rationUnits&&units%2===0)return units/2<=carriedCount?{...row,quantity:row.quantity-units/2}:null;
+ if(row.quantity>500)return null;
+ const packets=[...rationPackets(row)];
+ for(const i of [...Array(carriedCount).keys()].sort((a,b)=>packets[a]-packets[b])){
+  const n=Math.min(units,packets[i]);packets[i]-=n;units-=n;if(!units)break;
+ }
+ return units?null:withRationPackets(row,packets.filter(Boolean));
+}
+export const fullRationPrefix=row=>{const i=row.rationUnits?.indexOf(1)??-1;return i<0?row.quantity:i;};
+export const displayedRationAmount=row=>row.rationUnits?rationUnits(row)/2:row.quantity;
+
+export const formatRationAmount=n=>Number.isSafeInteger(n*2)&&n>=0&&n%1===0.5?(Math.floor(n)||'')+'½':String(n);

@@ -21,6 +21,6 @@ export function pendingPartyDecisions(j:Journey):PartyDecision[]{
  const count=p.checks.filter(c=>c.kind==='travel'&&unresolvedEncounter(c)).length;
  if(count) result.push({kind:'encounters',count});
  if(phase==='draft')result.push({kind:'rest-request'});
- else if(j.steps>0&&!j.day.spent&&!p.roles.some(r=>r.tier===undefined&&j.heroes.some(h=>h.id===r.hero&&!h.away))&&procedureEffects(p,j.day.mode).lost)result.push({kind:'route'});
+ else if(j.steps>0&&!p.roles.some(r=>r.tier===undefined&&j.heroes.some(h=>h.id===r.hero&&!h.away))&&(j.navigation?.lost??(!j.day.spent&&procedureEffects(p,j.day.mode).lost)))result.push({kind:'route'});
  return result;
 }

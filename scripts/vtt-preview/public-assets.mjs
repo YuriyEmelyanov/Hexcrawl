@@ -7,6 +7,7 @@ export const publicVttAssets = [
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/hero-identity.mjs', 'text/javascript; charset=utf-8', './hero-identity.mjs'],
     ['/crow-pt3-base-items.mjs', 'text/javascript; charset=utf-8', './crow-pt3-base-items.mjs'],
+    ['/crow-crafting-recipes.mjs', 'text/javascript; charset=utf-8', './crow-crafting-recipes.mjs'],
     ['/crow-reference-catalog.mjs', 'text/javascript; charset=utf-8', './crow-reference-catalog.mjs'],
     ['/crow-pt3-reference-view.mjs', 'text/javascript; charset=utf-8', './crow-pt3-reference-view.mjs'],
     ['/crow-pt3-trait-effects.mjs', 'text/javascript; charset=utf-8', './crow-pt3-trait-effects.mjs'],

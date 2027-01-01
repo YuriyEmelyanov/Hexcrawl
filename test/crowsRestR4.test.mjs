@@ -1,3 +1,4 @@
+import {looseGoldGear} from '../scripts/vtt-preview/crow-money.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {changeCrowDay,campPreview,validDayProcedure,defaultMiasma} from '../scripts/vtt-preview/crow-day-procedure.mjs';
@@ -160,8 +161,8 @@ test('guest receipt is only own completed members, persists through reload and i
  r={...r,expedition:readExpedition(saved,r.heroCards)};
  assert.ok(r.expedition);
  const guest0=expeditionView(r,[r.heroCards[0]]),guest1=expeditionView(r,[r.heroCards[1]]);
- assert.deepEqual(guest0.procedureRestLast,{elapsed:360,own:[{id:one,name:'Мира',recovered:true,rations:1}]});
- assert.deepEqual(guest1.procedureRestLast,{elapsed:360,own:[{id:two,name:'Род',recovered:false,reason:'food',rations:0}]});
+ assert.deepEqual(guest0.procedureRestLast,{serial:proc(r).last.serial,elapsed:360,own:[{id:one,name:'Мира',recovered:true,rations:1,meal:{stock:2,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:3,recoveryBreakdown:{ordinary:1,hunger:1,exhaustion:1}}]});
+ assert.deepEqual(guest1.procedureRestLast,{serial:proc(r).last.serial,elapsed:360,own:[{id:two,name:'Род',recovered:false,reason:'food',rations:0,meal:{stock:0,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:0,recoveryBreakdown:{ordinary:0,hunger:0,exhaustion:0}}]});
  assert.ok(!JSON.stringify(guest0.procedureRestLast).includes(two)&&!JSON.stringify(guest0.procedureRestLast).includes(hench));
  assert.equal(expeditionView(r,[]).procedureRestLast,undefined);
  const converted={...r.heroCards[0],crow:{...r.heroCards[0].crow,miasmaPermanent:1}};
@@ -291,8 +292,9 @@ test('R6 deferred wages stay outstanding and external settlement never debits st
  assert.ok(validDayProcedure(proc(settled)));assert.ok(readExpedition(JSON.parse(JSON.stringify(settled.expedition)),settled.heroCards));
 });
 
-test('entered lodging requires current visit and owner; inn payment includes ordinary meal and home/guild remain optional',()=>{
+for(const loose of [false,true])test('entered lodging requires current visit and owner; inn payment includes ordinary meal and home/guild remain optional'+(loose?' [loose coins]':''),()=>{
  let {room:r,one,two,hench,money,ration,ration2}=setup();
+ if(loose){const moneyRow=r.inventory.entries.find(row=>row.id===money);const purseId=moneyRow.containedIn;r.inventory.entries=r.inventory.entries.filter(row=>row.id!==purseId).map(row=>row.id===money?{id:money,holder:one,name:'Gold coins',quantity:50,gear:looseGoldGear()}:row);const crow=r.heroCards[0].crow;for(const k of Object.keys(crow))if(crow[k]===purseId)crow[k]=money;}
  const locator='poi:1:0,0',noteId=uuid(),visitId=uuid();
  const point={q:0,r:0,noteId,discovery:'passage',visibilityKey:'poi:'+locator+':village',authorFields:{name:'Home'}};
  r.pois.set('0,0',[point]);r.authorSave={map:{crowsSettlements:{starterGranted:false,byPoi:{[locator]:{home:false,prosperity:0,buildings:[{type:'inn',level:1},{type:'crowsGuild',level:1}]}}}}};

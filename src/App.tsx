@@ -1,5 +1,7 @@
+import {CrowsReturnXp,type CrowReturnXpView} from './CrowsReturnXp';
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
-import {procedureEffects} from './crowsProcedure';
+import {LostRouteChoice,NavigationRecovery} from './CrowsNavigationControls';
+import {navigationPath,navigationChoices,validNavigationDraft,privateRouteBasis,navigationHexKey} from './crowsNavigation';
 import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
@@ -12898,7 +12900,7 @@ export function App() {
     sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
   }>();
   const vttRoomLaunch = useRef<symbol>();
-  type LiveRoomView = {dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
+  type LiveRoomView = {returnXp?:CrowReturnXpView;dungeon?:DungeonView;dungeonEntryChoices?:DungeonChoice[];dungeonInside?:boolean;dungeonClock?:DungeonClock;dungeonTurnMinutes?:number;dungeonClockDisplay?:DungeonClockDisplay;
     villageNpcs?:VillageNpcView[]; villageCycleHome?:string; villageVisitBasis?:string; villageVisitNoteId?:string; villageVisitChoices?:{noteId:string;label:string}[];
     battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; routeBasis?:number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
@@ -12929,6 +12931,7 @@ export function App() {
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
+  const [vttLostDraft,setVttLostDraft]=useState<{basis:string;route:number[]}>();
   const [vttRelocation, setVttRelocation] = useState<null | RelocationSelection>();
   const [hexcrawlPage,setHexcrawlPage]=useState<HexcrawlPage>('movement');
   const [vttTab, updateVttTab] = useState<VttTab>('hexcrawl');
@@ -17021,6 +17024,40 @@ export function App() {
     : undefined;
   const displayedPartyHex = playbackHex || vttPartyHex;
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
+  const pendingCrowRoles=!!vttView?.expedition?.procedure?.roles.some(r=>r.tier===undefined&&vttView.expedition?.heroes.some(h=>h.id===r.hero&&!h.away));
+  const privateNavigation=!vttAsPlayer?vttView?.expedition?.navigation:undefined;
+  const crowLost=!!privateNavigation?.lost;
+  const navigationSerial=vttView?.expedition?.procedure?.serial??1;
+  const lostRestActive=!!(vttView?.expedition?.procedure?.rest||vttView?.expedition?.procedureRest);
+  useEffect(()=>{if(crowLost&&vttRoute.length&&vttRouteMode)setVttRouteMode(false);},[crowLost,vttRoute.length,vttRouteMode]);
+  const lostMapActive=!!(vttPlay&&vttReady&&!vttAsPlayer&&vttTab==='hexcrawl'&&hexcrawlPage==='movement'&&!vttView?.dungeonInside&&!lostRestActive&&!vttSelectionMode&&vttRelocation===undefined&&crowLost&&vttRoute.length&&vttView?.position);
+  const lostBasis=lostMapActive?privateRouteBasis(vttKey,vttView?.routeBasis,vttView?.mapVersion,vttView?.position,vttRoute,privateNavigation?.sinceSerial,navigationSerial):undefined;
+  const lostEditing=!!(lostBasis&&vttLostDraft?.basis===lostBasis&&!pendingCrowRoles);
+  const lostDraft=lostEditing?vttLostDraft!.route:[];
+  useEffect(()=>{if(vttLostDraft&&(!lostBasis||vttLostDraft.basis!==lostBasis||pendingCrowRoles))setVttLostDraft(undefined);},[lostBasis,vttLostDraft,pendingCrowRoles]);
+  const existingLostHex=(key:string)=>positionedHexes.hexes.some(hex=>hex.kind!=='candidate'&&hex.key===key);
+  const lostTargets=lostEditing&&vttView?.position?navigationChoices(vttView.position,lostDraft,vttRoute.length,existingLostHex):[];
+  const lostValid=!!(lostEditing&&vttView?.position&&validNavigationDraft(vttView.position,lostDraft,vttRoute.length,existingLostHex));
+  const lostPreview=lostMapActive?(lostEditing?lostDraft:privateNavigation?.plan?.route??[]):[];
+  const lostPreviewHexes=vttView?.position?navigationPath(vttView.position,lostPreview):[];
+  const lostPreviewPoints=vttPartyHex?lostPreviewHexes.map(h=>{const offset=toPixel(h.q-vttView!.position!.q,h.r-vttView!.position!.r);return {x:vttPartyHex.x+offset.x,y:vttPartyHex.y+offset.y}}):[];
+  const lostBadStep=lostPreviewHexes.findIndex((h,i)=>i>0&&!existingLostHex(navigationHexKey(h)));
+  const lostValidPoints=lostBadStep<0?lostPreviewPoints:lostPreviewPoints.slice(0,lostBadStep);
+  const startLostEdit=()=>{
+   if(!vttReady||vttCommandBusy||vttWaitingToConfirm||vttAsPlayer||pendingCrowRoles||lostRestActive||!crowLost||!vttView?.position)return;
+   const basis=privateRouteBasis(vttKey,vttView.routeBasis,vttView.mapVersion,vttView.position,vttRoute,privateNavigation?.sinceSerial,navigationSerial);
+   if(!basis)return;
+   setVttRouteMode(false);setVttRelocation(undefined);setVttSelectionMode(false);setVttVisibilityDock(false);clearVttSelection();
+   setVttTab('hexcrawl');setHexcrawlPage('movement');setVttLostDraft({basis,route:[]});
+  };
+  const appendLostDirection=(direction:number)=>{
+   if(!lostEditing||vttCommandBusy||vttWaitingToConfirm||!lostTargets.some(target=>target.direction===direction))return;
+   setVttLostDraft(d=>d&&d.basis===lostBasis&&d.route===lostDraft?{basis:d.basis,route:[...d.route,direction]}:d);
+  };
+  const trimLostDraft=(reset=false)=>{
+   if(!lostEditing||vttCommandBusy)return;
+   setVttLostDraft(d=>d&&d.basis===lostBasis?{basis:d.basis,route:reset?[]:d.route.slice(0,-1)}:d);
+  };
   const plan = vttPlay && !vttAsPlayer && vttView?.expedition?.day && vttRoute.length ? vttView.expedition : undefined;
   const forecast = plan && partyPace(plan);
   const cutoff = plan && forecast?.day?.excess ? reachablePrefix(plan,forecast.calculated) : vttRoute.length;
@@ -17035,7 +17072,7 @@ export function App() {
     points.push({x: previous.x + x, y: previous.y + y});
     return points;
   }, [{x: vttPartyHex.x, y: vttPartyHex.y}]) : [];
-  const vttNextHexes = vttPlay && vttRouteMode && vttReady && vttRouteEnd
+  const vttNextHexes = vttPlay && vttRouteMode && !lostMapActive && vttReady && vttRouteEnd
     ? positionedHexes.hexes.filter(hex => hex.kind !== 'candidate' && vttDirections.some(([dq, dr]) =>
       hex.key === hexKey({q: vttRouteEnd.q + dq, r: vttRouteEnd.r + dr})))
     : [];
@@ -17473,7 +17510,7 @@ export function App() {
   </>;
   const renderPartyButton=()=> <>      {!vttAsPlayer && vttView?.expedition && <div className="controls"><button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'}{!vttView.expedition.day&&' · '+vttView.expedition.heroes.filter(h=>!h.away).length}</button></div>}
 </>;
-  const renderRouteButton=()=> (vttParty&&!vttView?.dungeonInside? <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
+  const renderRouteButton=()=> (vttParty&&!vttView?.dungeonInside&&!(crowLost&&vttRoute.length)? <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
           setVttRelocation(undefined);
@@ -17481,20 +17518,20 @@ export function App() {
           setVttVisibilityDock(false);
           clearVttSelection();
         }}>{language === 'ru' ? 'Маршрут' : 'Route'}</button>:null);
-  const renderMoveForecast=()=> <>      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}
-        setManualRange={()=>openParty('range')}/>}
-      {cutoff<vttRoute.length && plan && <div className="controls" data-today-options>
+  const renderMoveForecast=()=> <>      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <>{crowLost&&<small>{language==='ru'?'План игроков':'Players’ proposal'}</small>}<Trip j={vttView.expedition} ru={language==='ru'}
+        setManualRange={()=>openParty('range')}/></>}
+      {!crowLost&&cutoff<vttRoute.length && plan && <div className="controls" data-today-options>
         {cutoff>0&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('propose-route',{route:vttRoute.slice(0,cutoff)})}>
           {language==='ru'?'Оставить ':'Keep first '}{hexes(cutoff,language==='ru')}</button>}
         {canHurry&&vttView?.expedition&&!travelPaceLocked(vttView.expedition)&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('expedition',{op:'crow-pace',mode:3})}>
           {language==='ru'?'Быстро · EN 6':'Fast · EN 6'}</button>}
       </div>}
 </>;
-  const pendingCrowRoles=!!vttView?.expedition?.procedure?.roles.some(r=>r.tier===undefined&&vttView.expedition?.heroes.some(h=>h.id===r.hero&&!h.away));
-  const crowLost=!!(vttView?.expedition?.procedure&&procedureEffects(vttView.expedition.procedure,vttView.expedition.day?.mode??2).lost);
-  const renderMoveDecision=()=> <>      {vttView?.proposal != null && <>{crowLost&&!pendingCrowRoles&&!vttAsPlayer&&<p role="status" className="cp-alert" data-crow-lost-route tabIndex={-1}>{language==='ru'?'Проводник потерял путь. Выберите фактическое направление тайно, затем подтвердите ход.':'Guide lost the way. Choose the actual direction privately, then confirm the move.'}</p>}<div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!!(!pendingCrowRoles&&vttView.expedition?.clock&&!vttView.expedition.day&&vttView.expedition.time&&!partyPace(vttView.expedition).speed) || !vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
-          onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
+  const navigationRecoveryPanel=<NavigationRecovery navigation={privateNavigation} serial={navigationSerial} spent={vttView?.expedition?.day?.spent??0} ru={language==='ru'} disabled={!vttReady||vttCommandBusy||vttWaitingToConfirm||!!vttView?.expedition?.procedure?.rest} send={a=>sendVttAction('expedition',{...a,serial:navigationSerial})}/>;
+  const renderMoveDecision=()=> <>{privateNavigation&&(crowLost||privateNavigation.recovery?.serial===navigationSerial)&&(vttView?.proposal!=null&&crowLost?<details><summary>{language==='ru'?'Восстановление ориентировки':'Recover orientation'}</summary>{navigationRecoveryPanel}</details>:navigationRecoveryPanel)}
+      {vttView?.proposal != null && <>{crowLost&&privateNavigation&&<LostRouteChoice navigation={privateNavigation} requested={vttRoute} ru={language==='ru'} disabled={!vttReady||vttCommandBusy||vttWaitingToConfirm||pendingCrowRoles||lostRestActive} resting={lostRestActive} roll={()=>void sendVttAction('expedition',{op:'crow-navigation-plan',serial:navigationSerial,routeBasis:vttView.routeBasis})} editing={lostEditing} draft={lostDraft} directions={lostTargets.map(h=>h.direction)} edit={startLostEdit} append={appendLostDirection} undo={()=>trimLostDraft()} reset={()=>trimLostDraft(true)} cancel={()=>setVttLostDraft(undefined)}/>}<div className="control-block controls">
+        <button type="button" data-vtt-confirm data-crow-lost-override={lostEditing||undefined} disabled={!!(!pendingCrowRoles&&vttView.expedition?.clock&&!vttView.expedition.day&&vttView.expedition.time&&!partyPace(vttView.expedition).speed) || !vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null || crowLost&&(lostRestActive||!pendingCrowRoles&&!(lostEditing?lostValid:privateNavigation?.plan?.valid))}
+          onClick={() => void sendVttAction('confirm',crowLost&&!pendingCrowRoles?(lostEditing?{crowLostMode:'override',actualRoute:lostDraft}:{crowLostMode:'rolled'}):{})}>{lostEditing?(language==='ru'?'Подтвердить фактический путь':'Confirm actual route'):language==='ru'?'Подтвердить ход':'Confirm move'}</button>
         <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
       </div></>}
@@ -17576,6 +17613,7 @@ export function App() {
       </div>
       <div {...vttTabPanel('battle')}>{staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden/>}</div>
       <div {...vttTabPanel('hexcrawl')}>
+      {!vttAsPlayer&&vttView?.returnXp&&<CrowsReturnXp view={vttView.returnXp} language={language} busy={vttCommandBusy} onConfirm={rows=>void sendVttAction('crow-return-xp',{visitId:vttView.returnXp?.visitId,rows})}/>}
       {vttReady&&!vttAsPlayer&&vttView?.expedition?.day?<CrowsDayProcedure key={'day-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} openBattle={()=>{setVttTab('battle');setIsSidePanelCollapsed(false);battleUi.current?.openCurrent();}} legacyNext={()=>void sendVttAction('expedition',{op:'rest'})} page={hexcrawlPage} onPageChange={setHexcrawlPage} dungeonPanel={vttView.dungeon&&<VttDungeonWorkspace dungeon={vttView.dungeon} clock={vttView.dungeonClock} language={language} disabled={vttCommandBusy||!vttReady} send={op=>void sendVttAction('dungeon-clock',{op})} onDungeon={sendDungeon} onBattle={openDungeonBattle} onRest={openDungeonRest} onAddMap={()=>battleUi.current?.startNewAt(vttView.dungeon!.hex)}/>} mapPanels={{movement:renderMovementPanel(),visibility:renderVisibilityPanel(),pendingMovement:vttView?.proposal!=null}}/>:
         (vttReady||vttAsPlayer)&&<section className="cp-panel cp-inline hexcrawl-standard">
           <HexcrawlLocalTabs pages={vttAsPlayer?['visibility']:['movement','visibility']} page={vttAsPlayer||hexcrawlPage==='visibility'?'visibility':'movement'} onSelect={setHexcrawlPage} ru={language==='ru'} pendingMovement={vttView?.proposal!=null}/>
@@ -18860,7 +18898,7 @@ export function App() {
             aria-label={t.mapAria}
             onClickCapture={event => {
               if (!vttPlay) return;
-              if(worldEditing&&!vttStartRequest&&!vttAsPlayer&&vttRelocation===undefined&&!vttSelectionMode&&!vttRouteMode&&(poiDraft||regionDraft||waterDraft||roadDraft||riverDraft||obstacleDraft))return;
+              if(worldEditing&&!vttStartRequest&&!vttAsPlayer&&vttRelocation===undefined&&!vttSelectionMode&&!vttRouteMode&&!lostEditing&&(poiDraft||regionDraft||waterDraft||roadDraft||riverDraft||obstacleDraft))return;
               event.preventDefault();
               event.stopPropagation();
               if (vttStartRequest) {
@@ -18871,6 +18909,7 @@ export function App() {
               if (vttAsPlayer) return;
               if (vttRelocation !== undefined) selectVttRelocation(event);
               else if (vttSelectionMode) pickVttFeature(event);
+              else if (lostEditing) {const target=pickExistingVttHex(event);const next=target&&lostTargets.find(h=>h.position.q===target.q&&h.position.r===target.r);if(next)appendLostDirection(next.direction);}
               else if (vttRouteMode) extendVttRoute(event);
               else if (gmInspectionEnabled && vttKey) {
                 const target=pickExistingVttHex(event);
@@ -18882,6 +18921,7 @@ export function App() {
               }
             }}
             onKeyDownCapture={event => {
+              if(lostEditing&&event.key==='Escape'){event.preventDefault();event.stopPropagation();setVttLostDraft(undefined);return;}
               if (vttPlay && event.target !== event.currentTarget && ['Enter', ' '].includes(event.key)) {
                 event.preventDefault(); event.stopPropagation();
               }
@@ -19080,7 +19120,14 @@ export function App() {
                     <circle cx={vttRoutePoints[cutoff].x} cy={vttRoutePoints[cutoff].y} r={13} stroke="#ffdc85" strokeWidth={2} fill="none"/>
                   </g>}
                 </g>}
-                {gmInspectionEnabled&&gmKey&&gmKey!==(gmParty?hexKey(gmParty):undefined)&&!vttRouteMode&&!vttSelectionMode&&vttRelocation===undefined&&
+                {lostEditing&&lostTargets.map(target=>{const h=positionedHexes.hexes.find(hex=>hex.key===navigationHexKey(target.position));return h&&<polygon key={h.key} data-crow-lost-next-hex={h.key} points={hexPoints(h.x,h.y,HEX_SIZE-3)} fill="#7dd3c4" fillOpacity={.13} stroke="#7dd3c4" strokeWidth={2.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke"/>})}
+                {lostMapActive&&lostPreview.length>0&&lostPreviewPoints.length>1&&<g data-crow-lost-actual-route={lostEditing?'draft':'rolled'}>
+                 <defs><marker id="crow-lost-route-tip" viewBox="0 0 10 10" refX={10} refY={5} markerWidth={4} markerHeight={4} orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7dd3c4"/></marker></defs>
+                 {lostValidPoints.length>1&&<polyline data-crow-lost-route-line points={lostValidPoints.map(({x,y})=>x+','+y).join(' ')} fill="none" stroke="#7dd3c4" strokeWidth={3} strokeDasharray="5 3" strokeLinejoin="round" markerEnd={lostBadStep<0?'url(#crow-lost-route-tip)':undefined}/>}
+                 {lostBadStep>0&&<polyline data-crow-lost-route-offmap points={lostPreviewPoints.slice(lostBadStep-1,lostBadStep+1).map(({x,y})=>x+','+y).join(' ')} fill="none" stroke="#ff9d86" strokeWidth={3} strokeDasharray="3 3"/>}
+                 {lostValidPoints.slice(1).map(({x,y},i)=><circle key={i} data-crow-lost-route-step={i+1} cx={x} cy={y} r={4} fill="#7dd3c4" stroke="#192934" strokeWidth={1}/>)}
+                </g>}
+                {gmInspectionEnabled&&gmKey&&gmKey!==(gmParty?hexKey(gmParty):undefined)&&!vttRouteMode&&!vttSelectionMode&&vttRelocation===undefined&&!lostEditing&&
                   positionedHexes.hexes.filter(hex=>hex.key===gmKey).map(hex=><polygon key={hex.key}
                     data-vtt-inspected-hex={hex.key} points={hexPoints(hex.x,hex.y,HEX_SIZE-2)} fill="none" stroke="#7dd3fc"
                     strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none"/>)}

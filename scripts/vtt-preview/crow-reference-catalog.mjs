@@ -94,7 +94,7 @@ export function crowPT3ItemText(item,lang){
 }
 export function crowPT3ItemSource(id,lang='en'){
   const item=crowPT3BaseItemById(id);
-  return item&&{id:item.id,book:'inventory',name:item[lang==='ru'?'ru':'en'],page:item.page,regions:[item.region]};
+  return item&&{id:item.id,book:item.sourceBook??'inventory',name:item[lang==='ru'?'ru':'en'],page:item.page,...(item.region&&{regions:[item.region]})};
 }
 
 // Browser-native view of a built-in table; no campaign table or matching title is accepted.

@@ -1,4 +1,4 @@
-import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowPT3BaseItemById,crowPT3LooseGoldItem} from './crow-pt3-base-items.mjs';
 import {crowPT3ItemText} from './crow-reference-catalog.mjs';
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
@@ -35,7 +35,7 @@ const classicItemDescriptions = {
 // canonical item IDs common to the Compendium and the inventory picker.
 export function compendiumItem(id, mode, language) {
   const item = crowPT3BaseItemById(id);
-  if (!item) return;
+  if (!item || mode==='classic'&&item.id===crowPT3LooseGoldItem.id) return;
   const ru = language === 'ru';
   const display = crowItemView({gear:{itemId:item.id}}, ru);
   const title = item[language];

@@ -40,7 +40,7 @@ function specific(kind,n,trace,random){
  }
  if(s.includes('melee weapon')||s.includes('ranged weapon')){const ranged=s.includes('ranged'),key=ranged?['crossbow','crossbow','longbow','longbow','shortbow','shortbow'][d(6,'ranged weapon')-1]:melee[bound(d(100,'melee weapon'),meleeLimits)],material=byMaterial(s,ranged?wood:metal);return upgraded(key,material);}
  if(/(shield|armor)$/.test(s)){const key=slug(s.match(/(?:light|medium|heavy) armor|shield$/)[0]),mat=byMaterial(s,key==='light-armor'?hide:metal);return upgraded(key,mat);}
- if(s.endsWith(' log')||s.endsWith(' bar')){const b=fixed(s.endsWith(' log')?'crafting-material-log':'crafting-material-bar');const value={'hickory log':5,'iron bar':5,'yew log':80,'treated iron bar':100,'archmage willow log':400,'archmage obsidian bar':500,'necromancer deathtree log':800,'necromancer silver bar':1000,'starwood log':1600,'star diamond bar':2000}[s];return {...b,ru,en,value};}
+ if(s.endsWith(' log')||s.endsWith(' bar')){const typed={'iron bar':'crafting-material-bar-iron','treated iron bar':'crafting-material-bar-treated-iron','hickory log':'crafting-material-log-hickory'};const b=fixed(typed[s]??(s.endsWith(' log')?'crafting-material-log':'crafting-material-bar'));const value={'hickory log':5,'iron bar':5,'yew log':80,'treated iron bar':100,'archmage willow log':400,'archmage obsidian bar':500,'necromancer deathtree log':800,'necromancer silver bar':1000,'starwood log':1600,'star diamond bar':2000}[s];return {...b,ru,en,value};}
  const q=s.includes('masterwork')?'masterwork':s.includes('fine')?'fine':undefined;
  if(q){const key=slug(s.replace('empty ','').replace(q+' ',''));return quality(key==='block-and-tackle'?'block-tackle':key,q);}
  const key=directAlias[s]??slug(s);return fixed(key);
