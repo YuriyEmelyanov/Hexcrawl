@@ -112,7 +112,7 @@ function reviewHolders(r,l,visit){
  return [...holders.values()];
 }
 function delivered(r,l,visit){return Math.min(lotUnits(l)-settledUnits(l),spentUnits(l)+atHomeRows(r,l,visit).reduce((a,x)=>a+x.amount,0));}
-export function returnXpView(room){const v=homeVisit(room);if(!v||room.dungeon)return undefined;const heroes=party(room),denominator=new Set(heroes.map(c=>players(room)[c.id]??c.id)).size;if(!denominator)return undefined;
+export function returnXpView(room){const v=homeVisit(room);if(!v||room.dungeon)return undefined;const heroes=party(room).filter(c=>c.crow.miasmaPermanent!==1),denominator=new Set(heroes.map(c=>players(room)[c.id]??c.id)).size;if(!denominator)return undefined;
  const rows=lots(room).filter(l=>l.state==='pending').map(l=>({...l,delivered:delivered(room,l,v)})).filter(l=>l.delivered>0).map(l=>({id:l.id,name:l.name,nameEn:l.nameEn,quantity:l.delivered/scale(l),unitCents:l.unitCents,selected:l.unitCents!==null&&l.source!=='manual',source:l.source,consumed:spentUnits(l)/scale(l),...((l.unitCents===null||l.source==='manual')&&{holders:reviewHolders(room,l,v),recordedHolder:l.recordedHolder})}));
  if(!rows.length)return undefined;
  return {visitId:v.id,heroes:heroes.map(({id,name})=>({id,name})),playerCount:denominator,rows,defaultTotalCents:rows.reduce((s,l)=>s+(l.selected?l.unitCents*l.quantity:0),0)};

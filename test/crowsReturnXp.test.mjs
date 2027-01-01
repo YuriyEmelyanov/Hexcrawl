@@ -147,3 +147,30 @@ test('GM review identifies split holders, home stash, and original recorded dest
  assert.deepEqual(row.holders,[{kind:'hero',name:'hero1',quantity:1},{kind:'stash',name:'Home chest',quantity:1}]);
  assert.equal(roomView(r,false).returnXp,undefined);assert.ok(validReturnXp(r.expedition.returnXp));
 });
+
+// The permanent Miasma transfer can leave an active expedition profile and
+// physical custody in place, but the character is no longer a recipient.
+test('irreversibly transformed active NPC contributes no player share or XP; carried loot and unassigned PCs remain eligible',async()=>{
+ const {room,ids,noteId,players}=fixture();const converted=uid(),convertedOwner=uid();
+ room.heroCards.push({...room.heroCards[0],id:converted,name:'Converted',crow:{...room.heroCards[0].crow}});
+ room.expedition.profiles.push({...room.expedition.profiles[0],id:converted});
+ room.heroAccess.players.push({id:convertedOwner,name:'Former player',digest:'f'.repeat(64)});room.heroAccess.assignments[converted]=convertedOwner;
+ let r=await leave(room);const id=uid();r=await cmd(r,'inventory-add',{requestId:id,holder:converted,itemId:'crow-pt3-item-gc',quantity:12,place:'pack:2'});assert.ok(r);
+ // Complete real Miasma rest through the same authority commands as the GM.
+ const assignments={...r.heroAccess.assignments};delete assignments[ids[1]];
+ r={...r,heroCards:r.heroCards.map(c=>({...c,crow:{...c.crow,mind:0,agility:1,strength:1,effort:1,maxEffort:2,...(c.id===converted&&{cruelty:11,miasmaMask:1|2|32})}})),heroAccess:{...r.heroAccess,assignments,revision:r.heroAccess.revision+1}};
+ const rest=(op,fields={})=>cmd(r,'expedition',{op,serial:r.expedition.procedure.serial,...fields},true,()=>0);
+ for(const [op,fields] of [['crow-camp-request',{}],['crow-camp-set',{field:'miasma',value:true}],['crow-camp-plan',{key:'camp:0',enabled:false}],...r.heroCards.map(c=>['crow-camp-set',{field:'food',hero:c.id,value:'equivalent'}]),['crow-confirm-camp',{requestId:uid()}]]){r=await rest(op,fields);assert.ok(r,op);}
+ assert.equal(r.expedition.procedure.rest.phase,'miasma');assert.ok(r.expedition.procedure.camp.resist[converted].effect>=13);assert.equal(r.heroAccess.assignments[converted],convertedOwner);
+ r=await rest('crow-resist-ack',{hero:converted,choice:'npc'});assert.ok(r);assert.equal(r.heroCards.find(c=>c.id===converted).crow.miasmaPermanent,1);assert.equal(r.heroAccess.assignments[converted],undefined);
+ assert.equal(r.expedition.profiles.find(p=>p.id===converted).away,false);assert.equal(r.heroAccess.assignments[ids[1]],undefined);
+ r=await home(r,noteId);const view=returnXpView(r);assert.equal(view.playerCount,2);assert.deepEqual(view.heroes.map(h=>h.id),ids);assert.equal(view.rows[0].quantity,12);assert.equal(view.rows[0].unitCents,100);assert.deepEqual(view.rows[0].holders,[{kind:'hero',name:'Converted',quantity:12}]);assert.equal(roomView(r,false).returnXp,undefined);
+ const decisions=[{id,include:true,unitCents:100,reviewed:true}];r=await award(r,true,decisions);assert.ok(r);assert.deepEqual(r.heroCards.map(c=>c.crow.xp),[6,6,0]);assert.equal(r.inventory.entries.find(x=>x.id===id).quantity,12);assert.equal(returnXpView(r),undefined);
+ assert.equal(await cmd(r,'crow-return-xp',{visitId:view.visitId,rows:decisions}),null);
+ const receipts=rollHistoryPage(r.rollHistory,null,false).rows.filter(e=>e.restEvent?.text.en.startsWith('Recovered loot: '));assert.equal(receipts.length,1);assert.equal(receipts[0].restEvent.text.en,'Recovered loot: 12 gc ÷ 2 players = 6 XP each');
+});
+test('zero eligible players after permanent transformation does not settle a carried find',async()=>{
+ const {room,ids,noteId}=fixture();let r=await leave(room);const id=uid();r=await cmd(r,'inventory-add',{requestId:id,holder:ids[0],itemId:'crow-pt3-item-gc',quantity:12,place:'pack:2'});assert.ok(r);
+ r={...r,heroCards:r.heroCards.map(c=>({...c,crow:{...c.crow,miasmaPermanent:1}})),heroAccess:{...r.heroAccess,assignments:{},revision:r.heroAccess.revision+1}};
+ r=await home(r,noteId);assert.equal(returnXpView(r),undefined);assert.equal(r.expedition.returnXp.lots[0].state,'pending');assert.equal(r.inventory.entries.find(x=>x.id===id).quantity,12);assert.deepEqual(r.heroCards.map(c=>c.crow.xp),[0,0]);
+});
