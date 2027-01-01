@@ -37,6 +37,7 @@ import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from '
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
+import {projectCrowStock,publicCoinLots,importCoinLots} from './crow-gold-lots.mjs';
 import {publicDungeonFind,applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
@@ -1507,12 +1508,13 @@ export async function exportCrowHero(room,id,master,token,digestMap){
     if(!ownIds.has(load.entryId))continue;
     if(activePets.has(load.petId)||ownVehicles.has(load.vehicleId))cargo.push(load);else excluded.set(load.entryId,load.quantity);
   }
-  const items=owned.flatMap(({id,name,quantity,gear,containedIn,cardId,dungeonFind,treasureFind})=>{
-    const amount=quantity-(excluded.get(id)??0);
+  const items=owned.flatMap(row=>{
+    const amount=row.quantity-(excluded.get(row.id)??0);
     if(amount<=0)return [];
+    const {id,name,gear,containedIn,cardId,dungeonFind,treasureFind,coinLots}=projectCrowStock(row,amount);
     const reference=room.referenceLibrary?.cards.find(row=>row.id===cardId&&row.type==='item');
     const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&!crowEquipment(gear)&&reference?.crowsEquipment;
-    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(treasureFind&&{treasureFind}),...(equipment&&{equipment})}];
+    return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(dungeonFind&&{dungeonFind:publicDungeonFind(dungeonFind)}),...(treasureFind&&{treasureFind}),...(coinLots&&{coinLots:publicCoinLots(coinLots)}),...(equipment&&{equipment})}];
   });
   const retained=new Set(items.map(item=>item.id));
   for(const key of Object.keys(crow))if(crowCarryField.test(key)&&!retained.has(crow[key]))delete crow[key];
@@ -1574,9 +1576,9 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
     // A portable bundle is an explicitly copied character, not a confirmed
     // transaction in this room. Keep its recorded finding turn/visit, but
     // treat eligibility as unverified, never a fresh or repeat award.
-    entries.push({...item,holder:id,...(item.dungeonFind&&{dungeonFind:{...publicDungeonFind(item.dungeonFind),greedEligibility:'unknown'}}),...(cardId&&{cardId})});
+    entries.push({...item,holder:id,...(item.dungeonFind&&{dungeonFind:{...publicDungeonFind(item.dungeonFind),greedEligibility:'unknown'}}),...(item.coinLots&&{coinLots:importCoinLots(item.coinLots)}),...(cardId&&{cardId})});
   }
-  const inventory=readStoredInventory({version:1,entries:[...(room.inventory?.entries??[]),...entries],
+  const inventory=readStoredInventory({version:1,...(room.inventory?.spentCoinLots&&{spentCoinLots:room.inventory.spentCoinLots}),entries:[...(room.inventory?.entries??[]),...entries],
     receipts:[...(room.inventory?.receipts??[]),{id:action.requestId,actor,source:id,change}]},cards);
   let roster=room.roster;
   if(bundle.pets.length||bundle.cargo.length||bundle.vehicles?.length) roster=readStoredRoster({

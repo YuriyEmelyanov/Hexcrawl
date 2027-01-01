@@ -1,3 +1,4 @@
+import {projectCrowStock,publicCoinLots} from './crow-gold-lots.mjs';
 import {publicDungeonFind} from './inventory.mjs';
 import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType, crowsPetCanRide,
   isCrowsVehicleType, mountedHeroSlots, passengerCapacity, passengerOverload} from '../../src/crowsTransport.ts';
@@ -418,11 +419,13 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
       const {id,heroId,type,label,stamina,stashId,vehicleId}=pet;
       const visibleStash=stashId&&stores.some(store=>store.id===stashId);
       const cargoLoads=(roster.cargo??[]).filter(load=>load.petId===id).flatMap(load=>{
-        const entry=inventory?.entries.find(row=>row.id===load.entryId);
-        if(!entry||!(master||(!stashId&&readableStock.has(entry.id))||(visibleStash&&entry.holder===stashId)))return [];
-        return [{id:entry.id,name:entry.name,quantity:Math.min(load.quantity,entry.quantity),
+        const original=inventory?.entries.find(row=>row.id===load.entryId);
+        if(!original||!(master||(!stashId&&readableStock.has(original.id))||(visibleStash&&original.holder===stashId)))return [];
+        const amount=Math.min(load.quantity,original.quantity),entry=projectCrowStock(original,amount,original.quantity-amount);
+        return [{id:entry.id,name:entry.name,quantity:amount,
           ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue}),
-          ...(entry.gear&&{gear:{...entry.gear}}),...(entry.dungeonFind&&{dungeonFind:master?entry.dungeonFind:publicDungeonFind(entry.dungeonFind)})}];
+          ...(entry.gear&&{gear:{...entry.gear}}),...(entry.dungeonFind&&{dungeonFind:master?entry.dungeonFind:publicDungeonFind(entry.dungeonFind)}),
+          ...(entry.coinLots&&{coinLots:master?entry.coinLots:publicCoinLots(entry.coinLots)})}];
       });
       return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
         cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),

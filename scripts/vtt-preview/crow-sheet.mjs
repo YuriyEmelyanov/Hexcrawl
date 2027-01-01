@@ -1257,7 +1257,20 @@ export function createCrowSheet(host, ru) {
         quantity,holder,...(place&&{place})};
       return send(action,place);
     };
+    const foundTurns=row=>row.dungeonFind?[row.dungeonFind.turn]:[...new Set((row.coinLots??[]).flatMap(l=>l.dungeonFind?[l.dungeonFind.turn]:[]))];
     function foundLabel(row,full=false){
+      if(row.coinLots){
+        const groups=new Map();
+        for(const lot of row.coinLots)if(lot.dungeonFind){
+          const find=lot.dungeonFind,bonus=find.greedEligibility==='first'&&find.turn<=3?(4-find.turn)*10:0;
+          const key=String(find.turn)+'|'+String(bonus)+'|'+(find.greedEligibility??'unknown');
+          const old=groups.get(key);
+          groups.set(key,{find,bonus,quantity:(old?.quantity??0)+lot.quantity});
+        }
+        if(!groups.size)return '';
+        return [...groups.values()].map(({find,bonus,quantity})=>tr('Найдено: ','Found: ')+quantity+tr(' зм, ход ',' gc, turn ')+find.turn+
+          (bonus?' · '+tr('ценность +','value +')+bonus+'%':full&&(!find.greedEligibility||find.greedEligibility==='unknown')?' · '+tr('бонус уточняет мастер','GM verifies bonus'):'')).join(' / ');
+      }
       const find=row.dungeonFind;if(!find)return '';
       const label=(full?tr('Найдено в подземелье: ход ','Found in dungeon: turn '):tr('Найдено: ход ','Found: turn '))+find.turn;
       const bonus=find.greedEligibility==='first'&&find.turn<=3?(4-find.turn)*10:0;
@@ -1328,8 +1341,8 @@ export function createCrowSheet(host, ru) {
       const title=document.createElement('strong');title.className='crow-selected-item';
       title.textContent=description(row,place);
       actions.append(title);
-      if(row.dungeonFind){const found=document.createElement('small');found.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
-        found.textContent=foundLabel(row,true);actions.append(found);}
+      const foundText=foundLabel(row,true);if(foundText){const found=document.createElement('small');found.dataset.dungeonFindTurn=foundTurns(row).join(',');
+        found.textContent=foundText;actions.append(found);}
       const view=crowItemView(row,ru);
       const actionSummary=document.createElement('small');actionSummary.className='crow-item-action-summary';
       actionSummary.textContent=view.short;
@@ -1516,7 +1529,7 @@ export function createCrowSheet(host, ru) {
       const detail=row.gear?.coinPurse?rows.filter(x=>x.containedIn===row.id).reduce((n,x)=>n+x.quantity,0)+' / 500 '+tr('зм','gc'):protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
       const found=foundLabel(row);
       paintItemPosition(button,{label,value:row.gear?.coinPurse?localCrowStock(row,ru):value,view,worn,detail:[detail,found].filter(Boolean).join(' · ')});
-      if(found)button.dataset.dungeonFindTurn=String(row.dungeonFind.turn);
+      if(found)button.dataset.dungeonFindTurn=foundTurns(row).join(',');
     }
     const sendCargo=async action=>{
         const submit=carrying?.petAct;
