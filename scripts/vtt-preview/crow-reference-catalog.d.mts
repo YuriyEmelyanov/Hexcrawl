@@ -14,6 +14,6 @@ export function crowPT3BackgroundForDice(first: number, second: number, lang?: '
 export function crowPT3ReferenceLibrary(lang?: 'ru'|'en'): ReferenceLibrary;
 export function crowPT3LookupRows(tableId: string, lang?: 'ru'|'en'): Array<{id:string; text:string}>;
 
-export function crowPT3ItemSource(id:string,lang?:'ru'|'en'): {id:string;book:'inventory';name:string;page:number;regions:[number,number,number,number][]}|undefined;
+export function crowPT3ItemSource(id:string,lang?:'ru'|'en'): {id:string;book:'characters'|'inventory';name:string;page:number;regions?:[number,number,number,number][]}|undefined;
 
 export function crowPT3ItemText(item: Readonly<CrowPT3BaseItem>, lang: 'ru'|'en'): string;

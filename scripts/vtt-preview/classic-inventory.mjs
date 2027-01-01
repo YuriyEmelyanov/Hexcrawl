@@ -1,6 +1,6 @@
 import {accessibleStashes} from './stash-access.mjs';
 import {getClassicBasicAction,classicBasicActionText} from './classic-basic-actions.mjs';
-import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowPT3BaseItemById,crowPT3LooseGoldItem} from './crow-pt3-base-items.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = x => typeof x === 'string' && uuid.test(x);
@@ -59,7 +59,7 @@ export function readClassicEntry(entry, classic) {
   if(entry.definitionId===undefined&&entry.slot===undefined&&entry.worn===undefined)return {};
   const definition=crowPT3BaseItemById(entry.definitionId);
   if(!classic||entry.gear||entry.containedIn||!isSlot(entry.slot)||
-    (entry.definitionId!==undefined&&!definition)||
+    (entry.definitionId!==undefined&&(!definition||definition.id===crowPT3LooseGoldItem.id))||
     (entry.worn!==undefined&&(entry.worn!==true||definition?.kind!=='armor')))
     throw Error('Invalid Classic inventory entry');
   return {slot:entry.slot,...(definition&&{definitionId:definition.id}),...(entry.worn&&{worn:true})};
@@ -108,7 +108,7 @@ export function applyClassicInventory(inventory=stock,action,actor,holders,revis
     const label=definition?.en??(typeof name==='string'&&name.trim());
     if(!isSlot(slot)||slot>=slots[holder]||lookup(holder,slot)||!label||label.length>80||
       (quantity!==undefined&&(definition||!Number.isSafeInteger(quantity)||quantity<1))||
-      (definitionId!==undefined&&(!definition||name!==undefined))||entries.some(row=>row.id===action.requestId))return null;
+      (definitionId!==undefined&&(!definition||definition.id===crowPT3LooseGoldItem.id||name!==undefined))||entries.some(row=>row.id===action.requestId))return null;
     entries=[...entries,{id:action.requestId,holder,slot,quantity:quantity??1,name:label,...(definition&&{definitionId:definition.id})}];
   } else if (kind==='classic-inventory-resize') {
     if(slot===undefined) {

@@ -11,6 +11,7 @@ import {institutionBeaconSources} from '../../src/crowsSettlements.ts';
 import {activeCrowVillage} from './crow-institution-visits.mjs';
 import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {crowCarriedInventory,retainCrowEquipment,applyCrowStock} from './inventory.mjs';
+import {crowGoldRows,isLooseCrowGold,planCrowGoldDebit} from './crow-money.mjs';
 import {hirelingWage} from './crow-hirelings.mjs';
 import {rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
@@ -162,7 +163,7 @@ const itemKind=row=>{
  const k=row.gear?.itemId??row.gear?.catalogue;
  if(k==='crow-pt3-item-ration'||k==='crow-pt3-item-hearty-ration'||['Ration','Hearty ration','Hearty Ration','Рацион','Паёк','Паек','Сытный рацион','Сытный паёк','Сытный паек'].includes(k))return 'food';
  if(k==='crow-pt3-item-animal-feed'||k==='Animal feed'||k==='Animal Feed')return 'feed';
- if(row.name==='gc'&&row.containedIn)return 'gold';
+ if(row.name==='gc'&&row.containedIn||isLooseCrowGold(row))return 'gold';
 };
 const petSize=s=>s==='Large'?2:s==='Huge'?4:s==='Holy Shit'?8:1;
 function campMembers(room){
@@ -225,7 +226,8 @@ function lodgingOptions(room,c,visit=activeCrowVillage(room)){
 export function campPreview(room,p=baseProcedure(room)){
  const members=campMembers(room),activeRest=p.rest&&p.rest.phase!=='draft',cards=activeRest?members.cards.filter(c=>p.rest.members.includes(c.id)):members.cards,pets=activeRest?members.pets.filter(c=>p.rest.pets.includes(c.id)):members.pets,ids=new Set(cards.map(x=>x.id)),effects=procedureEffects(p,room.expedition?.day?.mode??2);
  const carriedEntries=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
- const carried=carriedEntries.filter(r=>r.quantity>0&&ids.has(r.holder)&&itemKind(r)&&(itemKind(r)!=='gold'||carriedEntries.some(x=>x.id===r.containedIn&&x.holder===r.holder&&x.quantity>0&&x.gear?.coinPurse)));
+ const carried=carriedEntries.filter(r=>r.quantity>0&&ids.has(r.holder)&&['food','feed'].includes(itemKind(r)));
+ carried.push(...cards.flatMap(c=>crowGoldRows(room,c.id)));
  const remaining=new Map(carried.map(r=>[r.id,r.quantity]));let fresh=effects.food;
  const freshByHero=new Map(p.roles.filter(a=>a.tier!==undefined).map(a=>[a.hero,Math.max(0,(a.task==='forage'?1:a.task==='hunt'?a.food??0:0)-(a.claimed??0))]));
  const debit=[];
@@ -720,11 +722,10 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   const payer=a.payer==='external'?'manual':a.payer,manual=payer==='manual',debit=[];
   if(!manual){
    if(!cardBy(room,payer)||cardBy(room,payer).crow.hirelingProfile)return null;
-   let left=due.amount;
-   for(const row of crowCarriedInventory(room.inventory,room.roster)?.entries??[]){if(row.holder!==payer||itemKind(row)!=='gold')continue;const amount=Math.min(left,row.quantity);if(amount)debit.push({id:row.id,owner:payer,quantity:amount,kind:'gold'});left-=amount;if(!left)break;}
-   if(left)return null;
+   const payment=planCrowGoldDebit(room,payer,due.amount);if(!payment)return null;debit.push(...payment);
   }
-  room={...room,inventory:spentStock(room,{debit})};
+  const inventory=spentStock(room,{debit});
+  room={...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary)};
   p.last={...p.last,wagePending:p.last.wagePending.filter(x=>x.id!==due.id),wages:[...(p.last.wages??[]),{id:due.id,amount:due.amount,payer,manual,...(a.payer==='external'&&{payment:'external'})}],resources:[...(p.last.resources??[]),...debit],gold:p.last.gold+(manual?0:due.amount),unpaid:p.last.wagePending.length-1};
   }
  }else if(a.op==='crow-miasma-draft'){

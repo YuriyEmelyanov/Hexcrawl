@@ -3,6 +3,7 @@ import {crowsInstitutionMerchandise,crowsInstitutionSaleOffers} from './crow-ins
 import {crowPT3BaseItemById,crowPT3BaseItems} from './crow-pt3-base-items.mjs';
 import {crowItemStarterKey} from './crow-item-catalogue.mjs';
 import {applyCrowStock,crowCarriedInventory} from './inventory.mjs';
+import {crowGoldBalance,planCrowGoldDebit,applyCrowGoldDebit,creditCrowGold} from './crow-money.mjs';
 import {appendCrowRestEvent} from './crow-rest-chat.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 
@@ -14,10 +15,8 @@ const cycle=room=>room.calendar?.villageCycleAnchor??null;
 function purchases(room){return (room.inventory?.receipts??[]).flatMap(receipt=>{
  try { const data=JSON.parse(receipt.change); return Array.isArray(data)&&data[0]===kind?[{receipt,data}]:[]; } catch{return [];}
 });}
-function goldRows(room,id){const rows=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
- return rows.filter(r=>r.holder===id&&r.name==='gc'&&r.quantity>0&&r.containedIn&&rows.some(p=>p.id===r.containedIn&&p.holder===id&&p.quantity===1&&p.gear?.coinPurse));}
 export function crowPurchaseOutcome(room,id){const last=purchases(room).filter(x=>x.receipt.source===id).at(-1);return last&&{id:last.receipt.id,outcome:last.data[8]};}
-export function crowPurchaseGold(room,id){return goldRows(room,id).reduce((n,r)=>n+r.quantity,0);}
+export function crowPurchaseGold(room,id){return crowGoldBalance(room,id);}
 // PT3 Character: Other Villages (+20%); Rules general rounding down.
 // A missing home on legacy/imported characters is not a reason to invent one.
 export function crowPurchaseForeign(hero,visit){return Boolean(hero?.crow?.villageId&&hero.crow.villageId!==visit.noteId);}
@@ -50,12 +49,11 @@ export function buyCrowInstitutionItem(room,a,actor,controlled,{random=Math.rand
  const price=crowPurchasePrice(offer.price,a.quantity,crowPurchaseForeign(hero,visit));
  if(a.price!==price)return fail('crow-purchase-offer');
  if(offer.remaining==='soldout')return fail('crow-purchase-stock');
- const coins=goldRows(room,hero.id);let left=price;const payment=new Map();
- for(const row of coins){const amount=Math.min(left,row.quantity);if(amount)payment.set(row.id,amount);left-=amount;if(!left)break;}
- if(left)return fail('crow-purchase-funds');
+ const payment=planCrowGoldDebit(room,hero.id,price);
+ if(!payment)return fail('crow-purchase-funds');
  // Preflight placement on a private candidate; payment and stock cannot
  // commit unless the canonical item fits. Gold in pet cargo is unavailable.
- const inventory={...room.inventory,entries:room.inventory.entries.map(row=>payment.has(row.id)?{...row,quantity:row.quantity-payment.get(row.id)}:row)};
+ const inventory=applyCrowGoldDebit(room.inventory,payment);
  const extra=visit.site.prosperity===10&&((offer.type==='shop'&&offer.level===3&&['crow-pt3-item-ration','crow-pt3-item-torch','crow-pt3-item-oil-flask'].includes(item.id))||(offer.type==='stable'&&offer.level===5&&item.id==='crow-pt3-item-animal-feed'))?Math.floor(a.quantity/3):0;
  let bought={inventory,heroCards:room.heroCards??[]};
  for(let left=a.quantity+extra;left>0;left-=item.stack){
@@ -76,8 +74,6 @@ const canonicalStarter=new Map(crowPT3BaseItems.flatMap(item=>{const key=crowIte
 const rowItemId=row=>row?.gear?.itemId??canonicalStarter.get(row?.gear?.catalogue);
 export function crowSalePercent(prosperity,foreign){return foreign?20:prosperity===-10?30:prosperity<=-6?40:prosperity<=-2?45:prosperity<=1?50:prosperity<=5?55:prosperity===10?70:60;}
 export function crowSalePrice(price,quantity,percent){return Math.floor(price*quantity*percent/100);}
-function purses(room,id){const rows=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
- return rows.filter(r=>r.holder===id&&r.quantity===1&&r.gear?.coinPurse).map(p=>({p,coins:rows.filter(r=>r.containedIn===p.id&&r.holder===id&&r.name==='gc'),space:500-rows.filter(r=>r.containedIn===p.id&&r.holder===id&&r.name==='gc').reduce((n,r)=>n+r.quantity,0)}));}
 export function projectCrowSales(room,visit,hero){
  const stock=crowCarriedInventory(room.inventory,room.roster)?.entries??[],percent=crowSalePercent(visit.site.prosperity,crowPurchaseForeign(hero,visit));
  const offers=crowsInstitutionSaleOffers(visit.site),out=[];
@@ -102,18 +98,13 @@ export function sellCrowInstitutionItem(room,a,actor,controlled,{rejected}={}){
  const offer=projectCrowSales(room,visit,hero).find(o=>o.type===a.building&&o.level===a.level&&o.entryId===a.entryId&&o.mode==='direct');
  if(!offer||!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>offer.maxQuantity||!Number.isSafeInteger(offer.price))return fail('crow-purchase-offer');
  const amount=crowSalePrice(offer.price,a.quantity,offer.percent);if(amount<=0||a.price!==amount)return fail('crow-purchase-offer');
- // The sold entry is removed first in a private candidate. Purse capacity
- // is validated after removal (an empty purse cannot pay itself).
+ // Remove sold stock in a private candidate first; its freed slot may be
+ // used for payout. An empty sold purse cannot pay itself.
  const spent=applyCrowStock(room.inventory,room.heroCards??[],[],{kind:'inventory-spend',requestId:a.requestId,revision:room.state.revision,entryId:a.entryId,quantity:a.quantity},actor,id=>id===hero.id,room.state.revision,room.referenceLibrary,room.roster);
  if(!spent)return fail('crow-purchase-offer');
- const targets=purses({...room,...spent},hero.id);if(targets.reduce((n,x)=>n+x.space,0)<amount)return fail('crow-sale-purse');
- let left=amount;const entries=spent.inventory.entries.map(r=>({...r}));
- for(const {p,coins,space} of targets){const credit=Math.min(space,left);if(!credit)continue;
-  if(coins.length){const target=entries.find(r=>r.id===coins[0].id);target.quantity+=credit;}
-  else entries.push({id:crypto.randomUUID(),holder:hero.id,name:'gc',quantity:credit,containedIn:p.id});
-  left-=credit;if(!left)break;
- }
- const inventory={...spent.inventory,entries,receipts:spent.inventory.receipts.map(r=>r.id===a.requestId?{...r,change:JSON.stringify(key)}:r)};
- const next=appendCrowRestEvent({...room,heroCards:spent.heroCards,inventory},{kind:'encounter',visibility:'gm',text:{ru:hero.name+' · Продажа: '+offer.ru+' ×'+a.quantity+' · +'+amount+' зм',en:hero.name+' · Sold: '+offer.en+' ×'+a.quantity+' · +'+amount+' gc'}});
+ const credit=creditCrowGold({...room,...spent},hero.id,amount);
+ if(!credit)return fail('crow-sale-space');
+ const inventory={...credit.inventory,receipts:credit.inventory.receipts.map(r=>r.id===a.requestId?{...r,change:JSON.stringify(key)}:r)};
+ const next=appendCrowRestEvent({...room,heroCards:credit.heroCards,inventory},{kind:'encounter',visibility:'gm',text:{ru:hero.name+' · Продажа: '+offer.ru+' ×'+a.quantity+' · +'+amount+' зм',en:hero.name+' · Sold: '+offer.en+' ×'+a.quantity+' · +'+amount+' gc'}});
  return {...next,state:nextPlaybackRevision(room.state)};
 }

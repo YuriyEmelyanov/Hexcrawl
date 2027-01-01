@@ -1,3 +1,4 @@
+import {looseGoldGear} from '../scripts/vtt-preview/crow-money.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {changeCrowDay,campPreview,validDayProcedure,defaultMiasma} from '../scripts/vtt-preview/crow-day-procedure.mjs';
@@ -41,8 +42,9 @@ test('roles respect ownership and unique slots; support resolves before guide; t
  assert.equal(guest.procedure,undefined);assert.equal(guest.procedureCamp,undefined);assert.equal(guest.procedureRoles.length,1);assert.equal(guest.procedureRoles[0].tier,3);assert.deepEqual(guest.procedureRoles[0].faces,proc(r).roles[0].faces);const guide=expeditionView(r,[r.heroCards[1]]);assert.equal(guide.procedureRoles[0].tier,undefined);assert.equal(guide.procedureRoles[0].faces,undefined);assert.equal(guide.procedureRoles[0].total,undefined);
  assert.ok(validDayProcedure(proc(r)));assert.ok(readExpedition(r.expedition,r.heroCards));
 });
-test('R4 camp: personal provisions and pet feed, no automatic wages; one confirmation, recovery and replay',()=>{
+for(const loose of [false,true])test('R4 camp: personal provisions and pet feed, no automatic wages; one confirmation, recovery and replay'+(loose?' [loose coins]':''),()=>{
  let {room:r,one,two,hench,ration,ration2,feed,money,pet}=setup();
+ if(loose){const moneyRow=r.inventory.entries.find(row=>row.id===money);const purseId=moneyRow.containedIn;r.inventory.entries=r.inventory.entries.filter(row=>row.id!==purseId).map(row=>row.id===money?{id:money,holder:one,name:'Gold coins',quantity:50,gear:looseGoldGear()}:row);const crow=r.heroCards[0].crow;for(const k of Object.keys(crow))if(crow[k]===purseId)crow[k]=money;}
  r=action(r,'crow-role',{hero:one,task:'normalRoute'});r=action(r,'crow-role',{hero:two,task:'forage'});r=action(r,'crow-roles-all');assert.equal(procedureEffects(proc(r),2).food,1);
  for(let i=0;i<2;i++)r=action(r,'crow-check',{kindOf:'travel',skip:true});
  r=action(r,'crow-camp-request');r=action(r,'crow-camp-set',{field:'miasma',value:false});r=action(r,'crow-camp-set',{field:'feed',value:'stock'});r=action(r,'crow-camp-set',{field:'wages',hero:hench,value:one});r=action(r,'crow-camp-plan',{key:'all',enabled:false});

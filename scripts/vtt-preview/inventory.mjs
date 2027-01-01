@@ -3,7 +3,7 @@ import {readClassicEntry,readClassicSlotMetadata} from './classic-inventory.mjs'
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowSpellbookRecipe} from './crow-item-activation.mjs';
 import {crowAmmoCapacity} from './crow-weapon-recipes.mjs';
-import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowPT3BaseItemById,crowPT3LooseGoldItem} from './crow-pt3-base-items.mjs';
 import {crowItemStarterKey,isCrowManualIcon} from './crow-item-catalogue.mjs';
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
 import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace,crowSwapPlacement,crowRationBase} from './crow-packing.mjs';
@@ -95,7 +95,15 @@ export function readStoredInventory(value, heroCards, classic=false) {
       throw new Error('Invalid dungeon find');
     const treasureFind=entry.treasureFind;
     if(treasureFind!==undefined&&(classic||!validTreasureFind(treasureFind)))throw Error('Invalid treasure find');
-    const gear = entry.gear;
+    let gear = entry.gear;
+    // Only the explicit old currency catalogue tag is unambiguous. A custom
+    // item with a gold-like name, icon or linked card is never reclassified.
+    if(!classic&&!entry.containedIn&&!entry.cardId&&name==='gc'&&gear?.catalogue==='gc'&&
+       gear.itemId===undefined&&gear.iconId===undefined&&gear.coinPurse===undefined&&
+       gear.width===1&&gear.stack===250&&entry.quantity<=250)
+      gear={...gear,itemId:crowPT3LooseGoldItem.id};
+    if(gear?.itemId===crowPT3LooseGoldItem.id&&(classic||entry.containedIn!==undefined))
+      throw new Error('Invalid loose Crows coins');
     if(gear?.itemId!==undefined){
       const base=crowPT3BaseItemById(gear.itemId);
       if(!base?.stack||!base?.slots||gear.stack!==base.stack||gear.width!==base.slots||entry.quantity>base.stack||

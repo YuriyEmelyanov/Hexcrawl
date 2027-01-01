@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,projectCrowMerchandise,projectCrowSales,crowPurchaseGold} from '../scripts/vtt-preview/crow-institution-purchase.mjs';
 import {activeCrowVillage} from '../scripts/vtt-preview/crow-institution-visits.mjs';
-import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
-import {crowPlaces,setCrowPlace} from '../scripts/vtt-preview/crow-packing.mjs';
+import {readStoredInventory,applyCrowStock} from '../scripts/vtt-preview/inventory.mjs';
+import {looseGoldGear,looseGoldId,crowGoldRows,creditCrowGold} from '../scripts/vtt-preview/crow-money.mjs';
+import {crowPlaces,setCrowPlace,crowPlacement} from '../scripts/vtt-preview/crow-packing.mjs';
 function fixture({gold=200,full=false,foreign=false,prosperity=0}={}){
  const id=crypto.randomUUID(),actor=crypto.randomUUID(),noteId=crypto.randomUUID(),visitId=crypto.randomUUID(),locator='poi:1:0,0',purse=crypto.randomUUID(),cash=crypto.randomUUID();
  const hero={id,name:'Mira',revision:0,crow:{version:1,edition:'PT3',slotEntry1:purse,villageId:foreign?crypto.randomUUID():noteId}};
@@ -33,9 +34,106 @@ test('merchant stock checks repeated expensive purchase once; no charge on faile
 test('capstone buy 3 get 1: one atomic order grants separate valid stacks',()=>{
  const f=fixture({prosperity:10});const a=f.cmd(f.room,'crow-pt3-item-torch',6,3,'shop');const next=f.buy(f.room,a);assert.ok(next);assert.equal(next.inventory.entries.filter(x=>x.gear?.itemId==='crow-pt3-item-torch').reduce((n,r)=>n+r.quantity,0),4);assert.equal(crowPurchaseGold(next,f.id),194);
 });
-test('purse capacity denies sale atomically',()=>{
- const f=fixture({gold:500}),a=f.cmd(f.room);const bought=f.buy(f.room,a);const full={...bought,inventory:{...bought.inventory,entries:bought.inventory.entries.map(r=>r.name==='gc'?{...r,quantity:500}:r)}};
- const b={...f.cmd(full,undefined,6),entryId:a.requestId};let reason;assert.equal(f.sell(full,b,{rejected:r=>reason=r}),null);assert.equal(reason,'crow-sale-purse');assert.equal(full.inventory.entries.find(r=>r.id===a.requestId).quantity,1);
+const addStock=(room,hero,place,name,quantity,gear)=>{const row={id:crypto.randomUUID(),holder:hero.id,name,quantity,...(gear&&{gear})};room.inventory.entries.push(row);hero.crow=setCrowPlace(hero.crow,row.id,place);return row;};
+const fillRemaining=(room,hero)=>{
+ const slots=crowPlacement(hero.crow,room.inventory.entries).occupied;
+ for(const place of crowPlaces.filter(p=>!slots.has(p)))addStock(room,hero,place,'Occupant',1,{width:1,stack:1});
+};
+test('typed loose gold purchases with no purse, freeing the exact occupied slot; custom lookalikes and remote cargo are not money',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ room.inventory.entries=[];delete hero.crow.slotEntry1;
+ const cash=addStock(room,hero,'pack:1','Gold coins',12,looseGoldGear());
+ addStock(room,hero,'pack:2','gc',99);
+ addStock(room,hero,'pack:3','Gold coins',50,{width:1,stack:500,iconId:'shiny-purse'});
+ const cargo=addStock(room,hero,'pack:4','Gold coins',250,looseGoldGear());
+ room.roster={cargo:[{entryId:cargo.id,quantity:250}]};
+ // The completely reserved stock is physically not in the hero's pack.
+ delete hero.crow.slotEntry4;
+ fillRemaining(room,hero);
+ assert.equal(crowPurchaseGold(room,id),12);
+ const a=f.cmd(room);const next=f.buy(room,a);assert.ok(next);
+ assert.equal(crowPurchaseGold(next,id),0);
+ assert.equal(next.inventory.entries.find(r=>r.id===cash.id).quantity,0);
+ assert.equal(next.inventory.entries.find(r=>r.id===cargo.id).quantity,250);
+ assert.equal(next.heroCards[0].crow.slotEntry1,a.requestId);
+ assert.equal(f.buy(next,a),next);
+ assert.deepEqual(readStoredInventory(next.inventory,next.heroCards),next.inventory);
+});
+test('payout fills a 499 purse, a 249 loose stack, then uses the sold item slot for the remainder',()=>{
+ const f=fixture({gold:499}),{room,hero,id}=f;
+ const loose=addStock(room,hero,'pack:2','Gold coins',249,looseGoldGear());
+ const sword=addStock(room,hero,'pack:3','Sword',1,{width:1,stack:1,itemId:'crow-pt3-item-sword',catalogue:'Sword'});
+ fillRemaining(room,hero);
+ const receipt={...f.cmd(room,undefined,6),entryId:sword.id};
+ const sold=f.sell(room,receipt);assert.ok(sold);
+ assert.equal(sold.inventory.entries.find(r=>r.containedIn).quantity,500);
+ assert.equal(sold.inventory.entries.find(r=>r.id===loose.id).quantity,250);
+ const newRow=sold.inventory.entries.find(r=>r.gear?.itemId===looseGoldId&&r.id!==loose.id);
+ assert.equal(newRow.quantity,4);assert.equal(sold.heroCards[0].crow.slotEntry3,newRow.id);
+ assert.equal(crowPurchaseGold(sold,id),754);
+ assert.equal(f.sell(sold,receipt),sold);
+ assert.equal(sold.inventory.entries.find(r=>r.id===sword.id).quantity,0);
+ assert.equal(room.inventory.entries.find(r=>r.id===sword.id).quantity,1);
+ assert.deepEqual(readStoredInventory(sold.inventory,sold.heroCards),sold.inventory);
+});
+test('full purse and all slots occupied denies partial sale atomically when the sold stack remains',()=>{
+ const f=fixture({gold:499}),{room,hero,id}=f;
+ const loose=addStock(room,hero,'pack:2','Gold coins',249,looseGoldGear());
+ const knives=addStock(room,hero,'pack:3','Knife',2,{width:1,stack:2,itemId:'crow-pt3-item-knife',catalogue:'Knife'});
+ fillRemaining(room,hero);
+ const a={...f.cmd(room,undefined,5),entryId:knives.id};
+ const before=structuredClone(room);let reason;
+ assert.equal(f.sell(room,a,{rejected:r=>reason=r}),null);assert.equal(reason,'crow-sale-space');
+ assert.deepEqual(room,before);assert.equal(crowPurchaseGold(room,id),748);
+ // Selling the entire stack frees a cell. Until that succeeds no partial
+ // purse/loose credit or receipt exists.
+ const sold=f.sell(room,{...a,quantity:2,price:10});assert.ok(sold);
+ assert.equal(crowPurchaseGold(sold,id),758);
+ assert.equal(sold.inventory.entries.find(r=>r.id===loose.id).quantity,250);
+});
+test('paying into loose stacks when no purse exists, preserving cargo reservations and source lots',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ room.inventory.entries=[];delete hero.crow.slotEntry1;
+ const source=addStock(room,hero,'pack:1','Gold coins',249,looseGoldGear());
+ room.roster={cargo:[{entryId:source.id,quantity:200}]};
+ const paid=creditCrowGold(room,id,503);assert.ok(paid);
+ assert.equal(paid.inventory.entries.find(r=>r.id===source.id).quantity,250);
+ const received=paid.inventory.entries.filter(r=>r.id!==source.id);
+ assert.deepEqual(received.map(r=>r.quantity),[250,250,2]);
+ assert.equal(crowPurchaseGold({...room,...paid},id),552);
+});
+test('sale proceeds do not change a previously found loose or purse lot',()=>{
+ const f=fixture({gold:499}),{room,hero,id}=f;
+ const mark={dungeonId:crypto.randomUUID(),turn:1};
+ room.inventory.entries.find(r=>r.containedIn).dungeonFind=mark;
+ const found=addStock(room,hero,'pack:2','Gold coins',249,looseGoldGear());found.dungeonFind=mark;
+ const paid=creditCrowGold(room,id,6);assert.ok(paid);
+ const entries=paid.inventory.entries;
+ assert.equal(entries.find(r=>r.id===found.id).quantity,249);
+ assert.equal(entries.find(r=>r.dungeonFind&&r.containedIn).quantity,499);
+ assert.equal(entries.find(r=>!r.dungeonFind&&r.containedIn).quantity,1);
+ assert.equal(entries.find(r=>!r.dungeonFind&&r.gear?.itemId===looseGoldId).quantity,5);
+ assert.equal(crowPurchaseGold({...room,...paid},id),754);
+ assert.deepEqual(readStoredInventory(paid.inventory,paid.heroCards),paid.inventory);
+});
+test('unambiguous old tagged currency migrates, same-name custom rows do not; typed stack cap and ordinary transfer enforced',()=>{
+ const f=fixture({gold:0}),{room,hero,id}=f;
+ const old=addStock(room,hero,'pack:2','gc',23,{width:1,stack:250,catalogue:'gc'});
+ const fake=addStock(room,hero,'pack:3','gc',31);
+ const inventory=readStoredInventory(room.inventory,room.heroCards);
+ assert.deepEqual(inventory.entries.find(r=>r.id===old.id).gear,looseGoldGear());
+ assert.equal(inventory.entries.find(r=>r.id===fake.id).gear,undefined);
+ assert.equal(crowPurchaseGold({...room,inventory},id),23);
+ assert.throws(()=>readStoredInventory({...inventory,entries:inventory.entries.map(r=>r.id===old.id?{...r,quantity:251}:r)},room.heroCards),/Invalid public Crows item/);
+ const action={kind:'inventory-add',holder:id,itemId:looseGoldId,quantity:251,requestId:crypto.randomUUID(),revision:room.state.revision};
+ assert.equal(applyCrowStock(inventory,room.heroCards,[],action,'master',()=>true,room.state.revision),null);
+ const newId=crypto.randomUUID(),added=applyCrowStock(inventory,room.heroCards,[],{...action,quantity:250,requestId:newId},'master',()=>true,room.state.revision);
+ assert.ok(added);
+ assert.equal(crowPurchaseGold({...room,...added},id),273);
+ const moved=applyCrowStock(added.inventory,added.heroCards,[],{kind:'inventory-place',entryId:newId,holder:id,quantity:25,place:'pack:5',requestId:crypto.randomUUID(),revision:room.state.revision},'master',()=>true,room.state.revision);
+ assert.ok(moved);
+ assert.equal(crowPurchaseGold({...room,...moved},id),273);
+ assert.deepEqual(readStoredInventory(moved.inventory,moved.heroCards),moved.inventory);
 });
 
 test('hero still at its own village home may buy without party membership; remote home cannot',()=>{

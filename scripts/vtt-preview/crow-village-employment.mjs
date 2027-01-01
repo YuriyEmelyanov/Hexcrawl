@@ -4,12 +4,12 @@
 import {activeCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {controlsHero,changeHeroAccess} from './hero-access.mjs';
 import {hirelingProfile,hirelingWage} from './crow-hirelings.mjs';
-import {crowCarriedInventory} from './inventory.mjs';
+import {crowCarriedInventory,retainCrowEquipment} from './inventory.mjs';
+import {crowGoldBalance,planCrowGoldDebit,applyCrowGoldDebit} from './crow-money.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowConditionIds,crowActiveConditions} from './crow-vitals.mjs';
 import {changeCrowLifecycle} from './crow-lifecycle.mjs';
 const uuid=v=>typeof v==='string'&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
-const coins=(room,id)=>{const rows=crowCarriedInventory(room.inventory,room.roster)?.entries??[];return rows.filter(r=>r.holder===id&&r.name==='gc'&&r.quantity>0&&r.containedIn&&rows.some(p=>p.id===r.containedIn&&p.holder===id&&p.quantity===1&&p.gear?.coinPurse));};
 const daily=npc=>hirelingWage(npc.templateId);
 const payment=npc=>npc.prepaid?0:daily(npc);
 const atSite=(room,npc)=>!room.dungeon&&!npc.detached&&activeCrowVillage(room)?.noteId===npc.pointId;
@@ -18,7 +18,7 @@ export const villageNpcHired=(room,id)=>room.villageNpcs?.people.find(n=>n.id===
 export function villageHireChoices(room,npc){
  if(npc.employment||!atSite(room,npc)||activeRest(room)||!hirelingProfile(npc.templateId))return [];
  const visit=activeCrowVillage(room),price=payment(npc),wage=daily(npc);
- return (room.heroAccess?.players??[]).flatMap(p=>!(npc.open||npc.knownBy.includes(p.id))?[]:(room.heroCards??[]).filter(c=>c.crow&&!c.crow.hirelingProfile&&!c.archived&&controlsHero(room.heroAccess,c.id,p.id)&&crowHeroAtInstitution(room,c,visit)).map(c=>({id:c.id,name:c.name,playerId:p.id,playerName:p.name,price,wage,power:hirelingProfile(npc.templateId).power,gold:coins(room,c.id).reduce((s,r)=>s+r.quantity,0)})));
+ return (room.heroAccess?.players??[]).flatMap(p=>!(npc.open||npc.knownBy.includes(p.id))?[]:(room.heroCards??[]).filter(c=>c.crow&&!c.crow.hirelingProfile&&!c.archived&&controlsHero(room.heroAccess,c.id,p.id)&&crowHeroAtInstitution(room,c,visit)).map(c=>({id:c.id,name:c.name,playerId:p.id,playerName:p.name,price,wage,power:hirelingProfile(npc.templateId).power,gold:crowGoldBalance(room,c.id)})));
 }
 function receipt(room,a){return room.inventory?.receipts?.find(r=>r.id===a.requestId);}
 const signature=a=>JSON.stringify(['village-npc',a.op,a.npcId,a.playerId??null,a.payerId??null,a.price??null,...(a.op==='dismiss'?[a.expectedHire??null,a.visitBasis??null]:[])]);
@@ -81,9 +81,11 @@ export async function changeVillageEmployment(room,a,master,create,saveAccess,re
   if(!next)return null;
   const card=next.heroCards.find(c=>c.id===npc.id);if(!card||card.archived)return null;
   next=fromBattle(next,npc,card);
-  let left=opt.price;const debit=new Map();for(const c of coins(room,opt.id)){const n=Math.min(left,c.quantity);if(n)debit.set(c.id,n);left-=n;if(!left)break;}
-  if(left)return null;
-  if(debit.size)next={...next,inventory:{...next.inventory,entries:next.inventory.entries.map(r=>debit.has(r.id)?{...r,quantity:r.quantity-debit.get(r.id)}:r)}};
+  const debit=planCrowGoldDebit(room,opt.id,opt.price);if(!debit)return null;
+  if(debit.length){
+   const inventory=applyCrowGoldDebit(next.inventory,debit);
+   next={...next,inventory,heroCards:retainCrowEquipment(next.heroCards,crowCarriedInventory(inventory,next.roster),next.referenceLibrary)};
+  }
   // In the same party immediately, even after rehire; don't create another kit.
   next={...next,expedition:{...next.expedition,profiles:next.expedition.profiles.map(p=>p.id===npc.id?{...p,away:false}:p)}};
   next=editNpc(next,{...npc,hiredOnce:true,prepaid:true,employment:{playerId:a.playerId,payerId:a.payerId,requestId:a.requestId}});
