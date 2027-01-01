@@ -1,0 +1,73 @@
+{
+  "pr": 608,
+  "observed_utc": "2027-01-01T20:29:19.918Z",
+  "previous": {
+    "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+    "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+    "check_run": 53187357976,
+    "attempt": 2,
+    "conclusion": "FAIL",
+    "job": 164713864914,
+    "failed": "private-history.mjs:254 pageBack live feed nth(150) timeout",
+    "battle_pinch": "PASS attempt2"
+  },
+  "deterministic_reproduction": {
+    "runtime": "same accepted immutable final",
+    "origin_guest_chat_poll_held_until_after_150_local_rolls": true,
+    "matching_shared_GM_rows_already_live": 2,
+    "earlier_page_no_new_rows": true,
+    "aria_busy_cleared": true,
+    "original_nth150_timeout": true,
+    "normal_diagnostic_pass": "5/5",
+    "cause": "Origin guest could receive both shared archive entries after the local roll burst. Merge order is real receipt order; correct live/archive dedup returns no extra row. Fixture assumed both entries were evicted without awaiting origin receipt."
+  },
+  "fix": {
+    "remote_head": "1e7e7da58be384451bf71ba3f3413edd22e31b12",
+    "local_head": "857ffc790271f2e506f649d90a24e92a34b5390d",
+    "tree": "2b8a63521a1e5c9511f78f12ae9ba6e5dfd7c55b",
+    "changes": "one test file +7 lines; wait origin's two archive entries before local burst; assert both actually evicted after reload; unchanged page growth, exact 151 count, anchor, privacy and dedup",
+    "runtime_equivalent": true
+  },
+  "checks": {
+    "strict_fixed": "3/3",
+    "chat_units": "21/21",
+    "independent": "ACCEPT",
+    "new_exact_required_CI": 53194370866,
+    "status": "QUEUED/IN_PROGRESS"
+  },
+  "scope_counts": {
+    "CROWS": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 3,
+        "FAIL": 3,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 6,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 6,
+      "work_units": 2
+    },
+    "CLASSIC": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 2,
+        "FAIL": 1,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 3,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 3,
+      "work_units": 1
+    }
+  },
+  "production_credit": false
+}
