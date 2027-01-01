@@ -324,6 +324,27 @@ export function dungeonRestSettingRebase(a,before,after){
  if(a.field==='miasma'&&fresh.miasmaChosen===true&&fresh.miasma===a.value||a.field==='dungeonCheckMinute'&&fresh.dungeonCheckMinute===a.value)return 'satisfied';
  return old[a.field]===fresh[a.field]&&(a.field!=='miasma'||old.miasmaChosen===fresh.miasmaChosen)?'retry':'reject';
 }
+// A GM's explicit time attestation is independent of another player's
+// reversible activity edit. It can rebase once, but only to the same draft,
+// location, prior rest and elapsed-time evidence (never a new rest/roll).
+export const isCrowRestTimeAttestation=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&a.field==='afterThreeDT'&&a.value===true;
+export function bindCrowRestTimeAttestation(a,view){
+ const j=view?.expedition,rest=j?.procedure?.rest;
+ if(!isCrowRestTimeAttestation(a)||j?.master!==true||rest?.phase!=='draft'||!uuid(rest.draftId)||!Number.isSafeInteger(j.procedureRestBasis))return a;
+ return {...a,draftId:rest.draftId,restBasis:j.procedureRestBasis};
+}
+const timeAttestBasis=(a,view)=>view?.expedition?.master===true&&view.expedition.procedure?.serial===a.serial&&view.expedition.procedure.rest?.phase==='draft'&&view.expedition.procedure.rest.draftId===a.draftId&&view.expedition.procedureRestBasis===a.restBasis;
+const timeAttestInputs=view=>{
+ const j=view.expedition,p=j.procedure,preview=j.procedureCamp;
+ return {calendar:view.calendar,dungeon:view.dungeon?.id,clock:j.clock,last:p.last?.serial,endedAt:p.last?.endedAt,endedDay:p.last?.endedDay,dungeonRest:p.last?.dungeonRest,hours:p.camp.hours,sleep:p.camp.sleep,cooldown:preview.cooldown,cooldownUnknown:preview.cooldownUnknown,dungeonCooldownTracked:preview.dungeonCooldownTracked};
+};
+export function crowRestTimeAttestationRebase(a,before,after){
+ if(!isCrowRestTimeAttestation(a)||!uuid(a.draftId)||!Number.isSafeInteger(a.restBasis)||!timeAttestBasis(a,before)||!timeAttestBasis(a,after)||!before.expedition.procedureCamp||!after.expedition.procedureCamp||!same(timeAttestInputs(before),timeAttestInputs(after)))return 'reject';
+ const old=before.expedition.procedure.camp,fresh=after.expedition.procedure.camp,preview=after.expedition.procedureCamp;
+ if(preview.dungeonCooldownTracked||!(preview.cooldown>0||preview.cooldownUnknown))return 'reject';
+ if(fresh.afterThreeDT===true)return 'satisfied';
+ return old.afterThreeDT===fresh.afterThreeDT?'retry':'reject';
+}
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 export const isCrowRestDraftChoice=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&restDraftFields.has(a.field)&&uuid(a.hero)&&
  (a.field==='fullRation'?typeof a.value==='boolean':a.field==='heartyWounds'?Array.isArray(a.value)&&a.value.length<=2&&new Set(a.value).size===a.value.length&&a.value.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10):a.field==='rationPreference'?['normal','hearty'].includes(a.value):a.field==='craftSurplus'?typeof a.value==='boolean':a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:['wounds','miasmaWound2'].includes(a.field)?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=10:a.field==='food'?['stock','equivalent','none'].includes(a.value):a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');

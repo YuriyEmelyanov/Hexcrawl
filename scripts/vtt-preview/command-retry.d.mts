@@ -60,3 +60,7 @@ export function dungeonRestSettingRebase(a:unknown,before:unknown,after:unknown)
 
 export function isVillageNpcDismiss(a:unknown):boolean;
 export function canRetryVillageNpcDismiss(a:unknown,before:unknown,after:unknown,master:boolean):boolean;
+
+export function isCrowRestTimeAttestation(a:unknown):boolean;
+export function bindCrowRestTimeAttestation<T>(a:T,view:unknown):T;
+export function crowRestTimeAttestationRebase(a:unknown,before:unknown,after:unknown):'retry'|'satisfied'|'reject';

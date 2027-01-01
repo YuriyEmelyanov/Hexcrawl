@@ -69,7 +69,13 @@ try{
  await a.locator('.crow-move-status:visible').getByText(/Перенос отменён/).waitFor();
  await addCustom(a,pack,'Запасной мешок');
  assert.equal(await pack.locator('[data-classic-capacity]').innerText(),'Занято 1/2 · свободно 1');
- await frame(a,'remote-stale-selection');await tab(gm,'characters');await gm.locator('.crow-hero-tabs').getByRole('button',{name:'Ива',exact:true}).click();await gm.getByRole('button',{name:'Схроны',exact:true}).click();
+ await frame(a,'remote-stale-selection');await tab(gm,'characters');await gm.locator('.crow-hero-tabs').getByRole('button',{name:'Ива',exact:true}).click();
+ // The guest's successful inventory command advances the authority revision.
+ // Wait for that committed pack row on the master's own projection before
+ // issuing the next (sequential, unrelated remote stash) command.
+ await gm.getByRole('button',{name:'Игра',exact:true}).click();
+ await gm.locator('[data-classic-holder="'+heroId+'"]').getByText('Запасной мешок',{exact:true}).waitFor();
+ await gm.getByRole('button',{name:'Схроны',exact:true}).click();
  const gmHolder=gm.locator('[data-classic-holder="'+stashId+'"]');await gmHolder.waitFor();assert.equal(await gmHolder.getAttribute('data-stash-remote'),'true');assert.equal(await gmHolder.locator('[data-entry="'+entryId+'"]').count(),1);
  await addCustom(gm,gmHolder,'Опись мастера');assert.equal(await gmHolder.locator('[data-classic-capacity]').innerText(),'Занято 2/2 · свободно 0');assert.equal(await gmHolder.getAttribute('data-stash-remote'),'true');
  await b.reload();await guestPos(b,'1,0');await tab(b,'characters');await b.locator('#hero-player-name').filter({hasText:'You:'}).waitFor({state:'attached'});await b.locator('.crow-hero-tabs').getByRole('button',{name:'Ren',exact:true}).click();await b.getByRole('button',{name:'Stashes',exact:true}).click();assert.equal(await b.locator('[data-classic-holder="'+stashId+'"]').count(),0);

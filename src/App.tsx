@@ -2,7 +2,7 @@ import {CrowsReturnXp,type CrowReturnXpView} from './CrowsReturnXp';
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
 import {LostRouteChoice,NavigationRecovery} from './CrowsNavigationControls';
 import {navigationPath,navigationChoices,validNavigationDraft,privateRouteBasis,navigationHexKey} from './crowsNavigation';
-import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowTrackCommand,canRetryCrowTrack,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
+import {bindCrowRestTimeAttestation,isCrowRestTimeAttestation,crowRestTimeAttestationRebase,bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowTrackCommand,canRetryCrowTrack,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
 import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
@@ -13515,16 +13515,16 @@ export function App() {
           if(cycleAdjustment)cycleTransportUncertain=true;
           throw error;
         });
-      const action = bindDungeonRestSetting(bindCrowPace(bindLocalStashCreate(bindCrowRestCancel(bindCrowRestConfirm(bindCrowRestRequest({kind, revision: vttView.revision, ...options,
+      const action = bindCrowRestTimeAttestation(bindDungeonRestSetting(bindCrowPace(bindLocalStashCreate(bindCrowRestCancel(bindCrowRestConfirm(bindCrowRestRequest({kind, revision: vttView.revision, ...options,
         ...(calendarEdit&&{revision:vttView.revision}),
-        ...(isRouteCommand({kind})&&Number.isSafeInteger(vttView.routeBasis)&&{routeBasis:vttView.routeBasis})},vttView.expedition),vttView.expedition),vttView.expedition),vttView.expedition,vttView),vttView.expedition),vttView);
+        ...(isRouteCommand({kind})&&Number.isSafeInteger(vttView.routeBasis)&&{routeBasis:vttView.routeBasis})},vttView.expedition),vttView.expedition),vttView.expedition),vttView.expedition,vttView),vttView.expedition),vttView),vttView);
       let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
         if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && kind!=='crow-combat-action' && kind!=='classic-use-item' && kind!=='crow-play-reference' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
         replayedTransport=true;
         return postAction(action);
       });
-      const recoverableRole=isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowTrackCommand(action)||isCrowRoleRoll(action)||isCrowTreasureRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
+      const recoverableRole=isCrowRestTimeAttestation(action)||isDungeonRestSetting(action)&&Boolean(vttView.dungeon)||isCrowTravelAdjustment(action)||isCrowPace(action)||isLocalStashCreate(action)||isCrowRestCancel(action)||isCrowRestRequest(action)||isCrowRoleCommand(action)||isCrowTrackCommand(action)||isCrowRoleRoll(action)||isCrowTreasureRoll(action)||isCrowRestConfirm(action)||kind==='expedition'&&'op' in options&&options.op==='crow-roles-all';
       const calendarToggle=kind==='set-calendar'&&!('revision' in options);
       const calendarRetry=calendarToggle||calendarEdit||cycleAdjustment;
       const villageVisit=isVillageVisitCommand(action);
@@ -13571,8 +13571,8 @@ export function App() {
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&
             vttCachedRoom.current?.mapVersion===fresh.mapVersion&&fresh.revision>action.revision) {
           acceptVttView(vttKey,fresh);
-          if(dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition)||crowTreasureRollSatisfied(action,fresh))return true;
-          if(dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryVillageNpcDismiss(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||canRetryCrowTrack(action,vttView.expedition,fresh.expedition)||
+          if(crowRestTimeAttestationRebase(action,vttView,fresh)==='satisfied'||dungeonRestSettingRebase(action,vttView,fresh)==='satisfied'||crowPaceSatisfied(action,vttView.expedition,fresh.expedition)||restRequestSatisfied(action,vttView.expedition,fresh.expedition)||crowTreasureRollSatisfied(action,fresh))return true;
+          if(crowRestTimeAttestationRebase(action,vttView,fresh)==='retry'||dungeonRestSettingRebase(action,vttView,fresh)==='retry'||canRetryCrowTravelAdjustment(action,vttView,fresh,!vttAsPlayer)||canRetryCrowPace(action,vttView.expedition,fresh.expedition)||canRetryRoute(action,vttView,fresh)||canRetryRelocation(action,vttView,fresh,!vttAsPlayer)||canRetryVillageVisit(action,vttView,fresh,!vttAsPlayer)||canRetryVillageNpcDismiss(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRole(action,vttView.expedition,fresh.expedition)||canRetryCrowTrack(action,vttView.expedition,fresh.expedition)||
              canRetryResolveAll(action,vttView.expedition,fresh.expedition)||canRetryCrowTreasureRoll(action,vttView,fresh,!vttAsPlayer)||canRetryCrowRoleRoll(action,vttView.expedition,fresh.expedition,vttView.heroCards,fresh.heroCards)||canRetryLocalStashCreate(action,vttView.expedition,fresh.expedition)||canRetryCrowRestCancel(action,vttView.expedition,fresh.expedition)||canRetryCrowRestRequest(action,vttView.expedition,fresh.expedition)||(canRetryCrowRestConfirm(action,vttView.expedition,fresh.expedition)&&JSON.stringify(vttView.calendar)===JSON.stringify(fresh.calendar))){
             reply=await postAction({...action,revision:fresh.revision});
             problem=!reply.ok?await reply.json().catch(()=>undefined):undefined;
