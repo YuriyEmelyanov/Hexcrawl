@@ -92,7 +92,19 @@ async function run(lost){
    await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await gm.locator('[data-hexcrawl-local-tab=movement]').click();
    await gm.locator('[data-crow-navigation-plan]').filter({hasText:'3 → В'}).waitFor();
    await gm.locator('[data-vtt-confirm]').click();await gm.locator('[data-vtt-party="2,0"]').waitFor({state:'attached'});
-   await a.locator('[data-proposal]').waitFor({state:'detached'});
+   // A GM reload interrupts the loopback transport. Absence of the old
+   // proposal alone is not proof of arrival: the map itself may be absent.
+   // Reconnect both real guest clients and require the newer authoritative
+   // spent counter plus a rendered interactive map before another click.
+   stage='guest reconnect after actual arrival';
+   await Promise.all([a.reload(),b.reload()]);
+   for(const p of [a,b]){
+    await tab(p,'hexcrawl');
+    await p.locator('#map[aria-busy=false]').waitFor();
+    await p.locator('.jr-crows-widget').getByRole('img',{name:/Пройдено 1 \/ 3 · Осталось 2/i}).waitFor();
+    await p.locator('[data-proposal]').waitFor({state:'detached'});
+    await p.waitForFunction(()=>!!document.querySelector('[data-room-layer]')?.getScreenCTM()&&!!document.querySelector('#position')?.value);
+   }
    stage='actual exhaustion cue';
    await clickVttNeighbor(a,3);await gm.locator('[data-crow-lost-override-toggle]').click();await gm.locator('[data-crow-lost-override]').click();
    await gm.locator('[data-vtt-party="1,0"]').waitFor({state:'attached'});
