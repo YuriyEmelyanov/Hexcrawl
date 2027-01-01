@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {freshR4,btn,tab,heroBundle,heroState} from './crows-r4-fixture.mjs';
+import {freshR4,btn,tab,heroBundle,heroState,clock21} from './crows-r4-fixture.mjs';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 // An isolated room with two owners, four heroes and no live participation
 // from the second owner during camp. Equivalent means previously known food,
@@ -16,6 +16,9 @@ try {
  await btn(gm,'Встречи').click();
  for(let i=0;i<2;i++){let skip=btn(gm,'Пропустить (решение мастера)');if(await skip.count()){await skip.click();await gm.waitForFunction(()=>document.querySelector('[data-crows-day-workspace]')?.innerText.includes('Пропущено мастером'));}}
  await b.close();
+ // A dated six-hour rest before midnight closes the food day; without
+ // that boundary the rules correctly defer the starvation wound.
+ await clock21(gm);
  await btn(gm,'Лагерь').click();await btn(gm,'Разбить лагерь').click();
  await gm.locator('[data-crow-rest-plan-summary]').waitFor();
  await gm.locator('[data-camp-detail=recovery]').click();await gm.locator('[data-camp-person="Арен"]').waitFor();
@@ -23,7 +26,13 @@ try {
  await food.selectOption('equivalent');
  await gm.getByText('Не хватает еды: Бел. Отдых остальных продолжится.',{exact:false}).waitFor();
  await btn(gm,'Подтвердить отдых').click();
- await gm.getByText('Предыдущий отдых: 3',{exact:false}).waitFor();
+ // The immediate receipt is visible; the separately approved previous-day
+ // history contains the same summary but remains hidden until explicitly opened.
+ const gmReceipt=gm.locator('[data-crow-rest-receipt]');
+ await gmReceipt.getByText('Предыдущий отдых: 3',{exact:false}).waitFor({state:'visible'});
+ const history=gm.locator('[data-crow-previous-history]');
+ await history.getByText('Предыдущий отдых: 3',{exact:false}).waitFor({state:'attached'});
+ assert.equal(await history.isVisible(),false);
  const ada=heroState(await heroBundle(a,'Ада')),aren=heroState(await heroBundle(a,'Арен'));
  assert.equal(ada.rations,0);assert.equal(ada.stamina,7);assert.equal(aren.rations,0);assert.equal(aren.stamina,7);
  const returning=await contextB.newPage();returning.setDefaultTimeout(20000);returning.on('pageerror',e=>errors.push(e.message));
