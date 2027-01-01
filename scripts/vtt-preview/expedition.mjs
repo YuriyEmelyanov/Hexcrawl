@@ -233,6 +233,7 @@ export function readExpedition(e,cards,inventory,roster){
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
     (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow)))&&
     (s.legacyShared===undefined||(s.legacyShared===true&&!s.home&&!s.owner))&&
+    (s.harvestBody===undefined||id(s.harvestBody)&&!s.owner&&!s.home&&stashHex(s.location))&&
     (s.thrownWeapons===undefined||(s.thrownWeapons===true&&!s.home&&!s.legacyShared&&!s.owner&&stashHex(s.location)))&&
     (s.location===undefined||stashHex(s.location)))||
  // One generated historical holder per actual hex, reused on future throws.

@@ -689,6 +689,7 @@ export function readBattleScene(value) {
       participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
       (p.kind==='hero'&&typeof p.heroId!=='string')||(p.mountSeats!==undefined&&((p.kind!=='hero'&&!p.classicPetId)||p.size<2||!int(p.mountSeats,1,16)))||
       (p.classicPetId!==undefined&&(p.kind!=='opponent'||!uuid(p.classicPetId)||typeof p.classicPetOwnerId!=='string'||getClassicCreature(p.classicTemplateId)?.category!=='animal'||getClassicCreature(p.classicTemplateId)?.size!==p.size))||(p.petId!==undefined&&(p.kind!=='opponent'||!uuid(p.petId)||(getCrowOpponent(p.profileId)?.category!=='animal'||getCrowOpponent(p.profileId)?.size!==p.size)))||(p.petOwnerId!==undefined&&(!p.petId||typeof p.petOwnerId!=='string'))||(p.mountedOn!==undefined&&!uuid(p.mountedOn))||(p.token&&!catalogToken(p.token,p.profileId??p.templateId??p.classicTemplateId)) ||
+      (p.harvestFamily!==undefined&&(p.kind!=='opponent'||!['animal','angel','blood-creature','demon','plant','undead','unique','elemental'].includes(p.harvestFamily)))||
       (p.worldNpcId!==undefined&&(!uuid(p.worldNpcId)||p.kind!=='opponent'||!p.templateId||!villageNpcPortrait(p.npcPortraitId)))||
       (p.npcPortraitId!==undefined&&!p.worldNpcId)||
       (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
