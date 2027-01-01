@@ -1,3 +1,4 @@
+import {looseGoldGear} from '../scripts/vtt-preview/crow-money.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {projectVillageNpcs,syncVillageNpcs,villageNpcContact,readVillageNpcs} from '../scripts/vtt-preview/crow-village-npcs.mjs';
@@ -76,9 +77,9 @@ test('two actual scene tokens keep same world NPC and shared stamina after edits
  assert.equal(snapshot.recovery.villageNpcs.people.find(n=>n.id===npc.id).battleState.stats.stamina,2);
 });
 
-test('specific known NPC hire, wage receipt/replay, control, dismissal and rehire retain identity, stock and state',async()=>{
+for(const loose of [false,true])test('specific known NPC hire, wage receipt/replay, control, dismissal and rehire retain identity, stock and state'+(loose?' [loose coins]':''),async()=>{
  const {room,point,a,b,h1,h2}=fixture();const purse=crypto.randomUUID(),cash=crypto.randomUUID();
- const stocked={...room,heroCards:room.heroCards.map(c=>c.id===h1?{...c,crow:{...c.crow,slotEntry1:purse}}:c),inventory:{version:1,entries:[{id:purse,holder:h1,name:'Coin purse',quantity:1,gear:{width:1,stack:1,coinPurse:true,catalogue:'Coin purse',itemId:'crow-pt3-item-coin-purse'}},{id:cash,holder:h1,name:'gc',quantity:100,containedIn:purse}],receipts:[]}};
+ const stocked={...room,heroCards:room.heroCards.map(c=>c.id===h1?{...c,crow:{...c.crow,slotEntry1:loose?cash:purse}}:c),inventory:{version:1,entries:[...(loose?[{id:cash,holder:h1,name:'Gold coins',quantity:100,gear:looseGoldGear()}]:[{id:purse,holder:h1,name:'Coin purse',quantity:1,gear:{width:1,stack:1,coinPurse:true,catalogue:'Coin purse',itemId:'crow-pt3-item-coin-purse'}},{id:cash,holder:h1,name:'gc',quantity:100,containedIn:purse}])],receipts:[]}};
  const options=(player=a)=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>player===a?'1'.repeat(64):'2'.repeat(64)});
  const cmd=(r,action,master=true,player=a)=>nextRoom(r,{revision:r.state.revision,...action},master,options(player));
  let current=await cmd(stocked,{kind:'enter-village',noteId:point.noteId});

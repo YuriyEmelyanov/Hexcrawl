@@ -1359,7 +1359,7 @@ export function setupRoomView({
         ?(ru?'Не удалось сохранить состояние комнаты':'Could not save room state')
         :isRouteCommand(command)&&['room-changed','route-changed'].includes(problem?.code)
           ?(ru?'Маршрут изменился. Проверьте карту и предложите ход снова.':'The route changed. Check the map and propose again.')
-          :({'crow-purchase-funds':ru?'Недостаточно золота':'Insufficient gold','crow-purchase-space':ru?'Нет места в инвентаре':'No inventory space','crow-purchase-stock':ru?'Товара нет в наличии':'Out of stock','crow-sale-purse':ru?'Недостаточно места в кошеле':'Not enough purse capacity','crow-purchase-offer':ru?'Цена или предложение изменились':'Offer or price changed','crow-purchase-visit':ru?'Вы больше не в учреждении':'No longer visiting this institution','room-changed':ru?'Состояние изменилось, повторите действие':'State changed, try again'})[problem?.code]??(ru?'Действие не применено':'Action not applied');
+          :({'crow-purchase-funds':ru?'Недостаточно золота':'Insufficient gold','crow-purchase-space':ru?'Нет места в инвентаре':'No inventory space','crow-purchase-stock':ru?'Товара нет в наличии':'Out of stock','crow-sale-space':ru?'Нет места для монет':'No inventory space for coins','crow-purchase-offer':ru?'Цена или предложение изменились':'Offer or price changed','crow-purchase-visit':ru?'Вы больше не в учреждении':'No longer visiting this institution','room-changed':ru?'Состояние изменилось, повторите действие':'State changed, try again'})[problem?.code]??(ru?'Действие не применено':'Action not applied');
       await refresh(true);
     } catch {
       commandError = 'Связь с комнатой потеряна';

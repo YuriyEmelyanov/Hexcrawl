@@ -224,8 +224,19 @@ export const crowPT3CreaturePartItems=Object.freeze([
 ].map(([partType,en,ru])=>Object.freeze({...partCard,id:partCard.id+'-'+partType,en,ru,partType,artId:partCard.id,
  price:partType==='elemental'?3000:20,
  brief:partType==='elemental'?['Нельзя покупать','Cannot be purchased']:undefined})));
-export const crowPT3InventoryItems=Object.freeze([...crowPT3BaseItems,...crowPT3CreaturePartItems]);
+// Characters Booklet, p.31 (Money), not a physical Inventory Cards PDF card.
+export const crowPT3LooseGoldItem=Object.freeze({id:'crow-pt3-item-gc',en:'Gold coins',ru:'Золотые монеты',kind:'money',
+ sourceBook:'characters',page:31,stack:250,slots:1});
+const materialCards=[
+ ['bar','iron','Iron bar','Железный слиток',5],
+ ['bar','treated-iron','Treated iron bar','Обработанный железный слиток',100],
+ ['log','hickory','Hickory log','Бревно гикори',5]
+].map(([kind,materialType,en,ru,price])=>{
+ const card=crowPT3BaseItems.find(item=>item.id==='crow-pt3-item-crafting-material-'+kind);
+ return Object.freeze({...card,id:card.id+'-'+materialType,materialType,artId:card.id,en,ru,price});
+});
+export const crowPT3InventoryItems=Object.freeze([...crowPT3BaseItems,...crowPT3CreaturePartItems,...materialCards,crowPT3LooseGoldItem]);
 export const crowPT3BaseItemById=id=>crowPT3InventoryItems.find(item=>item.id===id);
 
 // Former Russian catalogue labels remain valid lookup terms, without changing user-named stock.
-export const crowItemNames=item=>[item.ru,item.en,...(item.id==='crow-pt3-item-ration'?['Паёк','Паек']:item.id==='crow-pt3-item-hearty-ration'?['Сытный паёк','Сытный паек']:[])];
+export const crowItemNames=item=>[item.ru,item.en,...(item.id===crowPT3LooseGoldItem.id?['gc','зм']:[]),...(item.id==='crow-pt3-item-ration'?['Паёк','Паек']:item.id==='crow-pt3-item-hearty-ration'?['Сытный паёк','Сытный паек']:[])];

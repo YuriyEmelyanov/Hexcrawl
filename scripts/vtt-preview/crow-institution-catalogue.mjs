@@ -245,7 +245,7 @@ export function crowsInstitutionSaleOffers(site){
     for(const key of ['art-object-tiny','art-object-small','art-object-medium','gem'])pick(type,level,key,undefined,'request');
     break;
    case 'smithy':
-    for(const key of ['crafting-material-bar','crafting-material-log'])pick(type,level,key,undefined,'request');
+    for(const key of ['crafting-material-bar','crafting-material-log','crafting-material-bar-iron','crafting-material-bar-treated-iron','crafting-material-log-hickory'])pick(type,level,key,undefined,'request');
     break;
    case 'alchemyLab':
     // p.54: monster parts used as ingredients; animals are explicitly not

@@ -1,5 +1,7 @@
+import {validReturnXp} from './crow-return-xp.mjs';
 import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
+import {validCrowNavigation,navigationView,navigationalEffects,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
 import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
 import {getClassicCreature} from './creature-catalog.mjs';
@@ -12,7 +14,7 @@ import {vttCalendarMinute} from '../../src/vttCalendar.ts';
 import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {routePositions} from './room.mjs';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
-import {defaults,palette,kinds} from '../../src/expedition.ts';
+import {defaults,palette,kinds,pace} from '../../src/expedition.ts';
 import {accessibleStashes,localStashes,MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents,stashLocation,stashHere} from './stash-access.mjs';
 import {crowTravelProjection} from './roster.mjs';
 import {crowsPetCatalog,crowsVehicleCatalog,crowsPetCanRide} from '../../src/crowsTransport.ts';
@@ -134,11 +136,29 @@ const dayValid=d=>d&&[1,2,3].includes(d.mode)&&[d.base,d.manualRange].every(n=>n
  [-1,0,1].includes(d.current)&&count(d.spent,1000000)&&
  [d.allRoad,d.crossed,d.bridge,d.boat].every(v=>typeof v==='boolean');
 
+export function crowActualRangeExhausted(room){
+ if(!room.expedition?.clock)return false;
+ // The player may propose the day's public plan without learning the
+ // Ref's secret guide task or the actual remaining distance. Master confirms
+ // any real limit; no private Lost bit changes admission or public forecast.
+ const forecast={...room,state:{...room.state,proposal:null,proposedRoute:undefined}};
+ const spent=room.expedition?.day?.spent??0;
+ const plan=spent>0?expeditionView(forecast):expeditionView(forecast,[],()=>false,[]);
+ const day=pace(plan).day;
+ // At a zero known baseline a risky private Guide result may change the
+ // day's range. Allow a proposal for the Ref before departure, not a
+ // binary oracle for that result. Once travel happens, actual exhaustion
+ // remains enforced as in the accepted master/player movement workflow.
+ if(!spent&&plan.guideOutcomePrivate&&room.expedition?.day?.manualRange==null)return false;
+ return Boolean(day?.ready&&day.remaining===0);
+}
+
 export function expeditionView(room,controlled,canSeeStashLocation=()=>!controlled,publicEdges=null){
  const master=!controlled, can=h=>master||controlled.some(c=>c.id===h);
  const e=room.expedition??clean();
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
  const crows=room.state.mapMode==='crows';
+ const navigation=crows&&master?navigationView(room):undefined;
  const classicGuest=room.state.mapMode==='classic'&&!master;
  const carried=crows?crowCarriedInventory(room.inventory,room.roster):room.inventory;
  const positions=room.state.position?routePositions(room.state.position,route):[];
@@ -170,6 +190,8 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
    if(actual&&actual.tier===undefined&&travelTasks[actual.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
+    const recovery=master&&taskGroup(assignment.task)==='guide'&&navigation?.recovery;
+    if(recovery&&recovery.serial===e.procedure?.serial)result.roleOutcome=recovery.tier;
     result.roleCanRoll=pendingRisky?.hero===id;
     if(assignment.tier===undefined&&travelTasks[assignment.task].stats.length&&pendingRisky&&pendingRisky.hero!==id)result.roleWaitFor=room.heroCards.find(c=>c.id===pendingRisky.hero)?.name;
    }
@@ -216,10 +238,17 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  }
  const crowTravel=crows?crowTravelProjection(room.roster,heroes.filter(h=>!h.away).map(h=>h.id),room.inventory,e.assets):undefined;
  const proc=crows?{...procedureFor(room,master,controlled),...treasureFor(room,master,controlled)}:null;
- const effects=crows&&e.procedure?procedureEffects(e.procedure,e.day?.mode??2,new Set(heroes.filter(h=>!h.away).map(h=>h.id))):null;
+ const previewActive=new Set(heroes.filter(h=>!h.away).map(h=>h.id));
+ // Risky Guide outcomes (including numerical results which identify a
+ // failure) stay private. The public plan retains deterministic Normal
+ // route, all non-guide effects and ordinary pace/weather/terrain values.
+ const publicProcedure=e.procedure&&{...e.procedure,roles:e.procedure.roles.filter(a=>taskGroup(a.task)!=='guide'||a.task==='normalRoute')};
+ const effects=crows&&e.procedure?(master?navigationalEffects(room,e.procedure,previewActive):procedureEffects(publicProcedure,e.day?.mode??2,previewActive)):null;
+ const movementExhausted=crows&&!master&&(e.day?.spent??0)>0&&crowActualRangeExhausted(room);
+ const guideOutcomePrivate=crows&&!master&&e.procedure?.roles.some(a=>taskGroup(a.task)==='guide'&&a.task!=='normalRoute');
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
- return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
- ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
+ return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta,...(movementExhausted&&{movementExhausted:true}),...(guideOutcomePrivate&&{guideOutcomePrivate:true})}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
+ ...(navigation&&{navigation}), ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
  steps:(classicGuest||crows&&!master)&&!publicEdges?0:route.length,
  ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
 }
@@ -227,12 +256,13 @@ export function readExpedition(e,cards,inventory,roster){
  if(e===undefined)return;
  const hero=h=>cards.some(c=>c.id===h),seen=new Set(cards.map(c=>c.id));
  const fresh=h=>id(h)&&!seen.has(h)&&seen.add(h);
- if(!e||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
+ if(!e||(e.returnXp!==undefined&&!validReturnXp(e.returnXp))||(e.navigation!==undefined&&(!validCrowNavigation(e.navigation)||e.procedure&&(e.navigation.sinceSerial>e.procedure.serial||e.navigation.recovery?.serial>e.procedure.serial)))||(e.treasures!==undefined&&!validTreasureLedger(e.treasures))||(e.procedure!==undefined&&!validDayProcedure(e.procedure))||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
  !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||occupiedSharedStashCount(e,inventory,roster)>MAX_SHARED_STASHES||e.stores.filter(s=>s.legacyShared).length>1||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
     (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow)))&&
     (s.legacyShared===undefined||(s.legacyShared===true&&!s.home&&!s.owner))&&
+    (s.harvestBody===undefined||id(s.harvestBody)&&!s.owner&&!s.home&&stashHex(s.location))&&
     (s.thrownWeapons===undefined||(s.thrownWeapons===true&&!s.home&&!s.legacyShared&&!s.owner&&stashHex(s.location)))&&
     (s.location===undefined||stashHex(s.location)))||
  // One generated historical holder per actual hex, reused on future throws.
@@ -303,6 +333,7 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(!dayValid(day))return null;
  e.day=day;
  }else if(a.op==='rest'&&v.master&&v.day){
+ if(e.procedure){const settled=clearNavigationPlan(finishNavigationDay(room,e.procedure));if(settled.expedition.navigation)e.navigation=settled.expedition.navigation;}
  e.day={...dawn,base:v.day.base};
  if(e.procedure){const last=e.procedure.last;e.procedure={...emptyProcedure(e.procedure.serial+1,defaultMiasma(room)),...(last&&{last})};}
 

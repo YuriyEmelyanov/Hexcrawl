@@ -55,6 +55,8 @@ const kindIcons={weapon:'broadsword',armor:'armor-vest',shield:'round-shield',sp
   wearable:'magic-ring',magic:'misc-magic',treasure:'emerald',materials:'wooden-crate'};
 
 export function crowItemView(row,ru){
+  const progress=row?.gear?.craft;
+  if(progress)return {kind:'placeholder',type:ru?'Незавершённое изделие':'Unfinished item',id:'crow-pt3-item-unfinished-craftable-item',icon:'wooden-crate',short:(ru?'Очки ремесла: ':'Crafting points: ')+progress.points};
   const source=crowPT3BaseItemById(row?.gear?.itemId);
   const key=source?crowItemStarterKey(source.id):row?.catalogue??row?.gear?.catalogue;
   const kind=source?.kind??byStarterKey.get(key);

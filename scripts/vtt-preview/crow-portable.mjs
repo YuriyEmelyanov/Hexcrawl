@@ -14,7 +14,7 @@ const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
 const rows=(x,max)=>Array.isArray(x)&&x.length<=max;
 const card={id:owner,revision:0,name:'Portable',description:''};
 const text=(x,max)=>typeof x==='string' && x.length<=max;
-const gearKeys=['width','stack','coinPurse','catalogue','usageDice','lightDice','ammoRemaining','defenseRemaining','itemId','iconId'];
+const gearKeys=['width','stack','coinPurse','catalogue','usageDice','lightDice','ammoRemaining','defenseRemaining','itemId','iconId','craft'];
 const unique=xs=>new Set(xs).size===xs.length;
 const stockGear=g=>g===undefined || keys(g,gearKeys) && (g.catalogue===undefined || text(g.catalogue,100));
 
@@ -34,7 +34,7 @@ export function readCrowPortable(value) {
        !rows(cargo,128)||!rows(vehicles,32)||!rows(companions,32))return null;
     const h=readHeroCardFields(hero), crow=readCrow(hero.crow);
     if(!h||!crow||!crowNotesFit(h.description,crow)|| (hero.crow.wornItems!==undefined&&!object(hero.crow.wornItems)))return null;
-    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind','treasureFind'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||
+    if(items.some(r=>!keys(r,['id','name','quantity','gear','containedIn','equipment','dungeonFind','treasureFind','coinLots'])||!id(r.id)||!stockGear(r.gear)||r.dungeonFind?.pointId!==undefined||r.coinLots!==undefined&&(!Array.isArray(r.coinLots)||r.coinLots.some(l=>l?.dungeonFind?.pointId!==undefined||l?.xpFindId!==undefined))||
       (r.equipment!==undefined&&!['armor','wearable'].includes(r.equipment))))return null;
     if(pets.some(r=>!keys(r,['id','type','label','stamina','vehicleId'])||!id(r.id))||
        vehicles.some(r=>!keys(r,['id','type','label','stamina','cargoSlots'])||!id(r.id))||
@@ -80,7 +80,9 @@ export function remapCrowPortable(value,createId=()=>crypto.randomUUID()){
   const crow={...data.hero.crow};
   for(const key of Object.keys(crow))if(crowCarryField.test(key)||key==='armorEntry')crow[key]=ids.get(crow[key]);
   if(crow.wornItems)crow.wornItems=Object.fromEntries(Object.entries(crow.wornItems).map(([k,v])=>[ids.get(k),v]));
-  const rename=r=>({...r,id:ids.get(r.id),...(r.containedIn&&{containedIn:ids.get(r.containedIn)}),...(r.vehicleId&&{vehicleId:ids.get(r.vehicleId)})});
+  const sources=new Map();
+  const remapSource=id=>{if(!sources.has(id))sources.set(id,ids.get(id)??createId());return sources.get(id);};
+  const rename=r=>({...r,id:ids.get(r.id),...(r.coinLots&&{coinLots:r.coinLots.map(l=>l.sourceId?{...l,sourceId:remapSource(l.sourceId)}:l)}),...(r.containedIn&&{containedIn:ids.get(r.containedIn)}),...(r.vehicleId&&{vehicleId:ids.get(r.vehicleId)})});
   return readCrowPortable({...data,hero:{...data.hero,crow},items:data.items.map(rename),pets:data.pets.map(rename),
     cargo:data.cargo.map(r=>({...r,entryId:ids.get(r.entryId),...(r.petId?{petId:ids.get(r.petId)}:{vehicleId:ids.get(r.vehicleId)})})),
     ...(data.vehicles&&{vehicles:data.vehicles.map(rename)}),

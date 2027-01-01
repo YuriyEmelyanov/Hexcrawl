@@ -1,8 +1,11 @@
+import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs'
 import {TreasurePanel,TravelerTreasure} from './CrowsTreasure'
 import {useEffect,useState,useRef,type ReactNode} from 'react'
 import {CrowsCampProvisions,type CampStock} from './CrowsCampProvisions'
 import {miasmaPair,miasmaPairs,miasmaDetail,miasmaLabel,hasMiasma,miasmaEdgeCount} from './crowsMiasma'
-import {travelTasks,taskGroup,roleOrder,procedureEffects,orderedRoles,encounterCategories,type Assignment,type RestActivityResult,type DayProcedure,type Encounter,type Task} from './crowsProcedure'
+import {privateGuideOnly} from './crowsNavigation';
+import {NavigationRecovery} from './CrowsNavigationControls';
+import {travelTasks,taskGroup,roleOrder,procedureEffects,orderedRoles,encounterCategories,type Assignment,type CraftWork,type RestActivityResult,type DayProcedure,type Encounter,type Task} from './crowsProcedure'
 import type {Journey,Hero} from './expedition'
 import {localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
 import {unresolvedEncounter,type PartyDecision} from './crowsDailyDecision'
@@ -42,25 +45,81 @@ export const restResult=(a:Assignment,ru:boolean)=>{
  }
 }
 const effectLabel=(n:number,ru:boolean):string=>miasmaLabel(miasmaPair(n),ru)+' · '+miasmaDetail(miasmaPair(n),ru)
-const activityLabels:Record<string,[string,string]>={none:['Без занятия','No activity'],watch:['Дежурство','Watch'],goodSleep:['Крепкий сон (+1 временное Усилие)','Good Night’s Rest (+1 temporary Effort)'],repair:['Починить броню или щит','Repair Armor or Shield'],tend:['Уход за ранами союзника','Tend Wounds'],seclude:['Скрыть лагерь (−1 EN)','Seclude camp (−1 EN)'],manual:['Другое занятие (решает мастер)','Other activity (GM adjudicates)'],heal:['Другое занятие (решает мастер)','Other activity (GM adjudicates)']};
+const activityLabels:Record<string,[string,string]>={none:['Без занятия','No activity'],craft:['Изготовить предмет','Craft equipment'],watch:['Дежурство','Watch'],goodSleep:['Крепкий сон (+1 временное Усилие)','Good Night’s Rest (+1 temporary Effort)'],repair:['Починить броню или щит','Repair Armor or Shield'],tend:['Уход за ранами союзника','Tend Wounds'],seclude:['Скрыть лагерь (−1 EN)','Seclude camp (−1 EN)'],harvest:['Разделать чудовище','Harvest creature'],manual:['Другое занятие (решает мастер)','Other activity (GM adjudicates)'],heal:['Другое занятие (решает мастер)','Other activity (GM adjudicates)']};
 export const restActivityLabel=(activity:string|undefined,ru:boolean)=>activityLabels[activity??'none']?.[ru?0:1]??activityLabels.none[ru?0:1];
 export const restActivitySummary=(activity:string|undefined,watchHours:number|undefined,ru:boolean)=>{const a=activity==='watch'?'none':activity;const watch=(watchHours??0)>0?(ru?'Дозор ':'Watch ')+watchHours+(ru?' ч':' h'):'';return watch&&(!a||a==='none')?watch:[restActivityLabel(a,ru),watch].filter(Boolean).join(' · ')};
 function ActivityResult({value,ru}:{value:RestActivityResult,ru:boolean}){
  const title=activityLabels[value.activity]?.[ru?0:1]??value.activity;
+ if(value.activity==='craft'&&value.craft){
+  const c=value.craft,item=crowPT3BaseItemById(c.recipe),name=item?.[ru?'ru':'en']??c.recipe;
+  const why=c.reason==='skipped'?(ru?'Ремесло пропущено':'Craft skipped'):c.reason==='space'?(ru?'Нет места':'No space'):c.reason==='materials'?(ru?'Не хватает материалов':'Missing materials'):(ru?'Условия изменились':'Prerequisites changed');
+  return <>{name} · {value.applied?<>{c.points} {ru?'очков':'points'}{c.made>0&&' · '+(ru?'готово ':'completed ')+c.made}{c.progress>0&&' · '+(ru?'прогресс ':'progress ')+c.progress}{c.points===0&&' · '+(ru?'нет продвижения':'no progress')}</>:why}</>;
+ }
+ if(value.activity==='harvest'){
+  const h=value.harvest;
+  if(!h)return <>{title} · {value.harvestReason==='space'?(ru?'Нет места и местного схрона; тело сохранено':'No space or local stash; body remains'):(ru?'Нет доступного тела; не применено':'No eligible body; not applied')}</>;
+  const base=crowPT3BaseItemById('crow-pt3-item-creature-part-'+h.family);
+  return <>{h.body} · {h.faces.length}d6: {h.faces.join(' + ')}{h.bonus?' + '+h.bonus:''} = {value.amount} · {base?.[ru?'ru':'en']??h.family}: {h.packed} {ru?'в инвентаре':'carried'}{h.overflow>0&&' · '+h.overflow+(ru?' в схроне здесь':' in local stash')}</>;
+ }
  return <>{title} · {value.applied?(ru?'выполнено':'completed'):(value.activity==='manual'||value.activity==='heal'?(ru?'решает мастер':'GM adjudicates'):(ru?'не применено':'not applied'))}</>;
 }
 export function RestActivityEditor({h,roster,ru,lock,campSet,compact=false}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,compact?:boolean}){
- const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','manual']:['none','goodSleep','repair','tend','seclude','manual'];
+ const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','manual']:['none','goodSleep','repair','tend','seclude','craft','harvest','manual'];
  const value=activity==='heal'?'manual':activity==='watch'?'none':activity;const watchHours=h.watchHours??0;
  return <><label>{t('Занятие на отдыхе','Rest activity')}<select aria-label={t('Занятие на отдыхе · ','Rest activity · ')+h.name} disabled={lock} value={value} onChange={ev=>campSet('activities',ev.target.value,h.id)}>{options.map(key=><option key={key} value={key}>{activityLabels[key][ru?0:1]}</option>)}</select></label>
  {activity==='repair'&&<label>{t('Выберите предмет','Select item')}<select aria-label={t('Починка · ','Repair · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного предмета','No item selected')}</option>{(h.repairChoices??[]).map((item:any)=><option key={item.id} value={item.id}>{item.name} · AD {item.current}/{item.max}</option>)}</select>{!(h.repairChoices??[]).length&&<small>{t('Нет доступной повреждённой брони или щита.','No eligible damaged armor or shield.')}</small>}</label>}
  {activity==='tend'&&<label>{t('Другой отдыхающий (не менее 2 ран)','Another resting member (at least 2 wounds)')}<select aria-label={t('Уход за ранами · ','Tend wounds · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного союзника','No ally selected')}</option>{roster.filter(x=>x.id!==h.id&&!x.away).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
- {activity==='manual'&&<small>{t('Ремесло, опознание и разделка пока разрешаются мастером без автоматического изменения запасов.','Crafting, identification and harvesting are adjudicated by the GM; stocks are not changed automatically.')}</small>}
+ {activity==='craft'&&<div className="cp-craft-choice"><label>{t('Ремесло','Crafting')}
+  <select aria-label={t('Рецепт · ','Recipe · ')+h.name} data-crow-craft-choice disabled={lock} value={h.craftChoice??''} onChange={ev=>campSet('craftChoice',ev.target.value,h.id)}>
+   <option value="">{t('Выберите изделие','Select an item')}</option>
+   {(h.craftChoices??[]).map((c:any)=><option key={c.key} value={c.key}>{c.helper?t('Помощь: ','Help: ')+c.helper+' · ':c.points?t('Продолжить: ','Continue: '):''}{c[ru?'ru':'en']} · {c.points}/{c.goal}{c.yield>1?' · ×'+c.yield:''}</option>)}
+  </select></label>
+  {!(h.craftChoices??[]).length?<small>{t('Нет доступных рецептов: проверьте специализацию, инструменты, Разум, материалы и место.','No eligible recipes: check expertise, tools, Mind, ingredients and space.')}</small>:
+   (h.craftChoices??[]).filter((c:any)=>c.key===h.craftChoice).map((c:any)=><small key={c.key}>{c.quantity>0?c.material[ru?0:1]+' ×'+c.quantity:t('Материалы уже внесены или не требуются','Materials committed or not required')} · {t('цель ','goal ')}{c.goal} · {t('сложность ','complexity ')}{c.complexity}</small>)}
+  {h.craftChoice&&!h.craftChoice.startsWith('help:')&&<span className="cp-row"><label><input type="checkbox" checked={!!h.craftSurplus} disabled={lock} onChange={ev=>campSet('craftSurplus',ev.target.checked,h.id)}/>{t('Излишек очков — на следующие копии','Use surplus points for additional copies')}</label></span>}
+  <small>{t('Обычные изделия; особые эффекты талантов, улучшения и зачарование решает мастер.','Standard items; special trait effects, upgrades and enchantments are GM-adjudicated.')}</small>
+ </div>}
+ {activity==='harvest'&&<label>{t('Выберите тело','Choose body')}<select aria-label={t('Разделка · ','Harvest · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного тела','No body selected')}</option>{(h.harvestChoices??[]).map((body:any)=><option key={body.id} value={body.id}>{body.nameI18n?.[ru?'ru':'en']??body.name} · {body.dice}d6</option>)}</select>{!(h.harvestChoices??[]).length&&<small>{t('Нет доступных тел. Мастер может открыть тело для разделки.','No eligible bodies. The GM can disclose a body for harvesting.')}</small>}</label>}
+ {activity==='manual'&&<small>{t('Опознание и особые рецепты разрешаются мастером без автоматического изменения запасов.','Identification and special recipes are GM-adjudicated; stocks are not changed automatically.')}</small>}
  {activity!=='goodSleep'&&<div className="cp-row cp-watch" role="group" aria-label={t('Дозор · ','Watch · ')+h.name}>
   <button type="button" aria-pressed={watchHours>0} disabled={lock} onClick={()=>void campSet('watchHours',watchHours?0:2,h.id)}>{t('Дозор','Watch')}{watchHours? ' · '+watchHours+t(' ч',' h'):''}</button>
   {watchHours>0&&<><button type="button" aria-label={t('Уменьшить дозор · ','Decrease watch · ')+h.name} disabled={lock} onClick={()=>void campSet('watchHours',watchHours-1,h.id)}>−</button><button type="button" aria-label={t('Увеличить дозор · ','Increase watch · ')+h.name} disabled={lock||watchHours>=24} onClick={()=>void campSet('watchHours',watchHours+1,h.id)}>+</button></>}
  </div>}
  </>;
+}
+function CraftWorkRow({w,ru,lock,run}:{w:CraftWork,ru:boolean,lock:boolean,run:Send}){
+ const t=(r:string,en:string)=>ru?r:en,base=crowPT3BaseItemById(w.recipe);
+ const [edge,setEdge]=useState(0);
+ const points=w.rolls.reduce((n,r)=>n+r.points,0);
+ const pending=w.pending,more=Boolean(pending&&(w.rolls.length+1<w.quota||pending.crit));
+ const resolve=(effort:boolean,stop:boolean)=>run({op:'crow-craft-resolve',hero:w.hero,rollIndex:w.rolls.length,effort,stop});
+ return <section className="cp-card" data-crow-craft-work={w.hero}>
+  <strong>{w.name} · {base?.[ru?'ru':'en']??w.recipe}</strong>
+  <small>{t('Проект: ','Project: ')}{w.points}/{w.goal??'—'} · {t('За отдых: ','This rest: ')}{points} · {t('бросков: ','rolls: ')}{w.rolls.length}/{w.quota}</small>
+  {w.done?<p>{w.skipped?t('Ремесло пропущено','Craft skipped'):t('Готово к завершению отдыха','Ready to finish rest')}</p>:pending?<>
+   <p role="status" data-crow-craft-result>2d10 · {pending.faces.join(' + ')} → {pending.total} · {pending.doom?t('Рок · 0 очков','Doom · 0 points'):Math.max(1,pending.total)*w.multiplier+t(' очков',' points')}{pending.crit?' · '+t('Крит','Crit'):''}</p>
+   <div className="cp-row">
+    <button className="cp-primary" disabled={lock} onClick={()=>resolve(false,!more)}>{more?t('Принять и продолжить','Accept, continue'):t('Принять','Accept')}</button>
+    {!pending.doom&&(w.effort??0)>0&&<button disabled={lock} onClick={()=>resolve(true,!more)}>{t('+4 за Усилие','+4 for Effort')}{w.multiplier>1?' ×'+w.multiplier:''}</button>}
+    {more&&<><button disabled={lock} onClick={()=>resolve(false,true)}>{t('Принять и закончить','Accept, finish')}</button>{!pending.doom&&(w.effort??0)>0&&<button disabled={lock} onClick={()=>resolve(true,true)}>{t('Усилие и закончить','Spend Effort, finish')}</button>}</>}
+   </div>
+  </>:<div className="cp-row">
+   <label>{t('Условия','Conditions')}<select aria-label={t('Преимущество/помеха · ','Edge/bane · ')+w.name} value={edge} disabled={lock} onChange={e=>setEdge(Number(e.target.value))}>
+    {[-2,-1,0,1,2].map(n=><option key={n} value={n}>{n<0?t('Помеха ','Bane ')+-n:n>0?t('Преимущество ','Edge ')+n:t('Обычно','Normal')}</option>)}
+   </select></label>
+   <button className="cp-primary" data-crow-craft-roll disabled={lock} onClick={()=>run({op:'crow-craft-roll',hero:w.hero,rollIndex:w.rolls.length,edge})}>{t('Бросить','Roll')} · {statNames[w.stat][ru?0:1]}</button>
+  </div>}
+  {!w.done&&<button disabled={lock} onClick={()=>run({op:'crow-craft-skip',hero:w.hero,rollIndex:w.rolls.length})}>{t('Пропустить ремесло','Skip crafting')}</button>}
+ </section>
+}
+function HarvestBodies({rows,ru,lock,run}:{rows:any[],ru:boolean,lock:boolean,run:Send}){
+ const t=(r:string,en:string)=>ru?r:en;
+ const families=['animal','angel','blood-creature','demon','plant','undead','unique','elemental'];
+ if(!rows.length)return null;
+ return <section className="cp-card" data-crow-harvest-bodies><strong>{t('Тела для разделки','Bodies for harvesting')}</strong>
+  {rows.map(body=><div key={body.id} className="cp-row" data-crow-harvest-body={body.id}><span>{body.nameI18n?.[ru?'ru':'en']??body.name} · {body.dice}d6 {body.sceneName&&' · '+body.sceneName}</span>
+   {body.known?<button disabled={lock} onClick={()=>run({op:'crow-harvest-disclose',sceneId:body.scene,corpseId:body.id,family:body.disclosed?'':body.family})}>{body.disclosed?t('Скрыть','Hide'):t('Открыть для разделки','Disclose body')}</button>:<select aria-label={t('Вид частей · ','Part family · ')+body.name} disabled={lock} value={body.disclosed?body.family:''} onChange={ev=>run({op:'crow-harvest-disclose',sceneId:body.scene,corpseId:body.id,family:ev.target.value})}><option value="">{t('Не открыто · выберите вид','Hidden · choose family')}</option>{families.map(f=><option key={f} value={f}>{crowPT3BaseItemById('crow-pt3-item-creature-part-'+f)?.[ru?'ru':'en']??f}</option>)}</select>}
+  </div>)}</section>;
 }
 function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){
  const t=(r:string,en:string)=>ru?r:en,choice=h.choice??'stock',ordinary=h.ordinary??[];
@@ -121,7 +180,8 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  const [task,setTask]=useState<Task>(role?.task??'none'),[stat,setStat]=useState(role?.stat??''),[targets,setTargets]=useState(role?.targets??[]),[text,setText]=useState(role?.targetText??''),[modifier,setModifier]=useState(role?.modifier??0),[edge,setEdge]=useState(role?.edge??0)
  const stats=j.procedureStats?.find(s=>s.id===hero.id)
  const others=j.heroes.filter(h=>!h.away&&h.id!==hero.id)
- const def=travelTasks[task],legalStats=def.stats as readonly string[]
+ const def=travelTasks[task],legalStats=def.stats as readonly string[];
+ const actualPrivateGuide=j.master&&j.procedure&&privateGuideOnly(j.navigation,j.procedure)&&def.group==='guide';
  const best=(next:Task)=>[...travelTasks[next].stats].sort((a,b)=>Number(stats?.[b as keyof typeof stats]??-99)-Number(stats?.[a as keyof typeof stats]??-99))[0]??''
  const limited=task==='supportAll'?3:1
  const needsTarget=['supportMiasma','supportAll'].includes(task)
@@ -142,7 +202,7 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  useEffect(()=>{setTask(role?.task??'none');setStat(role?.stat??'');setTargets(role?.targets??[]);setText(role?.targetText??'');setModifier(role?.modifier??0);setEdge(role?.edge??0)},[role?.task,role?.stat,JSON.stringify(role?.targets),role?.targetText,role?.modifier,role?.edge])
  const changed=task!==(role?.task??'none')||stat!==(role?.stat??'')||JSON.stringify(targets)!==JSON.stringify(role?.targets??[])||text!==(role?.targetText??'')||modifier!==(role?.modifier??0)||edge!==(role?.edge??0)
  return <article className="cp-card">
- <strong>{hero.name}</strong><MiasmaStatus profile={stats} ru={ru}/>{hasMiasma(stats,4)&&<small>{tr('Объект зависти: ','Jealous target: ')}{j.heroes.find(x=>x.id===stats?.miasmaJealousOf)?.name??tr('Не в отряде','Not in party')}</small>}{j.master&&(hasMiasma(stats,1)||hasMiasma(stats,5)||hasMiasma(stats,4)||!!miasmaEdgeCount(stats))&&<div className="cp-row">
+ <strong>{hero.name}</strong>{actualPrivateGuide&&<small className="cp-alert">{tr('Фактическая задача — восстановить ориентировку. Ниже сохранён план игрока.','Actual task: Back on track. The player’s plan is retained below.')}</small>}<MiasmaStatus profile={stats} ru={ru}/>{hasMiasma(stats,4)&&<small>{tr('Объект зависти: ','Jealous target: ')}{j.heroes.find(x=>x.id===stats?.miasmaJealousOf)?.name??tr('Не в отряде','Not in party')}</small>}{j.master&&(hasMiasma(stats,1)||hasMiasma(stats,5)||hasMiasma(stats,4)||!!miasmaEdgeCount(stats))&&<div className="cp-row">
  {hasMiasma(stats,1)&&<button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'stress'})}>{tr('Стресс роли/помощи: 1 П','Role/aid stress: 1 P')}</button>}
  {hasMiasma(stats,5)&&<button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'laziness'})}>{tr('Вялость: быстрый ход, 1d6 П','Lethargy: faster move, 1d6 P')}</button>}
  {hasMiasma(stats,4)&&<><button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'jealousHelp'})}>{tr('Помощь объекту зависти: 1d6 П','Helping jealous target: 1d6 P')}</button><button disabled={disabled} onClick={()=>send({op:'crow-miasma-edge',hero:hero.id})}>{tr('Объект зависти получил урон','Jealous target took damage')}</button></>}
@@ -159,8 +219,8 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  {changed&&!autoSaving&&<button disabled={disabled||needsTarget&&(!targets.length||invalidTargets)||task==='track'&&!text.trim()} onClick={()=>send({op:'crow-role',hero:hero.id,task,...(legalStats.length&&{stat:stat||best(task)}),targets,targetText:text,modifier,edge})}>{tr('Сохранить роль','Save role')}</button>}
  </>}
  {!autoSaving&&!changed&&role?.task&&hero.roleOutcome===undefined&&travelTasks[role.task].stats.length>0&&<button type="button" disabled={disabled||!hero.roleCanRoll} onClick={()=>send({op:'crow-role-roll',hero:hero.id})}>{hero.roleCanRoll?tr('Проверить роль','Roll role'):tr('Сначала проверка: ','Waiting for: ')+(hero.roleWaitFor??tr('предыдущая роль','earlier role'))}</button>}
- {role?.task&&hero.roleOutcome===undefined&&!travelTasks[role.task].stats.length&&<small>{(['normalRoute','scoutDanger'].includes(role.task)?tr('Без броска · уже учтено в переходе','No roll · already included in travel'):tr('Без броска · выполнится при начале движения','No roll · applied when travel starts'))}</small>}
- {role?.tier!==undefined&&<><p>{restResult(role,ru)}</p>{role.faces&&<small>2d10 · {role.faces.join(' + ')} → {role.total}{role.weatherBanes===2?tr(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?tr(' · помеха: погода',' · bane: weather'):''}</small>}</>}
+ {role?.task&&hero.roleOutcome===undefined&&!travelTasks[role.task].stats.length&&<small>{(['normalRoute','scoutDanger'].includes(role.task)?tr('Без броска · учтено в плане перехода','No roll · included in travel plan'):tr('Без броска · выполнится при начале движения','No roll · applied when travel starts'))}</small>}
+ {role?.tier!==undefined&&!actualPrivateGuide&&<><p>{restResult(role,ru)}</p>{role.faces&&<small>2d10 · {role.faces.join(' + ')} → {role.total}{role.weatherBanes===2?tr(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?tr(' · помеха: погода',' · bane: weather'):''}</small>}</>}
  {(j.treasureResults??[]).filter(r=>r.source?.startsWith('scout:')&&r.source.endsWith(':'+hero.id)&&r.source.split(':')[1]===String(j.procedure?.serial??j.procedureSerial)).flatMap(r=>r.items.filter(i=>i.recipient===hero.id)).map(i=><small key={i.id} data-crow-role-treasure>{i.roll} · {ru?i.ru:i.en} · {i.status==='packed'?tr('В инвентаре','In inventory'):tr('Ожидает распределения','Awaiting distribution')}</small>)}
  </article>
 }
@@ -173,7 +233,7 @@ function FlatRoleResult({hero,role,ru,lock,run}:{hero:Hero,role?:Assignment,ru:b
  const raw=role?.faces&&role.total!==undefined?`2d10 · ${role.faces.join(' + ')} → ${role.total}${role.weatherBanes===2?t(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?t(' · помеха: погода',' · bane: weather'):''}`:undefined;
  if(!role||role.task==='none')return <span>—</span>;
  const risky=travelTasks[role.task].stats.length>0;
- if(!risky){const effect=restResult({...role,tier:3},ru);return <span title={role.tier===undefined?(['normalRoute','scoutDanger'].includes(role.task)?t('Без броска · уже учтено в переходе','No roll · already included in travel'):t('Без броска · выполнится при начале движения','No roll · applied when travel starts')):t('Без броска','No roll')}>{effect||t('Без броска','No roll')}</span>}
+ if(!risky){const effect=restResult({...role,tier:3},ru);return <span title={role.tier===undefined?(['normalRoute','scoutDanger'].includes(role.task)?t('Без броска · учтено в плане перехода','No roll · included in travel plan'):t('Без броска · выполнится при начале движения','No roll · applied when travel starts')):t('Без броска','No roll')}>{effect||t('Без броска','No roll')}</span>}
  if(hero.roleOutcome==='hidden')return <span>{t('Проверено · результат у мастера','Checked · GM result')}</span>;
  if(role.tier===undefined){return hero.roleCanRoll?<button type="button" className="cp-roll-role" aria-label={t('Проверить роль · ','Roll role · ')+hero.name} disabled={lock} onClick={()=>run({op:'crow-role-roll',hero:hero.id})}>{t('Бросить','Roll')}</button>:<span className="cp-muted">{t('Ожидает: ','Waiting for: ')}{hero.roleWaitFor??t('предыдущая роль','earlier role')}</span>}
  const label=t('Ступень ','Tier ')+(['','I','II','III'][role.tier]??role.tier),effect=restResult(role,ru);
@@ -191,7 +251,8 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  useEffect(()=>{window.dispatchEvent(new CustomEvent('journey-status-host',{detail:partyStatusHost.current}));return ()=>{window.dispatchEvent(new CustomEvent('journey-status-host',{detail:null}))}},[]);
  const [focusRequest,setFocusRequest]=useState<{page:Page,focus:PartyDecision['kind'],encounterIndex?:number}|null>(null);
  const p=j.procedure,serial=p?.serial??j.procedureSerial??1,roles=p?.roles??j.procedureRoles??[]
- const e=p?procedureEffects(p,j.day?.mode??2,new Set(j.heroes.filter(h=>!h.away).map(h=>h.id))):null,locked=p?Boolean(p.checks.length||p.roles.some(x=>x.tier!==undefined)):Boolean(j.procedureLocked)
+ const privateGuide=!!p&&j.master&&privateGuideOnly(j.navigation,p);
+ const e=p?procedureEffects(p,j.day?.mode??2,new Set(j.heroes.filter(h=>!h.away).map(h=>h.id)),privateGuide):null,locked=p?Boolean(p.checks.length||p.roles.some(x=>x.tier!==undefined)):Boolean(j.procedureLocked)
  const lock=busy||disabled
  const roster=j.heroes.filter(h=>!h.away&&(j.master||h.editable))
  const preview=j.procedureCamp
@@ -257,6 +318,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  {phase&&page!=='camp'&&<button type="button" className="cp-primary" onClick={()=>setPage('camp')}>{t('Лагерь · ждёт решения','Camp · decision pending')}</button>}
  {error&&<p role="alert" className="cp-alert">{error}</p>}
  {busy?<small aria-live="polite">{t('Отправка…','Sending…')}</small>:notice&&<small aria-live="polite">{notice}</small>}
+ {j.master&&page==='camp'&&phase==='draft'&&<HarvestBodies rows={preview?.harvestCandidates??[]} ru={ru} lock={lock} run={run}/>}
  {j.master&&j.dungeonInside&&page==='camp'&&phase==='draft'&&p&&preview&&<>
   <div className="cp-overview" data-crow-rest-plan-summary tabIndex={-1}><strong>{p.camp.hours}{t(' ч отдыха',' h rest')} · {p.camp.sleep}{t(' ч сна',' h sleep')}</strong><span>{t('Рационы','Rations')} −{debit('food')}{debit('feed')>0?' · '+t('Корм','Feed')+' −'+debit('feed'):''}</span>
    <div className="cp-row cp-rest-choices" role="group" aria-label={t('Миазма','Miasma')}>{[false,true].map(value=><button type="button" key={String(value)} data-dungeon-rest-miasma={String(value)} aria-pressed={p.camp.miasma===value} disabled={lock} onClick={()=>void campSet('miasma',value)}>{value?t('В миазме','In Miasma'):t('Вне миазмы','Outside Miasma')}</button>)}</div>
@@ -327,20 +389,20 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
   </section>
  </>}
  {j.master&&page==='camp'&&interrupted&&!phase&&<p role="status" className="cp-alert" data-crow-rest-interrupted>{t('Отдых прерван','Rest interrupted')} · {interrupted.elapsed}{t(' мин',' min')} · {t('Расход сохранён','Debits retained')}: {t('рационы','rations')} {interrupted.food}, {t('корм','feed')} {interrupted.feed}</p>}
- {j.master&&page==='camp'&&last&&<div role="status" className="cp-overview" data-crow-rest-receipt><strong>{t('Предыдущий отдых: ','Previous rest: ')}{last.rested}{t(' восстановились',' recovered')}</strong><span>{t('Рационы','Rations')} {last.food} · {t('Корм','Feed')} {last.feed}{last.elapsed!==undefined?' · '+last.elapsed+t(' мин',' min'):''}</span>{!!last.missed?.length&&<p className="cp-alert">{t('Без восстановления: ','Did not recover: ')}{last.missed.map(h=>h.name+((h as any).reason==='magic'?' · '+t('перенасыщение магией','magic overload'):(h as any).reason==='sleep'?' · '+t('недосып','short sleep'):(h as any).reason==='food'?' · '+t('нет еды','no food'):'')).join(', ')}</p>}</div>}{j.master&&page==='camp'&&p?.last?.checks&&<><nav className="crow-local-tabs cp-camp-tabs"><button type="button" aria-pressed={campDetail==='history'} onClick={()=>setCampDetail(campDetail==='history'?'recovery':'history')}>{j.dungeonInside?t('Итоги отдыха','Rest record'):t('Итоги предыдущего дня','Previous day record')}</button></nav><section className="cp-camp-detail" hidden={campDetail!=='history'}>{p.last.miasma?.map(x=><p key={x.id}>{j.heroes.find(h=>h.id===x.id)?.name} · {effectLabel(x.effect,ru)}</p>)}{p.last.roles?.map(r=><p key={r.hero}>{j.heroes.find(h=>h.id===r.hero)?.name} · {travelTasks[r.task][ru?'ru':'en']} · {restResult(r,ru)}</p>)}{p.last.checks.map((c,i)=><p key={i}>{c.kind==='travel'?t('Путь','Travel'):t('Лагерь','Camp')} · {c.skipped?t('Пропущено','Skipped'):c.die+' / '+c.en} · {c.suggestion?.[ru?'ru':'en']??''} {c.detail??''}</p>)}{p.last.activities?.map(a=><p key={a.id}>{j.heroes.find(h=>h.id===a.id)?.name} · <ActivityResult value={a} ru={ru}/></p>)}{p.last.wages?.map(w=><p key={w.id}>{j.heroes.find(h=>h.id===w.id)?.name} · {w.amount} gc · {w.payment==='external'?t('Оплачено вне приложения','Paid outside app'):w.manual?t('Ручной расчёт (прежняя запись)','Manual settlement (legacy)'):t('Оплачено','Paid')}</p>)}</section></>}
+ {j.master&&page==='camp'&&last&&<div role="status" className="cp-overview" data-crow-rest-receipt><strong>{t('Предыдущий отдых: ','Previous rest: ')}{last.rested}{t(' восстановились',' recovered')}</strong><span>{t('Рационы','Rations')} {last.food} · {t('Корм','Feed')} {last.feed}{last.elapsed!==undefined?' · '+last.elapsed+t(' мин',' min'):''}</span>{last.activities?.filter(a=>a.activity==='craft').map(a=><span key={'craft:'+a.id}>{j.heroes.find(h=>h.id===a.id)?.name} · <ActivityResult value={a} ru={ru}/></span>)}{!!last.missed?.length&&<p className="cp-alert">{t('Без восстановления: ','Did not recover: ')}{last.missed.map(h=>h.name+((h as any).reason==='magic'?' · '+t('перенасыщение магией','magic overload'):(h as any).reason==='sleep'?' · '+t('недосып','short sleep'):(h as any).reason==='food'?' · '+t('нет еды','no food'):'')).join(', ')}</p>}</div>}{j.master&&page==='camp'&&p?.last?.checks&&<><nav className="crow-local-tabs cp-camp-tabs"><button type="button" aria-pressed={campDetail==='history'} onClick={()=>setCampDetail(campDetail==='history'?'recovery':'history')}>{j.dungeonInside?t('Итоги отдыха','Rest record'):t('Итоги предыдущего дня','Previous day record')}</button></nav><section className="cp-camp-detail" hidden={campDetail!=='history'}>{p.last.miasma?.map(x=><p key={x.id}>{j.heroes.find(h=>h.id===x.id)?.name} · {effectLabel(x.effect,ru)}</p>)}{p.last.roles?.map(r=><p key={r.hero}>{j.heroes.find(h=>h.id===r.hero)?.name} · {travelTasks[r.task][ru?'ru':'en']} · {restResult(r,ru)}</p>)}{p.last.checks.map((c,i)=><p key={i}>{c.kind==='travel'?t('Путь','Travel'):t('Лагерь','Camp')} · {c.skipped?t('Пропущено','Skipped'):c.die+' / '+c.en} · {c.suggestion?.[ru?'ru':'en']??''} {c.detail??''}</p>)}{p.last.activities?.map(a=><p key={a.id}>{j.heroes.find(h=>h.id===a.id)?.name} · <ActivityResult value={a} ru={ru}/></p>)}{p.last.wages?.map(w=><p key={w.id}>{j.heroes.find(h=>h.id===w.id)?.name} · {w.amount} gc · {w.payment==='external'?t('Оплачено вне приложения','Paid outside app'):w.manual?t('Ручной расчёт (прежняя запись)','Manual settlement (legacy)'):t('Оплачено','Paid')}</p>)}</section></>}
  {j.master&&p&&(page==='camp'||page==='roles')&&<MiasmaEvents damage={preview?.miasmaDamage} ru={ru} lock={lock} run={run}/>}
  {j.master&&(page==='camp'||page==='roles')&&p?.miasmaLog?.slice(-3).map((x,i)=><small key={i}>{j.heroes.find(h=>h.id===x.hero)?.name} · {x.amount} {t('П урон','P damage')} · {t('выносливость','Stamina')} −{x.stamina} · {t('раны','wounds')} {x.wounds.length}</small>)}
  {page==='roles'&&<>
  {roster.length===0&&<p>{t('Сначала соберите отряд.','Assemble the party first.')}</p>}
- {roster.length>0&&<table className="cp-role-table" data-crow-role-table><thead><tr><th scope="col">{t('Персонаж','Character')}</th><th scope="col">{t('Роль','Role')}</th><th scope="col">{t('Результат','Result')}</th></tr></thead><tbody>{roster.map(h=>{const role=roles.find(r=>r.hero===h.id);return <tr key={h.id} data-crow-role-row={h.id}><th scope="row">{h.name}</th><td>{role?travelTasks[role.task][ru?'ru':'en']:t('Без роли','No role')}</td><td><FlatRoleResult hero={h} role={role} ru={ru} lock={lock||phase==='event'||phase==='miasma'} run={run}/></td></tr>})}</tbody></table>}
+ {roster.length>0&&<table className="cp-role-table" data-crow-role-table><thead><tr><th scope="col">{t('Персонаж','Character')}</th><th scope="col">{t('Роль','Role')}</th><th scope="col">{t('Результат','Result')}</th></tr></thead><tbody>{roster.map(h=>{const role=roles.find(r=>r.hero===h.id);const actualGuide=privateGuide&&role&&taskGroup(role.task)==='guide';return <tr key={h.id} data-crow-role-row={h.id}><th scope="row">{h.name}</th><td>{actualGuide?travelTasks.backOnTrack[ru?'ru':'en']:role?travelTasks[role.task][ru?'ru':'en']:t('Без роли','No role')}</td><td>{actualGuide&&j.navigation?.recovery?.serial===serial?<span>{t('Ступень ','Tier ')}{['','I','II','III'][j.navigation.recovery.tier]}</span>:actualGuide&&role?.task==='normalRoute'?<span>{t('Тайная проверка в начале пути','Secret check at journey start')}</span>:<FlatRoleResult hero={h} role={role} ru={ru} lock={lock||phase==='event'||phase==='miasma'} run={run}/>}</td></tr>})}</tbody></table>}
  {j.master&&p&&<>
  {roles.filter(r=>r.tier!==undefined).flatMap(r=>[
   {kind:'food',remaining:(r.task==='forage'?1:r.food??0)-(r.claimed??0),cap:6,label:t('Рационы','Rations')},
   {kind:'parts',remaining:(r.parts??0)-(r.claimedParts??0),cap:5,label:t('Части животных','Animal parts')}
  ].filter(x=>x.remaining>0).map(x=><div className="cp-row" key={'yield:'+r.hero+':'+x.kind} data-crow-hunt-yield={x.kind}><span>{roster.find(h=>h.id===r.hero)?.name} · {x.label} ×{x.remaining}</span><button disabled={lock} onClick={()=>run({op:'crow-role-claim',hero:r.hero,holder:r.hero,yield:x.kind,quantity:Math.min(x.cap,x.remaining),requestId:crypto.randomUUID()})}>{t('В рюкзак','Pack')} ×{Math.min(x.cap,x.remaining)}</button></div>))}
- {!p.checks.length&&roles.some(r=>r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles} roster={roster} ru={ru} lock={lock} run={run}/>}
+ {!p.checks.length&&roles.some(r=>(!privateGuide||taskGroup(r.task)!=='guide')&&r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles.filter(r=>!privateGuide||taskGroup(r.task)!=='guide')} roster={roster} ru={ru} lock={lock} run={run}/>}
  {e&&roles.some(r=>r.tier!==undefined)&&<div className="cp-summary">{t('Поправка проводника','Guide adjustment')} {e.guide>=0?'+':''}{e.guide} · EN {e.travelEN}/{e.campEN}{e.food>0&&' · '+t('Свежая пища: ','Fresh food: ')+e.food}{e.parts>0&&' · '+t('Части животных: ','Animal parts: ')+e.parts}</div>}
- {e?.lost&&<p className="cp-alert">{t('Потеря пути: ведите фактическое направление тайно.','Lost: keep the actual direction private.')}</p>}
+ {!j.dungeonInside&&<NavigationRecovery navigation={j.navigation} serial={serial} spent={j.day?.spent??0} ru={ru} disabled={lock||!!phase} send={run}/>}
  </>}
  </>}
  {(page==='roles'||page==='encounters'||page==='dungeon'||page==='camp'&&j.master&&(j.treasureResults??[]).some(r=>r.items.some(i=>i.status==='pending')))&&<TreasurePanel j={j} ru={ru} disabled={lock} send={run} manual={j.master&&(page==='encounters'||page==='dungeon')}/>}
@@ -373,7 +435,12 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
   {preview?.eventIndex!==undefined&&p.checks[preview.eventIndex]&&checks(p.checks[preview.eventIndex].kind, p.checks.length,p.checks[preview.eventIndex].en)}
   {preview?.canContinue&&(!p.checks[preview?.eventIndex]||p.checks[preview?.eventIndex]?.done)&&<button type="button" className="cp-primary" disabled={lock} onClick={()=>run({op:'crow-camp-continue',detail:''})}>{t('Продолжить отдых','Continue rest')}</button>}
   <button type="button" className="secondary" disabled={lock} onClick={()=>run({op:'crow-interrupt'})}>{t('Прервать отдых','Interrupt rest')}</button></>}
- {j.master&&phase==='miasma'&&p&&preview&&<>
+ {page==='camp'&&phase==='miasma'&&(j.master?p?.rest?.crafting!==undefined:j.procedureRest?.craftPending!==undefined)&&<section className="cp-camp-detail" data-crow-crafting-panel>
+  <strong>{t('Ремесло · завершение отдыха','Crafting · finishing rest')}</strong>
+  {(j.master?(preview?.crafting??[]):(j.procedureRest?.crafting??[])).map((w:CraftWork)=><CraftWorkRow key={w.hero} w={w} ru={ru} lock={lock} run={run}/>)}
+  {!j.master&&!(j.procedureRest?.crafting??[]).some(w=>!w.done)&&<p>{t('Ожидайте остальных ремесленников','Waiting for other crafters')}</p>}
+ </section>}
+ {j.master&&phase==='miasma'&&p&&preview&&!p.rest?.crafting&&<>
   <p className="cp-alert" role="status">{t('Миазма · требуется решение','Miasma · decision required')}</p>
   {(preview.heroRows??[]).filter((h:any)=>(preview.pendingMiasma??[]).includes(h.id)&&p.camp.resist[h.id]).map((h:any)=><article className="cp-card cp-decision" data-crow-miasma-decision tabIndex={-1} key={h.id}><strong>{h.name}</strong><MiasmaDecision h={h} rr={p.camp.resist[h.id]} roster={j.heroes.filter(x=>!preview.heroRows.some((k:any)=>k.id===x.id&&k.hireling))} ru={ru} lock={lock} resist={p.camp.resist} run={run}/></article>)}
  </>}

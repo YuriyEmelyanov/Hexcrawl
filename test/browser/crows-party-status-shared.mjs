@@ -13,9 +13,25 @@ const prompt=async(p,text)=>row(p,text).waitFor();
 const campAction='Разбить лагерь';
 const setTerrain=async n=>{await panel(gm).getByRole('button',{name:'Настроить переход',exact:true}).click();if(n===0)await party(gm).getByRole('button',{name:'Местность · сброс',exact:true}).click();else for(let i=0;i<Math.abs(n);i++)await party(gm).getByRole('button',{name:'Местность '+(n>0?'+':'−'),exact:true}).click();await party(gm).getByRole('button',{name:'Применить',exact:true}).click();await shut(gm)};
 const setRange=async n=>{await panel(gm).getByRole('button',{name:'Настроить переход',exact:true}).click();const dial=party(gm).locator('.cr-dial').filter({hasText:'Гексов на день'});if(await party(gm).getByRole('button',{name:'Гексов на день · сброс',exact:true}).isEnabled()===false)await party(gm).getByRole('button',{name:'Гексов на день +',exact:true}).click();let current=Number(await dial.locator('b').innerText());while(current!==n){await party(gm).getByRole('button',{name:'Гексов на день '+(current>n?'−':'+'),exact:true}).click();current=Number(await dial.locator('b').innerText())}await party(gm).getByRole('button',{name:'Применить',exact:true}).click();await shut(gm)};
-const identical=async p=>{await open(p);assert.equal((await party(p).locator('[data-party-next-steps]').textContent()).trim(),(await panel(p).locator('[data-party-next-steps]').textContent()).trim(),'identical semantic status; layout-dependent line breaks are not content');assert.equal(await party(p).locator('.cr-trail i').count(),await panel(p).locator('.cr-trail i').count());await shut(p)};
+const identical=async p=>{
+ await open(p);
+ // Read both surfaces within one DOM snapshot, rather than compare
+ // different attendance/role revisions between sequential locator reads.
+ const result=await p.evaluate(()=>{
+  const dialog=document.querySelector('dialog.jr-dialog[open]'),panel=document.querySelector('[data-party-panel-status]');
+  const read=root=>({steps:root.querySelector('[data-party-next-steps]').textContent.trim(),trail:root.querySelectorAll('.cr-trail i').length});
+  return {dialog:read(dialog),panel:read(panel)};
+ });
+ assert.equal(result.dialog.steps,result.panel.steps,'identical semantic status; layout-dependent line breaks are not content');
+ assert.equal(result.dialog.trail,result.panel.trail);
+ await shut(p)
+};
 try{
- for(const p of [gm,a,b]){await panel(p).waitFor();await prompt(p,'Назначьте роли');assert.ok(await panel(p).locator('.cr-trail i').count());assert.equal(await party(p).isVisible(),false);await identical(p)}
+ for(const p of [gm,a,b]){
+  await panel(p).waitFor();await row(p,'Не назначено 2 из 2').waitFor();
+  if(p!==gm)await row(p,'Назначьте роли').getByRole('button').waitFor();
+  assert.ok(await panel(p).locator('.cr-trail i').count());assert.equal(await party(p).isVisible(),false);await identical(p);
+ }
  assert.equal(await row(gm,'Назначьте роли').getByRole('button').count(),0,'GM is waiting, not assigning player roles');
  // Each guest may receive another hero's attendance revision first. Wait for
  // the local owner's actionable assignment, then assert the unique button.

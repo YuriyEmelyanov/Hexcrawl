@@ -8,6 +8,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
 import {pace,movementLabel,partyRoleReadiness,palette,kinds,type Journey,type Asset,type Kind,type Hero} from './expedition'
+import {privateGuideOnly} from './crowsNavigation';
 import {roleOrder,taskGroup,travelTasks,procedureEffects,encounterCategories} from './crowsProcedure'
 import {pendingPartyDecisions,unresolvedEncounter,type PartyDecision} from './crowsDailyDecision'
 import './party.css'
@@ -200,6 +201,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
   if(!j.master&&!h.editable||h.roleOutcome==='hidden')return '';
   const a=(j.procedure?.roles??j.procedureRoles??[]).find(r=>r.hero===h.id);
   if(!a)return '';
+  if(j.master&&j.procedure&&privateGuideOnly(j.navigation,j.procedure)&&taskGroup(a.task)==='guide')return j.navigation?.recovery?.serial===j.procedure.serial?t('Ориентировка ','Back on track ')+['','I','II','III'][j.navigation.recovery.tier]:t('Тайная ориентировка','Secret navigation');
   return restResult(a.tier===undefined&&['normalRoute','scoutDanger'].includes(a.task)?{...a,tier:3}:a,ru);
  };
  const rolesLocked=!!(j.day?.spent||roleMember?.roleCommitted||roleAssignment?.tier!==undefined||(j.procedure?j.procedure.checks.length:j.procedureLocked&&!j.procedureRoleOpen))
@@ -230,13 +232,13 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
   try{
    const ok=await send({op:'crow-camp-set',serial:j.procedure?.serial??j.procedureSerial??1,field,value,hero:id});
    if(beganAt===navigation.current){
-    if(ok&&(field==='activityTarget'||field==='activities'&&!['repair','tend'].includes(String(value))))finishRole();
+    if(ok&&(field==='activityTarget'||field==='craftChoice'||field==='activities'&&!['repair','tend','craft'].includes(String(value))))finishRole();
     else if(!ok)say(t('Занятие не сохранено. Проверьте состояние лагеря.','Activity not saved. Check the camp state.'));
    }
    return ok;
   }catch{if(beganAt===navigation.current)say(t('Занятие не сохранено. Проверьте подключение.','Activity not saved. Check connection.'));return false;}finally{setRoleBusy(false)}
  }
- useEffect(()=>{if(roleHero)requestAnimationFrame(()=>{const editor=dialog.current?.querySelector('[data-party-role-editor]');editor?.scrollIntoView({block:'nearest'});if(activityPreparations.some(h=>h.id===roleHero))editor?.querySelector<HTMLSelectElement>('select:nth-of-type(1)[aria-label^="Починка"],select[aria-label^="Repair ·"],select[aria-label^="Уход за ранами"],select[aria-label^="Tend wounds"]')?.focus({preventScroll:true})})},[roleHero])
+ useEffect(()=>{if(roleHero)requestAnimationFrame(()=>{const editor=dialog.current?.querySelector('[data-party-role-editor]');editor?.scrollIntoView({block:'nearest'});if(activityPreparations.some(h=>h.id===roleHero))editor?.querySelector<HTMLSelectElement>('select:nth-of-type(1)[aria-label^="Починка"],select[aria-label^="Repair ·"],select[aria-label^="Уход за ранами"],select[aria-label^="Tend wounds"],select[data-crow-craft-choice],select[aria-label^="Разделка"],select[aria-label^="Harvest ·"]')?.focus({preventScroll:true})})},[roleHero])
  const toggle=(h:Hero)=>apply({op:'hero',hero:h.id,fields:{away:!h.away}},j.day?'party':'members',j.day?undefined:{op:'hero',hero:h.id,fields:{away:h.away}},j.day?'':h.name+t(h.away?' в пути':' на базе',h.away?' on the road':' at base'))
  const openItem=(a:Asset)=>{search('');setFrom(page||'party');choose(a.id);ask(false);say('');revert(null)}
  const preview=(before:Journey,after:Journey)=>{
@@ -293,13 +295,13 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const campStatus=campRest?.phase==='event'?t('Пауза · событие','Paused · event'):drafting?t('Заявка на отдых','Rest requested'):t('Завершение','Finishing');
  const decisions=underground?[]:pendingPartyDecisions(j);
  const unresolvedAssignment=unassignedPlayers.length>0||!!addOwnHero
- const readyForRoute=!!(j.day&&s.active.length&&!underground&&!camping&&!drafting&&(hasAllRoles&&!pendingRoleHeroes.length||j.day.spent>0)&&!unresolvedAssignment&&s.day?.ready&&s.day.left>0)
+ const readyForRoute=!!(j.day&&s.active.length&&!underground&&!camping&&!drafting&&(hasAllRoles&&!pendingRoleHeroes.length||j.day.spent>0)&&!unresolvedAssignment&&s.day?.ready&&s.day.left>0&&!j.movementExhausted)
  const encounterStage=!!(readyForRoute&&j.master&&j.procedure&&!hasPendingRoute&&!j.day?.spent&&j.procedure.checks.filter(c=>c.kind==='travel').length<procedureEffects(j.procedure,j.day!.mode).travelChecks&&!decisions.some(d=>d.kind==='encounters'))
  const routeStage=readyForRoute&&!encounterStage&&!decisions.length&&!hasPendingRoute&&!j.procedure?.interrupted
  const confirmStage=!!(j.day&&hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!encounterStage&&!unresolvedAssignment)
  const interruptedRest=!!(j.master&&j.procedureCamp?.lastInterrupted&&!campRest)
  const paceDecisionBeforeCamp=!hasPendingRoute&&needsPaceDecisionBeforeCamp(j)
- const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&s.day.left<=0&&!interruptedRest&&!paceDecisionBeforeCamp)
+ const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&(s.day.left<=0||j.movementExhausted)&&!interruptedRest&&!paceDecisionBeforeCamp)
 
  const decisionLabel=(d:PartyDecision)=>({encounters:t('Встречи требуют решения','Encounters need a decision'),camp:t('Событие лагеря','Camp event'),miasma:t('Решение по Миазме','Miasma decision'), 'rest-request':t('Заявка на лагерь','Rest request'),route:t('Потеря пути','Lost way')}[d.kind])+(d.count!==undefined?' · '+d.count:'');
  const decide=(d:PartyDecision)=>{
@@ -337,7 +339,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const restActivityToAssign=restMembers.find(h=>restActivities[h.id]==='none'&&canActFor(h.id))
  const motionMark=camping||drafting?<CampMark/>:!underground&&s.active.length>0?<TravelSign j={j}/>:null
  const renderNextSteps=(panel=false)=> <div className="jr-context-steps" data-party-next-steps>
- {j.day&&encounterRows(true,panel)}{j.day&&decisionSummary(true,panel)}{j.day&&!j.master&&campRest?.phase==='miasma'&&stepRow(t('Мастер определяет последствия миазмы','GM determines miasma consequences'))}{j.day&&!j.master&&campRest?.phase==='event'&&stepRow(t('Ожидайте продолжения отдыха','Wait for the rest to continue'))}
+ {j.day&&encounterRows(true,panel)}{j.day&&decisionSummary(true,panel)}{j.day&&campRest?.phase==='miasma'&&(j.master?j.procedure?.rest?.crafting!==undefined:j.procedureRest?.craftPending!==undefined)&&stepRow(t('Завершите ремесло','Finish crafting'),t('Открыть','Open'),()=>{dismiss();openParty('camp')})}{j.day&&!j.master&&campRest?.phase==='miasma'&&j.procedureRest?.craftPending===undefined&&stepRow(t('Мастер определяет последствия миазмы','GM determines miasma consequences'))}{j.day&&!j.master&&campRest?.phase==='event'&&stepRow(t('Ожидайте продолжения отдыха','Wait for the rest to continue'))}
  {j.day&&<>{!underground&&unassignedPlayers.map(player=><div key={player.id}>{stepRow(t('Назначьте персонажа игроку','Assign character to player')+' · '+player.name,t('Назначить','Assign'),()=>navigateCharacters(player.id),t('Назначьте персонажа игроку','Assign character to player')+' · '+player.name)}</div>)}
  {!underground&&addOwnHero&&stepRow(t('Добавьте персонажа','Add a character'),t('Добавить','Add'),()=>navigateCharacters(),t('Добавьте персонажа','Add a character'))}
  {showRolePrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&stepRow(t('Назначьте роли','Assign roles')+' · '+t('Не назначено ','Unassigned ')+unsetRoles.length+t(' из ',' of ')+eligibleRoleCount,roleToAssign?t('Назначить','Assign'):undefined,roleToAssign?()=>editRole(roleToAssign.id):undefined,t('Назначьте роли','Assign roles'))}
@@ -348,7 +350,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {routeStage&&stepRow(t('Проложите путь','Plot a route'),ownActive?t('На карте','On map'):undefined,ownActive?()=>mapRoute():undefined)}
  {confirmStage&&stepRow(t('Мастер подтверждает путь','GM confirms the route'),j.master?t('Подтвердить','Confirm'):undefined,j.master?()=>mapRoute(true):undefined)}
  {campStage&&stepRow(t('Разбейте лагерь','Make camp'),ownActive?t('Разбить','Set camp'):undefined,ownActive?()=>void applyStep({op:'crow-camp-request',serial:j.procedure?.serial??j.procedureSerial??1}):undefined,t('Разбить лагерь','Make camp'))}
- {drafting&&!underground&&activityPreparations.map(h=><div key={h.id}>{stepRow(h.name+' · '+(h.activity==='repair'?t('Выберите предмет для починки','Select item to repair'):t('Выберите союзника для ухода','Select ally to tend')),canActFor(h.id)?h.activity==='repair'?t('Починить','Repair'):t('Уход','Tend'):undefined,canActFor(h.id)?()=>editRole(h.id):undefined,h.activity==='repair'?t('Починить · ','Repair · ')+h.name:t('Уход · ','Tend · ')+h.name)}</div>)}
+ {drafting&&!underground&&activityPreparations.map(h=><div key={h.id}>{stepRow(h.name+' · '+(h.activity==='repair'?t('Выберите предмет для починки','Select item to repair'):h.activity==='craft'?t('Выберите рецепт','Select recipe'):h.activity==='harvest'?t('Выберите тело для разделки','Select body to harvest'):t('Выберите союзника для ухода','Select ally to tend')),canActFor(h.id)?h.activity==='repair'?t('Починить','Repair'):h.activity==='craft'?t('Рецепт','Recipe'):h.activity==='harvest'?t('Разделка','Harvest'):t('Уход','Tend'):undefined,canActFor(h.id)?()=>editRole(h.id):undefined,h.activity==='repair'?t('Починить · ','Repair · ')+h.name:h.activity==='craft'?t('Рецепт · ','Recipe · ')+h.name:h.activity==='harvest'?t('Разделка · ','Harvest · ')+h.name:t('Уход · ','Tend · ')+h.name)}</div>)}
  {drafting&&!underground&&!activityPreparations.length&&restMembers.some(h=>restActivities[h.id]==='none')&&stepRow(t('Определите занятия на отдыхе','Choose rest activities'),restActivityToAssign?t('Выбрать','Choose'):undefined,restActivityToAssign?()=>editRole(restActivityToAssign.id):undefined)}
 {drafting&&!underground&&j.master&&j.procedureCamp?.canConfirm&&!activityPreparations.length&&stepRow(t('Завершите отдых','Finish rest'),t('Подтвердить','Confirm'),()=>void applyStep({op:'crow-confirm-camp',requestId:crypto.randomUUID(),serial:j.procedure?.serial??j.procedureSerial??1}))}
  {interruptedRest&&stepRow(t('Отдых прерван','Rest interrupted'),t('К отдыху','Rest plan'),()=>{dismiss();openParty('camp')},t('Открыть подготовку отдыха','Open rest plan'))}
@@ -367,8 +369,8 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const manualDay=j.day&&j.day.manualRange!==null
  const empty=j.heroes.length?t('Все на базе','At base'):t('Собрать отряд','Form party')
  const namesLabel=s.active.length?roster:empty
- const dailyRange=s.day?.ready?hexes(s.day.total,ru)+t('/день','/day'):''
- const remaining=s.day?.ready?t(' · осталось ',' · left ')+s.day.left:''
+ const dailyRange=s.day?.ready?(j.movementExhausted?t('План ','Plan '):'')+hexes(s.day.total,ru)+t('/день','/day'):''
+ const remaining=j.movementExhausted?t(' · Дневной переход завершён',' · Daily travel finished'):s.day?.ready?t(' · осталось ',' · left ')+s.day.left:''
  const progress=j.day?.spent?t('Пройдено ','Travelled ')+j.day.spent+remaining:''
  const manualLabel=t('Вручную','Manual')
  const details=[t('Отряд','Party'),namesLabel,speedLabel,!camping&&!drafting&&(manualSpeed||manualDay)&&speedLabel!==manualLabel&&manualLabel,camping||drafting?campStatus:dailyRange,!camping&&!drafting&&progress,
