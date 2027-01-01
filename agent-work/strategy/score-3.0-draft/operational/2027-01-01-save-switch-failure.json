@@ -1,0 +1,66 @@
+{
+  "checked_at_utc": "2027-01-01T03:26:50.914Z",
+  "kind": "scoped_positive_regression",
+  "scope": "Common saved game management; separate Crows desktop and Classic mobile fixture",
+  "production_head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "production_tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "live_and_local_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+  "pr599_separate_draft": "5e71822eb82ed370ef2c6237f3974bede2733805",
+  "source": [
+    "src/VttSavedGames.tsx",
+    "src/App.tsx#L14205-L14236",
+    "scripts/vtt-static/room-store.mjs",
+    "test/browser/vtt-saved-games.mjs#L150-L174"
+  ],
+  "procedure": "Create two distinct synthetic games with separate guest links. Edit world B's name, arm exactly one failed IndexedDB authority map write in B (roomSnapshots.put, matched B's key and changed map digest), click normal save-and-open A action. Check explicit failure, active B/link/position, A unchanged, B committed digest unchanged, guest B still connected/guest A offline, draft name present. Restore native put, click again, verify A active guest A connected/B offline, B export contains edit, A exported world unchanged, reload A and verify B export persisted.",
+  "results": [
+    {
+      "mode": "crows",
+      "viewport": {
+        "width": 1363,
+        "height": 936
+      },
+      "actualRejected": "Не удалось подтвердить сохранение мира. Другая игра не открыта.",
+      "aborted": 1,
+      "activeAfterFailure": "B",
+      "draftPreserved": true,
+      "authorityPreserved": true,
+      "retry": "A",
+      "bSaved": true,
+      "aWorldUnchanged": true,
+      "guestIsolation": true,
+      "reload": true,
+      "pageErrors": 0
+    },
+    {
+      "mode": "classic",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actualRejected": "Не удалось подтвердить сохранение мира. Другая игра не открыта.",
+      "aborted": 1,
+      "activeAfterFailure": "B",
+      "draftPreserved": true,
+      "authorityPreserved": true,
+      "retry": "A",
+      "bSaved": true,
+      "aWorldUnchanged": true,
+      "guestIsolation": true,
+      "reload": true,
+      "pageErrors": 0
+    }
+  ],
+  "limitations": [
+    "Both are Playwright Chromium on loopback simulated RTC; no WAN or physical devices.",
+    "Fault is deterministic transaction abort; not actual browser crash, storage quota exhaustion or arbitrary network fault.",
+    "Two scopes separately exercised: Crows desktop and Classic 390px mobile-sized master, two 390px guests each.",
+    "No complete model remeasurement or timing claim; no score or weights changed; no new defect, no production changes."
+  ],
+  "decision": "Keep existing save-and-switch behavior; reuse repro as targeted regression evidence in next authorized game-management change. No new backlog ticket, no separate user ping.",
+  "related_backlog": [
+    "HX-BL-105 (general screen audit)",
+    "HX-BL-179 (storage integrity, not full tab interruption retest)"
+  ],
+  "repro": "Save companion probe as test/browser/vtt-save-switch-failure-probe-local.mjs in exact checkout, run CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/vtt-save-switch-failure-probe-local.mjs against exact dist; exit 0."
+}
