@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "pr": 608,
+  "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+  "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+  "ci_run": 53187357976,
+  "attempt": 1,
+  "conclusion": "failure",
+  "failure": {
+    "job": 164704560215,
+    "script": "test/browser/vtt-battle-scene.mjs",
+    "line": 346,
+    "observation": "waitGuestWidth reverse pinch timed out 5000ms; unchanged exact fixture"
+  },
+  "scope": "Common battle UI regression, no new model score.",
+  "previous_CI_fixes": {
+    "role_widget": "PASS",
+    "tracker_shard2": "PASS",
+    "private_history": "PASS"
+  },
+  "local_reproduction": {
+    "dist": "exact immutable successor",
+    "unchanged_fixture_blob": "a9b7f164905638e2ba770abc277d0be99a495859",
+    "fixture_same_as": "main #604 and previous #608",
+    "result": "PASS full browser script, including import, compendium drag, instance stats/chat, registered guests, marks, pause and reverse numerical pinch; no assertions weakened"
+  },
+  "action": "Rerun failed jobs once on same exact head; if failure repeats investigate timing/geometry with independent evidence, do not waive mandatory gates.",
+  "production_credit": false,
+  "full_score": null,
+  "observed_utc": "2027-01-01T19:48:20.993Z"
+}

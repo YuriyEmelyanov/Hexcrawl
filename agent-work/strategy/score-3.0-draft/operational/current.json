@@ -332,72 +332,14 @@
       "public_deploy_run": 53180539887,
       "production_credit": true,
       "production_evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json"
-    }
-  ],
-  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
-  "legacy_score_unchanged": true,
-  "publication_authorization_changed": false,
-  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
-  "active_candidate": {
-    "pr": 608,
-    "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
-    "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
-    "channel": "consolidated_draft_local_gate_pass_ci_pending",
-    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-    "status": "Narrow CI corrections independently accepted; 245/245 focused and exact affected browser scenarios pass. Fresh mandatory CI running; not promoted.",
-    "scope_counts": {
-      "CROWS": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 3,
-          "FAIL": 3,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 6,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 6,
-        "work_units": 2
-      },
-      "CLASSIC": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 2,
-          "FAIL": 1,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 3,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 3,
-        "work_units": 1
-      }
     },
-    "test_alignment": {
-      "check_run": 53187357976,
-      "focused": "245/245",
-      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
-      "independent_narrow": "PASS",
-      "full_ci": "IN_PROGRESS"
-    },
-    "production_credit": false,
-    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
-  },
-  "active_candidates": [
     {
       "pr": 608,
       "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
       "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
-      "channel": "consolidated_draft_local_gate_pass_ci_pending",
+      "channel": "consolidated_draft_ci_attempt1_failed_retrying",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "status": "Narrow CI corrections independently accepted; 245/245 focused and exact affected browser scenarios pass. Fresh mandatory CI running; not promoted.",
+      "status": "New CI fails common reverse pinch; exact unchanged browser script passes locally. Retrying failed jobs once. No promotion.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -437,11 +379,124 @@
         "focused": "245/245",
         "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
         "independent_narrow": "PASS",
-        "full_ci": "IN_PROGRESS"
+        "full_ci": "FAIL_ATTEMPT_1_RETRY_REQUESTED"
       },
       "production_credit": false,
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json"
+    }
+  ],
+  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
+  "legacy_score_unchanged": true,
+  "publication_authorization_changed": false,
+  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+  "active_candidate": {
+    "pr": 608,
+    "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+    "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+    "channel": "consolidated_draft_ci_attempt1_failed_retrying",
+    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+    "status": "New CI fails common reverse pinch; exact unchanged browser script passes locally. Retrying failed jobs once. No promotion.",
+    "scope_counts": {
+      "CROWS": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 3,
+          "FAIL": 3,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 6,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 6,
+        "work_units": 2
+      },
+      "CLASSIC": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 2,
+          "FAIL": 1,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 3,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 3,
+        "work_units": 1
+      }
+    },
+    "test_alignment": {
+      "check_run": 53187357976,
+      "focused": "245/245",
+      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+      "independent_narrow": "PASS",
+      "full_ci": "FAIL_ATTEMPT_1_RETRY_REQUESTED"
+    },
+    "production_credit": false,
+    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json"
+  },
+  "active_candidates": [
+    {
+      "pr": 608,
+      "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+      "channel": "consolidated_draft_ci_attempt1_failed_retrying",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "status": "New CI fails common reverse pinch; exact unchanged browser script passes locally. Retrying failed jobs once. No promotion.",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 3,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 6,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 6,
+          "work_units": 2
+        },
+        "CLASSIC": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 2,
+            "FAIL": 1,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 3,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 3,
+          "work_units": 1
+        }
+      },
+      "test_alignment": {
+        "check_run": 53187357976,
+        "focused": "245/245",
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "FAIL_ATTEMPT_1_RETRY_REQUESTED"
+      },
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json"
     }
   ],
   "latest_model_update": {
@@ -451,7 +506,8 @@
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json"
+      "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json"
     ],
     "scoped_progress": {
       "accepted_604": {
@@ -492,7 +548,7 @@
         },
         "gate": "FAIL, not accepted"
       },
-      "gate": "Exact successor local regression PASS, fresh full CI in progress; no production credit."
+      "gate": "CI attempt1 failed common battle reverse-pinch; exact local full script PASS; retry failed jobs once"
     },
     "historical_full_profile": "Unchanged: full historical counts only, exact new subcase observations below. No new weighted score."
   },
@@ -1366,9 +1422,9 @@
         "H04.4",
         "H01.5"
       ],
-      "state": "mandatory_ci_running_local_repair_pass",
-      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "action": "Fresh exact mandatory CI 53187357976 still running. All local affected checks and independent narrow review PASS. Verify full CI before private stand/recommendation.",
+      "state": "mandatory_ci_retry_attempt2",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json",
+      "action": "Retry failed job(s) on 53187357976. Verify full CI before private stand.",
       "blocking": true
     },
     {
