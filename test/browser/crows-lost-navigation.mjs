@@ -87,6 +87,10 @@ async function run(lost){
    await gm.locator('[data-crow-navigation-plan]').filter({hasText:'3 → В'}).waitFor();
    await gm.locator('[data-vtt-confirm]').click();await gm.locator('[data-vtt-party="2,0"]').waitFor({state:'attached'});
    await a.locator('[data-proposal]').waitFor({state:'detached'});
+   stage='actual exhaustion cue';
+   await clickVttNeighbor(a,3);await gm.locator('[data-crow-lost-override-toggle]').click();await gm.locator('[data-crow-lost-override]').click();
+   await gm.locator('[data-vtt-party="1,0"]').waitFor({state:'attached'});
+   for(const p of [a,b]){await p.locator('[data-party-movement-exhausted]').filter({hasText:'Дневной переход завершён'}).first().waitFor();await p.locator('[data-party-panel-status]').getByText('Разбейте лагерь',{exact:true}).waitFor();assert.equal(await p.locator('[data-party-panel-status]').getByText('Проложите путь',{exact:true}).count(),0);assert.equal(await p.locator(privateSelectors).count(),0);}
    await gm.locator('[data-crow-navigation-recover=landmark]').first().click();
    await gm.locator('[data-crow-navigation-private]').getByText('Ориентировка восстановлена · только мастер').waitFor({state:'visible'});
    assert.equal(await a.locator(privateSelectors).count(),0);

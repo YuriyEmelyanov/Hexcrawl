@@ -652,6 +652,8 @@ export const isCrowDayAction=a=>a.kind==='expedition'&&roleOps.has(a.op);
 export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,now=Date.now}={}){
  if(!hasPositions(room)||room.state.mapMode!=='crows'||!room.expedition)return null;
  const current=baseProcedure(room);
+ // A Tier-II recovery must be triggered by actual end of travel/rest, not by a free-standing action.
+ if(a.op==='crow-navigation-end')return null;
  if(a.op==='crow-navigation-override'){
   const n=navigationFor(room),r=n?.recovery;
   if(!master||room.dungeon||isRestActive(current)||a.serial!==current.serial||a.revision!==room.state.revision||!r||r.serial!==current.serial||
@@ -660,12 +662,11 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   const next=withNavigation(room,{...ongoing,recovery:{...r,tier:a.tier},lost:a.tier!==3,...(a.tier===3?{reason:'start'}:{reason:undefined})});
   return {...next,state:nextPlaybackRevision(room.state)};
  }
- if(a.op==='crow-navigation-recover'||a.op==='crow-navigation-end'){
+ if(a.op==='crow-navigation-recover'){
   const n=navigationFor(room);
   if(!master||!n?.lost||room.dungeon||isRestActive(current)||a.serial!==current.serial||a.revision!==room.state.revision)return null;
-  if(a.op==='crow-navigation-recover'&&!['map','landmark','npc','gm'].includes(a.reason))return null;
-  if(a.op==='crow-navigation-end'&&!(n.recovery?.serial===current.serial&&n.recovery.tier===2&&room.expedition.day?.spent>0))return null;
-  const next=recoverNavigation(room,n,a.op==='crow-navigation-end'?'end':a.reason);
+  if(!['map','landmark','npc','gm'].includes(a.reason))return null;
+  const next=recoverNavigation(room,n,a.reason);
   return {...next,state:nextPlaybackRevision(room.state)};
  }
  if(['crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler'].includes(a.op)){
@@ -825,7 +826,7 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
    if(index<0||pending.slice(0,index).some(r=>travelTasks[r.task].stats.length))return null;
    for(const role of pending.slice(0,index+1))if(!resolveOne(role))return null;
   }else{
-   if(!master||!int(a.tier,1,3)||target.tier===undefined||!target.faces||target.task==='treasure'&&a.tier===1&&target.tier>=2&&room.expedition?.treasures?.some(r=>r.source==='scout:'+p.serial+':'+target.hero))return null;
+   if(!master||taskGroup(target.task)==='guide'&&privateGuideOnly(navigationFor(room),p)||!int(a.tier,1,3)||target.tier===undefined||!target.faces||target.task==='treasure'&&a.tier===1&&target.tier>=2&&room.expedition?.treasures?.some(r=>r.source==='scout:'+p.serial+':'+target.hero))return null;
    const resolved=resolveRole(room,p,target,random,a.tier);if(!resolved)return null;
    p.roles=p.roles.map(x=>x===target?resolved:x);
    if(!scoutTreasure(resolved))return null;
@@ -989,7 +990,7 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   const heroCards=inventory?retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary):room.heroCards;
   room={...room,inventory,heroCards};
   if(room.dungeon){const clock=room.dungeonClock;room=applyDungeonMagicOverflow(room,random);room={...room,dungeonClock:{...clock,runningSince:null,elapsedMs:(clock.durationMinutes??30)*60000}};}
-  room=finishNavigationDay(room,p);
+  // A camp can be interrupted without ending this travel day. Resolve Tier II only in finishRest.
   room=restEvent(room,'start','Отдых начат','Rest started');
   return continueRest(room,p,random);
 

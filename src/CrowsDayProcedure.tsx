@@ -342,7 +342,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
   {kind:'food',remaining:(r.task==='forage'?1:r.food??0)-(r.claimed??0),cap:6,label:t('Рационы','Rations')},
   {kind:'parts',remaining:(r.parts??0)-(r.claimedParts??0),cap:5,label:t('Части животных','Animal parts')}
  ].filter(x=>x.remaining>0).map(x=><div className="cp-row" key={'yield:'+r.hero+':'+x.kind} data-crow-hunt-yield={x.kind}><span>{roster.find(h=>h.id===r.hero)?.name} · {x.label} ×{x.remaining}</span><button disabled={lock} onClick={()=>run({op:'crow-role-claim',hero:r.hero,holder:r.hero,yield:x.kind,quantity:Math.min(x.cap,x.remaining),requestId:crypto.randomUUID()})}>{t('В рюкзак','Pack')} ×{Math.min(x.cap,x.remaining)}</button></div>))}
- {!p.checks.length&&roles.some(r=>r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles} roster={roster} ru={ru} lock={lock} run={run}/>}
+ {!p.checks.length&&roles.some(r=>(!privateGuide||taskGroup(r.task)!=='guide')&&r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles.filter(r=>!privateGuide||taskGroup(r.task)!=='guide')} roster={roster} ru={ru} lock={lock} run={run}/>}
  {e&&roles.some(r=>r.tier!==undefined)&&<div className="cp-summary">{t('Поправка проводника','Guide adjustment')} {e.guide>=0?'+':''}{e.guide} · EN {e.travelEN}/{e.campEN}{e.food>0&&' · '+t('Свежая пища: ','Fresh food: ')+e.food}{e.parts>0&&' · '+t('Части животных: ','Animal parts: ')+e.parts}</div>}
  {!j.dungeonInside&&<NavigationRecovery navigation={j.navigation} serial={serial} spent={j.day?.spent??0} ru={ru} disabled={lock||!!phase} send={run}/>}
  </>}

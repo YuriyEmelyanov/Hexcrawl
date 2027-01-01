@@ -75,7 +75,7 @@ test('private Mind recovery tiers: I stays lost, II requires actual journey end,
  const two=recoveryMorning(2);assert.equal(navigationFor(two).lost,true);assert.equal(navigationFor(two).recovery.tier,2);
  assert.equal(op(two,'crow-navigation-end'),null);
  const travelled={...two,expedition:{...two.expedition,day:{...dawn,spent:1}}};
- const end=op(travelled,'crow-navigation-end');assert.equal(navigationFor(end).lost,false);assert.equal(navigationFor(end).reason,'end');
+ assert.equal(op(travelled,'crow-navigation-end'),null,'there is no early recovery shortcut');assert.equal(navigationFor(travelled).lost,true);
  const three=recoveryMorning(3);assert.equal(navigationFor(three).lost,false);assert.equal(navigationFor(three).reason,'start');assert.equal(expeditionView(three).roleGuide,0);
  assert.equal(expeditionView(three,[three.heroCards[0]]).roleGuide,1);
  const corrected=op(three,'crow-navigation-override',{tier:1});assert.equal(navigationFor(corrected).lost,true);
@@ -130,11 +130,11 @@ test('a zero public baseline never becomes a pre-departure oracle for a risky Gu
  assert.ok(await act(success,'propose-route',{route:[0]},false));
 });
 test('tier II remains lost during an unfinished journey and recovers when its actual daily path ends',async()=>{
- let r=recoveryMorning(2);
+ let r=recoveryMorning(2);r.expedition.clock=true;
  r=op(r,'crow-check',{kindOf:'travel',skip:true});r=op(r,'crow-check',{kindOf:'travel',skip:true});
  r=await act(r,'propose-route',{route:[0]},false);
  r=await act(r,'confirm',{routeBasis:r.routeInputRevision,crowLostMode:'override',actualRoute:[0]});
- assert.ok(r);assert.equal(r.expedition.day.spent,1);assert.equal(navigationFor(r).lost,true);
+ assert.ok(r);assert.equal(r.expedition.day.spent,1);assert.equal(navigationFor(r).lost,true);assert.equal(op(r,'crow-navigation-end'),null);
  r=await act(r,'propose-route',{route:[0]},false);
  r=await act(r,'confirm',{routeBasis:r.routeInputRevision,crowLostMode:'override',actualRoute:[0]});
  assert.ok(r);assert.equal(r.expedition.day.spent,2);assert.equal(navigationFor(r).lost,false);assert.equal(navigationFor(r).reason,'end');
@@ -150,4 +150,43 @@ test('a cave disclosed as a rumor but not physically reached is not recognition 
  r=await act(r,'confirm',{routeBasis:r.routeInputRevision,crowLostMode:'override',actualRoute:[2]});
  assert.ok(r);assert.deepEqual(r.state.position,{q:0,r:-1});assert.equal(navigationFor(r).lost,true);
  assert.equal(roomView(r,false).pois.some(p=>p.label==='Rumored cave'),false);
+});
+
+test('actual exhaustion is a neutral end-of-day cue; the planned range remains explanatory, not actionable',async()=>{
+ let {room:r,hero}=fixture();r=newDay(r);r.expedition.clock=true;
+ let a=r,b=lost(r);
+ a=op(a,'crow-role',{hero,task:'normalRoute'});b=op(b,'crow-role',{hero,task:'normalRoute'});
+ a=op(a,'crow-roles-all',{},true,[],()=>0);b=op(b,'crow-roles-all',{},true,[],()=>0);
+ for(let i=0;i<2;i++){a=op(a,'crow-check',{kindOf:'travel',skip:true});b=op(b,'crow-check',{kindOf:'travel',skip:true});}
+ exactGuest(a,b);
+ for(let i=0;i<2;i++){
+ a=await act(a,'propose-route',{route:[0]},false);b=await act(b,'propose-route',{route:[0]},false);
+ a=await act(a,'confirm',{routeBasis:a.routeInputRevision},true);b=await act(b,'confirm',{routeBasis:b.routeInputRevision,crowLostMode:'override',actualRoute:[0]});
+ assert.ok(a&&b);assert.deepEqual(a.state.position,b.state.position);
+ if(!i)exactGuest(a,b);
+ }
+ const aGuest=expeditionView(a,[a.heroCards[0]]),bGuest=expeditionView(b,[b.heroCards[0]]);
+ assert.equal(aGuest.movementExhausted,undefined);assert.equal(bGuest.movementExhausted,true);
+ assert.equal(aGuest.roleGuide,bGuest.roleGuide);assert.equal(bGuest.navigation,undefined);
+ const range=roomView(b,false).crowRange;assert.equal(range.exhausted,true);assert.equal(range.remaining,0);assert.equal(range.plannedRemaining,1);assert.deepEqual(range.eligible,[]);
+ assert.ok(await act(a,'propose-route',{route:[0]},false));assert.equal(await act(b,'propose-route',{route:[0]},false),null);
+});
+
+test('private Back-on-Track check is not alterable through the obsolete public-intent override',()=>{
+ let {room:r,hero}=fixture();r=newDay(lost(r));
+ r=op(r,'crow-role',{hero,task:'shortcut',stat:'mind'});r=op(r,'crow-role-roll',{hero},true,[],()=>0);
+ assert.equal(navigationFor(r).recovery.tier,1);assert.equal(op(r,'crow-role-override',{hero,tier:3}),null);
+ r=op(r,'crow-navigation-override',{tier:3});assert.equal(navigationFor(r).lost,false);assert.equal(navigationFor(r).recovery.tier,3);
+});
+
+test('interrupting an early camp does not recover Tier II on the still-active travel day',async()=>{
+ let r=recoveryMorning(2);r.expedition.clock=true;
+ for(let i=0;i<2;i++)r=op(r,'crow-check',{kindOf:'travel',skip:true});
+ r=await act(r,'propose-route',{route:[0]},false);r=await act(r,'confirm',{routeBasis:r.routeInputRevision,crowLostMode:'override',actualRoute:[0]});
+ assert.equal(r.expedition.day.spent,1);const serial=r.expedition.procedure.serial;
+ r=op(r,'crow-camp-request');r=op(r,'crow-camp-set',{field:'miasma',value:false});r=op(r,'crow-camp-set',{field:'foodDefault',value:'equivalent'});
+ r=op(r,'crow-confirm-camp',{requestId:crypto.randomUUID()},true,[],()=>0);assert.ok(r);assert.equal(r.expedition.procedure.rest.phase,'event');assert.equal(navigationFor(r).lost,true);
+ r=op(r,'crow-interrupt');assert.ok(r);assert.equal(r.expedition.procedure.serial,serial);assert.equal(navigationFor(r).lost,true);
+ r=op(r,'crow-camp-request');r=op(r,'crow-camp-plan',{key:'all',enabled:false});r=op(r,'crow-confirm-camp',{requestId:crypto.randomUUID()});assert.ok(r);
+ assert.equal(r.expedition.procedure.serial,serial+1);assert.equal(navigationFor(r).lost,false);assert.equal(navigationFor(r).reason,'end');
 });

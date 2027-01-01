@@ -22,7 +22,7 @@ import {applyClassicInventory, classicHolders, classicInventoryProjection, class
 import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
-import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
+import {emptyExpedition,expeditionView,guestTravelEdges,guestClassicTravelSegments,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase,crowActualRangeExhausted} from './expedition.mjs';
 import {accessibleStashes,stashHere,localStashes,locateLegacyStashes,MAX_SHARED_STASHES,occupiedSharedStashCount} from './stash-access.mjs';
 import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
@@ -738,22 +738,6 @@ function guestCrowDay(room,artwork,route){
  const state={...room.state,proposal:route[0]??null,proposedRoute:route};
  return pace(expeditionView({...room,state},[],()=>false,edges)).day;
 }
-function crowActualRangeExhausted(room){
- if(!room.expedition?.clock)return false;
- // The player may propose the day's public plan without learning the
- // Ref's secret guide task or the actual remaining distance. Master confirms
- // any real limit; no private Lost bit changes admission or public forecast.
- const forecast={...room,state:{...room.state,proposal:null,proposedRoute:undefined}};
- const spent=room.expedition?.day?.spent??0;
- const plan=spent>0?expeditionView(forecast):expeditionView(forecast,[],()=>false,[]);
- const day=pace(plan).day;
- // At a zero known baseline a risky private Guide result may change the
- // day's range. Allow a proposal for the Ref before departure, not a
- // binary oracle for that result. Once travel happens, actual exhaustion
- // remains enforced as in the accepted master/player movement workflow.
- if(!spent&&plan.guideOutcomePrivate&&room.expedition?.day?.manualRange==null)return false;
- return Boolean(day?.ready&&day.remaining===0);
-}
 function guestCrowRange(room,artwork){
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
  const exhausted=crowActualRangeExhausted(room);
@@ -765,7 +749,7 @@ function guestCrowRange(room,artwork){
    const forecast=guestCrowDay(room,artwork,[...route,d]);
    if(forecast?.ready)(exhausted?blocked:eligible).push(d);
  }
- return {known:true,remaining:day.remaining,blocked,eligible,...(exhausted&&{exhausted:true})};
+ return {known:true,remaining:exhausted?0:day.remaining,blocked,eligible,...(exhausted&&{exhausted:true,plannedRemaining:day.remaining})};
 }
 export function roomView(room, master, linkOrigin, playerId) {
   const {state, cells, pois, history, playerPath} = room;

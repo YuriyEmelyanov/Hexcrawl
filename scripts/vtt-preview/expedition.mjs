@@ -13,7 +13,7 @@ import {vttCalendarMinute} from '../../src/vttCalendar.ts';
 import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {routePositions} from './room.mjs';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
-import {defaults,palette,kinds} from '../../src/expedition.ts';
+import {defaults,palette,kinds,pace} from '../../src/expedition.ts';
 import {accessibleStashes,localStashes,MAX_SHARED_STASHES,occupiedSharedStashCount,stashHasContents,stashLocation,stashHere} from './stash-access.mjs';
 import {crowTravelProjection} from './roster.mjs';
 import {crowsPetCatalog,crowsVehicleCatalog,crowsPetCanRide} from '../../src/crowsTransport.ts';
@@ -135,6 +135,23 @@ const dayValid=d=>d&&[1,2,3].includes(d.mode)&&[d.base,d.manualRange].every(n=>n
  [-1,0,1].includes(d.current)&&count(d.spent,1000000)&&
  [d.allRoad,d.crossed,d.bridge,d.boat].every(v=>typeof v==='boolean');
 
+export function crowActualRangeExhausted(room){
+ if(!room.expedition?.clock)return false;
+ // The player may propose the day's public plan without learning the
+ // Ref's secret guide task or the actual remaining distance. Master confirms
+ // any real limit; no private Lost bit changes admission or public forecast.
+ const forecast={...room,state:{...room.state,proposal:null,proposedRoute:undefined}};
+ const spent=room.expedition?.day?.spent??0;
+ const plan=spent>0?expeditionView(forecast):expeditionView(forecast,[],()=>false,[]);
+ const day=pace(plan).day;
+ // At a zero known baseline a risky private Guide result may change the
+ // day's range. Allow a proposal for the Ref before departure, not a
+ // binary oracle for that result. Once travel happens, actual exhaustion
+ // remains enforced as in the accepted master/player movement workflow.
+ if(!spent&&plan.guideOutcomePrivate&&room.expedition?.day?.manualRange==null)return false;
+ return Boolean(day?.ready&&day.remaining===0);
+}
+
 export function expeditionView(room,controlled,canSeeStashLocation=()=>!controlled,publicEdges=null){
  const master=!controlled, can=h=>master||controlled.some(c=>c.id===h);
  const e=room.expedition??clean();
@@ -226,9 +243,10 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  // route, all non-guide effects and ordinary pace/weather/terrain values.
  const publicProcedure=e.procedure&&{...e.procedure,roles:e.procedure.roles.filter(a=>taskGroup(a.task)!=='guide'||a.task==='normalRoute')};
  const effects=crows&&e.procedure?(master?navigationalEffects(room,e.procedure,previewActive):procedureEffects(publicProcedure,e.day?.mode??2,previewActive)):null;
+ const movementExhausted=crows&&!master&&(e.day?.spent??0)>0&&crowActualRangeExhausted(room);
  const guideOutcomePrivate=crows&&!master&&e.procedure?.roles.some(a=>taskGroup(a.task)==='guide'&&a.task!=='normalRoute');
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
- return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta,...(guideOutcomePrivate&&{guideOutcomePrivate:true})}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
+ return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta,...(movementExhausted&&{movementExhausted:true}),...(guideOutcomePrivate&&{guideOutcomePrivate:true})}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
  ...(navigation&&{navigation}), ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
  steps:(classicGuest||crows&&!master)&&!publicEdges?0:route.length,
  ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};

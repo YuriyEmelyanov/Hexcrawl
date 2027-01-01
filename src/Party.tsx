@@ -295,13 +295,13 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const campStatus=campRest?.phase==='event'?t('Пауза · событие','Paused · event'):drafting?t('Заявка на отдых','Rest requested'):t('Завершение','Finishing');
  const decisions=underground?[]:pendingPartyDecisions(j);
  const unresolvedAssignment=unassignedPlayers.length>0||!!addOwnHero
- const readyForRoute=!!(j.day&&s.active.length&&!underground&&!camping&&!drafting&&(hasAllRoles&&!pendingRoleHeroes.length||j.day.spent>0)&&!unresolvedAssignment&&s.day?.ready&&s.day.left>0)
+ const readyForRoute=!!(j.day&&s.active.length&&!underground&&!camping&&!drafting&&(hasAllRoles&&!pendingRoleHeroes.length||j.day.spent>0)&&!unresolvedAssignment&&s.day?.ready&&s.day.left>0&&!j.movementExhausted)
  const encounterStage=!!(readyForRoute&&j.master&&j.procedure&&!hasPendingRoute&&!j.day?.spent&&j.procedure.checks.filter(c=>c.kind==='travel').length<procedureEffects(j.procedure,j.day!.mode).travelChecks&&!decisions.some(d=>d.kind==='encounters'))
  const routeStage=readyForRoute&&!encounterStage&&!decisions.length&&!hasPendingRoute&&!j.procedure?.interrupted
  const confirmStage=!!(j.day&&hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!encounterStage&&!unresolvedAssignment)
  const interruptedRest=!!(j.master&&j.procedureCamp?.lastInterrupted&&!campRest)
  const paceDecisionBeforeCamp=!hasPendingRoute&&needsPaceDecisionBeforeCamp(j)
- const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&s.day.left<=0&&!interruptedRest&&!paceDecisionBeforeCamp)
+ const campStage=!!(j.day&&s.active.length&&!hasPendingRoute&&!underground&&!camping&&!drafting&&!decisions.length&&!unresolvedAssignment&&s.day?.ready&&(s.day.left<=0||j.movementExhausted)&&!interruptedRest&&!paceDecisionBeforeCamp)
 
  const decisionLabel=(d:PartyDecision)=>({encounters:t('Встречи требуют решения','Encounters need a decision'),camp:t('Событие лагеря','Camp event'),miasma:t('Решение по Миазме','Miasma decision'), 'rest-request':t('Заявка на лагерь','Rest request'),route:t('Потеря пути','Lost way')}[d.kind])+(d.count!==undefined?' · '+d.count:'');
  const decide=(d:PartyDecision)=>{
@@ -369,8 +369,8 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const manualDay=j.day&&j.day.manualRange!==null
  const empty=j.heroes.length?t('Все на базе','At base'):t('Собрать отряд','Form party')
  const namesLabel=s.active.length?roster:empty
- const dailyRange=s.day?.ready?hexes(s.day.total,ru)+t('/день','/day'):''
- const remaining=s.day?.ready?t(' · осталось ',' · left ')+s.day.left:''
+ const dailyRange=s.day?.ready?(j.movementExhausted?t('План ','Plan '):'')+hexes(s.day.total,ru)+t('/день','/day'):''
+ const remaining=j.movementExhausted?t(' · Дневной переход завершён',' · Daily travel finished'):s.day?.ready?t(' · осталось ',' · left ')+s.day.left:''
  const progress=j.day?.spent?t('Пройдено ','Travelled ')+j.day.spent+remaining:''
  const manualLabel=t('Вручную','Manual')
  const details=[t('Отряд','Party'),namesLabel,speedLabel,!camping&&!drafting&&(manualSpeed||manualDay)&&speedLabel!==manualLabel&&manualLabel,camping||drafting?campStatus:dailyRange,!camping&&!drafting&&progress,
