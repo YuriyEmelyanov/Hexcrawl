@@ -1,0 +1,70 @@
+{
+  "date_utc": "2027-01-01T23:30:37.375Z",
+  "profile": "CROWS",
+  "cases": [
+    "C05.1",
+    "P04.2",
+    "R04.1"
+  ],
+  "related_backlog": [
+    "HX-BL-087",
+    "HX-BL-101"
+  ],
+  "previous": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-healing-potion.json",
+  "scope": "Repeat exact outside-combat owner-owned standard potion from belt and hand on accepted production runtime and private v5. No score, Classic, or scope change.",
+  "production": {
+    "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+    "index_sha256": "269f9f916dbffdb661ea75e316443d2846c76402ac1e256af126bd081e7749aa",
+    "vtt_sha256": "a98a7df0963bac88e9ce46ca9d73ff0383c858d7793acc8ef19bcfb5814a57dc",
+    "matched_prior_public_bytes": true
+  },
+  "candidate": {
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "index_sha256": "efc860602fa941b703e2def621778f42d7ca1c0c541615967ac474cbe4b42421",
+    "vtt_sha256": "d4f9909c861881695bfa02ca3e67143ef9ecf9a1542d8299781bd2e1e084a511",
+    "channel": "private_v5"
+  },
+  "source": {
+    "document": "October 2026 PT3 Inventory Cards",
+    "physical_page": 3,
+    "rule": "Normal potion 1d6 Stamina or remove one eligible wound if already at full Stamina. Greater 2d6 or two wounds respectively. Belt retrieval and consumption one maneuver; stack five."
+  },
+  "fixture": {
+    "master": "1363x936",
+    "guest_count": 2,
+    "mobile": "390x844",
+    "isolated": true,
+    "player": "Ada owns one canonical healing potion each in hand and belt, 3/7 stamina, one ordinary wound. Bram no potions, full Stamina, one wound."
+  },
+  "observations": {
+    "both_runtime_pass": true,
+    "hand_direct_action_count": 0,
+    "belt_buttons": [
+      "Переложить",
+      "Списать",
+      "В схрон: Дом Ada",
+      "Передать игроку"
+    ],
+    "spend_confirmation": "Подтвердить расход",
+    "before": {
+      "potions": 2,
+      "stamina": 3,
+      "wound": 1
+    },
+    "after": {
+      "potions": 1,
+      "stamina": 3,
+      "wound": 1
+    },
+    "reloaded_identical_logical_state": true,
+    "other_guest_unchanged": true,
+    "inventory_spend_status": 200,
+    "errors": 0
+  },
+  "conclusion": "The existing manual feature gap is identical on both actual accepted artifact sets. There is no ordinary quick consume/heal action. A generic spend removes physical potion without healing. Not a regression introduced by #608; no duplicate proposal; keep existing priority.",
+  "limits": "Outside-combat standard potion lower-Stamina branch. Full-Stamina wound branch, greater potency, combat economy, retries, source ownership authority all remain future acceptance; original evidence covers battle and greater action absence.",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-healing-potion-recheck-probe.mjs.txt",
+  "log_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-healing-potion-recheck-log.txt"
+}

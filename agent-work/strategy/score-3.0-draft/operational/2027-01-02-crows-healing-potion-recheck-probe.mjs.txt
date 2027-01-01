@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {freshR4,tab,heroBundle,recordFrame} from '/tmp/hc-crows-v4-integrate/test/browser/crows-r4-fixture.mjs';
+const potion=crypto.randomUUID(),pot2=crypto.randomUUID(),sword=crypto.randomUUID(),pid='crow-pt3-item-healing-potion';
+const gear={width:1,stack:5,itemId:pid,catalogue:'Healing potion'};
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[{name:'Ada',owner:0,rations:1,traits:{stamina:3,maxStamina:7,wound3:1,beltEntry1:potion,handEntry1:pot2},items:[{id:potion,name:'Healing potion',quantity:1,gear},{id:pot2,name:'Healing potion',quantity:1,gear}]},{name:'Bram',owner:1,rations:1,traits:{stamina:7,maxStamina:7,wound3:1,handEntry1:sword},items:[{id:sword,name:'Sword',quantity:1,gear:{width:1,stack:1,itemId:'crow-pt3-item-sword',catalogue:'Sword'}}]}],guestCount:2});
+const read=async(p,name)=>{const x=await heroBundle(p,name);return {stamina:x.hero.crow.stamina,potions:x.items.filter(y=>y.gear?.itemId===pid).reduce((n,y)=>n+y.quantity,0),wound:x.hero.crow.wound3??0,pos:{hand:!!x.hero.crow.handEntry1,belt:!!x.hero.crow.beltEntry1}};};
+try{
+ const before=await read(a,'Ada'),control=await read(b,'Bram');console.log('BEFORE',JSON.stringify({before,control}));assert.equal(before.potions,2);assert.equal(before.stamina,3);assert.equal(control.potions,0);
+ await tab(a,'characters');await a.locator('[data-section=sheet]').click();
+ const hand=a.locator('[data-crow-place="hand:1"]'),belt=a.locator('[data-crow-place="belt:1"]');
+ await hand.getByText(/Зелье исцеления|Healing potion/i).waitFor();
+ const handButtons=await hand.locator('..').getByRole('button').allTextContents();console.log('HAND',JSON.stringify(handButtons),await hand.locator('..').innerText());
+ assert.equal(await hand.locator('..').locator('.crow-slot-action').count(),0);
+ await belt.click();const actions=a.locator('.crow-position-actions');await actions.waitFor();console.log('BELT',JSON.stringify(await actions.getByRole('button').allTextContents()),await actions.innerText());
+ assert.equal(await actions.getByRole('button',{name:/Выпить|Применить|Исцелить|Восстановить/}).count(),0);
+ await recordFrame(a,'potion-belt-owner');
+ await actions.getByRole('button',{name:'Списать',exact:true}).click();console.log('SPEND',await a.locator('.crow-position-actions').innerText());
+ const spend=a.locator('.crow-position-actions').getByRole('button',{name:/Подтвердить|Списать 1|Списать предмет/});console.log('SPEND_BUTTONS',JSON.stringify(await a.locator('.crow-position-actions').getByRole('button').allTextContents()));
+ if(await spend.count()===1)await spend.click();else {const buttons=await a.locator('.crow-position-actions').getByRole('button').allTextContents();throw new Error('need exact spend button '+JSON.stringify(buttons));}
+ await a.waitForTimeout(600);
+ const after=await read(a,'Ada');console.log('AFTER',JSON.stringify(after));assert.equal(after.potions,1);assert.equal(after.stamina,3);assert.equal(after.wound,before.wound);
+ await a.reload();await tab(a,'characters');const reloaded=await read(a,'Ada');assert.deepEqual(reloaded,after);assert.deepEqual(await read(b,'Bram'),control);assert.deepEqual(errors,[]);console.log('PASS',JSON.stringify({before,after,control,errors,commands:relay.commands.filter(x=>x.kind==='inventory-spend'||x.op==='inventory-spend')}));
+}catch(e){console.error('BODY',await a.locator('body').innerText());console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));throw e;}finally{await close();}
