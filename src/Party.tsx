@@ -8,6 +8,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal} from 'react-dom'
 import {pace,movementLabel,partyRoleReadiness,palette,kinds,type Journey,type Asset,type Kind,type Hero} from './expedition'
+import {privateGuideOnly} from './crowsNavigation';
 import {roleOrder,taskGroup,travelTasks,procedureEffects,encounterCategories} from './crowsProcedure'
 import {pendingPartyDecisions,unresolvedEncounter,type PartyDecision} from './crowsDailyDecision'
 import './party.css'
@@ -200,6 +201,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
   if(!j.master&&!h.editable||h.roleOutcome==='hidden')return '';
   const a=(j.procedure?.roles??j.procedureRoles??[]).find(r=>r.hero===h.id);
   if(!a)return '';
+  if(j.master&&j.procedure&&privateGuideOnly(j.navigation,j.procedure)&&taskGroup(a.task)==='guide')return j.navigation?.recovery?.serial===j.procedure.serial?t('Ориентировка ','Back on track ')+['','I','II','III'][j.navigation.recovery.tier]:t('Тайная ориентировка','Secret navigation');
   return restResult(a.tier===undefined&&['normalRoute','scoutDanger'].includes(a.task)?{...a,tier:3}:a,ru);
  };
  const rolesLocked=!!(j.day?.spent||roleMember?.roleCommitted||roleAssignment?.tier!==undefined||(j.procedure?j.procedure.checks.length:j.procedureLocked&&!j.procedureRoleOpen))

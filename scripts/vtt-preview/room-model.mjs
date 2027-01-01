@@ -7,6 +7,7 @@ import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartin
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
 import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowTreasureRoll,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
+import {navigationFor,materializeNavigation,navigationForBackup,planNavigation,currentNavigationPlan,clearNavigationPlan,actualRouteValid,finishNavigationDay} from './crow-navigation.mjs';
 import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
 import {interiorWaterArtwork} from './routes.mjs';
@@ -739,7 +740,18 @@ function guestCrowDay(room,artwork,route){
 }
 function crowActualRangeExhausted(room){
  if(!room.expedition?.clock)return false;
- const day=pace(expeditionView({...room,state:{...room.state,proposal:null,proposedRoute:undefined}})).day;
+ // The player may propose the day's public plan without learning the
+ // Ref's secret guide task or the actual remaining distance. Master confirms
+ // any real limit; no private Lost bit changes admission or public forecast.
+ const forecast={...room,state:{...room.state,proposal:null,proposedRoute:undefined}};
+ const spent=room.expedition?.day?.spent??0;
+ const plan=spent>0?expeditionView(forecast):expeditionView(forecast,[],()=>false,[]);
+ const day=pace(plan).day;
+ // At a zero known baseline a risky private Guide result may change the
+ // day's range. Allow a proposal for the Ref before departure, not a
+ // binary oracle for that result. Once travel happens, actual exhaustion
+ // remains enforced as in the accepted master/player movement workflow.
+ if(!spent&&plan.guideOutcomePrivate&&room.expedition?.day?.manualRange==null)return false;
  return Boolean(day?.ready&&day.remaining===0);
 }
 function guestCrowRange(room,artwork){
@@ -931,7 +943,7 @@ export async function confirmedMasterBackup(room, digestMap) {
       ...(room.rollHistory?.length && {rollHistory:room.rollHistory.map(historyEntryForBackup)}),
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
       ...(room.inventory && {inventory:room.inventory}),
-      ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),
+      ...(room.expedition && {expedition:navigationForBackup(room.expedition)}), ...(room.roster && {roster:room.roster}),
       heroes: {
         version:1,
         cards:room.heroCards ?? [],
@@ -1963,6 +1975,16 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if(!master&&!player)return null;
     const controlled=master?undefined:activeHeroCards(room).filter(h=>controlsHero(room.heroAccess,h.id,player.id));
+    if(action.op==='crow-navigation-plan'){
+      if(!master||room.state.mapMode!=='crows'||room.dungeon||room.expedition?.procedure?.rest||action.revision!==room.state.revision||
+        action.serial!==(room.expedition?.procedure?.serial??1)||action.routeBasis!==(room.routeInputRevision??0))return null;
+      const previous=navigationFor(room);if(!previous?.lost)return null;
+      if(currentNavigationPlan(room,previous))return room;
+      const prepared=prepareCrowTravelDay(materializeNavigation(room),{random});if(!prepared)return null;
+      if(!navigationFor(prepared)?.lost)return prepared;
+      const next=planNavigation({...prepared,state:room.state},random);
+      return next?{...next,state:nextPlaybackRevision(room.state)}:null;
+    }
     if(action.op==='crow-scout-reveal'){
       if(!master||action.revision!==room.state.revision||action.serial!==room.expedition?.procedure?.serial||
         !scoutFindings(room).some(point=>point.visibilityKey===action.target))return null;
@@ -2487,32 +2509,66 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     if(action.routeBasis!==(room.routeInputRevision??0)){rejected?.('route-changed');return null;}
     if((action.kind==='propose-route'||master||ownCancel)&&Number.isSafeInteger(action.revision)&&action.revision<room.state.revision){rejected?.('room-changed');return null;}
   }
-  const changedState = applyAction(room.cells, room.state, action, master||ownCancel);
-  if (!changedState) return null;
+  // A Lost Ref confirmation is bound to the player's original proposal;
+  // never publish a substituted route as a proposal. The actual route is
+  // validated after the day's checks (which may restore orientation).
+  const secretConfirmation=action.kind==='confirm'&&master&&navigationFor(room)?.lost&&
+    action.revision===room.state.revision&&room.state.proposal!==null;
+  let changedState = applyAction(room.cells, room.state, action, master||ownCancel);
+  if (!changedState&&!secretConfirmation) return null;
+
   if(!master&&proposes&&room.state.mapMode==='crows'&&room.expedition?.clock){
     if(crowActualRangeExhausted(room))return null;
   }
   // Confirm is the natural start-of-movement decision. Validate the original
   // request before consuming dice; resolve the day's pending roles once in
   // the same authority write. Never alter the accepted destination silently.
-  if(action.kind==='confirm'&&room.state.mapMode==='crows'&&room.expedition&&room.heroCards?.some(c=>c.crow&&!c.archived&&!room.expedition.profiles.find(h=>h.id===c.id)?.away)){
-    const before=room.expedition.procedure;
+  if(action.kind==='confirm'&&room.state.mapMode==='crows'&&room.expedition&&(navigationFor(room)?.lost||room.heroCards?.some(c=>c.crow&&!c.archived&&!room.expedition.profiles.find(h=>h.id===c.id)?.away))){
+    const beforeLost=!!navigationFor(room)?.lost;
     // The GM may explicitly confirm past the day's range. Roles still resolve normally.
-    const prepared=prepareCrowTravelDay(room,{random});if(!prepared)return null;
-    const beforeLost=before?procedureEffects(before,room.expedition.day?.mode??2).lost:false;
-    const effects=prepared.expedition.procedure&&procedureEffects(prepared.expedition.procedure,prepared.expedition.day?.mode??2);
-    if(effects?.lost&&!beforeLost&&prepared!==room){
+    const prepared=prepareCrowTravelDay(materializeNavigation(room),{random});if(!prepared)return null;
+    const afterLost=!!navigationFor(prepared)?.lost;
+    if(afterLost&&!beforeLost&&prepared!==room){
       // Persist actual dice and private plans, but not motion. Stale
       // confirmation cannot replay against the changed route basis.
       const state=nextPlaybackRevision(room.state);
       return {...prepared,state,routeInputRevision:state.revision};
     }
     room={...prepared,state:room.state};
+    if(afterLost){
+      // A private recovery or an ordinary guide check can change the
+      // authoritative state. Review the real, privately rolled path before
+      // committing it. A duplicate confirm cannot roll another direction.
+      if(action.crowLostMode===undefined){
+        const staged=planNavigation(room,random);if(!staged)return null;
+        if(staged===room)return {...room,state:nextPlaybackRevision(room.state)};
+        return {...staged,state:nextPlaybackRevision(room.state)};
+      }
+      const pending=currentNavigationPlan(room);
+      const requested=room.state.proposedRoute??[room.state.proposal];
+      const route=action.crowLostMode==='rolled'?pending?.route:action.crowLostMode==='override'?action.actualRoute:undefined;
+      if(!actualRouteValid(room,route)||route.length>requested.length)return null;
+      // The Ref can stop at an actually recognized place or override an
+      // impossible frontier result; this is a private adjudication, not a
+      // re-roll or a new guest proposal.
+      room=clearNavigationPlan(room);
+      const actualState={...room.state,proposal:route[0],proposedRoute:route.length===1?undefined:route};
+      changedState=applyAction(room.cells,actualState,action,true);
+      if(!changedState)return null;
+      room={...room,state:actualState};
+
+    }else if(action.crowLostMode!==undefined){
+      // Orientation restored at journey start. The private rolled path is no
+      // longer applicable: preserve the original proposal and ask the Ref to
+      // confirm ordinary travel; do not silently commit a different path.
+      return {...clearNavigationPlan(room),state:nextPlaybackRevision(room.state)};
+    }
   }
+  if(!changedState)return null;
   const state = {...changedState, ...(action.kind==='confirm'&&room.state.mapMode==='crows'&&{lastArrival:{fromBasis:room.routeInputRevision??0,toBasis:changedState.revision,serial:room.expedition?.procedure?.serial??1}}),proposalRevision: changedState.proposal === null ? undefined
     : proposes ? changedState.revision : room.state.proposalRevision,
     proposalOwner:changedState.proposal===null?undefined:proposes?proposalActor?.id:room.state.proposalOwner};
-  if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state,routeInputRevision:state.revision};
+  if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...(proposes||action.kind==='cancel'?clearNavigationPlan(room):room), state,routeInputRevision:state.revision};
   const selectedCalendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
   const calendar=selectedCalendar&&preserveVttVillageCycle(selectedCalendar,undefined);
   if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;
@@ -2520,12 +2576,13 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     ? routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
     : [state.position];
   const history = room.overview?room.history:[...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
-  const updated = clearLocalMiasma(positions.reduce((observed, position) => remember(observed, position), {...room, state, history,routeInputRevision:state.revision, ...(calendar && {calendar})}),positions);
+  const updated = clearLocalMiasma(positions.reduce((observed, position) => remember(observed, position), {...clearNavigationPlan(room), state, history,routeInputRevision:state.revision, ...(calendar && {calendar})}),positions);
   if (action.kind !== 'confirm') return updated;
   if(room.state.mapMode==='crows'&&(room.expedition||room.heroCards?.length)){
     const {day}=pace(expeditionView(room));
     updated.expedition={...(room.expedition??{manual:0,km:8.04672,visible:true,clock:false,stores:[],assets:[],profiles:[]}),day:day.after};
     const p=updated.expedition.procedure;
+    if(p&&day.ready&&day.remaining===0)updated.expedition=finishNavigationDay(updated,p).expedition;
     if(p&&procedureEffects(p,room.expedition?.day?.mode??2).places){
       const traversed=positions.filter(pos=>room.cells.has(key(pos))&&!hiddenTravelHex(room,pos)).map(key);
       updated.expedition.procedure={...p,scoutedHexes:[...new Set([...(p.scoutedHexes??[]),...traversed])].slice(-4096)};
@@ -2538,7 +2595,11 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     updated.calendar=after;
     if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
   }
-  const {master:steps,guest:guestSteps} = describeMovement(room, updated, true);
+  const {master:steps,guest:observedSteps} = describeMovement(room, updated, true);
+  // A change of connected observation frame is not a known path between
+  // those frames. Apply the same rule to every Crows journey regardless
+  // of private Lost, so absence of precise history is not a spoiler.
+  const guestSteps=room.state.mapMode==='crows'&&room.overview&&!sameOverviewFrame(room,updated)?[]:observedSteps;
   const routeLineageId = room.routeLineageId ?? crypto.randomUUID();
   const routeJournal=appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps, guestSteps,
     captureHistoryContext(updated, historyActor ?? {role:'system'}, [room.state.position,...positions],

@@ -37,7 +37,8 @@ function modifierLabels(j:Journey,d:ReturnType<typeof travelDay>,ru:boolean){
    j.day!.terrain!==0&&(ru?'Местность ':'Terrain ')+signed(j.day!.terrain),
    j.day!.guide!==0&&(ru?'Поправка мастера ':'GM adjustment ')+signed(j.day!.guide),
    // Guests only see confirmed route state, never modifiers from unknown hexes.
-   !j.master&&!!j.roleGuide&&(ru?'Роли ':'Roles ')+signed(j.roleGuide),
+   !j.master&&!!j.roleGuide&&(ru?'Роли (план) ':'Roles (plan) ')+signed(j.roleGuide),
+   !j.master&&j.guideOutcomePrivate&&(ru?'Проверка проводника у мастера':'Guide check with GM'),
  ].filter(Boolean);
 }
 export function DayPassage({j,ru,edit}:Props&{edit:()=>void}){

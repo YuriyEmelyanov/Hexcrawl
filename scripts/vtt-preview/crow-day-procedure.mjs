@@ -1,3 +1,5 @@
+import {privateGuideOnly} from '../../src/crowsNavigation.ts';
+import {navigationFor,withNavigation,navigationalEffects,syncNavigationRoles,recoverNavigation,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
 import {createCrowTreasure,settleCrowTreasure} from './crow-treasure-room.mjs';
 import {villagePrepaid,consumeVillagePrepaid} from './crow-village-employment.mjs';
 import {hasMiasma,miasmaBit,miasmaPair,miasmaPairs,normalizeMiasma,useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
@@ -130,7 +132,7 @@ const roleValid=(roles,room)=>{
  roles.every(r=>!!cardBy(room,r.hero)&&r.targets.every(t=>t!==r.hero&&!!cardBy(room,t)));
 };
 const allRolesResolved=(p,room)=>p.roles.filter(r=>cardBy(room,r.hero)).every(r=>r.tier!==undefined);
-function resolveRole(room,p,a,random,tierOverride){
+function resolveRole(room,p,a,random,tierOverride,fixedFaces,privateNoRoll=false){
  const card=cardBy(room,a.hero),mode=room.expedition?.day?.mode??2;
  const effects=procedureEffects(p,mode);
  let faces,total,tier,weatherBanes=0;
@@ -138,7 +140,7 @@ function resolveRole(room,p,a,random,tierOverride){
  else if(!travelTasks[a.task].stats.length)tier=3;
  else{
   const stat=card.crow[a.stat];if(!Number.isFinite(stat))return null;
-  const sources=[a.edge,mode===1?1:mode===3?-1:0,miasmaEdgeCount(card.crow)];
+  const sources=[a.edge,mode===1?1:mode===3?-1:0,privateNoRoll?0:miasmaEdgeCount(card.crow)];
   const edge=sum(sources);
   const weather=room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null;
   weatherBanes=crowsWeatherRoleBanes(weather,taskGroup(a.task));
@@ -148,7 +150,7 @@ function resolveRole(room,p,a,random,tierOverride){
   const edges=weatherBanes?sources.reduce((n,x)=>n+Math.max(0,x),0):Math.max(0,edge);
   const banes=weatherBanes?sources.reduce((n,x)=>n+Math.max(0,-x),weatherBanes):Math.max(0,-edge);
   const {rollModifier,tierShift}=crowConditionRoll(card.crow,{edges,banes,modifier});
-  faces=roll(2,10,random);total=sum(faces)+rollModifier;
+  faces=fixedFaces??roll(2,10,random);total=sum(faces)+rollModifier;
   tier=crowAdjustedTier({groups:[{faces}],total},tierShift).tier;
  }
  const next={...a,tier,...(faces&&{faces,total,...(weatherBanes&&{weatherBanes})})};
@@ -157,6 +159,22 @@ function resolveRole(room,p,a,random,tierOverride){
   next.parts=tier===3?sum(roll(1,6,random)):0;
  }
  return next;
+}
+// On a subsequent day, the actual Guide task is only Back on Track.
+// Retain the guest's role intent and projected planning values; a private
+// Mind test is the actual rules result. A risky intent already supplied
+// hidden dice, so reuse those faces rather than rolling twice. The hidden
+// roll for a no-roll intent must not mutate public condition resources.
+function resolveNavigationCheck(room,p,random,guide=p.roles.find(a=>taskGroup(a.task)==='guide'&&a.tier!==undefined&&cardBy(room,a.hero))){
+ const n=navigationFor(room);
+ if(!n?.lost||n.sinceSerial>=p.serial||n.recovery?.serial===p.serial||!guide||room.expedition?.day?.spent||room.dungeon)return room;
+ const trial=guide.task==='backOnTrack'?guide:resolveRole(room,p,{hero:guide.hero,task:'backOnTrack',stat:'mind',targets:[],targetText:'',modifier:guide.modifier,edge:guide.edge},random,undefined,guide.faces,!guide.faces);
+ if(!trial?.faces||!trial.tier)return room;
+ const recovery={serial:p.serial,hero:guide.hero,tier:trial.tier,faces:trial.faces,total:trial.total};
+ const changed=withNavigation(room,{...n,recovery});
+ const settled=trial.tier===3?recoverNavigation(changed,changed.expedition.navigation,'start'):changed;
+ // The actual guide result is strictly GM-only, including the dice.
+ return restEvent(settled,'roll','Восстановить ориентировку · '+['','I','II','III'][trial.tier],'Back on track · '+['','I','II','III'][trial.tier],'gm',[rollRecord(2,10,trial.faces,trial.total-sum(trial.faces))]);
 }
 const itemKind=row=>{
  const k=row.gear?.itemId??row.gear?.catalogue;
@@ -223,7 +241,7 @@ function lodgingOptions(room,c,visit=activeCrowVillage(room)){
  return opts;
 }
 export function campPreview(room,p=baseProcedure(room)){
- const members=campMembers(room),activeRest=p.rest&&p.rest.phase!=='draft',cards=activeRest?members.cards.filter(c=>p.rest.members.includes(c.id)):members.cards,pets=activeRest?members.pets.filter(c=>p.rest.pets.includes(c.id)):members.pets,ids=new Set(cards.map(x=>x.id)),effects=procedureEffects(p,room.expedition?.day?.mode??2);
+ const members=campMembers(room),activeRest=p.rest&&p.rest.phase!=='draft',cards=activeRest?members.cards.filter(c=>p.rest.members.includes(c.id)):members.cards,pets=activeRest?members.pets.filter(c=>p.rest.pets.includes(c.id)):members.pets,ids=new Set(cards.map(x=>x.id)),effects=navigationalEffects(room,p);
  const carriedEntries=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
  const carried=carriedEntries.filter(r=>r.quantity>0&&ids.has(r.holder)&&itemKind(r)&&(itemKind(r)!=='gold'||carriedEntries.some(x=>x.id===r.containedIn&&x.holder===r.holder&&x.quantity>0&&x.gear?.coinPurse)));
  const remaining=new Map(carried.map(r=>[r.id,r.quantity]));let fresh=effects.food;
@@ -390,7 +408,7 @@ function restoreCard(card,row,camp,p){
 // subsequent recovery never re-allocates or re-debits those provisions.
 const restChoice=(p,key)=>p.rest?.plan[key]??{enabled:true,audience:'master'};
 function deriveRestPlan(room,p,rows=campMembers(room).cards.map(c=>({id:c.id,miasmaPermanent:c.crow.miasmaPermanent===1}))){
- const e=procedureEffects(p,room.expedition?.day?.mode??2),plan=[];
+ const e=navigationalEffects(room,p),plan=[];
  const push=(key,kind,extra={})=>plan.push({key,kind,...restChoice(p,key),...extra});
  function event(key,kind){
   push(key,kind);
@@ -495,6 +513,7 @@ function resumeDungeonAfterRest(room){
  return clock?{...room,dungeonClock:clock}:room;
 }
 function finishRest(room,p){
+ room=clearNavigationPlan(finishNavigationDay(room,p));
  // Only snapshot-fed members can recover. Newly acquired food after the
  // start is not charged implicitly; transfer/recovery is a GM decision.
  const preview=campPreview(room,p);
@@ -549,7 +568,7 @@ function autoWeather(room,check){
 function continueRest(room,p,random){
  if(!isRestActive(p))return null;
  const blocked=id=>p.rest.magicBlocked?.includes(id)||crowRestBlocked(cardBy(room,id)?.crow);
- const effects=procedureEffects({...p,camp:{...p.camp,activities:Object.fromEntries(Object.entries(p.camp.activities).filter(([hero])=>!blocked(hero)))}},room.expedition?.day?.mode??2);
+ const effects=navigationalEffects(room,{...p,camp:{...p.camp,activities:Object.fromEntries(Object.entries(p.camp.activities).filter(([hero])=>!blocked(hero)))}});
  if(p.rest.phase==='miasma')return advanceMiasma(room,p,random);
  // A previously resolved role can add another camp test; schedule checks
  // at two-hour increments (bounded by the actual camp duration).
@@ -606,7 +625,8 @@ export function prepareCrowTravelDay(room,{random=Math.random}={}){
  }
  if((room.expedition.day?.spent??0)>0)return next;
  let p=baseProcedure(next);
- const effects=procedureEffects(p,next.expedition.day?.mode??2);
+ next=resolveNavigationCheck(next,p,random);
+ const effects=navigationalEffects(next,p);
  const count=p.checks.filter(c=>c.kind==='travel').length;
  if(count>=effects.travelChecks)return next;
  p={...p,checks:[...p.checks]};
@@ -627,11 +647,27 @@ export function prepareCrowTravelDay(room,{random=Math.random}={}){
  }
  return validDayProcedure(p)?{...next,expedition:{...next.expedition,procedure:p},state:nextPlaybackRevision(next.state)}:null;
 }
-const roleOps=new Set(['crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-all','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay','crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler']);
+const roleOps=new Set(['crow-navigation-recover','crow-navigation-end','crow-navigation-override','crow-pace','crow-miasma-draft','crow-miasma-apply','crow-miasma-cancel','crow-miasma-edge','crow-miasma-spend-edge','crow-role-reset','crow-role','crow-role-roll','crow-roles-all','crow-role-override','crow-role-claim','crow-check','crow-check-all','crow-check-suggest','crow-check-battle','crow-check-done','crow-adjust','crow-camp-set','crow-interrupt','crow-resist','crow-resist-ack','crow-resist-aid','crow-resist-item','crow-confirm-camp','crow-camp-request','crow-camp-cancel','crow-camp-plan','crow-camp-continue','crow-wages-pay','crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler']);
 export const isCrowDayAction=a=>a.kind==='expedition'&&roleOps.has(a.op);
 export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,now=Date.now}={}){
  if(!hasPositions(room)||room.state.mapMode!=='crows'||!room.expedition)return null;
  const current=baseProcedure(room);
+ if(a.op==='crow-navigation-override'){
+  const n=navigationFor(room),r=n?.recovery;
+  if(!master||room.dungeon||isRestActive(current)||a.serial!==current.serial||a.revision!==room.state.revision||!r||r.serial!==current.serial||
+    room.expedition.day?.spent||!int(a.tier,1,3)||!n.lost&&n.reason!=='start')return null;
+  const {plan:_plan,...ongoing}=n;
+  const next=withNavigation(room,{...ongoing,recovery:{...r,tier:a.tier},lost:a.tier!==3,...(a.tier===3?{reason:'start'}:{reason:undefined})});
+  return {...next,state:nextPlaybackRevision(room.state)};
+ }
+ if(a.op==='crow-navigation-recover'||a.op==='crow-navigation-end'){
+  const n=navigationFor(room);
+  if(!master||!n?.lost||room.dungeon||isRestActive(current)||a.serial!==current.serial||a.revision!==room.state.revision)return null;
+  if(a.op==='crow-navigation-recover'&&!['map','landmark','npc','gm'].includes(a.reason))return null;
+  if(a.op==='crow-navigation-end'&&!(n.recovery?.serial===current.serial&&n.recovery.tier===2&&room.expedition.day?.spent>0))return null;
+  const next=recoverNavigation(room,n,a.op==='crow-navigation-end'?'end':a.reason);
+  return {...next,state:nextPlaybackRevision(room.state)};
+ }
  if(['crow-treasure-roll','crow-treasure-settle','crow-treasure-traveler'].includes(a.op)){
   if(!master||a.revision!==room.state.revision||a.serial!==current.serial)return null;
   let next;
@@ -688,14 +724,14 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
  if(!master&&['crow-camp-request','crow-camp-cancel'].includes(a.op)&&!guestHero)return null;
  if(isRestActive(current)&&!['crow-camp-continue','crow-interrupt','crow-check-suggest','crow-check-done','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-camp-set'].includes(a.op))return null;
  let p={...current,roles:[...current.roles],checks:[...current.checks],camp:{...current.camp}};
- const mode=room.expedition?.day?.mode??2;let effects=procedureEffects(p,mode);
+ const mode=room.expedition?.day?.mode??2;let effects=navigationalEffects(room,p);
  const heroIds=new Set(activeCards(room).map(c=>c.id));
  const updateCrow=(c,next)=>{room={...room,heroCards:room.heroCards.map(x=>x.id===c.id?{...x,crow:next,revision:x.revision+1}:x)};};
  // Actual role dice are GM-only: guide failure can reveal that the party is lost.
  const recordRole=(c,r)=>{if(!r.faces)return;const tier=['','I','II','III'][r.tier],task=travelTasks[r.task];const ru=r.weatherBanes===2?' · двойная помеха: погода':r.weatherBanes===1?' · помеха: погода':'',en=r.weatherBanes===2?' · double bane: weather':r.weatherBanes===1?' · bane: weather':'';room=restEvent(room,'roll',c.name+' · '+task.ru+' · '+tier+ru,c.name+' · '+task.en+' · '+tier+en,'gm',[rollRecord(2,10,r.faces,r.total-sum(r.faces))]);};
  const unresolved=()=>orderedRoles(p).filter(x=>x.tier===undefined&&cardBy(room,x.hero));
  const scoutTreasure=resolved=>{if(resolved.task!=='treasure'||resolved.tier<2)return true;const next=createCrowTreasure(room,{kind:'minor',recipient:resolved.hero,source:'scout:'+p.serial+':'+resolved.hero,random});if(!next)return false;room=next;return true;};
- const resolveOne=target=>{const resolved=resolveRole(room,p,target,random);if(!resolved)return false;p.roles=p.roles.map(x=>x===target?resolved:x);const c=cardBy(room,target.hero);recordRole(c,resolved);if(resolved.faces&&miasmaEdgeCount(c.crow))updateCrow(c,useMiasmaEdges(c.crow));return scoutTreasure(resolved);};
+ const resolveOne=target=>{const resolved=resolveRole(room,p,target,random);if(!resolved)return false;p.roles=p.roles.map(x=>x===target?resolved:x);const c=cardBy(room,target.hero),privateGuide=taskGroup(resolved.task)==='guide'&&privateGuideOnly(navigationFor(room),p);if(!privateGuide)recordRole(c,resolved);if(taskGroup(resolved.task)==='guide')room=resolveNavigationCheck(room,p,random,resolved);if(resolved.faces&&miasmaEdgeCount(c.crow))updateCrow(c,useMiasmaEdges(c.crow));return scoutTreasure(resolved);};
  const resolvePending=()=>{for(const target of unresolved())if(!resolveOne(target))return false;return true;};
  if(a.op==='crow-camp-request'){
   p.checks=p.checks.filter(c=>c.kind==='travel');p.camp={...p.camp,resist:{},...(room.dungeon&&{outdoors:false,conceal:false,miasma:false,miasmaChosen:true,advanceDate:false,feed:'stock',lodging:{},dungeonCheckMinute:p.camp.hours*30,afterThreeDT:false})};
@@ -810,7 +846,8 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   p[a.field]=a.value;
  }else if(a.op==='crow-check'){
   if(a.kindOf!=='travel'||p.checks.some(c=>c.kind===a.kindOf&&!c.done))return null;
-  if(!allRolesResolved(p,room)){if(!resolvePending())return null;effects=procedureEffects(p,mode);}
+  if(!allRolesResolved(p,room)){if(!resolvePending())return null;}
+  room=syncNavigationRoles(room,p,current);room=resolveNavigationCheck(room,p,random);effects=navigationalEffects(room,p);
   const kind=a.kindOf, max=kind==='travel'?effects.travelChecks:kind==='camp'?effects.campChecks:effects.shelter?1:0;
   if(p.checks.filter(c=>c.kind===kind).length>=max||kind==='camp'&&(!p.camp.outdoors||p.checks.filter(c=>c.kind==='travel'&&c.done).length<effects.travelChecks))return null;
   if(kind==='camp'&&effects.shelter&&!p.checks.some(c=>c.kind==='shelter'&&c.done))return null;
@@ -952,10 +989,12 @@ export function changeCrowDay(room,a,master,controlled=[],{random=Math.random,no
   const heroCards=inventory?retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary):room.heroCards;
   room={...room,inventory,heroCards};
   if(room.dungeon){const clock=room.dungeonClock;room=applyDungeonMagicOverflow(room,random);room={...room,dungeonClock:{...clock,runningSince:null,elapsedMs:(clock.durationMinutes??30)*60000}};}
+  room=finishNavigationDay(room,p);
   room=restEvent(room,'start','Отдых начат','Rest started');
   return continueRest(room,p,random);
 
  }
  if(!validDayProcedure(p))return null;
+ room=syncNavigationRoles(room,p,current);
  return {...room,expedition:{...room.expedition,procedure:p},state:nextPlaybackRevision(room.state)};
 }
