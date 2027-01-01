@@ -16903,7 +16903,7 @@ export function App() {
   battleQuick.current=(participant,scene)=>{
     if(vttAsPlayer||!vttView||participant.kind!=='hero'||!participant.heroId)return undefined;
     const card=vttView.heroCards?.find(card=>card.id===participant.heroId);
-    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,
+    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,actionRecord:vttView.crowItemActivations?.find(r=>r.heroId===card?.id),
       send:({kind,...details})=>executeBattle.current(kind,details)});
   };
   useLayoutEffect(()=>{

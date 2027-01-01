@@ -1375,11 +1375,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    const quickActions=availableActions.filter(item=>!item.group||item.group==='quick');
    if(p.position)for(const item of quickActions){
-    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
+    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,item.castingChoice?(ru?'Проверка заклинания выполнена.':'Casting test rolled.'):(active()?x.actionSent:x.privateResult));},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious&&!item.allowUnconscious,false);
     if(item.detail)b.title=item.detail;
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
     if(!active()&&!item.block)b.title=master()?x.privateRoll:x.shareBattle;
-    if(unconscious)b.title=crowConditionName('Unconscious',ru);
+    if(unconscious&&!item.allowUnconscious)b.title=crowConditionName('Unconscious',ru);
     actions.append(b);
    }
    if(classicActionsMenu)actions.append(classicActionsMenu);

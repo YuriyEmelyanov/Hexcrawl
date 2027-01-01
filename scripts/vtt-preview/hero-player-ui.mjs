@@ -1181,7 +1181,7 @@ export function setupHeroAccess(path, headers, fragment, {
   // changes roster ownership, and no private map data is added to the hero view.
   activeAccess.observeWorld = next => { const changed=Boolean(displayedWorld?.dungeonInside)!==Boolean(next?.dungeonInside)||(displayedWorld?.proposal!=null)!==(next?.proposal!=null);displayedWorld=next&&{position:!!next.position,routeBasis:next.routeBasis,proposal:next.proposal,dungeonInside:next.dungeonInside,weather:next.weather??null};if(changed)renderRoster(); };
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
-  activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
+  activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision,actionRecords} : undefined;
   activeAccess.battleHeroAction = command => {
     if (!authorized || !token || !command || !['crow-activate-item','crow-combat-action','edit-assigned-hero','inventory-set-defense','classic-use-item'].includes(command.kind)) return false;
     return submitAction(command,applyProjection,tr('Карточка изменилась. Повторите действие.','The card changed. Try again.'),tr('Действие не подтверждено.','Action not confirmed.'),true);

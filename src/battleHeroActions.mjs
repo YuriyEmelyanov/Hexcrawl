@@ -4,7 +4,7 @@ import {crowBowRangeTraits,crowOwnedTraits} from '../scripts/vtt-preview/crow-tr
 import {crowBasicActions} from '../scripts/vtt-preview/crow-basic-combat.mjs';
 import {crowWoundCount,crowWoundCapacity} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowEquipment} from '../scripts/vtt-preview/crow-equipment.mjs';
-import {crowItemActivationPlan,crowSpellbookRecipe} from '../scripts/vtt-preview/crow-item-activation.mjs';
+import {crowItemActivationPlan,crowSpellbookRecipe,crowSpellEffortEligible} from '../scripts/vtt-preview/crow-item-activation.mjs';
 import {crowPlacement,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs';
 import {crowInlineChange} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {crowAmmoCapacity,crowAmmoId,crowWeaponRecipe} from '../scripts/vtt-preview/crow-weapon-recipes.mjs';
@@ -29,7 +29,7 @@ function classicControls(card,holders,language) {
 
 /** Uses only the already-authorized character sheet projection. This is not a
  * permission check: the existing room handlers remain authoritative. */
-export function battleHeroControls(card,inventory,language,classicInventory) {
+export function battleHeroControls(card,inventory,language,classicInventory,actionRecord) {
   if(!card||card.archived)return;
   if(classicInventory)return classicControls(card,classicInventory,language);
   const crow=card.crow;
@@ -50,7 +50,7 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
   });
   const extraGuard=hirelingGuard(crow,carried);
   if(extraGuard)defense.push({kind:'crow-hireling-defense',id:card.id+':guard',label:or(ru,'Защита оружия','Weapon defense'),current:extraGuard.current,max:extraGuard.max,card});
-  const actions=carried.flatMap(row=>{
+  const actions=(!actionRecord?.pendingId?carried:[]).flatMap(row=>{
     if(!anchors.get(row.id)?.startsWith('hand:'))return [];
     const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
     if(!weapon&&!spell)return [];
@@ -67,9 +67,14 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
       const hasAmmo=!weapon?.ammo||carried.some(item=>anchors.get(item.id)?.startsWith('belt:')&&
         crowAmmoId(item.gear)===weapon.ammo&&(item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
       const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!actionPlan?'unconfigured':undefined;
-      return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(block&&{block})};
+      return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(spell&&crowSpellEffortEligible(crow,spell)&&{castingChoice:true}),...(block&&{block})};
     });
   });
+  if(actionRecord?.pendingId){
+    const tier=actionRecord.activation.tier,pendingId=actionRecord.pendingId;
+    if(actionRecord.canEffort)actions.push({kind:'crow-cast-decision',id:'cast:effort',heroId:card.id,pendingId,effort:true,label:or(ru,'Усилие −1 · ступень ','Effort −1 · tier ')+(tier+1)});
+    actions.push({kind:'crow-cast-decision',id:'cast:keep',heroId:card.id,pendingId,effort:false,allowUnconscious:true,label:or(ru,'Оставить ступень ','Keep tier ')+tier});
+  }
   actions.push(...crowBasicActions(card,inventory,language).map(a=>({kind:'crow-combat',id:'base:'+a.id+':'+(a.entryId??''),heroId:card.id,actionId:a.id,entryId:a.entryId,label:a.name[language==='ru'?'ru':'en'],detail:a.detail[language==='ru'?'ru':'en'],group:a.group})));
   return {stamina,defense,wounds:{current:crowWoundCount(crow),max:crowWoundCapacity},vitals:[],actions};
 }
@@ -80,6 +85,7 @@ export function battleHeroCommand(control,value,{master,revision,battleSceneId,b
   const envelope={revision,requestId};
   const scene=battleSceneId===undefined?{}:{battleSceneId,battleSceneStatus};
   if(control.kind==='crow-combat')return {kind:'crow-combat-action',...envelope,...scene,id:control.heroId,actionId:control.actionId,...(control.entryId&&{entryId:control.entryId})};
+  if(control.kind==='crow-cast-decision')return {kind:'crow-activate-item',...envelope,...scene,id:control.heroId,pendingId:control.pendingId,effort:control.effort};
   if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,...scene,id:control.heroId,entryId:control.entryId,
     ...(control.mode&&{mode:control.mode}),...(control.reloaded&&{reloaded:true})};
   if(control.kind==='classic-basic')return {kind:'classic-use-item',...envelope,...scene,heroId:control.heroId,basicActionId:control.basicActionId,language:control.language};
@@ -99,8 +105,8 @@ export function battleHeroCommand(control,value,{master,revision,battleSceneId,b
   }
 }
 
-export function battleHeroQuick(card,inventory,language,classicInventory,{master,revision,battleSceneId,battleSceneStatus,send}){
-  const controls=battleHeroControls(card,inventory,language,classicInventory);
+export function battleHeroQuick(card,inventory,language,classicInventory,{master,revision,battleSceneId,battleSceneStatus,send,actionRecord}){
+  const controls=battleHeroControls(card,inventory,language,classicInventory,actionRecord);
   if(!controls)return;
   async function submit(control,value){
     const command=battleHeroCommand(control,value,{master,revision,battleSceneId,battleSceneStatus});
@@ -108,5 +114,5 @@ export function battleHeroQuick(card,inventory,language,classicInventory,{master
   }
   const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});
   return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),wounds:controls.wounds,vitals:controls.vitals.map(field),
-    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,group:control.group,detail:control.detail,run:()=>submit(control)}))};
+    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,group:control.group,detail:control.detail,castingChoice:control.castingChoice,allowUnconscious:control.allowUnconscious,run:()=>submit(control)}))};
 }

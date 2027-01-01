@@ -489,7 +489,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
           const context=heroContext?.();
           if(!context)return undefined;
           const card=context.cards.find(card=>card.id===participant.heroId);
-          return battleHeroQuick(card,context.inventory,language,context.classicInventory,{master:false,revision:context.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,send:sendHero});
+          return battleHeroQuick(card,context.inventory,language,context.classicInventory,{master:false,revision:context.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,actionRecord:context.actionRecords?.find(r=>r.heroId===card.id),send:sendHero});
         }});
       const toast=mountBattleToast(board,chatHost,workspace.openChat);
       battleToast=toast;
