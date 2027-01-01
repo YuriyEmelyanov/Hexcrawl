@@ -298,7 +298,7 @@ export function canRetryCrowRestConfirm(a,before,after){
 // A guest's optional, reversible draft inputs can be rebased once after a
 // definitive stale revision. A fresh ID distinguishes cancellation/reopening
 // the same day at the same hex. Never retry a confirm, roll or resource debit.
-const restDraftFields=new Set(['activities','activityTarget','watchHours','lodging','food','wounds','miasmaWound2']);
+const restDraftFields=new Set(['activities','activityTarget','watchHours','lodging','food','wounds','miasmaWound2','craftChoice','craftSurplus']);
 // A dungeon rest draft's GM encounter timing/exposure is independent of
 // guest-owned activity edits, but only within the same dungeon and draft.
 export const isDungeonRestSetting=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&(a.field==='miasma'?typeof a.value==='boolean':a.field==='dungeonCheckMinute'&&Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=1440);
@@ -317,7 +317,7 @@ export function dungeonRestSettingRebase(a,before,after){
 }
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 export const isCrowRestDraftChoice=a=>a?.kind==='expedition'&&a.op==='crow-camp-set'&&restDraftFields.has(a.field)&&uuid(a.hero)&&
- (a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:['wounds','miasmaWound2'].includes(a.field)?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=10:a.field==='food'?['stock','equivalent','none'].includes(a.value):a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');
+ (a.field==='craftSurplus'?typeof a.value==='boolean':a.field==='watchHours'?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=24:['wounds','miasmaWound2'].includes(a.field)?Number.isSafeInteger(a.value)&&a.value>=0&&a.value<=10:a.field==='food'?['stock','equivalent','none'].includes(a.value):a.field==='activityTarget'?a.value===''||uuid(a.value):a.field==='lodging'?a.value===''||(['inn','home','guild'].includes(a.value)&&uuid(a.visitId)):typeof a.value==='string');
 
 // Only the guest projection is accepted; master edits have their own authority
 // and do not silently reuse this narrower own-row rebase policy.
@@ -327,7 +327,7 @@ export function bindCrowRestDraftChoice(a,j){
 }
 const ownDraft=(j,id)=>j?.procedureRest?.own?.find(h=>h.id===id);
 const ownDraftInputs=h=>h&&{activity:h.activity,activityTarget:h.activityTarget??'',activityHours:h.activityHours,watchHours:h.watchHours,
- sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,plannedRations:h.plannedRations,choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo,hireling:!!h.hireling,repairChoices:h.repairChoices??[]};
+ sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,plannedRations:h.plannedRations,choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo,hireling:!!h.hireling,repairChoices:h.repairChoices??[],craftChoice:h.craftChoice??'',craftChoices:h.craftChoices??[],craftSurplus:!!h.craftSurplus};
 export function canRetryCrowRestDraftChoice(a,before,after){
  if(!isCrowRestDraftChoice(a)||before?.master!==false||after?.master!==false||serial(before)!==a.serial||serial(after)!==a.serial||
   !uuid(a.draftId)||before.procedureRest?.draftId!==a.draftId||after.procedureRest?.draftId!==a.draftId||
@@ -346,6 +346,8 @@ export function canRetryCrowRestDraftChoice(a,before,after){
   if(!same(lodging(old),lodging(fresh)))return false;
   return a.value===''?!!old.lodging:old.lodgingVisit===a.visitId&&fresh.lodgingVisit===a.visitId&&!!old.lodgings?.includes(a.value)&&!!fresh.lodgings?.includes(a.value);
  }
+ if(a.field==='craftSurplus')return old.activity==='craft';
+ if(a.field==='craftChoice')return a.value===''||old.craftChoices?.some(r=>r.key===a.value);
  const target=a.field==='activityTarget'?a.value:old.activityTarget;
  if(!target)return true;
  // A repair target is a real item in the actor's private choices; tending

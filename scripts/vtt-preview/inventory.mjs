@@ -1,3 +1,4 @@
+import {validCrowCraftProgress,crowCraftRecipe} from './crow-crafting-recipes.mjs';
 import {validTreasureFind} from './crow-treasure-room.mjs';
 import {readClassicEntry,readClassicSlotMetadata} from './classic-inventory.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
@@ -96,6 +97,12 @@ export function readStoredInventory(value, heroCards, classic=false) {
     const treasureFind=entry.treasureFind;
     if(treasureFind!==undefined&&(classic||!validTreasureFind(treasureFind)))throw Error('Invalid treasure find');
     const gear = entry.gear;
+    if(gear?.craft!==undefined){
+      const base=validCrowCraftProgress(gear.craft)&&crowPT3BaseItemById(crowCraftRecipe(gear.craft.recipe).id);
+      if(classic||!base||entry.quantity>1||gear.width!==base.slots||gear.stack!==base.stack||
+        entry.cardId!==undefined||entry.containedIn!==undefined||gear.itemId!==undefined||
+        Object.keys(gear).some(k=>!['width','stack','craft'].includes(k)))throw Error('Invalid unfinished craft');
+    }
     if(gear?.itemId!==undefined){
       const base=crowPT3BaseItemById(gear.itemId);
       if(!base?.stack||!base?.slots||gear.stack!==base.stack||gear.width!==base.slots||entry.quantity>base.stack||
@@ -117,7 +124,7 @@ export function readStoredInventory(value, heroCards, classic=false) {
       throw new Error('Invalid purse contents');
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
-      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
+      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.craft&&{craft:{...gear.craft}}),...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.lightDice!==undefined&&{lightDice:gear.lightDice}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
       ...(entry.containedIn && {containedIn:entry.containedIn}), ...(treasureFind&&{treasureFind}), ...(dungeonFind&&{dungeonFind:{dungeonId:dungeonFind.dungeonId,turn:dungeonFind.turn,...(dungeonFind.greedEligibility&&{greedEligibility:dungeonFind.greedEligibility}),...(dungeonFind.pointId&&{pointId:dungeonFind.pointId})}}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {
@@ -310,6 +317,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
   const entry = adding ? undefined : inventory.entries.find(({id}) => id === action.entryId);
   const source = adding ? action.holder : entry?.holder;
   if (!holders.has(source) || !canManage(source)) return null;
+  if(entry?.gear?.craft&&kind==='inventory-link')return null;
   if (kind !== 'inventory-link' && entry && available(entry) < quantity) return null;
   if ((transferring || placing) && !holders.has(action.holder)) return null;
   if (crows && entry?.containedIn && kind!=='inventory-spend') return null;
