@@ -45,7 +45,17 @@ for(const tier of [2,3]){
   assert.doesNotMatch(await a.locator('body').innerText(),/GM PRIVATE TIME/);assert.doesNotMatch(await b.locator('body').innerText(),/ПЕЩЕРНЫЙ МЕДВЕДЬ|GM PRIVATE TIME/);
   await gm.reload();await tab(gm,'hexcrawl');await dayBtn(gm,'Встречи').click();
   await panel().locator('[data-crow-track-plan]').filter({hasText:timing}).waitFor();
-  if(tier===2){await tab(a,'hexcrawl');await clickVttNeighbor(a,0);}
+  // Reloading the GM temporarily tears down the guest relay. Reconnect both
+  // clients and require the current role/interactive map, not a stale shell.
+  await Promise.all([a.reload(),b.reload()]);
+  for(const guest of [a,b]){
+   await tab(guest,'hexcrawl');await guest.locator('#map[aria-busy=false]').waitFor();
+   await guest.waitForFunction(()=>!!document.querySelector('[data-room-layer]')?.getScreenCTM()&&!!document.querySelector('#position')?.value);
+   assert.equal(await guest.locator('[data-crow-track-encounter]').count(),0);
+   assert.doesNotMatch(await guest.locator('body').innerText(),/GM PRIVATE TIME/);
+  }
+  await dayBtn(a,'Роли').click();await roleRow(a,'Ada').locator('.cp-role-result').filter({hasText:tier===2?'Ступень II':'Ступень III'}).waitFor();
+  if(tier===2){await clickVttNeighbor(a,0);}
   await day(gm).locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-confirm]:enabled').waitFor();await gm.locator('[data-vtt-confirm]:enabled').click();
   await gm.locator('[data-vtt-party="'+dest+'"]').waitFor();for(const guest of [a,b])await guest.getByText('Ada, Bram Пройдено 1 · осталось 2',{exact:true}).first().waitFor();
   await day(gm).locator('[data-hexcrawl-local-tab=camp]').click();assert.equal(await dayBtn(gm,'Только следующий день без отдыха').isDisabled(),true);
