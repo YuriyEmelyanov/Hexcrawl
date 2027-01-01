@@ -30,12 +30,12 @@
     "weight_set_ref": null,
     "head_semantics": "Last full historical profile measurement, not latest deployed source",
     "latest_verified_deployment": {
-      "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
-      "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
-      "evidence_ref": "agent-work/evidence/releases/2026-12-31-pr598/PRODUCTION.md",
-      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr598-scoped-evidence.json",
-      "profile_measurement": "not rerun whole profile on this head",
-      "verified_utc": "2026-12-31T10:25:32.692Z"
+      "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+      "evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
+      "profile_measurement": "not rerun whole profile on this head; 12 Crows subcases accepted before release, Classic no credit",
+      "verified_utc": "2027-01-01T19:47:34.973Z"
     }
   },
   "candidates": [
@@ -283,12 +283,61 @@
       "production_credit": false,
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
+    },
+    {
+      "pr": 604,
+      "head": "f178c04165e0fbf499daac13621c68366c4c08ca",
+      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+      "main_merge": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+      "channel": "verified_production",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
+      "status": "Exact public deploy success, 5/5 actual hashes match",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 9,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 12,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 12,
+          "work_units": 7
+        },
+        "CLASSIC": {
+          "scope_after": {
+            "PASS": 0,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          }
+        }
+      },
+      "test_alignment": {
+        "runtime_equivalent": true,
+        "private_archive_matched": 586,
+        "check_run": 53177534815,
+        "focused": "204/204",
+        "rest_independent": "165/165",
+        "xp_independent": "99/99",
+        "prior_integrated_browser": "11/11",
+        "last_fixture": "2/2 strict, no runtime changes",
+        "full_ci": "PASS"
+      },
+      "public_deploy_run": 53180539887,
+      "production_credit": true,
+      "production_evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json"
     }
   ],
   "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
   "legacy_score_unchanged": true,
   "publication_authorization_changed": false,
-  "latest_reconciliation_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-product-reconciliation-greed.json",
+  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
   "active_candidate": {
     "pr": 608,
     "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
@@ -342,54 +391,6 @@
     "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
   },
   "active_candidates": [
-    {
-      "pr": 604,
-      "head": "f178c04165e0fbf499daac13621c68366c4c08ca",
-      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
-      "main_merge": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
-      "channel": "accepted_private_v4_merged_awaiting_public_verification",
-      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
-      "status": "Owner accepted exact v4, exact full CI PASS, main merged. Public deploy still in progress; last verified production remains #598.",
-      "scope_counts": {
-        "CROWS": {
-          "scope_before": {
-            "PASS": 0,
-            "PARTIAL": 3,
-            "FAIL": 9,
-            "NOT_RUN": 0
-          },
-          "scope_after": {
-            "PASS": 12,
-            "PARTIAL": 0,
-            "FAIL": 0,
-            "NOT_RUN": 0
-          },
-          "unique_case_ids": 12,
-          "work_units": 7
-        },
-        "CLASSIC": {
-          "scope_after": {
-            "PASS": 0,
-            "PARTIAL": 0,
-            "FAIL": 0,
-            "NOT_RUN": 0
-          }
-        }
-      },
-      "test_alignment": {
-        "runtime_equivalent": true,
-        "private_archive_matched": 586,
-        "check_run": 53177534815,
-        "focused": "204/204",
-        "rest_independent": "165/165",
-        "xp_independent": "99/99",
-        "prior_integrated_browser": "11/11",
-        "last_fixture": "2/2 strict, no runtime changes",
-        "full_ci": "PASS"
-      },
-      "public_deploy_run": 53180539887,
-      "production_credit": false
-    },
     {
       "pr": 608,
       "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
@@ -449,7 +450,8 @@
     "new_assessment_refs": [
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json"
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json"
     ],
     "scoped_progress": {
       "accepted_604": {
@@ -464,7 +466,8 @@
           },
           "work_units": 7
         },
-        "CLASSIC": "0 newly measured"
+        "CLASSIC": "0 newly measured",
+        "channel": "verified_production"
       },
       "candidate_608": {
         "CROWS": {
@@ -1386,10 +1389,11 @@
         "P04.2",
         "H05.3"
       ],
-      "state": "accepted_model_evidence_recorded",
+      "state": "verified_production",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
-      "action": "Check actual app and asset hashes against accepted private v4; update only production deployment pointer on match. Do not copy candidate score to full profile.",
-      "blocking": true
+      "action": "Complete: 5/5 actual web hashes match, full CI and deployment successful.",
+      "blocking": false,
+      "production_evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json"
     },
     {
       "order": 3,
