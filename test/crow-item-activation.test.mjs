@@ -458,3 +458,12 @@ test('pending saved roll validation rejects malformed or contradictory records w
  for(const invalid of [{...row,castPending:null},{...row,castPending:{...row.castPending,tierShift:2}},{...row,activation:{...row.activation,tier:2}},{...row,castResolution:'a'.repeat(64)}])assert.equal(readRollHistory([invalid]),null);
  assert.equal(readRollHistory([row,{...row,id:'b'.repeat(64)}]),null);assert.ok(readRollHistory([row]));
 });
+
+test('corrupt pending save cannot invent Mind/healing bonus or attach a cast decision to a weapon',async()=>{
+ const p=await activateCrowItem(casterFixture(),action,true,options(4,5,6));const row=structuredClone(p.rollHistory[0]);
+ for(const mod of [{modifier:99,healingBonus:99},{modifier:1,healingBonus:99},{modifier:3,healingBonus:3,tierShift:1}])assert.equal(readRollHistory([{...row,castPending:{...row.castPending,...mod}}]),null);
+ const a=await activateCrowItem(roomFixture(),{...action,entryId:knifeId,mode:'melee'},true,options(6,7));assert.equal(readRollHistory([{...a.rollHistory[0],castResolution:'a'.repeat(64)}]),null);
+ // The legitimate ±2 condition modifier remains restorable; exact base and
+ // tier are preserved when a double bane/edge adjusts the tier instead.
+ const blessed=casterFixture();blessed.heroCards[0].crow.Blessed=1;const good=await activateCrowItem(blessed,action,true,options(4,5,6));assert.ok(readRollHistory(good.rollHistory));
+});

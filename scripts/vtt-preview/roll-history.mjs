@@ -98,10 +98,12 @@ export function readRollHistory(value) {
     if(pending!==undefined){
       if(!pending||typeof pending!=='object'||Array.isArray(pending)||!activation||activation.effect!=='spell-pending'||!row.activationHeroId||resolution!==undefined||Object.keys(pending).some(k=>!['modifier','tierShift','serial','healingBonus'].includes(k))||!Number.isInteger(pending.modifier)||pending.modifier< -1||pending.modifier>99||![-1,0,1].includes(pending.tierShift)||!Number.isSafeInteger(pending.serial)||pending.serial<0||!Number.isInteger(pending.healingBonus)||pending.healingBonus<0||pending.healingBonus>99||rolls.length!==2||rolls[0].groups.length!==1||rolls[0].groups[0]?.sides!==10||rolls[0].groups[0]?.faces.length!==2||!/^2d10(?:[+-]\d+)?$/.test(rolls[0].formula)||rolls[1].formula!=='1d6'||activation.remainingUsageDice!==Number(rolls[1].total>2))return null;
       const rolled=crowAdjustedTier(rolls[0],pending.tierShift),key=row.activationHeroId+':'+row.visibility;
-      if(rolled.doom||rolled.critical||rolled.tier!==activation.tier||pendingKeys.has(key))return null;
+      const diceModifier=rolls[0].total-rolls[0].groups[0].faces.reduce((sum,n)=>sum+n,0),delta=diceModifier-pending.modifier;
+      const validBonus=pending.healingBonus===0||activation.item==='Spellbook · minor healing'&&pending.healingBonus===Math.max(1,pending.modifier);
+      if(rolled.doom||rolled.critical||rolled.tier!==activation.tier||pendingKeys.has(key)||!validBonus||!(pending.tierShift===0?[-2,0,2].includes(delta):delta===0))return null;
       pendingKeys.add(key);
     }
-    if(activation?.effect==='spell-pending'&&!pending||resolution!==undefined&&(!activation||pending||!digestPattern.test(resolution)))return null;
+    if(activation?.effect==='spell-pending'&&!pending||resolution!==undefined&&(!activation||pending||activation.mode!==undefined||!crowSpellbookRecipe({itemId:activation.item==='Spellbook · minor healing'?minorHealingBookId:activation.item,stack:1})||!digestPattern.test(resolution)))return null;
     const opponentAction=row.opponentAction!==undefined&&readOpponentAction(row);
     if(row.opponentAction!==undefined&&(!opponentAction||activation||row.author!==undefined)||row.opponentAction===undefined&&row.opponentRequest!==undefined)return null;
     const restEvent=row.restEvent!==undefined&&readRestEvent(row.restEvent);
