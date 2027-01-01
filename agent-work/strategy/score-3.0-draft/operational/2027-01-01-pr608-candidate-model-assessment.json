@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "PR608",
+  "stage": "candidate_qa_gate_failed",
+  "baseline": {
+    "channel": "last_verified_production",
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr598-scoped-evidence.json",
+    "integration_base": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "integration_base_evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json"
+  },
+  "candidate": {
+    "channel": "consolidated_local_candidate",
+    "head": "c8db71d4fadee22e812a92954daea6b9dfd2a83f",
+    "tree": "696f7ea79c490faf763607e3ceeae37a7acd0fb2",
+    "local_head": "5ae5a75c1d304fe0a1c4a3db722e460c1ef45559",
+    "draft_pr": 608,
+    "ci": 53183773589,
+    "production": false,
+    "owner_publication_authorized": false
+  },
+  "scope": {
+    "CROWS": "Two distinct work units (Effort spell activation, tracker approval and scheduled result); 6 case-linked measured subcases.",
+    "CLASSIC": "Neutral physical stash and slot parity, one work unit/3 case-linked measured subcases; no Crows rules imported."
+  },
+  "decision": {
+    "kind": "hold_candidate_for_exact_regression_gates",
+    "basis": "Exact local focused 245/245 plus independent source/122/122 and exact strict 8/8 scripts; required CI failed, cannot promote. Before publication, fix/retest exact successor including real reported desktop regression, F5 fixture readiness and all 151 roll history.",
+    "work_units": [
+      "spell-effort",
+      "tracking",
+      "classic-physical-stashes"
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "R02.2",
+      "title": "Использование из ячейки",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Spellbook Effort spend after visible rolled tier, exactly one usage roll",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Eligible casting opens keep/spend decision; usage die once, selected effect applied once, no pending public result or replay; source item authority.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-effort-cast.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-spell-effort.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crow-item-activation.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P02.2",
+      "title": "Проверка характеристики",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "Expertise-gated spell tier upgrade using Effort",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Applicable expertise permits +1 tier on non-doom tier I/II; two-Effort/double/critical edge cases and no duplicate debit verified locally; reload/choice preserved.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-effort-cast.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-spell-effort.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crow-item-activation.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "C05.1",
+      "title": "Разрешить базовое действие",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Battle magic result matches final chosen tier and chat visibility",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Actual spellbook sheet/battle result; separate GM private and public own decisions, no foreign pending cast access; final result only in chat.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-effort-cast.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-spell-effort.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crow-item-activation.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "H03.3",
+      "title": "Поиск и след",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "GM approval before tracking test; Tier II sign/detour",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Approve/reject/reselect target; current approved target bound to roll, stale retry rejected, sign/detour local private placement; exact local tests pass. Remote tracker fixture failed on F5 room readiness and retest is mandatory.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-track-creature.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-track-creature.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crowsDayProcedure.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/commandRetry.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "H04.4",
+      "title": "Переход к встрече",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "Tier III tracked creature scheduled encounter; no accidental loss",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Separate guaranteed pending encounter with GM time/place; no hidden location leak; cannot drop unresolved tracker on day/rest; actual local exact tests pass. Full CI gate remains failed.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-track-creature.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-track-creature.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crowsDayProcedure.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/commandRetry.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "H02.5",
+      "title": "Автопроверка нерешённых ролей перед движением [Crows · владелец]",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Tracker approval gate on automatic role roll/movement",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Role-all/confirm and automatic roll cannot bypass approval; old A→B→A/stale target rejected; local browser and authority pass.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-track-creature.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/crows-track-creature.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/crowsDayProcedure.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/commandRetry.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CLASSIC",
+      "case_id": "R01.2",
+      "title": "Физические слоты/вес",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "Physical occupied/free slots and known full transfer target",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Used/free counts on projected holders, no foreign capacity or hero name disclosure; known full disabled, adding slot re-enables; neutral Classic.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-classic-stash-selection.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/classic-stash-selection.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/classicInventory.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/localStashAccess.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/docs/evidence/classic-universal-parity-2027-01-01.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CLASSIC",
+      "case_id": "R03.2",
+      "title": "Схрон по месту",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Remote stash access and stale selection cancellation when party moves",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Private stash visible only at actual local hex; valid cross-tab cancel, automatic invalidation on travel, empty feedback, GM remote edit preserved location and item; return/F5.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-classic-stash-selection.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/classic-stash-selection.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/classicInventory.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/localStashAccess.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/docs/evidence/classic-universal-parity-2027-01-01.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CLASSIC",
+      "case_id": "R03.1",
+      "title": "Передача",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Transfer once with physical vacancy and exact canonical lot",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Full local destination blocks submit, then +slot and transfer; stock conservation, own versus foreign privacy.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-classic-stash-selection.json",
+      "evidence_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/browser/classic-stash-selection.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/classicInventory.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/test/localStashAccess.test.mjs",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c8db71d4fadee22e812a92954daea6b9dfd2a83f/docs/evidence/classic-universal-parity-2027-01-01.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    }
+  ],
+  "gates": {
+    "focused_local": {
+      "outcome": "PASS",
+      "unit": "245/245",
+      "strict_browser_scripts": "8/8",
+      "independent_shared_unit": "122/122",
+      "independent_scope": "All 7 Classic unique files byte-exact from #606; previous #606 independent actual browser passed. Combined exact strict tests completed by integrator."
+    },
+    "full_CI": {
+      "outcome": "FAIL",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53183773589",
+      "failed": [
+        {
+          "script": "test/browser/crows-role-widget.mjs",
+          "finding": "Compact desktop height 127.28>120; published baseline similarly reproduced with cat/riding horse. Narrow CSS successor 119.09 desktop and unchanged mobile/hits."
+        },
+        {
+          "script": "test/browser/private-history.mjs:254",
+          "finding": "151-roll history pageBack timeout after first eviction; exact standalone rerun passed, client/test blobs unchanged. Require exact combined CI."
+        },
+        {
+          "script": "test/browser/crows-track-creature.mjs:48",
+          "finding": "Neighbor coordinates null after guest room lost during F5. Narrow fixture waits for both guests actual map/role; exact browser successor pending."
+        }
+      ]
+    },
+    "successor": {
+      "outcome": "NOT_RUN",
+      "local_head": "cc0011bfac756f14945543ffd305cf63ceb20795",
+      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+      "rule": "Do not credit successor until exact complete CI and independent regression acceptance."
+    },
+    "GATE_S": {
+      "outcome": "NOT_RUN",
+      "reason": "Scoped privacy checks not complete profile security gate."
+    },
+    "production": {
+      "outcome": "NOT_RUN",
+      "reason": "Private draft not release authorized or deployed."
+    }
+  },
+  "counts": {
+    "CROWS": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 3,
+        "FAIL": 3,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 6,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 6,
+      "work_units": 2
+    },
+    "CLASSIC": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 2,
+        "FAIL": 1,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 3,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 3,
+      "work_units": 1
+    }
+  },
+  "full_profile_remeasured": false,
+  "full_score": null,
+  "weight_set_ref": null,
+  "production_credit": false,
+  "work_minutes": null,
+  "notes": "Local exact subcase PASS does not override full candidate CI FAIL. Historical full profiles remain separate. No score transfer between CROWS and CLASSIC."
+}
