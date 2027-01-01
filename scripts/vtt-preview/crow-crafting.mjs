@@ -152,27 +152,52 @@ function ownChoice(room,c,choice){
 const option=(r,c,key,points=0,helper)=>{const base=crowPT3BaseItemById(r.id);return {
  key,recipe:r.id,ru:base.ru,en:base.en,goal:r.goal,points,quantity:helper||key.startsWith('resume:')?0:materialNeed(c,r),
  material:crowCraftMaterials[r.material],yield:outputCount(c,r),complexity:r.complexity,stat:actorStat(c,r),...(helper&&{helper})};};
-export function craftChoices(room,p,id,eligible){
- const c=cardOf(room,id);if(!c)return [];
- const result=[];
+// Exactly the authority checks that make a recipe selectable; report the
+// first concrete unmet requirement rather than a generic list of guesses.
+function recipeBlocker(room,c,r,project){
+ if(!hasExpertise(c,r.expertise))return {reason:'expertise',expertise:r.expertise};
+ const tool=prefix+(r.expertise==='alchemy'?'alchemist-s-tools':'blacksmith-s-tools');
+ if(toolBonus(room,c,r)===undefined)return {reason:'tool',tool};
+ const stat=actorStat(c,r),actual=c.crow[stat];
+ if(!Number.isSafeInteger(actual)||actual<r.complexity)return {reason:'stat',stat,actual:Number.isSafeInteger(actual)?actual:0,required:r.complexity};
+ if(!project){
+  const missing=Math.max(0,materialNeed(c,r)-rowsFor(room,c.id).filter(row=>materialRow(row,r.material)).reduce((n,row)=>n+row.quantity,0));
+  if(missing)return {reason:'materials',material:r.material,missing};
+ }
+ if(!preflight(room,c,r,project))return {reason:'space'};
+}
+export function craftAvailability(room,p,id,eligible,includeUnavailable=true){
+ const c=cardOf(room,id);if(!c)return {choices:[],unavailable:[]};
+ const choices=[],unavailable=[];
+ const consider=(r,key,points=0,project)=>{
+  const blocker=recipeBlocker(room,c,r,project);
+  if(!blocker)choices.push(option(r,c,key,points));
+  else if(includeUnavailable)unavailable.push({key,recipe:r.id,...blocker});
+ };
  for(const row of rowsFor(room,id)){
   if(!row.gear?.craft)continue;
   const r=crowCraftRecipe(row.gear.craft.recipe),key='resume:'+row.id;
-  if(r&&ownChoice(room,c,key))result.push(option(r,c,key,row.gear.craft.points));
+  if(r)consider(r,key,row.gear.craft.points,row.id);
  }
- for(const r of crowCraftRecipes){
-  const key='new:'+r.id;
-  if(ownChoice(room,c,key))result.push(option(r,c,key));
- }
+ for(const r of crowCraftRecipes)consider(r,'new:'+r.id);
  for(const owner of room.heroCards??[]){
   if(owner.id===id||p.camp.activities[owner.id]!=='craft'||eligible&&!eligible.has(owner.id))continue;
   const found=ownChoice(room,cardOf(room,owner.id),p.camp.craftChoice?.[owner.id]??'');
   if(!found)continue;
   const r=crowCraftRecipe(found.recipe);
-  if(qualified(room,c,r,true))result.push(option(r,c,'help:'+owner.id,found.points,owner.name));
+  if(qualified(room,c,r,true))choices.push(option(r,c,'help:'+owner.id,found.points,owner.name));
  }
- return result;
+ // The selected project may disappear between draft edits (spend, move
+ // or owner abandoning it). Keep the exact key as a disabled explanation,
+ // without looking up someone else's private former project or name.
+ const selected=p.camp.craftChoice?.[id];
+ if(includeUnavailable&&validCraftChoice(selected)&&selected&&!choices.some(x=>x.key===selected)&&!unavailable.some(x=>x.key===selected)){
+  if(selected.startsWith('resume:'))unavailable.push({key:selected,reason:'resume-missing'});
+  if(selected.startsWith('help:'))unavailable.push({key:selected,reason:'help-unavailable'});
+ }
+ return {choices,unavailable};
 }
+export function craftChoices(room,p,id,eligible){return craftAvailability(room,p,id,eligible,false).choices;}
 const resolveChoice=(room,p,c,eligible)=>{
  const choice=p.camp.craftChoice?.[c.id]??'';
  if(!choice.startsWith('help:'))return ownChoice(room,c,choice);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crowCraftRecipes,crowCraftRecipe} from '../scripts/vtt-preview/crow-crafting-recipes.mjs';
-import {craftChoices,craftRoll,craftResolve,applyCraftPoints} from '../scripts/vtt-preview/crow-crafting.mjs';
+import {craftAvailability,craftChoices,craftRoll,craftResolve,applyCraftPoints} from '../scripts/vtt-preview/crow-crafting.mjs';
 import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
 import {crowItemStarterKey} from '../scripts/vtt-preview/crow-item-catalogue.mjs';
 import {changeCrowDay,campPreview,validDayProcedure,procedureFor} from '../scripts/vtt-preview/crow-day-procedure.mjs';
@@ -208,4 +208,50 @@ test('helper can skip without losing owner progress; master can skip archived ac
  const master=cmd(r,'crow-craft-skip',{hero:bram,rollIndex:0});
  assert.ok(master);assert.equal(proc(master).rest,undefined);assert.equal(projects(master,ada)[0].gear.craft.points,6);
  assert.ok(validDayProcedure(proc(master)));
+});
+
+test('recipe availability explains exact blockers from own stock and rejects unavailable selection',()=>{
+ let {room:r,ada,bram}=fixture({materials:15});
+ r=cmd(r,'crow-camp-request');
+ r=cmd(r,'crow-camp-set',{hero:ada,field:'activities',value:'craft'},ada);
+ const options=craftAvailability(r,proc(r),ada);
+ const blocker=(x,key)=>x.unavailable.find(c=>c.recipe===prefix+key);
+ assert.deepEqual(blocker(options,'medium-armor'),{key:'new:'+prefix+'medium-armor',recipe:prefix+'medium-armor',reason:'materials',material:'iron',missing:1});
+ assert.ok(options.choices.some(c=>c.recipe===prefix+'spear'));
+ assert.equal(blocker(options,'bear-trap').reason,'stat');
+ assert.equal(blocker(options,'oil-flask').reason,'expertise');
+ const toolMissing={...r,inventory:{...r.inventory,entries:r.inventory.entries.map(x=>x.holder===ada&&x.gear?.itemId===prefix+'blacksmith-s-tools'?{...x,quantity:0}:x)}};
+ assert.deepEqual(blocker(craftAvailability(toolMissing,proc(r),ada),'spear'),{key:'new:'+prefix+'spear',recipe:prefix+'spear',reason:'tool',tool:prefix+'blacksmith-s-tools'});
+ const own=procedureFor(r,false,[r.heroCards[0]]).procedureRest.own;
+ assert.equal(own.length,1);assert.deepEqual(own[0].craftUnavailable,options.unavailable);
+ assert.equal(procedureFor(r,false,[r.heroCards[1]]).procedureRest.own[0].craftUnavailable,undefined);
+ assert.equal(cmd(r,'crow-camp-set',{hero:ada,field:'craftChoice',value:'new:'+prefix+'medium-armor'},ada),null);
+ assert.ok(cmd(r,'crow-camp-set',{hero:ada,field:'craftChoice',value:'new:'+prefix+'spear'},ada));
+});
+test('a removed unfinished item retains exact disabled selected key and private concrete cause; reselect or cancel resolves without spending',async()=>{
+ let {room:r,ada,bram}=fixture();r=draft(r,ada,'new:'+prefix+'medium-armor');r=cmd(r,'crow-confirm-camp',{requestId:uuid()});r=roll(r,ada,[2,3],false,true);
+ const key='resume:'+projects(r,ada)[0].id;r=draft(r,ada,key);assert.ok(r);
+ const removed=await nextRoom(r,{kind:'inventory-spend',requestId:uuid(),entryId:key.slice(7),quantity:1,revision:r.state.revision},true,{sharedHeroControl:true});assert.ok(removed);
+ const own=procedureFor(removed,false,[removed.heroCards[0]]).procedureRest.own[0];
+ assert.equal(own.activityPending,true);assert.equal(own.craftChoice,key);assert.ok(!own.craftChoices.some(x=>x.key===key));
+ assert.deepEqual(own.craftUnavailable.find(x=>x.key===key),{key,reason:'resume-missing'});
+ assert.equal(procedureFor(removed,false,[removed.heroCards[1]]).procedureRest.own[0].craftUnavailable,undefined);
+ assert.equal(cmd(removed,'crow-camp-set',{hero:ada,field:'craftChoice',value:key},ada),null);
+ assert.equal(cmd(removed,'crow-confirm-camp',{requestId:uuid()}),null);
+ const cleared=cmd(removed,'crow-camp-set',{hero:ada,field:'activities',value:'none'},ada);
+ assert.ok(cleared);assert.equal(procedureFor(cleared,false,[cleared.heroCards[0]]).procedureRest.own[0].craftUnavailable,undefined);
+ const done=cmd(cleared,'crow-confirm-camp',{requestId:uuid()});assert.ok(done);assert.equal(qty(done,ada,'medium-armor'),0);
+});
+test('helper choice remains disabled with generic private reason if selected owner abandons their project',()=>{
+ let {room:r,ada,bram}=fixture();r=draft(r,ada,'new:'+prefix+'medium-armor');
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'activities',value:'craft'},bram);const key='help:'+ada;
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'craftChoice',value:key},bram);assert.ok(r);
+ r=cmd(r,'crow-camp-set',{hero:ada,field:'activities',value:'none'},ada);assert.ok(r);
+ const own=procedureFor(r,false,[r.heroCards[1]]).procedureRest.own[0];
+ assert.equal(own.activityPending,true);assert.equal(own.craftChoice,key);assert.ok(!own.craftChoices.some(x=>x.key===key));
+ assert.deepEqual(own.craftUnavailable.find(x=>x.key===key),{key,reason:'help-unavailable'});
+ assert.equal(cmd(r,'crow-camp-set',{hero:bram,field:'craftChoice',value:key},bram),null);
+ assert.equal(cmd(r,'crow-confirm-camp',{requestId:uuid()}),null);
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'activities',value:'none'},bram);
+ assert.ok(cmd(r,'crow-confirm-camp',{requestId:uuid()}));
 });

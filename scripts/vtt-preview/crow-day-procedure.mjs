@@ -1,4 +1,4 @@
-import {craftChoices,prepareCraftWork,validCraftChoice,validCraftWork,craftRoll,craftResolve,craftActorEligible,applyCraftPoints} from './crow-crafting.mjs';
+import {craftAvailability,craftChoices,prepareCraftWork,validCraftChoice,validCraftWork,craftRoll,craftResolve,craftActorEligible,applyCraftPoints} from './crow-crafting.mjs';
 import {crowCraftRecipe} from './crow-crafting-recipes.mjs';
 import {privateGuideOnly} from '../../src/crowsNavigation.ts';
 import {navigationFor,withNavigation,navigationalEffects,syncNavigationRoles,recoverNavigation,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
@@ -119,7 +119,7 @@ export function procedureFor(room,master,controlled=[]){
  // can disclose Lost and remain secret; other actors' rolls are never projected.
  const roles=p.roles.filter(a=>controlled.some(c=>c.id===a.hero)).map(({hero,task,stat,targets,targetText,modifier,edge,tier,faces,total,weatherBanes,food,parts,claimed,claimedParts})=>({hero,task,stat,targets,targetText,modifier,edge,...(taskGroup(task)!=='guide'&&tier!==undefined&&{tier,...(faces&&{faces,total}),...(weatherBanes&&{weatherBanes}),...(food!==undefined&&{food}),...(parts!==undefined&&{parts}),...(claimed!==undefined&&{claimed}),...(claimedParts!==undefined&&{claimedParts})})}));
  const ownRest=p.rest&&campPreview(room,p).heroRows.filter(h=>controlled.some(c=>c.id===h.id)).map(h=>({
-  id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.rest.phase==='draft'&&h.activityPending&&{activityPending:true}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),...(p.rest.phase==='draft'&&h.activity==='craft'&&{craftChoice:h.craftChoice,craftChoices:h.craftChoices,craftSurplus:h.craftSurplus}),...(p.rest.phase==='draft'&&{harvestChoices:h.harvestChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,...(h.magicBlocked&&{magicBlocked:true}),
+  id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.rest.phase==='draft'&&h.activityPending&&{activityPending:true}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),...(p.rest.phase==='draft'&&h.activity==='craft'&&{craftChoice:h.craftChoice,craftChoices:h.craftChoices,craftUnavailable:h.craftUnavailable,craftSurplus:h.craftSurplus}),...(p.rest.phase==='draft'&&{harvestChoices:h.harvestChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,...(h.magicBlocked&&{magicBlocked:true}),
   ...(room.dungeon&&p.rest.phase==='draft'&&{choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo}),
   lodgings:h.lodgings,lodging:h.lodging,lodgingVisit:h.lodgingVisit,lodgingPaid:h.lodgingPaid,lodgingGold:h.lodgingGold,lodgingInvalid:h.lodgingInvalid,
   plannedRations:(p.rest.phase==='draft'?h.used:(p.rest.debit??[]).filter(d=>d.owner===h.id&&d.kind==='food')).reduce((n,d)=>n+d.quantity,0)
@@ -307,7 +307,8 @@ export function campPreview(room,p=baseProcedure(room)){
  if(p.rest?.phase==='draft')for(const row of heroRows){
   if(row.activity==='craft'){
    row.craftChoice=p.camp.craftChoice?.[row.id]??'';row.craftSurplus=p.camp.craftSurplus?.[row.id]===true;
-   row.craftChoices=craftChoices(room,p,row.id,new Set(heroRows.filter(h=>h.ok&&p.camp.hours>h.sleep).map(h=>h.id)));
+   const availability=craftAvailability(room,p,row.id,new Set(heroRows.filter(h=>h.ok&&p.camp.hours>h.sleep).map(h=>h.id)));
+   row.craftChoices=availability.choices;row.craftUnavailable=availability.unavailable;
    if(row.ok&&!row.hireling&&p.camp.hours>row.sleep&&!row.craftChoices.some(o=>o.key===row.craftChoice))row.activityPending=true;
   }
   if(!row.ok||row.hireling||p.camp.hours<=row.sleep)continue;

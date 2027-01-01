@@ -6,7 +6,7 @@ import {changeCrowDay} from '../scripts/vtt-preview/crow-day-procedure.mjs';
 import {navigationFor,validCrowNavigation,currentNavigationPlan} from '../scripts/vtt-preview/crow-navigation.mjs';
 import {expeditionView,emptyExpedition,readExpedition} from '../scripts/vtt-preview/expedition.mjs';
 import {emptyProcedure} from '../src/crowsProcedure.ts';
-import {lostDirection} from '../src/crowsNavigation.ts';
+import {lostDirection,navigationPath,navigationChoices,validNavigationDraft,privateRouteBasis} from '../src/crowsNavigation.ts';
 import {dawn} from '../src/crowsDay.ts';
 import {rollHistoryPage} from '../scripts/vtt-preview/roll-history.mjs';
 const icons=new Set();
@@ -189,4 +189,32 @@ test('interrupting an early camp does not recover Tier II on the still-active tr
  r=op(r,'crow-interrupt');assert.ok(r);assert.equal(r.expedition.procedure.serial,serial);assert.equal(navigationFor(r).lost,true);
  r=op(r,'crow-camp-request');r=op(r,'crow-camp-plan',{key:'all',enabled:false});r=op(r,'crow-confirm-camp',{requestId:crypto.randomUUID()});assert.ok(r);
  assert.equal(r.expedition.procedure.serial,serial+1);assert.equal(navigationFor(r).lost,false);assert.equal(navigationFor(r).reason,'end');
+});
+
+test('private map route drafts only admit adjacent existing hexes and valid shorter prefixes',()=>{
+ const origin={q:1,r:0},existing=key=>['0,0','1,0','2,0','3,0'].includes(key);
+ assert.deepEqual(navigationChoices(origin,[],2,existing).map(x=>x.direction),[0,3]);
+ assert.deepEqual(navigationPath(origin,[0,3,3]),[origin,{q:2,r:0},{q:1,r:0},{q:0,r:0}]);
+ assert.equal(validNavigationDraft(origin,[3],2,existing),true);
+ assert.equal(validNavigationDraft(origin,[],2,existing),false);
+ assert.equal(validNavigationDraft(origin,[2],2,existing),false);
+ assert.equal(validNavigationDraft(origin,[0,0,3],2,existing),false);
+ assert.deepEqual(navigationChoices(origin,[0,0],2,existing),[]);
+ assert.deepEqual(navigationChoices(origin,[2],2,existing),[]);
+});
+test('private map draft basis changes with room, origin, map, proposal or Lost identity',()=>{
+ const origin={q:1,r:0},basis=privateRouteBasis('roomA',4,'mapA',origin,[0,3],1,2);
+ assert.ok(basis);
+ for(const args of [['roomB',4,'mapA',origin,[0,3],1,2],['roomA',5,'mapA',origin,[0,3],1,2],['roomA',4,'mapB',origin,[0,3],1,2],['roomA',4,'mapA',{q:2,r:0},[0,3],1,2],['roomA',4,'mapA',origin,[0],1,2],['roomA',4,'mapA',origin,[0,3],2,2],['roomA',4,'mapA',origin,[0,3],1,3]]) assert.notEqual(privateRouteBasis(...args),basis);
+ assert.equal(privateRouteBasis('roomA',4,'mapA',origin,[],1,2),undefined);
+});
+
+
+test('completed early camp retains held proposal, but a new procedure serial invalidates the GM map draft',async()=>{
+ let {room:r}=fixture();r=lost(r);r=await act(r,'propose-route',{route:[3]},false);assert.ok(r);
+ const serial=r.expedition.procedure.serial,rb=r.routeInputRevision,requested=r.state.proposedRoute??[r.state.proposal],basis=privateRouteBasis('room',rb,'map',r.state.position,requested,navigationFor(r).sinceSerial,serial);
+ r=op(r,'crow-camp-request');assert.ok(r);r=op(r,'crow-camp-set',{field:'miasma',value:false});r=op(r,'crow-camp-set',{field:'foodDefault',value:'equivalent'});r=op(r,'crow-camp-plan',{key:'all',enabled:false});
+ r=op(r,'crow-confirm-camp',{requestId:crypto.randomUUID()});assert.ok(r);assert.equal(r.expedition.procedure.serial,serial+1);
+ assert.equal(r.state.proposal,3);assert.equal(r.routeInputRevision,rb);assert.equal(navigationFor(r).lost,true);
+ assert.notEqual(privateRouteBasis('room',r.routeInputRevision,'map',r.state.position,r.state.proposedRoute??[r.state.proposal],navigationFor(r).sinceSerial,r.expedition.procedure.serial),basis);
 });

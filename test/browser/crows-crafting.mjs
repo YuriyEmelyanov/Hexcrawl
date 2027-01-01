@@ -25,13 +25,17 @@ async function draft(key){
  const miasma=gm.getByRole('checkbox',{name:'В Миазме',exact:true});if(await miasma.isChecked()){await miasma.and(gm.locator('input:enabled')).waitFor();await miasma.click();await miasma.and(gm.locator('input:not(:checked)')).waitFor();}
  await activity(a,'Ada').and(a.locator('select:enabled')).waitFor();
  await activity(a,'Ada').selectOption('craft');await recipe(a,'Ada').and(a.locator('select:enabled')).waitFor();
+ const missing=recipe(a,'Ada').locator('option[value="new:crow-pt3-item-heavy-armor"]');
+ assert.notEqual(await missing.getAttribute('disabled'),null);assert.match(await missing.textContent(),/Не хватает 8 железных слитков/);
  await recipe(a,'Ada').selectOption(key);
  await a.waitForFunction(k=>document.querySelector('[data-crow-craft-choice]')?.value===k,key);
  assert.equal(await recipe(b,'Ada').count(),0);
  await activity(b,'Bram').and(b.locator('select:enabled')).waitFor();
  await activity(b,'Bram').selectOption('craft');await recipe(b,'Bram').and(b.locator('select:enabled')).waitFor();
- assert.equal(await recipe(b,'Bram').locator('option').count(),1);
- await b.getByText('Нет доступных рецептов:',{exact:false}).waitFor();
+ assert.equal(await recipe(b,'Bram').locator('option:not([disabled])').count(),1);
+ assert.match(await recipe(b,'Bram').locator('option[value="new:crow-pt3-item-spear"]').textContent(),/Нужна специализация: Кузнечное дело/);
+ assert.notEqual(await recipe(b,'Bram').locator('option[value="new:crow-pt3-item-spear"]').getAttribute('disabled'),null);
+ await b.getByText('Нет доступных рецептов.',{exact:false}).waitFor();
  await activity(b,'Bram').selectOption('none');await recipe(b,'Bram').waitFor({state:'detached'});
  await gm.waitForFunction(k=>document.querySelector('[aria-label="Рецепт · Ada"]')?.value===k,key);
  await gm.waitForFunction(()=>[...document.querySelectorAll('select')].find(x=>x.getAttribute('aria-label')==='Занятие на отдыхе · Bram')?.value==='none');
@@ -67,7 +71,9 @@ try{
  const miasma=gm.getByRole('checkbox',{name:'В Миазме',exact:true});if(await miasma.isChecked()){await miasma.and(gm.locator('input:enabled')).waitFor();await miasma.click();await miasma.and(gm.locator('input:not(:checked)')).waitFor();}
  await activity(a,'Ada').and(a.locator('select:enabled')).waitFor();await activity(a,'Ada').selectOption('craft');
  await recipe(a,'Ada').and(a.locator('select:enabled')).waitFor();
- const key=await recipe(a,'Ada').locator('option[value^="resume:"]').first().getAttribute('value');
+ const blockedSpear=recipe(a,'Ada').locator('option[value="new:crow-pt3-item-spear"]');
+ assert.notEqual(await blockedSpear.getAttribute('disabled'),null);assert.match(await blockedSpear.textContent(),/Не хватает 1 железного слитка/);
+ const key=await recipe(a,'Ada').locator('option[value^="resume:"]:not([disabled])').first().getAttribute('value');
  assert.ok(key);await recipe(a,'Ada').selectOption(key);
  await recipe(gm,'Ada').waitFor({state:'attached'});await gm.waitForFunction(k=>document.querySelector('[aria-label="Рецепт · Ada"]')?.value===k,key);
  const attest=btn(gm,'Прошло три ДТ');if(await attest.isVisible()){await attest.click();await attest.waitFor({state:'hidden'});}

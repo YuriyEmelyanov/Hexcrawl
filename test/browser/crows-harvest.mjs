@@ -60,6 +60,12 @@ try{
  await gm.locator('[data-camp-detail=recovery]').click();await gm.waitForFunction(k=>document.querySelector('select[aria-label="Разделка · Ada"]')?.value===k,key);
  await setHarvestDice();await btn(gm,'Подтвердить отдых').click();
  await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 4 = 8/);assert.match(result,/5 в инвентаре/);assert.match(result,/3 в схроне/);
+ const gmReceipt=gm.locator('[data-crow-rest-receipt] [data-crow-rest-activity=harvest]');
+ await gmReceipt.waitFor();assert.match(await gmReceipt.innerText(),/Ada · Демон G/);assert.match(await gmReceipt.innerText(),/5 в инвентаре/);assert.match(await gmReceipt.innerText(),/3 в схроне здесь/);
+ // The result is displayed without the previous-day history being expanded;
+ // the second player's private receipt contains no other character outcome.
+ assert.equal(await gm.getByRole('button',{name:'Итоги предыдущего дня',exact:true}).getAttribute('aria-pressed'),'false');
+ await receipt(b).waitFor();assert.doesNotMatch(await receipt(b).innerText(),/Демон G|Ada|Часть демона/);
  assert.equal(qty(await heroBundle(a,'Ada')),5);assert.equal(qty(await heroBundle(b,'Bram')),0);
  await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 4 = 8/);
  assert.equal(qty(await heroBundle(a,'Ada')),5);

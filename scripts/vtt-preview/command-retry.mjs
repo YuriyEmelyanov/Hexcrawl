@@ -274,7 +274,7 @@ export function bindCrowRestConfirm(a,j){
  return {...a,draftId:rest.draftId,restBasis:j.procedureRestBasis};
 }
 const gmCampSettings=({activities,activityTarget,watchHours,...settings})=>settings;
-const independentHeroInputs=({activity,activityTarget,watchHours,sleep,ok,repair,tendedBy,tendApplied,tendExtra,healTwo,wound2,...inputs})=>inputs;
+const independentHeroInputs=({activity,activityTarget,watchHours,sleep,ok,repair,tendedBy,tendApplied,tendExtra,healTwo,wound2,craftUnavailable,...inputs})=>inputs;
 const confirmationInputs=j=>{
  const p=j.procedure,preview=j.procedureCamp;
  const {camp,...day}=p;
