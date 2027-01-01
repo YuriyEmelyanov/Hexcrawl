@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-31T13:49:40.166Z",
+  "updated_utc": "2027-01-01T07:46:22.384Z",
   "source_core_commit": "a3536275b93f300d90ac8f97a03f6e00444be48f",
   "source_core_pointer": "agent-work/research/retail-catalogs/core-current.json",
   "method_version": "metadata-screen-v1",
@@ -19,7 +19,7 @@
     "last_listing_ordinal": 24129,
     "next_batch": null
   },
-  "verification_status": "23 exact cards then one product-specific access denial 442197; stopped and preserved cursor; not counted.",
+  "verification_status": "Owner authorized skipping individually unavailable listings and continuing without bypass; 442197 recorded as unresolved gap; resume 488168.",
   "active_ranking_changed": false,
   "verified_records_definition": "18 rule-source (includes 2 space-sector SRD formats) + 20 publisher-described procedures; scope-specific only, no source-only families included; multiple books may share game; BYTE is included mini-setting only; Beyond the Woods is a 5e adaptation; KINLESS and Wrath of the Wyvern are exact solo titles. EPIC FANTASY RPG is an exact FASERIP/SRD adaptation.",
   "verified_item_types": 2766,
@@ -94,12 +94,18 @@
     },
     "family_exact_cursor": {
       "canonical_queue_reviewed": 2526,
-      "canonical_group_rank": 1627,
+      "canonical_group_rank": 1628,
       "within_group_reviewed": 0,
-      "next_canonical_id": "442197",
+      "next_canonical_id": "488168",
       "ungrouped_priority_reviewed": 8,
       "next_ungrouped_id": "55229",
-      "resolved_collision_ids": 17
+      "resolved_collision_ids": 17,
+      "canonical_queue_skipped": 1,
+      "canonical_queue_processed": 2527,
+      "skipped_listing_ids": [
+        "442197"
+      ],
+      "skipped_listing_record": "agent-work/research/retail-catalogs/verification-runs/2027-01-01-resume-owner-skip-442197/skip.json"
     },
     "browser_interruption_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0332-browser-interruption/checkpoint.json",
     "official_source_leads": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-0332-browser-interruption/official-source-leads.json",
@@ -124,7 +130,8 @@
     "browser_resume_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2022-family-exact-v1-b03-browser-resume/summary.json",
     "latest_browser_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-1349-family-exact-v1-b39-access-denial/summary.json",
     "latest_browser_internal_error_checkpoint": "agent-work/research/retail-catalogs/verification-runs/2026-12-30-2120-family-exact-v1-b07-renderer-stop/summary.json",
-    "latest_listing_access_denial": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-1349-family-exact-v1-b39-access-denial/blocked.json"
+    "latest_listing_access_denial": "agent-work/research/retail-catalogs/verification-runs/2026-12-31-1349-family-exact-v1-b39-access-denial/blocked.json",
+    "total_listing_ids_pending_unreviewed_not_skipped": 21360
   },
   "verification_coverage": {
     "reviewed_ids": 2768,
@@ -138,7 +145,8 @@
     "without_visible_metal": 1566,
     "ranking_changed": false,
     "disambiguated_false_matches": 6,
-    "space_sector_rule_source_confirmed": 2
+    "space_sector_rule_source_confirmed": 2,
+    "skipped_unavailable_ids": 1
   },
   "verification_runs": [
     {
