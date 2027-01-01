@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "profile": "CROWS",
+  "cases": [
+    "H05.1",
+    "H05.3",
+    "P04.2"
+  ],
+  "scope": "Recheck existing scoped owner wound selection gap after overlapping #604 rest and #608 integration changes, not whole case/score.",
+  "original": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-overland-wound-choice.json",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-overland-wound-choice-probe.mjs.txt",
+  "observed_utc": "2027-01-01T19:44:19.286Z",
+  "exact_builds": [
+    {
+      "pr": 604,
+      "head": "f178c04165e0fbf499daac13621c68366c4c08ca",
+      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+      "channel": "accepted_private_v4_merged_awaiting_public_verification",
+      "index_sha256": "269f9f916dbffdb661ea75e316443d2846c76402ac1e256af126bd081e7749aa"
+    },
+    {
+      "pr": 608,
+      "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+      "channel": "local_exact_candidate_full_ci_pending",
+      "index_sha256": "df199d40ce532fd0d351bb819aa2131bb686ada8f2579a120f127f759d8bec72"
+    }
+  ],
+  "method": "Same recorded actual GM+2 guest browser probe, exact immutable dist, ordinary overland 360-minute rest outside Miasma, prior unchanged assertions. Both complete; each checked owner controls/GM choices, food and wound recovery, F5.",
+  "results": {
+    "both_builds": {
+      "guest_wound_choices": 0,
+      "foreign_controls": 0,
+      "gm_wound_choices": 2,
+      "ada_gm_selects": 5,
+      "bram_default": 4,
+      "ada": {
+        "remaining_wounds": [
+          3
+        ],
+        "rations": 1,
+        "stamina": 7
+      },
+      "bram": {
+        "remaining_wounds": [
+          6
+        ],
+        "rations": 1,
+        "stamina": 7
+      },
+      "reload_identical": true,
+      "page_errors": 0
+    },
+    "probe_pass": "2/2 (expected gap remains)",
+    "subcase": "FAIL owner choosing ordinary wound; rest settlement itself passes."
+  },
+  "recommendation": "Original proposal remains relevant after both overlapping builds: player chooses own valid wound(s) with default if no preference, GM assist, no extra food permissions, no duplicate record/credit. Requires owner scope approval; not bundled into current release.",
+  "production_credit": false,
+  "full_score": null,
+  "source_changes": false
+}
