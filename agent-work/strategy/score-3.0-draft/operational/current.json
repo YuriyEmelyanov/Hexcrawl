@@ -555,79 +555,14 @@
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
       "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json"
-    }
-  ],
-  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
-  "legacy_score_unchanged": true,
-  "publication_authorization_changed": false,
-  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
-  "active_candidate": {
-    "pr": 608,
-    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
-    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
-    "channel": "consolidated_draft_exact_green_private_deploy_pending",
-    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-    "status": "Exact complete CI 1193/1193 units, 156/156 browser, all mandatory jobs and independent checks green. Eligible for same owner-only private stand. Not authorized for production.",
-    "scope_counts": {
-      "CROWS": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 3,
-          "FAIL": 3,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 6,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 6,
-        "work_units": 2
-      },
-      "CLASSIC": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 2,
-          "FAIL": 1,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 3,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 3,
-        "work_units": 1
-      }
     },
-    "test_alignment": {
-      "check_run": 53198164641,
-      "focused": "245/245",
-      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
-      "independent_narrow": "PASS",
-      "full_ci": "PASS",
-      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
-      "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
-      "classic_fixture": "32/32 units,3/3 strict",
-      "combined_cross": "3/3",
-      "units": "1193/1193",
-      "browser": "156/156"
-    },
-    "production_credit": false,
-    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
-    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json"
-  },
-  "active_candidates": [
     {
       "pr": 608,
       "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
       "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
-      "channel": "consolidated_draft_exact_green_private_deploy_pending",
+      "channel": "accepted_private_v5_owner_review",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "status": "Exact complete CI 1193/1193 units, 156/156 browser, all mandatory jobs and independent checks green. Eligible for same owner-only private stand. Not authorized for production.",
+      "status": "Exact CI 1193/1193 units and 156/156 browser with independent acceptance; same owner-only private test stand v5 verified. Production unchanged, publication requires owner authorization.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -678,7 +613,152 @@
       "production_credit": false,
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
-      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json"
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
+      "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+      "private_deployment": {
+        "version": 5,
+        "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+        "source": "632e0dbca53e952aa55497285d742bd81c797056",
+        "verified_utc": "2027-01-01T21:19:37.530Z"
+      }
+    }
+  ],
+  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
+  "legacy_score_unchanged": true,
+  "publication_authorization_changed": false,
+  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+  "active_candidate": {
+    "pr": 608,
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "channel": "accepted_private_v5_owner_review",
+    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+    "status": "Exact CI 1193/1193 units and 156/156 browser with independent acceptance; same owner-only private test stand v5 verified. Production unchanged, publication requires owner authorization.",
+    "scope_counts": {
+      "CROWS": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 3,
+          "FAIL": 3,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 6,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 6,
+        "work_units": 2
+      },
+      "CLASSIC": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 2,
+          "FAIL": 1,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 3,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 3,
+        "work_units": 1
+      }
+    },
+    "test_alignment": {
+      "check_run": 53198164641,
+      "focused": "245/245",
+      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+      "independent_narrow": "PASS",
+      "full_ci": "PASS",
+      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+      "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+      "classic_fixture": "32/32 units,3/3 strict",
+      "combined_cross": "3/3",
+      "units": "1193/1193",
+      "browser": "156/156"
+    },
+    "production_credit": false,
+    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
+    "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+    "private_deployment": {
+      "version": 5,
+      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+      "source": "632e0dbca53e952aa55497285d742bd81c797056",
+      "verified_utc": "2027-01-01T21:19:37.530Z"
+    }
+  },
+  "active_candidates": [
+    {
+      "pr": 608,
+      "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+      "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+      "channel": "accepted_private_v5_owner_review",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "status": "Exact CI 1193/1193 units and 156/156 browser with independent acceptance; same owner-only private test stand v5 verified. Production unchanged, publication requires owner authorization.",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 3,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 6,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 6,
+          "work_units": 2
+        },
+        "CLASSIC": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 2,
+            "FAIL": 1,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 3,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 3,
+          "work_units": 1
+        }
+      },
+      "test_alignment": {
+        "check_run": 53198164641,
+        "focused": "245/245",
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "PASS",
+        "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+        "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+        "classic_fixture": "32/32 units,3/3 strict",
+        "combined_cross": "3/3",
+        "units": "1193/1193",
+        "browser": "156/156"
+      },
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
+      "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+      "private_deployment": {
+        "version": 5,
+        "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+        "source": "632e0dbca53e952aa55497285d742bd81c797056",
+        "verified_utc": "2027-01-01T21:19:37.530Z"
+      }
     }
   ],
   "latest_model_update": {
@@ -692,7 +772,8 @@
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json"
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
+      "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json"
     ],
     "scoped_progress": {
       "accepted_604": {
@@ -731,9 +812,10 @@
             "PASS": 3
           }
         },
-        "gate": "ACCEPTED LOCAL + EXACT CI, private deploy pending"
+        "gate": "ACCEPTED LOCAL + EXACT CI, owner-only private v5 verified",
+        "channel": "private_candidate_v5"
       },
-      "gate": "Exact complete CI 1193/1193 units, 156/156 browser, all mandatory jobs and independent checks green. Eligible for same owner-only private stand. Not authorized for production."
+      "gate": "Exact CI 1193/1193 units and 156/156 browser with independent acceptance; same owner-only private test stand v5 verified. Production unchanged, publication requires owner authorization."
     },
     "historical_full_profile": "Unchanged: full historical counts only, exact new subcase observations below. No new weighted score."
   },
@@ -1607,10 +1689,10 @@
         "H04.4",
         "H01.5"
       ],
-      "state": "exact_ci_green_private_deploy_pending",
-      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
-      "action": "Deploy and verify same owner-only private stand v5; do not merge/publish production.",
-      "blocking": true
+      "state": "private_v5_verified_owner_review",
+      "evidence_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+      "action": "Owner reviews candidate. No production authorization.",
+      "blocking": false
     },
     {
       "order": 2,
