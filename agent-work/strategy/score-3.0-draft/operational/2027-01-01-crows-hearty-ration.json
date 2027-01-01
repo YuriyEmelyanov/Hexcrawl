@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "cycle": 17,
+  "observed_utc": "2027-01-01T15:19:00Z",
+  "system": "Crows",
+  "production": {
+    "commit": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315"
+  },
+  "separate_candidate": {
+    "pr": 604,
+    "head": "25a2e43c0735dca20a99dba874eb3cdb9d6080f0",
+    "production": false
+  },
+  "rule": {
+    "source": "Owner-authorized Crows PT3 Equipment Cards, p.5",
+    "item": "Hearty Ration / Сытный рацион",
+    "effect": "Eating the hearty ration during rest heals one additional wound.",
+    "catalogue": "crow-pt3-item-hearty-ration",
+    "source_scope": "Ordinary rest and wounds only; half-portions, Hunger and repeated servings require independent evidence."
+  },
+  "scenario": {
+    "environment": "Fresh synthetic GM and two real browser guests; same wound slots 3, 7, 9; stamina3; 360 minute rest; Ada one canonical hearty ration, Bram one ordinary ration.",
+    "expectation": "Ada two ordinary wounds removed; Bram one. Both food quantities decrease1; stamina7.",
+    "actual": "Both consumed one, healed only wound3, stamina7; both wounds7,9 remained. No second choice for Ada. F5 persisted; opposite guest did not see private receipt/choices; zero page errors.",
+    "control_pass": true,
+    "defect_reproduced": true
+  },
+  "root_cause": "crow-day-procedure.mjs normal and hearty ration both classified as food; campPreview does not use actual consumed food identity for extra wound count, alongside existing tending/Miasma logic.",
+  "proposal": "Bind additional wound healing to specific actually debited eligible hearty ration lot; expose food selection only when mixed relevant stocks, owner chooses eligible additional wound, GM can adjudicate. Do not heal on interrupted or ineligible rest, replay, or unrelated food. Keep ordinary ration control; separately clarify any stack/half portions/hunger interactions.",
+  "acceptance": [
+    "GM+2 actual owner/other guest, both normal and hearty controls; one vs two ordinary wounds removed, exactly one consumed, no duplication after reload/retry.",
+    "Mixed inventory choice and exact debited lot, no extra healing unless hearty actually consumed; no leak to other controllers.",
+    "Interrupted/no rest, no eligible wound, Miasma/tending and half-portions/Hunger rules clarified before including combinations."
+  ],
+  "model": {
+    "criteria": [
+      "H05.3",
+      "P04.2",
+      "R04.2"
+    ],
+    "score_change": false,
+    "reason": "Production finding only, no verified fix."
+  },
+  "backlog": {
+    "related": [
+      "HX-BL-096",
+      "HX-BL-097",
+      "HX-BL-228"
+    ],
+    "duplicate": false
+  },
+  "scope": "Crows-only. No Classic score or source changes. User has not authorized implementation."
+}
