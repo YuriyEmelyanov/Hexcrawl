@@ -13,7 +13,7 @@ export const harvestFamilies=crowPT3CreaturePartItems.map(({partType})=>partType
 const familyFor=p=>{const profile=getCrowOpponent(p.profileId);return profile?.category==='animal'?'animal':profile?.category==='monster'&&profile.family==='blood creature'?'blood-creature':profile?.category==='monster'?profile.family:undefined;};
 const diceFor=p=>sizes[getCrowOpponent(p.profileId)?.sizeClass??p.sizeClass];
 const local=(room,s)=>same(s?.hex,room.state.position)&&(room.dungeon?s.dungeonPointId===room.dungeon.pointId:!s.dungeonPointId);
-const corpse=p=>p?.kind==='opponent'&&!!p.position&&!p.petId&&!p.worldNpcId&&!p.classicPetId&&p.stats?.stamina===0&&getCrowOpponent(p.profileId)?.category!=='human'&&!!diceFor(p);
+const corpse=p=>p?.kind==='opponent'&&!!p.position&&!p.petId&&!p.worldNpcId&&!p.classicPetId&&p.stats?.stamina===0&&p.category!=='human'&&getCrowOpponent(p.profileId)?.category!=='human'&&getCrowOpponent(p.templateId)?.category!=='human'&&!!diceFor(p);
 const candidates=room=>room.state.mapMode!=='crows'?[]:[room.battleScene,...Object.values(room.battleSceneArchive??{})].filter(s=>local(room,s)).flatMap(s=>s.participants.filter(corpse).map(p=>({p,s,known:familyFor(p),dice:diceFor(p)})));
 export function harvestCandidates(room){
  return candidates(room).map(({p,s,known,dice})=>({id:p.id,scene:s.id,name:p.name,nameI18n:p.nameI18n,sceneName:s.name??'',family:known??p.harvestFamily??'',known:!!known,dice,disclosed:!!p.harvestFamily}));

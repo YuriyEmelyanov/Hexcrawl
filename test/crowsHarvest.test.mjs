@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {changeCrowDay,campPreview,validDayProcedure,procedureFor} from '../scripts/vtt-preview/crow-day-procedure.mjs';
-import {prepareCrowEncounterBattle,readBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
+import {prepareCrowEncounterBattle,readBattleScene,changeBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
 import {harvestCandidates} from '../scripts/vtt-preview/crow-harvest.mjs';
 import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
 import {emptyExpedition,readExpedition} from '../scripts/vtt-preview/expedition.mjs';
@@ -18,7 +18,7 @@ function fixture({oneCell=false,trait=false,unknown=false}={}){
  let room={state:{mapMode:'crows',position:{q:0,r:0},revision:0},heroCards:cards,inventory:{version:1,entries,receipts:[]},expedition,roster:{version:1,pets:[],cargo:[],members:[],vehicles:[],receipts:[]},cells:new Map([['0,0',{q:0,r:0,biome:'open_plains',height:1}],['1,0',{q:1,r:0,biome:'open_plains',height:1}]]),pois:new Map(),routes:[],marks:[],history:['0,0']};
  room=prepareCrowEncounterBattle(room,[{id:'demon-g',n:1}],room.state.position,'Secret encounter');
  const body=room.battleScene.participants.find(x=>x.kind==='opponent');
- room={...room,battleScene:{...room.battleScene,participants:room.battleScene.participants.map(x=>x===body?{...x,position:{col:5,row:5},stats:{...x.stats,stamina:0},...(unknown&&{profileId:undefined,category:undefined,name:'Custom body'})}:x)}};
+ room={...room,battleScene:{...room.battleScene,participants:room.battleScene.participants.map(x=>x===body?{...x,position:{col:5,row:5},stats:{...x.stats,stamina:0},...(unknown&&{profileId:undefined,token:undefined,category:'monster',name:'Custom body'})}:x)}};
  return {room,ada,bram,body:body.id,scene:room.battleScene.id,ration};
 }
 const proc=r=>r.expedition.procedure??emptyProcedure();
@@ -66,7 +66,7 @@ test('one slot leaves two recoverable parts in exact local corpse stash, no remo
 });
 test('Organ Harvester adds Mind separately; unknown family explicitly mapped; invalid or moved body never awards',()=>{
  let {room:r,ada,body,scene}=fixture({trait:true,unknown:true});r=draft(r);
- assert.equal(harvestCandidates(r)[0].known,false);
+ assert.ok(readBattleScene(r.battleScene));assert.equal(harvestCandidates(r)[0].known,false);
  r=cmd(r,'crow-harvest-disclose',{corpseId:body,sceneId:scene,family:'demon'});
  r=choose(r,ada,body);
  const done=cmd(r,'crow-confirm-camp',{requestId:uuid()},'master',dice(4,3));
@@ -98,4 +98,21 @@ test('disclosure is restricted to correct dungeon location and Classic is never 
  const bound={...d,battleScene:{...d.battleScene,dungeonPointId:'test-dungeon'}};
  assert.equal(harvestCandidates(bound).length,1);
  assert.equal(harvestCandidates({...bound,dungeon:undefined}).length,0);
+});
+
+test('real custom NPC created from human template cannot be disclosed or harvested even if renamed or category metadata absent',async()=>{
+ let {room:r,body}=fixture();
+ // This is the actual create-NPC action used for user-created Crows opponents.
+ r=await changeBattleScene(r,{kind:'battle-add-opponent',sceneId:r.battleScene.id,revision:r.battleScene.revision,name:'Village commoner',templateId:'commoner',position:{col:8,row:5}},true);assert.ok(r);
+ const npc=r.battleScene.participants.at(-1);assert.equal(npc.templateId,'commoner');assert.equal(npc.category,'human');
+ r=await changeBattleScene(r,{kind:'battle-update-opponent',sceneId:r.battleScene.id,revision:r.battleScene.revision,id:npc.id,changes:{stats:{...npc.stats,stamina:0}}},true);assert.ok(r);
+ r=draft(r);assert.deepEqual(harvestCandidates(r).map(x=>x.id),[body]);
+ assert.equal(cmd(r,'crow-harvest-disclose',{corpseId:npc.id,sceneId:r.battleScene.id,family:'demon'}),null);
+ const legacy={...r,battleScene:{...r.battleScene,participants:r.battleScene.participants.map(x=>x.id===npc.id?{...x,name:'Unknown demon',category:undefined}:x)}};
+ assert.deepEqual(harvestCandidates(legacy).map(x=>x.id),[body]);
+ const ada=owner(r);
+ r=cmd(r,'crow-camp-set',{hero:ada,field:'activities',value:'harvest'},ada);
+ assert.equal(cmd(r,'crow-camp-set',{hero:ada,field:'activityTarget',value:npc.id},ada),null);
+ r=cmd(r,'crow-confirm-camp',{requestId:uuid()});
+ assert.ok(r);assert.equal(parts(r,ada).length,0);assert.ok(r.battleScene.participants.some(x=>x.id===npc.id));
 });

@@ -6,7 +6,7 @@ Source: supplied October PT3 Rules pp15,36, Characters p22, Reference p55.
   scene (including a paused/archive scene). Dungeon scenes must also match
   the current dungeon POI. The Ref adjudicates corpse eligibility and
   confirms known creature family or selects family for custom NPCs; living,
-  unplaced, hero, owned-pet, world-NPC and known human entries are ineligible.
+  unplaced, hero, owned-pet, world-NPC and known human entries are ineligible (including the standard human templates used by custom NPCs, even if renamed). Custom family selection is for genuinely unknown creature entries, not a way to turn an NPC into a demon.
   Guests see only the explicitly disclosed body's ID, name, family and dice;
   not other scenes, hidden reserves, private statistics or scene identity.
 - One active resting character reserves a body. Rest completion rolls 1–4d6
