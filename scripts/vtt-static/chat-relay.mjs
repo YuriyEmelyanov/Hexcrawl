@@ -237,7 +237,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
-  function itemActivation(room, {id, at, visibility, activation, rolls}) {
+  function itemActivation(room, {id, at, visibility, activation, rolls,castPending}) {
+    if(castPending||activation?.effect==='spell-pending')return;
     const current=now();
     if(!activation || at>current || current-at>=chatRetentionMs)return;
     const buffer=bufferFor(room);

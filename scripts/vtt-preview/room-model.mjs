@@ -801,7 +801,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       expedition,heroCards:active.map(({manualUndo:_undo,...card})=>villageNpcHeroProjection(room,card)), ...(['classic','crows'].includes(state.mapMode)&&{
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived&&!villageNpcHired(room,card.id)).map(({id,name})=>({id,name})),
       }), ...(state.mapMode === 'crows' && {
-        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
+        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true,room.expedition?.procedure?.last?.serial??0),
         inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores,expedition.heroes.filter(h=>!h.away).map(h=>h.id)),
         heroVillages:crowVillages(room).map(point => {

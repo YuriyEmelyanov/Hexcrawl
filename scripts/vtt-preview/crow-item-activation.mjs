@@ -4,6 +4,7 @@ import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
+import {crowExpertise,crowExpertiseParts} from './crow-pt3.mjs';
 const bookKey='Spellbook · minor healing';
 export const minorHealingBookId='crow-pt3-item-spellbook-minor-healing';
 export function crowSpellbookRecipe(gear){
@@ -15,6 +16,10 @@ export function crowSpellbookRecipe(gear){
     [0,1,2,3,4,5].includes(source.rank)&&['Act','Man','Attk'].includes(source.timing)?source:undefined;
 }
 
+export function crowSpellEffortEligible(crow,spell){
+  const school=spell?.school?.toLowerCase();
+  return !!school&&(crow?.restEffort===1||Number.isSafeInteger(crow?.effort)&&crow.effort>0)&&[...(crow.rules?.skills??[]),...crowExpertiseParts(crow.skills??'').flatMap(p=>p.entry?[p.entry.id]:[])].some(id=>crowExpertise(id)?.id===school);
+}
 const base = n => Number.isSafeInteger(n) && n >= -1 && n <= 99;
 export function crowItemActivationPlan(hero, row, choice) {
   const crow=hero?.crow;
@@ -65,6 +70,14 @@ export function resolveCrowItemActivation(plan, roll, target='self'){
       (critical&&plan.weapon.quality==='brutal'?2:1)}),
     ...(critical&&plan.weapon.quality==='dismember'&&{dismember:(rolls.push(roll('1d6')),rolls.at(-1).total)}),mode:plan.mode};
   if(!plan.spell)return null;
+  return resolveCrowSpellOutcome(plan,rolled,roll,{tier,doom,critical,target});
+}
+
+// The casting test happened once. A pending expertise decision may supply its
+// recorded usage die; chaos and effect depend on the chosen final tier.
+export function resolveCrowSpellOutcome(plan,rolled,roll,{tier,doom=false,critical=false,target='self',usageRoll}={}){
+  if(!plan?.spell||![1,2,3].includes(tier))return null;
+  const rolls=[rolled];
   const add=plan.spell.rank?'+'+plan.spell.rank:'';
   let backlash=doom;
   if(tier===1&&!doom) {
@@ -73,7 +86,7 @@ export function resolveCrowItemActivation(plan, roll, target='self'){
   if(backlash)rolls.push(roll('1d100'+add));
   let remainingUsageDice=plan.usageDice;
   if(!critical) {
-    const usage=roll('1d6');rolls.push(usage);remainingUsageDice=usage.total<=2?0:1;
+    const usage=usageRoll??roll('1d6');rolls.push(usage);remainingUsageDice=usage.total<=2?0:1;
   }
   return {rolls,tier,critical,doom,effect:backlash?'backlash':plan.kind==='heal'?'healing':
     plan.spell.timing==='Attk'&&tier===1?'spell-miss':'cast',

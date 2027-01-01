@@ -378,3 +378,92 @@ test('only occupied generated recovery stores count, even after save/reopen, wit
  const bad={...full,inventory:{...full.inventory,entries:full.inventory.entries.map(row=>row.id===knifeId?{...row,holder:secondStore.id}:row)}};
  assert.throws(()=>reopen(bad),/Invalid expedition/);
 });
+
+import {lastCrowItemActivations} from '../scripts/vtt-preview/roll-history.mjs';
+import {crowSpellEffortEligible} from '../scripts/vtt-preview/crow-item-activation.mjs';
+function casterFixture(skills=['benefaction'],effort=2){
+ const room=roomFixture(),c=room.heroCards[0].crow;
+ Object.assign(c,{mind:1,stamina:1,maxStamina:10,effort,maxEffort:2,skills:skills.map(id=>id==='benefaction'?'Benefaction':id==='magic-lore'?'Magic Lore':'Elemental').join(', '),rules:{skills},trait:''});
+ return room;
+}
+const selectCast=(room,effort,requestId=crypto.randomUUID())=>({kind:'crow-activate-item',id:heroId,pendingId:room.rollHistory.at(-1).id,effort,requestId,revision:room.state.revision});
+test('matching spell expertise pauses eligible casting; raised Tier I avoids chaos, applies one heal, charges one Effort and UD once',async()=>{
+ const room=casterFixture();
+ const pending=await activateCrowItem(room,action,true,options(4,5,1));
+ assert.ok(pending);assert.equal(pending.heroCards[0].crow.effort,2);assert.equal(pending.heroCards[0].crow.stamina,1);assert.equal(pending.inventory.entries[0].gear.usageDice,0);
+ const row=pending.rollHistory[0];assert.equal(row.activation.effect,'spell-pending');assert.equal(row.activation.tier,1);assert.equal(row.rolls.length,2);
+ const saved=readRollHistory(JSON.parse(JSON.stringify(pending.rollHistory)));assert.ok(saved);assert.equal(saved[0].castPending.modifier,1);
+ assert.equal(rollHistoryPage(saved,null,false,undefined).rows.length,0);assert.equal(rollHistoryPage(saved,null,true,undefined).rows.length,0);
+ const chat=createChatRelay({now:()=>4001,periodic:false});chat.itemActivation('room',saved[0]);assert.equal(chat.view('room').events.length,0);
+ const view=lastCrowItemActivations(saved,pending.heroCards);assert.equal(view[0].pendingId,row.id);assert.equal(view[0].canEffort,true);assert.equal(view[0].rolls.length,1);
+ assert.equal(lastCrowItemActivations(saved,[]).length,0);
+ const restored={...pending,rollHistory:saved};
+ assert.equal(await activateCrowItem(restored,action,true,options()),restored);
+ assert.equal(await activateCrowItem(restored,{...action,requestId:crypto.randomUUID(),entryId:knifeId,mode:'melee',revision:restored.state.revision},true,options()),null);
+ const choose=selectCast(restored,true);const done=await activateCrowItem(restored,choose,true,options());
+ assert.ok(done);assert.equal(done.heroCards[0].crow.effort,1);assert.equal(done.heroCards[0].crow.stamina,4);
+ assert.equal(done.inventory,restored.inventory);assert.equal(done.rollHistory.length,1);assert.equal(done.rollHistory[0].id,row.id);
+ const result=done.rollHistory[0].activation;assert.equal(result.tier,2);assert.equal(result.rolledTier,1);assert.equal(result.effortSpent,1);assert.equal(result.effect,'healing');assert.equal(result.amount,3);assert.equal(result.applied,3);
+ assert.deepEqual(done.rollHistory[0].rolls.map(x=>x.formula),['2d10+1','1d6']);
+ const final=readRollHistory(JSON.parse(JSON.stringify(done.rollHistory)));assert.ok(final);chat.itemActivation('room',final[0]);chat.itemActivation('room',final[0]);assert.equal(chat.view('room').events.length,1);
+ assert.equal(await activateCrowItem(done,choose,true,options()),done);assert.equal(await activateCrowItem(done,{...choose,effort:false},true,options()),null);assert.equal(await activateCrowItem(done,action,true,options()),done);
+ assert.match(crowItemActivationText(result,final[0].rolls,'ru'),/Усилие −1: 1 → 2/);
+});
+test('keeping Tier I makes chaos/backlash once; no Effort or heal',async()=>{
+ const p=await activateCrowItem(casterFixture(),action,true,options(4,5,5));
+ const keep=selectCast(p,false),done=await activateCrowItem(p,keep,true,options(8,33));assert.ok(done);
+ assert.equal(done.heroCards[0].crow.effort,2);assert.equal(done.heroCards[0].crow.stamina,1);assert.equal(done.rollHistory[0].activation.effect,'backlash');
+ assert.deepEqual(done.rollHistory[0].rolls.map(x=>x.formula),['2d10+1','1d10','1d100','1d6']);
+ assert.ok(readRollHistory(done.rollHistory));assert.equal(await activateCrowItem(done,keep,true,options()),done);
+});
+test('Tier II improves to III once, no pending on max-tier, crit, doom, wrong school, no Effort; legacy expertise accepted',async()=>{
+ const p=await activateCrowItem(casterFixture(),action,true,options(6,6,6));assert.equal(p.rollHistory[0].activation.tier,2);
+ const done=await activateCrowItem(p,selectCast(p,true),true,options());assert.equal(done.rollHistory[0].activation.tier,3);assert.equal(done.heroCards[0].crow.stamina,6);assert.equal(done.heroCards[0].crow.effort,1);
+ for(const [fixture,faces,tier,critical,doom] of [[casterFixture(),[8,8,6],3,false,false],[casterFixture(),[10,9],3,true,false],[casterFixture(),[1,2,33,6],1,false,true],[casterFixture(['magic-lore','elemental']),[6,6,6],2,false,false],[casterFixture(['benefaction'],0),[6,6,6],2,false,false]]){
+  const r=await activateCrowItem(fixture,action,true,options(...faces));assert.ok(r);assert.equal(r.rollHistory[0].castPending,undefined);assert.equal(r.rollHistory[0].activation.tier,tier);assert.equal(r.rollHistory[0].activation.critical,critical);assert.equal(r.rollHistory[0].activation.doom,doom);assert.equal(r.heroCards[0].crow.effort,fixture.heroCards[0].crow.effort);
+ }
+ assert.equal(crowSpellEffortEligible({effort:1,skills:'Помощь'},{school:'Benefaction'}),true);
+});
+test('current owner only, private GM result never exposed, stale Effort can be declined after path or rest and transferred book',async()=>{
+ const room=casterFixture(),one='30000000-0000-0000-0000-000000000001',two='30000000-0000-0000-0000-000000000002',t1='a'.repeat(64),t2='b'.repeat(64);
+ room.heroAccess={players:[{id:one,digest:await digestMap(t1),name:'One'},{id:two,digest:await digestMap(t2),name:'Two'}],assignments:{[heroId]:one}};
+ const p=await activateCrowItem(room,action,false,{...options(6,6,1),heroAccessToken:t1});assert.ok(p);
+ assert.equal(await activateCrowItem(p,selectCast(p,true),false,{...options(),heroAccessToken:t2}),null);
+ const next={...p,expedition:{procedure:{last:{serial:1}}},inventory:{...p.inventory,entries:p.inventory.entries.map(e=>e.id===bookId?{...e,holder:'stash'}:e)}};
+ assert.equal(lastCrowItemActivations(next.rollHistory,next.heroCards,false,1)[0].canEffort,false);
+ assert.equal(await activateCrowItem(next,selectCast(next,true),false,{...options(),heroAccessToken:t1}),null);
+ const done=await activateCrowItem(next,selectCast(next,false),false,{...options(),heroAccessToken:t1});assert.ok(done);assert.equal(done.heroCards[0].crow.effort,2);assert.equal(done.rollHistory[0].activation.tier,2);
+ const unavailable={...p,heroCards:[{...p.heroCards[0],crow:{...p.heroCards[0].crow,effort:0}}]};assert.equal(lastCrowItemActivations(unavailable.rollHistory,unavailable.heroCards)[0].canEffort,false);
+ assert.equal(await activateCrowItem(unavailable,selectCast(unavailable,true),true,options()),null);assert.ok(await activateCrowItem(unavailable,selectCast(unavailable,false),true,options()));
+ const hidden={...p,rollHistory:[{...p.rollHistory[0],visibility:'gm',activation:{...p.rollHistory[0].activation,role:'master'}}]};assert.equal(lastCrowItemActivations(hidden.rollHistory,hidden.heroCards).length,0);assert.equal(await activateCrowItem(hidden,selectCast(hidden,false),false,{...options(),heroAccessToken:t1}),null);assert.ok(await activateCrowItem(hidden,selectCast(hidden,false),true,options()));
+});
+test('temporary Effort from a completed good sleep is a legal single point and spends before regular Effort',async()=>{
+ const room=casterFixture(['benefaction'],0);room.heroCards[0].crow.restEffort=1;
+ const p=await activateCrowItem(room,action,true,options(6,6,6));assert.ok(p.rollHistory[0].castPending);
+ const done=await activateCrowItem(p,selectCast(p,true),true,options());assert.ok(done);assert.equal(done.heroCards[0].crow.effort,0);assert.equal(done.heroCards[0].crow.restEffort,0);assert.equal(done.rollHistory[0].activation.effortSpent,1);
+});
+test('private unfinished GM casting cannot block or disclose a later public player cast',async()=>{
+ const room=casterFixture(),one='30000000-0000-0000-0000-000000000001',token='a'.repeat(64),sceneId=crypto.randomUUID();
+ room.heroAccess={players:[{id:one,digest:await digestMap(token),name:'One'}],assignments:{[heroId]:one}};
+ room.battleScene={id:sceneId,status:'paused',participants:[{kind:'hero',heroId,position:{col:1,row:1}}]};
+ const privatePending=await activateCrowItem(room,{...action,battleSceneId:sceneId,battleSceneStatus:'paused'},true,options(6,6,6));assert.ok(privatePending);const pin=privatePending.rollHistory[0].id;
+ assert.equal(lastCrowItemActivations(privatePending.rollHistory,privatePending.heroCards).length,0);
+ const publicPending=await activateCrowItem(privatePending,{...action,requestId:crypto.randomUUID(),revision:privatePending.state.revision},false,{...options(6,6,6),heroAccessToken:token});assert.ok(publicPending);
+ const choice=selectCast(publicPending,true);const publicDone=await activateCrowItem(publicPending,choice,false,{...options(),heroAccessToken:token});assert.ok(publicDone);
+ assert.equal(lastCrowItemActivations(publicDone.rollHistory,publicDone.heroCards,true)[0].pendingId,pin);assert.equal(lastCrowItemActivations(publicDone.rollHistory,publicDone.heroCards)[0].pendingId,undefined);
+ const done=await activateCrowItem(publicDone,{...selectCast(publicDone,false),pendingId:pin},true,options());assert.ok(done);assert.equal(rollHistoryPage(done.rollHistory,null,false,undefined).rows.length,1);assert.equal(rollHistoryPage(done.rollHistory,null,true,undefined).rows.length,2);
+});
+test('pending saved roll validation rejects malformed or contradictory records without throwing',async()=>{
+ const p=await activateCrowItem(casterFixture(),action,true,options(4,5,6));const row=structuredClone(p.rollHistory[0]);
+ for(const invalid of [{...row,castPending:null},{...row,castPending:{...row.castPending,tierShift:2}},{...row,activation:{...row.activation,tier:2}},{...row,castResolution:'a'.repeat(64)}])assert.equal(readRollHistory([invalid]),null);
+ assert.equal(readRollHistory([row,{...row,id:'b'.repeat(64)}]),null);assert.ok(readRollHistory([row]));
+});
+
+test('corrupt pending save cannot invent Mind/healing bonus or attach a cast decision to a weapon',async()=>{
+ const p=await activateCrowItem(casterFixture(),action,true,options(4,5,6));const row=structuredClone(p.rollHistory[0]);
+ for(const mod of [{modifier:99,healingBonus:99},{modifier:1,healingBonus:99},{modifier:3,healingBonus:3,tierShift:1}])assert.equal(readRollHistory([{...row,castPending:{...row.castPending,...mod}}]),null);
+ const a=await activateCrowItem(roomFixture(),{...action,entryId:knifeId,mode:'melee'},true,options(6,7));assert.equal(readRollHistory([{...a.rollHistory[0],castResolution:'a'.repeat(64)}]),null);
+ // The legitimate ±2 condition modifier remains restorable; exact base and
+ // tier are preserved when a double bane/edge adjusts the tier instead.
+ const blessed=casterFixture();blessed.heroCards[0].crow.Blessed=1;const good=await activateCrowItem(blessed,action,true,options(4,5,6));assert.ok(readRollHistory(good.rollHistory));
+});

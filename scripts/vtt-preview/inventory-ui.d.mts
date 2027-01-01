@@ -24,6 +24,7 @@ export type InventoryAction = Request & (
   | {kind: 'inventory-spend'; entryId: string; quantity: number}
   | {kind: 'inventory-replenish'; entryId: string; quantity: 1}
   | {kind: 'crow-activate-item'; id:string; entryId:string; stat?:'agility'|'strength';mode?:'melee'|'ranged';reloaded?:true}
+  | {kind: 'crow-activate-item'; id:string; pendingId:string; effort:boolean}
   | {kind: 'inventory-link'; entryId: string; cardId: string | null}
 );
 
