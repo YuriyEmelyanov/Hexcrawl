@@ -25,7 +25,7 @@ const setup=()=>{
  return {room,one,two,hench,ration,ration2,feed,purse,money,pet};
 };
 const proc=r=>expeditionView(r).procedure;
-const action=(r,op,extra={},master=true,controlled=[],random=()=>.9)=>changeCrowDay(r,{kind:'expedition',op,revision:r.state.revision,serial:proc(r).serial,...extra},master,controlled,{random});
+const action=(r,op,extra={},master=true,controlled=[],random=()=>.9)=>changeCrowDay(r,{kind:'expedition',op,revision:r.state.revision,serial:proc(r).serial,...((op.startsWith('crow-track-')||op==='crow-role-roll')&&{trackRequestId:proc(r).roles.find(x=>x.hero===extra.hero)?.trackRequestId,planId:proc(r).roles.find(x=>x.hero===extra.hero)?.trackEncounter?.id}),...extra},master,controlled,{random});
 const qty=(r,id)=>r.inventory.entries.find(x=>x.id===id).quantity;
 test('roles respect ownership and unique slots; support resolves before guide; tempo and EN derived, not client-written',()=>{
  let {room:r,one,two,hench}=setup();
@@ -181,6 +181,7 @@ test('active weather supplies only the explicit guide/scout/tracker banes, prese
   for(const a of [{task:'shortcut',stat:'agility',base:13},{task:'treasure',stat:'mind',base:14},{task:'track',stat:'mind',targetText:'следы',base:14},{task:'supportAll',stat:'mind',targets:[two],base:14},{task:'normalRoute',base:0}]){
    let r={...room,weather:{enabled:true,current:weather}};const {base,...assignment}=a;
    r=action(r,'crow-role',{hero:one,...assignment});assert.ok(r,assignment.task);
+   if(a.task==='track'){r=action(r,'crow-track-approval',{hero:one,targetText:a.targetText,decision:'approved'});assert.ok(r);}
    let calls=0;r=action(r,'crow-roles-all',{},true,[],()=>{calls++;return .55;});assert.ok(r);
    const check=proc(r).roles[0],bane=['shortcut','treasure','track'].includes(a.task)?expected:0;
    if(a.task==='normalRoute'){assert.equal(calls,0);assert.equal(check.tier,3);assert.equal(check.weatherBanes,undefined);continue;}
@@ -342,4 +343,51 @@ test('GM rolls all daily encounters once, including unresolved hits, no guest or
  assert.equal(action(r,'crow-check-all'),r,'already planned day cannot roll again');
  assert.equal(changeCrowDay(r,{op:'crow-check-all',revision:previous.state.revision,serial:proc(r).serial},true),null);
  assert.equal(expeditionView(r,[r.heroCards[0]]).procedure,undefined);
+});
+
+for(const [tier,random] of [[1,()=>0],[2,()=>.55],[3,()=>.999]])test('track target must be approved before any role resolution; tier '+tier+' private plan and exact detour',()=>{
+ let {room:r,one,two}=setup();const owner=()=>[r.heroCards[0]],other=()=>[r.heroCards[1]];r.cells.set('1,0',{q:1,r:0,biome:'open_plains',height:1});r.cells.set('0,1',{q:0,r:1,biome:'open_plains',height:1});r.cells.set('1,-1',{q:1,r:-1,biome:'open_plains',height:1});
+ r=action(r,'crow-role',{hero:one,task:'track',stat:'mind',targetText:'Impossible bear'},false,owner());assert.ok(r);
+ assert.equal(action(r,'crow-role-roll',{hero:one},false,owner(),()=>{throw Error('must not roll')}),null);
+ assert.equal(action(r,'crow-roles-all',{},true,[],()=>{throw Error('must not roll')}),null);
+ assert.equal(action(r,'crow-check',{kindOf:'travel'},true,[],()=>{throw Error('must not roll')}),null);
+ assert.equal(action(r,'crow-track-approval',{hero:one,targetText:'Impossible bear',decision:'approved'},false,owner()),null);
+ assert.equal(action(r,'crow-track-approval',{hero:one,targetText:'other',decision:'approved'}),null);
+ const rejectedRequest=proc(r).roles[0].trackRequestId;assert.ok(rejectedRequest);
+ r=action(r,'crow-track-approval',{hero:one,targetText:'Impossible bear',decision:'rejected'});assert.ok(r);
+ assert.equal(expeditionView(r,owner()).procedureRoles[0].trackApproval,'rejected');assert.equal(expeditionView(r,other()).procedureRoles.length,0);
+ assert.equal(action(r,'crow-role-roll',{hero:one},false,owner()),null);
+ r=action(r,'crow-role',{hero:one,task:'track',stat:'mind',targetText:'Bear'},false,owner());assert.ok(r);assert.equal(proc(r).roles[0].trackApproval,undefined);assert.notEqual(proc(r).roles[0].trackRequestId,rejectedRequest);assert.equal(action(r,'crow-track-approval',{hero:one,targetText:'Bear',trackRequestId:rejectedRequest,decision:'approved'}),null);
+ r=action(r,'crow-track-approval',{hero:one,targetText:'Bear',decision:'approved'});assert.ok(r);
+ assert.equal(expeditionView(r,owner()).heroes.find(h=>h.id===one).roleCanRoll,true);assert.equal(expeditionView(r,owner()).procedureRoles[0].trackRequestId,proc(r).roles[0].trackRequestId);assert.equal(action(r,'crow-role-roll',{hero:one,trackRequestId:rejectedRequest},false,owner(),()=>{throw Error('wrong request token')}),null);assert.equal(action(r,'crow-role-roll',{hero:one,trackRequestId:undefined},true,[],()=>{throw Error('missing current request token')}),null);
+ r=action(r,'crow-role-roll',{hero:one},false,owner(),random);assert.ok(r);assert.equal(proc(r).roles[0].tier,tier);
+ assert.equal(action(r,'crow-role-roll',{hero:one},false,owner()),null);
+ assert.ok(validDayProcedure(proc(r)));assert.ok(readExpedition(r.expedition,r.heroCards));
+ if(tier===1){assert.equal(procedureEffects(proc(r),2).travelChecks,3);assert.equal(action(r,'crow-track-plan',{hero:one,hex:{q:1,r:0},timing:''}),null);return;}
+ assert.equal(procedureEffects(proc(r),2).travelChecks,2);
+ r={...r,state:{...r.state,proposedRoute:[0],proposal:0}};
+ const chosen=tier===2?{q:0,r:1}:{q:1,r:0};
+ assert.equal(action(r,'crow-track-plan',{hero:one,hex:{q:50,r:50},timing:'secret'}),null);
+ if(tier===2)assert.equal(action(r,'crow-track-plan',{hero:one,hex:{q:1,r:0},timing:''}),null);
+ assert.equal(action(r,'crow-track-plan',{hero:one,hex:chosen,timing:'SECRET TIME'},false,owner()),null);
+ r=action(r,'crow-track-plan',{hero:one,hex:chosen,timing:'SECRET TIME'});assert.ok(r);
+ assert.deepEqual(proc(r).roles[0].trackEncounter.hex,chosen);assert.ok(proc(r).roles[0].trackEncounter.id);assert.equal(action(r,'crow-track-done',{hero:one,planId:uuid()}),null);assert.equal(proc(r).roles[0].trackEncounter.timing,'SECRET TIME');
+ assert.equal(expeditionView(r,owner()).procedureRoles[0].trackEncounter,undefined);assert.equal(expeditionView(r,owner()).trackOptions,undefined);assert.doesNotMatch(JSON.stringify(expeditionView(r,other())),/SECRET TIME|"targetText":"Bear"/);
+ assert.equal(action(r,'crow-track-done',{hero:one}),null);
+ for(let i=0;i<2;i++){r=action(r,'crow-check',{kindOf:'travel',skip:true});assert.ok(r);}
+ r={...r,expedition:{...r.expedition,day:{...r.expedition.day,spent:1}}};
+ r=action(r,'crow-camp-request');assert.ok(r);assert.equal(campPreview(r,proc(r)).trackPending,true);assert.equal(campPreview(r,proc(r)).canConfirm,false);
+ assert.equal(action(r,'crow-confirm-camp',{requestId:uuid()}),null);
+ r=action(r,'crow-camp-cancel');assert.ok(r);
+ if(tier===3)assert.equal(action(r,'crow-track-done',{hero:one,decline:true}),null);
+ r={...r,state:{...r.state,position:chosen}};r=action(r,'crow-track-done',{hero:one});assert.ok(r);assert.equal(proc(r).roles[0].trackEncounter.done,true);r=action(r,'crow-camp-request');assert.ok(r);assert.equal(campPreview(r,proc(r)).trackPending,undefined);r=action(r,'crow-camp-cancel');assert.ok(r);assert.equal(action(r,'crow-track-done',{hero:one}),null);assert.ok(validDayProcedure(proc(r)));
+});
+
+test('legacy saved unresolved tracker is migrated on explicit approval; no target identity guessed before approval',()=>{
+ let {room:r,one}=setup();r=action(r,'crow-role',{hero:one,task:'track',stat:'mind',targetText:'Bear'});
+ const {trackRequestId,...legacy}=proc(r).roles[0];r={...r,expedition:{...r.expedition,procedure:{...r.expedition.procedure,roles:[legacy]}}};
+ assert.ok(validDayProcedure(proc(r)));assert.equal(action(r,'crow-role-roll',{hero:one},true,[],()=>{throw Error('legacy not approved')}),null);
+ r=action(r,'crow-track-approval',{hero:one,targetText:'Bear',decision:'approved'});assert.ok(r);assert.ok(proc(r).roles[0].trackRequestId);assert.notEqual(proc(r).roles[0].trackRequestId,trackRequestId);
+ assert.equal(action(r,'crow-role-roll',{hero:one,trackRequestId:undefined}),null);
+ assert.ok(action(r,'crow-role-roll',{hero:one}));
 });

@@ -220,8 +220,8 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
   if(disabled||roleBusy||!h.roleCanRoll||!h.editable)return;
   const beganAt=navigation.current;setRoleBusy(true);say('');
   try{
-   const task=(j.procedure?.roles??j.procedureRoles??[]).find(r=>r.hero===h.id)?.task
-   const ok=await send({op:'crow-role-roll',hero:h.id,serial:j.procedure?.serial??j.procedureSerial??1});
+   const assignment=(j.procedure?.roles??j.procedureRoles??[]).find(r=>r.hero===h.id),task=assignment?.task
+   const ok=await send({op:'crow-role-roll',hero:h.id,...(task==='track'&&{trackRequestId:assignment?.trackRequestId}),serial:j.procedure?.serial??j.procedureSerial??1});
    if(beganAt!==navigation.current)return;
    if(!ok)say(t('Роль не сохранена. Проверьте текущий состав, роли и день.','Role not saved. Check current party, roles and day.'));
    else if(task==='treasure')editRole(h.id);
@@ -263,6 +263,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  const visibleCheckGroups=roleOrder.filter(g=>j.master?assignedRoles.some(r=>taskGroup(r.task)===g):s.active.some(h=>h.roleGroup===g&&g!=='none'&&(h.roleCommitted||pendingRoleHeroes.some(p=>p.id===h.id))))
  const groupChecked=(g:string)=>!pendingRoleHeroes.some(h=>h.roleGroup===g)
  const waitingForGmNpc=!j.master&&pendingRoleHeroes.some(h=>h.roleRequired===false&&(!h.roleGroup||h.roleGroup==='none'))
+ const waitingTrack=pendingChecks.find(r=>r.task==='track'&&r.trackApproval!=='approved');
  const nextCheck=s.active.find(h=>h.roleCanRoll&&pendingRoleHeroes.some(p=>p.id===h.id))
  const checkPrompt=!!(j.day&&!j.day.spent&&!hasPendingRoute&&!underground&&!camping&&!drafting&&hasAllRoles&&pendingRoleHeroes.length)
 
@@ -344,6 +345,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {!underground&&addOwnHero&&stepRow(t('Добавьте персонажа','Add a character'),t('Добавить','Add'),()=>navigateCharacters(),t('Добавьте персонажа','Add a character'))}
  {showRolePrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&stepRow(t('Назначьте роли','Assign roles')+' · '+t('Не назначено ','Unassigned ')+unsetRoles.length+t(' из ',' of ')+eligibleRoleCount,roleToAssign?t('Назначить','Assign'):undefined,roleToAssign?()=>editRole(roleToAssign.id):undefined,t('Назначьте роли','Assign roles'))}
  {checkPrompt&&!unresolvedAssignment&&!campStage&&!paceDecisionBeforeCamp&&<div className="jr-check-order" data-party-check-order>
+ {waitingTrack&&stepRow(waitingTrack.trackApproval==='rejected'?t('Выберите другую цель выслеживания','Choose another tracking target'):t('Мастер согласует цель выслеживания','GM approves tracking target'),j.master?t('Открыть','Open'):waitingTrack.trackApproval==='rejected'?t('Выбрать','Choose'):undefined,j.master?()=>{dismiss();openParty('roles')}:waitingTrack.trackApproval==='rejected'?()=>editRole(waitingTrack.hero):undefined)}
  {stepRow(<>{visibleCheckGroups.length>0&&<><small>{t('Пройдите проверки в порядке','Make checks in order')}</small><span>{visibleCheckGroups.map((g,i)=><span key={g}>{i>0&&' → '}<b className={groupChecked(g)?'jr-check-done':nextCheck?.roleGroup===g?'jr-check-next':''}>{roleGroupNames[g]}{groupChecked(g)&&' ✓'}</b></span>)}</span></>}{waitingForGmNpc&&<small>{t('Мастер завершает проверки','GM finishes checks')}</small>}</>,nextCheck&&canActFor(nextCheck.id)?t('Бросить','Roll'):undefined,nextCheck&&canActFor(nextCheck.id)?()=>void rollNext(nextCheck):undefined,nextCheck?t('Проверить роль · ','Roll role · ')+nextCheck.name:undefined)}
  </div>}
  {encounterStage&&stepRow(t('Мастер определяет случайные встречи','GM determines random encounters'),t('Бросить','Roll'),()=>void applyStep({op:'crow-check-all',serial:j.procedure?.serial??j.procedureSerial??1}))}

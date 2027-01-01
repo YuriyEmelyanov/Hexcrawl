@@ -8,7 +8,15 @@ const locked=j=>j?.procedure?j.procedure.checks.length>0||j.procedure.roles.some
 const assignmentLocked=(j,id)=>!!(j?.day?.spent||role(j,id)?.tier!==undefined||j?.heroes?.find(h=>h.id===id)?.roleCommitted||(j?.procedure?j.procedure.checks.length:j?.procedureLocked&&!j?.procedureRoleOpen));
 const active=(j,id)=>j?.heroes?.find(h=>h.id===id&&!h.away);
 const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??[],targetText:r.targetText??'',modifier:r.modifier??0,edge:r.edge??0};
+const roleStateValue=r=>r&&{...roleValue(r),...(r.task==='track'&&{trackRequestId:r.trackRequestId,trackApproval:r.trackApproval})};
 
+export const isCrowTrackCommand=a=>a?.kind==='expedition'&&['crow-track-approval','crow-track-plan','crow-track-done'].includes(a.op);
+export function canRetryCrowTrack(a,before,after){
+ if(!isCrowTrackCommand(a)||before?.master!==true||after?.master!==true||serial(before)!==a.serial||serial(after)!==a.serial||before.dungeonInside||after.dungeonInside||!active(before,a.hero)?.editable||!active(after,a.hero)?.editable||!same(role(before,a.hero),role(after,a.hero))||!same(before.procedure?.rest,after.procedure?.rest)||before.procedureRestBasis!==after.procedureRestBasis||!same(before.day,after.day))return false;
+ const current=role(before,a.hero);if(!current||current.task!=='track'||a.trackRequestId!==current.trackRequestId)return false;
+ if(a.op==='crow-track-approval')return a.targetText===current.targetText&&!before.procedure?.rest&&!after.procedure?.rest&&!before.day?.spent&&!after.day?.spent&&!before.procedure?.checks.length&&!after.procedure?.checks.length;
+ return a.planId===current.trackEncounter?.id&&same(before.trackPosition,after.trackPosition)&&same(before.trackOptions,after.trackOptions)&&!['event','miasma'].includes(after.procedure?.rest?.phase);
+}
 export function isCrowRoleCommand(a){
  return a?.kind==='expedition'&&a.op==='crow-role';
 }
@@ -33,7 +41,7 @@ function sameRoleContext(a,before,after,observed){
  return (a.targets??[]).every(id=>Boolean(active(before,id)&&active(after,id)&&(a.task!=='supportAll'||!active(before,id).roleCommitted&&!active(after,id).roleCommitted)));
 }
 export function canRetryCrowRole(a,before,after,observed){
- return sameRoleContext(a,before,after,observed)&&same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)));
+ return sameRoleContext(a,before,after,observed)&&same(roleStateValue(role(before,a.hero)),roleStateValue(role(after,a.hero)));
 }
 // Another authorized tab/controller may already have saved the exact intended
 // assignment. After a definitive stale reply, that is a successful no-op,
@@ -104,10 +112,11 @@ export function canRetryCrowRoleRoll(a,before,after,beforeCards,afterCards){
  if(!isCrowRoleRoll(a)||serial(before)!==a.serial||serial(after)!==a.serial||
    before?.master!==after?.master||before?.day?.mode!==after?.day?.mode||
    before?.procedureRestBasis!==after?.procedureRestBasis)return false;
- const old=active(before,a.hero),fresh=active(after,a.hero);
+ const old=active(before,a.hero),fresh=active(after,a.hero),assigned=role(before,a.hero);
+ if(assigned?.task==='track'&&(assigned.trackApproval!=='approved'||assigned.trackRequestId!==a.trackRequestId))return false;
  if(!old?.editable||!fresh?.editable||old.roleCanRoll!==true||fresh.roleCanRoll!==true||
    old.roleOutcome!==undefined||fresh.roleOutcome!==undefined||
-   !role(before,a.hero)||!same(roleValue(role(before,a.hero)),roleValue(role(after,a.hero)))||
+   !role(before,a.hero)||!same(roleStateValue(role(before,a.hero)),roleStateValue(role(after,a.hero)))||
    !same(before.procedureStats?.find(x=>x.id===a.hero),after.procedureStats?.find(x=>x.id===a.hero)))return false;
  if(beforeCards||afterCards){
   const card=cards=>cards?.find(c=>c.id===a.hero);
