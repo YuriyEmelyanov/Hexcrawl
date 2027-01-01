@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {freshR4,btn,tab,heroBundle} from './crows-r4-fixture.mjs';
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[{name:'Ada',owner:0,rations:1,traits:{xp:3500,restedXP:3500,level:6,spentXP:3000,purchasedTraits:['trait-leverage-1','trait-leverage-4','trait-leverage-8']}},{name:'Bram',owner:1,rations:1}],guestCount:2,guestViewport:{width:1363,height:936}});
+const shot=async(p,name)=>p.screenshot({path:'/tmp/hc-product-cycle15/'+name+'.png'});
+try{
+ const beforeA=await heroBundle(a,'Ada'),beforeB=await heroBundle(b,'Bram');
+ assert.ok(beforeA.hero.crow.purchasedTraits.includes('trait-leverage-8'));
+ assert.ok(!beforeB.hero.crow.purchasedTraits?.includes('trait-leverage-8'));
+ assert.equal(beforeA.items.find(x=>x.name==='Ration').quantity,1);
+ console.log('PRE Ada traits',beforeA.hero.crow.purchasedTraits,'Bram',beforeB.hero.crow.purchasedTraits);
+ await tab(a,'hexcrawl');await tab(b,'hexcrawl');await gm.evaluate(()=>{Math.random=()=>.999});
+ await btn(a,'Разбить лагерь').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor();await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await b.getByText('Ваш дозор и запасы',{exact:true}).waitFor();
+ await gm.locator('[data-camp-detail=recovery]').click();
+ const person=(p,n)=>p.locator('[data-camp-person="'+n+'"]');
+ const ga=await person(gm,'Ada').innerText(),gb=await person(gm,'Bram').innerText();
+ console.log('GM Ada',ga,'GM Bram',gb);
+ await shot(gm,'gm-full-ration-both');
+ const guestA=await a.locator('body').innerText();console.log('Ada camp',guestA.slice(-3000));
+ assert.equal(await b.getByRole('combobox',{name:'Занятие на отдыхе · Ada',exact:true}).count(),0);
+ await a.reload();await tab(a,'hexcrawl');await a.getByText('Ваш дозор и запасы',{exact:true}).waitFor();await shot(a,'ada-rest-after-reload');
+ await btn(gm,'Подтвердить отдых').click();
+ await a.locator('[data-crow-guest-rest-receipt]').waitFor({timeout:18000});
+ const ra=await a.locator('[data-crow-guest-rest-receipt]').innerText(),rb=await b.locator('[data-crow-guest-rest-receipt]').innerText();
+ console.log('RECEIPTS',ra,rb);assert.match(ra,/Рационы 1/);assert.match(rb,/Рационы 1/);assert.doesNotMatch(ra,/Bram/);assert.doesNotMatch(rb,/Ada/);
+ await shot(a,'ada-receipt');
+ const aa=await heroBundle(a,'Ada'),bb=await heroBundle(b,'Bram');
+ console.log('POST',JSON.stringify({a:{stamina:aa.hero.crow.stamina,purchasedTraits:aa.hero.crow.purchasedTraits,items:aa.items},b:{stamina:bb.hero.crow.stamina,items:bb.items}}));
+ assert.equal(aa.hero.crow.stamina,7);assert.equal(bb.hero.crow.stamina,7);
+ assert.equal(aa.items.filter(x=>x.name==='Ration').reduce((n,x)=>n+x.quantity,0),0);
+ assert.equal(bb.items.filter(x=>x.name==='Ration').reduce((n,x)=>n+x.quantity,0),0);
+ assert.ok(aa.hero.crow.purchasedTraits.includes('trait-leverage-8'));
+ await a.reload();const afterReload=await heroBundle(a,'Ada');assert.equal(afterReload.items.filter(x=>x.name==='Ration').length,0);assert.ok(afterReload.hero.crow.purchasedTraits.includes('trait-leverage-8'));
+ assert.deepEqual(errors,[]);console.log('PASS reproduction: valid connected purchased Half Portions ignored at rest, same debit as ordinary control; owner-only choices/receipts and persistent loss after reload.');
+}catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText()).slice(-4000));console.error('A',(await a.locator('body').innerText()).slice(-3000));throw e;}finally{await close();}

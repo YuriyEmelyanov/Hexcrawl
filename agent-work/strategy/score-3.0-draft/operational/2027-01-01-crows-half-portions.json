@@ -1,0 +1,41 @@
+{
+  "checked_utc": "2027-01-01T11:28:27.190Z",
+  "mode": "Crows",
+  "production_commit": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "production_tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "scope": "Half Portions trait ration consumption; distinct from harvest, crafting, gold, XP and Lost",
+  "source": "October PT3 Character Booklet p22; Rules p17 Starvation separate",
+  "observed": {
+    "clients": "GM, two independent desktop guests",
+    "trait": "Ada purchased legal connected trait-leverage-1,4,8; Half Portions cost1500XP; 3000/3500XP spent; Bram no trait",
+    "initial_rations_each": 1,
+    "initial_stamina_each": 3,
+    "rest_minutes": 360,
+    "receipt_rations_each": 1,
+    "final_rations_each": 0,
+    "final_stamina_each": 7,
+    "trait_persists_reload": true,
+    "food_loss_persists_reload": true,
+    "owner_only_private_choices_receipts": true,
+    "browser_errors": 0
+  },
+  "finding": "Half Portions ignored: trait owner charged same whole ration as ordinary control.",
+  "source_code": "campPreview crow-day-procedure.mjs around L239 always uses 1 (2 under hunger Miasma); generic inventory validates integer quantities.",
+  "recommendation": "Represent half-unit remainder in food only, display ½, preserve packing/transfers/exports/stash and authoritative debit/receipt across reload/retry; ordinary control unchanged. Do not change generic inventory to decimals; resolve existing full daily ration starvation and hunger interactions by rule evidence before design, not an automatic exemption.",
+  "related_backlog": [
+    "HX-BL-096",
+    "HX-BL-097",
+    "HX-BL-228"
+  ],
+  "model_criteria": [
+    "R04.2",
+    "H05.3",
+    "P04.2"
+  ],
+  "scope_exclusions": [
+    "Classic",
+    "score changes",
+    "implementation or production release"
+  ],
+  "probe": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-half-portions.probe.mjs.txt"
+}
