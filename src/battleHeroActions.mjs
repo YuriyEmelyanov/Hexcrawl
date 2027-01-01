@@ -114,5 +114,5 @@ export function battleHeroQuick(card,inventory,language,classicInventory,{master
   }
   const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});
   return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),wounds:controls.wounds,vitals:controls.vitals.map(field),
-    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,group:control.group,detail:control.detail,castingChoice:control.castingChoice,allowUnconscious:control.allowUnconscious,run:()=>submit(control)}))};
+    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,group:control.group,detail:control.detail,castingChoice:control.castingChoice,castDecision:control.kind==='crow-cast-decision',allowUnconscious:control.allowUnconscious,run:()=>submit(control)}))};
 }

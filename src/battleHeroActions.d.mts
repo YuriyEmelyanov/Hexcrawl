@@ -24,7 +24,7 @@ export type BattleHeroCommand=({kind:'crow-combat-action';id:string;actionId:str
 export function battleHeroCommand(control:NumberControl|ActionControl|undefined,value:number|undefined,
   options:{master:boolean;revision:number;requestId?:string}&SceneContext):BattleHeroCommand|undefined;
 type QuickNumber={id:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>};
-type QuickAction={castingChoice?:boolean;allowUnconscious?:boolean;group?:ActionControl['group'];detail?:string;id:string;label:string;block?:ActionControl['block'];run():Promise<boolean|undefined>};
+type QuickAction={castingChoice?:boolean;castDecision?:boolean;allowUnconscious?:boolean;group?:ActionControl['group'];detail?:string;id:string;label:string;block?:ActionControl['block'];run():Promise<boolean|undefined>};
 export type BattleHeroQuick={stamina?:QuickNumber;wounds?:{current:number;max:number};defense:QuickNumber[];vitals:QuickNumber[];actions:QuickAction[]};
 export function battleHeroQuick(card:HeroCard|undefined,inventory:readonly InventoryRow[],language:Lang,
   classicInventory:readonly ClassicInventoryHolder[]|undefined,options:{

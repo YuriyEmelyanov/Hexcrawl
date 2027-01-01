@@ -37,7 +37,10 @@ try{
  const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
  const castQuick=p=>quick(p).getByRole('button',{name:/^Применить:.*Малое исцеление/});
  const effortQuick=p=>quick(p).getByRole('button',{name:/^Усилие −1 · ступень 3$/});
- await dice(6,6,6);await enabled(castQuick(a),a);await effortQuick(a).waitFor();await effortQuick(gm).waitFor();assert.equal(await effortQuick(b).count(),0);await recordFrame(a,'spell-effort-battle-pending');
+ await dice(6,6,6);await enabled(castQuick(a),a);await effortQuick(a).waitFor();await effortQuick(gm).waitFor();assert.equal(await effortQuick(b).count(),0);
+ const choiceGeometry=page=>page.waitForFunction(()=>{const pair=document.querySelector('[data-battle-cast-choices]'),rail=pair?.closest('.battle-selected-actions');if(!rail||pair.children.length!==2)return false;const r=rail.getBoundingClientRect();return [...pair.children].every(button=>{const b=button.getBoundingClientRect();return b.left>=Math.max(0,r.left)-1&&b.right<=Math.min(innerWidth,r.right)+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1&&b.height>=44;});});
+ await choiceGeometry(a);assert.equal(await quick(a).getByRole('button',{name:'Действия',exact:true}).count(),1);await recordFrame(a,'spell-effort-battle-pending');
+ await a.setViewportSize({width:320,height:680});await choiceGeometry(a);await recordFrame(a,'spell-effort-battle-pending-320');await a.setViewportSize({width:390,height:844});await choiceGeometry(a);
  await enabled(effortQuick(a),a);await effortQuick(a).waitFor({state:'detached'});const second=await heroBundle(a,'Ada');assert.equal(second.hero.crow.effort,0);assert.equal(second.hero.crow.stamina,9);
  // No Effort, unrelated school, and critical/doom resolve without extra UI.
  await sheet(a,'Ada');await dice(6,6,6);await enabled(cast(a),a);await result(a).filter({hasText:/Ступень 2/}).waitFor();assert.equal(await keep(a).count(),0);
