@@ -1,0 +1,45 @@
+{
+  "checked_utc": "2027-01-01T05:25:54.842Z",
+  "kind": "scoped_rule_gap",
+  "title": "Crows: Lost status resets on ordinary rest before orientation is recovered",
+  "production_head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "live_and_local_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+  "separate_pr599_draft": "5e71822eb82ed370ef2c6237f3974bede2733805",
+  "rule_source": "Owner-provided MCDM October 2026 Crows public playtest (Rules Booklet PDF p27, Lost and Back on Track; pp25–26 travel guide). Summary: getting lost persists until orientation recovered (map, recognizable landmark, NPC advice, or Back on Track check); while lost each hex departure has secret d6 direction; Recovery check T1 stays lost, T2 recovers at day's end, T3 at day start. Ordinary rest does not clear orientation.",
+  "scenario": "Real Chromium local exact build, desktop GM 1363×936, 2 mobile guests 390×844, all plains and no POIs, named local landmarks, roads or rivers, no maps, no NPC directions. Ada assigned Shortcut; controlled local host RNG 0, actual tier I result, guest receives hidden result. GM adjudicates movement to unfamiliar 1,0, no orientation action; 360-min ordinary outdoor rest, both ration balances 2→1, reload all. Master and player each see all guide tasks including Normal Route, select it, immediately +1 hex, next route proposal no lost alert, confirmed movement to 0,0.",
+  "actual": {
+    "rest_minutes": 360,
+    "tier": 1,
+    "normal_route_allowed_gm": true,
+    "normal_route_allowed_player": true,
+    "normal_route_bonus_hex": 1,
+    "lost_alert_after_rest": 0,
+    "confirmed_second_day_without_recovery": true,
+    "guest_loss_result_hidden_before_rest": true,
+    "reload": true,
+    "unit_pass": 26,
+    "unit_fail": 0,
+    "browser_errors": 0
+  },
+  "expected": "If no adjudicated recognition/direction/recovery event, master retains private lost state across travel/rest/reconnect. Only Back on Track is a guide task for a lost group at day start; avoid leaking secret via revealed role options until GM appropriately communicates or adjudicates. Do not equate any ordinary stop/rest with becoming oriented.",
+  "code_refs": [
+    "src/crowsProcedure.ts procedureEffects currently derives lost from current day's roles",
+    "scripts/vtt-preview/room-model.mjs around 2502 pauses automatic movement when initial loss occurs",
+    "scripts/vtt-preview/crow-day-procedure.mjs role assignment does not enforce persistent navigation status",
+    "src/App.tsx renderMoveDecision reads per-day derived lost flag"
+  ],
+  "recommendation": {
+    "priority": "high for core exploration; below blocking data loss; owner design approval needed",
+    "design": "Privately persist actual lost/orientation state separately from daily roles, with manual GM clear upon legitimate in-fiction orientation, Back on Track results and explicit time of recovery. Integrate secret d6 heading per hex, retain private GM override, and separate actual vs perceived route projection without exposing unrevealed locations. Consider first release persistent state and recovery; verify privacy before automating directional movement. Do not add a new public status revealing loss prematurely.",
+    "acceptance": "T1 persists through rest and reload; T2 remains lost until end-of-day, T3 recovers at start; recognition/master override, repeated multihex travel, known route vs actual, guest privacy, assigned guide rule, no effect on Classic. Preserve previous saved days and manual adjudication."
+  },
+  "related_backlog": [
+    "HX-BL-092",
+    "HX-BL-237"
+  ],
+  "model_credit": "None; scoped evidence only. No full profile reassessment or Classic credit.",
+  "limitations": "This verifies only failure of loss persistence/per-day role availability, not all lost route direction randomness or actual/perceived map confidentiality; no real user campaign, WAN or physical devices. Initial fixture async lag corrected by waiting for GM role update; final probe pass.",
+  "actual_log": "FAILED_GUIDE Ada\tСрезать путь\t\nСтупень I · Группа заблудилась — тайное решение мастера\nUNFAMILIAR_HEX 1,0 Перемещение\nREST_RECEIPT Итог вашего отдыха · 360 мин\nAda · восстановился · Рационы 1\nNEXT_DAY_GM [{\"value\":\"none\",\"label\":\"Без роли\",\"disabled\":false},{\"value\":\"supportMiasma\",\"label\":\"Поддержать против Миазмы\",\"disabled\":false},{\"value\":\"supportAll\",\"label\":\"Поддержать до трёх союзников\",\"disabled\":false},{\"value\":\"normalRoute\",\"label\":\"Обычный путь\",\"disabled\":false},{\"value\":\"secretPath\",\"label\":\"Тайный путь\",\"disabled\":false},{\"value\":\"shortcut\",\"label\":\"Срезать путь\",\"disabled\":false},{\"value\":\"backOnTrack\",\"label\":\"Восстановить ориентировку\",\"disabled\":false},{\"value\":\"scoutDanger\",\"label\":\"Разведать опасности\",\"disabled\":false},{\"value\":\"scoutPlaces\",\"label\":\"Искать места\",\"disabled\":false},{\"value\":\"scoutShelter\",\"label\":\"Искать укрытие\",\"disabled\":false},{\"value\":\"treasure\",\"label\":\"Искать сокровища\",\"disabled\":false},{\"value\":\"forage\",\"label\":\"Собирать пищу\",\"disabled\":false},{\"value\":\"hunt\",\"label\":\"Охотиться\",\"disabled\":false},{\"value\":\"track\",\"label\":\"Выслеживать существо\",\"disabled\":false}]\nNEXT_DAY_GUEST [{\"value\":\"none\",\"label\":\"Без роли\",\"disabled\":false},{\"value\":\"supportMiasma\",\"label\":\"Поддержать против Миазмы\",\"disabled\":false},{\"value\":\"supportAll\",\"label\":\"Поддержать до трёх союзников\",\"disabled\":false},{\"value\":\"normalRoute\",\"label\":\"Обычный путь\",\"disabled\":false},{\"value\":\"secretPath\",\"label\":\"Тайный путь\",\"disabled\":false},{\"value\":\"shortcut\",\"label\":\"Срезать путь\",\"disabled\":false},{\"value\":\"backOnTrack\",\"label\":\"Восстановить ориентировку\",\"disabled\":false},{\"value\":\"scoutDanger\",\"label\":\"Разведать опасности\",\"disabled\":false},{\"value\":\"scoutPlaces\",\"label\":\"Искать места\",\"disabled\":false},{\"value\":\"scoutShelter\",\"label\":\"Искать укрытие\",\"disabled\":false},{\"value\":\"treasure\",\"label\":\"Искать сокровища\",\"disabled\":false},{\"value\":\"forage\",\"label\":\"Собирать пищу\",\"disabled\":false},{\"value\":\"hunt\",\"label\":\"Охотиться\",\"disabled\":false},{\"value\":\"track\",\"label\":\"Выслеживать существо\",\"disabled\":false}]\nSAFE_NEW_DAY Ada\tОбычный путь\t+1 гекс\nNEXT_DAY_LOST_ALERTS 0\nPASS observed lost guide failure followed by completed rest; next day safe Normal Route selectable and move without reorientation; both guests, no landmarks, no errors.",
+  "unit_summary": "ℹ tests 26\nℹ suites 0\nℹ pass 26\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 412.284135"
+}
