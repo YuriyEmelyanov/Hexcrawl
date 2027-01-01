@@ -1,0 +1,60 @@
+{
+  "model": "3.0-operational",
+  "pr": 608,
+  "stage": "local_gate_pass_full_ci_pending",
+  "prior_assessment": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+  "prior_head": "c8db71d4fadee22e812a92954daea6b9dfd2a83f",
+  "candidate": {
+    "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+    "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+    "local_head": "cc0011bfac756f14945543ffd305cf63ceb20795",
+    "ci": 53187357976
+  },
+  "changed_paths": [
+    "src/party.css",
+    "test/browser/crows-role-widget.mjs",
+    "test/browser/crows-track-creature.mjs"
+  ],
+  "exact_local": {
+    "focused": "245/245",
+    "tsc": "PASS",
+    "build": "PASS",
+    "independent_narrow_review": "PASS",
+    "checks": [
+      {
+        "case_id": "H01.5",
+        "profile": "CROWS",
+        "subcase": "Desktop compact widget with cat and unridden horse",
+        "outcome": "PASS",
+        "prior_height_px": 127.484,
+        "new_height_px": 119.09375,
+        "mobile_height_px": 115.19,
+        "hit_targets": "unchanged"
+      },
+      {
+        "case_ids": [
+          "H03.3",
+          "H04.4"
+        ],
+        "profile": "CROWS",
+        "subcase": "Actual tracker tier II and III after GM F5 both guests reconnected, route and secrecy",
+        "outcome": "PASS"
+      },
+      {
+        "profile": "CLASSIC and common",
+        "subcase": "Unchanged private history script: 151 private rolls, older shared page, A→B→A",
+        "outcome": "PASS",
+        "note": "previous CI timeout not reproduced locally; fresh full CI still required"
+      }
+    ]
+  },
+  "ci": {
+    "status": "in_progress",
+    "conclusion": null,
+    "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53187357976"
+  },
+  "scope": "Prior nine scoped case links remain historical measured evidence on previous head; verified unchanged feature paths, exact focused and affected regression; do not aggregate or promote until fresh full CI.",
+  "production_credit": false,
+  "full_score": null,
+  "full_profile_remeasured": false
+}

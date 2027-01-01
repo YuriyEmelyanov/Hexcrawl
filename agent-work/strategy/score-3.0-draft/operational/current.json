@@ -231,6 +231,58 @@
         "rule": "Do not credit successor until exact complete CI and independent regression acceptance."
       },
       "production_credit": false
+    },
+    {
+      "pr": 608,
+      "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+      "channel": "consolidated_draft_local_gate_pass_ci_pending",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "status": "Narrow CI corrections independently accepted; 245/245 focused and exact affected browser scenarios pass. Fresh mandatory CI running; not promoted.",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 3,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 6,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 6,
+          "work_units": 2
+        },
+        "CLASSIC": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 2,
+            "FAIL": 1,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 3,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 3,
+          "work_units": 1
+        }
+      },
+      "test_alignment": {
+        "check_run": 53187357976,
+        "focused": "245/245",
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "IN_PROGRESS"
+      },
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
     }
   ],
   "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
@@ -239,11 +291,11 @@
   "latest_reconciliation_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-product-reconciliation-greed.json",
   "active_candidate": {
     "pr": 608,
-    "head": "c8db71d4fadee22e812a92954daea6b9dfd2a83f",
-    "tree": "696f7ea79c490faf763607e3ceeae37a7acd0fb2",
-    "channel": "consolidated_draft_qa_gate_failed",
-    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-    "status": "9 exact local scoped subcases PASS, but full CI FAIL; successor under test, cannot promote.",
+    "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+    "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+    "channel": "consolidated_draft_local_gate_pass_ci_pending",
+    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+    "status": "Narrow CI corrections independently accepted; 245/245 focused and exact affected browser scenarios pass. Fresh mandatory CI running; not promoted.",
     "scope_counts": {
       "CROWS": {
         "scope_before": {
@@ -279,19 +331,15 @@
       }
     },
     "test_alignment": {
-      "check_run": 53183773589,
+      "check_run": 53187357976,
       "focused": "245/245",
-      "strict_browser_scripts": "8/8",
-      "independent_shared_unit": "122/122",
-      "full_ci": "FAIL"
+      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+      "independent_narrow": "PASS",
+      "full_ci": "IN_PROGRESS"
     },
-    "successor": {
-      "outcome": "NOT_RUN",
-      "local_head": "cc0011bfac756f14945543ffd305cf63ceb20795",
-      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
-      "rule": "Do not credit successor until exact complete CI and independent regression acceptance."
-    },
-    "production_credit": false
+    "production_credit": false,
+    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
   },
   "active_candidates": [
     {
@@ -344,11 +392,11 @@
     },
     {
       "pr": 608,
-      "head": "c8db71d4fadee22e812a92954daea6b9dfd2a83f",
-      "tree": "696f7ea79c490faf763607e3ceeae37a7acd0fb2",
-      "channel": "consolidated_draft_qa_gate_failed",
-      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-      "status": "9 exact local scoped subcases PASS, but full CI FAIL; successor under test, cannot promote.",
+      "head": "998bb91ce105233db01ea57b8ddd0480a9be0866",
+      "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
+      "channel": "consolidated_draft_local_gate_pass_ci_pending",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "status": "Narrow CI corrections independently accepted; 245/245 focused and exact affected browser scenarios pass. Fresh mandatory CI running; not promoted.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -384,19 +432,15 @@
         }
       },
       "test_alignment": {
-        "check_run": 53183773589,
+        "check_run": 53187357976,
         "focused": "245/245",
-        "strict_browser_scripts": "8/8",
-        "independent_shared_unit": "122/122",
-        "full_ci": "FAIL"
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "IN_PROGRESS"
       },
-      "successor": {
-        "outcome": "NOT_RUN",
-        "local_head": "cc0011bfac756f14945543ffd305cf63ceb20795",
-        "tree": "4346ffc5806ac828c327ec75b6eff498462089d4",
-        "rule": "Do not credit successor until exact complete CI and independent regression acceptance."
-      },
-      "production_credit": false
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks."
     }
   ],
   "latest_model_update": {
@@ -404,7 +448,8 @@
     "owner_instruction": "Sentinel_e50920d341d081918e19754399425366",
     "new_assessment_refs": [
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json"
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json"
     ],
     "scoped_progress": {
       "accepted_604": {
@@ -443,7 +488,8 @@
           }
         },
         "gate": "FAIL, not accepted"
-      }
+      },
+      "gate": "Exact successor local regression PASS, fresh full CI in progress; no production credit."
     },
     "historical_full_profile": "Unchanged: full historical counts only, exact new subcase observations below. No new weighted score."
   },
@@ -1317,9 +1363,9 @@
         "H04.4",
         "H01.5"
       ],
-      "state": "required_before_any_release_recommendation",
-      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-      "action": "Exact successor CI all shards; desktop height<=120 mobile unchanged, full 151-history navigation, actual tracker F5/route readiness. Independent acceptance after exact head changes; update measured subcase evidence and gate before asking owner.",
+      "state": "mandatory_ci_running_local_repair_pass",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "action": "Fresh exact mandatory CI 53187357976 still running. All local affected checks and independent narrow review PASS. Verify full CI before private stand/recommendation.",
       "blocking": true
     },
     {
