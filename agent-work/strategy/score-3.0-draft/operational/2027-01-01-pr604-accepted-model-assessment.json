@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "model": "3.0-operational",
+  "task_id": "PR604",
+  "stage": "owner_accepted_merged_pending_public_verification",
+  "baseline": {
+    "channel": "last_verified_production",
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr598-scoped-evidence.json"
+  },
+  "candidate": {
+    "channel": "owner_only_private_v4_accepted_merged",
+    "head": "f178c04165e0fbf499daac13621c68366c4c08ca",
+    "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+    "main_merge": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "public_deploy_run": 53180539887,
+    "public_deploy_status": "in_progress_not_verified",
+    "private_evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+    "private_source_record_commit": "831d0d9e7bc8bc3f4348b418b3f3f9dfb85d5fbc",
+    "owner_accepted": true
+  },
+  "scope": {
+    "CROWS": "7 work units: XP, gold, crafting, Lost navigation, harvest, Half Portions, Hearty Ration; 12 case-linked measured subcases; not entire case catalogue",
+    "CLASSIC": "No new functionality credited; full regressions passed but no separate Classic criterion remeasurement."
+  },
+  "decision": {
+    "kind": "accepted_code_pending_live_public_verification",
+    "basis": "Exact private v4 and owner-approved merge, full CI success. Scope verified before release; public production credit waits for deployment/hash checks.",
+    "work_units": [
+      "return-XP",
+      "loose-gold",
+      "craft",
+      "lost",
+      "harvest",
+      "half-portions",
+      "hearty-ration"
+    ]
+  },
+  "cases": [
+    {
+      "profile": "CROWS",
+      "case_id": "D06.1",
+      "title": "Находка и награда",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "One-time XP from eligible treasure carried home; unknown provenance review",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Found winter gear/road treasure awarded once to both players; eligible spent/sold included, purchased/crafted excluded; explicit provenance confirmation before settlement; rest advancement separate.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-return-xp.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRODUCT-UX-v3-XP-origin.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P04.1",
+      "title": "Развитие",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Treasure XP awarded on return home, not level/trait advancement",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "One approval, XP awarded once, restedXP unchanged until successful qualifying rest; repeat/reload no duplication.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-return-xp.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/strategy/score-3.0-draft/operational/2026-12-31-pr599-return-xp-scoped-evidence.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R05.1",
+      "title": "Купля/продажа",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "Loose coin payment and sale payout to free physical slot",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Loose gold contributes to funds; payout to purse/loose slot with capacity; no item/money loss when unable to pack.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-loose-gold.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R01.2",
+      "title": "Физические слоты/вес",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Legal 250-loose-gold and 500-purse packing",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Exact item/currency capacity enforced and use/payout respects available holders.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-loose-gold.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R05.3",
+      "title": "Создание/опознание/пополнение",
+      "applicability": "PARTIAL_APPLICABILITY",
+      "historical_full_profile_outcome": "NOT_RUN",
+      "scope": "subcase_only",
+      "subcase": "Rest crafting projects, material and cumulative progress",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Formerly only manual; exact accepted candidate has prerequisites, projects, material debit, progress and completed item; receipt x/y; ordinary craft only (not enchant/identification).",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-crafting-rest.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRODUCT-UX-v3-harvest-craft-receipts.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "H03.2",
+      "title": "Навигация и потерянность",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Lost persists across rest, GM secret actual path and orientation recovery",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Lost navigation preserved across ordinary rest; recovery tiers, private direction and actual route authority verified; no coordinates exposed.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-lost-next-day.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "C06.3",
+      "title": "Добыча и последствия",
+      "applicability": "PARTIAL_APPLICABILITY",
+      "historical_full_profile_outcome": "NOT_RUN",
+      "scope": "subcase_only",
+      "subcase": "Monster corpse to typed harvested parts at completed rest",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Eligible disclosed local body reserved, duplicate and interruption denied; 2d6=8 parts, 5 in inventory and 3 local stash; direct receipt link and no duplicate on reload.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-monster-harvest.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRODUCT-UX-v3-harvest-craft-receipts.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R04.4",
+      "title": "Трофей/получение",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PARTIAL",
+      "scope": "subcase_only",
+      "subcase": "Typed harvested parts, overflow and once-only provenance",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "observation": "Local typed yield and overflow, capacity, body destruction once; exact recipient/stash receipt.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-monster-harvest.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRODUCT-UX-v3-harvest-craft-receipts.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R04.1",
+      "title": "Потребление по событию",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Half Portions actual food debit and half unit retention",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "One half-canonical ration from owned eligible food; ordinary control unchanged, remainder and debit retained on interruption/reload, daily starvation separate.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-half-portions.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "R04.2",
+      "title": "Недостаток и эквивалент",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Half Portions and no foreign debit; exact typed meal snapshot",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Owner-specific stock, half remainder, mixed lot and interruption retained, no premature healing or duplicate; absent credits handled.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-half-portions.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "P04.2",
+      "title": "Восстановление",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Hearty ration additional wound recovery",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Hearty and ordinary control heal two vs one on eligible completed rest; no heal on interrupted rest, owner choice/receipt preserved.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-hearty-ration.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    },
+    {
+      "profile": "CROWS",
+      "case_id": "H05.3",
+      "title": "Завершение/повторный отдых",
+      "applicability": "APPLICABLE",
+      "historical_full_profile_outcome": "PASS",
+      "scope": "subcase_only",
+      "subcase": "Eligible rest recovery with hearty/ordinary ration and half-portions",
+      "before": "FAIL",
+      "after": "PASS",
+      "observation": "Exact stand evidence verifies ordinary/hearty wound comparison, half portions and typed meal across interruption, no premature healing; no broader recovery score.",
+      "before_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-hearty-ration.json",
+      "evidence_refs": [
+        "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json",
+        "agent-work/evidence/releases/2027-01-01-pr604/PRIVATE-STAND-RATIONS-v3.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/pull/604",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+      ],
+      "whole_case_outcome": "NOT_RUN",
+      "reason": "The exact subcase was measured, not every requirement/negative/integration of the catalogue case on this runtime."
+    }
+  ],
+  "gates": {
+    "CI": {
+      "outcome": "PASS",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/53177534815"
+    },
+    "independent_review": {
+      "outcome": "PASS",
+      "ref": "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json"
+    },
+    "private_runtime": {
+      "outcome": "PASS",
+      "matched_runtime_files": 586,
+      "ref": "agent-work/evidence/releases/2027-01-01-pr604/private-v4-deployment.json"
+    },
+    "production": {
+      "outcome": "NOT_RUN",
+      "reason": "Deployment underway. Verify live hashes before changing public pointer."
+    },
+    "GATE_S": {
+      "outcome": "NOT_RUN",
+      "reason": "Scoped privacy checks not complete profile gate."
+    }
+  },
+  "counts": {
+    "CROWS": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 3,
+        "FAIL": 9,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 12,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 12,
+      "work_units": 7
+    },
+    "CLASSIC": {
+      "scope_after": {
+        "PASS": 0,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      }
+    }
+  },
+  "full_profile_remeasured": false,
+  "full_score": null,
+  "weight_set_ref": null,
+  "production_credit": false,
+  "work_minutes": null,
+  "notes": "PASS means the named subcase, not global criterion or score. Historical full profile remains at 5ea59e6. Deliberate scope limits: no general enchantment/identification or untargeted skill effects."
+}
