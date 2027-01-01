@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {freshR4,btn,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
+const potion=crypto.randomUUID(),greater=crypto.randomUUID();
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[
+ {name:'Ada',owner:0,rations:2,traits:{stamina:2,handEntry1:greater,beltEntry1:potion},items:[
+  {id:potion,name:'Healing Potion',quantity:2,gear:{width:1,stack:5,itemId:'crow-pt3-item-healing-potion',catalogue:'Healing potion'}},
+  {id:greater,name:'Greater Healing Potion',quantity:1,gear:{width:1,stack:5,itemId:'crow-pt3-item-greater-healing-potion'}}]},
+ {name:'Bram',owner:1,rations:2}],guestCount:2,clearWeather:true});
+const state=async()=>{await tab(a,'characters');await a.locator('.crow-hero-tabs [data-crow-hero-tab]').filter({hasText:'Ada'}).click();const [d]=await Promise.all([a.waitForEvent('download'),a.getByRole('button',{name:'Выгрузить героя',exact:true}).click()]);const r=JSON.parse(await readFile(await d.path(),'utf8'));return {stamina:r.hero.crow.stamina,potion:r.items.find(x=>x.gear?.itemId==='crow-pt3-item-healing-potion')?.quantity??0,greater:r.items.find(x=>x.gear?.itemId==='crow-pt3-item-greater-healing-potion')?.quantity??0,held:r.items.find(x=>x.id===r.hero.crow.handEntry1)?.gear?.itemId,belt:r.items.find(x=>x.id===r.hero.crow.beltEntry1)?.gear?.itemId};};
+const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
+const battle=p=>p.locator('#vtt-panel-battle .battle-scene-panel');
+const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
+const drink=/выпить|применить|использовать|исцелить|drink|use|heal self/i;
+try{
+ const before=await state();console.log('BEFORE',before);
+ assert.equal(before.stamina,2);assert.equal(before.potion,2);assert.equal(before.greater,1);assert.equal(before.held,'crow-pt3-item-greater-healing-potion');assert.equal(before.belt,'crow-pt3-item-healing-potion');
+ await a.locator('[data-section=sheet]').click();
+ const belt=a.locator('[data-crow-place="belt:1"]'),hand=a.locator('[data-crow-place="hand:1"]');
+ await belt.getByText(/Зелье исцеления/).waitFor();await hand.getByText(/Большое зелье исцеления/).waitFor();
+ for(const [name,slot] of [['belt',belt],['hand',hand]]){
+  assert.equal(await slot.locator('..').locator('.crow-slot-action').count(),0);
+  await slot.click();const actions=a.locator('.crow-position-actions:visible');
+  await actions.getByRole('button',{name:'Списать',exact:true}).waitFor();
+  console.log('SHEET',name,await actions.innerText());
+  assert.equal(await actions.getByRole('button',{name:drink}).count(),0);
+  await recordFrame(a,'potion-'+name);
+  await slot.click();
+ }
+ await tab(gm,'battle');await battle(gm).locator('[data-battle-new-scene]').click();
+ const name=battle(gm).getByLabel('Название боя',{exact:true});if(await name.isVisible())await name.fill('Проверка зелья');
+ await battle(gm).locator('[data-battle-board-source=blank]').click();
+ await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('8');await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('8');
+ await battle(gm).getByRole('button',{name:/^(Создать поле|Создать)$/}).click();await field(gm).waitFor();
+ const rect=await field(gm).boundingBox();await gm.locator('[data-battle-hero-source]').getByRole('button',{name:'Ada',exact:true}).dragTo(field(gm),{targetPosition:{x:Math.round(rect.width*.4),y:Math.round(rect.height*.3)}});
+ const gt=field(gm).locator('[data-battle-token][aria-label=Ada]');await gt.waitFor();const heroID=await gt.getAttribute('data-battle-token');
+ await gm.locator('[data-battle-share]').click();await gm.locator('[data-battle-share][aria-pressed=true]').waitFor();
+ for(const p of [a,b]){await tab(p,'battle');await field(p).locator('[data-battle-token="'+heroID+'"]').waitFor();await p.locator('.side-panel-toggle').click();await field(p).locator('[data-battle-token="'+heroID+'"]').tap();}
+ await quick(a).getByRole('button',{name:'Рукопашная атака',exact:true}).waitFor();
+ assert.equal(await quick(b).getByRole('button',{name:'Рукопашная атака',exact:true}).count(),0,'foreign player cannot act for Ada');
+ await quick(a).getByRole('button',{name:'Действия',exact:true}).tap();const dialog=a.locator('.battle-ability-dialog');await dialog.waitFor();
+ console.log('BATTLE',await dialog.innerText());assert.equal(await dialog.getByRole('button',{name:/зелье|potion/i}).count(),0);
+ await recordFrame(a,'potion-battle-actions');await dialog.getByRole('button',{name:'Закрыть'}).tap();await a.locator('.side-panel-toggle').click();
+ // The only available path requires an unrelated roll and two separate edits.
+ await tab(a,'chat');const tray=a.locator('.vtt-dice-tray');await tray.locator('[data-die="6"]').click();await tray.locator('[data-vtt-dice-submit]').click();
+ const result=a.locator('[data-vtt-dice-result]').filter({hasText:/1d6:/});await result.waitFor();const rollText=await result.innerText();console.log('ROLL',rollText);
+ const n=Number(rollText.match(/1d6:\s*(\d+)/)?.[1]);assert.ok(n>=1&&n<=6,rollText);
+ const afterRoll=await state();assert.equal(afterRoll.stamina,2);assert.equal(afterRoll.potion,2);
+ await a.locator('[data-section=sheet]').click();await belt.click();const actions=a.locator('.crow-position-actions:visible');await actions.getByRole('button',{name:'Списать',exact:true}).click();
+ await actions.getByRole('button',{name:'Подтвердить расход',exact:true}).click();
+ await a.waitForFunction(()=>document.querySelector('[data-crow-place="belt:1"]')?.textContent?.includes('Зелье исцеления')&&!document.querySelector('[data-crow-place="belt:1"]')?.textContent?.includes('×2'));
+ const spent=await state();assert.equal(spent.potion,1);assert.equal(spent.stamina,2);
+ await tab(a,'battle');await field(a).locator('[data-battle-token="'+heroID+'"]').click();const edit=quick(a).locator('button[data-battle-edit-value=hero-stamina]');await edit.waitFor();await edit.click();
+ const value=Math.min(7,2+n);const input=quick(a).locator('input[data-battle-edit-value=hero-stamina]');await input.fill(String(value));await input.press('Enter');await edit.filter({hasText:new RegExp('^'+value+'$')}).waitFor();
+ const after=await state();assert.equal(after.potion,1);assert.equal(after.greater,1);assert.equal(after.stamina,value);
+ await a.reload();await tab(a,'characters');await a.locator('.crow-hero-tabs [data-crow-hero-tab]').filter({hasText:'Ada'}).waitFor();
+ const again=await state();assert.deepEqual(again,after);assert.deepEqual(errors,[]);
+ console.log('PASS',JSON.stringify({before:{stamina:2,potion:2,greater:1},afterRoll:{stamina:2,potion:2},afterSpend:{stamina:2,potion:1},manualRoll:n,after:{stamina:value,potion:1,greater:1},errors,commands:relay.commands.filter(x=>['inventory-spend','crow-sheet'].includes(x.kind))}));
+}finally{await close();}

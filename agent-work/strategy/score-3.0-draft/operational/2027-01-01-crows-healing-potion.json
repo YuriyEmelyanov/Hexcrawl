@@ -1,0 +1,90 @@
+{
+  "date_utc": "2027-01-01T01:27:39.649Z",
+  "profile": "CROWS",
+  "cases": [
+    "C05.1",
+    "P04.2",
+    "R04.1"
+  ],
+  "related_backlog": [
+    "HX-BL-087",
+    "HX-BL-101"
+  ],
+  "scope": "Ordinary consumable use from belt or held position, connected live combat and sheet. No full model reassessment or Classic credit.",
+  "production": {
+    "head": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+    "tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+    "live_index_sha256": "383dbeb67a6aa120e7bb4f6ec6bd351df299ee0d84d9ac00c9ef720de154253b",
+    "exact_local_index_match": true
+  },
+  "other_candidate": {
+    "pr": 599,
+    "head": "5e71822eb82ed370ef2c6237f3974bede2733805",
+    "state": "open",
+    "draft": true,
+    "not_modified": true
+  },
+  "source": {
+    "edition": "Crows October 2026 Public Playtest 3 original user-authorized archive",
+    "document": "Inventory Cards",
+    "physical_page": 3,
+    "rule": "A standard Healing Potion is a maneuver: consume for 1d6 Stamina, or remove one wound when already at maximum. Greater Healing Potion: 2d6 or two wounds respectively. A belt potion can be taken and used in the same maneuver. The two cards specify stack 5.",
+    "wound_constraints": "Rules Booklet starvation and exhaustion describe their relief separately; do not extend potion healing to special wound categories without exact adjudication verification."
+  },
+  "fixture": {
+    "profile": "Crows",
+    "network": "isolated browser loopback",
+    "master": "desktop 1363x936",
+    "guests": "2 actual owners mobile touch 390x844",
+    "hero": "Ada ordinary character, no relevant special trait",
+    "initial": {
+      "stamina": 2,
+      "maxStamina": 7,
+      "healingPotion": 2,
+      "healingPotionPlace": "belt:1",
+      "greaterHealingPotion": 1,
+      "greaterHealingPotionPlace": "hand:1"
+    },
+    "battle": "GM created shared blank 8x8 field, actual Ada token selected by both guests"
+  },
+  "production_observed": {
+    "sheet": {
+      "belt_quick_action": 0,
+      "held_quick_action": 0,
+      "belt_item_shows": "healing 1d6 brief, Move/Spend",
+      "greater_item_shows": "Move/Spend, no ordinary activation"
+    },
+    "battle": {
+      "owner_actions_has_unarmed_grab_knockback": true,
+      "potion_button_count": 0,
+      "foreign_actor_control": false
+    },
+    "manual_workflow": [
+      {
+        "step": "Generic dice 1d6 in chat",
+        "rolled": 1,
+        "stamina": 2,
+        "ordinary_potions": 2
+      },
+      {
+        "step": "Open character, select belt item, Spend, Confirm spend",
+        "stamina": 2,
+        "ordinary_potions": 1
+      },
+      {
+        "step": "Return to battle, select token, edit Stamina and submit",
+        "stamina": 3,
+        "ordinary_potions": 1,
+        "greater_potions": 1
+      }
+    ],
+    "reload_identical": true,
+    "placement_after_reload": "Canonical ordinary potion in belt and greater in hand; portable export remaps IDs so fixture resolves position through item type, not exported ID equality.",
+    "existing_units": "25/25 across item activation/basic combat/inventory trade",
+    "page_errors": 0
+  },
+  "expected": "For a normal player, one valid action consumes one selected physical potion, rolls and applies Stamina up to maximum only when not full, or offers eligible wound choice when already full; records an atomic result. Battle and sheet should use the same action. No mandatory switching to chat and separate manual resource edits. Same item cannot be spent twice on repeat.",
+  "recommendation": "Prioritize standard and greater healing potions before more exceptional alchemical effects. Add a canonical item-instance action for belt or hand, pack requires appropriate retrieval. Integrate with existing battle maneuvers and quick sheet actions, existing chat receipt and current/max health, verify private prepared scene visibility, owner/pet/away control, empty stack, valid wound choice, non-applicable conditions, full health, exact partial stacks and one-time receipt after lost reply/reload. Keep no extra confirmation for ordinary low Stamina; choice only when wound removal or explicit GM adjudication requires it. Consider crafted potency only after source/provenance support. No unapproved implementation.",
+  "limits": "Feature gap, not failure of an existing automatic potion command. Only standard potion manual low-Stamina workflow executed; greater potion action absence observed, full-Stamina wound removal is rule-derived expected behavior, not tested app execution. No new code, scoring, PR, stand, or production changes. No full WAN verification.",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-healing-potion-probe.mjs.txt"
+}
