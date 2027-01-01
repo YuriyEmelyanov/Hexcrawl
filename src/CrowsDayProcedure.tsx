@@ -4,6 +4,7 @@ import {CrowsCampProvisions,type CampStock} from './CrowsCampProvisions'
 import {miasmaPair,miasmaPairs,miasmaDetail,miasmaLabel,hasMiasma,miasmaEdgeCount} from './crowsMiasma'
 import {travelTasks,taskGroup,roleOrder,procedureEffects,orderedRoles,encounterCategories,type Assignment,type RestActivityResult,type DayProcedure,type Encounter,type Task} from './crowsProcedure'
 import type {Journey,Hero} from './expedition'
+import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs'
 import {localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
 import {unresolvedEncounter,type PartyDecision} from './crowsDailyDecision'
 import {VTT_WEATHER,VTT_WEATHER_ICON_VIEWBOX,CROWS_WEATHER_CHOICES,type VttWeatherId} from './vttWeather'
@@ -42,25 +43,41 @@ export const restResult=(a:Assignment,ru:boolean)=>{
  }
 }
 const effectLabel=(n:number,ru:boolean):string=>miasmaLabel(miasmaPair(n),ru)+' · '+miasmaDetail(miasmaPair(n),ru)
-const activityLabels:Record<string,[string,string]>={none:['Без занятия','No activity'],watch:['Дежурство','Watch'],goodSleep:['Крепкий сон (+1 временное Усилие)','Good Night’s Rest (+1 temporary Effort)'],repair:['Починить броню или щит','Repair Armor or Shield'],tend:['Уход за ранами союзника','Tend Wounds'],seclude:['Скрыть лагерь (−1 EN)','Seclude camp (−1 EN)'],manual:['Другое занятие (решает мастер)','Other activity (GM adjudicates)'],heal:['Другое занятие (решает мастер)','Other activity (GM adjudicates)']};
+const activityLabels:Record<string,[string,string]>={none:['Без занятия','No activity'],watch:['Дежурство','Watch'],goodSleep:['Крепкий сон (+1 временное Усилие)','Good Night’s Rest (+1 temporary Effort)'],repair:['Починить броню или щит','Repair Armor or Shield'],tend:['Уход за ранами союзника','Tend Wounds'],seclude:['Скрыть лагерь (−1 EN)','Seclude camp (−1 EN)'],harvest:['Разделать чудовище','Harvest creature'],manual:['Другое занятие (решает мастер)','Other activity (GM adjudicates)'],heal:['Другое занятие (решает мастер)','Other activity (GM adjudicates)']};
 export const restActivityLabel=(activity:string|undefined,ru:boolean)=>activityLabels[activity??'none']?.[ru?0:1]??activityLabels.none[ru?0:1];
 export const restActivitySummary=(activity:string|undefined,watchHours:number|undefined,ru:boolean)=>{const a=activity==='watch'?'none':activity;const watch=(watchHours??0)>0?(ru?'Дозор ':'Watch ')+watchHours+(ru?' ч':' h'):'';return watch&&(!a||a==='none')?watch:[restActivityLabel(a,ru),watch].filter(Boolean).join(' · ')};
 function ActivityResult({value,ru}:{value:RestActivityResult,ru:boolean}){
  const title=activityLabels[value.activity]?.[ru?0:1]??value.activity;
+ if(value.activity==='harvest'){
+  const h=value.harvest;
+  if(!h)return <>{title} · {value.harvestReason==='space'?(ru?'Нет места и местного схрона; тело сохранено':'No space or local stash; body remains'):(ru?'Нет доступного тела; не применено':'No eligible body; not applied')}</>;
+  const base=crowPT3BaseItemById('crow-pt3-item-creature-part-'+h.family);
+  return <>{h.body} · {h.faces.length}d6: {h.faces.join(' + ')}{h.bonus?' + '+h.bonus:''} = {value.amount} · {base?.[ru?'ru':'en']??h.family}: {h.packed} {ru?'в инвентаре':'carried'}{h.overflow>0&&' · '+h.overflow+(ru?' в схроне здесь':' in local stash')}</>;
+ }
  return <>{title} · {value.applied?(ru?'выполнено':'completed'):(value.activity==='manual'||value.activity==='heal'?(ru?'решает мастер':'GM adjudicates'):(ru?'не применено':'not applied'))}</>;
 }
 export function RestActivityEditor({h,roster,ru,lock,campSet,compact=false}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,compact?:boolean}){
- const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','manual']:['none','goodSleep','repair','tend','seclude','manual'];
+ const t=(r:string,en:string)=>ru?r:en,activity=h.activity??'none',options=h.hireling?['none','manual']:['none','goodSleep','repair','tend','seclude','harvest','manual'];
  const value=activity==='heal'?'manual':activity==='watch'?'none':activity;const watchHours=h.watchHours??0;
  return <><label>{t('Занятие на отдыхе','Rest activity')}<select aria-label={t('Занятие на отдыхе · ','Rest activity · ')+h.name} disabled={lock} value={value} onChange={ev=>campSet('activities',ev.target.value,h.id)}>{options.map(key=><option key={key} value={key}>{activityLabels[key][ru?0:1]}</option>)}</select></label>
  {activity==='repair'&&<label>{t('Выберите предмет','Select item')}<select aria-label={t('Починка · ','Repair · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного предмета','No item selected')}</option>{(h.repairChoices??[]).map((item:any)=><option key={item.id} value={item.id}>{item.name} · AD {item.current}/{item.max}</option>)}</select>{!(h.repairChoices??[]).length&&<small>{t('Нет доступной повреждённой брони или щита.','No eligible damaged armor or shield.')}</small>}</label>}
  {activity==='tend'&&<label>{t('Другой отдыхающий (не менее 2 ран)','Another resting member (at least 2 wounds)')}<select aria-label={t('Уход за ранами · ','Tend wounds · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного союзника','No ally selected')}</option>{roster.filter(x=>x.id!==h.id&&!x.away).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
- {activity==='manual'&&<small>{t('Ремесло, опознание и разделка пока разрешаются мастером без автоматического изменения запасов.','Crafting, identification and harvesting are adjudicated by the GM; stocks are not changed automatically.')}</small>}
+ {activity==='harvest'&&<label>{t('Выберите тело','Choose body')}<select aria-label={t('Разделка · ','Harvest · ')+h.name} disabled={lock} value={h.activityTarget??''} onChange={ev=>campSet('activityTarget',ev.target.value,h.id)}><option value="">{t('Без выбранного тела','No body selected')}</option>{(h.harvestChoices??[]).map((body:any)=><option key={body.id} value={body.id}>{body.nameI18n?.[ru?'ru':'en']??body.name} · {body.dice}d6</option>)}</select>{!(h.harvestChoices??[]).length&&<small>{t('Нет доступных тел. Мастер может открыть тело для разделки.','No eligible bodies. The GM can disclose a body for harvesting.')}</small>}</label>}
+ {activity==='manual'&&<small>{t('Ремесло и опознание пока разрешаются мастером без автоматического изменения запасов.','Crafting and identification are adjudicated by the GM; stocks are not changed automatically.')}</small>}
  {activity!=='goodSleep'&&<div className="cp-row cp-watch" role="group" aria-label={t('Дозор · ','Watch · ')+h.name}>
   <button type="button" aria-pressed={watchHours>0} disabled={lock} onClick={()=>void campSet('watchHours',watchHours?0:2,h.id)}>{t('Дозор','Watch')}{watchHours? ' · '+watchHours+t(' ч',' h'):''}</button>
   {watchHours>0&&<><button type="button" aria-label={t('Уменьшить дозор · ','Decrease watch · ')+h.name} disabled={lock} onClick={()=>void campSet('watchHours',watchHours-1,h.id)}>−</button><button type="button" aria-label={t('Увеличить дозор · ','Increase watch · ')+h.name} disabled={lock||watchHours>=24} onClick={()=>void campSet('watchHours',watchHours+1,h.id)}>+</button></>}
  </div>}
  </>;
+}
+function HarvestBodies({rows,ru,lock,run}:{rows:any[],ru:boolean,lock:boolean,run:Send}){
+ const t=(r:string,en:string)=>ru?r:en;
+ const families=['animal','angel','blood-creature','demon','plant','undead','unique','elemental'];
+ if(!rows.length)return null;
+ return <section className="cp-card" data-crow-harvest-bodies><strong>{t('Тела для разделки','Bodies for harvesting')}</strong>
+  {rows.map(body=><div key={body.id} className="cp-row" data-crow-harvest-body={body.id}><span>{body.nameI18n?.[ru?'ru':'en']??body.name} · {body.dice}d6 {body.sceneName&&' · '+body.sceneName}</span>
+   {body.known?<button disabled={lock} onClick={()=>run({op:'crow-harvest-disclose',sceneId:body.scene,corpseId:body.id,family:body.disclosed?'':body.family})}>{body.disclosed?t('Скрыть','Hide'):t('Открыть для разделки','Disclose body')}</button>:<select aria-label={t('Вид частей · ','Part family · ')+body.name} disabled={lock} value={body.disclosed?body.family:''} onChange={ev=>run({op:'crow-harvest-disclose',sceneId:body.scene,corpseId:body.id,family:ev.target.value})}><option value="">{t('Не открыто · выберите вид','Hidden · choose family')}</option>{families.map(f=><option key={f} value={f}>{crowPT3BaseItemById('crow-pt3-item-creature-part-'+f)?.[ru?'ru':'en']??f}</option>)}</select>}
+  </div>)}</section>;
 }
 function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){
  const t=(r:string,en:string)=>ru?r:en,choice=h.choice??'stock',ordinary=h.ordinary??[];
@@ -257,6 +274,7 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  {phase&&page!=='camp'&&<button type="button" className="cp-primary" onClick={()=>setPage('camp')}>{t('Лагерь · ждёт решения','Camp · decision pending')}</button>}
  {error&&<p role="alert" className="cp-alert">{error}</p>}
  {busy?<small aria-live="polite">{t('Отправка…','Sending…')}</small>:notice&&<small aria-live="polite">{notice}</small>}
+ {j.master&&page==='camp'&&phase==='draft'&&<HarvestBodies rows={preview?.harvestCandidates??[]} ru={ru} lock={lock} run={run}/>}
  {j.master&&j.dungeonInside&&page==='camp'&&phase==='draft'&&p&&preview&&<>
   <div className="cp-overview" data-crow-rest-plan-summary tabIndex={-1}><strong>{p.camp.hours}{t(' ч отдыха',' h rest')} · {p.camp.sleep}{t(' ч сна',' h sleep')}</strong><span>{t('Рационы','Rations')} −{debit('food')}{debit('feed')>0?' · '+t('Корм','Feed')+' −'+debit('feed'):''}</span>
    <div className="cp-row cp-rest-choices" role="group" aria-label={t('Миазма','Miasma')}>{[false,true].map(value=><button type="button" key={String(value)} data-dungeon-rest-miasma={String(value)} aria-pressed={p.camp.miasma===value} disabled={lock} onClick={()=>void campSet('miasma',value)}>{value?t('В миазме','In Miasma'):t('Вне миазмы','Outside Miasma')}</button>)}</div>

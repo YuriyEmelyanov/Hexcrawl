@@ -140,7 +140,7 @@ export function expireDungeonRestLights(room){
  const inventory={...room.inventory,entries:room.inventory.entries.map(e=>!ids.has(e.id)?e:lantern(e.gear)?{...e,gear:lanternDice(e.gear,0)}:{...e,quantity:0})};
  return {...room,inventory,heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(inventory,room.roster),room.referenceLibrary),dungeon:{...d,lights:[],results:[]}};
 }
-const dungeonRestOps=new Set(['crow-camp-request','crow-camp-cancel','crow-camp-set','crow-camp-plan','crow-confirm-camp','crow-camp-continue','crow-interrupt','crow-check-done','crow-check-battle','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-wages-pay']);
+const dungeonRestOps=new Set(['crow-camp-request','crow-camp-cancel','crow-camp-set','crow-harvest-disclose','crow-camp-plan','crow-confirm-camp','crow-camp-continue','crow-interrupt','crow-check-done','crow-check-battle','crow-resist-aid','crow-resist-item','crow-resist-ack','crow-wages-pay']);
 // GM treasure tables are a dungeon interaction too, but do not modify the
 // party's loot while a committed rest is suspended on its own procedure.
 const dungeonTreasureOps=new Set(['crow-treasure-roll','crow-treasure-settle']);

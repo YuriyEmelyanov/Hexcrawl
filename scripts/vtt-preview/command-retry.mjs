@@ -350,6 +350,7 @@ export function canRetryCrowRestDraftChoice(a,before,after){
  if(!target)return true;
  // A repair target is a real item in the actor's private choices; tending
  // targets an active ally. The host still checks uniqueness and validity.
+ if(old.activity==='harvest')return [old,fresh].every(h=>h.harvestChoices?.some(r=>r.id===target));
  if(old.activity==='repair')return [old,fresh].every(h=>h.repairChoices?.some(r=>r.id===target));
  return old.activity==='tend'&&target!==a.hero&&Boolean(active(before,target)&&active(after,target));
 }
