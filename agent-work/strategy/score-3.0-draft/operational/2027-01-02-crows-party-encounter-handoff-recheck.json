@@ -1,0 +1,38 @@
+{
+  "observed_at": "2027-01-01T21:21:43.227Z",
+  "scope": "CROWS only",
+  "case": "H04.5",
+  "prior": "agent-work/strategy/score-3.0-draft/operational/2026-12-31-crows-party-encounter-handoff.json",
+  "expected": "After the last role check until GM resolves initial encounter checks, both guest surfaces should display neutral wait without route action; GM's encounter action and manual override remain available; no private encounter data disclosed.",
+  "method": "Exact accepted immutable #604 production runtime and accepted #608 private runtime; actual isolated GM+2 browser via existing crows-party-status-shared first subscenario with observation immediately before GM roll, then normal route/camp and rest; no application edits.",
+  "results": [
+    {
+      "channel": "verified production #604",
+      "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+      "index_sha256": "269f9f (see exact #604 production evidence)",
+      "guest_a": "Проложите путь / На карте; 1 button, neither encounter row",
+      "guest_b": "Проложите путь / На карте; 1 button, neither encounter row",
+      "gm": "Мастер определяет случайные встречи / Бросить",
+      "expanded_guest_matches_panel": true,
+      "subscenario_pass": true,
+      "case_outcome": "PARTIAL; false handoff persists"
+    },
+    {
+      "channel": "accepted private #608 v5",
+      "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+      "index_sha256": "efc860602fa941b703e2def621778f42d7ca1c0c541615967ac474cbe4b42421",
+      "guest_a": "Проложите путь / На карте; 1 button, neither encounter row",
+      "guest_b": "Проложите путь / На карте; 1 button, neither encounter row",
+      "gm": "Мастер определяет случайные встречи / Бросить",
+      "expanded_guest_matches_panel": true,
+      "subscenario_pass": true,
+      "case_outcome": "PARTIAL; false handoff persists"
+    }
+  ],
+  "browser_exit_codes": [
+    0,
+    0
+  ],
+  "privacy": "No actual GM encounter details disclosed; observable wrong handoff/action only.",
+  "next": "Reuse earlier narrow neutral pending-flag proposal if owner approves; preserve route rules and GM manual controls. Avoid adding scope to private v5 already delivered. No full model score change or new duplicate backlog."
+}
