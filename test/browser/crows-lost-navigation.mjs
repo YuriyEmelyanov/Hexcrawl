@@ -64,11 +64,17 @@ async function run(lost){
   await b.waitForFunction(()=>[...document.querySelectorAll('[data-party-travel-modifiers]')].some(e=>e.textContent.includes('+1')));
   const before=await Promise.all([publicMorning(a),publicMorning(b)]);
   stage='private guide recovery and guest plan';
-  await gm.evaluate(()=>{let i=0;Math.random=()=>i++<2?0:.999});
-  await dayBtn(gm,'Встречи').click();await dayBtn(gm,'Бросить').click();
-  await day(gm).locator('.cp-check').nth(1).waitFor();
-  // Non-lost branch has two positive private encounters, still not a
-  // public roll or modifier. Lost branch has two private no-hit checks.
+  // The encounter decision resolves the safe role predecessors and the
+  // private actual Guide check. Skip encounters in both branches, keeping
+  // RNG constant until the private test resolves: page/framework RNG must
+  // never consume a finite sequence of dice intended for the rules test.
+  await gm.evaluate(()=>{Math.random=()=>0});
+  await dayBtn(gm,'Встречи').click();
+  for(let i=0;i<2;i++){
+   await dayBtn(gm,'Пропустить (решение мастера)').click();
+   await day(gm).locator('.cp-check').nth(i).waitFor();
+  }
+  await gm.evaluate(()=>{Math.random=()=>.999});
   const after=await Promise.all([publicMorning(a),publicMorning(b)]);
   for(const p of [a,b])assert.equal(await p.locator(privateSelectors).count(),0);
   if(lost){
