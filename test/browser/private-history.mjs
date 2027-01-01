@@ -182,6 +182,12 @@ try {
   await chat.locator('[name=message]').fill('GM archive 1d17+43');
   await chat.locator('[data-message] button').click();
   await master.locator('.vtt-chat li').filter({hasText:'GM archive'}).waitFor();
+  // Reaching another audience does not mean the originating guest's poll
+  // has merged the shared rows. Delayed authority events are ordered by
+  // receipt time, so without this handshake they may arrive after the burst
+  // and legitimately remain in the live cache instead of being evicted.
+  await chat.locator('li').filter({hasText:'Shared archive'}).waitFor();
+  await chat.locator('li').filter({hasText:'GM archive'}).waitFor();
   await chat.locator('[name=visibility]').selectOption('self');
   await chat.locator('[data-message]').evaluate(form=>{
     for(let i=0;i<150;i++){
@@ -196,6 +202,7 @@ try {
   await tab(guest,'chat');
   await chat.locator('li').first().waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/secret-note|2d6\+37/);
+  assert.equal(await chat.locator('li').filter({hasText:/2d6\+23|1d17\+43/}).count(),0,'shared archive rolls were evicted by the local burst');
   console.log('151 local rolls, first evicted from live feed after reload');
   const capture = async name=>{
     if(process.env.HISTORY_EVIDENCE) await guest.screenshot({path:process.env.HISTORY_EVIDENCE+'/'+name+'.jpg',quality:84});
