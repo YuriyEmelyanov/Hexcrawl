@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {freshR4,btn,tab,heroBundle} from './crows-r4-fixture.mjs';
+import {freshR4,btn,tab,heroBundle,recordFrame} from './crows-r4-fixture.mjs';
 const prefix='crow-pt3-item-',typed=prefix+'creature-part-demon';
 const filler=Array.from({length:14},()=>crypto.randomUUID());
 const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[
@@ -59,15 +59,33 @@ try{
  await choice(a,'Ada').waitFor();assert.equal(await choice(a,'Ada').inputValue(),key);
  await gm.locator('[data-camp-detail=recovery]').click();await gm.waitForFunction(k=>document.querySelector('select[aria-label="Разделка · Ada"]')?.value===k,key);
  await setHarvestDice();await btn(gm,'Подтвердить отдых').click();
- await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 4 = 8/);assert.match(result,/5 в инвентаре/);assert.match(result,/3 в схроне/);
+ await receipt(a).waitFor();const result=await receipt(a).innerText();console.log('RESULT',result);assert.match(result,/4 \+ 4 = 8/);assert.match(result,/5 в инвентаре/);assert.match(result,/3 передано в схрон/);
  const gmReceipt=gm.locator('[data-crow-rest-receipt] [data-crow-rest-activity=harvest]');
- await gmReceipt.waitFor();assert.match(await gmReceipt.innerText(),/Ada · Демон G/);assert.match(await gmReceipt.innerText(),/5 в инвентаре/);assert.match(await gmReceipt.innerText(),/3 в схроне здесь/);
+ await gmReceipt.waitFor();assert.match(await gmReceipt.innerText(),/Ada · Демон G/);assert.match(await gmReceipt.innerText(),/5 в инвентаре/);assert.match(await gmReceipt.innerText(),/3 передано в схрон здесь/);
  // The result is displayed without the previous-day history being expanded;
  // the second player's private receipt contains no other character outcome.
  assert.equal(await gm.getByRole('button',{name:'Итоги предыдущего дня',exact:true}).getAttribute('aria-pressed'),'false');
  await receipt(b).waitFor();assert.doesNotMatch(await receipt(b).innerText(),/Демон G|Ada|Часть демона/);
+ const open=()=>receipt(a).getByRole('button',{name:'Открыть схрон',exact:true});
+ const gmOpen=()=>gmReceipt.getByRole('button',{name:'Открыть схрон',exact:true});
+ assert.equal(await receipt(b).getByRole('button',{name:'Открыть схрон',exact:true}).count(),0);
+ await open().waitFor();await gmOpen().waitFor();await recordFrame(a,'harvest-receipt-direct-stash');
+ await open().click();
+ const ownStash=a.locator('[data-crow-stash-card]').filter({hasText:'Добыча: Демон G'});
+ await ownStash.locator('[data-inventory-entry]').filter({hasText:'Часть демона'}).waitFor();
+ const stashId=await ownStash.getAttribute('data-crow-stash-card');assert.ok(stashId);
+ assert.equal(await a.locator('[data-crow-hero-tab]').filter({hasText:'Ada'}).getAttribute('aria-pressed'),'true');
+ const moveParty=async(key)=>{
+  await tab(gm,'hexcrawl');await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-relocate]').click();await gm.locator('polygon.hex[data-hex-key="'+key+'"]').first().click();await gm.locator('[data-vtt-relocation-target="'+key+'"]').waitFor({state:'attached'});await gm.locator('[data-vtt-relocate-confirm]').click();await gm.locator('[data-vtt-party="'+key+'"]').waitFor({state:'attached'});
+ };
+ await moveParty('1,0');await ownStash.waitFor({state:'detached'});
+ await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.equal(await open().count(),0,'remote guest cannot open stale stash from receipt');
+ await tab(gm,'hexcrawl');await gm.locator('[data-hexcrawl-local-tab=camp]').click();await gmOpen().waitFor();await gmOpen().click();
+ const gmStash=gm.locator('[data-crow-stash-card="'+stashId+'"]');await gmStash.waitFor();assert.equal(await gmStash.getAttribute('data-stash-remote'),'true');await recordFrame(gm,'harvest-receipt-remote-gm');
+ await moveParty('2,0');
+
  assert.equal(qty(await heroBundle(a,'Ada')),5);assert.equal(qty(await heroBundle(b,'Bram')),0);
- await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 4 = 8/);
+ await a.reload();await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/4 \+ 4 = 8/);await open().waitFor();
  assert.equal(qty(await heroBundle(a,'Ada')),5);
  // Another guest may legally recover the shared overflow, not harvest again.
  await tab(b,'characters');await btn(b,'Bram').and(b.locator('[data-crow-hero-tab]')).click();await b.locator('[data-section=home]').click();
@@ -76,6 +94,7 @@ try{
  await part.click();await stash.getByRole('button',{name:'Переложить',exact:true}).click();
  await stash.locator('.crow-position-destination[data-crow-pack-focus="pack:2"]').click();await part.waitFor({state:'detached'});
  assert.equal(qty(await heroBundle(b,'Bram')),3);
+ await tab(a,'hexcrawl');await a.locator('[data-hexcrawl-local-tab=camp]').click();await receipt(a).waitFor();await open().waitFor({state:'detached'});assert.equal(await open().count(),0,'empty overflow stash no longer offers the jump');
  await tab(gm,'battle');assert.equal(await monster.count(),0);
  assert.deepEqual(errors,[]);console.log('PASS hidden local Demon G approved by GM; two guests exclusive; reload; interrupted rest no parts; completed roll 4+4; 5 carried + 3 local stash; body destroyed');
 }catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText().catch(()=>'<closed>')).slice(-4000));console.error('ADA',(await a.locator('body').innerText().catch(()=>'<closed>')).slice(-3500));throw e;}finally{await close();}

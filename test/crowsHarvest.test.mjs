@@ -62,6 +62,15 @@ test('one slot leaves two recoverable parts in exact local corpse stash, no remo
  assert.equal(h.packed,5);assert.equal(h.overflow,2);assert.deepEqual(parts(r,ada).map(x=>x.quantity),[5]);
  assert.deepEqual(parts(r,h.stashId).map(x=>x.quantity),[2]);assert.equal(parts(r,remote.id).length,0);
  assert.deepEqual(r.expedition.stores.find(x=>x.id===h.stashId).location,{q:0,r:0});
+ const current=procedureFor(r,false,[r.heroCards[0]]).procedureRestLast.own[0].activity.harvest;assert.equal(current.stashId,h.stashId);
+ const moved={...r,state:{...r.state,position:{q:1,r:0}}};
+ const hidden=procedureFor(moved,false,[moved.heroCards[0]]).procedureRestLast.own[0].activity.harvest;
+ assert.equal(hidden.stashId,undefined);assert.equal(hidden.overflow,2);assert.equal(proc(moved).last.activities.find(x=>x.id===ada).harvest.stashId,h.stashId);
+ const empty={...r,inventory:{...r.inventory,entries:r.inventory.entries.map(x=>x.holder===h.stashId?{...x,quantity:0}:x)}};
+ assert.equal(procedureFor(empty,false,[empty.heroCards[0]]).procedureRestLast.own[0].activity.harvest.stashId,undefined);
+ const deleted={...empty,expedition:{...empty.expedition,stores:empty.expedition.stores.filter(x=>x.id!==h.stashId)},inventory:{...empty.inventory,entries:empty.inventory.entries.filter(x=>x.holder!==h.stashId)}};
+ assert.equal(procedureFor(deleted,false,[deleted.heroCards[0]]).procedureRestLast.own[0].activity.harvest.stashId,undefined);
+
  assert.ok(readExpedition(r.expedition,r.heroCards,r.inventory,r.roster));assert.ok(readStoredInventory(r.inventory,[...r.heroCards,...r.expedition.stores]));
 });
 test('Organ Harvester adds Mind separately; unknown family explicitly mapped; invalid or moved body never awards',()=>{

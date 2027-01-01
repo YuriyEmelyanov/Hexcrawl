@@ -59,7 +59,7 @@ try{
  await a.reload();await tab(a,'hexcrawl');await pane(a).locator('[data-crow-craft-result]').waitFor();
  assert.match(await pane(a).locator('[data-crow-craft-result]').innerText(),/6 очков/);
  assert.equal(await roll(a).count(),0);
- await btn(pane(a),'Принять').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/прогресс 6/);
+ await btn(pane(a),'Принять').click();await receipt(a).waitFor();assert.match(await receipt(a).innerText(),/прогресс 6\/20/);
  const unfinished=await heroBundle(a,'Ada');assert.equal(qty(unfinished,typed),0);assert.equal(qty(unfinished,prefix+'medium-armor'),0);
  assert.equal(projects(unfinished).length,1);assert.equal(projects(unfinished)[0].gear.craft.points,6);
  await a.reload();await tab(a,'characters');await a.getByRole('button',{name:'Ada',exact:true}).waitFor();

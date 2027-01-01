@@ -132,3 +132,8 @@
  .cp-inline:has(>[data-crow-rest-plan-summary]):has(>[data-party-status-host]:not(:empty))>.hexcrawl-local-tabs{order:2}
  .cp-inline:has(>[data-crow-rest-plan-summary]):has(>[data-party-status-host]:not(:empty))>:not(.hexcrawl-local-tabs,[data-party-status-host],[data-crow-rest-plan-summary],[data-crow-draft-warning],.cp-confirm,[role=alert]){order:3}
 }
+
+.cp-food-plan-row{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap;padding:.18rem 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.cp-food-plan-row>strong{font-size:.92em;white-space:nowrap}
+.cp-food-plan-row>[data-crow-food-summary]{min-width:0;flex:1 1 11rem;overflow-wrap:anywhere}
+[data-crow-guest-interrupted]{display:flex;flex-direction:column;gap:.2rem}

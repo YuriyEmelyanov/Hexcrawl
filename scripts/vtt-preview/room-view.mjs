@@ -879,6 +879,16 @@ export function setupRoomView({
   function draw(next) {
     const firstView = !view;
     const openedVillage=!master&&next.villageVisitBasis&&next.villageVisitBasis!==view?.villageVisitBasis;
+    const samePosition=!view||view.position&&next.position&&key(view.position)===key(next.position);
+    const campVisible=heroAccess.activeTab?.()==='hexcrawl'&&document.querySelector('[data-crows-day-workspace][data-crows-day-page=camp]');
+    // The guest map projection deliberately carries only crowCampPhase,
+    // never private party procedures. Use that actual authority bit to keep
+    // Hexcrawl selected through a same-location village projection refresh.
+    // Once the rest ends, a visible receipt for the same visit also remains
+    // in the workspace; a genuinely new visit outside a rest still opens World.
+    const readingReceipt=campVisible&&document.querySelector('[data-crow-guest-rest-receipt],[data-crow-guest-interrupted]');
+    const retainCamp=Boolean(next.mapMode==='crows'&&samePosition&&heroAccess.activeTab?.()==='hexcrawl'&&
+      (next.crowCampPhase||view?.crowCampPhase||readingReceipt&&(!view||view.villageVisitNoteId===next.villageVisitNoteId)));
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
@@ -895,7 +905,7 @@ export function setupRoomView({
       heroAccess.updateWorld?.(next);
       // A village entry is a deliberate action (initial village or GM enters).
       // Show it on the map workspace; don't interrupt a hero, chat or battle.
-      if(openedVillage&&selectedNote===next.villageVisitNoteId&&['hexcrawl','world'].includes(heroAccess.activeTab?.()))heroAccess.showPoint?.();
+      if(openedVillage&&!retainCamp&&selectedNote===next.villageVisitNoteId&&['hexcrawl','world'].includes(heroAccess.activeTab?.()))heroAccess.showPoint?.();
       if(!guestPlayingTravel)personalAccess.observeWorld?.(next);
     }
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';

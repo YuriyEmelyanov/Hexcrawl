@@ -203,3 +203,5 @@ export function consumeRationUnits(row,units,carriedCount=row.quantity){
 }
 export const fullRationPrefix=row=>{const i=row.rationUnits?.indexOf(1)??-1;return i<0?row.quantity:i;};
 export const displayedRationAmount=row=>row.rationUnits?rationUnits(row)/2:row.quantity;
+
+export const formatRationAmount=n=>Number.isSafeInteger(n*2)&&n>=0&&n%1===0.5?(Math.floor(n)||'')+'½':String(n);

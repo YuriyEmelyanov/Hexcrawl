@@ -26,7 +26,7 @@ try{
  await gm.locator('[data-camp-person="Мира"]').getByText(/Без еды/).waitFor();
  assert.equal(await b.getByRole('group',{name:'Питание · Мира'}).count(),0);
  await food.getByRole('button',{name:'Запасы',exact:true}).click();
- await gm.locator('[data-camp-person="Мира"]').getByText(/Запасы/).waitFor();
+ await gm.locator('[data-camp-person="Мира"]').getByText(/−1 рацион/).waitFor();
  await gm.locator('[data-dungeon-rest-miasma="true"]').click();
  await gm.locator('[data-dungeon-rest-miasma="true"][aria-pressed=true]').waitFor();
  await gm.locator('[data-dungeon-rest-miasma="false"]').click();

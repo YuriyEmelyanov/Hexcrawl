@@ -1,8 +1,8 @@
 import type {CampStock} from './CrowsCampProvisions'
 import {Company,TravelSign,Crest,Portrait,RoleTokens,RoleMark,roleLabel,roleOutcome,CampMark,CrueltyMark} from './PartyMarks'
-import {crowStoreContents,crowStoreLabel,localCrowStock,displayedRationAmount} from '../scripts/vtt-preview/crow-packing.mjs'
+import {crowStoreContents,crowStoreLabel,localCrowStock,displayedRationAmount,formatRationAmount} from '../scripts/vtt-preview/crow-packing.mjs'
 import {DayPanel,DayEditor,DayWidget,DayPassage,DayPaceChoices,needsPaceDecisionBeforeCamp,DayTrip,hexes,miles} from './CrowsJourney'
-import {CrowsDayProcedure,RoleCard,RestActivityEditor,RationRestEditor,restActivitySummary,restResult} from './CrowsDayProcedure'
+import {CrowsDayProcedure,RoleCard,RestActivityEditor,RationRestEditor,RestFoodSummary,restActivitySummary,restResult} from './CrowsDayProcedure'
 import {terrainNames} from './rendering/terrainNames';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -248,7 +248,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  return a.speed!==b.speed?a.speed+' → '+b.speed+unit(ru,j.metric)+(b.mins?' · '+duration(b.mins,ru):''):j.manual?t('Ручной темп','Manual pace'):t('Темп прежний','Same pace')
  }
  const transport=rosterView&&j.day?activeTransport(rosterView,j):[]
- const transportHint=(id:string)=>!rosterView?'':[transportName(rosterView,id,ru),...rosterView.members.filter(a=>a.petId===id||a.vehicleId===id).map(a=>j.heroes.find(h=>h.id===a.heroId)?.name),...rosterView.cargo.filter(a=>a.petId===id||a.vehicleId===id).map(a=>{const row=rosterView.cargoStock.find(s=>s.id===a.entryId);return row?localCrowStock(row,ru)+' ×'+displayedRationAmount({quantity:a.quantity,rationUnits:row.rationUnits?.slice(-a.quantity)}):''})].filter(Boolean).join(' · ')
+ const transportHint=(id:string)=>!rosterView?'':[transportName(rosterView,id,ru),...rosterView.members.filter(a=>a.petId===id||a.vehicleId===id).map(a=>j.heroes.find(h=>h.id===a.heroId)?.name),...rosterView.cargo.filter(a=>a.petId===id||a.vehicleId===id).map(a=>{const row=rosterView.cargoStock.find(s=>s.id===a.entryId);return row?localCrowStock(row,ru)+' ×'+formatRationAmount(displayedRationAmount({quantity:a.quantity,rationUnits:row.rationUnits?.slice(-a.quantity)})):''})].filter(Boolean).join(' · ')
  const transportOpen=(id:string)=>{if(page!=='party')go('party');focusTransport(id)}
  useEffect(()=>{if(transportFocus)requestAnimationFrame(()=>dialog.current?.querySelector('[data-vtt-roster] .jr-transport-edit')?.scrollIntoView({block:'nearest'}))},[transportFocus]);
  const hasOwners=(id:string)=>{const a=assignments?.[id];return Array.isArray(a)?a.length>0:!!a}
@@ -406,7 +406,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  <div className="jr-line">{j.stores.filter(h=>h.id!==sel.holder).map(h=><button key={h.id} className="jr-store" disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),j.localStashes&&j.stores.some(s=>s.id===from)?from:'party',action('move',{asset:sel.id,holder:sel.holder}),localCrowStock(sel,ru)+' → '+storeLabel(h))}><Icon kind="pack"/>{storeLabel(h)}</button>)}</div></>}
  {!sel.quantity&&!sel.typedPet&&<button className="jr-sub" onClick={()=>confirm?apply(action('remove',{asset:sel.id}),from):ask(true)}>{confirm?t('Да, удалить навсегда','Confirm deletion'):t('Удалить','Delete')}</button>}</>:
  page==='member-action'&&!underground&&roleMember?<section data-party-role-editor className="cp-panel jr-role-editor">
- {drafting&&restMember?<><RationRestEditor h={restMember} ru={ru} lock={disabled||roleBusy} campSet={saveActivity}/><RestActivityEditor h={restMember} roster={j.heroes.filter(h=>!h.away)} ru={ru} lock={disabled||roleBusy} campSet={saveActivity} compact/></>:!drafting&&!camping?<RoleCard key={roleMember.id} hero={roleMember} j={j} role={roleAssignment} ru={ru} disabled={disabled||roleBusy} readOnly={rolesLocked} send={saveRole} quick/>:null}
+ {drafting&&restMember?<><RestFoodSummary h={restMember} ru={ru}/><RationRestEditor h={restMember} ru={ru} lock={disabled||roleBusy} campSet={saveActivity}/><RestActivityEditor h={restMember} roster={j.heroes.filter(h=>!h.away)} ru={ru} lock={disabled||roleBusy} campSet={saveActivity} compact/></>:!drafting&&!camping?<RoleCard key={roleMember.id} hero={roleMember} j={j} role={roleAssignment} ru={ru} disabled={disabled||roleBusy} readOnly={rolesLocked} send={saveRole} quick/>:null}
  </section>:page==='party'?<>
  {j.day&&renderNextSteps()}
  {j.day&&<>{group(false)}{!underground&&rosterView&&sendRoster&&!camping&&!drafting&&transport.length>0&&<CrowsTransportPanel roster={rosterView} j={j} ru={ru} disabled={disabled} send={sendRoster} focus={transportFocus} select={focusTransport}/>}{!j.localStashes&&stashLinks}</>}
@@ -457,7 +457,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true,openBattle,rost
  {!underground&&<details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map((c,i)=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={t('Цвет героя — ','Hero color — ')+heroColors[i][ru?0:1]} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details>}</>}
  {stash?.home&&<>
  <h4>{t('Вещи в доме','Items at home')}</h4>
- {storeContents(stash.id).some(a=>a.kind==='pack')?<ul data-crow-home-summary>{storeContents(stash.id).filter(a=>a.kind==='pack').map(a=><li key={a.id}>{localCrowStock(a,ru)}{a.quantity&&(a.quantity>1||a.rationUnits)?' ×'+displayedRationAmount({quantity:a.quantity,rationUnits:a.rationUnits}):''}</li>)}</ul>:<p>{t('Нет вещей','No items')}</p>}
+ {storeContents(stash.id).some(a=>a.kind==='pack')?<ul data-crow-home-summary>{storeContents(stash.id).filter(a=>a.kind==='pack').map(a=><li key={a.id}>{localCrowStock(a,ru)}{a.quantity&&(a.quantity>1||a.rationUnits)?' ×'+formatRationAmount(displayedRationAmount({quantity:a.quantity,rationUnits:a.rationUnits})):''}</li>)}</ul>:<p>{t('Нет вещей','No items')}</p>}
  {j.heroes.some(h=>h.id===stash.owner&&h.editable)&&<button type="button" className="jr-row" onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent('crows-open-hero',{detail:{id:stash.owner,storeId:stash.id}}));}}>{t('Открыть дом в листе героя','Open home on hero sheet')}</button>}
  </>}
  <h4>{stash?.home?t('Питомцы и транспорт','Pets and transport'):t('Транспорт, питомцы и багаж','Transport, pets and baggage')}</h4>

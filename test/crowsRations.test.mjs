@@ -147,3 +147,23 @@ test('paid interrupted half meal persists in daily ledger if owner goes to base 
  r=await nextRoom(r,{kind:'expedition',op:'hero',hero:one,fields:{away:true},revision:r.state.revision},true,{sharedHeroControl:true});assert.ok(r);
  r=action(r,'crow-camp-request');r=action(r,'crow-camp-plan',{key:'all',enabled:false});r=settle(r);assert.ok(r);assert.equal(proc(r).last.dailyFood[one],1);
 });
+test('private rest display previews actual meal and ordinary wound recovery; interruption reports paid food without recovery',()=>{
+ let {room:r,one,two,ration}=setup();half(types(r,one));r.inventory.entries=r.inventory.entries.map(x=>x.id===ration?hearty(x):x);types(r,one).wound2=1;types(r,one).wound3=1;
+ r=ready(r);r=action(r,'crow-camp-set',{hero:one,field:'fullRation',value:true},false,[r.heroCards[0]]);assert.ok(r);
+ const own=procedureFor(r,false,[r.heroCards[0]]).procedureRest.own;assert.equal(own.length,1);assert.equal(own[0].meal.hearty,2);assert.equal(own[0].recoveryWounds,2);
+ r=action(r,'crow-camp-plan',{key:'camp:0:category',enabled:false});r=action(r,'crow-confirm-camp',{requestId:uuid()},true,[],()=>0);assert.ok(r);
+ assert.equal(types(r,one).wound1,1);assert.equal(types(r,one).wound2,1);assert.equal(proc(r).rest.phase,'event');
+ r=action(r,'crow-interrupt');assert.ok(r);
+ const paused=procedureFor(r,false,[r.heroCards[0]]);assert.deepEqual(paused.procedureRestInterrupted.own,[{id:one,name:'Мира',paid:1,provided:0}]);assert.equal(paused.procedureRestLast,undefined);
+ assert.ok(!JSON.stringify(paused.procedureRestInterrupted).includes(two));
+ r=action(r,'crow-camp-request');r=action(r,'crow-camp-plan',{key:'all',enabled:false});r=settle(r);assert.ok(r);
+ const completed=procedureFor(r,false,[r.heroCards[0]]);assert.equal(completed.procedureRestInterrupted,undefined);assert.equal(completed.procedureRestLast.own[0].recoveryWounds,2);
+});
+test('rest summary total includes real automatically removed starvation and exhaustion wounds',()=>{
+ let {room:r,one}=setup();r=ready(r);
+ const planned=procedureFor(r,false,[r.heroCards[0]]).procedureRest.own[0];
+ assert.equal(planned.recoveryWounds,3);assert.deepEqual(planned.recoveryBreakdown,{ordinary:1,hunger:1,exhaustion:1});
+ r=settle(r);assert.ok(r);
+ const receipt=procedureFor(r,false,[r.heroCards[0]]).procedureRestLast.own[0];
+ assert.equal(receipt.recoveryWounds,3);assert.deepEqual(receipt.recoveryBreakdown,{ordinary:1,hunger:1,exhaustion:1});
+});

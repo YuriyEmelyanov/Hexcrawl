@@ -1,6 +1,6 @@
 import {useState,useRef} from 'react';
 import {Crest,Portrait} from './PartyMarks';
-import {localCrowStock,displayedRationAmount} from '../scripts/vtt-preview/crow-packing.mjs';
+import {localCrowStock,displayedRationAmount,formatRationAmount} from '../scripts/vtt-preview/crow-packing.mjs';
 import {crowsPetCatalog,crowsVehicleCatalog} from './crowsTransport';
 import type {RosterView,RosterAction} from './vttRosterPanel.mjs';
 import type {Journey,Hero} from './expedition';
@@ -34,7 +34,7 @@ export function CrowsTransportPanel({roster,j,ru,disabled,send,focus,select}:Pro
   if(previous.petId)return pets.some(p=>p.id===previous.petId&&editableHere(p.heroId)&&all.some(a=>a.id===p.id));
   return vehicles.some(v=>v.id===previous.vehicleId);
  });
- const cargoLabel=(load:RosterView['cargo'][number])=>{const row=source(load.entryId);return row?`${localCrowStock(row,ru)} ×${displayedRationAmount({quantity:load.quantity,rationUnits:row.rationUnits?.slice(-load.quantity)})} · ${heroName(row.holder??'')}`:''};
+ const cargoLabel=(load:RosterView['cargo'][number])=>{const row=source(load.entryId);return row?`${localCrowStock(row,ru)} ×${formatRationAmount(displayedRationAmount({quantity:load.quantity,rationUnits:row.rationUnits?.slice(-load.quantity)}))} · ${heroName(row.holder??'')}`:''};
  async function act(a:Command){if(busy||disabled)return;const key=JSON.stringify(a),requestId=pending.current?.key===key?pending.current.id:crypto.randomUUID();pending.current={key,id:requestId};setBusy(true);setError('');try{if(await send({...a,requestId} as RosterAction)){pending.current=undefined;setEditor('');setEntry('');}else {const v=a.kind==='roster-set-member'&&roster.vehicles.find(v=>v.id===a.vehicleId);setError(v&&v.overloaded?t('Сначала устраните перегруз.','Reduce the load before boarding.'):v&&v.unavailable?t('Транспорт недоступен.','Vehicle unavailable.'):v&&'draftUnits'in crowsVehicleCatalog[v.type]&&v.speed===undefined?t('Нужна упряжь','Needs a draft team'):v&&a.kind==='roster-set-member'&&a.mode==='passenger'&&v.freeSeats===0?t('Свободных мест нет.','No seats available.'):v&&a.kind==='roster-set-member'&&a.mode==='driver'&&v.driverOccupied?t('Место управляющего занято.','The driver position is occupied.'):t('Изменение не принято. Проверьте доступ, нагрузку и места.','Change rejected. Check access, load and seats.'));}}catch{setError(t('Изменение не подтверждено.','Change not confirmed.'));}finally{setBusy(false);}}
  const blocked=busy||disabled;
  // Preserve the current quantity and packing. Only offer destinations whose

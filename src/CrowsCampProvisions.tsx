@@ -1,5 +1,5 @@
 import {useRef,useState} from 'react';
-import {localCrowStock,displayedRationAmount} from '../scripts/vtt-preview/crow-packing.mjs';
+import {localCrowStock,displayedRationAmount,formatRationAmount} from '../scripts/vtt-preview/crow-packing.mjs';
 import type {Journey} from './expedition';
 import type {CrowTradeRecipient} from '../scripts/vtt-preview/crow-trade-ui.mjs';
 
@@ -33,10 +33,10 @@ export function CrowsCampProvisions({stock,j,ru,disabled}:{stock:CampStock;j:Jou
   }catch{setError(t('Передача не подтверждена.','Transfer not confirmed.'));}finally{setBusy(false);}
  }
  return <div className="cp-plan-row" data-crow-camp-provisions>
-  {rows.length>1?<label>{t('Рацион','Ration')}<select aria-label={t('Ваш запас рациона','Your ration stock')} disabled={locked} value={selected.id} onChange={e=>{setSource(e.target.value);setTarget('');setQty(1);}}>{rows.map(s=><option key={s.id} value={s.id}>{own.find(h=>h.id===s.holder)?.name} · {localCrowStock(s,ru)} ×{displayedRationAmount(s)}</option>)}</select></label>:<strong>{own.find(h=>h.id===selected.holder)?.name} · {localCrowStock(selected,ru)} ×{displayedRationAmount(selected)}</strong>}
+  {rows.length>1?<label>{t('Рацион','Ration')}<select aria-label={t('Ваш запас рациона','Your ration stock')} disabled={locked} value={selected.id} onChange={e=>{setSource(e.target.value);setTarget('');setQty(1);}}>{rows.map(s=><option key={s.id} value={s.id}>{own.find(h=>h.id===s.holder)?.name} · {localCrowStock(s,ru)} ×{formatRationAmount(displayedRationAmount(s))}</option>)}</select></label>:<strong>{own.find(h=>h.id===selected.holder)?.name} · {localCrowStock(selected,ru)} ×{formatRationAmount(displayedRationAmount(selected))}</strong>}
   <div className="cp-row">
    <select aria-label={t('Кому дать рацион','Give ration to')} value={recipient?.key??''} disabled={locked} onChange={e=>setTarget(e.target.value)}><option value="">{t('Кому дать рацион','Give ration to')}</option>{choices.map(r=><option key={r.key} value={r.key}>{r.name}</option>)}</select>
-   {selected.quantity>1&&<div className="cp-row"><button type="button" aria-label={t('Уменьшить количество','Decrease quantity')} disabled={locked||count<=1} onClick={()=>setQty(count-1)}>−</button><output aria-label={t('Количество рационов','Ration quantity')}>{displayedRationAmount({quantity:count,rationUnits:selected.rationUnits?.slice(0,count)})}</output><button type="button" aria-label={t('Увеличить количество','Increase quantity')} disabled={locked||count>=selected.quantity} onClick={()=>setQty(count+1)}>+</button></div>}
+   {selected.quantity>1&&<div className="cp-row"><button type="button" aria-label={t('Уменьшить количество','Decrease quantity')} disabled={locked||count<=1} onClick={()=>setQty(count-1)}>−</button><output aria-label={t('Количество рационов','Ration quantity')}>{formatRationAmount(displayedRationAmount({quantity:count,rationUnits:selected.rationUnits?.slice(0,count)}))}</output><button type="button" aria-label={t('Увеличить количество','Increase quantity')} disabled={locked||count>=selected.quantity} onClick={()=>setQty(count+1)}>+</button></div>}
    <button type="button" disabled={locked||!recipient} onClick={()=>void give()}>{t('Передать','Give')}</button>
   </div>
   {error&&<small role="alert" className="cp-alert">{error}</small>}

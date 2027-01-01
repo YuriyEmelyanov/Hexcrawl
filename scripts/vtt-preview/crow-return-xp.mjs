@@ -1,3 +1,4 @@
+import {returnXpFormula} from '../../src/crowsReturnXpFormula.ts';
 import {crowRationKind,rationUnits} from './crow-packing.mjs';
 import {isLooseCrowGold,looseGoldLots,tagLooseGoldXp,settleLooseGoldXp,projectCrowStock} from './crow-gold-lots.mjs';
 // PT3 Character Booklet p.6: one award at return, divided by players.
@@ -21,6 +22,7 @@ const homePoint=(r,p)=>{const key=p?.visibilityKey,locator=key?.startsWith('poi:
 const homeHex=(r,pos=r.state.position)=>pos&&(r.pois?.get(`${pos.q},${pos.r}`)??[]).some(p=>homePoint(r,p));
 const homeVisit=r=>{const v=activeCrowVillage(r);return v?.site.kind==='village'&&homePoint(r,v.point)?v:undefined;};
 const eligibleHero=(r,id)=>party(r).some(c=>c.id===id);
+const holderLabel=(r,id)=>{const hero=r.heroCards?.find(c=>c.id===id);if(label(hero?.name))return {kind:'hero',name:hero.name};const stash=r.expedition?.stores?.find(s=>s.id===id);if(label(stash?.name))return {kind:'stash',name:stash.name};};
 const acquireLocation=(r,holder)=>eligibleHero(r,holder)?r.state.position:stashLocation(r,r.expedition?.stores?.find(s=>s.id===holder)??{});
 // Ration lots retain integer half-units internally without fractionalizing
 // inventory counts or changing the ordinary-item/coin ledger contract.
@@ -35,7 +37,7 @@ const store=(r,records)=>({...r,expedition:{...(r.expedition??emptyExpedition())
 const monsterPart=x=>x.gear?.itemId==='crow-pt3-item-creature-part'||(x.gear?.itemId?.startsWith('crow-pt3-item-creature-part-')&&x.gear.itemId!=='crow-pt3-item-creature-part-animal')||/^(?:corpse:|monster part|creature part|часть чудовища|часть существа|тело )/i.test(x.treasureFind?.en??x.name);
 const monetary=x=>isLooseCrowGold(x)||x.containedIn&&x.name==='gc'?1:int(x.treasureFind?.value)?x.treasureFind.value:int(crowPT3BaseItemById(x.gear?.itemId)?.price)?crowPT3BaseItemById(x.gear?.itemId).price:null;
 const valueCents=x=>{const v=monetary(x);if(v===null)return null;const turn=x.dungeonFind?.greedEligibility==='first'?x.dungeonFind.turn:0;return v*(turn>=1&&turn<=3?140-turn*10:100);};
-export function validReturnXp(x){return x?.version===1&&Array.isArray(x.lots)&&x.lots.length<=5000&&x.lots.every(l=>uuid(l.id)&&label(l.name)&&(l.nameEn===undefined||label(l.nameEn))&&int(l.quantity,10000)&&l.quantity>0&&int(l.settled??0,l.quantity)&&int(l.spent,l.quantity-(l.settled??0))&&(l.rationHalf===undefined?l.spentUnits===undefined&&l.settledUnits===undefined:l.rationHalf===true&&int(l.settledUnits,l.quantity*2)&&int(l.spentUnits,l.quantity*2-l.settledUnits)&&l.spent===Math.floor(l.spentUnits/2)&&(l.settled??0)===Math.floor(l.settledUnits/2))&&['treasure','dungeon','manual'].includes(l.source)&&(l.unitCents===null||int(l.unitCents,13000000000))&&['awaiting-departure','pending','awarded','excluded'].includes(l.state))&&new Set(x.lots.map(l=>l.id)).size===x.lots.length;}
+export function validReturnXp(x){return x?.version===1&&Array.isArray(x.lots)&&x.lots.length<=5000&&x.lots.every(l=>uuid(l.id)&&label(l.name)&&(l.nameEn===undefined||label(l.nameEn))&&int(l.quantity,10000)&&l.quantity>0&&int(l.settled??0,l.quantity)&&int(l.spent,l.quantity-(l.settled??0))&&(l.rationHalf===undefined?l.spentUnits===undefined&&l.settledUnits===undefined:l.rationHalf===true&&int(l.settledUnits,l.quantity*2)&&int(l.spentUnits,l.quantity*2-l.settledUnits)&&l.spent===Math.floor(l.spentUnits/2)&&(l.settled??0)===Math.floor(l.settledUnits/2))&&(l.recordedHolder===undefined||(['hero','stash'].includes(l.recordedHolder?.kind)&&label(l.recordedHolder?.name)))&&['treasure','dungeon','manual'].includes(l.source)&&(l.unitCents===null||int(l.unitCents,13000000000))&&['awaiting-departure','pending','awarded','excluded'].includes(l.state))&&new Set(x.lots.map(l=>l.id)).size===x.lots.length;}
 // All authoritative actions flow through the room reducer. Tag newly recovered
 // physical lots once, and retain known consumption even after a row reaches 0.
 export function trackReturnXp(before,after,action){
@@ -75,7 +77,7 @@ export function trackReturnXp(before,after,action){
    const pos=acquireLocation(after,row.holder);if(!pos||homeHex(after,pos))return row;
    const source=row.dungeonFind?'dungeon':'manual',base=crowPT3BaseItemById(row.gear?.itemId),name=base?.ru??row.name,nameEn=base?.en??row.name;
    if(!label(name))return row;
-   const lot={id:row.id,name,...(label(nameEn)&&{nameEn}),quantity:row.quantity,spent:0,source,unitCents:valueCents(row),state:'pending'};records=[...records,crowRationKind(row)?asRation(lot):lot];known.add(row.id);changed=tagged=true;return isLooseCrowGold(row)?tagLooseGoldXp(row,row.id):{...row,xpFindId:row.id};
+   const recordedHolder=holderLabel(after,row.holder);const lot={id:row.id,name,...(label(nameEn)&&{nameEn}),...(recordedHolder&&{recordedHolder}),quantity:row.quantity,spent:0,source,unitCents:valueCents(row),state:'pending'};records=[...records,crowRationKind(row)?asRation(lot):lot];known.add(row.id);changed=tagged=true;return isLooseCrowGold(row)?tagLooseGoldXp(row,row.id):{...row,xpFindId:row.id};
   });
   if(tagged)after={...after,inventory:{...after.inventory,entries:map}};
   // Transfer/split preserves the lot ID and total quantity. Only explicit
@@ -102,22 +104,26 @@ function atHomeRows(r,l,visit){
   const carried=x.quantity-remote;
   if(carried<=0)return [];
   const projected=projectCrowStock(x,carried);
-  return xpQuantity(projected,l)?[{id:x.id,carried,amount:xpQuantity(projected,l)}]:[];
+  return xpQuantity(projected,l)?[{id:x.id,holder:x.holder,carried,amount:xpQuantity(projected,l)}]:[];
  });
+}
+function reviewHolders(r,l,visit){
+ const holders=new Map();for(const x of atHomeRows(r,l,visit)){const info=holderLabel(r,x.holder);if(!info)continue;const prior=holders.get(x.holder);holders.set(x.holder,{...info,quantity:(prior?.quantity??0)+x.amount/scale(l)});}
+ return [...holders.values()];
 }
 function delivered(r,l,visit){return Math.min(lotUnits(l)-settledUnits(l),spentUnits(l)+atHomeRows(r,l,visit).reduce((a,x)=>a+x.amount,0));}
 export function returnXpView(room){const v=homeVisit(room);if(!v||room.dungeon)return undefined;const heroes=party(room),denominator=new Set(heroes.map(c=>players(room)[c.id]??c.id)).size;if(!denominator)return undefined;
- const rows=lots(room).filter(l=>l.state==='pending').map(l=>({...l,delivered:delivered(room,l,v)})).filter(l=>l.delivered>0).map(l=>({id:l.id,name:l.name,nameEn:l.nameEn,quantity:l.delivered/scale(l),unitCents:l.unitCents,selected:l.unitCents!==null&&l.source!=='manual',source:l.source,consumed:spentUnits(l)/scale(l)}));
+ const rows=lots(room).filter(l=>l.state==='pending').map(l=>({...l,delivered:delivered(room,l,v)})).filter(l=>l.delivered>0).map(l=>({id:l.id,name:l.name,nameEn:l.nameEn,quantity:l.delivered/scale(l),unitCents:l.unitCents,selected:l.unitCents!==null&&l.source!=='manual',source:l.source,consumed:spentUnits(l)/scale(l),...((l.unitCents===null||l.source==='manual')&&{holders:reviewHolders(room,l,v),recordedHolder:l.recordedHolder})}));
  if(!rows.length)return undefined;
  return {visitId:v.id,heroes:heroes.map(({id,name})=>({id,name})),playerCount:denominator,rows,defaultTotalCents:rows.reduce((s,l)=>s+(l.selected?l.unitCents*l.quantity:0),0)};
 }
 export function confirmReturnXp(room,action,master){
  if(!master||action.revision!==room.state.revision||room.expedition?.procedure?.rest&&room.expedition.procedure.rest.phase!=='draft')return null;
  const view=returnXpView(room);if(!view||action.visitId!==view.visitId||!Array.isArray(action.rows)||action.rows.length!==view.rows.length)return null;
- const decisions=new Map();for(const d of action.rows){if(!uuid(d?.id)||typeof d.include!=='boolean'||(d.include&&!int(d.unitCents,13000000000))||decisions.has(d.id))return null;decisions.set(d.id,d);}
- let total=0;for(const row of view.rows){const d=decisions.get(row.id);if(!d)return null;if(d.include){total+=d.unitCents*row.quantity;if(!Number.isSafeInteger(total)&&!Number.isSafeInteger(total*2))return null;}}
+ const decisions=new Map();for(const d of action.rows){if(!uuid(d?.id)||typeof d.include!=='boolean'||(d.reviewed!==undefined&&d.reviewed!==true)||(d.include&&!int(d.unitCents,13000000000))||decisions.has(d.id))return null;decisions.set(d.id,d);}
+ let total=0;for(const row of view.rows){const d=decisions.get(row.id);if(!d||!row.selected&&d.reviewed!==true)return null;if(d.include){total+=d.unitCents*row.quantity;if(!Number.isSafeInteger(total)&&!Number.isSafeInteger(total*2))return null;}}
  const xp=Math.floor(total/100/view.playerCount);const recipients=new Set(view.heroes.map(h=>h.id));if(!int(xp,Number.MAX_SAFE_INTEGER)||room.heroCards.some(c=>recipients.has(c.id)&&(!int(c.crow.xp??0,Number.MAX_SAFE_INTEGER-xp)||!int(c.revision,Number.MAX_SAFE_INTEGER-1))))return null;
  const visit=homeVisit(room),retired=new Map();for(const l of lots(room))if(decisions.has(l.id))for(const x of atHomeRows(room,l,visit))retired.set(x.id,x.carried);
  let next=store({...room,inventory:{...room.inventory,entries:entries(room).map(x=>{if(!retired.has(x.id))return x;if(isLooseCrowGold(x))return settleLooseGoldXp(x,new Set(decisions.keys()),retired.get(x.id));const {xpFindId,...rest}=x;return rest;})},heroCards:room.heroCards.map(c=>recipients.has(c.id)&&xp?{...c,revision:c.revision+1,crow:{...c.crow,xp:(c.crow.xp??0)+xp}}:c),state:nextPlaybackRevision(room.state)},lots(room).map(l=>{if(!decisions.has(l.id))return l;const settled=settledUnits(l)+view.rows.find(x=>x.id===l.id).quantity*scale(l);return {...l,...(l.rationHalf?{settledUnits:settled,spentUnits:0,settled:Math.floor(settled/2)}:{settled}),spent:0,state:settled>=lotUnits(l)?(decisions.get(l.id).include?'awarded':'excluded'):'pending'};}));
- return xp?appendCrowRestEvent(next,{kind:'encounter',visibility:'public',text:{ru:`Добыча: ${(total/100).toLocaleString('ru-RU')} зм · +${xp} XP каждому`,en:`Recovered loot: ${total/100} gc · +${xp} XP each`}}):next;
+ return xp?appendCrowRestEvent(next,{kind:'encounter',visibility:'public',text:{ru:'Добыча: '+returnXpFormula(total,view.playerCount,xp,'ru').text,en:'Recovered loot: '+returnXpFormula(total,view.playerCount,xp,'en').text}}):next;
 }

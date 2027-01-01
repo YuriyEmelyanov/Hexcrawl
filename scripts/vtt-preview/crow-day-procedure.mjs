@@ -8,7 +8,7 @@ import {villagePrepaid,consumeVillagePrepaid} from './crow-village-employment.mj
 import {hasMiasma,miasmaBit,miasmaPair,miasmaPairs,normalizeMiasma,useMiasmaEdges,miasmaEdgeCount} from '../../src/crowsMiasma.ts';
 import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowRationKind,rationUnits,consumeRationUnits,crowAvailablePlaces,setCrowPlace,crowPlacement} from './crow-packing.mjs';
-import {occupiedSharedStashCount,MAX_SHARED_STASHES,stashHere} from './stash-access.mjs';
+import {occupiedSharedStashCount,MAX_SHARED_STASHES,stashHere,accessibleStashes} from './stash-access.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {generateTravelEncounter} from './crow-travel-encounters.mjs';
@@ -82,6 +82,13 @@ const validCamp=c=>c&&(c.foodDefault===undefined||['stock','equivalent','none'].
 const idsValid=x=>Array.isArray(x)&&x.length<=1000&&x.every(id)&&new Set(x).size===x.length;
 const restKey=k=>typeof k==='string'&&/^(?:camp:[0-9]{1,2}|shelter|miasma:[a-f0-9-]{36})(?::(?:category|detail|effect))?$/i.test(k);
 const planChoice=x=>x&&typeof x.enabled==='boolean'&&['master','all'].includes(x.audience);
+const ordinaryRecovery=h=>h.ok?new Set([h.wound,h.wound2,...(h.heartyWounds??[])].filter(n=>n&&h.ordinary.includes(n))).size:0;
+const recoveryCounts=(card,h,dailyFood,validTiming=true)=>{
+ if(!validTiming)return {ordinary:0,hunger:0,exhaustion:0};
+ let hunger=0,exhaustion=0;for(let i=1;i<=10;i++){if(card?.crow?.['wound'+i]===2&&dailyFood>=2)hunger++;if(card?.crow?.['wound'+i]===3&&h.ok)exhaustion++;}
+ return {ordinary:ordinaryRecovery(h),hunger,exhaustion};
+};
+const recoveryTotal=x=>x.ordinary+x.hunger+x.exhaustion;
 const debitAmount=d=>d.kind==='food'&&d.halfUnits!==undefined?d.halfUnits/2:d.quantity;
 const validMeal=m=>m&&['stock','fresh','provided','hearty'].every(k=>int(m[k],0,4))&&m.hearty<=m.stock&&m.stock+m.fresh+m.provided<=4;
 const halfAmount=x=>Number.isSafeInteger(x*2)&&x>=0&&x<=10000000;
@@ -100,6 +107,8 @@ export function validDayProcedure(p){
  if(p.interrupted!==undefined&&(!safeRecord(p.interrupted)||!id(p.interrupted.requestId)||!Array.isArray(p.interrupted.checks)||p.interrupted.checks.length>200||!p.interrupted.checks.every(validateCheck)||!int(p.interrupted.elapsed,0,1440)||!halfAmount(p.interrupted.food)||!int(p.interrupted.feed,0,10000000)))return false;
  if(p.last!==undefined&&!safeRecord(p.last))return false;
  if(p.last?.dailyFoodDay!==undefined&&!Number.isSafeInteger(p.last.dailyFoodDay)||p.last?.dailyFood!==undefined&&(!Number.isSafeInteger(p.last.dailyFoodDay)||!dictionaryKeys(p.last.dailyFood,n=>int(n,0,4))))return false;
+ if(p.last?.recoveryBreakdown!==undefined&&!dictionaryKeys(p.last.recoveryBreakdown,x=>x&&['ordinary','hunger','exhaustion'].every(k=>int(x[k],0,10))&&recoveryTotal(x)<=10))return false;
+ if(p.last?.recoveryWounds!==undefined&&!dictionaryKeys(p.last.recoveryWounds,n=>int(n,0,10)))return false;
  if(p.last?.meals!==undefined&&!dictionaryKeys(p.last.meals,m=>validMeal(m)&&int(m.healed,0,2)))return false;
  if(p.last?.endedAt!==undefined&&(!Number.isSafeInteger(p.last.endedAt)||Math.abs(p.last.endedAt)>10000000000))return false;
  if(p.last?.endedDay!==undefined&&(!Number.isSafeInteger(p.last.endedDay)||Math.abs(p.last.endedDay)>10000000000))return false;
@@ -130,6 +139,7 @@ export function procedureFor(room,master,controlled=[]){
   id:h.id,name:h.name,activity:h.activity,...(h.hireling&&{hireling:true}),...(h.activityTarget&&{activityTarget:h.activityTarget}),...(p.rest.phase==='draft'&&h.activityPending&&{activityPending:true}),...(p.camp.watchHours?.[h.id]!==undefined&&{activityHours:p.camp.watchHours[h.id]}),...(p.rest.phase==='draft'&&h.repairChoices.length&&{repairChoices:h.repairChoices}),...(p.rest.phase==='draft'&&h.activity==='craft'&&{craftChoice:h.craftChoice,craftChoices:h.craftChoices,craftUnavailable:h.craftUnavailable,craftSurplus:h.craftSurplus}),...(p.rest.phase==='draft'&&{harvestChoices:h.harvestChoices}),watchHours:h.watchHours,sleep:h.sleep,foodOk:h.foodOk,need:h.need,ok:h.ok,...(h.magicBlocked&&{magicBlocked:true}),
   ...((room.dungeon||h.heartyWounds.length)&&p.rest.phase==='draft'&&{choice:h.choice,ordinary:h.ordinary,wound:h.wound,wound2:h.wound2,healTwo:h.healTwo}),...(p.rest.phase==='draft'&&{rationChoices:h.rationChoices,preference:h.preference,heartyWounds:h.heartyWounds,canFullRation:h.canFullRation,fullRation:h.fullRation}),
   lodgings:h.lodgings,lodging:h.lodging,lodgingVisit:h.lodgingVisit,lodgingPaid:h.lodgingPaid,lodgingGold:h.lodgingGold,lodgingInvalid:h.lodgingInvalid,
+  ...(p.rest.phase==='draft'&&{meal:h.meal,freshRations:h.food,planEligible:h.planEligible,recoveryWounds:h.recoveryWounds,recoveryBreakdown:h.recoveryBreakdown,half:h.half}),
   plannedRations:(p.rest.phase==='draft'?h.used:(p.rest.debit??[]).filter(d=>d.owner===h.id&&d.kind==='food')).reduce((n,d)=>n+debitAmount(d),0)
  }));
  const ownLast=p.last?.members&&p.last.recovered&&controlled.filter(c=>!c.archived&&c.crow&&c.crow.miasmaPermanent!==1&&p.last.members.includes(c.id)).map(c=>{
@@ -137,10 +147,12 @@ export function procedureFor(room,master,controlled=[]){
   const rations=(p.last.resources??[]).filter(d=>d.owner===c.id&&d.kind==='food').reduce((n,d)=>n+debitAmount(d),0);
   const meal=p.last.meals?.[c.id];
   const activity=p.last.activities?.find(x=>x.id===c.id);
+  const harvest=activity?.harvest&&(()=>{const {stashId,...facts}=activity.harvest;const accessible=stashId&&accessibleStashes(room,controlled).some(s=>s.id===stashId)&&room.inventory?.entries.some(row=>row.holder===stashId&&row.quantity>0);return {...facts,...(accessible&&{stashId})};})();
   const miasma=p.last.miasma?.find(x=>x.id===c.id);
-  return {id:c.id,name:c.name,recovered,...(!recovered&&reason&&{reason}),rations,...(meal&&{meal}),...(miasma&&{miasmaPair:miasma.pair}),...(activity&&{activity:{id:activity.id,activity:activity.activity,applied:activity.applied,...(activity.amount!==undefined&&{amount:activity.amount}),...(activity.craft&&{craft:activity.craft}),...(activity.harvest&&{harvest:activity.harvest}),...(activity.harvestReason&&{harvestReason:activity.harvestReason})}})};
+  return {id:c.id,name:c.name,recovered,...(!recovered&&reason&&{reason}),rations,...(meal&&{meal}),...(p.last.recoveryWounds?.[c.id]!==undefined&&{recoveryWounds:p.last.recoveryWounds[c.id]}),...(p.last.recoveryBreakdown?.[c.id]&&{recoveryBreakdown:p.last.recoveryBreakdown[c.id]}),...(miasma&&{miasmaPair:miasma.pair}),...(activity&&{activity:{id:activity.id,activity:activity.activity,applied:activity.applied,...(activity.amount!==undefined&&{amount:activity.amount}),...(activity.craft&&{craft:activity.craft}),...(harvest&&{harvest}),...(activity.harvestReason&&{harvestReason:activity.harvestReason})}})};
  });
- return {procedureRoles:roles,procedureSerial:p.serial,...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest,...(p.rest.crafting&&{crafting:p.rest.crafting.filter(w=>controlled.some(c=>c.id===w.hero)).map(w=>{const view=craftWorkView(room,p,w);if(w.hero!==w.owner)delete view.project;return view;}),craftPending:p.rest.crafting.some(w=>!w.done)})}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureRoleOpen:p.checks.length===0&&p.roles.some(x=>x.tier!==undefined)&&!room.expedition?.day?.spent,procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges,miasmaJealousOf:c.crow.miasmaJealousOf}))};
+ const ownInterrupted=p.interrupted&&!p.rest&&controlled.filter(c=>p.dayFood?.[c.id]||p.dayMeals?.includes(c.id)).map(c=>({id:c.id,name:c.name,paid:((p.dayFood?.[c.id]?.stock??0)+(p.dayFood?.[c.id]?.fresh??0))/2,provided:(p.dayFood?.[c.id]?.provided??0)/2}));
+ return {procedureRoles:roles,procedureSerial:p.serial,...(ownInterrupted?.length&&{procedureRestInterrupted:{elapsed:p.interrupted.elapsed,own:ownInterrupted}}),...(ownLast?.length&&{procedureRestLast:{...(p.last.elapsed!==undefined&&{elapsed:p.last.elapsed}),own:ownLast}}),...(p.rest&&{procedureRest:{phase:p.rest.phase,...(p.rest.phase==='draft'&&{hours:p.camp.hours,...(p.rest.draftId&&{draftId:p.rest.draftId})}),...(p.rest.phase!=='draft'&&{elapsed:p.rest.elapsed}),canCancel:p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester),...(p.rest.phase==='draft'&&controlled.some(c=>c.id===p.rest.requester)&&{requester:p.rest.requester}),own:ownRest,...(p.rest.crafting&&{crafting:p.rest.crafting.filter(w=>controlled.some(c=>c.id===w.hero)).map(w=>{const view=craftWorkView(room,p,w);if(w.hero!==w.owner)delete view.project;return view;}),craftPending:p.rest.crafting.some(w=>!w.done)})}}),procedurePaceLocked:!!p.interrupted,procedureLocked:p.checks.length>0||p.roles.some(x=>x.tier!==undefined),procedureRoleOpen:p.checks.length===0&&p.roles.some(x=>x.tier!==undefined)&&!room.expedition?.day?.spent,procedureStats:controlled.filter(c=>c.crow&&!c.archived).map(c=>({id:c.id,mind:c.crow.mind,agility:c.crow.agility,strength:c.crow.strength,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask,miasmaPermanent:c.crow.miasmaPermanent,miasmaEdges:c.crow.miasmaEdges,miasmaJealousOf:c.crow.miasmaJealousOf}))};
 }
 const roleValid=(roles,room)=>{
  const guides=roles.filter(r=>taskGroup(r.task)==='guide'),scouts=roles.filter(r=>taskGroup(r.task)==='scout');
@@ -320,7 +332,7 @@ export function campPreview(room,p=baseProcedure(room)){
   const selectedWound=p.camp.wounds[c.id],wound=ordinary.includes(selectedWound)?selectedWound:ordinary[0]??0;
   const healTwo=p.camp.miasma&&hasMiasma(c.crow,5);
   const selectedWound2=p.camp.miasmaWound2?.[c.id],wound2=healTwo?(ordinary.includes(selectedWound2)&&selectedWound2!==wound?selectedWound2:ordinary.find(n=>n!==wound)??0):0;
-  return {id:c.id,name:c.name,choice,need,ok,foodOk,...(magicBlocked&&{magicBlocked:true}),lodgings,lodging:reservation?.kind??'',lodgingVisit:visit?.id,lodgingPaid:paid,lodgingInvalid,lodgingGold:pay.used.reduce((n,x)=>n+x.quantity,0),activity,activityTarget,meal,half,fullRation,canFullRation,preference,rationChoices,repairChoices:choices,harvestChoices:harvestChoices(room,p,c.id,ids),watchHours,sleep,food,provided,used,ordinary,wound,wound2,healTwo,stamina:c.crow.stamina,maxStamina:c.crow.maxStamina,effort:c.crow.effort,maxEffort:c.crow.maxEffort,hireling:!!c.crow.hirelingProfile,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask??0,miasmaPermanent:c.crow.miasmaPermanent===1,miasmaEdges:c.crow.miasmaEdges??0,miasmaJealousOf:c.crow.miasmaJealousOf};
+  return {id:c.id,name:c.name,choice,need,ok,foodOk,...(magicBlocked&&{magicBlocked:true}),lodgings,lodging:reservation?.kind??'',lodgingVisit:visit?.id,lodgingPaid:paid,lodgingInvalid,lodgingGold:pay.used.reduce((n,x)=>n+x.quantity,0),activity,activityTarget,meal,half,planEligible:ok&&p.camp.hours>=6&&p.camp.sleep>=4,fullRation,canFullRation,preference,rationChoices,repairChoices:choices,harvestChoices:harvestChoices(room,p,c.id,ids),watchHours,sleep,food,provided,used,ordinary,wound,wound2,healTwo,stamina:c.crow.stamina,maxStamina:c.crow.maxStamina,effort:c.crow.effort,maxEffort:c.crow.maxEffort,hireling:!!c.crow.hirelingProfile,cruelty:c.crow.cruelty??0,miasmaMask:c.crow.miasmaMask??0,miasmaPermanent:c.crow.miasmaPermanent===1,miasmaEdges:c.crow.miasmaEdges??0,miasmaJealousOf:c.crow.miasmaJealousOf};
  });
  // Tend Wounds gives a second wound removal, not an extra bonus stacked
  // onto another 'two instead of one' condition. Both actors must finish.
@@ -339,6 +351,10 @@ export function campPreview(room,p=baseProcedure(room)){
   const available=h.ordinary.filter(n=>n!==h.wound&&n!==h.wound2);
   const chosen=(p.camp.heartyWounds?.[h.id]??[]).filter(n=>available.includes(n));
   h.heartyWounds=h.ok?[...chosen,...available.filter(n=>!chosen.includes(n))].slice(0,Math.floor(h.meal.hearty/2)):[];
+  const mealDay=p.dayFoodDay??(room.expedition?.clock?dayStamp(room.calendar):undefined);
+  const priorFood=Number.isFinite(mealDay)&&p.last?.dailyFoodDay===mealDay?p.last.dailyFood?.[h.id]??0:0;
+  h.recoveryBreakdown=recoveryCounts(cardBy(room,h.id),h,priorFood+h.meal.stock+h.meal.fresh+h.meal.provided,p.camp.hours>=6&&p.camp.sleep>=4);
+  h.recoveryWounds=recoveryTotal(h.recoveryBreakdown);
  }
  // Only a selected, feasible activity needs preparation. Default rest, or a
  // member who cannot recover, never waits for a new acknowledgment. A GM may
@@ -710,7 +726,7 @@ function finishRest(room,p,random=Math.random){
  room=resumeDungeonAfterRest(room);
  const outstanding=new Map((p.last?.wagePending??[]).map(w=>[w.id,{...w}]));
  for(const w of preview.wages.filter(()=>!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)){const old=outstanding.get(w.id);outstanding.set(w.id,{id:w.id,amount:Math.min(10000000,w.amount+(old?.amount??0)),payer:w.payer||old?.payer||'',manual:false,...(old?.deferred&&{deferred:true})});}
- const last={serial:p.serial,requestId:p.rest.requestId,text:'Camp completed',...(!settleDay&&Number.isFinite(mealDay)&&{dailyFoodDay:mealDay,dailyFood}),...(room.dungeon&&{dungeonRest:{id:room.dungeon.id,turn:room.dungeonClock.turn}}),...(room.calendar?.mode==='date-time'&&room.expedition.clock&&{endedAt:vttCalendarMinute(room.calendar)}),...(room.expedition.clock&&room.calendar?.date&&{endedDay:dayStamp(room.calendar)}),...(activities.length&&{activities}),...(preview.heroRows.some(h=>h.meal.hearty||h.half)&&{meals:Object.fromEntries(preview.heroRows.filter(h=>h.meal.hearty||h.half).map(h=>[h.id,{...h.meal,healed:h.heartyWounds.length}]))}),elapsed:p.rest.elapsed,members:preview.heroRows.map(h=>h.id),recovered:preview.heroRows.filter(h=>h.ok).map(h=>h.id),missed:preview.heroRows.filter(h=>!h.ok).map(h=>({id:h.id,name:h.name,reason:h.magicBlocked?'magic':h.foodOk?'sleep':'food'})),roles:p.roles,checks:p.checks,resources:receiptDebit,wages:[],wagePending:[...outstanding.values()],food:totals('food'),feed:totals('feed'),gold:totals('gold'),rested:preview.heroRows.filter(r=>r.ok).length,unpaid:outstanding.size,miasma:preview.miasmaEffects,miasmaLog:p.miasmaLog??[]};
+ const last={serial:p.serial,requestId:p.rest.requestId,text:'Camp completed',...(!settleDay&&Number.isFinite(mealDay)&&{dailyFoodDay:mealDay,dailyFood}),...(room.dungeon&&{dungeonRest:{id:room.dungeon.id,turn:room.dungeonClock.turn}}),...(room.calendar?.mode==='date-time'&&room.expedition.clock&&{endedAt:vttCalendarMinute(room.calendar)}),...(room.expedition.clock&&room.calendar?.date&&{endedDay:dayStamp(room.calendar)}),...(activities.length&&{activities}),recoveryWounds:Object.fromEntries(preview.heroRows.map(h=>[h.id,recoveryTotal(recoveryCounts(priorHeroCards.find(c=>c.id===h.id),h,h.dailyFood))])),recoveryBreakdown:Object.fromEntries(preview.heroRows.map(h=>[h.id,recoveryCounts(priorHeroCards.find(c=>c.id===h.id),h,h.dailyFood)])),meals:Object.fromEntries(preview.heroRows.map(h=>[h.id,{...h.meal,healed:h.heartyWounds.length}])),elapsed:p.rest.elapsed,members:preview.heroRows.map(h=>h.id),recovered:preview.heroRows.filter(h=>h.ok).map(h=>h.id),missed:preview.heroRows.filter(h=>!h.ok).map(h=>({id:h.id,name:h.name,reason:h.magicBlocked?'magic':h.foodOk?'sleep':'food'})),roles:p.roles,checks:p.checks,resources:receiptDebit,wages:[],wagePending:[...outstanding.values()],food:totals('food'),feed:totals('feed'),gold:totals('gold'),rested:preview.heroRows.filter(r=>r.ok).length,unpaid:outstanding.size,miasma:preview.miasmaEffects,miasmaLog:p.miasmaLog??[]};
  if(!room.dungeon||!p.last||room.expedition?.clock&&Number.isFinite(p.last.endedDay)&&room.calendar?.date&&dayStamp(room.calendar)!==p.last.endedDay)room=consumeVillagePrepaid(room,preview.heroRows.map(h=>h.id));
  const next=emptyProcedure(p.serial+1,defaultMiasma(room));next.last=last;
  return {...room,heroCards,inventory,roster,...(heroAccess&&{heroAccess}),expedition:{...room.expedition,procedure:next,day:{...dawn,base:room.expedition?.day?.base??null}},state:nextPlaybackRevision(room.state)};
