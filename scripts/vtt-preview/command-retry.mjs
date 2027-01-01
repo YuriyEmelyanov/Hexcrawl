@@ -135,7 +135,7 @@ export function canRetryRoute(a,before,after){
  return isRouteCommand(a)&&Number.isSafeInteger(a.routeBasis)&&before?.routeBasis===a.routeBasis&&after?.routeBasis===a.routeBasis&&
   same(before.position,after.position)&&same(route(before),route(after))&&before.rotated===after.rotated&&
   (before.canCancelProposal===after.canCancelProposal)&&
-  (a.kind!=='confirm'||!after.confirmWaitMs);
+  (a.kind!=='confirm'||!after.confirmWaitMs&&(!a.crowLostMode||same(before.expedition?.navigation,after.expedition?.navigation)));
 }
 
 // A master relocation selects an absolute existing hex. A revision caused

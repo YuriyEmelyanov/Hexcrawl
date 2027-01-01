@@ -1,5 +1,5 @@
 import {VttVillageNpcs,type VillageNpcView} from './VttVillageNpcs';
-import {procedureEffects} from './crowsProcedure';
+import {LostRouteChoice,NavigationRecovery} from './CrowsNavigationControls';
 import {bindDungeonRestSetting,isDungeonRestSetting,dungeonRestSettingRebase,bindCrowPace,isCrowPace,canRetryCrowPace,crowPaceSatisfied,canRetryCrowRole,isCrowTravelAdjustment,canRetryCrowTravelAdjustment,canRetryCrowRestRequest,isCrowRestRequest,restRequestSatisfied,canRetryResolveAll,canRetryRoute,isRouteCommand,isCrowRoleCommand,isCrowRoleRoll,canRetryCrowRoleRoll,isCrowTreasureRoll,crowTreasureRollSatisfied,canRetryCrowTreasureRoll,bindCrowRestRequest,isCrowRestConfirm,bindCrowRestConfirm,canRetryCrowRestConfirm,isRelocateCommand,captureRelocation,canKeepRelocation,relocationCommandFields,canRetryRelocation,isLocalStashCreate,bindLocalStashCreate,canRetryLocalStashCreate,isCrowRestCancel,bindCrowRestCancel,canRetryCrowRestCancel,canRebaseVttMapEdit,isVillageVisitCommand,canRetryVillageVisit,isVillageNpcDismiss,canRetryVillageNpcDismiss,type RelocationSelection} from '../scripts/vtt-preview/command-retry.mjs';
 import {InkCommandIcon} from "./InkCommandIcon";
 import {bindMapCloudCamera} from './rendering/mapCloudCamera';
@@ -17491,10 +17491,14 @@ export function App() {
       </div>}
 </>;
   const pendingCrowRoles=!!vttView?.expedition?.procedure?.roles.some(r=>r.tier===undefined&&vttView.expedition?.heroes.some(h=>h.id===r.hero&&!h.away));
-  const crowLost=!!(vttView?.expedition?.procedure&&procedureEffects(vttView.expedition.procedure,vttView.expedition.day?.mode??2).lost);
-  const renderMoveDecision=()=> <>      {vttView?.proposal != null && <>{crowLost&&!pendingCrowRoles&&!vttAsPlayer&&<p role="status" className="cp-alert" data-crow-lost-route tabIndex={-1}>{language==='ru'?'Проводник потерял путь. Выберите фактическое направление тайно, затем подтвердите ход.':'Guide lost the way. Choose the actual direction privately, then confirm the move.'}</p>}<div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!!(!pendingCrowRoles&&vttView.expedition?.clock&&!vttView.expedition.day&&vttView.expedition.time&&!partyPace(vttView.expedition).speed) || !vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
-          onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
+  const privateNavigation=!vttAsPlayer?vttView?.expedition?.navigation:undefined;
+  const crowLost=!!privateNavigation?.lost;
+  const navigationSerial=vttView?.expedition?.procedure?.serial??1;
+  const navigationRecoveryPanel=<NavigationRecovery navigation={privateNavigation} serial={navigationSerial} spent={vttView?.expedition?.day?.spent??0} ru={language==='ru'} disabled={!vttReady||vttCommandBusy||vttWaitingToConfirm||!!vttView?.expedition?.procedure?.rest} send={a=>sendVttAction('expedition',{...a,serial:navigationSerial})}/>;
+  const renderMoveDecision=()=> <>{privateNavigation&&(crowLost||privateNavigation.recovery?.serial===navigationSerial)&&(vttView?.proposal!=null&&crowLost?<details><summary>{language==='ru'?'Восстановление ориентировки':'Recover orientation'}</summary>{navigationRecoveryPanel}</details>:navigationRecoveryPanel)}
+      {vttView?.proposal != null && <>{crowLost&&privateNavigation&&<LostRouteChoice navigation={privateNavigation} requested={vttRoute} ru={language==='ru'} disabled={!vttReady||vttCommandBusy||vttWaitingToConfirm||pendingCrowRoles} roll={()=>void sendVttAction('expedition',{op:'crow-navigation-plan',serial:navigationSerial,routeBasis:vttView.routeBasis})} confirm={a=>sendVttAction('confirm',a)}/>}<div className="control-block controls">
+        <button type="button" data-vtt-confirm disabled={!!(!pendingCrowRoles&&vttView.expedition?.clock&&!vttView.expedition.day&&vttView.expedition.time&&!partyPace(vttView.expedition).speed) || !vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null || crowLost&&!pendingCrowRoles&&!privateNavigation?.plan?.valid}
+          onClick={() => void sendVttAction('confirm',crowLost&&!pendingCrowRoles?{crowLostMode:'rolled'}:{})}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
         <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
       </div></>}

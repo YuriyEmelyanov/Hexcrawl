@@ -2,6 +2,8 @@ import {TreasurePanel,TravelerTreasure} from './CrowsTreasure'
 import {useEffect,useState,useRef,type ReactNode} from 'react'
 import {CrowsCampProvisions,type CampStock} from './CrowsCampProvisions'
 import {miasmaPair,miasmaPairs,miasmaDetail,miasmaLabel,hasMiasma,miasmaEdgeCount} from './crowsMiasma'
+import {privateGuideOnly} from './crowsNavigation';
+import {NavigationRecovery} from './CrowsNavigationControls';
 import {travelTasks,taskGroup,roleOrder,procedureEffects,orderedRoles,encounterCategories,type Assignment,type RestActivityResult,type DayProcedure,type Encounter,type Task} from './crowsProcedure'
 import type {Journey,Hero} from './expedition'
 import {localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
@@ -121,7 +123,8 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  const [task,setTask]=useState<Task>(role?.task??'none'),[stat,setStat]=useState(role?.stat??''),[targets,setTargets]=useState(role?.targets??[]),[text,setText]=useState(role?.targetText??''),[modifier,setModifier]=useState(role?.modifier??0),[edge,setEdge]=useState(role?.edge??0)
  const stats=j.procedureStats?.find(s=>s.id===hero.id)
  const others=j.heroes.filter(h=>!h.away&&h.id!==hero.id)
- const def=travelTasks[task],legalStats=def.stats as readonly string[]
+ const def=travelTasks[task],legalStats=def.stats as readonly string[];
+ const actualPrivateGuide=j.master&&j.procedure&&privateGuideOnly(j.navigation,j.procedure)&&def.group==='guide';
  const best=(next:Task)=>[...travelTasks[next].stats].sort((a,b)=>Number(stats?.[b as keyof typeof stats]??-99)-Number(stats?.[a as keyof typeof stats]??-99))[0]??''
  const limited=task==='supportAll'?3:1
  const needsTarget=['supportMiasma','supportAll'].includes(task)
@@ -142,7 +145,7 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  useEffect(()=>{setTask(role?.task??'none');setStat(role?.stat??'');setTargets(role?.targets??[]);setText(role?.targetText??'');setModifier(role?.modifier??0);setEdge(role?.edge??0)},[role?.task,role?.stat,JSON.stringify(role?.targets),role?.targetText,role?.modifier,role?.edge])
  const changed=task!==(role?.task??'none')||stat!==(role?.stat??'')||JSON.stringify(targets)!==JSON.stringify(role?.targets??[])||text!==(role?.targetText??'')||modifier!==(role?.modifier??0)||edge!==(role?.edge??0)
  return <article className="cp-card">
- <strong>{hero.name}</strong><MiasmaStatus profile={stats} ru={ru}/>{hasMiasma(stats,4)&&<small>{tr('Объект зависти: ','Jealous target: ')}{j.heroes.find(x=>x.id===stats?.miasmaJealousOf)?.name??tr('Не в отряде','Not in party')}</small>}{j.master&&(hasMiasma(stats,1)||hasMiasma(stats,5)||hasMiasma(stats,4)||!!miasmaEdgeCount(stats))&&<div className="cp-row">
+ <strong>{hero.name}</strong>{actualPrivateGuide&&<small className="cp-alert">{tr('Фактическая задача — восстановить ориентировку. Ниже сохранён план игрока.','Actual task: Back on track. The player’s plan is retained below.')}</small>}<MiasmaStatus profile={stats} ru={ru}/>{hasMiasma(stats,4)&&<small>{tr('Объект зависти: ','Jealous target: ')}{j.heroes.find(x=>x.id===stats?.miasmaJealousOf)?.name??tr('Не в отряде','Not in party')}</small>}{j.master&&(hasMiasma(stats,1)||hasMiasma(stats,5)||hasMiasma(stats,4)||!!miasmaEdgeCount(stats))&&<div className="cp-row">
  {hasMiasma(stats,1)&&<button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'stress'})}>{tr('Стресс роли/помощи: 1 П','Role/aid stress: 1 P')}</button>}
  {hasMiasma(stats,5)&&<button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'laziness'})}>{tr('Вялость: быстрый ход, 1d6 П','Lethargy: faster move, 1d6 P')}</button>}
  {hasMiasma(stats,4)&&<><button disabled={disabled||Boolean(j.procedure?.miasmaEvent)} onClick={()=>send({op:'crow-miasma-draft',hero:hero.id,trigger:'jealousHelp'})}>{tr('Помощь объекту зависти: 1d6 П','Helping jealous target: 1d6 P')}</button><button disabled={disabled} onClick={()=>send({op:'crow-miasma-edge',hero:hero.id})}>{tr('Объект зависти получил урон','Jealous target took damage')}</button></>}
@@ -159,8 +162,8 @@ export function RoleCard({hero,j,role,ru,disabled,send,readOnly,quick=false}:{he
  {changed&&!autoSaving&&<button disabled={disabled||needsTarget&&(!targets.length||invalidTargets)||task==='track'&&!text.trim()} onClick={()=>send({op:'crow-role',hero:hero.id,task,...(legalStats.length&&{stat:stat||best(task)}),targets,targetText:text,modifier,edge})}>{tr('Сохранить роль','Save role')}</button>}
  </>}
  {!autoSaving&&!changed&&role?.task&&hero.roleOutcome===undefined&&travelTasks[role.task].stats.length>0&&<button type="button" disabled={disabled||!hero.roleCanRoll} onClick={()=>send({op:'crow-role-roll',hero:hero.id})}>{hero.roleCanRoll?tr('Проверить роль','Roll role'):tr('Сначала проверка: ','Waiting for: ')+(hero.roleWaitFor??tr('предыдущая роль','earlier role'))}</button>}
- {role?.task&&hero.roleOutcome===undefined&&!travelTasks[role.task].stats.length&&<small>{(['normalRoute','scoutDanger'].includes(role.task)?tr('Без броска · уже учтено в переходе','No roll · already included in travel'):tr('Без броска · выполнится при начале движения','No roll · applied when travel starts'))}</small>}
- {role?.tier!==undefined&&<><p>{restResult(role,ru)}</p>{role.faces&&<small>2d10 · {role.faces.join(' + ')} → {role.total}{role.weatherBanes===2?tr(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?tr(' · помеха: погода',' · bane: weather'):''}</small>}</>}
+ {role?.task&&hero.roleOutcome===undefined&&!travelTasks[role.task].stats.length&&<small>{(['normalRoute','scoutDanger'].includes(role.task)?tr('Без броска · учтено в плане перехода','No roll · included in travel plan'):tr('Без броска · выполнится при начале движения','No roll · applied when travel starts'))}</small>}
+ {role?.tier!==undefined&&!actualPrivateGuide&&<><p>{restResult(role,ru)}</p>{role.faces&&<small>2d10 · {role.faces.join(' + ')} → {role.total}{role.weatherBanes===2?tr(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?tr(' · помеха: погода',' · bane: weather'):''}</small>}</>}
  {(j.treasureResults??[]).filter(r=>r.source?.startsWith('scout:')&&r.source.endsWith(':'+hero.id)&&r.source.split(':')[1]===String(j.procedure?.serial??j.procedureSerial)).flatMap(r=>r.items.filter(i=>i.recipient===hero.id)).map(i=><small key={i.id} data-crow-role-treasure>{i.roll} · {ru?i.ru:i.en} · {i.status==='packed'?tr('В инвентаре','In inventory'):tr('Ожидает распределения','Awaiting distribution')}</small>)}
  </article>
 }
@@ -173,7 +176,7 @@ function FlatRoleResult({hero,role,ru,lock,run}:{hero:Hero,role?:Assignment,ru:b
  const raw=role?.faces&&role.total!==undefined?`2d10 · ${role.faces.join(' + ')} → ${role.total}${role.weatherBanes===2?t(' · двойная помеха: погода',' · double bane: weather'):role.weatherBanes===1?t(' · помеха: погода',' · bane: weather'):''}`:undefined;
  if(!role||role.task==='none')return <span>—</span>;
  const risky=travelTasks[role.task].stats.length>0;
- if(!risky){const effect=restResult({...role,tier:3},ru);return <span title={role.tier===undefined?(['normalRoute','scoutDanger'].includes(role.task)?t('Без броска · уже учтено в переходе','No roll · already included in travel'):t('Без броска · выполнится при начале движения','No roll · applied when travel starts')):t('Без броска','No roll')}>{effect||t('Без броска','No roll')}</span>}
+ if(!risky){const effect=restResult({...role,tier:3},ru);return <span title={role.tier===undefined?(['normalRoute','scoutDanger'].includes(role.task)?t('Без броска · учтено в плане перехода','No roll · included in travel plan'):t('Без броска · выполнится при начале движения','No roll · applied when travel starts')):t('Без броска','No roll')}>{effect||t('Без броска','No roll')}</span>}
  if(hero.roleOutcome==='hidden')return <span>{t('Проверено · результат у мастера','Checked · GM result')}</span>;
  if(role.tier===undefined){return hero.roleCanRoll?<button type="button" className="cp-roll-role" aria-label={t('Проверить роль · ','Roll role · ')+hero.name} disabled={lock} onClick={()=>run({op:'crow-role-roll',hero:hero.id})}>{t('Бросить','Roll')}</button>:<span className="cp-muted">{t('Ожидает: ','Waiting for: ')}{hero.roleWaitFor??t('предыдущая роль','earlier role')}</span>}
  const label=t('Ступень ','Tier ')+(['','I','II','III'][role.tier]??role.tier),effect=restResult(role,ru);
@@ -191,7 +194,8 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  useEffect(()=>{window.dispatchEvent(new CustomEvent('journey-status-host',{detail:partyStatusHost.current}));return ()=>{window.dispatchEvent(new CustomEvent('journey-status-host',{detail:null}))}},[]);
  const [focusRequest,setFocusRequest]=useState<{page:Page,focus:PartyDecision['kind'],encounterIndex?:number}|null>(null);
  const p=j.procedure,serial=p?.serial??j.procedureSerial??1,roles=p?.roles??j.procedureRoles??[]
- const e=p?procedureEffects(p,j.day?.mode??2,new Set(j.heroes.filter(h=>!h.away).map(h=>h.id))):null,locked=p?Boolean(p.checks.length||p.roles.some(x=>x.tier!==undefined)):Boolean(j.procedureLocked)
+ const privateGuide=!!p&&j.master&&privateGuideOnly(j.navigation,p);
+ const e=p?procedureEffects(p,j.day?.mode??2,new Set(j.heroes.filter(h=>!h.away).map(h=>h.id)),privateGuide):null,locked=p?Boolean(p.checks.length||p.roles.some(x=>x.tier!==undefined)):Boolean(j.procedureLocked)
  const lock=busy||disabled
  const roster=j.heroes.filter(h=>!h.away&&(j.master||h.editable))
  const preview=j.procedureCamp
@@ -332,15 +336,15 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  {j.master&&(page==='camp'||page==='roles')&&p?.miasmaLog?.slice(-3).map((x,i)=><small key={i}>{j.heroes.find(h=>h.id===x.hero)?.name} · {x.amount} {t('П урон','P damage')} · {t('выносливость','Stamina')} −{x.stamina} · {t('раны','wounds')} {x.wounds.length}</small>)}
  {page==='roles'&&<>
  {roster.length===0&&<p>{t('Сначала соберите отряд.','Assemble the party first.')}</p>}
- {roster.length>0&&<table className="cp-role-table" data-crow-role-table><thead><tr><th scope="col">{t('Персонаж','Character')}</th><th scope="col">{t('Роль','Role')}</th><th scope="col">{t('Результат','Result')}</th></tr></thead><tbody>{roster.map(h=>{const role=roles.find(r=>r.hero===h.id);return <tr key={h.id} data-crow-role-row={h.id}><th scope="row">{h.name}</th><td>{role?travelTasks[role.task][ru?'ru':'en']:t('Без роли','No role')}</td><td><FlatRoleResult hero={h} role={role} ru={ru} lock={lock||phase==='event'||phase==='miasma'} run={run}/></td></tr>})}</tbody></table>}
+ {roster.length>0&&<table className="cp-role-table" data-crow-role-table><thead><tr><th scope="col">{t('Персонаж','Character')}</th><th scope="col">{t('Роль','Role')}</th><th scope="col">{t('Результат','Result')}</th></tr></thead><tbody>{roster.map(h=>{const role=roles.find(r=>r.hero===h.id);const actualGuide=privateGuide&&role&&taskGroup(role.task)==='guide';return <tr key={h.id} data-crow-role-row={h.id}><th scope="row">{h.name}</th><td>{actualGuide?travelTasks.backOnTrack[ru?'ru':'en']:role?travelTasks[role.task][ru?'ru':'en']:t('Без роли','No role')}</td><td>{actualGuide&&j.navigation?.recovery?.serial===serial?<span>{t('Ступень ','Tier ')}{['','I','II','III'][j.navigation.recovery.tier]}</span>:actualGuide&&role?.task==='normalRoute'?<span>{t('Тайная проверка в начале пути','Secret check at journey start')}</span>:<FlatRoleResult hero={h} role={role} ru={ru} lock={lock||phase==='event'||phase==='miasma'} run={run}/>}</td></tr>})}</tbody></table>}
  {j.master&&p&&<>
  {roles.filter(r=>r.tier!==undefined).flatMap(r=>[
   {kind:'food',remaining:(r.task==='forage'?1:r.food??0)-(r.claimed??0),cap:6,label:t('Рационы','Rations')},
   {kind:'parts',remaining:(r.parts??0)-(r.claimedParts??0),cap:5,label:t('Части животных','Animal parts')}
  ].filter(x=>x.remaining>0).map(x=><div className="cp-row" key={'yield:'+r.hero+':'+x.kind} data-crow-hunt-yield={x.kind}><span>{roster.find(h=>h.id===r.hero)?.name} · {x.label} ×{x.remaining}</span><button disabled={lock} onClick={()=>run({op:'crow-role-claim',hero:r.hero,holder:r.hero,yield:x.kind,quantity:Math.min(x.cap,x.remaining),requestId:crypto.randomUUID()})}>{t('В рюкзак','Pack')} ×{Math.min(x.cap,x.remaining)}</button></div>))}
- {!p.checks.length&&roles.some(r=>r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles} roster={roster} ru={ru} lock={lock} run={run}/>}
+ {!p.checks.length&&roles.some(r=>(!privateGuide||taskGroup(r.task)!=='guide')&&r.tier!==undefined&&r.faces&&!r.claimed&&!r.claimedParts)&&<RoleOverrideRows roles={roles.filter(r=>!privateGuide||taskGroup(r.task)!=='guide')} roster={roster} ru={ru} lock={lock} run={run}/>}
  {e&&roles.some(r=>r.tier!==undefined)&&<div className="cp-summary">{t('Поправка проводника','Guide adjustment')} {e.guide>=0?'+':''}{e.guide} · EN {e.travelEN}/{e.campEN}{e.food>0&&' · '+t('Свежая пища: ','Fresh food: ')+e.food}{e.parts>0&&' · '+t('Части животных: ','Animal parts: ')+e.parts}</div>}
- {e?.lost&&<p className="cp-alert">{t('Потеря пути: ведите фактическое направление тайно.','Lost: keep the actual direction private.')}</p>}
+ {!j.dungeonInside&&<NavigationRecovery navigation={j.navigation} serial={serial} spent={j.day?.spent??0} ru={ru} disabled={lock||!!phase} send={run}/>}
  </>}
  </>}
  {(page==='roles'||page==='encounters'||page==='dungeon'||page==='camp'&&j.master&&(j.treasureResults??[]).some(r=>r.items.some(i=>i.status==='pending')))&&<TreasurePanel j={j} ru={ru} disabled={lock} send={run} manual={j.master&&(page==='encounters'||page==='dungeon')}/>}
