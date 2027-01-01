@@ -1,3 +1,4 @@
+import {crowCraftRecipe} from './crow-crafting-recipes.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 export const crowGroups = {pack:10,belt:4,hand:2};
@@ -156,6 +157,10 @@ export function starterCatalogueKey(name) {
   return catalogue.has(key)?key:undefined;
 }
 export function localCrowStock(row,ru) {
+  if(row.gear?.craft){
+    const base=crowPT3BaseItemById(row.gear.craft.recipe);
+    if(base)return (ru?'Заготовка: ':'Unfinished: ')+base[ru?'ru':'en']+' · '+row.gear.craft.points+'/'+(crowCraftRecipe(row.gear.craft.recipe)?.goal??'?');
+  }
   if(row.treasureFind)return row.treasureFind[ru?'ru':'en'];
   const definition=crowPT3BaseItemById(row.gear?.itemId);
   if(definition)return definition[ru?'ru':'en'];

@@ -1,5 +1,5 @@
 export type CrowPT3BaseItem = {
-  id:string; en:string; ru:string; kind:string; page:number; partType?:string; artId?:string;
+  id:string; en:string; ru:string; kind:string; page:number; partType?:string; materialType?:string; artId?:string;
   region:readonly [number,number,number,number]; stack?:number; slots?:number;
   attack?:string; melee?:number; ranged?:number; rank?:number; school?:string; timing?:'Act'|'Man'|'Attk';
   usageDice?:number; price?:number; defense?:number; brief?:readonly [string,string];
