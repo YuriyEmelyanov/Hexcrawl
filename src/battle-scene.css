@@ -388,3 +388,8 @@
 @media(max-width:900px){
  [data-battle-open]:has(#vtt-panel-chat:not([hidden])) .battle-field-toolbar>.battle-field-dice {display:none!important}
 }
+
+/* A rolled casting has two competing choices: keep both in the first visible
+   dock segment. Ordinary action/portrait rails retain their existing scroll. */
+.battle-cast-decisions{display:flex;flex:0 0 min(290px,var(--battle-dock-width,290px));max-width:100%;gap:2px;min-width:0;height:44px}
+.battle-field-quick[data-token-local] .battle-cast-decisions>button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:.1rem .25rem;white-space:normal;overflow-wrap:normal;font-size:.81rem;line-height:1.1}

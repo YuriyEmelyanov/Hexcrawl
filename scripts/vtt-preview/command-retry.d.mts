@@ -1,4 +1,6 @@
 import type {Journey} from '../../src/expedition';
+export function isCrowTrackCommand(a:unknown):boolean;
+export function canRetryCrowTrack(a:unknown,before?:Journey,after?:Journey):boolean;
 export function isCrowRoleCommand(a:unknown):boolean;
 export function canRetryCrowRole(a:unknown,before?:Journey,after?:Journey):boolean;
 export function crowRoleSatisfied(a:unknown,before?:Journey,after?:Journey):boolean;

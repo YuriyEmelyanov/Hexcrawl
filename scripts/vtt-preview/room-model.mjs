@@ -7,7 +7,7 @@ import {DUNGEON_TURN_MINUTES,readDungeonTurnMinutes,readDungeonClock,changeDunge
 import {activeCrowVillage,villageVisitChoices,reconcileVillageVisit,enterStartingCrowVillage,crowHeroAtInstitution} from './crow-institution-visits.mjs';
 import {crowsServiceOptions,requestCrowVillageService} from './crow-village-services.mjs';
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
-import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowTreasureRoll,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
+import {isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowTrackCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowTreasureRoll,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
 import {navigationFor,materializeNavigation,navigationForBackup,planNavigation,currentNavigationPlan,clearNavigationPlan,actualRouteValid,finishNavigationDay} from './crow-navigation.mjs';
 import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
@@ -801,7 +801,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       expedition,heroCards:active.map(({manualUndo:_undo,...card})=>villageNpcHeroProjection(room,card)), ...(['classic','crows'].includes(state.mapMode)&&{
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived&&!villageNpcHired(room,card.id)).map(({id,name})=>({id,name})),
       }), ...(state.mapMode === 'crows' && {
-        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
+        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true,room.expedition?.procedure?.last?.serial??0),
         inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores,expedition.heroes.filter(h=>!h.away).map(h=>h.id)),
         heroVillages:crowVillages(room).map(point => {
@@ -2023,7 +2023,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
         action.serial===(procedure?.serial??1)&&(master||controlled.some(card=>card.id===action.paceRequester&&card.crow&&card.crow.miasmaPermanent!==1&&!room.expedition?.profiles.find(x=>x.id===card.id)?.away));
       const travelAdjustment=master&&isCrowTravelAdjustment(action)&&action.serial===(procedure?.serial??1)&&
         !procedure?.checks.some(c=>c.kind==='travel')&&!room.dungeon&&(!procedure?.rest||procedure.rest.phase==='draft');
-      if((sameDungeonRest||travelAdjustment||paceChange||roll||treasureRoll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
+      if((sameDungeonRest||travelAdjustment||paceChange||roll||treasureRoll||confirm||sameCancel||isCrowRoleCommand(action)&&(master||controlled.some(card=>card.id===action.hero))||master&&isCrowTrackCommand(action)||master&&action.op==='crow-roles-all'||isCrowRestRequest(action)&&(master||controlled.some(card=>!room.expedition?.profiles.find(x=>x.id===card.id)?.away))||sameDraft)&&
         Number.isSafeInteger(action.revision)&&action.revision<room.state.revision){rejected?.('room-changed');return null;}
       let next=changeCrowDay(room,action,master,controlled,{random,now});
       if(room.dungeon&&next?.dungeonClock?.turn===room.dungeonClock.turn+1)next={...next,dungeonClock:{...next.dungeonClock,runningSince:now()}};

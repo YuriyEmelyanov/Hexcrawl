@@ -196,3 +196,30 @@ test('magic overload also denies direct rest progression and ordinary outdoor re
  assert.ok(!r.rollHistory?.some(x=>x.restEvent?.text.en.includes('Magic overload:')));
  assert.equal(r.heroCards[0].crow.wound1,undefined);
 });
+
+test('guaranteed tracking survives actual outdoor movement, dungeon rest/restore and exit; legacy next-day cannot drop it',async()=>{
+ const f=fixture(),ration=uuid();let r=f.room;r.inventory.entries.push({id:ration,name:'Ration',holder:f.hero,quantity:4,gear:{itemId:'crow-pt3-item-ration',catalogue:'Ration',width:1,stack:6}});r.heroCards[0].crow.slotEntry3=ration;r.expedition={...r.expedition,clock:true,day:{...dawn}};
+ const outside=(r,kind,fields={},master=true)=>nextRoom(r,{kind,revision:r.state.revision,...fields},master,{sharedHeroControl:true,random:()=>.99,digestMap:hash});
+ r=await outside(r,'relocate-party',{position:{q:1,r:0}});assert.ok(r);
+ r=await rest(r,'crow-role',{hero:f.hero,task:'track',stat:'mind',targetText:'Bear'});assert.ok(r);
+ const trackRequestId=r.expedition.procedure.roles[0].trackRequestId;
+ r=await rest(r,'crow-track-approval',{hero:f.hero,targetText:'Bear',trackRequestId,decision:'approved'});assert.ok(r);
+ r=await rest(r,'crow-role-roll',{hero:f.hero,trackRequestId});assert.ok(r);assert.equal(r.expedition.procedure.roles[0].tier,3);
+ r=await outside(r,'propose-route',{route:[0]},false);assert.ok(r);
+ r=await rest(r,'crow-track-plan',{hero:f.hero,trackRequestId,hex:{q:2,r:0},timing:'PRIVATE TRACK TIME'});assert.ok(r);const planId=r.expedition.procedure.roles[0].trackEncounter.id;
+ r=await outside(r,'confirm',{routeBasis:r.routeInputRevision});assert.ok(r);assert.equal(r.expedition.day.spent,1);
+ assert.equal(await outside(r,'expedition',{op:'rest'}),null);
+ r=await cmd(r,'enter',{pointId:f.point});assert.ok(r);
+ r=await selectCamp(r,false);assert.equal(campPreview(r).canConfirm,true);
+ r=await rest(r,'crow-confirm-camp',{requestId:uuid()});assert.ok(r);assert.equal(r.expedition.day.spent,0);assert.equal(r.expedition.procedure.roles[0].trackJourneyStarted,true);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),paths);assert.ok(r);assert.equal(r.expedition.procedure.roles[0].trackEncounter.id,planId);
+ assert.doesNotMatch(JSON.stringify(roomView(r,false)),/PRIVATE TRACK TIME/);assert.equal(procedureFor(r,false,[r.heroCards[0]]).procedureRoles[0].trackEncounter,undefined);
+ r=await cmd(r,'exit');assert.ok(r);assert.equal(campPreview(r).trackPending,true);
+ assert.equal(await outside(r,'expedition',{op:'rest'}),null,'legacy day still blocked after dungeon reset');
+ let changedParty=await outside(r,'expedition',{op:'hero',hero:f.away,fields:{away:false}});assert.ok(changedParty);
+ changedParty=await outside(changedParty,'expedition',{op:'hero',hero:f.hero,fields:{away:true}});assert.ok(changedParty);
+ assert.equal(campPreview(changedParty).trackPending,undefined,'departed tracker cannot orphan-block the remaining party');
+ assert.ok(await outside(changedParty,'expedition',{op:'rest'}));
+ r=await rest(r,'crow-track-done',{hero:f.hero,trackRequestId,planId});assert.ok(r);assert.equal(r.expedition.procedure.roles[0].trackEncounter.done,true);
+ r=await outside(r,'expedition',{op:'rest'});assert.ok(r);assert.deepEqual(r.expedition.procedure.roles,[]);
+});

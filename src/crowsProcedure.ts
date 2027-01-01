@@ -17,7 +17,11 @@ export const travelTasks = {
   track:{group:'tracker',stats:['agility','mind'],ru:'Выслеживать существо',en:'Track creature'},
 } as const;
 export type Task=keyof typeof travelTasks;
-export type Assignment={hero:string,task:Task,stat?:string,targets:string[],targetText:string,modifier:number,edge:number,tier?:number,faces?:number[],total?:number,weatherBanes?:1|2,food?:number,parts?:number,claimed?:number,claimedParts?:number};
+export type TrackHex={q:number,r:number};
+export type TrackEncounter={id?:string;hex?:TrackHex;anchor?:TrackHex;timing?:string;done?:true;declined?:true};
+export type TrackOption={hex:TrackHex;anchor?:TrackHex};
+export const trackAwaiting=(a:{task:string;trackApproval?:'approved'|'rejected';tier?:number})=>a.task==='track'&&a.tier===undefined&&a.trackApproval!=='approved';
+export type Assignment={trackJourneyStarted?:true;trackRequestId?:string;trackApproval?:'approved'|'rejected';trackEncounter?:TrackEncounter;hero:string,task:Task,stat?:string,targets:string[],targetText:string,modifier:number,edge:number,tier?:number,faces?:number[],total?:number,weatherBanes?:1|2,food?:number,parts?:number,claimed?:number,claimedParts?:number};
 export type Encounter={kind:'travel'|'camp'|'shelter',die:number,en:number,typeRoll?:number,category?:string,detail?:string,hex?:{q:number,r:number},plannedFrom?:{q:number,r:number},cancelled?:boolean,battleSceneId?:string,battleSceneMissing?:boolean,suggestion?:{ru:string,en:string,treasureReward?:'minor'|'major',actors?:{id:string,n:number}[],weatherOptions?:import('./vttWeather').VttWeatherId[],weatherClimates?:{climate:import('./vttCalendar').VttClimate,weather:import('./vttWeather').VttWeatherId}[],weatherAuto?:true},weatherApplied?:import('./vttWeather').VttWeatherId,done:boolean,skipped?:boolean};
 export type RestAudience='master'|'all';
 export type RestPlanChoice={enabled:boolean,audience:RestAudience};
