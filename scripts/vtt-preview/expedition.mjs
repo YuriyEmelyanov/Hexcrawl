@@ -2,7 +2,7 @@ import {validReturnXp} from './crow-return-xp.mjs';
 import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {validCrowNavigation,navigationView,navigationalEffects,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
-import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
+import {procedureFor,validDayProcedure,defaultMiasma,pendingTrackedAfterTravel} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
 import {getClassicCreature} from './creature-catalog.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
@@ -192,7 +192,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     const recovery=master&&taskGroup(assignment.task)==='guide'&&navigation?.recovery;
     if(recovery&&recovery.serial===e.procedure?.serial)result.roleOutcome=recovery.tier;
-    result.roleCanRoll=pendingRisky?.hero===id;
+    result.roleCanRoll=pendingRisky?.hero===id&&!(assignment.task==='track'&&assignment.trackApproval!=='approved');
     if(assignment.tier===undefined&&travelTasks[assignment.task].stats.length&&pendingRisky&&pendingRisky.hero!==id)result.roleWaitFor=room.heroCards.find(c=>c.id===pendingRisky.hero)?.name;
    }
    const walking=crowWalking(crow,item=>stock.some(row=>row.id===item&&row.quantity>0),item=>stock.find(row=>row.id===item)?.gear?.width??1);
@@ -333,6 +333,7 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(!dayValid(day))return null;
  e.day=day;
  }else if(a.op==='rest'&&v.master&&v.day){
+ if(pendingTrackedAfterTravel(room,e.procedure))return null;
  if(e.procedure){const settled=clearNavigationPlan(finishNavigationDay(room,e.procedure));if(settled.expedition.navigation)e.navigation=settled.expedition.navigation;}
  e.day={...dawn,base:v.day.base};
  if(e.procedure){const last=e.procedure.last;e.procedure={...emptyProcedure(e.procedure.serial+1,defaultMiasma(room)),...(last&&{last})};}
