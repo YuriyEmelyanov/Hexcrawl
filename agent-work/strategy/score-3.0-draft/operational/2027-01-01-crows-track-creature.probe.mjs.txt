@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {freshR4,btn,tab} from './crows-r4-fixture.mjs';
+import {day,dayBtn,dayText,rolePane,roleField,roleSave,roleClose,roleRow,rollRole,selectRole} from './crows-day-ui.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
+const {gm,guests:[a,b],errors,close,relay}=await freshR4({heroSpecs:[{name:'Ada',owner:0,rations:2,traits:{mind:3}},{name:'Bram',owner:1,rations:2}],guestCount:2,guestViewport:{width:1363,height:936},clearWeather:true});
+const shot=async(p,name)=>p.screenshot({path:'/tmp/hc-product-cycle16/'+name+'.png'});
+const target='ТЕСТОВЫЙ МЕДВЕДЬ НЕ В ЭТОМ РЕГИОНЕ';
+try{
+ // All actual UI operations; GM never approves target.
+ await rolePane(a,['Ada']);await roleField(a,'Ada').selectOption('track');
+ const targetInput=a.getByRole('textbox',{name:'Искомое существо',exact:true});await targetInput.waitFor();assert.equal(await roleSave(a).isEnabled(),false);
+ await targetInput.fill(target);await shot(a,'ada-select-target');await roleSave(a).click();await roleField(a,'Ada').waitFor({state:'detached'});await roleClose(a);
+ await rolePane(b,['Bram']);await selectRole(b,'Bram','normalRoute');await roleClose(b);
+ await dayBtn(a,'Роли').click();await dayBtn(b,'Роли').click();await dayBtn(gm,'Роли').click();
+ const own=roleRow(a,'Ada').getByRole('button',{name:'Проверить роль · Ada',exact:true});await own.waitFor();
+ const gmBefore=await day(gm).innerText();console.log('GM_BEFORE',gmBefore);
+ assert.equal(await b.getByRole('button',{name:'Проверить роль · Ada',exact:true}).count(),0);
+ assert.doesNotMatch(await day(b).innerText(),new RegExp(target));
+ // Deterministic authority d10s=10, intended valid high result if roll accepted.
+ await gm.evaluate(()=>{Math.random=()=>.999});
+ await shot(a,'guest-ready-no-approval');await own.click();await own.waitFor({state:'detached'});
+ await dayText(a,'Встреча с указанным существом');await dayText(gm,'Встреча с указанным существом');
+ console.log('AFTER_ROLE_A',await day(a).innerText());console.log('AFTER_ROLE_GM',await day(gm).innerText());
+ await shot(gm,'gm-tier3-unapproved-target');
+ const actions=relay.commands.filter(c=>c.op==='crow-role'||c.op==='crow-role-roll');console.log('AUTHORITY_COMMANDS',JSON.stringify(actions));
+ assert.ok(actions.some(c=>c.op==='crow-role-roll'&&c.status===200));
+ // Other player cannot see the personally selected target; GM persists the result, but there is no distinct tracking encounter action in the encounter list.
+ await a.reload();await tab(a,'hexcrawl');await dayBtn(a,'Роли').click();await dayText(a,'Встреча с указанным существом');
+ await dayBtn(gm,'Встречи').click();const encounterText=await day(gm).innerText();console.log('ENCOUNTERS',encounterText);
+ assert.doesNotMatch(encounterText,new RegExp(target));await shot(gm,'gm-encounters-no-tracked-appointment');
+ const enc=day(gm).locator('.cp-section').filter({hasText:'Встречи в пути'});await enc.waitFor();
+ // The only offered entries are standard random travel checks, not the guaranteed creature.
+ for(let i=0;i<2;i++){await enc.getByRole('button',{name:'Пропустить (решение мастера)',exact:true}).click();await gm.waitForFunction(n=>document.querySelectorAll('.cp-check').length>=n,i+1);}
+ await tab(a,'hexcrawl');await clickVttNeighbor(a,3);await gm.locator('[data-vtt-confirm]:enabled').waitFor();await gm.locator('[data-vtt-confirm]:enabled').click();await gm.locator('[data-vtt-party="1,0"]').waitFor();await a.getByText('Ada, Bram Пройдено 1 · осталось 2',{exact:true}).first().waitFor();
+ await dayBtn(gm,'Встречи').click();console.log('AFTER_MOVE',await day(gm).innerText());await shot(gm,'gm-after-move-no-guaranteed-marker');
+ assert.doesNotMatch(await day(gm).innerText(),new RegExp(target));
+ assert.deepEqual(errors,[]);console.log('PASS reproduction: player-selected named creature, direct roll accepted without approval, TIII persisted, no target/guaranteed encounter in Encounters or after accepted movement; other guest cannot roll/see target.');
+}catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText()).slice(-4000));console.error('A',(await a.locator('body').innerText()).slice(-3000));throw e;}finally{await close();}
