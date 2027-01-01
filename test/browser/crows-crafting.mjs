@@ -33,6 +33,7 @@ async function draft(key){
  assert.equal(await recipe(b,'Bram').locator('option').count(),1);
  await b.getByText('Нет доступных рецептов:',{exact:false}).waitFor();
  await activity(b,'Bram').selectOption('none');await recipe(b,'Bram').waitFor({state:'detached'});
+ await gm.waitForFunction(k=>document.querySelector('[aria-label="Рецепт · Ada"]')?.value===k,key);
  await gm.waitForFunction(()=>[...document.querySelectorAll('select')].find(x=>x.getAttribute('aria-label')==='Занятие на отдыхе · Bram')?.value==='none');
  const attest=btn(gm,'Прошло три ДТ');if(await attest.isVisible()){await attest.click();await attest.waitFor({state:'hidden'});}
  const start=gm.getByRole('button',{name:/^(Подтвердить отдых|Подтвердить · 6 ч \/ 3 DT прошло)$/});
@@ -44,6 +45,9 @@ async function draft(key){
 async function setDice(...faces){await gm.evaluate(f=>{let i=0;Math.random=()=>((f[i++]??9)-.5)/10},faces);}
 try{
  const before=await heroBundle(a,'Ada');assert.equal(qty(before,typed),16);
+ await draft('new:'+prefix+'medium-armor');
+ await btn(pane(a),'Пропустить ремесло').click();await receipt(a).waitFor();
+ assert.match(await receipt(a).innerText(),/Ремесло пропущено/);assert.equal(qty(await heroBundle(a,'Ada'),typed),16);
  await draft('new:'+prefix+'medium-armor');
  await setDice(2,3);await roll(a).click();
  const display=pane(a).locator('[data-crow-craft-result]');await display.waitFor();assert.match(await display.innerText(),/6 очков/);
@@ -76,5 +80,5 @@ try{
  await a.reload();await tab(a,'characters');await a.getByRole('button',{name:'Ada',exact:true}).waitFor();
  assert.equal(qty(await heroBundle(a,'Ada'),prefix+'medium-armor'),1);
  assert.deepEqual(errors,[]);
- console.log('PASS two mobile players: own recipe, private roll, mid-roll reconnect, debit 16 iron once at 6/20, finish on next rest at 20/20, reload one armor');
-}catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText()).slice(-4000));console.error('A',(await a.locator('body').innerText()).slice(-3500));throw e;}finally{await close()}
+ console.log('PASS two mobile players: skip without material debit, own recipe, private roll, mid-roll reconnect, debit 16 iron once at 6/20, finish on next rest at 20/20, reload one armor');
+}catch(e){console.error('COMMANDS',JSON.stringify(relay.commands.slice(-15)));console.error('GM',(await gm.locator('body').innerText().catch(()=>'<closed>')).slice(-4000));console.error('A',(await a.locator('body').innerText().catch(()=>'<closed>')).slice(-3500));throw e;}finally{await close()}

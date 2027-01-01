@@ -167,3 +167,45 @@ test('surplus copies are optional and saved unfinished data cannot masquerade as
  const bad={id:uuid(),holder:ada,name:'Bad',quantity:1,gear:{width:1,stack:1,itemId:prefix+'spear',craft:{recipe:prefix+'spear',points:2}}};
  assert.throws(()=>readStoredInventory({...r.inventory,entries:[...r.inventory.entries,bad]},r.heroCards),/Invalid unfinished craft/);
 });
+import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
+test('lost tool after completed rest can be skipped by owner or GM without additional spending or duplicate receipt',async()=>{
+ let {room:r,ada,bram}=fixture();
+ r=draft(r,ada,'new:'+prefix+'medium-armor');
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'activities',value:'craft'},bram);
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'craftChoice',value:'help:'+ada},bram);
+ r=cmd(r,'crow-confirm-camp',{requestId:uuid()});
+ const serial=proc(r).serial,restId=proc(r).rest.requestId;
+ r=roll(r,bram,[10,10],false,true);
+ const tool=r.inventory.entries.find(x=>x.holder===ada&&x.gear?.itemId===prefix+'blacksmith-s-tools');
+ r=await nextRoom(r,{kind:'inventory-spend',requestId:uuid(),entryId:tool.id,quantity:1,revision:r.state.revision},true,{sharedHeroControl:true});
+ assert.ok(r);assert.equal(r.inventory.entries.find(x=>x.id===tool.id).quantity,0);
+ assert.equal(cmd(r,'crow-craft-roll',{hero:ada,rollIndex:0,edge:0}),null);
+ assert.equal(cmd(r,'crow-craft-skip',{hero:ada,rollIndex:0},bram),null);
+ assert.equal(cmd(r,'crow-craft-skip',{hero:ada,rollIndex:1},ada),null);
+ const before=r,foods=qty(r,ada,'ration');
+ for(const who of [ada,'master']){
+  const next=cmd(before,'crow-craft-skip',{hero:ada,rollIndex:0},who);
+  assert.ok(next);assert.equal(proc(next).rest,undefined);assert.equal(proc(next).last.requestId,restId);
+  assert.equal(proc(next).serial,serial+1);assert.equal(proc(next).last.activities.find(x=>x.id===ada).craft.reason,'skipped');
+  assert.equal(proc(next).last.activities.find(x=>x.id===bram).craft.reason,'skipped');
+  assert.equal(qty(next,ada,'ration'),foods);assert.equal(qty(next,ada,'crafting-material-bar-iron'),16);
+  assert.equal(qty(next,ada,'medium-armor'),0);assert.equal(projects(next,ada).length,0);
+  assert.equal(next.heroCards[0].crow.effort,2);assert.ok(validDayProcedure(proc(next)));
+  assert.equal(cmd(next,'crow-craft-skip',{hero:ada,rollIndex:0}),null);
+ }
+});
+test('helper can skip without losing owner progress; master can skip archived actor',()=>{
+ let {room:r,ada,bram}=fixture();
+ r=draft(r,ada,'new:'+prefix+'medium-armor');
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'activities',value:'craft'},bram);
+ r=cmd(r,'crow-camp-set',{hero:bram,field:'craftChoice',value:'help:'+ada},bram);
+ r=cmd(r,'crow-confirm-camp',{requestId:uuid()});
+ r=roll(r,ada,[2,3],false,true);assert.ok(proc(r).rest);
+ const abandoned=cmd(r,'crow-craft-skip',{hero:bram,rollIndex:0},bram);
+ assert.ok(abandoned);assert.equal(projects(abandoned,ada)[0].gear.craft.points,6);
+ assert.equal(proc(abandoned).last.activities.find(x=>x.id===bram).craft.reason,'skipped');
+ r={...r,heroCards:r.heroCards.map(c=>c.id===bram?{...c,archived:true}:c)};
+ const master=cmd(r,'crow-craft-skip',{hero:bram,rollIndex:0});
+ assert.ok(master);assert.equal(proc(master).rest,undefined);assert.equal(projects(master,ada)[0].gear.craft.points,6);
+ assert.ok(validDayProcedure(proc(master)));
+});

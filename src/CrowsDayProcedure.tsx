@@ -50,7 +50,7 @@ function ActivityResult({value,ru}:{value:RestActivityResult,ru:boolean}){
  const title=activityLabels[value.activity]?.[ru?0:1]??value.activity;
  if(value.activity==='craft'&&value.craft){
   const c=value.craft,item=crowPT3BaseItemById(c.recipe),name=item?.[ru?'ru':'en']??c.recipe;
-  const why=c.reason==='space'?(ru?'Нет места':'No space'):c.reason==='materials'?(ru?'Не хватает материалов':'Missing materials'):(ru?'Условия изменились':'Prerequisites changed');
+  const why=c.reason==='skipped'?(ru?'Ремесло пропущено':'Craft skipped'):c.reason==='space'?(ru?'Нет места':'No space'):c.reason==='materials'?(ru?'Не хватает материалов':'Missing materials'):(ru?'Условия изменились':'Prerequisites changed');
   return <>{name} · {value.applied?<>{c.points} {ru?'очков':'points'}{c.made>0&&' · '+(ru?'готово ':'completed ')+c.made}{c.progress>0&&' · '+(ru?'прогресс ':'progress ')+c.progress}{c.points===0&&' · '+(ru?'нет продвижения':'no progress')}</>:why}</>;
  }
  return <>{title} · {value.applied?(ru?'выполнено':'completed'):(value.activity==='manual'||value.activity==='heal'?(ru?'решает мастер':'GM adjudicates'):(ru?'не применено':'not applied'))}</>;
@@ -87,7 +87,7 @@ function CraftWorkRow({w,ru,lock,run}:{w:CraftWork,ru:boolean,lock:boolean,run:S
  return <section className="cp-card" data-crow-craft-work={w.hero}>
   <strong>{w.name} · {base?.[ru?'ru':'en']??w.recipe}</strong>
   <small>{t('Проект: ','Project: ')}{w.points}/{w.goal??'—'} · {t('За отдых: ','This rest: ')}{points} · {t('бросков: ','rolls: ')}{w.rolls.length}/{w.quota}</small>
-  {w.done?<p>{t('Готово к завершению отдыха','Ready to finish rest')}</p>:pending?<>
+  {w.done?<p>{w.skipped?t('Ремесло пропущено','Craft skipped'):t('Готово к завершению отдыха','Ready to finish rest')}</p>:pending?<>
    <p role="status" data-crow-craft-result>2d10 · {pending.faces.join(' + ')} → {pending.total} · {pending.doom?t('Рок · 0 очков','Doom · 0 points'):Math.max(1,pending.total)*w.multiplier+t(' очков',' points')}{pending.crit?' · '+t('Крит','Crit'):''}</p>
    <div className="cp-row">
     <button className="cp-primary" disabled={lock} onClick={()=>resolve(false,!more)}>{more?t('Принять и продолжить','Accept, continue'):t('Принять','Accept')}</button>
@@ -100,6 +100,7 @@ function CraftWorkRow({w,ru,lock,run}:{w:CraftWork,ru:boolean,lock:boolean,run:S
    </select></label>
    <button className="cp-primary" data-crow-craft-roll disabled={lock} onClick={()=>run({op:'crow-craft-roll',hero:w.hero,rollIndex:w.rolls.length,edge})}>{t('Бросить','Roll')} · {statNames[w.stat][ru?0:1]}</button>
   </div>}
+  {!w.done&&<button disabled={lock} onClick={()=>run({op:'crow-craft-skip',hero:w.hero,rollIndex:w.rolls.length})}>{t('Пропустить ремесло','Skip crafting')}</button>}
  </section>
 }
 function DungeonRestPerson({h,roster,ru,lock,campSet,master=false,expanded,onToggle}:{h:any,roster:Hero[],ru:boolean,lock:boolean,campSet:(field:string,value:unknown,hero?:string)=>Promise<boolean|undefined>,master?:boolean,expanded?:boolean,onToggle?:()=>void}){

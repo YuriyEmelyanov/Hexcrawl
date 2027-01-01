@@ -21,7 +21,7 @@ inventory cards p. 6 (unfinished item footprint and stack).
   adds no points. Single edge/bane ±2, double ±4. Each resolved roll is
   recorded in the existing GM event history; the owner's own outcome is
   present on their rest receipt. The room remains in its completion phase
-  until all chosen crafters resolve. All rest/crafting commands use the
+  until all chosen crafters resolve. An actor or GM may skip a craft without spending materials or Effort (including when required gear is lost, or GM skips an archived/transferred actor). Skipping the owner cancels the group; skipping only a helper preserves the owner's points. The already elapsed rest is completed once, never rolled back. All rest/crafting commands use the
   current room revision, actor permission, day serial and roll index.
 - First positive progress consumes materials atomically. Partial progress
   is physically carried as unfinished equipment with the source item's

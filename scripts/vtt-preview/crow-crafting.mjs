@@ -194,7 +194,7 @@ export function prepareCraftWork(room,p,rows){
 }
 export function validCraftWork(x){
  return x&&uuid(x.hero)&&uuid(x.owner)&&!!crowCraftRecipe(x.recipe)&&(x.project===undefined||uuid(x.project))&&int(x.points,0,crowCraftRecipe(x.recipe).goal-1)&&typeof x.surplus==='boolean'&&typeof x.name==='string'&&x.name.length<=80&&['mind','agility','strength'].includes(x.stat)&&[18,19].includes(x.critical)&&[1,2].includes(x.multiplier)&&int(x.quota,1,100)&&
- Array.isArray(x.rolls)&&x.rolls.length<=100&&x.rolls.every(r=>r&&Array.isArray(r.faces)&&r.faces.length===2&&r.faces.every(n=>int(n,1,10))&&int(r.total,-50,60)&&typeof r.doom==='boolean'&&typeof r.crit==='boolean'&&int(r.points,0,128)&&typeof r.effort==='boolean'&&(r.miasma===undefined||typeof r.miasma==='boolean'))&&typeof x.done==='boolean'&&
+ Array.isArray(x.rolls)&&x.rolls.length<=100&&x.rolls.every(r=>r&&Array.isArray(r.faces)&&r.faces.length===2&&r.faces.every(n=>int(n,1,10))&&int(r.total,-50,60)&&typeof r.doom==='boolean'&&typeof r.crit==='boolean'&&int(r.points,0,128)&&typeof r.effort==='boolean'&&(r.miasma===undefined||typeof r.miasma==='boolean'))&&typeof x.done==='boolean'&&(x.skipped===undefined||x.skipped===true&&x.done&&!x.pending&&x.rolls.length===0)&&
  (x.pending===undefined||x.pending&&Array.isArray(x.pending.faces)&&x.pending.faces.length===2&&x.pending.faces.every(n=>int(n,1,10))&&int(x.pending.total,-50,60)&&typeof x.pending.doom==='boolean'&&typeof x.pending.crit==='boolean'&&(x.pending.miasma===undefined||typeof x.pending.miasma==='boolean'))&&x.rolls.length<=x.quota;
 }
 export function craftRoll(room,work,edge,random){
