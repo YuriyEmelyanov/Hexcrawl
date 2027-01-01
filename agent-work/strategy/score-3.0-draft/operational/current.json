@@ -439,74 +439,14 @@
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
       "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json"
-    }
-  ],
-  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
-  "legacy_score_unchanged": true,
-  "publication_authorization_changed": false,
-  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
-  "active_candidate": {
-    "pr": 608,
-    "head": "1e7e7da58be384451bf71ba3f3413edd22e31b12",
-    "tree": "2b8a63521a1e5c9511f78f12ae9ba6e5dfd7c55b",
-    "channel": "consolidated_draft_test_only_successor_ci_pending",
-    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-    "status": "Attempt2 failed recurring private-history fixture race; exact deterministic repro, test-only correction 3/3 and independent accepted. New mandatory CI pending; no private promotion.",
-    "scope_counts": {
-      "CROWS": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 3,
-          "FAIL": 3,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 6,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 6,
-        "work_units": 2
-      },
-      "CLASSIC": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 2,
-          "FAIL": 1,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 3,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 3,
-        "work_units": 1
-      }
     },
-    "test_alignment": {
-      "check_run": 53194370866,
-      "focused": "245/245",
-      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
-      "independent_narrow": "PASS",
-      "full_ci": "IN_PROGRESS",
-      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT"
-    },
-    "production_credit": false,
-    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
-    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json"
-  },
-  "active_candidates": [
     {
       "pr": 608,
-      "head": "1e7e7da58be384451bf71ba3f3413edd22e31b12",
-      "tree": "2b8a63521a1e5c9511f78f12ae9ba6e5dfd7c55b",
-      "channel": "consolidated_draft_test_only_successor_ci_pending",
+      "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+      "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+      "channel": "consolidated_draft_two_concurrency_fixes_ci_pending",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "status": "Attempt2 failed recurring private-history fixture race; exact deterministic repro, test-only correction 3/3 and independent accepted. New mandatory CI pending; no private promotion.",
+      "status": "Latest CI fails two concurrent readiness cases; real Crows attestation issue and Classic fixture race reproduced, fixed narrowly, independent acceptance and combined local cross-checks PASS. Fresh exact required CI pending; no private promotion.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -542,17 +482,140 @@
         }
       },
       "test_alignment": {
-        "check_run": 53194370866,
+        "check_run": 53198164641,
         "focused": "245/245",
         "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
         "independent_narrow": "PASS",
         "full_ci": "IN_PROGRESS",
-        "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT"
+        "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+        "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+        "classic_fixture": "32/32 units,3/3 strict",
+        "combined_cross": "3/3"
       },
       "production_credit": false,
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
-      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json"
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json"
+    }
+  ],
+  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
+  "legacy_score_unchanged": true,
+  "publication_authorization_changed": false,
+  "latest_reconciliation_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+  "active_candidate": {
+    "pr": 608,
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "channel": "consolidated_draft_two_concurrency_fixes_ci_pending",
+    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+    "status": "Latest CI fails two concurrent readiness cases; real Crows attestation issue and Classic fixture race reproduced, fixed narrowly, independent acceptance and combined local cross-checks PASS. Fresh exact required CI pending; no private promotion.",
+    "scope_counts": {
+      "CROWS": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 3,
+          "FAIL": 3,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 6,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 6,
+        "work_units": 2
+      },
+      "CLASSIC": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 2,
+          "FAIL": 1,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 3,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 3,
+        "work_units": 1
+      }
+    },
+    "test_alignment": {
+      "check_run": 53198164641,
+      "focused": "245/245",
+      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+      "independent_narrow": "PASS",
+      "full_ci": "IN_PROGRESS",
+      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+      "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+      "classic_fixture": "32/32 units,3/3 strict",
+      "combined_cross": "3/3"
+    },
+    "production_credit": false,
+    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json"
+  },
+  "active_candidates": [
+    {
+      "pr": 608,
+      "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+      "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+      "channel": "consolidated_draft_two_concurrency_fixes_ci_pending",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
+      "status": "Latest CI fails two concurrent readiness cases; real Crows attestation issue and Classic fixture race reproduced, fixed narrowly, independent acceptance and combined local cross-checks PASS. Fresh exact required CI pending; no private promotion.",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 3,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 6,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 6,
+          "work_units": 2
+        },
+        "CLASSIC": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 2,
+            "FAIL": 1,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 3,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 3,
+          "work_units": 1
+        }
+      },
+      "test_alignment": {
+        "check_run": 53198164641,
+        "focused": "245/245",
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "IN_PROGRESS",
+        "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+        "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+        "classic_fixture": "32/32 units,3/3 strict",
+        "combined_cross": "3/3"
+      },
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json"
     }
   ],
   "latest_model_update": {
@@ -564,7 +627,8 @@
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
       "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
       "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json"
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json",
+      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json"
     ],
     "scoped_progress": {
       "accepted_604": {
@@ -605,7 +669,7 @@
         },
         "gate": "FAIL, not accepted"
       },
-      "gate": "Attempt2 failed recurring private-history fixture race; exact deterministic repro, test-only correction 3/3 and independent accepted. New mandatory CI pending; no private promotion."
+      "gate": "Latest CI fails two concurrent readiness cases; real Crows attestation issue and Classic fixture race reproduced, fixed narrowly, independent acceptance and combined local cross-checks PASS. Fresh exact required CI pending; no private promotion."
     },
     "historical_full_profile": "Unchanged: full historical counts only, exact new subcase observations below. No new weighted score."
   },
@@ -1479,9 +1543,9 @@
         "H04.4",
         "H01.5"
       ],
-      "state": "mandatory_ci_new_exact_test_only_successor",
-      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json",
-      "action": "Verify full CI53194370866 on exact test-only successor before private stand.",
+      "state": "mandatory_ci_new_exact_concurrency_successor",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json",
+      "action": "Verify full CI53198164641 on exact concurrency successor before private stand.",
       "blocking": true
     },
     {

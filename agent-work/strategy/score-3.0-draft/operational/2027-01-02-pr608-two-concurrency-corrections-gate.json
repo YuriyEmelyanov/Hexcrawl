@@ -1,0 +1,92 @@
+{
+  "pr": 608,
+  "observed_utc": "2027-01-01T20:59:03.304Z",
+  "previous": {
+    "head": "1e7e7da58be384451bf71ba3f3413edd22e31b12",
+    "tree": "2b8a63521a1e5c9511f78f12ae9ba6e5dfd7c55b",
+    "check_run": 53194370866,
+    "attempt": 1,
+    "conclusion": "FAIL",
+    "private_history": "PASS shard3"
+  },
+  "findings": [
+    {
+      "job": 164726833001,
+      "failed": "crows-crafting.mjs:42:102 GM afterThreeDT attestation button remains",
+      "deterministic_reproduction": "Held genuine GM POST revision26 across two guest rest activity writes; release received generic409, exact timeout.",
+      "type": "actual_product_race",
+      "fix": "Master-only exact same draftId/restBasis/routeInputRevision guard, single rebase on definitive room-changed, rejects changed/replaced contexts, prior-rest/calendar/hours/sleep/cooldown and attestation availability; no other authority changes.",
+      "local": "262b07c48d235d4bbf244f89e5f3ba20e546248b",
+      "tree": "d14b2be2a1a4c5a4dfbaf6f8f1459601dd7f36b6",
+      "strict_browser": "2/2 exact controlled one retry each, original craft roll and 16 iron debit and 20/20 armor once",
+      "unit": "59/59",
+      "independent": "65/65 ACCEPT"
+    },
+    {
+      "job": 164726833103,
+      "failed": "classic-stash-selection.mjs:25:44 addCustom line74 missing GM remote stash item",
+      "deterministic_reproduction": "Paused only GM refresh; guest pack committed revision9→10, GM stale remote add safely 409; no mutation; exact locator timeout.",
+      "type": "test_precondition_race",
+      "fix": "Wait committed originating guest pack actually visible in GM own hero projection before sequential remote stash edit; preserves privacy/capacity/exact stock and stale-master rejection.",
+      "local": "e194109969c52e51668e4191185705d438b0babd",
+      "tree": "67c5dd3b9d9bdf36905f388577054e3cd35f9feb",
+      "strict_browser": "3/3 plus combined cross PASS",
+      "unit": "32/32",
+      "independent": "ACCEPT"
+    }
+  ],
+  "combined": {
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "local": "25f633573abbc57be066613bd537d237f97ea4b9",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "exact_changed_paths": 7,
+    "component_review": "both independent approved",
+    "cross_browser": "3/3 Classic remote stash, Crows rations, Crows harvest→craft→XP",
+    "runtime_equivalence": "exact approved Crows fix; Classic test only",
+    "hashes": {
+      "index": "efc860602fa941b703e2def621778f42d7ca1c0c541615967ac474cbe4b42421",
+      "vtt-play": "d4f9909c861881695bfa02ca3e67143ef9ecf9a1542d8299781bd2e1e084a511",
+      "editor": "04bb8bce12127661ff388f861414c99e6b5ec10fe477f0f7bd293cbaf9b18c04",
+      "player": "5209c3cf985f7e0e6bc591ae4389ae225ce7f547cb5471a8a7b262b0a77caa0f",
+      "folio": "5ae03d3a715d0f9a27a2aac394ef6b0e239865ad1861fcfc18791457d95acf8c",
+      "room-service": "cf85e828eee72dfd8687781100ff5ea2ccce408aa5fc18b8793f086e23bc9e7e",
+      "chat-relay": "de2cb33dc0124e2764630c4919cc1a57dc0fe9bad692fcb655d62b313ff2ff3e"
+    }
+  },
+  "new_exact_required_CI": 53198164641,
+  "scope_counts": {
+    "CROWS": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 3,
+        "FAIL": 3,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 6,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 6,
+      "work_units": 2
+    },
+    "CLASSIC": {
+      "scope_before": {
+        "PASS": 0,
+        "PARTIAL": 2,
+        "FAIL": 1,
+        "NOT_RUN": 0
+      },
+      "scope_after": {
+        "PASS": 3,
+        "PARTIAL": 0,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "unique_case_ids": 3,
+      "work_units": 1
+    }
+  },
+  "production_credit": false
+}
