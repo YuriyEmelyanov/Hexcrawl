@@ -161,8 +161,8 @@ test('guest receipt is only own completed members, persists through reload and i
  r={...r,expedition:readExpedition(saved,r.heroCards)};
  assert.ok(r.expedition);
  const guest0=expeditionView(r,[r.heroCards[0]]),guest1=expeditionView(r,[r.heroCards[1]]);
- assert.deepEqual(guest0.procedureRestLast,{elapsed:360,own:[{id:one,name:'Мира',recovered:true,rations:1,meal:{stock:2,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:3,recoveryBreakdown:{ordinary:1,hunger:1,exhaustion:1}}]});
- assert.deepEqual(guest1.procedureRestLast,{elapsed:360,own:[{id:two,name:'Род',recovered:false,reason:'food',rations:0,meal:{stock:0,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:0,recoveryBreakdown:{ordinary:0,hunger:0,exhaustion:0}}]});
+ assert.deepEqual(guest0.procedureRestLast,{serial:proc(r).last.serial,elapsed:360,own:[{id:one,name:'Мира',recovered:true,rations:1,meal:{stock:2,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:3,recoveryBreakdown:{ordinary:1,hunger:1,exhaustion:1}}]});
+ assert.deepEqual(guest1.procedureRestLast,{serial:proc(r).last.serial,elapsed:360,own:[{id:two,name:'Род',recovered:false,reason:'food',rations:0,meal:{stock:0,fresh:0,provided:0,hearty:0,healed:0},recoveryWounds:0,recoveryBreakdown:{ordinary:0,hunger:0,exhaustion:0}}]});
  assert.ok(!JSON.stringify(guest0.procedureRestLast).includes(two)&&!JSON.stringify(guest0.procedureRestLast).includes(hench));
  assert.equal(expeditionView(r,[]).procedureRestLast,undefined);
  const converted={...r.heroCards[0],crow:{...r.heroCards[0].crow,miasmaPermanent:1}};

@@ -1,7 +1,7 @@
 import {crowCraftRecipe} from '../scripts/vtt-preview/crow-crafting-recipes.mjs'
 import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs'
 import {TreasurePanel,TravelerTreasure} from './CrowsTreasure'
-import {useEffect,useState,useRef,type ReactNode} from 'react'
+import {useEffect,useLayoutEffect,useState,useRef,type ReactNode} from 'react'
 import {CrowsCampProvisions,type CampStock} from './CrowsCampProvisions'
 import {miasmaPair,miasmaPairs,miasmaDetail,miasmaLabel,hasMiasma,miasmaEdgeCount} from './crowsMiasma'
 import {privateGuideOnly} from './crowsNavigation';
@@ -309,22 +309,40 @@ export function CrowsDayProcedure({j,ru,disabled,send,initial='roles',legacyNext
  const interrupted=(p as (DayProcedure&{interrupted?:{elapsed:number,food:number,feed:number}})|undefined)?.interrupted
  const last=p?.last as (NonNullable<DayProcedure['last']>&{elapsed?:number;missed?:{id:string;name:string}[]})|undefined
  useEffect(()=>{if(phase)setPage('camp');if(phase==='draft'){setCampDetail('recovery');setRestEditHero(null)}},[phase])
- const previousRest=useRef({phase,serial});
- useEffect(()=>{
-  const previous=previousRest.current;previousRest.current={phase,serial};
-  // Keep the visible result above the next-day controls on a mobile panel
-  // that was scrolled down during preparation. Do not select or focus a tab;
-  // never scroll a hidden workspace or resurface a cancelled old receipt.
-  const completed=previous.phase&&serial>previous.serial;
+ const receiptSerial=last?.serial??j.procedureRestLast?.serial;
+ const previousRest=useRef({phase,seenReceipt:receiptSerial??serial-1});
+ useLayoutEffect(()=>{
+  const previous=previousRest.current;previousRest.current={phase,seenReceipt:Math.max(previous.seenReceipt,receiptSerial??0)};
+  // A fast confirm or a reconnect between snapshots can skip the draft in
+  // the guest's React render. The authoritative receipt serial, not whether
+  // that render happened to contain a phase, identifies a NEW completed rest.
+  const completed=receiptSerial!==undefined&&receiptSerial>previous.seenReceipt;
   const paused=previous.phase==='event'&&!!(interrupted||j.procedureRestInterrupted);
   if(phase||(!completed&&!paused))return;
-  const frame=requestAnimationFrame(()=>{
-   const root=panelRef.current;
-   const result=root?.querySelector<HTMLElement>('[data-crow-rest-receipt],[data-crow-guest-rest-receipt],[data-crow-rest-interrupted],[data-crow-guest-interrupted]');
-   if(root?.getClientRects().length&&result?.getClientRects().length&&!result.closest('[hidden],.is-panel-collapsed'))result.scrollIntoView({block:'start',inline:'nearest'});
-  });
-  return()=>cancelAnimationFrame(frame);
- },[phase,serial]);
+  const root=panelRef.current;
+  const result=root?.querySelector<HTMLElement>('[data-crow-rest-receipt],[data-crow-guest-rest-receipt],[data-crow-rest-interrupted],[data-crow-guest-interrupted]');
+  const side=result?.closest<HTMLElement>('.side-panel');
+  const available=()=>!!(result?.isConnected&&side?.getClientRects().length&&result.getClientRects().length&&!result.closest('[hidden],.is-panel-collapsed'));
+  if(!available()||!side||!result)return;
+  // The guest host is reordered as the draft closes; wait for its layout and
+  // pending workspace scroll restoration, then adjust only the sidebar. A
+  // gesture by the reader cancels this one-shot reveal; later updates/reloads
+  // do not repeat it or steal keyboard focus or tabs.
+  let frame=0,cancelled=false;
+  const gestures=['pointerdown','wheel','touchstart','keydown'] as const;
+  const cleanup=()=>{for(const kind of gestures)side.removeEventListener(kind,cancel,true);};
+  function cancel(){cancelled=true;cancelAnimationFrame(frame);cleanup();}
+  for(const kind of gestures)side.addEventListener(kind,cancel,{capture:true,passive:true});
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
+   if(!cancelled&&available()){
+    const area=side.getBoundingClientRect(),box=result.getBoundingClientRect();
+    const top=Math.max(0,area.top),bottom=Math.min(innerHeight,area.bottom);
+    if(box.top<top||box.bottom>bottom)side.scrollTop+=box.top-top;
+   }
+   cleanup();
+  });});
+  return cancel;
+ },[phase,receiptSerial]);
 
  useEffect(()=>{const open=(ev:Event)=>{
   const request=(ev as CustomEvent<Page|{page:Page,focus:PartyDecision['kind'],encounterIndex?:number}>).detail;
