@@ -1,0 +1,40 @@
+{
+  "checked_utc": "2027-01-01T09:32:12.242Z",
+  "mode": "Crows",
+  "production_commit": "c3782d4126631581f5bcf5531cd5c09bcbb1f049",
+  "production_tree": "161751b6b36ed87b3cfe716ad3796721afaea315",
+  "scope": "Monster corpse harvesting as rest activity, distinct from crafting projects",
+  "source": "October PT3 Rules pp15,36; Character p22; Reference p55",
+  "observed": {
+    "clients": "GM + two independent desktop guests",
+    "monster": "Large Demon G from official bestiary, stamina 105→0",
+    "restOptions": [
+      "none",
+      "goodSleep",
+      "repair",
+      "tend",
+      "seclude",
+      "manual"
+    ],
+    "guest_isolation": true,
+    "hidden_prepared_battle_preserved": true,
+    "manual_choice_persists_reload": true,
+    "rest_completed_minutes": 360,
+    "rations_before_each": 2,
+    "rations_after_each": 1,
+    "parts_awarded_each": 0,
+    "receipt": "решает мастер",
+    "browser_errors": 0
+  },
+  "rule": "Harvest rest activity destroys corpse; reward 1/2/3/4d6 by size, large 2d6, Organ Harvester bonus Mind separately.",
+  "finding": "Confirmed missing actionable harvest workflow: two separate manual choices, no corpse target or reservation, no automatic typed parts.",
+  "recommendation": "GM confirms/discloses eligible local corpse only; guest chooses harvest and target; shared reservation, authoritative size roll and consume once on completed rest; award typed parts with capacity/overflow handling, no duplicate on retry or reload, interrupted rest grants nothing. Unknown/custom family mapped by GM. Keep hidden prepared battle private.",
+  "scope_exclusions": [
+    "non-rest activities extension",
+    "price guesses",
+    "production changes",
+    "score adjustment"
+  ],
+  "pr601": "Craft projects only; harvest supplies inputs, not included.",
+  "probe": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-monster-harvest.probe.mjs.txt"
+}
