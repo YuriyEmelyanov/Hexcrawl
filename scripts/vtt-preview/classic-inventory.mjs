@@ -4,7 +4,8 @@ import {crowPT3BaseItemById,crowPT3LooseGoldItem} from './crow-pt3-base-items.mj
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = x => typeof x === 'string' && uuid.test(x);
-const slotLimit = 2000;
+export const classicSlotLimit = 2000;
+const slotLimit = classicSlotLimit;
 const isSlot = x => Number.isInteger(x) && x >= 0 && x < slotLimit;
 const stock = {version:1, entries:[], receipts:[]};
 export const isClassicInventoryAction = action => [

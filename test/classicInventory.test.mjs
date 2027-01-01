@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyClassicInventory,classicHolders,classicSlotView} from '../scripts/vtt-preview/classic-inventory.mjs';
+import {classicSlotCapacity,classicSelectionEntry} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
 import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
 
 const uid=n=>'49e0dd19-1ed6-4d10-9082-'+String(n).padStart(12,'0');
@@ -64,4 +65,15 @@ test('authorized occupied slots swap atomically across holders, retaining item I
     {id:uid(10),holder:stash,slot:0,worn:undefined},{id:uid(111),holder:hero,slot:0,worn:undefined}
   ]);
   assert.deepEqual(readStoredInventory(moved,[...cards,{id:stash},{id:pet}],true),moved);
+});
+
+ test('Classic capacity counts physical slots, not quantity; stale source identity and address invalidate selection',()=>{
+ const entry={id:uid(6),holder:stash,name:'Rope',quantity:50},selection={id:entry.id,holder:stash,slot:0};
+ const holder={id:stash,kind:'stash',slotCount:2,slots:[{slot:0,entry}]};
+ assert.deepEqual(classicSlotCapacity(holder),{used:1,free:1,total:2});
+ assert.equal(classicSelectionEntry([holder],selection),entry);
+ assert.equal(classicSelectionEntry([],selection),undefined,'remote holder missing in projection');
+ assert.equal(classicSelectionEntry([{...holder,slots:[{slot:1,entry}]}],selection),undefined,'reordered slot cannot be retargeted');
+ assert.equal(classicSelectionEntry([{...holder,slots:[{slot:0,entry:{...entry,id:uid(7)}}]}],selection),undefined,'different item cannot inherit armed selection');
+ assert.deepEqual(classicSlotCapacity({...holder,slotCount:1}),{used:1,free:0,total:1});
 });

@@ -1,6 +1,8 @@
 export type ClassicInventoryEntry={id:string;name:string;holder:string;quantity:number;definitionId?:string;worn?:true};
 export type ClassicInventoryHolder={id:string;name:string;owner?:string;kind:'pack'|'stash'|'pet';legacyShared?:boolean;remote?:boolean;location?:{q:number;r:number};creatureId?:string;mountSeats?:number;slotCount:number;
   slots:{slot:number;entry:ClassicInventoryEntry}[]};
+export function classicSlotCapacity(holder:ClassicInventoryHolder):{used:number;free:number;total:number};
+export function classicSelectionEntry(holders:ClassicInventoryHolder[]|undefined,selection:{id:string;holder:string;slot:number}|undefined):ClassicInventoryEntry|undefined;
 export type ClassicExpeditionAction =
   {op:'store';storeId:string;hero:string;name:string}|
   {op:'add';holder:string;type:'pet';name:string;speed:0;seats:0;creatureId?:string;mountSeats?:number}|
