@@ -1,4 +1,4 @@
-name: Focus Crows Blessed browser
+name: Focus Crows This Way browser
 on:
   push:
     branches:
@@ -17,4 +17,4 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: node test/browser/crows-blessed-expiry.mjs
+      - run: node test/browser/crows-this-way.mjs
