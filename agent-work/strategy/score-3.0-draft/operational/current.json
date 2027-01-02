@@ -30,12 +30,12 @@
     "weight_set_ref": null,
     "head_semantics": "Last full historical profile measurement, not latest deployed source",
     "latest_verified_deployment": {
-      "head": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
-      "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
-      "evidence_ref": "agent-work/evidence/releases/2027-01-02-pr608/PRODUCTION.json",
-      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-      "profile_measurement": "not rerun whole profile on this head; exact scoped Crows6 and Classic3 accepted; no blanket score or extra Classic credit",
-      "verified_utc": "2027-01-02T08:53:45.164Z"
+      "head": "26e29cd80fa6f2b7c0c10f02d6531ec23deba186",
+      "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
+      "evidence_ref": "agent-work/evidence/releases/2027-01-02-pr609/PRODUCTION.json",
+      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
+      "profile_measurement": "not rerun whole profile on this head; two Crows-only scoped mechanisms; prior v6 Crows6 and Classic3 preserved; no new Classic or whole-case/aggregate rating",
+      "verified_utc": "2027-01-02T10:29:22.478Z"
     }
   },
   "candidates": [
@@ -927,9 +927,9 @@
     "pr": 609,
     "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
     "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
-    "channel": "accepted_private_v7_merged_awaiting_public_verification",
+    "channel": "verified_production",
     "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-    "status": "Owner approved exact v7 merged; main tree identical, public deployment running.",
+    "status": "Owner approved exact v7 published: Pages success and 5/5 actual HTTP hashes matched.",
     "test_alignment": {
       "run": 53271017012,
       "attempt": 2,
@@ -943,7 +943,7 @@
       "first_attempt": "one old static different-room failure investigated separately, unchanged source, diagnostic actual PASS, one exact failed-job rerun success (no source change)"
     },
     "scope_counts_note": "Two Crows-only scoped mechanisms; no new whole-case rating, prior v6 Crows6/Classic3 preserved; H04.5 remains separate.",
-    "production_credit": false,
+    "production_credit": true,
     "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
     "private_deployment": {
       "version": 7,
@@ -954,7 +954,9 @@
     "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-owner-production-approval.json",
     "main_merge": "26e29cd80fa6f2b7c0c10f02d6531ec23deba186",
     "public_deploy_run": 53276429393,
-    "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json"
+    "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json",
+    "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/PRODUCTION.json",
+    "production_verified_utc": "2027-01-02T10:29:22.478Z"
   },
   "active_candidates": [
     {
@@ -1041,9 +1043,9 @@
       "pr": 609,
       "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
       "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
-      "channel": "accepted_private_v7_merged_awaiting_public_verification",
+      "channel": "verified_production",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-      "status": "Owner approved exact v7 merged; main tree identical, public deployment running.",
+      "status": "Owner approved exact v7 published: Pages success and 5/5 actual HTTP hashes matched.",
       "test_alignment": {
         "run": 53271017012,
         "attempt": 2,
@@ -1057,7 +1059,7 @@
         "first_attempt": "one old static different-room failure investigated separately, unchanged source, diagnostic actual PASS, one exact failed-job rerun success (no source change)"
       },
       "scope_counts_note": "Two Crows-only scoped mechanisms; no new whole-case rating, prior v6 Crows6/Classic3 preserved; H04.5 remains separate.",
-      "production_credit": false,
+      "production_credit": true,
       "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
       "private_deployment": {
         "version": 7,
@@ -1068,10 +1070,12 @@
       "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-owner-production-approval.json",
       "main_merge": "26e29cd80fa6f2b7c0c10f02d6531ec23deba186",
       "public_deploy_run": 53276429393,
-      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json"
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json",
+      "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/PRODUCTION.json",
+      "production_verified_utc": "2027-01-02T10:29:22.478Z"
     }
   ],
-  "latest_model_update": "2027-01-02T09:09:23.159Z",
+  "latest_model_update": "2027-01-02T10:29:22.478Z",
   "measurement_queue": {
     "purpose": "Explicit list of full cases not remeasured on latest verified/public and candidate source. All 171 full cases per profile still require complete exact-profile measurement before new aggregate; case-linked scoped evidence can prioritize work but does not replace full-profile cases.",
     "historical_not_run": {
@@ -2049,9 +2053,9 @@
         "H03.4",
         "P02.2"
       ],
-      "state": "private_v7_verified_owner_approved_merged_public_pending",
+      "state": "verified_production",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-this-way.json",
-      "action": "Verified main merge same exact v7 tree; wait actual public deployment and HTTP hashes.",
+      "action": "Exact owner-approved v7 public deployment success, 5/5 actual HTTP hashes; scoped evidence only.",
       "owner_approval": "Sentinel_b47005a4d6148191a384081a611ca470",
       "consolidation_instruction": "Sentinel_4432f547adac81919e96affe587bc3ae",
       "base_head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
@@ -2061,7 +2065,8 @@
       "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
       "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
       "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-owner-production-approval.json",
-      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json"
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json",
+      "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/PRODUCTION.json"
     },
     {
       "order": 8,
@@ -2073,9 +2078,9 @@
         "D02.2",
         "C05.2"
       ],
-      "state": "private_v7_verified_owner_approved_merged_public_pending",
+      "state": "verified_production",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry.json",
-      "action": "Verified main merge same exact v7 tree; wait actual public deployment and HTTP hashes.",
+      "action": "Exact owner-approved v7 public deployment success, 5/5 actual HTTP hashes; scoped evidence only.",
       "owner_approval": "Sentinel_23058316e6bc81919a589f28d2b448d7",
       "owner_approved_utc": "2027-01-02T07:21:20Z",
       "approval_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry-owner-approval.json",
@@ -2086,7 +2091,8 @@
       "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
       "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
       "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-owner-production-approval.json",
-      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json"
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr609/production-merge-pending.json",
+      "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/PRODUCTION.json"
     },
     {
       "order": 9,
