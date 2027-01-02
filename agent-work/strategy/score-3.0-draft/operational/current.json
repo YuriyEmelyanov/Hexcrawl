@@ -927,9 +927,9 @@
     "pr": 609,
     "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
     "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
-    "channel": "accepted_private_candidate_pending_native_deployment",
+    "channel": "verified_private_v7",
     "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-    "status": "Exact mandatory green; source and actual GM+2 focused accept. Native same private stand pending.",
+    "status": "Exact mandatory green; same owner-only stand v7 native deployment verified.",
     "test_alignment": {
       "run": 53271017012,
       "attempt": 2,
@@ -943,7 +943,14 @@
       "first_attempt": "one old static different-room failure investigated separately, unchanged source, diagnostic actual PASS, one exact failed-job rerun success (no source change)"
     },
     "scope_counts_note": "Two Crows-only scoped mechanisms; no new whole-case rating, prior v6 Crows6/Classic3 preserved; H04.5 remains separate.",
-    "production_credit": false
+    "production_credit": false,
+    "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
+    "private_deployment": {
+      "version": 7,
+      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+      "source": "b2fd7dff3307ab6cca63fb2402d9cfeed7a10482",
+      "verified_utc": "2027-01-02T09:02:01.875Z"
+    }
   },
   "active_candidates": [
     {
@@ -1030,9 +1037,9 @@
       "pr": 609,
       "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
       "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
-      "channel": "accepted_private_candidate_pending_native_deployment",
+      "channel": "verified_private_v7",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-      "status": "Exact mandatory green; source and actual GM+2 focused accept. Native same private stand pending.",
+      "status": "Exact mandatory green; same owner-only stand v7 native deployment verified.",
       "test_alignment": {
         "run": 53271017012,
         "attempt": 2,
@@ -1046,10 +1053,17 @@
         "first_attempt": "one old static different-room failure investigated separately, unchanged source, diagnostic actual PASS, one exact failed-job rerun success (no source change)"
       },
       "scope_counts_note": "Two Crows-only scoped mechanisms; no new whole-case rating, prior v6 Crows6/Classic3 preserved; H04.5 remains separate.",
-      "production_credit": false
+      "production_credit": false,
+      "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json",
+      "private_deployment": {
+        "version": 7,
+        "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+        "source": "b2fd7dff3307ab6cca63fb2402d9cfeed7a10482",
+        "verified_utc": "2027-01-02T09:02:01.875Z"
+      }
     }
   ],
-  "latest_model_update": "2027-01-02T08:59:36.170Z",
+  "latest_model_update": "2027-01-02T09:02:01.875Z",
   "measurement_queue": {
     "purpose": "Explicit list of full cases not remeasured on latest verified/public and candidate source. All 171 full cases per profile still require complete exact-profile measurement before new aggregate; case-linked scoped evidence can prioritize work but does not replace full-profile cases.",
     "historical_not_run": {
@@ -2027,16 +2041,17 @@
         "H03.4",
         "P02.2"
       ],
-      "state": "exact_ci_green_private_deployment_pending",
+      "state": "private_v7_verified_awaiting_owner_decision",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-this-way.json",
-      "action": "Exact mandatory Check passed and scoped acceptance complete; deploy same private owner-only stand v7. Production unchanged.",
+      "action": "Both approved changes on same verified owner-only private stand. No production authorization.",
       "owner_approval": "Sentinel_b47005a4d6148191a384081a611ca470",
       "consolidation_instruction": "Sentinel_4432f547adac81919e96affe587bc3ae",
       "base_head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
       "base_tree": "a92096acea1358d4fc8054abe5a867d916a06101",
       "candidate_tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
       "candidate_gate_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-      "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8"
+      "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
+      "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json"
     },
     {
       "order": 8,
@@ -2048,9 +2063,9 @@
         "D02.2",
         "C05.2"
       ],
-      "state": "exact_ci_green_private_deployment_pending",
+      "state": "private_v7_verified_awaiting_owner_decision",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry.json",
-      "action": "Exact mandatory Check passed and scoped acceptance complete; deploy same private owner-only stand v7. Production unchanged.",
+      "action": "Both approved changes on same verified owner-only private stand. No production authorization.",
       "owner_approval": "Sentinel_23058316e6bc81919a589f28d2b448d7",
       "owner_approved_utc": "2027-01-02T07:21:20Z",
       "approval_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry-owner-approval.json",
@@ -2058,7 +2073,8 @@
       "base_tree": "a92096acea1358d4fc8054abe5a867d916a06101",
       "candidate_tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
       "candidate_gate_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr609-v7-exact-green-gate.json",
-      "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8"
+      "candidate_head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
+      "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr609/private-v7-deployment.json"
     },
     {
       "order": 9,
