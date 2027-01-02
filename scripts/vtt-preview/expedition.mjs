@@ -2,7 +2,7 @@ import {validReturnXp} from './crow-return-xp.mjs';
 import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {validCrowNavigation,navigationView,navigationalEffects,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
-import {procedureFor,validDayProcedure,defaultMiasma} from './crow-day-procedure.mjs';
+import {procedureFor,validDayProcedure,defaultMiasma,pendingTrackedAfterTravel,pendingCrowRoleChoice,dualRoleEligible} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
 import {getClassicCreature} from './creature-catalog.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
@@ -185,14 +185,16 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
    const actual=!result.away?e.procedure?.roles.find(a=>a.hero===id):undefined;
    const assignment=!optional||master?actual:undefined;
    result.roleGroup=taskGroup(assignment?.task)??'none';
-   if(assignment?.tier!==undefined)result.roleCommitted=true;
+   if(assignment?.tier!==undefined||assignment?.roleChoice)result.roleCommitted=true;
+   if(assignment?.roleChoice&&assignment.roleChoice.selected===undefined&&travelTasks[assignment.task].stats.length)result.roleChoicePending=true;
    // Public procedure readiness only: never disclose a foreign task, roll or outcome.
    if(actual&&actual.tier===undefined&&travelTasks[actual.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
+    if(dualRoleEligible(room,assignment))result.roleToolEligible=true;
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     const recovery=master&&taskGroup(assignment.task)==='guide'&&navigation?.recovery;
     if(recovery&&recovery.serial===e.procedure?.serial)result.roleOutcome=recovery.tier;
-    result.roleCanRoll=pendingRisky?.hero===id;
+    result.roleCanRoll=pendingRisky?.hero===id&&!assignment.roleChoice&&!(assignment.task==='track'&&assignment.trackApproval!=='approved');
     if(assignment.tier===undefined&&travelTasks[assignment.task].stats.length&&pendingRisky&&pendingRisky.hero!==id)result.roleWaitFor=room.heroCards.find(c=>c.id===pendingRisky.hero)?.name;
    }
    const walking=crowWalking(crow,item=>stock.some(row=>row.id===item&&row.quantity>0),item=>stock.find(row=>row.id===item)?.gear?.width??1);
@@ -317,14 +319,14 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  // Before anyone's daytime checks have committed, a departed member
  // cannot occupy a role or be the target of an obsolete support assignment.
  // Once results exist, keep the day's historical decisions unchanged.
- if(v.day&&away&&!h.away&&e.procedure&&!e.procedure.checks.length&&!e.procedure.roles.some(r=>r.tier!==undefined)){
+ if(v.day&&away&&!h.away&&e.procedure&&!e.procedure.checks.length&&!e.procedure.roles.some(r=>r.tier!==undefined||r.roleChoice!==undefined)){
   const roles=e.procedure.roles.filter(r=>r.hero!==id).map(r=>r.targets.includes(id)?{...r,targets:r.targets.filter(target=>target!==id)}:r)
     .filter(r=>!['supportAll','supportMiasma'].includes(r.task)||r.targets.length>0);
   e.procedure={...e.procedure,roles};
  }
  }else if(a.op==='day'&&v.master&&v.day){
  const day={...v.day};
- if(a.mode!==undefined&&a.mode!==day.mode&&(day.spent>0||e.procedure&&(e.procedure.checks.length||e.procedure.roles.some(r=>r.tier!==undefined)||e.procedure.interrupted||e.procedure.rest)))return null;
+ if(a.mode!==undefined&&a.mode!==day.mode&&(day.spent>0||e.procedure&&(e.procedure.checks.length||e.procedure.roles.some(r=>r.tier!==undefined||r.roleChoice!==undefined)||e.procedure.interrupted||e.procedure.rest)))return null;
  for(const k of ['mode','base','guide','terrain','current','boat','manualRange'])if(Object.hasOwn(a,k))day[k]=a[k];
  if(Object.hasOwn(a,'clock')){
   if(typeof a.clock!=='boolean')return null;
@@ -333,6 +335,7 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(!dayValid(day))return null;
  e.day=day;
  }else if(a.op==='rest'&&v.master&&v.day){
+ if(pendingTrackedAfterTravel(room,e.procedure)||pendingCrowRoleChoice(room,e.procedure))return null;
  if(e.procedure){const settled=clearNavigationPlan(finishNavigationDay(room,e.procedure));if(settled.expedition.navigation)e.navigation=settled.expedition.navigation;}
  e.day={...dawn,base:v.day.base};
  if(e.procedure){const last=e.procedure.last;e.procedure={...emptyProcedure(e.procedure.serial+1,defaultMiasma(room)),...(last&&{last})};}

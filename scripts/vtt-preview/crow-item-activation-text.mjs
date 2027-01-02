@@ -15,7 +15,8 @@ export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>
       (label(weaponName?.ru??action.item,weaponName?.en??action.item))):
       action.item==='Spellbook · minor healing'?label('применяет «Малое исцеление» на себя','casts Minor Healing on themself'):
         label('бросает заклинание: ','rolls spell: ')+label(weaponName?.ru??action.item,weaponName?.en??action.item);
-    const result=action.effect==='damage'?label('Урон','Damage')+': '+action.amount:
+    const result=action.effect==='spell-pending'?label('Выберите: оставить результат или потратить 1 Усилие','Keep the result or spend 1 Effort'):
+      action.effect==='damage'?label('Урон','Damage')+': '+action.amount:
       action.effect==='miss'?(action.mode==='melee'?label('Промах. Возможна контратака','Miss. A counter is possible'):
         label('Промах. Если рядом с целью союзники, проверь случайное попадание','Miss. Check for friendly fire if allies are next to the target')):
       action.effect==='healing'?label('Восстановлено выносливости','Stamina restored')+': '+action.applied:
@@ -24,7 +25,7 @@ export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>
       label('Магическая отдача. Эффект определяет ведущий','Magical backlash. GM resolves the effect');
     const fortune=action.critical?(knife?label('Крит: ещё одно действие','Crit: one extra action'):label('Крит','Crit')):
       action.doom?label('Рок','Doom'):'';
-    return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,reach,
+    return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,action.effortSpent?label('Усилие −1: ','Effort −1: ')+action.rolledTier+' → '+action.tier:'',fortune,result,reach,
       action.thrown?label('Брошенное оружие можно подобрать в схроне на гексе боя','Thrown weapon can be recovered from the stash in the battle hex'):'',
       action.ammoRemaining!==undefined?label('Осталось боеприпасов','Ammo remaining')+': '+action.ammoRemaining:'',
       action.dismember?label('Увечье: ведущий сверяется с таблицей','Dismember: GM consults the table')+' '+action.dismember:'',

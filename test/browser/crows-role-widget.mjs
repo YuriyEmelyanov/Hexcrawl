@@ -44,16 +44,18 @@ try{
   await p2.getByRole('button',{name:'Переименовать',exact:true}).click();
   const name=p2.getByRole('textbox',{name:'Изменить имя',exact:true});names[1]='Проверка Синк Два';await name.fill(names[1]);await name.press('Enter');await p2.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).waitFor();
  }
- // Keep the pet lane present in every run, not only when the randomly
- // generated background happens to supply a companion. A cat doesn't change pace.
+ // Keep both the ordinary pet and transport lanes present in every run,
+ // including the taller transport button that exposed desktop overflow.
+ // Neither animal is ridden, so normal walking pace is unchanged.
  await tab(p1,'characters');await p1.getByRole('button',{name:names[0],exact:true}).click();await p1.locator('[data-section=pets]').click();
  const pet=p1.locator('.crow-pet-pane');await pet.getByRole('button',{name:'＋ Питомец'}).click();await pet.getByRole('combobox',{name:'Вид питомца'}).selectOption('cat');await pet.getByRole('textbox',{name:'Имя питомца'}).fill('Проверка виджета');await pet.getByRole('button',{name:'Добавить',exact:true}).click();await pet.locator('[data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
+ await pet.getByRole('button',{name:'＋ Питомец'}).click();await pet.getByRole('combobox',{name:'Вид питомца'}).selectOption('riding-horse');await pet.getByRole('textbox',{name:'Имя питомца'}).fill('Проверка транспорта');await pet.getByRole('button',{name:'Добавить',exact:true}).click();await pet.locator('[data-crow-pet]').filter({hasText:'Проверка транспорта'}).waitFor();
  await tab(gm,'characters');for(const n of names)await gm.locator('[data-crow-hero-tab]').filter({hasText:n}).waitFor();
  // The guest's pet receipt alone does not mean the GM's polling view has
  // incorporated that revision. Observe the actual pet on the GM sheet
  // before issuing attendance commands, which reject stale revisions.
  await gm.getByRole('button',{name:names[0],exact:true}).click();await gm.locator('[data-section=pets]').click();
- await gm.locator('.crow-pet-pane [data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();
+ await gm.locator('.crow-pet-pane [data-crow-pet]').filter({hasText:'Проверка виджета'}).waitFor();await gm.locator('.crow-pet-pane [data-crow-pet]').filter({hasText:'Проверка транспорта'}).waitFor();
  assert.equal(await p1.locator('[data-crow-hero-tab]').filter({hasText:names[1]}).count(),0);
  await tab(gm,'hexcrawl');await gm.locator('[data-party-open]').click();
  for(const n of names){await joinPartyHero(dialog(gm),n);}
@@ -63,7 +65,7 @@ try{
  const widget=p=>p.locator('.jr-crows-widget');
  const token=(p,n)=>widget(p).getByRole('button',{name:new RegExp('^'+n+' · ')});
  await Promise.all(pages.flatMap(p=>names.map(n=>token(p,n).waitFor())));
- await widget(gm).locator('[data-lane=gear]').waitFor();
+ await widget(gm).locator('[data-lane=gear].jr-transport-widget > button').first().waitFor();
  for(const p of pages){
    assert.equal(await widget(p).locator('.jr-role-token img').count(),2);
    assert.equal(await widget(p).locator('.jr-role-overflow').count(),0);

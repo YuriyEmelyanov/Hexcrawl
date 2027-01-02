@@ -1034,7 +1034,11 @@ button[aria-pressed=true] {
 
 /* Only controls unique to Classic need their own layout. All actual tiles,
    spacing, colors and artwork inherit Crows' position presentation. */
-.classic-slot-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.classic-slot-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:wrap}
+.classic-slot-capacity{font-size:.82rem;white-space:nowrap;margin-inline-start:auto}
+.classic-slot-capacity[data-classic-capacity="0"]{color:var(--ink-accent);font-weight:700}
+.classic-move-selection{display:flex;gap:.4rem;align-items:center;justify-content:space-between;flex-wrap:wrap;grid-column:1/-1}
+.classic-move-selection span{min-width:0;overflow-wrap:anywhere}
 .classic-slot-heading h5{margin:0;font:700 1rem Georgia,serif}
 .classic-position-with-control{position:relative;min-width:0}
 .classic-position-with-control .crow-position-card{padding-inline-end:3.1rem}

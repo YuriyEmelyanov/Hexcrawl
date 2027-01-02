@@ -121,8 +121,9 @@ export function createCrowSheet(host, ru) {
   let actionRecord,openChat;
   const actionResult=document.createElement('div');actionResult.className='crow-hand-result';
   const actionText=document.createElement('span');actionText.setAttribute('role','status');
+  const castChoices=document.createElement('div');castChoices.className='crow-cast-choices';castChoices.hidden=true;
   const chatShortcut=document.createElement('button');chatShortcut.type='button';chatShortcut.textContent=ru?'Чат':'Chat';chatShortcut.onclick=()=>openChat?.();
-  actionResult.append(actionText,chatShortcut);actionResult.hidden=true;
+  actionResult.append(actionText,castChoices,chatShortcut);actionResult.hidden=true;
   const legacyArmor=document.createElement('details');legacyArmor.dataset.crowLegacyArmor='';
   const legacyTitle=document.createElement('summary');legacyTitle.textContent=ru?'Старые сведения о защите':'Legacy defense values';
   const legacyValues=document.createElement('p');legacyArmor.append(legacyTitle,legacyValues);
@@ -1283,6 +1284,7 @@ export function createCrowSheet(host, ru) {
         (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'')+(row.gear?.lightDice!==undefined?' · '+row.gear.lightDice+'d6':'');
     }
     function activationBlock(row,weapon,spell){
+      if(actionRecord?.pendingId)return tr('Сначала завершите начатое заклинание.','Finish the pending casting first.');
       if(weapon?.ammo&&!own.some(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
         (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0))
         return tr('Нужны боеприпасы на поясе.','Put compatible ammo in a belt slot.');
@@ -1718,6 +1720,13 @@ export function createCrowSheet(host, ru) {
           card(occupied.get(of)?.row,of);
         }
         if(zone==='hand'){
+          const pending=actionRecord?.pendingId;
+          castChoices.replaceChildren();castChoices.hidden=!pending;
+          if(pending){
+            const decision=(effort,label)=>{const b=enable(control(label,()=>void send({kind:'crow-activate-item',id,pendingId:pending,effort},'cast-decision')));b.dataset.crowCastDecision=effort?'effort':'keep';return b;};
+            if(actionRecord.canEffort)castChoices.append(decision(true,tr('Усилие −1 · ступень ','Effort −1 · tier ')+(actionRecord.activation.tier+1)));
+            castChoices.append(decision(false,tr('Оставить ступень ','Keep tier ')+actionRecord.activation.tier));
+          }
           children.push(actionResult);
           // The magic-item band is a real three-position view of wornItems.
           // Repeated units in a stack occupy distinct magic positions, but
@@ -2255,11 +2264,13 @@ export function createCrowSheet(host, ru) {
       };
     },
     setActionResult(record,open){
-      openChat=open;chatShortcut.hidden=!open;
+      openChat=open;chatShortcut.hidden=!open||!!record?.pendingId;
       if(actionRecord===record)return;
       actionRecord=record;
-      actionResult.hidden=!record;
+      actionResult.hidden=!record;actionResult.toggleAttribute('data-crow-cast-pending',!!record?.pendingId);
       actionText.textContent=record?crowItemActivationText(record.activation,record.rolls,ru?'ru':'en'):'';
+      if(record?.pendingId&&!record.canEffort)actionText.textContent=actionText.textContent.replace(tr('Выберите: оставить результат или потратить 1 Усилие','Keep the result or spend 1 Effort'),tr('Усилие недоступно. Завершите заклинание','Effort unavailable. Finish the casting'));
+      if(carrying)refreshCarrying();
     },
     setStock(rows) {
       const next = readStock(rows);

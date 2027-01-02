@@ -591,3 +591,59 @@ test('definitively stale master treasure roll rebases only the same actual conte
  assert.equal(await nextRoom(result,{...a,table:'major',revision:result.state.revision},true,{sharedHeroControl:true,random:()=>{throw Error('wrong receipt')}}),null);
  let rejected;assert.equal(await send(bumped,a,t1,x=>rejected=x),null);assert.notEqual(rejected,'room-changed','guest is not entitled to rebase the GM operation');
 });
+
+test('private tracking decision retries only an unchanged target and route context',async()=>{
+ const {canRetryCrowTrack}=await import('../scripts/vtt-preview/command-retry.mjs');
+ const role={hero:'tracker',task:'track',trackRequestId:'request-A',targetText:'Bear',stat:'mind',targets:[],modifier:0,edge:0};
+ const j={master:true,day:{spent:0},heroes:[{id:'tracker',editable:true}],procedureRestBasis:5,procedure:{serial:2,roles:[role],checks:[]},trackPosition:{q:0,r:0},trackOptions:{2:[{hex:{q:0,r:1},anchor:{q:0,r:0}}],3:[{hex:{q:0,r:0}}]}};
+ const approval={kind:'expedition',op:'crow-track-approval',serial:2,hero:'tracker',targetText:'Bear',trackRequestId:'request-A',decision:'approved'};
+ assert.ok(canRetryCrowTrack(approval,j,{...j,heroes:[...j.heroes,{id:'other',editable:true}]}));
+ assert.equal(canRetryCrowTrack(approval,j,{...j,procedure:{...j.procedure,roles:[{...role,targetText:'Wolf'}]}}),false);
+ assert.equal(canRetryCrowTrack(approval,j,{...j,procedure:{...j.procedure,roles:[{...role,trackApproval:'rejected'}]}}),false);
+ assert.equal(canRetryCrowTrack(approval,j,{...j,procedure:{...j.procedure,roles:[{...role,trackRequestId:'request-A2'}]}}),false);
+ const ready={...j,procedure:{...j.procedure,roles:[{...role,trackApproval:'approved',tier:2}]}};
+ const plan={...approval,op:'crow-track-plan',hex:{q:0,r:1},timing:''};
+ assert.ok(canRetryCrowTrack(plan,ready,{...ready,heroes:[...ready.heroes,{id:'other'}]}));
+ assert.equal(canRetryCrowTrack(plan,ready,{...ready,trackOptions:{...ready.trackOptions,2:[]}}),false);
+ assert.equal(canRetryCrowTrack(plan,ready,{...ready,trackPosition:{q:1,r:0}}),false);
+ assert.equal(canRetryCrowTrack(plan,ready,{...ready,master:false}),false);
+});
+
+test('stale tracker edit and roll never rebase across another approved request with same target text',async()=>{
+ const {canRetryCrowRole,canRetryCrowRoleRoll,crowRoleSatisfied}=await import('../scripts/vtt-preview/command-retry.mjs');
+ const original={hero:'tracker',task:'track',targetText:'Bear',trackRequestId:'request-A',trackApproval:'approved',stat:'mind',targets:[],modifier:0,edge:0};
+ for(const master of [false,true]){
+  const view=(role)=>({master,day:{mode:2,spent:0},heroes:[{id:'tracker',editable:true,roleCanRoll:true}],procedureRestBasis:5,...(master?{procedure:{serial:2,roles:[role],checks:[]}}:{procedureSerial:2,procedureRoles:[role]})});
+  const before=view(original),after=view({...original,trackRequestId:'request-A2'}),rejected=view({...original,trackApproval:'rejected'});
+  const edit={kind:'expedition',op:'crow-role',serial:2,hero:'tracker',task:'hunt',stat:'agility',targetText:'',targets:[],modifier:0,edge:0};
+  const roll={kind:'expedition',op:'crow-role-roll',serial:2,hero:'tracker',trackRequestId:'request-A'};
+  assert.ok(canRetryCrowRole(edit,before,before));assert.equal(canRetryCrowRole(edit,before,after),false);assert.equal(canRetryCrowRole(edit,before,rejected),false);
+  assert.ok(canRetryCrowRoleRoll(roll,before,before));assert.equal(canRetryCrowRoleRoll(roll,before,after),false);assert.equal(canRetryCrowRoleRoll(roll,before,rejected),false);assert.equal(canRetryCrowRoleRoll({...roll,trackRequestId:undefined},before,before),false);
+  assert.ok(crowRoleSatisfied({...edit,task:'track',stat:'mind',targetText:'Bear'},before,after),'identical intent is a no-op, not an overwrite');
+ }
+});
+
+test('GM time attestation rebases one definitive independent activity race, only on the exact same draft and elapsed-time evidence',async()=>{
+ const {room,one,t1,send,guest}=fixture();
+ const {bindCrowRestTimeAttestation,crowRestTimeAttestationRebase,bindCrowRestDraftChoice}=await import('../scripts/vtt-preview/command-retry.mjs');
+ const {campPreview}=await import('../scripts/vtt-preview/crow-day-procedure.mjs');
+ room.expedition.clock=true;room.calendar={mode:'date-time',date:{year:100,month:7,day:1},time:'21:00'};
+ const dayAction=(r,op,extra={})=>send(r,{kind:'expedition',op,revision:r.state.revision,serial:r.expedition.procedure?.serial??1,...extra});
+ let draft=await dayAction(room,'crow-camp-request');assert.ok(draft);
+ draft=await dayAction(draft,'crow-camp-set',{field:'outdoors',value:false});draft=await dayAction(draft,'crow-camp-set',{field:'miasma',value:false});draft=await dayAction(draft,'crow-camp-plan',{key:'all',enabled:false});
+ const first=await dayAction(draft,'crow-confirm-camp',{requestId:uuid()});assert.ok(first);assert.ok(first.expedition.procedure.last);
+ draft=await dayAction(first,'crow-camp-request');assert.ok(draft);assert.equal(campPreview(draft).cooldown,360);
+ const before=roomView(draft,true),serial=draft.expedition.procedure.serial;
+ const cmd=bindCrowRestTimeAttestation({kind:'expedition',op:'crow-camp-set',field:'afterThreeDT',value:true,serial,revision:draft.state.revision},before);assert.ok(cmd.draftId);assert.equal(cmd.restBasis,0);
+ const edit=bindCrowRestDraftChoice({kind:'expedition',op:'crow-camp-set',field:'activities',value:'goodSleep',hero:one,serial,revision:draft.state.revision},guest(draft,one));
+ const later=await send(draft,edit,t1);assert.ok(later);let code;
+ assert.equal(await send(later,cmd,'master',x=>code=x),null);assert.equal(code,'room-changed');
+ const fresh=roomView(later,true);assert.equal(crowRestTimeAttestationRebase(cmd,before,fresh),'retry');
+ assert.equal(await send(later,{...cmd,revision:later.state.revision},t1),null,'guest cannot attest time');
+ const accepted=await send(later,{...cmd,revision:later.state.revision});assert.ok(accepted);assert.equal(accepted.expedition.procedure.camp.afterThreeDT,true);assert.equal(accepted.expedition.procedure.camp.activities[one],'goodSleep');
+ assert.equal(crowRestTimeAttestationRebase(cmd,before,roomView(accepted,true)),'satisfied');
+ assert.equal(crowRestTimeAttestationRebase(cmd,before,{...fresh,calendar:{...fresh.calendar,time:'03:01'}}),'reject');
+ assert.equal(crowRestTimeAttestationRebase(cmd,before,{...fresh,expedition:{...fresh.expedition,procedureRestBasis:42}}),'reject');
+ const changed=await dayAction(later,'crow-camp-set',{field:'hours',value:8});assert.ok(changed);assert.equal(crowRestTimeAttestationRebase(cmd,before,roomView(changed,true)),'reject');
+ const cancelled=await dayAction(later,'crow-camp-cancel');const replaced=await dayAction(cancelled,'crow-camp-request');assert.ok(replaced);assert.equal(crowRestTimeAttestationRebase(cmd,before,roomView(replaced,true)),'reject');assert.equal(await send(replaced,{...cmd,revision:replaced.state.revision}),null);
+});

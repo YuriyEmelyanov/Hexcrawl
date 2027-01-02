@@ -1,11 +1,16 @@
 import {classicCreatureCatalog,getClassicCreature} from './creature-catalog.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemView} from './crow-item-catalogue.mjs';
-import {classicItemActionText} from './classic-inventory.mjs';
+import {classicItemActionText,classicSlotLimit} from './classic-inventory.mjs';
 import {crowStoreLabel} from './crow-packing.mjs';
 import {paintItemPosition} from './item-position.mjs';
 
 const el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
+// Use only the holders already projected to this viewer. In particular, do not
+// infer a foreign player's capacity from a recipient name or hidden stash.
+export const classicSlotCapacity=holder=>({used:holder.slots.length,free:Math.max(0,holder.slotCount-holder.slots.length),total:holder.slotCount});
+export const classicSelectionEntry=(holders,selection)=>selection&&holders?.find(h=>h.id===selection.holder)?.slots.find(({slot,entry})=>slot===selection.slot&&entry.id===selection.id)?.entry;
+const vacantPicker=(holders,selection)=>{const h=holders?.find(h=>h.id===selection.holder);return h&&selection.slot>=0&&selection.slot<h.slotCount&&!h.slots.some(s=>s.slot===selection.slot);};
 
 /** Pure presentation of server-projected holders. pick(holder, slot) opens the common catalog. */
 export function mountClassicInventory(host, makePicker) {
@@ -81,16 +86,17 @@ export function mountClassicInventory(host, makePicker) {
     const wrapper=el('details','classic-inventory-menu'),summary=el('summary');summary.textContent=label;
     const form=el('form'),targets=el('select');targets.required=true;targets.setAttribute('aria-label',selectLabel);
     for(const entry of available){
-      const option=el('option');option.value=entry.id;option.textContent=entry.name;targets.append(option);
+      const option=el('option');option.value=entry.id;option.textContent=entry.name;option.disabled=Boolean(entry.disabled);targets.append(option);
     }
     const save=button(msg('Сохранить','Save'),()=>{});save.type='submit';
+    if(!available.some(entry=>!entry.disabled))save.disabled=true;
     const amount=el('input');
     if(quantity>1){
       amount.type='number';amount.required=true;amount.min='1';amount.max=String(quantity);
       amount.value=String(quantity);amount.setAttribute('aria-label',msg('Количество','Quantity'));
     }
     form.append(targets,...(quantity>1?[amount]:[]),save);
-    form.onsubmit=event=>{event.preventDefault();if(form.reportValidity())onSubmit(targets.value,quantity>1?Number(amount.value):1);};
+    form.onsubmit=event=>{event.preventDefault();if(form.reportValidity()&&available.some(entry=>entry.id===targets.value&&!entry.disabled))onSubmit(targets.value,quantity>1?Number(amount.value):1);};
     wrapper.append(summary,form);return wrapper;
   }
   async function manageHolder(change){
@@ -151,6 +157,12 @@ export function mountClassicInventory(host, makePicker) {
     grid.replaceChildren();
     host.hidden=!model||sectionName==='about';
     if(host.hidden)return;
+    if(selected){
+      const armed=classicSelectionEntry(model.holders,selected);
+      if(armed){const row=el('div','classic-move-selection');row.dataset.classicMoveSelection='';
+        const label=el('span');label.textContent=msg('Куда перенести: ','Move to: ')+(crowPT3BaseItemById(armed.definitionId)?.[ru()?'ru':'en']??armed.name);
+        row.append(label,button(msg('Отмена','Cancel'),()=>{selected=undefined;expandedEntry=undefined;render();}));manage.append(row);}
+    }
     if(sectionName==='stashes'){const label=el('small');label.textContent=model.master?msg('Все схроны','All stashes'):msg('Схроны в текущем гексе','Stashes in this hex');manage.append(label);}
     management(sectionName==='stashes'?'stash':sectionName==='pets'?'pet':undefined);
     const newDraft=manage.querySelector('input[type=text],input:not([type])');
@@ -171,10 +183,13 @@ export function mountClassicInventory(host, makePicker) {
       if(holder.kind==='stash'&&model.master&&typeof holder.remote==='boolean')section.dataset.stashRemote=String(holder.remote);
       const header=el('div',holder.kind==='pack'?'classic-slot-heading':'crow-storage-heading');
       const addSlot=button('+',()=>send({kind:'classic-inventory-resize',holder:holder.id}));
-      addSlot.setAttribute('aria-label',msg('+ Слот','+ Slot'));addSlot.title=msg('Добавить слот','Add slot');
+      const capacity=classicSlotCapacity(holder),capacityLabel=el('small','classic-slot-capacity');
+      capacityLabel.dataset.classicCapacity=String(capacity.free);capacityLabel.textContent=msg('Занято ','Used ')+capacity.used+'/'+capacity.total+' · '+msg('свободно ','free ')+capacity.free;
+      if(holder.slotCount>=classicSlotLimit){addSlot.disabled=true;addSlot.title=msg('Достигнут предел слотов','Slot limit reached');}
+      addSlot.setAttribute('aria-label',msg('+ Слот','+ Slot'));if(holder.slotCount<classicSlotLimit)addSlot.title=msg('Добавить слот','Add slot');
       const content=el('div',holder.kind==='pet'?'crow-pet-cargo-content':'crow-stash-content');
       if(holder.kind==='pack'){
-        const title=el('h5');title.textContent=caption; header.append(title,addSlot);
+        const title=el('h5');title.textContent=caption; header.append(title,capacityLabel,addSlot);
       }else{
         section.classList.add(holder.kind==='pet'?'crow-pet-cargo-card':'crow-stash-card');
         const title=button(caption,()=>{
@@ -185,7 +200,7 @@ export function mountClassicInventory(host, makePicker) {
         title.setAttribute('aria-expanded',String(!content.hidden));if(holder.kind==='pet'&&holder.creatureId){
           const profile=getClassicCreature(holder.creatureId);if(profile){const img=el('img','hx-hero-avatar');img.src=profile.token;img.alt='';img.title=profile.name[model.language];title.prepend(img);title.setAttribute('aria-label',caption);}
         }
-        header.append(title,addSlot);
+        header.append(title,capacityLabel,addSlot);
       }
       section.append(header,content);
       if(holder.kind==='stash'&&model.expedition)content.append(button(msg('Транспорт и питомцы здесь','Pets and transport here'),()=>window.dispatchEvent(new CustomEvent('journey-open',{detail:holder.id}))));
@@ -270,8 +285,14 @@ export function mountClassicInventory(host, makePicker) {
         });
         transfer.setAttribute('aria-pressed',String(active));controls.append(transfer);
         const recipients=[...new Map([...(model.recipients??[]),...model.holders.filter(h=>h.kind==='stash').map(h=>({id:h.id,name:crowStoreLabel(h,ru())}))].map(row=>[row.id,row])).values()].filter(row=>row.id!==holder.id);
-        if(recipients.length)controls.append(details(msg('Передать','Transfer'),recipients,msg('Получатель','Recipient'),
-          (target,quantity)=>send({kind:'classic-inventory-transfer',entryId:entry.id,holder:target,quantity}),entry.quantity));
+        if(recipients.length){
+          const targets=recipients.map(row=>{const target=model.holders.find(h=>h.id===row.id);const full=target&&classicSlotCapacity(target).free===0;
+            return {...row,...(full&&{disabled:true,name:row.name+msg(' · нет свободного слота',' · no free slot')})};});
+          const transferMenu=details(msg('Передать','Transfer'),targets,msg('Получатель','Recipient'),
+            (target,quantity)=>send({kind:'classic-inventory-transfer',entryId:entry.id,holder:target,quantity:entry.definitionId?entry.quantity:quantity}),entry.definitionId?1:entry.quantity);
+          if(targets.every(x=>x.disabled)){const note=el('small');note.textContent=msg('Нет свободного слота у доступных получателей','No free slot at the available destinations');transferMenu.append(note);}
+          controls.append(transferMenu);
+        }
         if(model.links?.length||entry.cardId)controls.append(details(msg('Связать с карточкой','Link item card'),
           [{id:'-',name:msg('Без ссылки','No link')},...(model.links??[]).map(card=>({id:card.id,name:card.title}))],
           msg('Карточка предмета','Item card'),target=>send({kind:'inventory-link',entryId:entry.id,cardId:target==='-'?null:target})));
@@ -291,12 +312,24 @@ export function mountClassicInventory(host, makePicker) {
       grid.append(section);
     }
     if(!hasHolder&&sectionName==='pets'){const empty=el('p','crow-carry-zone');empty.textContent=msg('Питомцев нет','No pets');grid.append(empty);}
+    if(!hasHolder&&sectionName==='stashes'){const empty=el('p','crow-carry-zone');empty.dataset.classicNoStashes='';empty.textContent=model.master?msg('Схронов пока нет','No stashes yet'):msg('В этом гексе нет доступных схронов','No accessible stashes in this hex');grid.append(empty);}
   }
   return {setSection(next){
     if(sectionName===next)return;
     sectionName=next;createKind=undefined;sharedStashDraft=false;closePicker();render();
   },update(next){
     if(next?.hero!==model?.hero){selected=undefined;expandedEntry=undefined;createKind=undefined;sharedStashDraft=false;lastAction=undefined;closePicker();}
+    else{
+      // A real move, transfer, or room update may remove the source from
+      // this viewer's projection while a local transfer is armed. Never leave
+      // the empty slots blocked by an inaccessible item or stale destination.
+      if(selected&&!classicSelectionEntry(next?.holders,selected)){
+        selected=undefined;expandedEntry=undefined;
+        if(!busy){status.textContent=msg('Перенос отменён: предмет больше недоступен','Move cancelled: item is no longer available');status.hidden=false;}
+      }
+      if(expandedEntry&&!next?.holders.some(h=>h.slots.some(({entry})=>entry.id===expandedEntry)))expandedEntry=undefined;
+      if(pickerId&&!vacantPicker(next?.holders,pickerId)){closePicker();if(!busy){status.textContent=msg('Выбранный слот больше недоступен','Selected slot is no longer available');status.hidden=false;}}
+    }
     model=next;
     // Polls refresh revision and callbacks, but must not erase a focused
     // quantity field or collapse a menu when the actual stock is unchanged.

@@ -298,7 +298,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const version = chat.version(roomKey);
       // Rehydrate recent committed item actions when the relay moved or restarted.
       const cutoff=chat.now()-chatRetentionMs;
-      for(const entry of (room.rollHistory??[]).filter(row=>(row.activation||row.opponentAction||row.restEvent)&&row.at>cutoff).sort((a,b)=>a.at-b.at)) {
+      for(const entry of (room.rollHistory??[]).filter(row=>!row.castPending&&(row.activation||row.opponentAction||row.restEvent)&&row.at>cutoff).sort((a,b)=>a.at-b.at)) {
         if(entry.restEvent)chat.crowRestEvent(roomKey,entry);
         else if(entry.opponentAction)chat.battleOpponentAction(roomKey,entry);
         else chat.itemActivation(roomKey,entry);

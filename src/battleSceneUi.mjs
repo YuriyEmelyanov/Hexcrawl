@@ -1352,7 +1352,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    // A prohibited Crows action is absent, rather than a disabled tile that
    // occupies the live battle dock. Transient network locking still disables
    // the legitimately available controls without shifting layout.
-   const availableActions=(hero?.actions??[]).filter(item=>classic||!unconscious&&!item.block);
+   const availableActions=(hero?.actions??[]).filter(item=>classic||(!unconscious||item.allowUnconscious)&&!item.block);
+   const castChoices=p.position&&availableActions.some(item=>item.castDecision)?el('div','battle-cast-decisions'):undefined;
+   if(castChoices){castChoices.dataset.battleCastChoices='';actions.append(castChoices);}
    const baseActions=availableActions.filter(item=>item.group&&item.group!=='quick');
    if(!classic&&unconscious&&chosen?.type==='participant'&&chosen.id===p.id&&abilityDialog.open)abilityDialog.close();
    let classicActionsMenu;
@@ -1375,12 +1377,12 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    const quickActions=availableActions.filter(item=>!item.group||item.group==='quick');
    if(p.position)for(const item of quickActions){
-    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
+    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,item.castingChoice?(ru?'Проверка заклинания выполнена.':'Casting test rolled.'):(active()?x.actionSent:x.privateResult));},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious&&!item.allowUnconscious,false);
     if(item.detail)b.title=item.detail;
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
     if(!active()&&!item.block)b.title=master()?x.privateRoll:x.shareBattle;
-    if(unconscious)b.title=crowConditionName('Unconscious',ru);
-    actions.append(b);
+    if(unconscious&&!item.allowUnconscious)b.title=crowConditionName('Unconscious',ru);
+    if(item.castDecision&&castChoices)castChoices.append(b);else actions.append(b);
    }
    if(classicActionsMenu)actions.append(classicActionsMenu);
    if(p.position&&movable(p)&&!unconscious){
@@ -1613,7 +1615,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(actions){
    // Share the actual portrait row; keep the left-hand avatars scrollable.
    // Selection never reduces the available map or obscures any map cells.
-   const maxDock=Math.min(560,Math.max(0,rail.width*.61));
+   const maxDock=Math.min(560,Math.max(0,actions.querySelector('[data-battle-cast-choices]')?rail.width-54:rail.width*.61));
    actions.style.maxWidth=maxDock+'px';actions.style.setProperty('--battle-dock-width',maxDock+'px');
    actions.style.width='max-content';
    actions.style.maxHeight='44px';
@@ -1668,6 +1670,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
  board.addEventListener('battle-toast-layout',positionQuick);
  function drawQuick(){
   const previousActions=fieldQuick.querySelector('.battle-selected-actions');
+  const previousCast=!!previousActions?.querySelector('[data-battle-cast-choices]');
   if(previousActions){abilityScrollId=previousActions.closest('[data-battle-selected]')?.dataset.battleSelected;abilityScrollTop=previousActions.scrollLeft;}
   fieldQuick.replaceChildren();fieldQuick.hidden=true;fieldQuick.style.visibility='';boardActors.style.paddingRight='';
   if(!visible()||tool!=='select')return;
@@ -1681,7 +1684,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   fieldQuick.hidden=!fieldQuick.childElementCount;
   positionQuick();
   const nextActions=fieldQuick.querySelector('.battle-selected-actions');
-  if(nextActions&&p?.id===abilityScrollId)nextActions.scrollLeft=abilityScrollTop;
+  if(nextActions&&p?.id===abilityScrollId)nextActions.scrollLeft=nextActions.querySelector('[data-battle-cast-choices]')&&!previousCast?0:abilityScrollTop;
  }
  function drawConditionPicker(){
   const p=tool==='select'?selected():undefined,ru=current.language==='ru';
