@@ -1,0 +1,275 @@
+{
+  "observed_utc": "2027-01-02T01:32:40.941Z",
+  "scope": "CROWS only. Exact source authority probe, not browser, not new full profile measurement.",
+  "prior_evidence": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-hunt-trait.json",
+  "runtimes": {
+    "production": {
+      "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+      "downloaded_artifact": 18420809752,
+      "expected_index_sha": "269f9f916dbffdb661ea75e316443d2846c76402ac1e256af126bd081e7749aa",
+      "verified_index_sha": "269f9f916dbffdb661ea75e316443d2846c76402ac1e256af126bd081e7749aa",
+      "expected_vtt_sha": "a98a7df0963bac88e9ce46ca9d73ff0383c858d7793acc8ef19bcfb5814a57dc",
+      "verified_vtt_sha": "a98a7df0963bac88e9ce46ca9d73ff0383c858d7793acc8ef19bcfb5814a57dc",
+      "baseline_source_tests": {
+        "pass": 29,
+        "total": 29
+      }
+    },
+    "candidate": {
+      "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+      "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+      "baseline_source_tests": {
+        "pass": 33,
+        "total": 33
+      },
+      "channel": "owner private v5, not production"
+    }
+  },
+  "rules": {
+    "source": "Previously verified original PT3 rule booklet p26 and character booklet p29 (prior evidence); current exact source canonical trait catalogue independently matches the previously recorded behavior. Original PDF not freshly available following environment reset.",
+    "trigger": "Tracker obtains ≥1 ration. Foraging Expert adds choice of 1 ration or animal feed; Food Finder stacks. No bonus on tier I zero food."
+  },
+  "method": {
+    "actual": "Imported exact source authority changeCrowDay, expeditionView and inventory parsers in isolated synthetic rooms; 4 deterministic outcome branches × 3 legitimately held trait variants each head; validated canonical ownership, legal purchased traits, guest privacy, GM typed ration packing, stock and replay. No source modification except new local probe file.",
+    "browser": "Not rerun: execution computer had been replaced; previous browser binary absent, normal Playwright installer returned 403. No workaround or live user rooms accessed. Exact production artifact downloaded from GitHub Actions to verify index/vtt bytes only.",
+    "outcomes_per_head": 12,
+    "total_source_observations": 24,
+    "identical": true,
+    "probe_path": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.mjs",
+    "log_path": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.log"
+  },
+  "results": [
+    {
+      "variant": "none",
+      "owned": [],
+      "task": "forage",
+      "tier": 3,
+      "base": 1,
+      "expectedExtra": 0,
+      "actual": 1,
+      "control": 1,
+      "parts": 0,
+      "claimResults": [
+        4,
+        5,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "expert",
+      "owned": [
+        "trait-travel-3"
+      ],
+      "task": "forage",
+      "tier": 3,
+      "base": 1,
+      "expectedExtra": 1,
+      "actual": 1,
+      "control": 1,
+      "parts": 0,
+      "claimResults": [
+        4,
+        5,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "stack",
+      "owned": [
+        "trait-travel-3",
+        "trait-travel-6",
+        "trait-travel-9"
+      ],
+      "task": "forage",
+      "tier": 3,
+      "base": 1,
+      "expectedExtra": 2,
+      "actual": 1,
+      "control": 1,
+      "parts": 0,
+      "claimResults": [
+        4,
+        5,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "none",
+      "owned": [],
+      "task": "hunt",
+      "tier": 1,
+      "base": 0,
+      "expectedExtra": 0,
+      "actual": 0,
+      "control": 0,
+      "parts": 0,
+      "claimResults": [],
+      "ownerClaim": false
+    },
+    {
+      "variant": "expert",
+      "owned": [
+        "trait-travel-3"
+      ],
+      "task": "hunt",
+      "tier": 1,
+      "base": 0,
+      "expectedExtra": 0,
+      "actual": 0,
+      "control": 0,
+      "parts": 0,
+      "claimResults": [],
+      "ownerClaim": false
+    },
+    {
+      "variant": "stack",
+      "owned": [
+        "trait-travel-3",
+        "trait-travel-6",
+        "trait-travel-9"
+      ],
+      "task": "hunt",
+      "tier": 1,
+      "base": 0,
+      "expectedExtra": 0,
+      "actual": 0,
+      "control": 0,
+      "parts": 0,
+      "claimResults": [],
+      "ownerClaim": false
+    },
+    {
+      "variant": "none",
+      "owned": [],
+      "task": "hunt",
+      "tier": 2,
+      "base": 4,
+      "expectedExtra": 0,
+      "actual": 4,
+      "control": 4,
+      "parts": 0,
+      "claimResults": [
+        4,
+        8,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "expert",
+      "owned": [
+        "trait-travel-3"
+      ],
+      "task": "hunt",
+      "tier": 2,
+      "base": 4,
+      "expectedExtra": 1,
+      "actual": 4,
+      "control": 4,
+      "parts": 0,
+      "claimResults": [
+        4,
+        8,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "stack",
+      "owned": [
+        "trait-travel-3",
+        "trait-travel-6",
+        "trait-travel-9"
+      ],
+      "task": "hunt",
+      "tier": 2,
+      "base": 4,
+      "expectedExtra": 2,
+      "actual": 4,
+      "control": 4,
+      "parts": 0,
+      "claimResults": [
+        4,
+        8,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "none",
+      "owned": [],
+      "task": "hunt",
+      "tier": 3,
+      "base": 18,
+      "expectedExtra": 0,
+      "actual": 18,
+      "control": 18,
+      "parts": 6,
+      "claimResults": [
+        4,
+        10,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "expert",
+      "owned": [
+        "trait-travel-3"
+      ],
+      "task": "hunt",
+      "tier": 3,
+      "base": 18,
+      "expectedExtra": 1,
+      "actual": 18,
+      "control": 18,
+      "parts": 6,
+      "claimResults": [
+        4,
+        10,
+        4
+      ],
+      "ownerClaim": false
+    },
+    {
+      "variant": "stack",
+      "owned": [
+        "trait-travel-3",
+        "trait-travel-6",
+        "trait-travel-9"
+      ],
+      "task": "hunt",
+      "tier": 3,
+      "base": 18,
+      "expectedExtra": 2,
+      "actual": 18,
+      "control": 18,
+      "parts": 6,
+      "claimResults": [
+        4,
+        10,
+        4
+      ],
+      "ownerClaim": false
+    }
+  ],
+  "interpretation": "Safe forage base1, risky I base0, II base4, III base18+6 parts. Owned expert and stacked variants produce identical to no-trait, including no extra feed/food claim. Both versions correct tier I zero and base yield, owner claim refused, GM base claim/replay/privacy/portable parser intact. Prior issue now extends to safe forage and legitimate stacking. No browser assertion beyond prior separate evidence.",
+  "related_model": [
+    "R04.3",
+    "H03.4"
+  ],
+  "related_backlog": [
+    "HX-BL-237",
+    "HX-BL-239",
+    "HX-BL-095",
+    "HX-BL-238"
+  ],
+  "recommendation": "One source-bound per-qualifying-trait choice ration/feed, independent of animal parts, includes safe forage, no bonus for zero, 1 or 2 when qualifying. Keep exact inventory authority and no double debit/claim. Remains existing proposal requiring owner scope approval; no duplicate ticket.",
+  "score_change": null,
+  "production_changed": false,
+  "new_implementation": false
+}
