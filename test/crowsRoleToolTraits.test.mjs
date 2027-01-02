@@ -113,3 +113,24 @@ test('owner can choose pending Scout result during an existing camp draft withou
  let {room:r,hero}=fixture('scoutShelter');r=assign(r,hero,'scoutShelter');r=op(r,'crow-role-roll',{hero,roleRequestId:row(r).roleRequestId},false,own(r),()=>.99);r=op(r,'crow-camp-request');assert.ok(r);const draft=r.expedition.procedure.rest.draftId;
  const chosen=op(r,'crow-role-choose',{hero,choiceId:row(r).roleChoice.id,index:0},false,own(r),()=>{throw Error('reroll')});assert.ok(chosen);assert.equal(chosen.expedition.procedure.rest.draftId,draft);assert.equal(row(chosen).tier,3);
 });
+
+test('authenticated Scout selection commits one authoritative tier in GM and owner projections, including a camp draft',async()=>{
+ const {candidateRoom,nextRoom,roomView,roomHeroView}=await import('../scripts/vtt-preview/room-model.mjs'),{regionFixture}=await import('./helpers/region-fixture.mjs');
+ for(const index of [0,1]){
+  const {room:parts,hero,other:foreign}=fixture('scoutShelter'),ownerId=uuid(),foreignId=uuid(),ownerToken='a'.repeat(64),foreignToken='b'.repeat(64);
+  const map=regionFixture();map.ui.crowsEnabled=true;map.map.roads=[];map.map.rivers=[];map.map.crossings=[];map.map.biomeOverrideByHexKey={};
+  let r={...candidateRoom({save:map,position:{q:2,r:0},routes:[],marks:[],connectedOverview:true,pois:[]},new Set()),heroCards:parts.heroCards,inventory:parts.inventory,expedition:parts.expedition,roster:parts.roster,heroAccess:{revision:1,players:[{id:ownerId,name:'First',digest:ownerToken},{id:foreignId,name:'Second',digest:foreignToken}],assignments:{[hero]:[ownerId],[foreign]:[foreignId]}}};
+  const send=(r,op,fields={},who=ownerToken,random=()=>.99)=>nextRoom(r,{kind:'expedition',op,revision:r.state.revision,serial:r.expedition.procedure.serial,...fields},who==='master',{sharedHeroControl:true,heroAccessToken:who,digestMap:async x=>x,random});
+  r=await send(r,'crow-role',{hero,task:'scoutShelter',stat:'mind'});assert.ok(r);let rolls=0;r=await send(r,'crow-role-roll',{hero,roleRequestId:row(r).roleRequestId},ownerToken,()=>[.3,.3,.8,.8][rolls++]);assert.ok(r);assert.equal(rolls,4);
+  if(index===0){r=await send(r,'crow-camp-request',{},'master');assert.ok(r);}
+  const guest=async(r,token)=>(await roomHeroView(r,token,async x=>x,true)).expedition;
+  const stagedMaster=roomView(r,true).expedition,stagedOwner=await guest(r,ownerToken),stagedForeign=await guest(r,foreignToken);
+  const choiceId=row(r).roleChoice.id,draft=r.expedition.procedure.rest?.draftId;
+  assert.equal(stagedMaster.procedure.roles[0].roleChoice.selected,undefined);assert.equal(stagedOwner.procedureRoles[0].roleChoice.selected,undefined);assert.equal(stagedForeign.procedureRoles.length,0);
+  const chosen=await send(r,'crow-role-choose',{hero,choiceId,index},ownerToken,()=>{throw Error('choice rerolled')});assert.ok(chosen);
+  const gm=roomView(chosen,true).expedition,owner=await guest(chosen,ownerToken),unrelated=await guest(chosen,foreignToken);
+  for(const [roleView,heroView] of [[gm.procedure.roles[0],gm.heroes.find(h=>h.id===hero)],[owner.procedureRoles[0],owner.heroes.find(h=>h.id===hero)]]){assert.equal(roleView.roleChoice.selected,index);assert.equal(roleView.tier,index?3:1);assert.equal(heroView.roleChoicePending,undefined);assert.equal(heroView.roleOutcome,index?3:1);}
+  assert.equal(unrelated.procedureRoles.length,0);assert.equal(unrelated.heroes.find(h=>h.id===hero).roleOutcome,undefined);assert.equal(unrelated.heroes.find(h=>h.id===hero).roleChoicePending,undefined);assert.equal(chosen.expedition.procedure.rest?.draftId,draft);
+  assert.equal(await send(chosen,'crow-role-choose',{hero,choiceId,index}),null);
+ }
+});
