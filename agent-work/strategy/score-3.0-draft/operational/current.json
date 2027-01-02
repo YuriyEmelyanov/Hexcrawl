@@ -761,67 +761,7 @@
       }
     }
   ],
-  "latest_model_update": {
-    "scope": "Model governs analysis, development and acceptance before release; public promotion is distinct.",
-    "owner_instruction": "Sentinel_e50920d341d081918e19754399425366",
-    "new_assessment_refs": [
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-successor-gate.json",
-      "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-ci-attempt1-battle-scene-retest.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-private-history-fixture-gate.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-two-concurrency-corrections-gate.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-exact-green-gate.json",
-      "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-party-encounter-handoff-recheck.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-healing-potion-recheck.json",
-      "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.json"
-    ],
-    "scoped_progress": {
-      "accepted_604": {
-        "CROWS": {
-          "named_subcases": 12,
-          "from": {
-            "FAIL": 9,
-            "PARTIAL": 3
-          },
-          "to": {
-            "PASS": 12
-          },
-          "work_units": 7
-        },
-        "CLASSIC": "0 newly measured",
-        "channel": "verified_production"
-      },
-      "candidate_608": {
-        "CROWS": {
-          "named_subcases": 6,
-          "from": {
-            "FAIL": 3,
-            "PARTIAL": 3
-          },
-          "to": {
-            "PASS": 6
-          }
-        },
-        "CLASSIC": {
-          "named_subcases": 3,
-          "from": {
-            "FAIL": 1,
-            "PARTIAL": 2
-          },
-          "to": {
-            "PASS": 3
-          }
-        },
-        "gate": "ACCEPTED LOCAL + EXACT CI, owner-only private v5 verified",
-        "channel": "private_candidate_v5"
-      },
-      "gate": "Exact CI 1193/1193 units and 156/156 browser with independent acceptance; same owner-only private test stand v5 verified. Production unchanged, publication requires owner authorization."
-    },
-    "historical_full_profile": "Unchanged: full historical counts only, exact new subcase observations below. No new weighted score."
-  },
+  "latest_model_update": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits.json",
   "measurement_queue": {
     "purpose": "Explicit list of full cases not remeasured on latest verified/public and candidate source. All 171 full cases per profile still require complete exact-profile measurement before new aggregate; case-linked scoped evidence can prioritize work but does not replace full-profile cases.",
     "historical_not_run": {
@@ -1766,6 +1706,20 @@
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-crows-hunt-trait.json",
       "action": "Expanded exact-source 24-observation recheck on both #604 and #608: safe forage and risky I/II/III, none/Expert/stack. Nonzero yield ignores both traits; no bonus feed; tier I correctly zero. Existing proposal only; direct browser recheck blocked by lost browser binary. Include safe forage, stacking, owner action, source-bound receipt and capacity when approved. No source implementation, rating unchanged.",
       "recheck_evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.json"
+    },
+    {
+      "order": 6,
+      "work": "Guide and scout: equipment-triggered role test choice",
+      "profile": "CROWS",
+      "cases": [
+        "H03.2",
+        "H03.4",
+        "P02.2",
+        "H04.5"
+      ],
+      "state": "candidate_proposal_requires_owner_scope_approval",
+      "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits.json",
+      "action": "Exact-source 24-observation proof: existing Orienteering + Compass and I Spy + Spyglass trigger is ignored; 4 eligible across two versions consume 1 instead of 2 rolls and commit Tier I. Preserve secret guide choice and actor-owned scout choice; resolve only selected effect once. No new score or release change; browser acceptance required."
     }
   ],
   "working_rule": {
