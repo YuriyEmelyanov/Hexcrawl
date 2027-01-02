@@ -1140,16 +1140,58 @@ try {
     await master.locator('body[data-vtt-route-observed="true"]').waitFor();
     await Promise.all(watching.map(page => waitPosition(page, '0,0')));
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'attached'})));
-    await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
-    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
-    if(await highView.getAttribute('aria-pressed')!==originalHigh){
-      const guestPoll=routeGuest.waitForResponse(response=>isState(response)&&response.ok()&&response.request().method()==='GET');
-      await highView.click();
-      await master.waitForFunction(value=>document.querySelector('[data-vtt-overview-height]')?.getAttribute('aria-pressed')===value,originalHigh);
-      await guestPoll;
-    }
+    // Do not mistake the original three-step loop for the new single-step
+    // proposal, or advance while a guest still consumes the replay stream.
+    await routeGuest.waitForFunction(()=>{
+      const map=document.querySelector('#map'),line=map?.querySelector('polyline[data-proposal="5"]');
+      return map?.getAttribute('aria-busy')==='false'&&line?.getAttribute('points')?.trim().split(/\s+/).length===2;
+    });
+    // Restoring view height changes the authoritative route basis even when
+    // position, visibility mode and drawn cells look identical. An arbitrary
+    // successful GET may still be a cancellation snapshot with the old basis.
+    // Observe the actual guest response parsing + map replacement in this
+    // fixture only; the normal guest transport and renderer remain intact.
+    await routeGuest.evaluate(()=>{
+      const map=document.querySelector('#map'),json=Response.prototype.json,replace=map.replaceChildren;
+      let parsed;
+      Response.prototype.json=async function(...args){
+        const body=await json.apply(this,args);
+        const v=body?.view??body;
+        if(Number.isSafeInteger(v?.revision)&&Number.isSafeInteger(v?.routeBasis)&&Array.isArray(v.cells)&&Object.hasOwn(v,'visibilityMode'))parsed={revision:v.revision,routeBasis:v.routeBasis,proposal:v.proposal};
+        return body;
+      };
+      map.replaceChildren=function(...args){
+        const result=replace.apply(this,args);
+        if(parsed)window.__routeFixtureApplied={...parsed};
+        parsed=undefined;
+        return result;
+      };
+      window.__restoreRouteFixtureObserver=()=>{Response.prototype.json=json;delete map.replaceChildren;delete window.__routeFixtureApplied;delete window.__restoreRouteFixtureObserver;};
+    });
+    const masterStatePost=kind=>master.waitForResponse(response=>isState(response)&&response.ok()&&response.request().method()==='POST'&&response.request().postDataJSON()?.kind===kind);
+    let authority;
+    try{
+      const cancelled=masterStatePost('cancel');
+      await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
+      authority=(await (await cancelled).json()).view;
+      await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+      if(await highView.getAttribute('aria-pressed')!==originalHigh){
+        const restored=masterStatePost('set-overview-height');
+        await highView.click();
+        authority=(await (await restored).json()).view;
+        await master.waitForFunction(value=>document.querySelector('[data-vtt-overview-height]')?.getAttribute('aria-pressed')===value,originalHigh);
+      }
+      assert.equal(authority.proposal,null);
+      await routeGuest.waitForFunction(({revision,routeBasis})=>{
+        const applied=window.__routeFixtureApplied,map=document.querySelector('#map');
+        return applied?.revision>=revision&&applied.routeBasis===routeBasis&&applied.proposal===null&&map?.getAttribute('aria-busy')==='false'&&!!map.querySelector('[data-room-layer]')?.getScreenCTM();
+      },{revision:authority.revision,routeBasis:authority.routeBasis});
+    }finally{await routeGuest.evaluate(()=>window.__restoreRouteFixtureObserver?.());}
     await Promise.all([player, routeGuest].map(page => page.locator('[data-visibility-mode="remembered"]').waitFor()));
+    const actualProposal=routeGuest.waitForResponse(response=>isState(response)&&response.request().method()==='POST'&&response.request().postDataJSON()?.kind==='propose-route');
     await clickVttNeighbor(routeGuest,5);
+    const proposalResponse=await actualProposal,proposalCommand=proposalResponse.request().postDataJSON();
+    assert.equal(proposalCommand.routeBasis,authority.routeBasis);assert.deepEqual(proposalCommand.route,[5]);assert.equal(proposalResponse.status(),200);
     await master.locator('[data-vtt-proposal="5"]').waitFor();
     await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));

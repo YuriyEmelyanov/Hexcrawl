@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {freshR4,tab} from './crows-r4-fixture.mjs';
-import {dayBtn,rolePane,roleField,roleClose,selectRole,roleRow,rollRole,requestRest} from './crows-day-ui.mjs';
+import {dayBtn,rolePane,roleClose,selectRole,roleRow,rollRole,requestRest} from './crows-day-ui.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
+import {waitVttResume} from './vtt-start.mjs';
 for(const guideIndex of [0,1]){
  const compass=crypto.randomUUID(),spyglass=crypto.randomUUID(),spec=(name,owner,trait,item,id)=>({name,owner,traits:{mind:2,agility:2,purchasedTraits:[trait],spentXP:500,xp:500,restedXP:500,slotEntry2:id},items:[{id,name:item,quantity:1,gear:{width:1,stack:item==='Compass'?3:2,itemId:'crow-pt3-item-'+item.toLowerCase(),catalogue:item}}]});
  const {gm,guests:[a,b],close,errors}=await freshR4({heroSpecs:[spec('Ada',0,'trait-travel-2','Compass',compass),spec('Bram',1,'trait-travel-1','Spyglass',spyglass)],guestCount:2,guestViewport:{width:1363,height:936},clearWeather:true});
@@ -13,16 +14,16 @@ for(const guideIndex of [0,1]){
   await rolePane(b,['Bram']);await selectRole(b,'Bram','scoutShelter');await roleClose(b);
   await dayBtn(gm,'Роли').click();await dayBtn(a,'Роли').click();await dayBtn(b,'Роли').click();
   await gm.evaluate(sequence);await rollRole(a,'Ada');await roleRow(a,'Ada').locator('[data-crow-role-choice-waiting]').waitFor();
-  await choice(gm).locator('[data-crow-role-choice-index=1]').waitFor();assert.equal(await choice(a).count(),0);assert.equal(await choice(b).count(),0);assert.match(await choice(gm).innerText(),/4 \+ 4 = 10/);assert.match(await choice(gm).innerText(),/9 \+ 9 = 20/);
-  const old=await choice(gm).innerText();await gm.reload();await tab(gm,'hexcrawl');await dayBtn(gm,'Роли').click();await choice(gm).locator('[data-crow-role-choice-index=1]').waitFor();assert.equal(await choice(gm).innerText(),old);
-  await Promise.all([a.reload(),b.reload()]);for(const p of [a,b]){await tab(p,'hexcrawl');await p.locator('#map[aria-busy=false]').waitFor();await dayBtn(p,'Роли').click();}
+  await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(a).count(),0);assert.equal(await choice(b).count(),0);assert.match(await choice(gm).innerText(),/4 \+ 4 = 10/);assert.match(await choice(gm).innerText(),/9 \+ 9 = 20/);
+  const old=await choice(gm).innerText();await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await dayBtn(gm,'Роли').click();await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(gm).innerText(),old);
+  await Promise.all([a.reload(),b.reload()]);for(const p of [a,b]){await tab(p,'hexcrawl');await p.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});await dayBtn(p,'Роли').click();}
   await roleRow(a,'Ada').locator('[data-crow-role-choice-waiting]').waitFor();assert.equal(await choice(a).count(),0);
-  await choice(gm).locator('[data-crow-role-choice-index='+guideIndex+']').click();await choice(gm).waitFor({state:'detached'});
+  await choice(gm).locator('[data-crow-role-choice-index="'+guideIndex+'"]').click();await choice(gm).waitFor({state:'detached'});
   await roleRow(a,'Ada').getByText('Проверено · результат у мастера',{exact:true}).waitFor();
-  await gm.evaluate(sequence);await rollRole(b,'Bram');await choice(b).locator('[data-crow-role-choice-index=1]').waitFor();assert.equal(await choice(a).count(),0);assert.match(await choice(b).innerText(),/4 \+ 4 = 10/);assert.match(await choice(b).innerText(),/9 \+ 9 = 20/);
-  const scoutOptions=await choice(b).innerText();await b.reload();await tab(b,'hexcrawl');await dayBtn(b,'Роли').click();await choice(b).locator('[data-crow-role-choice-index=1]').waitFor();assert.equal(await choice(b).innerText(),scoutOptions);
+  await gm.evaluate(sequence);await rollRole(b,'Bram');await choice(b).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(a).count(),0);assert.match(await choice(b).innerText(),/4 \+ 4 = 10/);assert.match(await choice(b).innerText(),/9 \+ 9 = 20/);
+  const scoutOptions=await choice(b).innerText();await b.reload();await tab(b,'hexcrawl');await b.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});await dayBtn(b,'Роли').click();await choice(b).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(b).innerText(),scoutOptions);
   if(guideIndex===1){await requestRest(gm);await dayBtn(b,'Лагерь').click();await b.locator('[data-crow-role-choice]').waitFor();assert.equal(await choice(a).count(),0);}
-  const scoutIndex=1-guideIndex;await choice(b).locator('[data-crow-role-choice-index='+scoutIndex+']').click();await choice(b).waitFor({state:'detached'});
+  const scoutIndex=1-guideIndex;await choice(b).locator('[data-crow-role-choice-index="'+scoutIndex+'"]').click();await choice(b).waitFor({state:'detached'});
   if(guideIndex===1){await gm.locator('[data-crow-rest-plan-summary]').waitFor();await dayBtn(b,'Роли').click();await dayBtn(gm,'Роли').click();}
   await roleRow(b,'Bram').locator('.cp-role-result').filter({hasText:scoutIndex?'Ступень III':'Ступень I'}).waitFor();assert.equal(await choice(gm).count(),0);assert.deepEqual(errors,[]);
   console.log('PASS actual Guide GM-only choice '+guideIndex+' and own Scout choice '+scoutIndex+', both exact alternatives survive F5, foreign dice hidden');
@@ -38,6 +39,7 @@ for(const guideIndex of [0,1]){
   for(const p of [a,b])await p.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Без роли',exact:true}).waitFor();
   await rolePane(a,['Ada']);await selectRole(a,'Ada','normalRoute');await roleClose(a);
   await gm.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник',exact:true}).waitFor();
+  await a.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник',exact:true}).waitFor();await a.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});
   await clickVttNeighbor(a,3);await gm.locator('[data-hexcrawl-local-tab=movement]').click();await gm.locator('[data-vtt-confirm]:enabled').click();
   await gm.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник · без броска',exact:true}).waitFor();
   assert.equal(await gm.locator('[data-vtt-party="2,0"]').count(),1);await gm.getByText('Роли готовы · подтвердите путь.',{exact:true}).waitFor();
