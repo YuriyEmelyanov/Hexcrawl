@@ -455,6 +455,76 @@ async function waitForUnavailableInvite(page, navigate, loopback) {
   assert.ok(await page.locator('#movement').isDisabled());
 }
 
+// Temporary CI diagnostics for the cross-room chat failure. Only installed
+// on the new room's GM and guest, never in the application or old-room flow.
+// All captured messages/identities belong to this synthetic fixture.
+function installRoomSwitchChatTrace() {
+  const rows = [], panels = new WeakMap();
+  let ordinal = 0, lastPanel;
+  const panelId = panel => {
+    if (!panel) return null;
+    if (!panels.has(panel)) panels.set(panel, ++ordinal);
+    return panels.get(panel);
+  };
+  const snapshot = () => {
+    const panel = document.querySelector('details.vtt-chat');
+    const button = panel?.querySelector('[data-message] button');
+    return {panel:panelId(panel), visible:!!panel?.getClientRects().length,
+      selectedTab:document.querySelector('[role=tab][aria-selected=true]')?.getAttribute('data-vtt-tab'),
+      heroReady:!!document.querySelector('#hero-player-name')?.textContent?.match(/^(Вы|You):/),
+      profileReady:!!document.querySelector('[data-profile]:not([hidden])'),
+      disabled:button?.disabled, input:panel?.querySelector('[name=message]')?.value,
+      status:panel?.querySelector('p[role=status]')?.textContent,
+      liveRows:[...panel?.querySelectorAll('ol > li')??[]].map(row=>row.textContent)};
+  };
+  const record = (kind, fields={}) => {
+    rows.push({kind, clock:Date.now(), performance:performance.now(), ...fields});
+    if (rows.length > 180) rows.shift();
+  };
+  window.vttRoomSwitchChatTrace = {rows, snapshot, mark:label=>record('readiness',{label,...snapshot()})};
+  const observePanel = () => {
+    const panel = document.querySelector('details.vtt-chat');
+    if (panel === lastPanel) return;
+    const previous = panelId(lastPanel);
+    lastPanel = panel;
+    record('mount',{previous,...snapshot()});
+  };
+  new MutationObserver(observePanel).observe(document,{subtree:true,childList:true});
+  observePanel();
+  document.addEventListener('submit', event => {
+    if (event.target?.matches?.('[data-message]')) record('submit',snapshot());
+  },true);
+  const NativeRequest = window.Request;
+  window.Request = new Proxy(NativeRequest,{construct(target,args,newTarget) {
+    const request = Reflect.construct(target,args,newTarget);
+    if (new URL(request.url).searchParams.get('view') !== 'chat') return request;
+    let action;
+    try { if (typeof args[1]?.body === 'string') action=JSON.parse(args[1].body); } catch { /* diagnostic only */ }
+    const details = {method:request.method, client:request.headers.get('x-vtt-chat-client'),
+      action:action?.kind, requestId:action?.requestId, text:action?.text??action?.action?.text,
+      panel:panelId(document.querySelector('details.vtt-chat'))};
+    record('request',details);
+    if (request.method==='POST') request.signal.addEventListener('abort',()=>record('request-abort',details),{once:true});
+    return request;
+  }});
+  const responseDetails = data => data?.profile&&Array.isArray(data.events)
+    ? {cursor:data.cursor, serverClock:data.guestChatClock, events:data.events.map(({kind,text,eventId,at,sequence})=>({kind,text,eventId,at,sequence}))}
+    : data?.eventId || data?.error ? {eventId:data.eventId, ok:data.ok, error:data.error, code:data.code} : null;
+  const makeJson = Response.json;
+  Response.json = function(data, init) {
+    const details=responseDetails(data);
+    if (details) record('authority-response',{status:init?.status??200,...details});
+    return makeJson.call(this,data,init);
+  };
+  const readJson = Response.prototype.json;
+  Response.prototype.json = async function(...args) {
+    const data=await readJson.apply(this,args);
+    const details=responseDetails(data);
+    if(details) record('received-response',{status:this.status,...details});
+    return data;
+  };
+}
+
 async function changeGuestRoom(guest, invitation) {
   const previousDocument = await guest.evaluate(() => {
     const marker = crypto.randomUUID();
@@ -896,12 +966,23 @@ try {
     const abandoned = 'Сообщение из закрытой комнаты';
     await sendChat(guest, abandoned);
     const closedAt = Date.now();
+    await differentMaster.evaluate(installRoomSwitchChatTrace);
+    await guest.context().addInitScript(installRoomSwitchChatTrace);
     await changeGuestRoom(guest, differentInvite);
     await waitPosition(guest, '0,1');
     await Promise.all([guest, differentMaster].map(page => setChatOpen(page, true)));
     const inDifferentRoom = 'Контрольное сообщение в другой комнате';
-    await sendChat(guest, inDifferentRoom);
-    await chatRow(differentMaster, inDifferentRoom).waitFor();
+    for (const page of [guest,differentMaster]) await page.evaluate(()=>window.vttRoomSwitchChatTrace.mark('before-control-send'));
+    try {
+      await sendChat(guest, inDifferentRoom);
+      await chatRow(differentMaster, inDifferentRoom).waitFor();
+    } finally {
+      for (const [role,page] of [['guest',guest],['master',differentMaster]]) {
+        console.log('Room-switch chat diagnostic',role,JSON.stringify(await page.evaluate(()=>({
+          state:window.vttRoomSwitchChatTrace?.snapshot(), trace:window.vttRoomSwitchChatTrace?.rows
+        })).catch(error=>({diagnosticError:String(error)}))));
+      }
+    }
     assert.equal(await chatRow(differentMaster, abandoned).count(), 0);
     assert.equal(await chatRow(guest, abandoned).count(), 0);
 
