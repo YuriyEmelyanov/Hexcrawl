@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T08:16:14.985Z",
+  "scope": "Two owner-approved Crows scopes only. No Classic or full score credit. Private v7, production consent only v6.",
+  "base": {
+    "main": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+    "tree": "a92096acea1358d4fc8054abe5a867d916a06101"
+  },
+  "candidate": {
+    "pr": 609,
+    "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
+    "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
+    "local": "c12f06bc4ee9b7e01e81180e6a8535898fdf2fdf",
+    "draft": true,
+    "runtime_equivalent_to": "6e422128d4482f9407c62a1573edcda0be49dadc"
+  },
+  "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-this-way-blessed-v7-browser-gate.json",
+  "actual": {
+    "this_way": {
+      "run": 53270728695,
+      "job": 164970506115,
+      "head": "c4c0b82c483f91a22be88ecabe184478092d3eeb",
+      "status": "PASS all three actual scenarios: low and high choices, predeclared owner intent, private award, exact route and portable receipt, matched guest screens before actual departure."
+    },
+    "blessed": {
+      "run": 53269801527,
+      "job": 164967510956,
+      "status": "PASS actual GM + two guests, both expiration boundaries, manual exception, reload."
+    },
+    "old_role_lost": {
+      "run": 53268855586,
+      "job": 164964531197,
+      "status": "Both scripts PASS; later This Way fixture-only correction not a runtime change."
+    }
+  },
+  "local": "1262/1262 full unit and TSC/build on byte-identical runtime; independent combined focused 165/165 and 111/111; test-only successor independent ACCEPT.",
+  "mandatory_ci": "pending",
+  "stand": "v6 unchanged, deploy v7 only after mandatory exact green.",
+  "production_credit": false
+}
