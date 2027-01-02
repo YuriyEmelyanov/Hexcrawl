@@ -24,16 +24,31 @@ const guestOffset=async(p,dx,dy)=>{
 };
 const getRations=async(p,name)=>(await heroBundle(p,name)).items.filter(x=>x.gear?.itemId==='crow-pt3-item-ration').reduce((n,x)=>n+x.quantity,0);
 const privateSelectors='[data-crow-navigation-private],[data-crow-lost-route],[data-crow-navigation-plan],[data-crow-navigation-recover],[data-party-decision=route],[data-crow-lost-actual-route],[data-crow-lost-next-hex],[data-crow-lost-edit]';
-async function publicMorning(p){
+async function publicMorning(p,name){
  await tab(p,'hexcrawl');await dayBtn(p,'Роли').click();
- return p.evaluate(()=>({
-  position:document.querySelector('#position')?.value,
-  cells:[...document.querySelectorAll('#map [data-cell]')].map(e=>e.getAttribute('data-cell')).sort(),
-  roleRows:[...document.querySelectorAll('[data-crow-role-row]')].map(e=>e.innerText),
-  widget:[...document.querySelectorAll('[data-party-travel-meta], [data-party-travel-modifiers]')].filter(e=>e.getClientRects().length).map(e=>e.innerText),
-  range:[...document.querySelectorAll('[data-vtt-next-hex],[data-vtt-next-blocked]')].map(e=>[e.getAttribute('data-vtt-next-hex'),e.getAttribute('data-vtt-next-blocked')]).sort(),
-  secret:document.querySelectorAll('[data-crow-navigation-private],[data-crow-lost-route],[data-crow-navigation-plan],[data-crow-navigation-recover],[data-party-decision=route],[data-crow-lost-actual-route],[data-crow-lost-next-hex],[data-crow-lost-edit]').length
- }));
+ const screen=await p.waitForFunction(name=>{
+  // The Guide's +1 is visible before the Scout's assignment reaches the
+  // other guest. Await both actual public pace widgets, not merely +1 or
+  // the owner's role row, and capture the complete screen in that same read.
+  const panel=document.querySelector('[data-party-panel-status]'),compact=document.querySelector('.jr-crows-widget');
+  const visible=(root,selector)=>[...(root?.querySelectorAll(selector)??[])].find(e=>e.getClientRects().length);
+  const panelMeta=visible(panel,'[data-party-travel-meta]'),compactMeta=visible(compact,'[data-party-travel-meta]');
+  const panelMods=visible(panel,'[data-party-travel-modifiers]'),compactMods=visible(compact,'[data-party-travel-modifiers]');
+  if(!/EN 4→3\s*$/.test(panelMeta?.innerText??'')||!/EN 3\s*$/.test(compactMeta?.innerText??'')||panelMods?.innerText.trim()!=='Роли (план) +1'||compactMods?.innerText.trim()!=='Роли (план) +1')return false;
+  const roleRows=[...document.querySelectorAll('[data-crow-role-row]')].map(e=>e.innerText);
+  const expected=name==='Ada'?'Ada\tОбычный путь\t+1 гекс':'Bram\tРазведать опасности\tEN пути −1';
+  if(roleRows.length!==1||roleRows[0]!==expected)return false;
+  if(document.querySelector('#map')?.getAttribute('aria-busy')!=='false'||!document.querySelector('#map [data-room-layer]')?.getScreenCTM())return false;
+  return {
+   position:document.querySelector('#position')?.value,
+   cells:[...document.querySelectorAll('#map [data-cell]')].map(e=>e.getAttribute('data-cell')).sort(),
+   roleRows,
+   widget:[...document.querySelectorAll('[data-party-travel-meta], [data-party-travel-modifiers]')].filter(e=>e.getClientRects().length).map(e=>e.innerText),
+   range:[...document.querySelectorAll('[data-vtt-next-hex],[data-vtt-next-blocked]')].map(e=>[e.getAttribute('data-vtt-next-hex'),e.getAttribute('data-vtt-next-blocked')]).sort(),
+   secret:document.querySelectorAll('[data-crow-navigation-private],[data-crow-lost-route],[data-crow-navigation-plan],[data-crow-navigation-recover],[data-party-decision=route],[data-crow-lost-actual-route],[data-crow-lost-next-hex],[data-crow-lost-edit]').length
+  };
+ },name);
+ return screen.jsonValue();
 }
 async function run(lost){
  const {gm,guests:[a,b],errors,close,relay}=await freshR4({map:mapFixture(),heroSpecs:[{name:'Ada',owner:0,rations:2,traits:{mind:0,agility:0}},{name:'Bram',owner:1,rations:2}],guestCount:2,clearWeather:true});
@@ -96,10 +111,9 @@ async function run(lost){
   await roleRow(gm,'Ada').getByText(lost?'Восстановить ориентировку':'Обычный путь',{exact:true}).waitFor();
   await roleRow(gm,'Bram').getByText('Разведать опасности',{exact:true}).waitFor();
   await roleRow(a,'Ada').getByText('Обычный путь',{exact:true}).waitFor();await roleRow(b,'Bram').getByText('Разведать опасности',{exact:true}).waitFor();
-  // Give both guest views the same post-assignment authority observation.
-  await a.waitForFunction(()=>[...document.querySelectorAll('[data-party-travel-modifiers]')].some(e=>e.textContent.includes('+1')));
-  await b.waitForFunction(()=>[...document.querySelectorAll('[data-party-travel-modifiers]')].some(e=>e.textContent.includes('+1')));
-  const before=await Promise.all([publicMorning(a),publicMorning(b)]);
+  // Both independent guests must display the same authoritative public
+  // Guide +1 and Scout EN−1 before comparing hidden Lost conditions.
+  const before=await Promise.all([publicMorning(a,'Ada'),publicMorning(b,'Bram')]);
   stage='private guide recovery and guest plan';
   // The encounter decision resolves the safe role predecessors and the
   // private actual Guide check. Skip encounters in both branches, keeping
@@ -112,7 +126,7 @@ async function run(lost){
    await day(gm).locator('.cp-check').nth(i).waitFor();
   }
   await gm.evaluate(()=>{Math.random=()=>.999});
-  const after=await Promise.all([publicMorning(a),publicMorning(b)]);
+  const after=await Promise.all([publicMorning(a,'Ada'),publicMorning(b,'Bram')]);
   for(const p of [a,b])assert.equal(await p.locator(privateSelectors).count(),0);
   if(lost){
    await dayBtn(gm,'Роли').click();await gm.locator('[data-crow-navigation-recovery]').filter({hasText:'I'}).waitFor();
