@@ -4,8 +4,13 @@ import {freshR4,tab} from './crows-r4-fixture.mjs';
 import {dayBtn,rolePane,roleClose,selectRole,roleRow,rollRole,requestRest} from './crows-day-ui.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import {waitVttResume} from './vtt-start.mjs';
+import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 const guestReady=async(p)=>{await tab(p,'hexcrawl');await p.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});};
 const selectedRole=(p,name,index)=>roleRow(p,name).getByRole('cell').last().getByText(new RegExp('^Ступень '+(index?'III':'I')+'(?:\\s|$)'));
+const guestPartyAt=(p,q,r)=>p.waitForFunction(({q,r,x,y})=>{
+ const map=document.querySelector('#map'),marker=map?.querySelector('[data-party]');
+ return map?.getAttribute('aria-busy')==='false'&&marker?.getClientRects().length>0&&!marker.hasAttribute('data-vtt-party-moving')&&Number(marker.getAttribute('cx'))===x&&Number(marker.getAttribute('cy'))===y&&document.querySelector('#position')?.value===q+','+r;
+},{q,r,...toPixel(q,r)});
 const selectedToken=(p,name,group,index)=>p.locator('.jr-crows-widget').getByRole('button',{name:name+' · '+group+' · '+(index?'III':'I'),exact:true});
 async function exportRecovery(gm,timeout=18000){
  await gm.locator('[role=tab][data-vtt-tab=settings]').click({timeout});const [file]=await Promise.all([gm.waitForEvent('download',{timeout}),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера',exact:true}).click({timeout})]);
@@ -80,9 +85,9 @@ for(const guideIndex of [0,1]){
 // It commits the safe result before travel, without a fictitious roll or new guest choice.
 {
  const id=crypto.randomUUID();
- const {gm,guests:[a,b],close,errors}=await freshR4({heroSpecs:[{name:'Ada',owner:0,traits:{mind:2,purchasedTraits:['trait-travel-2'],spentXP:500,xp:500,restedXP:500,slotEntry2:id},items:[{id,name:'Compass',quantity:1,gear:{width:1,stack:3,itemId:'crow-pt3-item-compass',catalogue:'Compass'}}]},{name:'Bram',owner:1}],guestCount:2,guestViewport:{width:1363,height:936},clearWeather:true});
+ const {gm,guests:[a,b],close,errors,relay}=await freshR4({heroSpecs:[{name:'Ada',owner:0,traits:{mind:2,purchasedTraits:['trait-travel-2'],spentXP:500,xp:500,restedXP:500,slotEntry2:id},items:[{id,name:'Compass',quantity:1,gear:{width:1,stack:3,itemId:'crow-pt3-item-compass',catalogue:'Compass'}}]},{name:'Bram',owner:1}],guestCount:2,guestViewport:{width:1363,height:936},clearWeather:true});
  try{
-  for(const p of [a,b])await p.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Без роли',exact:true}).waitFor();
+  for(const p of [a,b]){await p.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Без роли',exact:true}).waitFor();await guestPartyAt(p,2,0);}
   await rolePane(a,['Ada']);await selectRole(a,'Ada','normalRoute');await roleClose(a);
   await gm.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник',exact:true}).waitFor();
   await a.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник',exact:true}).waitFor();await a.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});
@@ -91,8 +96,18 @@ for(const guideIndex of [0,1]){
   assert.equal(await gm.locator('[data-vtt-party="2,0"]').count(),1);await gm.getByText('Роли готовы · подтвердите путь.',{exact:true}).waitFor();
   await a.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник · без броска',exact:true}).waitFor();
   await b.reload();await guestReady(b);await b.locator('.jr-crows-widget').getByRole('button',{name:'Ada · Проводник',exact:true}).waitFor();
-  for(const p of [a,b]){assert.equal(await p.locator('[data-crow-role-choice]:visible').count(),0);assert.equal(await p.locator('[data-crow-role-choice-waiting]:visible').count(),0);}
-  await gm.evaluate(()=>{Math.random=()=>.99});await gm.locator('[data-vtt-confirm]:enabled').click();await gm.locator('[data-vtt-party="1,0"]').waitFor();for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#position')?.value==='1,0'||document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party')==='1,0');assert.deepEqual(errors,[]);
+  for(const p of [a,b]){await guestPartyAt(p,2,0);assert.equal(await p.locator('[data-crow-role-choice]:visible').count(),0);assert.equal(await p.locator('[data-crow-role-choice-waiting]:visible').count(),0);}
+  // The region fixture starts in the anchored village at public (2,0).
+  // Its off-road west step leaves the anchor: the server's new connected
+  // knowledge fragment projects actual (1,0) as guest-local (0,0). This is
+  // the existing accepted crows-folio arrival rule, not a second map or Lost.
+  await gm.evaluate(()=>{Math.random=()=>.99});await gm.locator('[data-vtt-confirm]:enabled').click();await gm.locator('[data-vtt-party="1,0"]').waitFor();
+  for(const p of [a,b]){
+   await guestPartyAt(p,0,0);await p.locator('.jr-crows-widget').getByRole('img',{name:/Пройдено 1 \/ 3 · Осталось 2/i}).waitFor();await p.locator('#map [data-proposal]').waitFor({state:'detached'});
+  }
+  assert.equal(relay.commands.filter(c=>c.kind==='propose-route'&&c.status===200).length,1);
+  const arrived=await exportRecovery(gm),guide=arrived.expedition.procedure.roles.find(r=>r.task==='normalRoute');assert.deepEqual(arrived.state.position,{q:1,r:0});assert.equal(arrived.state.proposal,null);assert.equal(arrived.expedition.day.spent,1);assert.equal(guide.tier,3);assert.equal(guide.faces,undefined);assert.equal(guide.roleChoice,undefined);assert.notEqual(arrived.expedition.navigation?.lost,true);
+  console.log('SAFE GUIDE ARRIVAL',JSON.stringify({revision:arrived.state.revision,master:arrived.state.position,owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),proposalCommands:relay.commands.filter(c=>c.kind==='propose-route')}));assert.deepEqual(errors,[]);
   console.log('PASS direct safe Guide route preflight, no choice/dice and second confirmation moves');
- }catch(error){console.log('SAFE GUIDE FAILURE',JSON.stringify({gm:await diagnostics(gm,'gm'),owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),errors,authority:await authoritativeDiagnostics(gm)}));throw error;}finally{await close();}
+ }catch(error){console.log('SAFE GUIDE FAILURE',JSON.stringify({gm:await diagnostics(gm,'gm'),owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),commands:relay.commands.slice(-15),errors,authority:await authoritativeDiagnostics(gm)}));throw error;}finally{await close();}
 }
