@@ -34,6 +34,8 @@ function fromBattle(room,npc,card){
  if(Number.isInteger(stats.stamina)&&stats.stamina>=0&&stats.stamina<=9999){crow.stamina=stats.stamina;crow.maxStamina=Math.max(crow.maxStamina,stats.stamina);}
  for(const field of ['mind','agility','strength'])if(Number.isInteger(stats[field])&&stats[field]>=-1&&stats[field]<=9999)crow[field]=stats[field];
  for(const c of crowConditionIds)crow[c]=conditions.includes(c)?1:0;
+ // A duration exception only belongs to an active, unbroken blessing.
+ if(crow.Blessed!==1)delete crow.blessedManual;
  let inventory=room.inventory;
  if(Number.isInteger(stats.ad)&&stats.ad>=0){let left=stats.ad;
   if(crow.maxAd!==undefined){crow.ad=Math.min(crow.maxAd,left);left-=crow.ad;}

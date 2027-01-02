@@ -66,6 +66,7 @@ export function readCrow(value:unknown): Crow | null {
       out[k] = v;
       continue;
     }
+    if(k==='blessedManual'){if(v!==0&&v!==1)return null;if(v===1){if(x.Blessed!==1)return null;out.blessedManual=1;}continue;}
     if(k==='purchasedTraits'){
       if(!Array.isArray(v)||v.length>276||!v.every(id=>typeof id==='string'))return null;
       out.purchasedTraits=[...v];continue;

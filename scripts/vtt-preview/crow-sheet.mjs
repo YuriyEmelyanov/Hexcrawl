@@ -622,6 +622,16 @@ export function createCrowSheet(host, ru) {
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
   }
+  const blessedDuration=document.createElement('label'),blessedManual=document.createElement('input');
+  blessedManual.type='checkbox';blessedManual.dataset.crowField='crow.blessedManual';
+  blessedDuration.append(blessedManual,document.createTextNode(tr('Благословение: особая длительность (по решению мастера)','Blessed: special duration (GM adjudicates)')));
+  blessedDuration.title=tr('Обычно действует до конца хода подземелья. Отметьте только если правило задаёт иную длительность.','Normally lasts until the end of a dungeon turn. Check only when a rule specifies another duration.');
+  inputs.set('blessedManual',blessedManual);states.append(blessedDuration);
+  function refreshBlessedDuration(){
+    blessedDuration.hidden=!inputs.get('Blessed').checked||(!carrying?.master&&!blessedManual.checked);
+    blessedManual.disabled=!carrying?.master||inputs.get('Blessed').disabled;
+    if(!inputs.get('Blessed').checked)blessedManual.checked=false;
+  }
   states.append(traitEffects);
   const causes=ru?['Без раны','Обычная','Голод','Истощение']:['No wound','Ordinary','Hunger','Exhaustion'];
   for(let slot=1;slot<=10;slot++){
@@ -2049,6 +2059,7 @@ export function createCrowSheet(host, ru) {
   }
 
   function refreshSummary() {
+    refreshBlessedDuration();
     refreshArmorSummary();
     const background = inputs.get('background').value;
     const current = {...confirmed,speed:inputs.get('speed').valueAsNumber};
@@ -2147,6 +2158,7 @@ export function createCrowSheet(host, ru) {
         if (input.type === 'checkbox') input.checked = value === 1;
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
+      refreshBlessedDuration();
       setVillageName(villageName);
       renderStock();renderProgression();
     },
@@ -2192,7 +2204,7 @@ export function createCrowSheet(host, ru) {
     setInventory(model) {
       if(carrying?.id!==model?.id){placesNav.replaceChildren();actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;magicPicker=false;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.dungeonInside,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
-      carrying=model;
+      carrying=model;refreshBlessedDuration();
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;renderMiasma();refreshPack();}
     },
@@ -2291,6 +2303,7 @@ export function createCrowSheet(host, ru) {
       village.disabled = disabled;
       openVillage.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled&&!inlineAllowed;
+      refreshBlessedDuration();
       refreshCompact();
       for(const picker of rulePickers)picker.disabled=disabled&&!inlineAllowed;
       renderExpertise();
