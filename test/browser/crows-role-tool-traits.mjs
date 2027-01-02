@@ -6,50 +6,64 @@ import {clickVttNeighbor} from './vtt-movement.mjs';
 import {waitVttResume} from './vtt-start.mjs';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 const guestReady=async(p)=>{await tab(p,'hexcrawl');await p.locator('#map[aria-busy=false] [data-room-layer]').waitFor({state:'attached'});};
-const selectedRole=(p,name,index)=>roleRow(p,name).getByRole('cell').last().getByText(new RegExp('^Ступень '+(index?'III':'I')+'(?:\\s|$)'));
+const selectedRole=(p,name,high)=>roleRow(p,name).getByRole('cell').last().getByText(new RegExp('^Ступень '+(high?'III':'I')+'(?:\\s|$)'));
 const guestPartyAt=(p,q,r)=>p.waitForFunction(({q,r,x,y})=>{
  const map=document.querySelector('#map'),marker=map?.querySelector('[data-party]');
  return map?.getAttribute('aria-busy')==='false'&&marker?.getClientRects().length>0&&!marker.hasAttribute('data-vtt-party-moving')&&Number(marker.getAttribute('cx'))===x&&Number(marker.getAttribute('cy'))===y&&document.querySelector('#position')?.value===q+','+r;
 },{q,r,...toPixel(q,r)});
-const selectedToken=(p,name,group,index)=>p.locator('.jr-crows-widget').getByRole('button',{name:name+' · '+group+' · '+(index?'III':'I'),exact:true});
+const selectedToken=(p,name,group,high)=>p.locator('.jr-crows-widget').getByRole('button',{name:name+' · '+group+' · '+(high?'III':'I'),exact:true});
+// The two role trials are synchronous, from the same dice call site. A
+// persistent global counter also counts unrelated transport/UI RNG; bucket
+// by call stack and clear between microtasks, then verify both exact trials.
+const sequence=()=>{const buckets=new Map();let clear=false;window.__traitOriginalRandom=Math.random;Math.random=()=>{
+ if(!clear){clear=true;queueMicrotask(()=>{buckets.clear();clear=false;});}
+ const key=new Error().stack?.split('\n').slice(2,7).join('\n'),i=buckets.get(key)??0;buckets.set(key,i+1);return [.3,.3,.8,.8][i%4];
+};};
+const restoreRandom=gm=>gm.evaluate(()=>{Math.random=window.__traitOriginalRandom;delete window.__traitOriginalRandom;});
+const optionFor=(choice,high)=>choice.locator('[data-crow-role-choice-index]').filter({hasText:high?/9 \+ 9 = 20 · Ступень III$/:/4 \+ 4 = 10 · Ступень I$/});
+async function optionIndex(choice,high){
+ const option=optionFor(choice,high);await option.waitFor();assert.equal(await option.count(),1);const index=Number(await option.getAttribute('data-crow-role-choice-index'));assert.ok(index===0||index===1);return index;
+}
+async function assertPair(choice){assert.equal(await choice.locator('[data-crow-role-choice-index]').count(),2);assert.notEqual(await optionIndex(choice,false),await optionIndex(choice,true));}
+
 async function exportRecovery(gm,timeout=18000){
  await gm.locator('[role=tab][data-vtt-tab=settings]').click({timeout});const [file]=await Promise.all([gm.waitForEvent('download',{timeout}),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера',exact:true}).click({timeout})]);
  return JSON.parse(await readFile(await file.path(),'utf8')).vttMaster.snapshot.recovery;
 }
-async function savedSelection(gm,hero,index,{camp=false}={}){
+async function savedSelection(gm,hero,index,high,{camp=false}={}){
  const snapshot=await exportRecovery(gm);
- const role=snapshot.expedition.procedure.roles.find(r=>r.hero===hero);assert.ok(role);assert.equal(role.roleChoice.selected,index);assert.equal(role.tier,index?3:1);assert.deepEqual(role.faces,index?[9,9]:[4,4]);
+ const role=snapshot.expedition.procedure.roles.find(r=>r.hero===hero);assert.ok(role);assert.equal(role.roleChoice.selected,index);assert.equal(role.tier,high?3:1);assert.deepEqual(role.faces,high?[9,9]:[4,4]);assert.deepEqual(role.roleChoice.options.map(o=>({tier:o.tier,faces:o.faces,total:o.total})).sort((a,b)=>a.tier-b.tier),[{tier:1,faces:[4,4],total:10},{tier:3,faces:[9,9],total:20}]);
  console.log('SAVED ROLE',JSON.stringify({revision:snapshot.state?.revision,position:snapshot.state?.position,task:role.task,index:role.roleChoice.selected,tier:role.tier,faces:role.faces,navigation:snapshot.expedition.navigation?.lost,rest:snapshot.expedition.procedure.rest?.phase}));
  await tab(gm,'hexcrawl');if(camp)await gm.locator('[data-crows-day-workspace][data-crows-day-page=camp] [data-crow-rest-plan-summary]').waitFor();else await dayBtn(gm,'Роли').click();
  return snapshot;
 }
 async function authoritativeDiagnostics(gm){try{const r=await exportRecovery(gm,5000);return {revision:r.state?.revision,position:r.state?.position,roles:r.expedition?.procedure?.roles.map(x=>({hero:x.hero,task:x.task,tier:x.tier,choice:x.roleChoice?.selected,options:x.roleChoice?.options?.map(o=>({tier:o.tier,faces:o.faces,total:o.total}))})),navigation:r.expedition?.navigation,rest:r.expedition?.procedure?.rest?.phase};}catch(e){return {error:String(e)};}}
 async function diagnostics(p,label){return p.evaluate(label=>({label,position:document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party')??document.querySelector('#position')?.value,page:document.querySelector('[data-crows-day-workspace]')?.getAttribute('data-crows-day-page'),roles:[...document.querySelectorAll('[data-crow-role-row]')].map(x=>x.innerText),choices:[...document.querySelectorAll('[data-crow-role-choice]')].map(x=>({hero:x.getAttribute('data-crow-role-choice'),text:x.innerText})),tokens:[...document.querySelectorAll('.jr-crows-widget [data-party-role]')].map(x=>x.getAttribute('aria-label')),status:document.querySelector('[data-party-status-host]')?.innerText,error:document.querySelector('[role=alert]')?.innerText,body:document.body.innerText.slice(0,2000)}),label).catch(e=>({label,error:String(e)}));}
-for(const guideIndex of [0,1]){
+for(const guideHigh of [0,1]){
  const compass=crypto.randomUUID(),spyglass=crypto.randomUUID(),spec=(name,owner,trait,item,id)=>({name,owner,traits:{mind:2,agility:2,purchasedTraits:[trait],spentXP:500,xp:500,restedXP:500,slotEntry2:id},items:[{id,name:item,quantity:1,gear:{width:1,stack:item==='Compass'?3:2,itemId:'crow-pt3-item-'+item.toLowerCase(),catalogue:item}}]});
  const {gm,guests:[a,b],close,errors,relay}=await freshR4({heroSpecs:[spec('Ada',0,'trait-travel-2','Compass',compass),spec('Bram',1,'trait-travel-1','Spyglass',spyglass)],guestCount:2,guestViewport:{width:1363,height:936},clearWeather:true});
  const choice=p=>p.locator('[data-crow-role-choice]:visible');
- const sequence=()=>{let i=0;Math.random=()=>[.3,.3,.8,.8][i++%4]};let stage='assign';
+ let stage='assign';
  try{
   for(const p of [a,b])await p.locator('.jr-crows-widget').getByRole('button',{name:'Bram · Без роли',exact:true}).waitFor();
   await rolePane(a,['Ada']);await selectRole(a,'Ada','shortcut');await roleClose(a);
   await rolePane(b,['Bram']);await selectRole(b,'Bram','scoutShelter');await roleClose(b);
   await dayBtn(gm,'Роли').click();await dayBtn(a,'Роли').click();await dayBtn(b,'Роли').click();
   await gm.evaluate(sequence);await rollRole(a,'Ada');await roleRow(a,'Ada').locator('[data-crow-role-choice-waiting]').waitFor();
-  await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(a).count(),0);assert.equal(await choice(b).count(),0);assert.match(await choice(gm).innerText(),/4 \+ 4 = 10/);assert.match(await choice(gm).innerText(),/9 \+ 9 = 20/);
+  await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();await assertPair(choice(gm));await restoreRandom(gm);assert.equal(await choice(a).count(),0);assert.equal(await choice(b).count(),0);
   const old=await choice(gm).innerText();await gm.reload();await waitVttResume(gm);await tab(gm,'hexcrawl');await dayBtn(gm,'Роли').click();await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(gm).innerText(),old);
   await Promise.all([a.reload(),b.reload()]);for(const p of [a,b]){await guestReady(p);await dayBtn(p,'Роли').click();}
   await roleRow(a,'Ada').locator('[data-crow-role-choice-waiting]').waitFor();await roleRow(b,'Bram').getByText(/Ожидает:/).waitFor();assert.equal(await choice(a).count(),0);assert.equal(await choice(b).count(),0);
-  stage='GM Guide selects '+guideIndex;const guideHero=await choice(gm).getAttribute('data-crow-role-choice');
-  await choice(gm).locator('[data-crow-role-choice-index="'+guideIndex+'"]').click();
-  await choice(gm).waitFor({state:'detached'});await selectedToken(gm,'Ada','Проводник',guideIndex).waitFor();
-  await selectedRole(gm,'Ada',guideIndex).waitFor();console.log('GUIDE UI',JSON.stringify(await diagnostics(gm,'selected')));await savedSelection(gm,guideHero,guideIndex);
-  await selectedToken(gm,'Ada','Проводник',guideIndex).waitFor();assert.equal(await choice(gm).count(),0);
+  stage='GM Guide selects tier '+(guideHigh?'III':'I');const guideHero=await choice(gm).getAttribute('data-crow-role-choice'),guideIndex=await optionIndex(choice(gm),guideHigh);
+  await optionFor(choice(gm),guideHigh).click();
+  await choice(gm).waitFor({state:'detached'});await selectedToken(gm,'Ada','Проводник',guideHigh).waitFor();
+  await selectedRole(gm,'Ada',guideHigh).waitFor();console.log('GUIDE UI',JSON.stringify(await diagnostics(gm,'selected')));await savedSelection(gm,guideHero,guideIndex,guideHigh);
+  await selectedToken(gm,'Ada','Проводник',guideHigh).waitFor();assert.equal(await choice(gm).count(),0);
   await roleRow(a,'Ada').getByText('Проверено · результат у мастера',{exact:true}).waitFor();
-  stage='Scout rolls';await gm.evaluate(sequence);await rollRole(b,'Bram');await choice(b).locator('[data-crow-role-choice-index="1"]').waitFor();await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(gm).innerText(),await choice(b).innerText());
-  await a.reload();await guestReady(a);await dayBtn(a,'Роли').click();await roleRow(a,'Ada').getByText('Проверено · результат у мастера',{exact:true}).waitFor();assert.equal(await choice(a).count(),0);assert.match(await choice(b).innerText(),/4 \+ 4 = 10/);assert.match(await choice(b).innerText(),/9 \+ 9 = 20/);
+  stage='Scout rolls';await gm.evaluate(sequence);await rollRole(b,'Bram');await choice(b).locator('[data-crow-role-choice-index="1"]').waitFor();await choice(gm).locator('[data-crow-role-choice-index="1"]').waitFor();await assertPair(choice(b));await restoreRandom(gm);assert.equal(await choice(gm).innerText(),await choice(b).innerText());
+  await a.reload();await guestReady(a);await dayBtn(a,'Роли').click();await roleRow(a,'Ada').getByText('Проверено · результат у мастера',{exact:true}).waitFor();assert.equal(await choice(a).count(),0);await assertPair(choice(b));
   const scoutOptions=await choice(b).innerText();await b.reload();await guestReady(b);await dayBtn(b,'Роли').click();await choice(b).locator('[data-crow-role-choice-index="1"]').waitFor();assert.equal(await choice(b).innerText(),scoutOptions);
-  const camp=guideIndex===1;let draftId;
+  const camp=guideHigh===1;let draftId;
   if(camp){
    stage='open camp draft before Scout selection';await requestRest(gm);
    for(const p of [a,b]){await dayBtn(p,'Лагерь').click();await p.getByText('Ваш дозор и запасы',{exact:true}).waitFor();}
@@ -58,27 +72,27 @@ for(const guideIndex of [0,1]){
    assert.equal(before.expedition.procedure.roles.find(r=>r.task==='scoutShelter').roleChoice.selected,undefined);
    await tab(gm,'hexcrawl');await gm.locator('[data-crows-day-workspace][data-crows-day-page=camp] [data-crow-rest-plan-summary]').waitFor();await choice(gm).waitFor();
   }
-  stage='Scout selects '+(1-guideIndex);const scoutHero=await choice(b).getAttribute('data-crow-role-choice');
-  const scoutIndex=1-guideIndex;await choice(b).locator('[data-crow-role-choice-index="'+scoutIndex+'"]').click();await choice(b).waitFor({state:'detached'});
+  const scoutHigh=1-guideHigh;stage='Scout selects tier '+(scoutHigh?'III':'I');const scoutHero=await choice(b).getAttribute('data-crow-role-choice'),scoutIndex=await optionIndex(choice(b),scoutHigh);
+  await optionFor(choice(b),scoutHigh).click();await choice(b).waitFor({state:'detached'});
   if(camp){
    // Roles are intentionally unavailable during camp. The actual draft must
    // stay open on all three clients and selection must be committed exactly
    // once before the Ref deliberately cancels it to inspect the role rows.
    await choice(gm).waitFor({state:'detached'});
    for(const p of [a,b]){await p.getByText('Ваш дозор и запасы',{exact:true}).waitFor();assert.equal(await choice(p).count(),0);}
-   const after=await savedSelection(gm,scoutHero,scoutIndex,{camp:true});assert.equal(after.expedition.procedure.rest?.phase,'draft');assert.equal(after.expedition.procedure.rest.draftId,draftId);
+   const after=await savedSelection(gm,scoutHero,scoutIndex,scoutHigh,{camp:true});assert.equal(after.expedition.procedure.rest?.phase,'draft');assert.equal(after.expedition.procedure.rest.draftId,draftId);
    assert.equal(await choice(gm).count(),0);console.log('SAME CAMP DRAFT',draftId);
    stage='GM cancels verified camp, inspect committed role';await dayBtn(gm,'Отменить').click();await gm.locator('[data-crow-rest-plan-summary]').waitFor({state:'detached'});
    for(const p of [a,b])await p.getByText('Ваш дозор и запасы',{exact:true}).waitFor({state:'detached'});
    await dayBtn(gm,'Роли').click();await dayBtn(b,'Роли').click();
   }
-  await selectedRole(b,'Bram',scoutIndex).waitFor();
+  await selectedRole(b,'Bram',scoutHigh).waitFor();
   // Owner's committed response can render before the master's next snapshot.
   // Require the master's actual selected tier, then assert the choice is gone.
-  await selectedRole(gm,'Bram',scoutIndex).waitFor();assert.equal(await choice(gm).count(),0);
-  const settled=await savedSelection(gm,scoutHero,scoutIndex);assert.equal(settled.expedition.procedure.rest,undefined);assert.deepEqual(errors,[]);
-  console.log('PASS actual Guide GM-only choice '+guideIndex+' and own Scout choice '+scoutIndex+', both exact alternatives survive F5, foreign dice hidden');
- }catch(error){console.log('ROLE TEST FAILURE',JSON.stringify({stage,guideIndex,gm:await diagnostics(gm,'gm'),owner:await diagnostics(a,'guide owner'),scout:await diagnostics(b,'scout owner'),commands:relay.commands.slice(-15),errors,authority:await authoritativeDiagnostics(gm)}));throw error;}finally{await close();}
+  await selectedRole(gm,'Bram',scoutHigh).waitFor();assert.equal(await choice(gm).count(),0);
+  const settled=await savedSelection(gm,scoutHero,scoutIndex,scoutHigh);assert.equal(settled.expedition.procedure.rest,undefined);assert.deepEqual(errors,[]);
+  console.log('PASS actual Guide GM-only tier '+(guideHigh?'III':'I')+' (index '+guideIndex+') and own Scout tier '+(scoutHigh?'III':'I')+' (index '+scoutIndex+')'+', both exact alternatives survive F5, foreign dice hidden');
+ }catch(error){console.log('ROLE TEST FAILURE',JSON.stringify({stage,guideHigh,gm:await diagnostics(gm,'gm'),owner:await diagnostics(a,'guide owner'),scout:await diagnostics(b,'scout owner'),commands:relay.commands.slice(-15),errors,authority:await authoritativeDiagnostics(gm)}));throw error;}finally{await close();}
 }
 
 // Direct route confirmation is the fallback when a safe Guide was not prepared.
