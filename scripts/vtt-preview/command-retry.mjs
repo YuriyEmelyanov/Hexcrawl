@@ -8,7 +8,7 @@ const locked=j=>j?.procedure?j.procedure.checks.length>0||j.procedure.roles.some
 const assignmentLocked=(j,id)=>!!(j?.day?.spent||role(j,id)?.tier!==undefined||j?.heroes?.find(h=>h.id===id)?.roleCommitted||(j?.procedure?j.procedure.checks.length:j?.procedureLocked&&!j?.procedureRoleOpen));
 const active=(j,id)=>j?.heroes?.find(h=>h.id===id&&!h.away);
 const roleValue=(r)=>r&&{hero:r.hero,task:r.task,stat:r.stat,targets:r.targets??[],targetText:r.targetText??'',modifier:r.modifier??0,edge:r.edge??0};
-const roleStateValue=r=>r&&{...roleValue(r),...(r.task==='track'&&{trackRequestId:r.trackRequestId,trackApproval:r.trackApproval})};
+const roleStateValue=r=>r&&{...roleValue(r),...(r.roleRequestId&&{roleRequestId:r.roleRequestId}),...(r.roleChoice&&{roleChoice:r.roleChoice}),...(r.roleChoiceWaiting&&{roleChoiceWaiting:true}),...(r.task==='track'&&{trackRequestId:r.trackRequestId,trackApproval:r.trackApproval})};
 
 export const isCrowTrackCommand=a=>a?.kind==='expedition'&&['crow-track-approval','crow-track-plan','crow-track-done'].includes(a.op);
 export function canRetryCrowTrack(a,before,after){
@@ -115,7 +115,7 @@ export function canRetryCrowRoleRoll(a,before,after,beforeCards,afterCards){
  const old=active(before,a.hero),fresh=active(after,a.hero),assigned=role(before,a.hero);
  if(assigned?.task==='track'&&(assigned.trackApproval!=='approved'||assigned.trackRequestId!==a.trackRequestId))return false;
  if(!old?.editable||!fresh?.editable||old.roleCanRoll!==true||fresh.roleCanRoll!==true||
-   old.roleOutcome!==undefined||fresh.roleOutcome!==undefined||
+   old.roleOutcome!==undefined||fresh.roleOutcome!==undefined||old.roleToolEligible!==fresh.roleToolEligible||
    !role(before,a.hero)||!same(roleStateValue(role(before,a.hero)),roleStateValue(role(after,a.hero)))||
    !same(before.procedureStats?.find(x=>x.id===a.hero),after.procedureStats?.find(x=>x.id===a.hero)))return false;
  if(beforeCards||afterCards){

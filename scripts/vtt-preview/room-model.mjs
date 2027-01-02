@@ -9,7 +9,7 @@ import {crowsServiceOptions,requestCrowVillageService} from './crow-village-serv
 import {buyCrowInstitutionItem,sellCrowInstitutionItem,crowPurchaseGold,crowPurchaseOutcome,crowPurchaseForeign,projectCrowMerchandise,projectCrowSales} from './crow-institution-purchase.mjs';
 import {isCrowRestTimeAttestation,isDungeonRestSetting,isCrowPace,isRouteCommand,isCrowTravelAdjustment,isCrowRoleCommand,isCrowTrackCommand,isCrowRestRequest,isCrowRestDraftChoice,isCrowTreasureRoll,isCrowRoleRoll,isCrowRestConfirm,isRelocateCommand,isLocalStashCreate,isCrowRestCancel} from './command-retry.mjs';
 import {navigationFor,materializeNavigation,navigationForBackup,planNavigation,currentNavigationPlan,clearNavigationPlan,actualRouteValid,finishNavigationDay} from './crow-navigation.mjs';
-import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay} from './crow-day-procedure.mjs';
+import {isCrowDayAction,changeCrowDay,clearLocalMiasma,prepareCrowTravelDay,pendingCrowRoleChoice,safeGuidePreflight} from './crow-day-procedure.mjs';
 import {procedureEffects} from '../../src/crowsProcedure.ts';
 import {interiorWaterArtwork} from './routes.mjs';
 import overviewColors from '../../src/rendering/engravingCatalog.json' with {type:'json'};
@@ -1970,6 +1970,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
       const previous=navigationFor(room);if(!previous?.lost)return null;
       if(currentNavigationPlan(room,previous))return room;
       const prepared=prepareCrowTravelDay(materializeNavigation(room),{random});if(!prepared)return null;
+      if(pendingCrowRoleChoice(prepared))return prepared;
       if(!navigationFor(prepared)?.lost)return prepared;
       const next=planNavigation({...prepared,state:room.state},random);
       return next?{...next,state:nextPlaybackRevision(room.state)}:null;
@@ -2518,7 +2519,9 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
   if(action.kind==='confirm'&&room.state.mapMode==='crows'&&room.expedition&&(navigationFor(room)?.lost||room.heroCards?.some(c=>c.crow&&!c.archived&&!room.expedition.profiles.find(h=>h.id===c.id)?.away))){
     const beforeLost=!!navigationFor(room)?.lost;
     // The GM may explicitly confirm past the day's range. Roles still resolve normally.
-    const prepared=prepareCrowTravelDay(materializeNavigation(room),{random});if(!prepared)return null;
+    const deferSafeGuide=safeGuidePreflight(room);
+    const prepared=prepareCrowTravelDay(materializeNavigation(room),{random,deferSafeGuide});if(!prepared)return null;
+    if(deferSafeGuide||pendingCrowRoleChoice(prepared)){if(prepared===room)return null;const state=nextPlaybackRevision(room.state);return {...prepared,state};}
     const afterLost=!!navigationFor(prepared)?.lost;
     if(afterLost&&!beforeLost&&prepared!==room){
       // Persist actual dice and private plans, but not motion. Stale
