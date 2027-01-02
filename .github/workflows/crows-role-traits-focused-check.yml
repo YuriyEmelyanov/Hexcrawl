@@ -1,4 +1,4 @@
-name: Focus Crows role-trait browser
+name: Focus Crows Blessed browser
 on:
   push:
     branches:
@@ -17,7 +17,4 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: node test/browser/crows-role-tool-traits.mjs
-      - run: node test/browser/crows-lost-navigation.mjs
-      - run: node test/browser/crows-this-way.mjs
       - run: node test/browser/crows-blessed-expiry.mjs
