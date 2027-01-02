@@ -839,95 +839,14 @@
         "verified_utc": "2027-01-01T21:19:37.530Z"
       },
       "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json"
-    }
-  ],
-  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
-  "legacy_score_unchanged": true,
-  "publication_authorization_changed": false,
-  "latest_reconciliation_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.json",
-  "active_candidate": {
-    "pr": 608,
-    "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
-    "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
-    "channel": "accepted_private_v6_owner_authorized_production",
-    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-    "status": "Owner explicitly authorized publication of exact v6 only; merge and public artifact verification pending.",
-    "scope_counts": {
-      "CROWS": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 3,
-          "FAIL": 3,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 6,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 6,
-        "work_units": 2
-      },
-      "CLASSIC": {
-        "scope_before": {
-          "PASS": 0,
-          "PARTIAL": 2,
-          "FAIL": 1,
-          "NOT_RUN": 0
-        },
-        "scope_after": {
-          "PASS": 3,
-          "PARTIAL": 0,
-          "FAIL": 0,
-          "NOT_RUN": 0
-        },
-        "unique_case_ids": 3,
-        "work_units": 1
-      }
     },
-    "test_alignment": {
-      "check_run": 53263683054,
-      "focused": "245/245",
-      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
-      "independent_narrow": "PASS",
-      "full_ci": "PASS",
-      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
-      "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
-      "classic_fixture": "32/32 units,3/3 strict",
-      "combined_cross": "3/3",
-      "units": "1220/1220",
-      "browser": "157/157",
-      "role_trait_actual": "3/3 focused and mandatory",
-      "lost_actual": "both focused and mandatory"
-    },
-    "production_credit": false,
-    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
-    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
-    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-    "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json",
-    "private_deployment": {
-      "version": 6,
-      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
-      "source": "e90dc052c5670546b7f65b0a6def4bed6e30e57e",
-      "verified_utc": "2027-01-02T07:33:05.468Z"
-    },
-    "prior_private_deployment": {
-      "version": 5,
-      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
-      "source": "632e0dbca53e952aa55497285d742bd81c797056",
-      "verified_utc": "2027-01-01T21:19:37.530Z"
-    },
-    "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json"
-  },
-  "active_candidates": [
     {
       "pr": 608,
       "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
       "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
-      "channel": "accepted_private_v6_owner_authorized_production",
+      "channel": "accepted_private_v6_merged_awaiting_public_verification",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-      "status": "Owner explicitly authorized publication of exact v6 only; merge and public artifact verification pending.",
+      "status": "Owner-approved exact v6 merged; main tree identical, public deployment running.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -994,13 +913,178 @@
         "source": "632e0dbca53e952aa55497285d742bd81c797056",
         "verified_utc": "2027-01-01T21:19:37.530Z"
       },
-      "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json"
+      "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
+      "main_merge": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+      "public_deploy_run": 53267399322,
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
+    }
+  ],
+  "queue_example": "first-cycle-2026-12-27/queue-assessment.json",
+  "legacy_score_unchanged": true,
+  "publication_authorization_changed": false,
+  "latest_reconciliation_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-forager-recheck.json",
+  "active_candidate": {
+    "pr": 608,
+    "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
+    "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+    "channel": "accepted_private_v6_merged_awaiting_public_verification",
+    "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
+    "status": "Owner-approved exact v6 merged; main tree identical, public deployment running.",
+    "scope_counts": {
+      "CROWS": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 3,
+          "FAIL": 3,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 6,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 6,
+        "work_units": 2
+      },
+      "CLASSIC": {
+        "scope_before": {
+          "PASS": 0,
+          "PARTIAL": 2,
+          "FAIL": 1,
+          "NOT_RUN": 0
+        },
+        "scope_after": {
+          "PASS": 3,
+          "PARTIAL": 0,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        },
+        "unique_case_ids": 3,
+        "work_units": 1
+      }
+    },
+    "test_alignment": {
+      "check_run": 53263683054,
+      "focused": "245/245",
+      "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+      "independent_narrow": "PASS",
+      "full_ci": "PASS",
+      "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+      "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+      "classic_fixture": "32/32 units,3/3 strict",
+      "combined_cross": "3/3",
+      "units": "1220/1220",
+      "browser": "157/157",
+      "role_trait_actual": "3/3 focused and mandatory",
+      "lost_actual": "both focused and mandatory"
+    },
+    "production_credit": false,
+    "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+    "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+    "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
+    "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json",
+    "private_deployment": {
+      "version": 6,
+      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+      "source": "e90dc052c5670546b7f65b0a6def4bed6e30e57e",
+      "verified_utc": "2027-01-02T07:33:05.468Z"
+    },
+    "prior_private_deployment": {
+      "version": 5,
+      "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+      "source": "632e0dbca53e952aa55497285d742bd81c797056",
+      "verified_utc": "2027-01-01T21:19:37.530Z"
+    },
+    "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
+    "main_merge": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+    "public_deploy_run": 53267399322,
+    "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
+  },
+  "active_candidates": [
+    {
+      "pr": 608,
+      "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
+      "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+      "channel": "accepted_private_v6_merged_awaiting_public_verification",
+      "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
+      "status": "Owner-approved exact v6 merged; main tree identical, public deployment running.",
+      "scope_counts": {
+        "CROWS": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 3,
+            "FAIL": 3,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 6,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 6,
+          "work_units": 2
+        },
+        "CLASSIC": {
+          "scope_before": {
+            "PASS": 0,
+            "PARTIAL": 2,
+            "FAIL": 1,
+            "NOT_RUN": 0
+          },
+          "scope_after": {
+            "PASS": 3,
+            "PARTIAL": 0,
+            "FAIL": 0,
+            "NOT_RUN": 0
+          },
+          "unique_case_ids": 3,
+          "work_units": 1
+        }
+      },
+      "test_alignment": {
+        "check_run": 53263683054,
+        "focused": "245/245",
+        "strict_affected_browsers": "role-widget, tracker II+III, private-history complete PASS",
+        "independent_narrow": "PASS",
+        "full_ci": "PASS",
+        "private_history_fixture": "3/3 exact, 21/21 chat units, independent ACCEPT",
+        "crows_attestation": "59/59 dev,65/65 independent,2/2 controlled strict",
+        "classic_fixture": "32/32 units,3/3 strict",
+        "combined_cross": "3/3",
+        "units": "1220/1220",
+        "browser": "157/157",
+        "role_trait_actual": "3/3 focused and mandatory",
+        "lost_actual": "both focused and mandatory"
+      },
+      "production_credit": false,
+      "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
+      "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
+      "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
+      "private_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json",
+      "private_deployment": {
+        "version": 6,
+        "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+        "source": "e90dc052c5670546b7f65b0a6def4bed6e30e57e",
+        "verified_utc": "2027-01-02T07:33:05.468Z"
+      },
+      "prior_private_deployment": {
+        "version": 5,
+        "url": "https://hexcrawl-crows-combined-test.peppyhull9.chatgpt.site",
+        "source": "632e0dbca53e952aa55497285d742bd81c797056",
+        "verified_utc": "2027-01-01T21:19:37.530Z"
+      },
+      "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
+      "main_merge": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+      "public_deploy_run": 53267399322,
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
     }
   ],
   "latest_model_update": {
-    "ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
-    "status": "Exact v6 owner approved; source merge and actual deployment verification pending",
-    "updated_utc": "2027-01-02T07:39:38.174Z"
+    "ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json",
+    "status": "Exact accepted v6 merged and public deployment started; no credit until real HTTP hashes",
+    "updated_utc": "2027-01-02T07:40:17.829Z"
   },
   "measurement_queue": {
     "purpose": "Explicit list of full cases not remeasured on latest verified/public and candidate source. All 171 full cases per profile still require complete exact-profile measurement before new aggregate; case-linked scoped evidence can prioritize work but does not replace full-profile cases.",
@@ -1957,16 +2041,17 @@
         "P02.2",
         "H04.5"
       ],
-      "state": "private_v6_verified_owner_review",
+      "state": "private_v6_verified_owner_approved_merged_public_pending",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits.json",
-      "action": "Complete: exact full green and same private v6 verified. Next This Way and Blessed both approved on same stand; no prod.",
+      "action": "Verified main merge same exact v6 tree; wait actual public deployment and HTTP hashes. New This Way and Blessed isolated next private-only.",
       "owner_approval": "Sentinel_668111ac4ef48191848f871c06b6c8be",
       "owner_approved_utc": "2027-01-02T04:17:39Z",
       "base_head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
       "candidate_head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
       "candidate_tree": "a92096acea1358d4fc8054abe5a867d916a06101",
       "candidate_gate_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-      "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json"
+      "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json",
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
     },
     {
       "order": 7,
