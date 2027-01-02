@@ -26,18 +26,19 @@ async function optionIndex(choice,high){
 }
 async function assertPair(choice){assert.equal(await choice.locator('[data-crow-role-choice-index]').count(),2);assert.notEqual(await optionIndex(choice,false),await optionIndex(choice,true));}
 
-async function exportRecovery(gm,timeout=18000){
+async function exportSnapshot(gm,timeout=18000){
  await gm.locator('[role=tab][data-vtt-tab=settings]').click({timeout});const [file]=await Promise.all([gm.waitForEvent('download',{timeout}),gm.locator('[data-vtt-game-files]').getByRole('button',{name:'JSON игры мастера',exact:true}).click({timeout})]);
- return JSON.parse(await readFile(await file.path(),'utf8')).vttMaster.snapshot.recovery;
+ const snapshot=JSON.parse(await readFile(await file.path(),'utf8')).vttMaster.snapshot;
+ assert.ok(snapshot?.recovery?.expedition,`Missing expedition recovery: snapshot=${Object.keys(snapshot??{}).join(',')}, recovery=${Object.keys(snapshot?.recovery??{}).join(',')}`);return snapshot;
 }
 async function savedSelection(gm,hero,index,high,{camp=false}={}){
- const snapshot=await exportRecovery(gm);
- const role=snapshot.expedition.procedure.roles.find(r=>r.hero===hero);assert.ok(role);assert.equal(role.roleChoice.selected,index);assert.equal(role.tier,high?3:1);assert.deepEqual(role.faces,high?[9,9]:[4,4]);assert.deepEqual(role.roleChoice.options.map(o=>({tier:o.tier,faces:o.faces,total:o.total})).sort((a,b)=>a.tier-b.tier),[{tier:1,faces:[4,4],total:10},{tier:3,faces:[9,9],total:20}]);
- console.log('SAVED ROLE',JSON.stringify({revision:snapshot.state?.revision,position:snapshot.state?.position,task:role.task,index:role.roleChoice.selected,tier:role.tier,faces:role.faces,navigation:snapshot.expedition.navigation?.lost,rest:snapshot.expedition.procedure.rest?.phase}));
+ const snapshot=await exportSnapshot(gm),recovery=snapshot.recovery;
+ const role=recovery.expedition.procedure.roles.find(r=>r.hero===hero);assert.ok(role);assert.equal(role.roleChoice.selected,index);assert.equal(role.tier,high?3:1);assert.deepEqual(role.faces,high?[9,9]:[4,4]);assert.deepEqual(role.roleChoice.options.map(o=>({tier:o.tier,faces:o.faces,total:o.total})).sort((a,b)=>a.tier-b.tier),[{tier:1,faces:[4,4],total:10},{tier:3,faces:[9,9],total:20}]);
+ console.log('SAVED ROLE',JSON.stringify({revision:snapshot.revision,position:snapshot.position,task:role.task,index:role.roleChoice.selected,tier:role.tier,faces:role.faces,navigation:recovery.expedition.navigation?.lost,rest:recovery.expedition.procedure.rest?.phase}));
  await tab(gm,'hexcrawl');if(camp)await gm.locator('[data-crows-day-workspace][data-crows-day-page=camp] [data-crow-rest-plan-summary]').waitFor();else await dayBtn(gm,'Роли').click();
- return snapshot;
+ return recovery;
 }
-async function authoritativeDiagnostics(gm){try{const r=await exportRecovery(gm,5000);return {revision:r.state?.revision,position:r.state?.position,roles:r.expedition?.procedure?.roles.map(x=>({hero:x.hero,task:x.task,tier:x.tier,choice:x.roleChoice?.selected,options:x.roleChoice?.options?.map(o=>({tier:o.tier,faces:o.faces,total:o.total}))})),navigation:r.expedition?.navigation,rest:r.expedition?.procedure?.rest?.phase};}catch(e){return {error:String(e)};}}
+async function authoritativeDiagnostics(gm){try{const s=await exportSnapshot(gm,5000),r=s.recovery;return {snapshotKeys:Object.keys(s),recoveryKeys:Object.keys(r),revision:s.revision,position:s.position,roles:r.expedition?.procedure?.roles.map(x=>({hero:x.hero,task:x.task,tier:x.tier,choice:x.roleChoice?.selected,options:x.roleChoice?.options?.map(o=>({tier:o.tier,faces:o.faces,total:o.total}))})),navigation:r.expedition?.navigation,rest:r.expedition?.procedure?.rest?.phase};}catch(e){return {error:String(e)};}}
 async function diagnostics(p,label){return p.evaluate(label=>({label,position:document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party')??document.querySelector('#position')?.value,page:document.querySelector('[data-crows-day-workspace]')?.getAttribute('data-crows-day-page'),roles:[...document.querySelectorAll('[data-crow-role-row]')].map(x=>x.innerText),choices:[...document.querySelectorAll('[data-crow-role-choice]')].map(x=>({hero:x.getAttribute('data-crow-role-choice'),text:x.innerText})),tokens:[...document.querySelectorAll('.jr-crows-widget [data-party-role]')].map(x=>x.getAttribute('aria-label')),status:document.querySelector('[data-party-status-host]')?.innerText,error:document.querySelector('[role=alert]')?.innerText,body:document.body.innerText.slice(0,2000)}),label).catch(e=>({label,error:String(e)}));}
 for(const guideHigh of [0,1]){
  const compass=crypto.randomUUID(),spyglass=crypto.randomUUID(),spec=(name,owner,trait,item,id)=>({name,owner,traits:{mind:2,agility:2,purchasedTraits:[trait],spentXP:500,xp:500,restedXP:500,slotEntry2:id},items:[{id,name:item,quantity:1,gear:{width:1,stack:item==='Compass'?3:2,itemId:'crow-pt3-item-'+item.toLowerCase(),catalogue:item}}]});
@@ -68,7 +69,7 @@ for(const guideHigh of [0,1]){
    stage='open camp draft before Scout selection';await requestRest(gm);
    for(const p of [a,b]){await dayBtn(p,'Лагерь').click();await p.getByText('Ваш дозор и запасы',{exact:true}).waitFor();}
    await choice(b).waitFor();await choice(gm).waitFor();assert.equal(await choice(a).count(),0);
-   const before=await exportRecovery(gm);assert.equal(before.expedition.procedure.rest?.phase,'draft');draftId=before.expedition.procedure.rest.draftId;assert.ok(draftId);
+   const before=(await exportSnapshot(gm)).recovery;assert.equal(before.expedition.procedure.rest?.phase,'draft');draftId=before.expedition.procedure.rest.draftId;assert.ok(draftId);
    assert.equal(before.expedition.procedure.roles.find(r=>r.task==='scoutShelter').roleChoice.selected,undefined);
    await tab(gm,'hexcrawl');await gm.locator('[data-crows-day-workspace][data-crows-day-page=camp] [data-crow-rest-plan-summary]').waitFor();await choice(gm).waitFor();
   }
@@ -120,8 +121,13 @@ for(const guideHigh of [0,1]){
    await guestPartyAt(p,0,0);await p.locator('.jr-crows-widget').getByRole('img',{name:/Пройдено 1 \/ 3 · Осталось 2/i}).waitFor();await p.locator('#map [data-proposal]').waitFor({state:'detached'});
   }
   assert.equal(relay.commands.filter(c=>c.kind==='propose-route'&&c.status===200).length,1);
-  const arrived=await exportRecovery(gm),guide=arrived.expedition.procedure.roles.find(r=>r.task==='normalRoute');assert.deepEqual(arrived.state.position,{q:1,r:0});assert.equal(arrived.state.proposal,null);assert.equal(arrived.expedition.day.spent,1);assert.equal(guide.tier,3);assert.equal(guide.faces,undefined);assert.equal(guide.roleChoice,undefined);assert.notEqual(arrived.expedition.navigation?.lost,true);
-  console.log('SAFE GUIDE ARRIVAL',JSON.stringify({revision:arrived.state.revision,master:arrived.state.position,owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),proposalCommands:relay.commands.filter(c=>c.kind==='propose-route')}));assert.deepEqual(errors,[]);
+  await gm.locator('[data-vtt-proposal]').waitFor({state:'detached'});await gm.locator('[data-vtt-confirm]').waitFor({state:'hidden'});
+  const arrived=await exportSnapshot(gm),recovery=arrived.recovery,guide=recovery.expedition.procedure.roles.find(r=>r.task==='normalRoute');
+  // Master backup stores confirmed position/revision at snapshot root and
+  // the authoritative expedition in recovery. A live proposal is deliberately
+  // never portable, so also require its actual UI absence above and on guests.
+  assert.deepEqual(arrived.position,{q:1,r:0});assert.ok(Number.isSafeInteger(arrived.revision));assert.deepEqual(recovery.routeHistory.boundary.position,arrived.position);assert.equal(recovery.routeHistory.boundary.revision,arrived.revision);assert.equal(Object.hasOwn(arrived,'proposal'),false);assert.equal(Object.hasOwn(recovery,'proposal'),false);assert.equal(recovery.expedition.day.spent,1);assert.equal(guide.tier,3);assert.equal(guide.faces,undefined);assert.equal(guide.roleChoice,undefined);assert.notEqual(recovery.expedition.navigation?.lost,true);
+  console.log('SAFE GUIDE ARRIVAL',JSON.stringify({revision:arrived.revision,master:arrived.position,owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),proposalCommands:relay.commands.filter(c=>c.kind==='propose-route')}));assert.deepEqual(errors,[]);
   console.log('PASS direct safe Guide route preflight, no choice/dice and second confirmation moves');
  }catch(error){console.log('SAFE GUIDE FAILURE',JSON.stringify({gm:await diagnostics(gm,'gm'),owner:await diagnostics(a,'owner'),foreign:await diagnostics(b,'foreign'),commands:relay.commands.slice(-15),errors,authority:await authoritativeDiagnostics(gm)}));throw error;}finally{await close();}
 }
