@@ -1,0 +1,22 @@
+✔ start calendar rolls a valid day and a whole hour, then validates active date and minute fields (1.716819ms)
+✔ calendar compare uses the actual complete basis, independent of serialized field order (0.346072ms)
+✔ the master places the party and the calendar atomically, with only the active value projected to guests (10.687518ms)
+✔ private calendar metadata survives map changes and restores only from a valid master backup (6.658602ms)
+✔ calendar wheels clamp month ends and wrap hours and minutes (9.33679ms)
+✔ only the master can change or hide a running calendar, and it can be restored after reload (1.746053ms)
+✔ calendar advancement carries whole intervals through year zero, leap days and month boundaries (0.331489ms)
+✔ rewinding a hidden clock restores active effects and keeps private effects private (2.691509ms)
+✔ master backups round-trip timed effects and older map backups preserve live effects (3.869755ms)
+✔ display controls cannot initialize absent clocks or dates (0.328365ms)
+✔ date-only mode keeps the previous clock for daily advances and re-enabling time (0.951835ms)
+✔ editing an effect keeps its identity, starting point, sharing and completed status (1.909019ms)
+✔ indefinite effects survive time advances, restore and sharing, and can receive a deadline (1.09435ms)
+✔ explicit calendar climate is preserved on advance and hidden with a hidden calendar (0.44413ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333.817449
