@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T09:26:16.059Z",
+  "profile": "CROWS",
+  "cycle": 26,
+  "evidence_grade": "exact source authority synthetic observations + literal render predicate evaluation; browser and user timing not measured",
+  "versions": [
+    {
+      "head": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+      "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+      "channel": "verified_production_v6"
+    },
+    {
+      "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
+      "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
+      "channel": "verified_private_v7_merged_public_pending"
+    }
+  ],
+  "evidence_commit": "3c0ccf22638b4bc44320b359882d0ee7e184546f",
+  "evidence_path": "agent-work/evidence/2027-01-02-product-cycle26-interrupted-decision",
+  "evidence_readback": "4/4",
+  "cases": [
+    "H05.2",
+    "H06.4"
+  ],
+  "related_backlog": [
+    "HX-BL-096",
+    "HX-BL-097",
+    "HX-BL-239"
+  ],
+  "observations": {
+    "runs": 4,
+    "normal_and_lost_per_version": 2,
+    "positive": "noncombat encounter resolution preserves actual position, reach 1/3 and clock, no private navigation fields or repeated charge; interrupted rest preserves elapsed time and one food debit, no Stamina/Effort recovery; reload and new rest request valid",
+    "gap": "with 2 reach left, GM sees interrupted rest/To rest and both guests receive propose path/On map even with own interrupted-rest receipt; all four executions, same after reload",
+    "raw_propose_active_rest": "accepted but confirm cannot spend; not separately called UI defect"
+  },
+  "recommendation": "Share neutral interrupted-rest context, same next-step cue in widget and panel, with explicit deliberate choice to resume travel; preserve GM control, Lost privacy, own receipts, resource gates. Real GM+2 guest browser normal/Lost, active/rest/cancel/return/reload. No new rule, no redesign.",
+  "decision": "candidate_proposal_pending_owner_scope; do not alter currently authorized release; no duplicate ticket",
+  "whole_case_rating": null,
+  "classic_credit": false,
+  "production_credit_change": false
+}
