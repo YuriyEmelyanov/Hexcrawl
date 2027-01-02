@@ -164,6 +164,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
     const key = crowKey.exec(field)?.[1];
     if (!key || (previous.crow?.hirelingProfile&&key==='maxAd') || ['hirelingProfile','version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
     if(!authorizedProgression&&crowProgressionFields.includes(key))return null;
+    if(key==='blessedManual'&&(actor!=='master'||cardRevision!==previous.revision))return null;
     // Temporary Effort can only be spent from this exact confirmed card.
     if(key==='restEffort'&&(previous.crow?.restEffort!==1||value!==0||cardRevision!==previous.revision))return null;
     if((miasmaFields as readonly string[]).includes(key))return null;
@@ -178,6 +179,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       delete next[key];
     } else next[key] = value;
   }
+  if(own(values,'crow.Blessed')&&next.Blessed!==1)delete next.blessedManual;
   if(own(values,'crow.armorEntry'))next.armorAutoDecided=1;
   const normalized = readHeroCardFields(fields);
   const rulePatch=action.crowChange?.rules;

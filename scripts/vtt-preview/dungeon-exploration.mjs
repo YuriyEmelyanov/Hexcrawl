@@ -109,6 +109,23 @@ function rollLights(room,d,ids,random,turn){
 // each completed DT, not each check, tick or action. Apply a safe default
 // placement in unused backpack cells first; the sheet remains editable so
 // the character can make their permitted choice of wound slots.
+// PT3 pp.12,15: a default Blessing expires at the end of a DT (or at
+// the midpoint of a dungeon rest). The Ref can explicitly keep a differently
+// timed blessing under manual adjudication. Never touch non-participants.
+export function expireDungeonBlessed(room,members=room.dungeon?.party??[]){
+ if(!room.dungeon)return room;
+ const participants=new Set(members),dungeonParty=new Set(room.dungeon.party);
+ let changed=false;
+ const heroCards=(room.heroCards??[]).map(card=>{
+  if(!participants.has(card.id)||!dungeonParty.has(card.id)||card.archived||
+     room.expedition?.profiles?.find(p=>p.id===card.id)?.away||
+     card.crow?.Blessed!==1||card.crow.blessedManual===1)return card;
+  changed=true;
+  const crow={...card.crow,Blessed:0};delete crow.blessedManual;
+  return {...card,crow,revision:card.revision+1};
+ });
+ return changed?{...room,heroCards}:room;
+}
 export function applyDungeonMagicOverflow(room,random){
  const d=room.dungeon;if(!d)return room;
  const stock=crowCarriedInventory(room.inventory,room.roster)?.entries??[];
@@ -189,7 +206,7 @@ export async function changeDungeon(room,action,master,{now=Date.now,random=Math
   if(action.auto===true&&(room.dungeonClock.runningSince===null||dungeonElapsed(room.dungeonClock,now())<(room.dungeonClock.durationMinutes??DUNGEON_TURN_MINUTES)*60000))return null;
   let next=d.lights.length?rollLights(room,d,d.lights,random,room.dungeonClock.turn):{...room,dungeon:{...d,results:[]}};
   next=checkEncounter(next,'turn',random);if(!next)return null;
-  next=applyDungeonMagicOverflow(next,random);
+  next=expireDungeonBlessed(applyDungeonMagicOverflow(next,random));
   return commit(next,{dungeonClock:changeDungeonClock(room.dungeonClock,'next',now(),configured)});
  }
  if(action.op==='exit'){

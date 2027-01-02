@@ -1552,6 +1552,9 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
      (master||controlsHero(room.heroAccess,receipt.source,actor))?room:null;
   const bundle=remapCrowPortable(portable);
   if(!bundle)return null;
+  // A copied guest sheet cannot authorize a different duration in this game.
+  // Master imports retain the record; a guest's new copy uses the default.
+  if(!master)delete bundle.hero.crow.blessedManual;
   const id=crypto.randomUUID();
   const base=bundle.hero.name;
   let name=base;
@@ -1787,6 +1790,7 @@ async function nextRoomAction(room, action, master, {newPlayerPath, digestMap, h
     const owner = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if (!crow || (!master && (!owner||crow.miasmaPermanent===1))) return null;
     const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
+    if(!master&&crow.Blessed===1&&crow.blessedManual!==previous?.blessedManual)return null;
     if(crow.restEffort!==previous?.restEffort||crowProgressionFields.some(field=>JSON.stringify(crow[field])!==JSON.stringify(previous?.[field])))return null;
     if(previous?.restedXP!==undefined&&Number(crow.xp??0)<previous.restedXP)return null;
     const carried=crowCarriedInventory(room.inventory,room.roster);

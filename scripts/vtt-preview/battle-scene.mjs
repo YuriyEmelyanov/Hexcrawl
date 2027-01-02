@@ -741,6 +741,19 @@ export function syncVillageNpcBattles(room,previous){
    people=people.map(n=>n.id!==p.worldNpcId?n:{...n,...(nameChanged&&{name:p.name,nameEn:undefined}),...(resourceChanged&&{battleState:{stats:p.stats,conditions:p.conditions??[]}})});
   }
  }
+ // An archived former hire can keep a GM duration exception only while its
+ // permanent NPC still has that same blessing. Retire it when the authoritative
+ // opponent state loses Blessed, even if a later battle action grants it again.
+ const retiredBlessings=new Set(people.filter(n=>!n.employment&&n.hiredOnce&&n.battleState&&!n.battleState.conditions.includes('Blessed')).map(n=>n.id));
+ const previousCards=room.heroCards;
+ let heroCards=previousCards;
+ if(retiredBlessings.size&&previousCards?.some(c=>c.archived&&c.crow?.blessedManual===1&&retiredBlessings.has(c.id))){
+  heroCards=previousCards.map(c=>{
+   if(!c.archived||c.crow?.blessedManual!==1||!retiredBlessings.has(c.id))return c;
+   const crow={...c.crow,Blessed:0};delete crow.blessedManual;
+   return {...c,crow,revision:c.revision+1};
+  });
+ }
  const registry=people===room.villageNpcs.people?room.villageNpcs:{...room.villageNpcs,people};
  const readNpc=id=>people.find(n=>n.id===id);
  const sync=scene=>{
@@ -768,6 +781,6 @@ export function syncVillageNpcBattles(room,previous){
  for(const [id,scene] of Object.entries(room.battleSceneArchive??{})){
   const next=sync(scene);if(next!==scene){if(archive===room.battleSceneArchive)archive={...archive};archive[id]=next;}
  }
- return registry===room.villageNpcs&&nextCurrent===current&&archive===room.battleSceneArchive?room:
-   {...room,villageNpcs:registry,...(nextCurrent&&{battleScene:nextCurrent}),...(archive&&{battleSceneArchive:archive})};
+ return registry===room.villageNpcs&&nextCurrent===current&&archive===room.battleSceneArchive&&heroCards===previousCards?room:
+   {...room,villageNpcs:registry,...(heroCards!==previousCards&&{heroCards}),...(nextCurrent&&{battleScene:nextCurrent}),...(archive&&{battleSceneArchive:archive})};
 }

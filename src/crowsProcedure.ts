@@ -24,7 +24,7 @@ export const trackAwaiting=(a:{task:string;trackApproval?:'approved'|'rejected';
 export type RoleTrial={faces:number[];total:number;tier:number;weatherBanes?:1|2};
 export type RoleChoice={id:string;options:RoleTrial[];recovery?:RoleTrial[];selected?:0|1};
 export const roleChoicePending=(a:{roleChoice?:RoleChoice})=>!!a.roleChoice&&a.roleChoice.selected===undefined;
-export type Assignment={roleRequestId?:string;roleChoice?:RoleChoice;roleChoiceWaiting?:true;trackJourneyStarted?:true;trackRequestId?:string;trackApproval?:'approved'|'rejected';trackEncounter?:TrackEncounter;hero:string,task:Task,stat?:string,targets:string[],targetText:string,modifier:number,edge:number,tier?:number,faces?:number[],total?:number,weatherBanes?:1|2,food?:number,parts?:number,claimed?:number,claimedParts?:number};
+export type Assignment={thisWayIntent?:true;thisWayAtTest?:true;thisWayAward?:true;roleRequestId?:string;roleChoice?:RoleChoice;roleChoiceWaiting?:true;trackJourneyStarted?:true;trackRequestId?:string;trackApproval?:'approved'|'rejected';trackEncounter?:TrackEncounter;hero:string,task:Task,stat?:string,targets:string[],targetText:string,modifier:number,edge:number,tier?:number,faces?:number[],total?:number,weatherBanes?:1|2,food?:number,parts?:number,claimed?:number,claimedParts?:number};
 export type Encounter={kind:'travel'|'camp'|'shelter',die:number,en:number,typeRoll?:number,category?:string,detail?:string,hex?:{q:number,r:number},plannedFrom?:{q:number,r:number},cancelled?:boolean,battleSceneId?:string,battleSceneMissing?:boolean,suggestion?:{ru:string,en:string,treasureReward?:'minor'|'major',actors?:{id:string,n:number}[],weatherOptions?:import('./vttWeather').VttWeatherId[],weatherClimates?:{climate:import('./vttCalendar').VttClimate,weather:import('./vttWeather').VttWeatherId}[],weatherAuto?:true},weatherApplied?:import('./vttWeather').VttWeatherId,done:boolean,skipped?:boolean};
 export type RestAudience='master'|'all';
 export type RestPlanChoice={enabled:boolean,audience:RestAudience};
@@ -47,6 +47,7 @@ export const encounterCategories={
 export const encounterCategory=(d:number)=>d<=20?'monster':d<=40?'nearby':d<=45?'weather':d<=50?'merchant':d<=70?'touched':d<=75?'strong':d<=80?'traveler':'animal';
 export function procedureEffects(p:DayProcedure,mode:number,previewActive?:ReadonlySet<string>,privateGuide=false){
  const result={guide:0,travel:0,rest:0,travelChecks:2,campChecks:1,food:0,parts:0,shelter:false,lost:false,backOnTrack:0,places:false,treasures:0,support:{} as Record<string,number>,miasmaSupport:{} as Record<string,number>};
+ if(p.roles.some(a=>a.thisWayAward))result.guide++;
  for(const a of p.roles){
   if(privateGuide&&taskGroup(a.task)==='guide')continue;
   // Planning reveals only the two deterministic numeric modifiers. The
