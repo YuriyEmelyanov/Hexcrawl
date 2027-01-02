@@ -1,0 +1,20 @@
+name: Focus Crows role-trait browser
+on:
+  push:
+    branches:
+      - agent/crows-role-traits-focused-check
+permissions:
+  contents: read
+jobs:
+  role-traits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node test/browser/crows-role-tool-traits.mjs
