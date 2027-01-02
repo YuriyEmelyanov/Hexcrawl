@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T17:30:45.073Z",
+  "profile": "CROWS",
+  "cycle": 30,
+  "evidence_grade": "exact production-source authority in isolated synthetic GM + two guests, no browser/timings measured",
+  "versions": [
+    {
+      "head": "26e29cd80fa6f2b7c0c10f02d6531ec23deba186",
+      "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9",
+      "channel": "verified_production_v7",
+      "deployment_workflow": "53276429393"
+    }
+  ],
+  "rule_source": {
+    "title": "Authorized October PT3 Character Booklet",
+    "sha256": "4400d79d88581fb701c394a95d8207d6f59c5122a81c4c1121b4046e7a4f66c0",
+    "pages": [
+      47,
+      48,
+      55
+    ],
+    "scope": "Barracks V / prosperity 10 newly recruited hireling additional 12 own rations, consumed before PC provision. Ordinary wage independent."
+  },
+  "evidence_commit": "8c85af3741be9a3d3863c42dc07044342474c61c",
+  "evidence_path": "agent-work/evidence/2027-01-02-product-cycle30-crows-barracks-rations",
+  "evidence_readback": "3/3",
+  "cases": [
+    "W02.4",
+    "W06.3",
+    "P03.1"
+  ],
+  "related_backlog": [
+    "HX-BL-103",
+    "HX-BL-089"
+  ],
+  "observations": {
+    "fixtures": 3,
+    "capstone_gap": {
+      "expected": 12,
+      "actual": 0,
+      "advertised": true,
+      "completed_camp_missed_food": true
+    },
+    "controls": [
+      {
+        "barracks": 5,
+        "prosperity": 9,
+        "expected": 0,
+        "actual": 0
+      },
+      {
+        "barracks": 4,
+        "prosperity": 10,
+        "expected": 0,
+        "actual": 0
+      }
+    ],
+    "authorized_manual_control": {
+      "initial": 12,
+      "after_rest": 11,
+      "missed_food": false,
+      "fit": "two stacks of 6 in torchbearer"
+    },
+    "other": "Owner-only sheet and action, no XP, member active; request private, no automatic debit; wage 10 explicit 100→90, replay no duplicate; wrong owner/level, unauthorized hire/payment denied; PC stock6→4; reload intact."
+  },
+  "recommendation": "Bind GM fulfillment of an actual current barracks service/visit to hire. V/P10 gives 12 canonical normal personal rations once. Keep generic manual hire outside barracks as explicit fallback, no automatic grant. Preserve wage timing and consent; validate visit/profile/request/owner, packing or explicit GM decision if full, no phantom stock or repeat charge. Verify actual GM+2 browser at controls and stale/duplicate/rest/reload.",
+  "decision": "candidate_proposal_pending_owner_scope; no source changes or production credit",
+  "whole_case_rating": null,
+  "classic_credit": false,
+  "production_credit_change": false
+}
