@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T08:43:58.608Z",
+  "scope": "Common guest authentication and chat, not a Crows-specific regression; separate proposed future scope. No production authorization.",
+  "bases": [
+    {
+      "head": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+      "tree": "a92096acea1358d4fc8054abe5a867d916a06101"
+    },
+    {
+      "head": "3f7a182a422db0e7d832ee77329f4f3eaa2c31b8",
+      "tree": "f3498f3b27e8c5bfd58f5d3cbb2aa71d2aa10cb9"
+    }
+  ],
+  "source_comparison": "All relevant vtt-static fixture, vttChat, guest app, peer transport, room-service, relay, loopback byte-identical across v6/v7. Crows changes guarded, Classic fixture carries neither.",
+  "prior_ci": {
+    "run": 53271017012,
+    "job": 164971416906,
+    "error": "vtt-static.mjs:903 sendChat timeout for control message in different room; no chat POST trace; exact cause not established",
+    "other": "all four mandatory browser shards, check, world-random and later vtt-production + vtt-room-preview passed"
+  },
+  "diagnostic": {
+    "local": "8408e91f5433f002c60920d42733583e9179a833",
+    "tree": "668a0410c9d96d72b680dfe60abb108024f1c2e4",
+    "remote": "e034c77bb0ca6c4498fbe43bcd3c82fed8d24341",
+    "run": 53273214382,
+    "job": 164978503279,
+    "status": "PASS exact original assertions retained; observer only, not for product branch",
+    "actual": "provisional panel2 profile ready hero not ready and enabled, one POST, request abort 126ms later on remount panel3. Authority accepted before abort; event visible to both guests and master. Demonstrates race but original CI lacks specific POST."
+  },
+  "deterministic_authority": "On both exact v6 and v7, delay header lookup and abort request before acceptance, then release: HTTP503 Chat unavailable, zero events across guest+GM; accept before abort yields one matching event. Old mount dispose aborts and drops outbox; late identity remount uses different scope.",
+  "proposal": "Prevent chat sending while identity is provisional; preserve entered draft, clearly indicate connecting; or reconcile same-room pending message and final ACK without cross-room leakage. Verify early immediate send across registration, delayed POST/abort, exactly-once eventual or explicit retained retry; switching games isolation, F5, reconnect and pre-join history. Do not silently hide user problem by only waiting in existing post-login fixture.",
+  "ci_recovery": "One exact same-head failed-job rerun requested after terminal; no runtime source edit. Original failure causal attribution remains unproven.",
+  "owner_approval": "pending"
+}
