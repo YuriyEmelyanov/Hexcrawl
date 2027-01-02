@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T06:59:44.348Z",
+  "pr": 608,
+  "head": "4bdbf8fd0d23eba3384653ba8bf1205a3352efc7",
+  "tree": "ac3af5d6c667fef23913a4e42493eb5e460bfe96",
+  "ci": {
+    "run": 53258865032,
+    "attempt": 2,
+    "shard2": {
+      "job": 164941823991,
+      "status": "FAIL 38/39",
+      "script": "test/browser/crows-lost-navigation.mjs:189"
+    },
+    "other_required": "PASS",
+    "target_role_three": "PASS in mandatory shard3 attempt1, retained in attempt2"
+  },
+  "actual_failure": "Same old Lost fixture: guest Ada captured before public Scout effect (EN4) on one matched world, other EN4→3. Bram EN3. Other data unchanged. No further retry.",
+  "correction": {
+    "local_head": "27afec398af3c74d15a93852876ee98d6208b22e",
+    "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+    "path": "test/browser/crows-lost-navigation.mjs",
+    "blob": "34ada326e37d3d4b0e763a4779778c4b9188bb4f",
+    "independent": "ACCEPT exact and 17/17 Lost units; no runtime edit. Real visible panel EN4→3 and compact EN3, both exact +1 and own role row, ready map, identical full snapshot returned in same DOM read, all before/after/private branches; strict screen comparison unchanged."
+  },
+  "focused": {
+    "run": 53263268721,
+    "temporary_head": "9ac408bf12e32167a1e11c3dbb49b27da4bfb3aa",
+    "temporary_tree": "a07e705da6c9b781bec395031ea2b93c78d8b741",
+    "source_tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+    "both_scripts": "role-tool-traits + lost-navigation",
+    "status": "IN_PROGRESS"
+  },
+  "production_credit": false,
+  "full_score": null
+}
