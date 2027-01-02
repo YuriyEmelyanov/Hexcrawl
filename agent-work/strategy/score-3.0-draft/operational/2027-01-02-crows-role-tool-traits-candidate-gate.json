@@ -33,12 +33,34 @@
   },
   "ci": {
     "id": 53248910167,
-    "conclusion": "pending"
+    "conclusion": "in_progress_with_known_failures",
+    "failed_jobs": [
+      {
+        "id": 164901372254,
+        "name": "browser-shard (3)",
+        "result": "38/39; new test invalid selector [data-crow-role-choice-index=1], numeric value must be quoted; actual browser gate not passed."
+      },
+      {
+        "id": 164901372091,
+        "name": "browser-extra",
+        "result": "Classic production HTTPS wait proposal5 after restoring overview height. Existing exact fixture, reproducible authority stale routeBasis interleaving on base and candidate; no CI POST trace, causal hypothesis, not proof actual run race. Test synchronization improvement planned, no source changes if justified."
+      }
+    ],
+    "successful": [
+      "check",
+      "world-random",
+      "browser-shard (2)",
+      "browser-shard (4)"
+    ],
+    "other_pending": [
+      "browser-shard (1)",
+      "browser aggregate"
+    ]
   },
   "gates": {
     "production": "unchanged",
     "private_stand": "v5 unchanged until mandatory CI",
     "model": "scope only, no broad PASS or Classic credit; H04.5 independently known handoff remains"
   },
-  "updated_utc": "2027-01-02T04:39:22.010Z"
+  "updated_utc": "2027-01-02T04:57:45.131Z"
 }
