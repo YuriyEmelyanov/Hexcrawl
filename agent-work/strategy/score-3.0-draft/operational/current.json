@@ -30,12 +30,12 @@
     "weight_set_ref": null,
     "head_semantics": "Last full historical profile measurement, not latest deployed source",
     "latest_verified_deployment": {
-      "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
-      "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
-      "evidence_ref": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
-      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr604-accepted-model-assessment.json",
-      "profile_measurement": "not rerun whole profile on this head; 12 Crows subcases accepted before release, Classic no credit",
-      "verified_utc": "2027-01-01T19:47:34.973Z"
+      "head": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
+      "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
+      "evidence_ref": "agent-work/evidence/releases/2027-01-02-pr608/PRODUCTION.json",
+      "scoped_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
+      "profile_measurement": "not rerun whole profile on this head; exact scoped Crows6 and Classic3 accepted; no blanket score or extra Classic credit",
+      "verified_utc": "2027-01-02T08:53:45.164Z"
     }
   },
   "candidates": [
@@ -927,9 +927,9 @@
     "pr": 608,
     "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
     "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
-    "channel": "accepted_private_v6_merged_awaiting_public_verification",
+    "channel": "verified_production",
     "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-    "status": "Owner-approved exact v6 merged; main tree identical, public deployment running.",
+    "status": "Owner-approved exact v6 deployed and five HTTP hashes matched.",
     "scope_counts": {
       "CROWS": {
         "scope_before": {
@@ -979,7 +979,7 @@
       "role_trait_actual": "3/3 focused and mandatory",
       "lost_actual": "both focused and mandatory"
     },
-    "production_credit": false,
+    "production_credit": true,
     "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
     "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
     "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
@@ -999,16 +999,18 @@
     "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
     "main_merge": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
     "public_deploy_run": 53267399322,
-    "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
+    "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json",
+    "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/PRODUCTION.json",
+    "production_verified_utc": "2027-01-02T08:53:45.164Z"
   },
   "active_candidates": [
     {
       "pr": 608,
       "head": "3e03d50aebc471a5a289c97d863f90a3ff0a9409",
       "tree": "a92096acea1358d4fc8054abe5a867d916a06101",
-      "channel": "accepted_private_v6_merged_awaiting_public_verification",
+      "channel": "verified_production",
       "assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
-      "status": "Owner-approved exact v6 merged; main tree identical, public deployment running.",
+      "status": "Owner-approved exact v6 deployed and five HTTP hashes matched.",
       "scope_counts": {
         "CROWS": {
           "scope_before": {
@@ -1058,7 +1060,7 @@
         "role_trait_actual": "3/3 focused and mandatory",
         "lost_actual": "both focused and mandatory"
       },
-      "production_credit": false,
+      "production_credit": true,
       "prior_assessment_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-01-pr608-candidate-model-assessment.json",
       "scope_counts_note": "Prior scoped counts preserved, not reclassified full model; successor evidence limited to exact focused and affected checks.",
       "latest_gate_retest_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
@@ -1078,10 +1080,12 @@
       "owner_production_approval": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-pr608-v6-owner-production-approval.json",
       "main_merge": "8cb1302f8693261266d18c2809b4e3c039eb5a83",
       "public_deploy_run": 53267399322,
-      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json",
+      "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/PRODUCTION.json",
+      "production_verified_utc": "2027-01-02T08:53:45.164Z"
     }
   ],
-  "latest_model_update": "2027-01-02T08:43:58.608Z",
+  "latest_model_update": "2027-01-02T08:53:45.164Z",
   "measurement_queue": {
     "purpose": "Explicit list of full cases not remeasured on latest verified/public and candidate source. All 171 full cases per profile still require complete exact-profile measurement before new aggregate; case-linked scoped evidence can prioritize work but does not replace full-profile cases.",
     "historical_not_run": {
@@ -2037,9 +2041,9 @@
         "P02.2",
         "H04.5"
       ],
-      "state": "private_v6_verified_owner_approved_merged_public_pending",
+      "state": "verified_production",
       "evidence_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits.json",
-      "action": "Verified main merge same exact v6 tree; wait actual public deployment and HTTP hashes. New This Way and Blessed isolated next private-only.",
+      "action": "Exact approved v6 public deployment success, 5/5 actual HTTP hashes. New v7 separate.",
       "owner_approval": "Sentinel_668111ac4ef48191848f871c06b6c8be",
       "owner_approved_utc": "2027-01-02T04:17:39Z",
       "base_head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
@@ -2047,7 +2051,8 @@
       "candidate_tree": "a92096acea1358d4fc8054abe5a867d916a06101",
       "candidate_gate_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-exact-green-gate.json",
       "deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/private-v6-deployment.json",
-      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json"
+      "production_merge_ref": "agent-work/evidence/releases/2027-01-02-pr608/production-merge-pending.json",
+      "production_deployment_ref": "agent-work/evidence/releases/2027-01-02-pr608/PRODUCTION.json"
     },
     {
       "order": 7,
