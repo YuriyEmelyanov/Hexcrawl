@@ -2,7 +2,7 @@ import {validReturnXp} from './crow-return-xp.mjs';
 import {validTreasureLedger,treasureFor} from './crow-treasure-room.mjs';
 import {villageNpcPortrait} from './crow-village-npcs.mjs';
 import {validCrowNavigation,navigationView,navigationalEffects,finishNavigationDay,clearNavigationPlan} from './crow-navigation.mjs';
-import {procedureFor,validDayProcedure,defaultMiasma,pendingTrackedAfterTravel,pendingCrowRoleChoice,dualRoleEligible} from './crow-day-procedure.mjs';
+import {procedureFor,validDayProcedure,defaultMiasma,pendingTrackedAfterTravel,pendingCrowRoleChoice,dualRoleEligible,thisWayEligible} from './crow-day-procedure.mjs';
 import {procedureEffects,emptyProcedure,taskGroup,travelTasks,orderedRoles} from '../../src/crowsProcedure.ts';
 import {getClassicCreature} from './creature-catalog.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
@@ -191,6 +191,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
    if(actual&&actual.tier===undefined&&travelTasks[actual.task].stats.length)result.roleCheckPending=true;
    if(assignment&&result.editable){
     if(dualRoleEligible(room,assignment))result.roleToolEligible=true;
+    if(taskGroup(assignment.task)==='guide'&&thisWayEligible(room,assignment.hero))result.thisWayEligible=true;
     if(assignment.tier!==undefined)result.roleOutcome=!assignment.faces?'safe':master||taskGroup(assignment.task)!=='guide'?assignment.tier:'hidden';
     const recovery=master&&taskGroup(assignment.task)==='guide'&&navigation?.recovery;
     if(recovery&&recovery.serial===e.procedure?.serial)result.roleOutcome=recovery.tier;
@@ -244,15 +245,22 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
  // Risky Guide outcomes (including numerical results which identify a
  // failure) stay private. The public plan retains deterministic Normal
  // route, all non-guide effects and ordinary pace/weather/terrain values.
- const publicProcedure=e.procedure&&{...e.procedure,roles:e.procedure.roles.filter(a=>taskGroup(a.task)!=='guide'||a.task==='normalRoute')};
+ const publicProcedure=e.procedure&&{...e.procedure,roles:e.procedure.roles.filter(a=>taskGroup(a.task)!=='guide'||a.task==='normalRoute').map(({thisWayAward,...a})=>a)};
  const effects=crows&&e.procedure?(master?navigationalEffects(room,e.procedure,previewActive):procedureEffects(publicProcedure,e.day?.mode??2,previewActive)):null;
  const movementExhausted=crows&&!master&&(e.day?.spent??0)>0&&crowActualRangeExhausted(room);
  const guideOutcomePrivate=crows&&!master&&e.procedure?.roles.some(a=>taskGroup(a.task)==='guide'&&a.task!=='normalRoute');
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
- return {localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta,...(movementExhausted&&{movementExhausted:true}),...(guideOutcomePrivate&&{guideOutcomePrivate:true})}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
- ...(navigation&&{navigation}), ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
+ const result={localStashes:localStashes(room),...(localStashes(room)&&{stashContext:{basis:room.routeInputRevision??0,placed:!!room.state.position}}),metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta,...(movementExhausted&&{movementExhausted:true}),...(guideOutcomePrivate&&{guideOutcomePrivate:true})}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
+ ...(navigation&&{navigation}), ...(crows&&master&&e.procedure?.roles.some(a=>a.thisWayAward)&&{thisWayBonus:1}), ...(crows&&{...proc,...(room.dungeon&&{dungeonInside:true}),...(crowTravel&&{crowTravel}),procedureRestBasis:room.routeInputRevision??0,...(!master&&room.state.lastArrival&&room.state.lastArrival.toBasis===room.routeInputRevision&&room.state.lastArrival.serial===(e.procedure?.serial??1)&&{procedureRestArrival:room.state.lastArrival.fromBasis}),roleGuide:effects?.guide??0,roleEncounterDelta:effects?effects.travel+e.procedure.adjustTravel:0,day:e.day??dawn,weather:room.weather?.enabled?weatherAt(room.weather,vttCalendarMinute(room.calendar),room.calendar?.climate)?.current:null}),
  steps:(classicGuest||crows&&!master)&&!publicEdges?0:route.length,
  ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
+ // Only after the public budget is actually spent may the guest learn that
+ // movement remains possible. Do not expose the size/source of hidden range.
+ if(crows&&!master&&e.clock&&(e.day?.spent??0)>0&&!movementExhausted){
+  const publicDay=pace({...result,steps:0,segments:[],routeDelta:undefined}).day;
+  if(publicDay?.ready&&publicDay.left===0){const actual=pace(expeditionView({...room,state:{...room.state,proposal:null,proposedRoute:undefined}})).day;if(actual?.ready&&actual.left>0)result.movementAvailable=true;}
+ }
+ return result;
 }
 export function readExpedition(e,cards,inventory,roster){
  if(e===undefined)return;

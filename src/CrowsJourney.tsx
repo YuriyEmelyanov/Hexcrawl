@@ -22,7 +22,7 @@ function Trail({j,ru}:Props){
  const beyond=j.master&&excess?j.steps-reachablePrefix(j,result.calculated):0
  const span=Math.max(total,spent+j.steps),count=Math.min(10,span)
  const end=beyond?spent+j.steps-beyond:total
- const exact=j.movementExhausted&&left>0?(ru?'Пройдено ':'Travelled ')+spent+(ru?' · План ':' · Plan ')+total+(ru?' · Дневной переход завершён':' · Daily travel finished'):(ru?'Пройдено ':'Travelled ')+spent+' / '+total+(ru?' · Осталось ':' · Left ')+left+(beyond?(ru?' · Сверх плана +':' · Over by +')+beyond:'')
+ const exact=j.movementAvailable?(ru?'Пройдено ':'Travelled ')+spent+(ru?' · План ':' · Plan ')+total+(ru?' · Путь можно продолжить':' · Travel may continue'):j.movementExhausted&&left>0?(ru?'Пройдено ':'Travelled ')+spent+(ru?' · План ':' · Plan ')+total+(ru?' · Дневной переход завершён':' · Daily travel finished'):(ru?'Пройдено ':'Travelled ')+spent+' / '+total+(ru?' · Осталось ':' · Left ')+left+(beyond?(ru?' · Сверх плана +':' · Over by +')+beyond:'')
  return <span className="cr-trail" role="img" aria-label={exact} title={exact}>
  {Array.from({length:count},(_,i)=>{const at=Math.floor(i*span/count);return <i key={i} className={at<spent?'done':j.master&&at>=end?'beyond':at<spent+j.steps?'planned':''}/>})}
  {span>10&&<small>…</small>}{span===0&&<small>0</small>}
@@ -36,6 +36,7 @@ function modifierLabels(j:Journey,d:ReturnType<typeof travelDay>,ru:boolean){
    d.water!==0&&(d.crossed?(ru?'Переправа ':'Crossing '):(ru?'Течение ':'Current '))+signed(d.water),
    j.day!.terrain!==0&&(ru?'Местность ':'Terrain ')+signed(j.day!.terrain),
    j.day!.guide!==0&&(ru?'Поправка мастера ':'GM adjustment ')+signed(j.day!.guide),
+   j.master&&!!j.thisWayBonus&&(ru?'Нам сюда ':'This Way ')+signed(j.thisWayBonus),
    // Guests only see confirmed route state, never modifiers from unknown hexes.
    !j.master&&!!j.roleGuide&&(ru?'Роли (план) ':'Roles (plan) ')+signed(j.roleGuide),
    !j.master&&j.guideOutcomePrivate&&(ru?'Проверка проводника у мастера':'Guide check with GM'),
@@ -46,18 +47,18 @@ export function DayPassage({j,ru,edit}:Props&{edit:()=>void}){
  const heading=ru?'Дневной переход':'Daily travel';
  const mods=modifierLabels(safe,d,ru);
  const content=<><span>{heading}{j.day?.manualRange!=null?' ✎':''}</span>{s.active.length||j.day?.manualRange!=null||j.day?.base!=null?s.unknownPace&&!d.ready?<small>—</small>:<Trail j={safe} ru={ru}/>:<small>—</small>}
- <span className="cr-passage-meta" data-party-travel-meta>{label(j.day!.mode,ru)} <PaceMarks mode={j.day!.mode} ru={ru}/> · EN {j.day!.mode*2!==d.en?j.day!.mode*2+'→':''}{d.en}</span>{mods.length>0&&<small className="cr-passage-mods" data-party-travel-modifiers>{mods.join(' · ')}</small>}{j.movementExhausted&&<small className="cr-passage-mods" data-party-movement-exhausted>{ru?'Дневной переход завершён':'Daily travel finished'}</small>}</>
+ <span className="cr-passage-meta" data-party-travel-meta>{label(j.day!.mode,ru)} <PaceMarks mode={j.day!.mode} ru={ru}/> · EN {j.day!.mode*2!==d.en?j.day!.mode*2+'→':''}{d.en}</span>{mods.length>0&&<small className="cr-passage-mods" data-party-travel-modifiers>{mods.join(' · ')}</small>}{j.movementAvailable&&<small className="cr-passage-mods" data-party-movement-available>{ru?'Путь можно продолжить':'Travel may continue'}</small>}{j.movementExhausted&&<small className="cr-passage-mods" data-party-movement-exhausted>{ru?'Дневной переход завершён':'Daily travel finished'}</small>}</>
  return j.master?<button type="button" className="cr-passage" aria-label={ru?'Настроить переход':'Travel settings'} aria-description={(ru?'Пройдено ':'Travelled ')+safe.day!.spent+' / '+d.total+(ru?' · Осталось ':' · Left ')+d.left} title={(ru?'Настроить переход':'Travel settings')+' · '+safe.day!.spent+'/'+d.total} onClick={edit}>{content}</button>:<div className="cr-passage">{content}</div>
 }
 
 export function DayWidget({j,ru}:Props){
  const safe=j.master?j:{...j,steps:0,segments:[],routeDelta:undefined},result=pace(safe),d=result.day!
  if(result.unknownPace&&!d.ready)return null
- const daily=(j.movementExhausted?(ru?'План ':'Plan '):'')+hexes(d.total,ru)+(ru?'/день':'/day'), mods=modifierLabels(safe,d,ru)
+ const daily=(j.movementExhausted||j.movementAvailable?(ru?'План ':'Plan '):'')+hexes(d.total,ru)+(ru?'/день':'/day'), mods=modifierLabels(safe,d,ru)
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
  {j.day!.manualRange!==null&&<span aria-hidden="true">✎ </span>}
  <Trail j={safe} ru={ru}/><span className="jr-access">{daily}</span>
- <small className="jr-widget-travel-meta" data-party-travel-meta>{label(j.day!.mode,ru)} <PaceMarks mode={j.day!.mode} ru={ru}/> · EN {d.en}</small>{mods.length>0&&<small className="jr-widget-travel-mods" data-party-travel-modifiers>{mods.join(' · ')}</small>}{j.movementExhausted&&<small className="jr-widget-travel-mods" data-party-movement-exhausted>{ru?'Дневной переход завершён':'Daily travel finished'}</small>}
+ <small className="jr-widget-travel-meta" data-party-travel-meta>{label(j.day!.mode,ru)} <PaceMarks mode={j.day!.mode} ru={ru}/> · EN {d.en}</small>{mods.length>0&&<small className="jr-widget-travel-mods" data-party-travel-modifiers>{mods.join(' · ')}</small>}{j.movementAvailable&&<small className="jr-widget-travel-mods" data-party-movement-available>{ru?'Путь можно продолжить':'Travel may continue'}</small>}{j.movementExhausted&&<small className="jr-widget-travel-mods" data-party-movement-exhausted>{ru?'Дневной переход завершён':'Daily travel finished'}</small>}
  </span>
 }
 export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
@@ -128,7 +129,7 @@ export function DayPanel({j,ru,busy,act}:Panel){
  <details className="cr-info"><summary>
  <span>{day.manualRange!==null?t('Вручную','Manual')+' · ':''}{t('Расчёт перехода','Travel calculation')}</span>
  </summary>
- <div>{j.movementExhausted&&t('План: ','Plan: ')}{hexes(d.total,ru)} · {miles(d.miles,ru)} · {t('Пройдено ','Travelled ')}{day.spent}{j.movementExhausted&&t(' · Дневной переход завершён',' · Daily travel finished')}</div>
+ <div>{(j.movementExhausted||j.movementAvailable)&&t('План: ','Plan: ')}{hexes(d.total,ru)} · {miles(d.miles,ru)} · {t('Пройдено ','Travelled ')}{day.spent}{j.movementExhausted&&t(' · Дневной переход завершён',' · Daily travel finished')}{j.movementAvailable&&t(' · Путь можно продолжить',' · Travel may continue')}</div>
  {j.steps>0&&<DayTrip j={j} ru={ru}/>}
  {day.manualRange!==null&&<p>{t('Дистанция задана мастером. По правилам ','GM override. Calculated ')}{s.unknownPace&&day.base===null?'—':hexes(d.normal,ru)}</p>}
  {d.ready&&<small className="cr-sum">{effects}</small>}

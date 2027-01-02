@@ -77,7 +77,7 @@ test('two actual scene tokens keep same world NPC and shared stamina after edits
  assert.equal(snapshot.recovery.villageNpcs.people.find(n=>n.id===npc.id).battleState.stats.stamina,2);
 });
 
-for(const loose of [false,true])test('specific known NPC hire, wage receipt/replay, control, dismissal and rehire retain identity, stock and state'+(loose?' [loose coins]':''),async()=>{
+for(const loose of [false,true])for(const blessing of ['unchanged','removed','readded'])test('specific known NPC hire, wage receipt/replay, control, dismissal and rehire retain identity, stock and state'+(loose?' [loose coins]':' [purse]')+' · blessing '+blessing,async()=>{
  const {room,point,a,b,h1,h2}=fixture();const purse=crypto.randomUUID(),cash=crypto.randomUUID();
  const stocked={...room,heroCards:room.heroCards.map(c=>c.id===h1?{...c,crow:{...c.crow,slotEntry1:loose?cash:purse}}:c),inventory:{version:1,entries:[...(loose?[{id:cash,holder:h1,name:'Gold coins',quantity:100,gear:looseGoldGear()}]:[{id:purse,holder:h1,name:'Coin purse',quantity:1,gear:{width:1,stack:1,coinPurse:true,catalogue:'Coin purse',itemId:'crow-pt3-item-coin-purse'}},{id:cash,holder:h1,name:'gc',quantity:100,containedIn:purse}])],receipts:[]}};
  const options=(player=a)=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>player===a?'1'.repeat(64):'2'.repeat(64)});
@@ -103,19 +103,34 @@ for(const loose of [false,true])test('specific known NPC hire, wage receipt/repl
  assert.doesNotMatch(JSON.stringify(roomView(hired,false,undefined,a)),/HIDDEN NPC SECRET|private benefit B/);
  assert.equal(await cmd(hired,{kind:'assign-hero',id,playerId:b}),null);
  assert.equal(await cmd(hired,{kind:'archive-crow-hero',id}),null);
- const changed=await cmd(hired,{kind:'edit-assigned-hero',id,cardRevision:c.revision,requestId:crypto.randomUUID(),crowChange:{values:{'crow.stamina':1},positions:{}}},false,a);assert.ok(changed);
+ let changed=await cmd(hired,{kind:'edit-assigned-hero',id,cardRevision:c.revision,requestId:crypto.randomUUID(),crowChange:{values:{'crow.stamina':1},positions:{}}},false,a);assert.ok(changed);
  assert.equal(await cmd(changed,{kind:'edit-assigned-hero',id,cardRevision:changed.heroCards.find(c=>c.id===id).revision,requestId:crypto.randomUUID(),crowChange:{values:{'crow.stamina':4},positions:{}}},false,b),null);
+ changed=await cmd(changed,{kind:'edit-hero',id,cardRevision:changed.heroCards.find(c=>c.id===id).revision,requestId:crypto.randomUUID(),crowChange:{values:{'crow.Blessed':1,'crow.blessedManual':1},positions:{}}});assert.ok(changed);
  const kit=changed.inventory.entries.filter(r=>r.holder===id).map(r=>[r.id,r.quantity]);assert.ok(kit.length);
  const dismissal={kind:'village-npc',op:'dismiss',npcId:id,requestId:crypto.randomUUID(),expectedHire:hire.requestId,visitBasis:hired.villageVisit.id};
  let reason;const stale={...dismissal,revision:hired.state.revision};assert.equal(await nextRoom(changed,stale,true,{...options(),rejected:x=>reason=x}),null);assert.equal(reason,'room-changed');
  const {canRetryVillageNpcDismiss}=await import('../scripts/vtt-preview/command-retry.mjs');assert.equal(canRetryVillageNpcDismiss(stale,roomView(hired,true),roomView(changed,true),true),true);
- const dismissed=await cmd(changed,dismissal);assert.ok(dismissed);assert.equal(await cmd(dismissed,dismissal),dismissed);assert.equal(dismissed.heroCards.find(c=>c.id===id).archived,true);
+ let dismissed=await cmd(changed,dismissal);assert.ok(dismissed);assert.equal(await cmd(dismissed,dismissal),dismissed);assert.equal(dismissed.heroCards.find(c=>c.id===id).archived,true);
  assert.equal(dismissed.battleScene.participants.find(p=>p.id===token.id).worldNpcId,id);assert.equal(dismissed.battleScene.participants.find(p=>p.id===token.id).stats.stamina,1);
  assert.ok(!((await roomHeroView(dismissed,options().heroAccessToken,options().digestMap,true)).cards.some(c=>c.id===id)));
  assert.equal(dismissed.villageNpcs.people.find(n=>n.id===id).institution,'smithy');assert.ok(projectVillageNpcs(dismissed,false,a).some(n=>n.id===id));
  assert.equal(await cmd(dismissed,hire),dismissed,'old receipt never rehires or charges');
+ assert.equal(dismissed.heroCards.find(c=>c.id===id).crow.blessedManual,1);
+ if(blessing!=='unchanged'){
+  dismissed=await cmd(dismissed,{kind:'battle-move',sceneId:dismissed.battleScene.id,revision:dismissed.battleScene.revision,id:token.id,position:{col:1,row:1}});assert.ok(dismissed);
+  dismissed=await cmd(dismissed,{kind:'battle-condition',sceneId:dismissed.battleScene.id,revision:dismissed.battleScene.revision,id:token.id,condition:'Blessed',enabled:false,requestId:crypto.randomUUID()});assert.ok(dismissed);
+  assert.equal(dismissed.villageNpcs.people.find(n=>n.id===id).battleState.conditions.includes('Blessed'),false);
+  assert.equal(dismissed.heroCards.find(c=>c.id===id).crow.blessedManual,undefined);
+  dismissed=restoreRoom(serialiseRoom(dismissed),new Set([point.icon]));
+  if(blessing==='readded'){
+   dismissed=await cmd(dismissed,{kind:'battle-condition',sceneId:dismissed.battleScene.id,revision:dismissed.battleScene.revision,id:token.id,condition:'Blessed',enabled:true,requestId:crypto.randomUUID()});assert.ok(dismissed);
+   assert.equal(dismissed.villageNpcs.people.find(n=>n.id===id).battleState.conditions.includes('Blessed'),true);
+   assert.equal(dismissed.heroCards.find(c=>c.id===id).crow.blessedManual,undefined);
+  }
+ }
  const rehired=await cmd(dismissed,{...hire,price:0,requestId:crypto.randomUUID()});assert.ok(rehired);assert.equal(gold(rehired),70);assert.equal(rehired.heroCards.find(c=>c.id===id).crow.stamina,1);assert.deepEqual(rehired.inventory.entries.filter(r=>r.holder===id).map(r=>[r.id,r.quantity]),kit);
  assert.equal(rehired.battleScene.participants.find(p=>p.id===token.id).heroId,id);assert.equal(canRetryVillageNpcDismiss(stale,roomView(hired,true),roomView(rehired,true),true),false,'different tenure even with same payer, owner, NPC and visit');assert.equal(await cmd(rehired,{...dismissal,requestId:crypto.randomUUID()}),null,'old tenure cannot dismiss new hire');assert.equal(rehired.heroCards.filter(c=>c.id===id).length,1);assert.equal(rehired.villageNpcs.people.filter(n=>n.id===id).length,1);
+ assert.equal(rehired.heroCards.find(c=>c.id===id).crow.Blessed,blessing==='removed'?0:1);assert.equal(rehired.heroCards.find(c=>c.id===id).crow.blessedManual,blessing==='unchanged'?1:undefined);
  const revived=restoreRoom(serialiseRoom(rehired),new Set([point.icon]));assert.equal(revived.villageNpcs.people.find(n=>n.id===id).employment.playerId,a);assert.equal(gold(revived),70);assert.equal(revived.heroCards.find(c=>c.id===id).crow.stamina,1);
  const {villagePrepaid,consumeVillagePrepaid}=await import('../scripts/vtt-preview/crow-village-employment.mjs');assert.equal(villagePrepaid(revived,id),true);assert.equal(villagePrepaid(consumeVillagePrepaid(revived,[id]),id),false);
 });
