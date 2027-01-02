@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2027-01-02T07:06:13.799Z",
+  "cycle": 25,
+  "profile": "CROWS",
+  "cases": [
+    "P02.4",
+    "D02.1",
+    "D02.2",
+    "C05.2"
+  ],
+  "scope": "Default Blessed condition expiry at dungeon turn and rest midpoint; no spell or Song of Rest implementation assessed.",
+  "rule_source": {
+    "archive": "MCDM Crows Public Playtest October 2026.zip (owner-uploaded Library)",
+    "archive_sha256": "54b1e71ff83ca4bd7cd6e69f53bc3e29a2e10cf605462a57b1e4a6aa8b3f55a5",
+    "book": "01 Crows Rules Booklet for Playtest 3.pdf",
+    "pdf_sha256": "be72077ce74f71bb4f4529a730c1a608fb24068ccfc667f6f2f07e67c6357974",
+    "pdf_pages": [
+      12,
+      15
+    ],
+    "summary": "Blessed grants an edge on tests and additional attack damage based on relevant characteristic; expires at DT end unless otherwise indicated. DT-expiring ongoing effects end halfway through rest."
+  },
+  "production": {
+    "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+    "deployment_reference": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+    "new_live_hash_check": "Unavailable: curl timed out; no live claim."
+  },
+  "candidate": {
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "deployment_reference": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+    "channel": "Owner-only private v5, no production credit."
+  },
+  "evidence_grade": "actual source authority synthetic GM+2; no live browser; direct latest public hash attempt timed out",
+  "subcases": {
+    "production": {
+      "conforming": 1,
+      "nonconforming": 4
+    },
+    "candidate": {
+      "conforming": 1,
+      "nonconforming": 4
+    }
+  },
+  "finding": "On each exact source, Blessed flag and its mechanical edge/damage bonus persist through both manual and actual expired automatic DT advancement, completed rest, and interruption after midpoint. Before-midpoint interrupted rest correctly retains it. No noise/pause/guest replay/away/other-condition leakage discovered in tested scope.",
+  "recommendation": "Default Blessed expiry should use the existing confirmed turn end and rest-midpoint authority hooks, scoped to participating heroes. Remove only condition with matching default-duration provenance; explicit longer/custom duration remains GM override. Expose clear result in existing character/widget conditions and avoid new confirmation for ordinary expiry. Test both 60/240 minute interruption, true and premature auto, manual advance, away actors, repeated requests, reload/backup, guest view and actual combat/sheet UI later.",
+  "observation_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry-observations.json",
+  "probe_ref": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-blessed-expiry-probe.mjs",
+  "source_sha256": "f59c8b46f231fbc94c7d5f60c143fe5ac4333c729f3e1837688bbbf622c45f5a",
+  "probe_sha256": "968bbfe0786c6142e01bc4c4ab550fcd7e1f823043abe2d4575c15855af2ef3b",
+  "full_score": null,
+  "whole_case_outcomes": null,
+  "production_credit": false,
+  "state": "proposal_requires_owner_scope_approval"
+}

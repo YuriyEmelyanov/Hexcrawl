@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "cycle": 25,
+  "profile": "CROWS",
+  "scope": "Default Blessed condition expiry at dungeon turn and rest midpoint; no spell or Song of Rest implementation assessed.",
+  "source": {
+    "archive": "MCDM Crows Public Playtest October 2026.zip (owner-uploaded Library)",
+    "archive_sha256": "54b1e71ff83ca4bd7cd6e69f53bc3e29a2e10cf605462a57b1e4a6aa8b3f55a5",
+    "book": "01 Crows Rules Booklet for Playtest 3.pdf",
+    "pdf_sha256": "be72077ce74f71bb4f4529a730c1a608fb24068ccfc667f6f2f07e67c6357974",
+    "pdf_pages": [
+      12,
+      15
+    ],
+    "summary": "Blessed grants an edge on tests and additional attack damage based on relevant characteristic; expires at DT end unless otherwise indicated. DT-expiring ongoing effects end halfway through rest."
+  },
+  "production": {
+    "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+    "deployment_reference": "agent-work/evidence/releases/2027-01-01-pr604/PRODUCTION.json",
+    "new_live_hash_check": "Unavailable: curl timed out; no live claim."
+  },
+  "candidate": {
+    "head": "0d1c7b24a96a08e90861317def01da3acfa07f76",
+    "tree": "5e36ed1931b9725f3f79b7a7bd16c38242f2b165",
+    "deployment_reference": "agent-work/evidence/releases/2027-01-02-pr608/private-v5-deployment.json",
+    "channel": "Owner-only private v5, no production credit."
+  },
+  "verification": {
+    "method": "Remote GitHub verified exact heads/trees; git archive exact source and hash-object selected blobs verified against git tree; no actual browser (binary absent). Source authority nextRoom and real guest projection roomHeroView, serialiseRoom/restoreRoom, tracked condition calculation crowConditionRoll. Synthetic authorized fixture only; manually pre-set canonical Blessed flag, no particular spell duration assumed.",
+    "probe": "p25/blessed-dt-probe.mjs",
+    "logs": [
+      "p25/prod.log",
+      "p25/candidate.log"
+    ],
+    "observed": {
+      "prod": [
+        {
+          "profile": "prod",
+          "mode": "manual",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": null,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 2
+        },
+        {
+          "profile": "prod",
+          "mode": "automatic",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": null,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 2
+        },
+        {
+          "profile": "prod",
+          "mode": "rest-completed",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": 360,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        },
+        {
+          "profile": "prod",
+          "mode": "rest-interrupted-before-midpoint",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 1,
+          "expectedRollModifier": 4,
+          "expectedAttackBonus": 2,
+          "conforms": true,
+          "atRestElapsed": 60,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        },
+        {
+          "profile": "prod",
+          "mode": "rest-interrupted-after-midpoint",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": 240,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        }
+      ],
+      "candidate": [
+        {
+          "profile": "candidate",
+          "mode": "manual",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": null,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 2
+        },
+        {
+          "profile": "candidate",
+          "mode": "automatic",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": null,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 2
+        },
+        {
+          "profile": "candidate",
+          "mode": "rest-completed",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": 360,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        },
+        {
+          "profile": "candidate",
+          "mode": "rest-interrupted-before-midpoint",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 1,
+          "expectedRollModifier": 4,
+          "expectedAttackBonus": 2,
+          "conforms": true,
+          "atRestElapsed": 60,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        },
+        {
+          "profile": "candidate",
+          "mode": "rest-interrupted-after-midpoint",
+          "before": {
+            "turn": 1,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "after": {
+            "turn": 2,
+            "blessed": 1,
+            "rollModifier": 4,
+            "attackBonus": 2,
+            "weakened": 1,
+            "awayBlessed": 1
+          },
+          "expectedBlessed": 0,
+          "expectedRollModifier": 2,
+          "expectedAttackBonus": 0,
+          "conforms": false,
+          "atRestElapsed": 240,
+          "guestPermissionRejected": true,
+          "earlyAutoRejected": true,
+          "noiseControlRetained": true,
+          "otherConditionUnchanged": true,
+          "awayUnchanged": true,
+          "ownProjectionOnly": true,
+          "reloadEqual": true,
+          "rng": 1
+        }
+      ]
+    },
+    "counts": {
+      "prod": {
+        "pass": 1,
+        "fail": 4
+      },
+      "candidate": {
+        "pass": 1,
+        "fail": 4
+      }
+    }
+  },
+  "finding": "On each exact source, Blessed flag and its mechanical edge/damage bonus persist through both manual and actual expired automatic DT advancement, completed rest, and interruption after midpoint. Before-midpoint interrupted rest correctly retains it. No noise/pause/guest replay/away/other-condition leakage discovered in tested scope.",
+  "recommendation": "Default Blessed expiry should use the existing confirmed turn end and rest-midpoint authority hooks, scoped to participating heroes. Remove only condition with matching default-duration provenance; explicit longer/custom duration remains GM override. Expose clear result in existing character/widget conditions and avoid new confirmation for ordinary expiry. Test both 60/240 minute interruption, true and premature auto, manual advance, away actors, repeated requests, reload/backup, guest view and actual combat/sheet UI later.",
+  "limits": [
+    "No browser/UI behavioral assertion, no live app/hash verification this run, no source changes or deployment.",
+    "No automatic creation of Blessed for spells or Song of Rest tested.",
+    "No arbitrary duration semantics inferred; manual condition flag represents default Blessed only for this fixture.",
+    "Other actor/NPC conditions and non-Crows not measured."
+  ],
+  "model_scope": [
+    "P02.4",
+    "D02.1",
+    "D02.2",
+    "C05.2"
+  ],
+  "whole_case_outcomes": "NOT_RUN",
+  "weighted_score": null
+}
