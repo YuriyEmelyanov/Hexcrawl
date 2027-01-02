@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {changeCrowDay,validDayProcedure} from '../scripts/vtt-preview/crow-day-procedure.mjs';
+import {expeditionView,readExpedition,emptyExpedition} from '../scripts/vtt-preview/expedition.mjs';
+import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
+import {crowOwnedTraits,readCrowTraitPurchases,crowTrait} from '../scripts/vtt-preview/crow-traits.mjs';
+import {navigationFor} from '../scripts/vtt-preview/crow-navigation.mjs';
+import {emptyProcedure} from '../src/crowsProcedure.ts';
+import {pace} from '../src/expedition.ts';
+import {dawn} from '../src/crowsDay.ts';
+const uuid=()=>crypto.randomUUID(),ids=['trait-travel-1','trait-travel-4','trait-travel-7','trait-travel-11'];
+const chainCost=ids.reduce((sum,id)=>sum+crowTrait(id).cost,0);
+assert.match(crowTrait('trait-travel-11').description.en,/As Guide with a compass.*add one hex.*does not leave the group lost/);
+const cmd=(r,op,extra,master,controlled,random)=>changeCrowDay(r,{kind:'expedition',op,revision:r.state.revision,serial:expeditionView(r).procedure.serial,...extra},master,controlled,{random});
+for(const initial of ['aligned','priorLost'])for(const arg of [{task:'shortcut',tier:1,rng:.1},{task:'shortcut',tier:2,rng:.5},{task:'shortcut',tier:3,rng:.8},{task:'normalRoute',tier:3,rng:.8}])for(const variant of ['neither','traitOnly','gearOnly','both','otherHolder']){
+ const a=uuid(),b=uuid(),compass=uuid(),trait=['traitOnly','both','otherHolder'].includes(variant),gear=['gearOnly','both','otherHolder'].includes(variant),holder=variant==='otherHolder'?b:a;
+ const base={version:1,edition:'PT3',stamina:7,maxStamina:7,effort:2,maxEffort:2,speed:5,mind:2,agility:2,strength:1,level:5,xp:chainCost,restedXP:chainCost};
+ const cards=[{id:a,name:'Ada',description:'',revision:0,crow:{...base,...(gear&&holder===a&&{slotEntry2:compass}),...(trait&&{purchasedTraits:ids,spentXP:chainCost})}},{id:b,name:'Bram',description:'',revision:0,crow:{...base,...(gear&&holder===b&&{slotEntry2:compass})}}];
+ assert.ok(readCrowTraitPurchases(cards[0].crow));assert.equal(crowOwnedTraits(cards[0].crow).some(t=>t.id===ids.at(-1)),trait);
+ const entries=gear?[{id:compass,holder,name:'Compass',quantity:1,gear:{width:1,stack:3,itemId:'crow-pt3-item-compass',catalogue:'Compass'}}]:[];
+ const expedition={...emptyExpedition(),day:{...dawn},profiles:cards.map(({id})=>({id,away:false,pace:5,load:0,limit:10,color:'#ff947b'})),assets:[],stores:[],procedure:emptyProcedure(initial==='aligned'?1:2),...(initial==='priorLost'&&{navigation:{lost:true,sinceSerial:1}})};
+ let r={state:{mapMode:'crows',position:{q:0,r:0},revision:0},heroCards:cards,inventory:{version:1,entries,receipts:[]},expedition,roster:{version:1,pets:[],cargo:[],members:[],vehicles:[],receipts:[]},cells:new Map([['0,0',{q:0,r:0,biome:'open_plains',height:1}]]),pois:new Map(),routes:[],marks:[],history:['0,0']};
+ assert.ok(readStoredInventory(r.inventory,r.heroCards));let calls=0;const random=()=>{calls++;return arg.rng};
+ r=cmd(r,'crow-role',{hero:a,task:arg.task,...(arg.task==='shortcut'?{stat:'mind'}:{})},false,[cards[0]],random);assert.ok(r);assert.equal(calls,0);
+ assert.equal(cmd(r,'crow-role-roll',{hero:a},false,[cards[1]],random),null);assert.equal(calls,0);
+ const done=cmd(r,'crow-role-roll',{hero:a},false,[cards[0]],random);assert.ok(done);
+ const master=expeditionView(done),role=master.procedure.roles.find(x=>x.hero===a),guestA=expeditionView(done,[cards[0]]),guestB=expeditionView(done,[cards[1]]),nav=navigationFor(done),day=pace(master).day;
+ assert.equal(role.tier,arg.tier);assert.equal(cmd(done,'crow-role-roll',{hero:a},false,[cards[0]],random),null);
+ assert.ok(validDayProcedure(master.procedure));assert.ok(readExpedition(JSON.parse(JSON.stringify(done.expedition)),done.heroCards));
+ assert.equal(guestB.procedureRoles.length,0);assert.equal(guestA.procedureRoles[0].faces,undefined);assert.equal(guestA.navigation,undefined);
+ const expectedExtra=arg.task==='shortcut'&&initial==='aligned'?(variant==='both'&&arg.tier>=2?1:0):null;
+ console.log(JSON.stringify({initial,task:arg.task,tier:arg.tier,variant,validPurchaseCost:trait?chainCost:0,eligible:trait&&gear&&holder===a,faces:role.faces??null,roleGuide:master.roleGuide,range:day.total,guestRoleGuide:guestA.roleGuide,guestKnownRange:pace(guestA).day.total,lost:nav?.lost??false,recoveryTier:nav?.recovery?.tier??null,rng:calls,expectedExtra,ownerGuideDiceHidden:true,otherGuestRoleHidden:true,replayRejected:true,portableValid:true}));
+}

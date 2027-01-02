@@ -1,0 +1,34 @@
+{
+  "date_utc": "2027-01-02T05:30:34.706Z",
+  "profile": "CROWS test-only",
+  "pr": 608,
+  "base": "05236ab484d47eb610a46ac429ea22b523be74a6",
+  "head": "e54f0f01047610ac925423eb0cc0c338d4a8f27e",
+  "tree": "24889064b69f424892bbe5b1bad30e4e29d62100",
+  "local": "991d74c6f225af631cb15a0326dd926b2916fec8",
+  "prior_gate": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-role-tool-traits-fixture-gate.json",
+  "changes": [
+    "test/browser/crows-role-tool-traits.mjs",
+    "test/crowsRoleToolTraits.test.mjs"
+  ],
+  "source_runtime": "unchanged exact; no Crows or Classic game code change",
+  "developer": {
+    "new_test": "27/27",
+    "focused": "72/72",
+    "syntax": "PASS"
+  },
+  "independent": {
+    "verdict": "ACCEPT test-only",
+    "focused": "107/107",
+    "evidence": "Actual authenticated nextRoom both I (camp draft) and III outside, GM roomView+owner roomHeroView agree selected tier and pending absent; foreign no role, choice, outcome; exact draft preserved, replay null, 4 RNG only. New browser waits GM and owner exact selected tier regex then asserts GM choice absent, waits pending options, foreign reloaded and actual own role, camp own rest content and no unauthorized choices. Direct safe waits own committed role and both guest arrival. Old immediate cross-client absence assertion replaced with same assertion after matching rendered result. No test assertion weakening; no browser executable."
+  },
+  "gates": {
+    "ci": {
+      "id": 53254294596,
+      "status": "in_progress"
+    },
+    "production": "unchanged",
+    "private_stand": "v5 unchanged",
+    "model": "scope only, no Classic product change or full score"
+  }
+}

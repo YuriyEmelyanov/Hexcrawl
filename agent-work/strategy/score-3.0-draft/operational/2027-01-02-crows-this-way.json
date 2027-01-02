@@ -1,0 +1,46 @@
+{
+  "date_utc": "2027-01-02T05:30:34.706Z",
+  "profile": "CROWS",
+  "situation": "S03 travel; guide tools and day budget",
+  "related_cases": [
+    "H03.2",
+    "H03.4",
+    "P02.2"
+  ],
+  "related_backlog": [
+    "HX-BL-102",
+    "HX-BL-237"
+  ],
+  "rules": {
+    "source": "Existing canonical PT3 characters p29 catalogue, not reread original PDF this cycle.",
+    "path": "scripts/vtt-preview/crow-trait-catalog.json",
+    "trait": "trait-travel-11 This Way / Нам сюда — Guide with carried Compass may add one hex to day's travel if test does not leave group Lost.",
+    "valid_purchase_chain": [
+      "trait-travel-1",
+      "trait-travel-4",
+      "trait-travel-7",
+      "trait-travel-11"
+    ],
+    "validated_cost": 5000
+  },
+  "production": {
+    "head": "1c95c3a2e27f819cf5a394ce7cc80f57785a7348",
+    "tree": "1554b47b04fcd82e7c573092a81a6607aacc1419",
+    "baseline": "37/37",
+    "observations": 40
+  },
+  "candidate": {
+    "head": "e54f0f01047610ac925423eb0cc0c338d4a8f27e",
+    "tree": "24889064b69f424892bbe5b1bad30e4e29d62100",
+    "local": "991d74c6f225af631cb15a0326dd926b2916fec8",
+    "baseline": "41/41",
+    "observations": 40,
+    "not_deployed": true
+  },
+  "evidence_level": "Exact local source authority and actual computed pace/guest projection, no browser test. Identical 40 observations per exact source; 30 risky outcomes plus 10 safe-role controls per source. No user/deployed state changed.",
+  "finding": "Aligned risky Shortcut tiers II and III each with legitimate trait and own carried compass produce same authoritative range as neither, 3 and 4 hexes respectively; expected trait-enabled 4 and 5 if optional +1 chosen. Four eligible positive tier observations across two versions lack bonus. Tier I remains Lost correctly no bonus; gear/trait/other holder controls unchanged. Prior-Lost recovery and safe no-roll observations held for interpretation rather than overstate. Guest hidden guide faces, no other role, replay rejected and portable parser valid. Candidate currently independently accepts double-roll traits; this separate movement bonus remains unimplemented.",
+  "proposal": "After current stand acceptance, apply optional +1 at a successful qualifying Guide test only, own canonical Compass, authority-derived and private where success is secret, current role/day budget no extra workflow. Preserve public route privacy and not award on failed/remains Lost; clarify safe normal-route and recovery tier edge in rule source before implementing. Test no new bonus for unsupported roles/other holder/remote, no repeat, reset at next day, actual GM+2 browser.",
+  "probe": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-this-way-probe.mjs",
+  "observations": "agent-work/strategy/score-3.0-draft/operational/2027-01-02-crows-this-way-observations.json",
+  "no_new_score": true
+}
